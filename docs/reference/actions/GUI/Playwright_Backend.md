@@ -136,6 +136,41 @@ Tracing is disabled by default. When SHAFT retry evidence capture is enabled,
 `playwright.tracing.onRetryOnly=true` enables tracing for the retry attempt and
 attaches the resulting Playwright trace zip to the SHAFT report.
 
+### Connect to hosted Chromium over CDP
+
+Use `connect` for a Playwright server and `connectOverCDP` for a Chromium
+browser's Chrome DevTools Protocol endpoint. For a hosted browser, copy the
+browser-level WebSocket URL from your provider. The
+[Cloudbrowser CDP connection guide](https://cloudbrowser.tv/docs/connections)
+shows where to get that URL. Set it as `REMOTE_CHROME_CDP_URL` in your test
+environment so any credentials in the URL stay out of committed properties.
+
+```java title="RemoteChromeTest.java"
+import com.shaft.driver.SHAFT;
+
+public class RemoteChromeTest {
+    public static void main(String[] args) {
+        SHAFT.Properties.playwright.set()
+                .browserName("chromium")
+                .connectionMode("connectOverCDP")
+                .endpoint(System.getenv("REMOTE_CHROME_CDP_URL"));
+
+        var driver = new SHAFT.GUI.Playwright();
+        try {
+            driver.getDriver().navigate("data:text/html,<title>Remote Chrome test</title>");
+            System.out.println(driver.getDriver().title());
+        } finally {
+            driver.quit();
+        }
+    }
+}
+```
+
+SHAFT creates a new browser context and page for the test. Cookies in the
+hosted browser's existing context stay separate. Call `quit()` to close the
+test context and connection, then stop the remote browser through your
+provider when you no longer need it.
+
 ## Native Access
 
 ```java title="NativePlaywright.java"
