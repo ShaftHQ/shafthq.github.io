@@ -64,7 +64,7 @@
     "@docusaurus/module-type-aliases": "^3.9.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.8.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "cross-spawn": "^7.1.0",
