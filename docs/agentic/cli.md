@@ -78,6 +78,8 @@ prints the port and pid; `status` prints
 - `shaft-cli guide search` (stateless)
 - `shaft-cli doctor analyze|suggest` (stateless)
 
+**`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.
+
 **`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,
 reviewable plan for SHAFT-owned tools. Setup commands run directly and do not
 require an MCP session. Follow the
