@@ -14,8 +14,8 @@
     "targetFile": "custom.properties",
     "type": "text",
     "defaultValue": "local",
-    "possibleValues": "local, dockerized, browserstack, host:port, http://host:port/wd/hub",
-    "description": "For Appium, set the below settings and move to the Mobile tab to continue. For BrowserStack, set the \"Target Operating System\" below, and the \"Automation Name\" in the Mobile tab, then configure the \"browserStack.properties\" file in your project directory."
+    "possibleValues": "local, dockerized, testcontainers, browserstack, host:port, http://host:port/wd/hub",
+    "description": "For Appium, set the below settings and move to the Mobile tab to continue. For BrowserStack, set the \"Target Operating System\" below, and the \"Automation Name\" in the Mobile tab, then configure the \"browserStack.properties\" file in your project directory. testcontainers starts one selenium/standalone-<browser> container per JVM through Testcontainers. Add org.testcontainers:testcontainers to your test classpath and have Docker running; SHAFT fails fast with a clear message when either is missing."
   },
   {
     "section": "Platform",
@@ -250,6 +250,24 @@
     "defaultValue": "",
     "possibleValues": "example: target/auth-state.json",
     "description": "Path to a storage-state JSON file automatically loaded into a freshly-initialized driver. SHAFT navigates to the file's recorded origin (falling back to baseURL) first; a load failure is logged as a warning and never fails driver init. Blank (default) disables the feature."
+  },
+  {
+    "section": "Web",
+    "key": "failOnBrowserConsoleErrors",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Fail a passing test when the browser console captured error-level messages that don't match browserConsoleErrorAllowlist. The messages are attached to the report."
+  },
+  {
+    "section": "Web",
+    "key": "browserConsoleErrorAllowlist",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "",
+    "possibleValues": "Java regex, example: favicon\\.ico|ResizeObserver loop",
+    "description": "Console errors matching this pattern never fail a test. Combine patterns with |."
   },
   {
     "section": "Playwright",
@@ -538,6 +556,51 @@
     "defaultValue": "",
     "possibleValues": "example: com.example.ios.myApp",
     "description": "iOS bundle identifier for launching an already installed app without providing mobile_app. You can add any property from the List of Appium Capabilities directly to your .property files or via CLI arguments, just make sure to add mobile_ as a prefix."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_language",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "",
+    "possibleValues": "example: en, ar",
+    "description": "Appium device language capability."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_locale",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "",
+    "possibleValues": "example: US, EG",
+    "description": "Appium device locale capability."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_preflight",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Run mobile preflight checks before driver creation."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_preflightResolveHosts",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "",
+    "possibleValues": "hostname list",
+    "description": "Resolve configured hosts during mobile preflight."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_verifyRunningLocale",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Verify active device locale matches requested locale after launch."
   },
   {
     "section": "Mobile",
@@ -830,6 +893,15 @@
   },
   {
     "section": "Flags",
+    "key": "reuseBrowserSession",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Reuse one browser per thread within a test class. quit() resets tabs, storage and cookies to about:blank; the real quit happens after the class or at the end of execution."
+  },
+  {
+    "section": "Flags",
     "key": "automaticallyAssertResponseStatusCode",
     "targetFile": "custom.properties",
     "type": "boolean",
@@ -908,6 +980,15 @@
     "defaultValue": "false",
     "possibleValues": "true, false",
     "description": "Validate swipe to element action on mobile."
+  },
+  {
+    "section": "Flags",
+    "key": "iosObserveBlankHittableTapEffect",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Observe blank hittable tap effects on iOS elements before retrying interactions."
   },
   {
     "section": "Flags",
@@ -992,6 +1073,24 @@
   },
   {
     "section": "Reporting",
+    "key": "consoleVerbosity",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "standard",
+    "possibleValues": "minimal, standard, verbose",
+    "description": "Console log verbosity tier; minimal keeps warnings, errors, and end-of-run triage digest on the console while preserving full logs in target/logs/ and Allure."
+  },
+  {
+    "section": "Reporting",
+    "key": "appendGithubStepSummary",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Append generated execution-summary.md to $GITHUB_STEP_SUMMARY when running in GitHub Actions."
+  },
+  {
+    "section": "Reporting",
     "key": "disableLogging",
     "targetFile": "custom.properties",
     "type": "boolean",
@@ -1010,12 +1109,12 @@
   },
   {
     "section": "Reporting",
-    "key": "evidenceLevel",
+    "key": "attachFailureEvidence",
     "targetFile": "custom.properties",
-    "type": "text",
-    "defaultValue": "FAILURE_ONLY",
-    "possibleValues": "FAILURE_ONLY, BALANCED, FAST, FULL, CUSTOM",
-    "description": "Select the evidence profile. Profile values except CUSTOM override granular screenshot, page-source, GIF, video, WebDriver-log, full-log, diagnostics, and trace controls."
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Attach one redacted \"Failure evidence\" JSON (at most 256 KB) when an element action fails: locator, match counts per frame, nearest candidates, URL, title and screenshot reference."
   },
   {
     "section": "Reporting",
@@ -1025,6 +1124,15 @@
     "defaultValue": "Never",
     "possibleValues": "Never, FailuresOnly, ValidationPointsOnly, Always",
     "description": "Attach a five-line Java source snippet to eligible Allure steps. Validation mode includes assertions/verifications and failed actions. Independent of evidenceLevel and trace code context. See source code attachments."
+  },
+  {
+    "section": "Reporting",
+    "key": "evidenceLevel",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "FAILURE_ONLY",
+    "possibleValues": "FAILURE_ONLY, BALANCED, FAST, FULL, CUSTOM",
+    "description": "Select the evidence profile. Profile values except CUSTOM override granular screenshot, page-source, GIF, video, WebDriver-log, full-log, diagnostics, and trace controls."
   },
   {
     "section": "Reporting",
@@ -1280,12 +1388,57 @@
   },
   {
     "section": "Allure",
+    "key": "allure.automaticRunLabels",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Automatically attach SHAFT runtime and platform labels to Allure results."
+  },
+  {
+    "section": "Allure",
     "key": "allure.cleanResultsDirectory",
     "targetFile": "custom.properties",
     "type": "boolean",
     "defaultValue": "true",
     "possibleValues": "true, false",
     "description": "Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs."
+  },
+  {
+    "section": "Allure",
+    "key": "allure.incrementalStore",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Record passing test outcomes into SHAFT's incremental result store."
+  },
+  {
+    "section": "Allure",
+    "key": "allure.incrementalStoreMerge",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Merge incremental stored passes into generated reports."
+  },
+  {
+    "section": "Allure",
+    "key": "allure.incrementalStoreJourney",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "default",
+    "possibleValues": "Any string",
+    "description": "Journey identifier used to partition incremental store entries."
+  },
+  {
+    "section": "Allure",
+    "key": "allure.incrementalStoreHashGlobs",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "pom.xml,src/main/java/**,src/test/java/**/base/**,src/test/resources/**",
+    "possibleValues": "Comma-separated globs",
+    "description": "Source globs hashed for incremental store cache invalidation."
   },
   {
     "section": "Allure",
@@ -3086,7 +3239,7 @@
     "key": "shaftEngineVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.3.20260930",
+    "defaultValue": "10.4.20261127",
     "possibleValues": "version string",
     "description": "Engine version used by update checks, telemetry metadata, and internal tooling."
   },
@@ -3104,7 +3257,7 @@
     "key": "allure3Version",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "3.19.1",
+    "defaultValue": "3.33.0",
     "possibleValues": "Allure 3 npm package version",
     "description": "Allure 3 CLI package version used when SHAFT resolves the CLI through npx."
   },
@@ -3113,7 +3266,7 @@
     "key": "nodeLtsVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "24.21.0",
+    "defaultValue": "26.13.1",
     "possibleValues": "Node.js version",
     "description": "Portable Node.js version downloaded when neither allure nor npx is available on PATH."
   },
@@ -3122,7 +3275,7 @@
     "key": "appiumServerVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "3.8.0",
+    "defaultValue": "4.0.2",
     "possibleValues": "Appium npm package version",
     "description": "Appium server version used by SHAFT MCP local mobile bootstrap."
   },
@@ -3131,7 +3284,7 @@
     "key": "appiumInspectorPluginVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "2026.9.2",
+    "defaultValue": "2026.11.6",
     "possibleValues": "Appium Inspector plugin version",
     "description": "Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording."
   },
@@ -3140,7 +3293,7 @@
     "key": "appiumUiAutomator2DriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "8.7.0",
+    "defaultValue": "10.4.0",
     "possibleValues": "Appium driver version",
     "description": "Appium UiAutomator2 driver version used by SHAFT MCP for Android."
   },
@@ -3149,7 +3302,7 @@
     "key": "appiumXcuitestDriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "12.13.3",
+    "defaultValue": "13.8.0",
     "possibleValues": "Appium driver version",
     "description": "Appium XCUITest driver version used by SHAFT MCP for iOS."
   },

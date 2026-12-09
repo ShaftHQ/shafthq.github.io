@@ -2,6 +2,8 @@ name: Deploy Static Guide to GitHub Pages
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [shaft-engine-release]
   
   push:
     branches:

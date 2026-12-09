@@ -26,7 +26,7 @@ assert.strictEqual(
 );
 assert.strictEqual(
   packageJson.devDependencies['@axe-core/playwright'],
-  '4.14.0',
+  '4.14.1',
   'The Playwright axe adapter must be exact so local and CI audits use the same rules.',
 );
 assert.strictEqual(
