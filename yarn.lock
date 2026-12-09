@@ -2184,10 +2184,10 @@
   resolved "https://registry.yarnpkg.com/@fortawesome/react-fontawesome/-/react-fontawesome-3.5.0.tgz#ce8152e556809326e1253682088bfdd116a453bd"
   integrity sha512-63mlRr6fiBbJ0wjr1Cf6dsDGtP2lNvk9lnatKgxs/fIkhslsZT291hIUzJkuUkI9yr69ZvWnWfgb2qXm4QyVaA==
 
-"@google/genai@^3.6.1":
-  version "3.6.1"
-  resolved "https://registry.yarnpkg.com/@google/genai/-/genai-3.6.1.tgz#2cd9806c6fa31a1c64c06d1af01e258289731bdb"
-  integrity sha512-DQIkZkl+VoZc+RUSaJ41vRuywjQDpP0t/oUf5/ddQhNW6JsPjVULW2EgHmuJ1mrr6ACtrmUdPlqtNXF1yfKySg==
+"@google/genai@^3.7.0":
+  version "3.7.0"
+  resolved "https://registry.yarnpkg.com/@google/genai/-/genai-3.7.0.tgz#4e403d8d6702e293c72d8a12821029c4e8832a2d"
+  integrity sha512-WiPge/smwzi7Mzg9q1UrUs5R9nNWkpvLf0eBwcBz3FPHomygGFnJ7A9/BxTNgyvr26Jx/kBpURSMa+nB7DBe/g==
   dependencies:
     google-auth-library "^10.3.0"
     p-retry "^4.6.2"
