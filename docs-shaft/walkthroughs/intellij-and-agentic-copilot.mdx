@@ -1,0 +1,28 @@
+---
+id: intellij-and-agentic-copilot
+title: IntelliJ IDEA plugin and agentic copilot
+description: Connect SHAFT Engine IntelliJ plugin, shaft-mcp v2, and AI coding assistants inside your IDE.
+keywords: [IntelliJ IDEA, shaft-mcp, GitHub Copilot, Codex, Claude, agentic IDE]
+---
+
+import { McpApplications } from '@site/src/components/DocSnippets';
+
+# IntelliJ IDEA plugin and agentic copilot
+
+Pair the SHAFT IntelliJ plugin with `shaft-mcp` v2 so IDE agents inspect live browser DOMs, ARIA snapshots, and failing Allure bundles directly.
+
+## Install shaft-mcp for your IDE or CLI client
+
+<McpApplications />
+
+## Verify the MCP server connection
+
+```bash
+shaft-cli --stateless doctor --json
+```
+
+## Related
+
+- [Agentic installer](/shaft/install/agentic-installer)
+- [MCP tools v2 reference](/shaft/reference/mcp-tools)
+- [Single-page AI agent contract](/shaft/agents/)

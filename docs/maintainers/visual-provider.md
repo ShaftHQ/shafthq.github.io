@@ -2,7 +2,7 @@
 id: visual-provider
 title: Visual provider boundary
 description: Maintainer contract between shaft-engine and the optional visual provider.
-slug: /maintainers/visual-provider
+slug: /visual-provider
 tags: [maintainers, visual]
 ---
 
@@ -30,7 +30,7 @@ Public fluent APIs that reach the provider include
 `TouchActions.tap(String)`, `TouchActions.type(String, ...)`,
 `TouchActions.waitUntilElementIsVisible(String)`, and the image-path
 `swipeElementIntoView(...)` overloads. The focused
-[visual module guide](/docs/integrations/visual) is the consumer-facing reference.
+[visual module guide](/shaft/integrations/visual) is the consumer-facing reference.
 
 Image-path touch actions must pass viewport screenshot bytes into
 `findImageWithinCurrentPage`, because Selenium/Appium coordinate actions target

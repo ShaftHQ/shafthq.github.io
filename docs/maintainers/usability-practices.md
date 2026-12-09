@@ -28,8 +28,8 @@ This note is the research record for the usability pass. Each practice names a s
 4. **Same-origin links.** Source: [llms.txt](https://llmstxt.org/). Site: index URLs use the `siteUrl` and `baseUrl` from `docusaurus.config.js`.
 5. **An in-page pointer.** Source: [llms.txt](https://llmstxt.org/). Site: the orientation block links `/llms.txt` and the Markdown URL for that page.
 6. **Sections that do not depend on “above”.** Source: [Google developer documentation style guide, Cross-references](https://developers.google.com/style/cross-references). Site: the IntelliJ upgrade step names the prerequisites sequence instead of “see above”. The pointer tells agents to cite heading anchors.
-7. **Stable heading anchors.** Source: [Docusaurus, Heading IDs](https://docusaurus.io/docs/markdown-features/headings). Site: the restructured sections keep the previous heading text, so the existing ids remain.
-8. **Front matter a tool can read.** Source: [Docusaurus Markdown front matter](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-content-docs#markdown-front-matter). Site: the index uses `title`, `description`, and slug from front matter. The orientation block prints the same description.
+7. **Stable heading anchors.** Source: [Docusaurus, Heading IDs](https://docusaurus.io/shaft/markdown-features/headings). Site: the restructured sections keep the previous heading text, so the existing ids remain.
+8. **Front matter a tool can read.** Source: [Docusaurus Markdown front matter](https://docusaurus.io/shaft/api/plugins/@docusaurus/plugin-content-docs#markdown-front-matter). Site: the index uses `title`, `description`, and slug from front matter. The orientation block prints the same description.
 9. **Text, not pictures, carries the facts.** Source: [WCAG 2.2, Understanding 1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html). Site: the Markdown export is the docs-loader text, and the landing evidence images keep text alternatives.
 10. **State the canonical HTML URL inside the Markdown file.** Source: [llms.txt](https://llmstxt.org/). Site: each generated Markdown file starts with `Canonical HTML:` and `Guide index:`.
 
@@ -37,8 +37,8 @@ This note is the research record for the usability pass. Each practice names a s
 
 These pages were restructured so the named lists do not scroll horizontally at 390px, including the reporting quick reference at 1440px:
 
-- `/docs/start/upgrade/reference` (methods that require `shaft-visual`, functionality that remains in `shaft-engine`, BrowserStack SDK rows)
-- `/docs/start/upgrade/run` (missing-provider troubleshooting)
-- `/docs/reference/reporting` (All Reporting Properties)
+- `/shaft/start/upgrade/reference` (methods that require `shaft-visual`, functionality that remains in `shaft-engine`, BrowserStack SDK rows)
+- `/shaft/start/upgrade/run` (missing-provider troubleshooting)
+- `/shaft/reference/reporting` (All Reporting Properties)
 
 Other tables, including the properties catalog, stay in `.table-scroll`. They are columnar data. The wrapper is a named, keyboard-reachable region from the earlier wide-table work.

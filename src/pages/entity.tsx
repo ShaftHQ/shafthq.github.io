@@ -73,7 +73,7 @@ export default function EntityPage(): JSX.Element {
               <td>Java baseline</td>
               <td>{projectSignals.javaVersion}</td>
               <td>
-                <Link to="/docs/start/installation">Installation</Link> / project-signals
+                <Link to="/shaft/install/maven-and-jdk25">Installation</Link> / project-signals
               </td>
             </tr>
             <tr>

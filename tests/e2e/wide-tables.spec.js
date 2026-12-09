@@ -6,7 +6,7 @@
 const {expect, test} = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 
-const widePages = ['/docs/reference/reporting', '/docs/testing/flutter'];
+const widePages = ['/shaft/reference/reporting', '/shaft/testing/flutter'];
 
 // Every element around a <table> (the table itself included) that currently
 // scrolls horizontally, tagged so the tests can address it.
@@ -99,7 +99,7 @@ for (const path of widePages) {
 
 test('tables that fit add no tab stop and no landmark', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 900});
-  await page.goto('/docs/testing/flutter');
+  await page.goto('/shaft/testing/flutter');
   await expect(page.locator('article table').first()).toBeVisible();
   const fitting = () =>
     page.evaluate(() =>

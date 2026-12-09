@@ -1,0 +1,32 @@
+---
+id: testers-and-sdet
+title: Guide for testers and SDETs
+description: Pair ChaosEngine SDLC gates with SHAFT Engine verification, test-engineering skills, and strict zero-relaxation test policies.
+keywords: [SDET, test-engineering, web-e2e-automation, shaft-engine-users, pre-done]
+---
+
+# Guide for testers and SDETs
+
+ChaosEngine treats tests as behavioral contracts: agents are blocked from weakening assertions or skipping suites to make checks appear green.
+
+## Add SHAFT Engine testing skills
+
+Install the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-shaft-engine-users
+```
+
+## Run the mechanical done gate
+
+Before marking a delivery complete, verify the report against recorded test observations:
+
+```bash
+python3 .chaos-engine/tool.py pre-done REPORT.md --json
+```
+
+## Related
+
+- [Add-on skill packs](/chaos/guides/addons)
+- [SHAFT Engine AI agent contract](/shaft/agents/)
+- [36 core skills catalog](/chaos/reference/skills-catalog)

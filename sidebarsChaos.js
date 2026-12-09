@@ -1,0 +1,50 @@
+// @ts-check
+/** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
+module.exports = {
+  guidesSidebar: [
+    'index',
+    {
+      type: 'category',
+      label: 'Visual Setup Walkthroughs',
+      collapsed: false,
+      items: [
+        'walkthroughs/first-5-minutes',
+        'walkthroughs/project-vs-user-scope',
+        'walkthroughs/ide-and-host-tour',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Installation & Lifecycle',
+      items: [
+        'install/quickstart',
+        'install/airgapped-and-bundles',
+        'install/upgrade-repair-uninstall',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Role & SDLC Usage Guides',
+      items: [
+        'guides/developers-and-architects',
+        'guides/testers-and-sdet',
+        'guides/product-owners',
+        'guides/scrum-masters-and-leads',
+        'guides/addons',
+      ],
+    },
+    'troubleshooting/index',
+  ],
+  referenceSidebar: [
+    'reference/installer-cli',
+    'reference/runtime-tool-cli',
+    'reference/hooks-and-lifecycle',
+    'reference/configuration-and-env',
+    'reference/skills-catalog',
+  ],
+  agentsSidebar: [
+    'agents/index',
+    'agents/host-configs',
+    'agents/skill-authoring-and-sync',
+  ],
+};

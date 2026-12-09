@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const catalog = require('../src/data/properties-catalog.json');
-const MDX_PATH = path.join(__dirname, '..', 'docs', 'reference', 'properties', 'PropertiesList.mdx');
+const MDX_PATH = path.join(__dirname, '..', 'docs-shaft', 'reference', 'properties', 'PropertiesList.mdx');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);

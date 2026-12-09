@@ -7,7 +7,7 @@ const {test, expect} = require('@playwright/test');
 test.use({reducedMotion: 'reduce'});
 
 test('with reduced motion, collapsing a docs <details> leaves open === false', async ({page}) => {
-  await page.goto('/docs/start/quick-start');
+  await page.goto('/chaos/');
   const details = page.locator('main article details').first();
   const summary = details.locator('summary').first();
   await summary.scrollIntoViewIfNeeded();
@@ -20,7 +20,7 @@ test('with reduced motion, collapsing a docs <details> leaves open === false', a
 
 test('with reduced motion, a collapsed sidebar category hides its links', async ({page}) => {
   await page.setViewportSize({width: 1280, height: 900});
-  await page.goto('/docs/start/quick-start');
+  await page.goto('/chaos/');
   const categories = page.locator('.theme-doc-sidebar-menu li.theme-doc-sidebar-item-category');
   const index = await categories.evaluateAll((items) => items.findIndex((item) => !item.classList.contains('menu__list-item--collapsed')));
   expect(index).toBeGreaterThanOrEqual(0);

@@ -12,19 +12,19 @@ test.use({reducedMotion: 'reduce'});
 
 const guides = [
   {
-    overview: '/docs/start/upgrade',
+    overview: '/shaft/start/upgrade',
     h1: 'Upgrade to modular SHAFT',
-    pages: ['/docs/start/upgrade/run', '/docs/start/upgrade/how-it-works', '/docs/start/upgrade/reference'],
+    pages: ['/shaft/start/upgrade/run', '/shaft/start/upgrade/how-it-works', '/shaft/start/upgrade/reference'],
     moved: movedAnchors.upgrade,
   },
   {
-    overview: '/docs/start/local-infrastructure',
+    overview: '/shaft/start/local-infrastructure',
     h1: 'Set up local infrastructure',
     pages: [
-      '/docs/start/local-infrastructure/mobile',
-      '/docs/start/local-infrastructure/services',
-      '/docs/start/local-infrastructure/previews',
-      '/docs/start/local-infrastructure/reference',
+      '/shaft/start/local-infrastructure/mobile',
+      '/shaft/start/local-infrastructure/services',
+      '/shaft/start/local-infrastructure/previews',
+      '/shaft/start/local-infrastructure/reference',
     ],
     moved: movedAnchors.localInfrastructure,
   },

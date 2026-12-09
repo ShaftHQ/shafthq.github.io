@@ -1,0 +1,33 @@
+---
+id: agentic-installer
+title: Agentic installer (shaft-cli, shaft-mcp, and skills)
+description: Install shaft-cli v2, shaft-mcp v2, and SHAFT agent skills across Codex, Claude Code, Copilot, IntelliJ, and Grok.
+keywords: [install-shaft-agentic-tools, shaft-cli, shaft-mcp, agent skills, Codex, Claude, Copilot]
+---
+
+import { McpApplications, SkillsInstallerCommands } from '@site/src/components/DocSnippets';
+
+# Agentic installer (`shaft-cli`, `shaft-mcp`, and skills)
+
+Provision the native `shaft-cli` v2 runtime, `shaft-mcp` v2 server, and SHAFT coding-agent skills in one step.
+
+## Install skills only
+
+<SkillsInstallerCommands />
+
+## Configure MCP for each client
+
+<McpApplications />
+
+## Verify installation
+
+```bash
+shaft-cli --stateless doctor --json
+```
+
+## Related
+
+- [Local and cloud infrastructure](/shaft/install/local-and-cloud-infra)
+- [MCP tools v2 reference](/shaft/reference/mcp-tools)
+- [SHAFT CLI v2 reference](/shaft/reference/cli-commands)
+- [Single-page AI agent contract](/shaft/agents/)

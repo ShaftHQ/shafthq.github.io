@@ -1,0 +1,26 @@
+---
+id: browser-actions
+title: BrowserActions — Java 25 API Reference
+description: Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.
+keywords: [BrowserActions, Web, Java 25, SHAFT Engine]
+---
+
+# BrowserActions
+
+Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.
+
+- **Surface:** Web
+- **JavaDoc:** [BrowserActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html)
+
+## Usage example
+
+```java
+// Refer to the official JavaDoc for full fluent signatures on BrowserActions
+// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html
+```
+
+## Related
+
+- [All 20 SHAFT Java facades](/shaft/reference/java-api/)
+- [Properties reference](/shaft/reference/properties/)
+- [Troubleshooting](/shaft/troubleshooting/)

@@ -21,7 +21,7 @@ function docsText(dir) {
   return text;
 }
 
-const docs = docsText(path.join(ROOT, 'docs'));
+const docs = docsText(path.join(ROOT, 'docs-shaft'));
 const missing = [];
 const staleExclusions = [];
 for (const [label, methods] of Object.entries(surface)) {

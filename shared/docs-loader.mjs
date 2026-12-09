@@ -1,6 +1,6 @@
-import {readFileSync, readdirSync} from 'fs';
-import {dirname, extname, join, relative, sep} from 'path';
-import {fileURLToPath} from 'url';
+import { existsSync, readFileSync, readdirSync } from 'fs';
+import { dirname, extname, join, relative, sep } from 'path';
+import { fileURLToPath } from 'url';
 import {
   loadDocumentationFromIndex,
   retrieveFromIndex,
@@ -16,12 +16,13 @@ const EXCLUDED_DIRECTORIES = new Set(['archive', 'superpowers']);
 
 let cachedIndex = null;
 
-function readDocumentationFiles(dirPath, baseDir, files = []) {
-  for (const entry of readdirSync(dirPath, {withFileTypes: true})) {
+function readDocumentationFiles(dirPath, baseDir, pathPrefix = '', files = []) {
+  if (!existsSync(dirPath)) return files;
+  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
     const fullPath = join(dirPath, entry.name);
 
     if (entry.isDirectory()) {
-      readDocumentationFiles(fullPath, baseDir, files);
+      readDocumentationFiles(fullPath, baseDir, pathPrefix, files);
       continue;
     }
 
@@ -34,7 +35,8 @@ function readDocumentationFiles(dirPath, baseDir, files = []) {
     const content = readFileSync(fullPath, 'utf-8');
     if (/^---[\s\S]*?\bunlisted:\s*true\b[\s\S]*?---/i.test(content)) continue;
 
-    files.push({path: relativePath.replaceAll(sep, '/'), content});
+    const normalizedRel = relativePath.replaceAll(sep, '/');
+    files.push({ path: pathPrefix ? `${pathPrefix}/${normalizedRel}` : normalizedRel, content });
   }
 
   return files;
@@ -44,11 +46,6 @@ function countOccurrences(text, char) {
   return text.split(char).length - 1;
 }
 
-// Strips `import`/`export` statements line-by-line rather than with a single regex, so that
-// brace-destructured imports spanning multiple lines (e.g. `import {\n  A,\n} from '...';`) are
-// removed in full, including their continuation lines and closing `} from '...';`. Tracks brace
-// balance instead of scanning ahead for a terminating `;`, which keeps this linear-time and avoids
-// any unbounded lookahead that could eat unrelated prose or trigger catastrophic backtracking.
 function stripImportExportStatements(content) {
   const kept = [];
   let braceBalance = 0;
@@ -130,8 +127,12 @@ function splitIntoChunks(file) {
 export function buildDocumentationIndex() {
   if (cachedIndex) return cachedIndex;
 
-  const docsPath = join(currentDir, '..', 'docs');
-  const files = readDocumentationFiles(docsPath, docsPath);
+  const repoRoot = join(currentDir, '..');
+  const files = [
+    ...readDocumentationFiles(join(repoRoot, 'docs-shaft'), join(repoRoot, 'docs-shaft')),
+    ...readDocumentationFiles(join(repoRoot, 'docs-chaos'), join(repoRoot, 'docs-chaos'), 'chaos'),
+    ...readDocumentationFiles(join(repoRoot, 'docs'), join(repoRoot, 'docs')),
+  ];
   cachedIndex = files.flatMap(splitIntoChunks);
   console.log(
     `[Documentation Loader] Indexed ${files.length} files into ${cachedIndex.length} chunks`,

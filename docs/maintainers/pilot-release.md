@@ -2,7 +2,7 @@
 id: pilot-release
 title: SHAFT Pilot release
 description: Release-candidate matrix and publication checks for SHAFT Pilot.
-slug: /maintainers/pilot-release
+slug: /pilot-release
 tags: [maintainers, release, pilot]
 ---
 
@@ -97,8 +97,8 @@ Then:
 1. Replace its README introduction with a prominent notice that development,
    releases, documentation, issues, and source moved to
    `ShaftHQ/SHAFT_ENGINE`.
-2. Link the verified monorepo release, [SHAFT Pilot](/docs/agentic/pilot), and
-   [SHAFT MCP](/docs/agentic/mcp).
+2. Link the verified monorepo release, [SHAFT Pilot](/shaft/agentic/pilot), and
+   [SHAFT MCP](/shaft/agentic/mcp).
 3. Update the repository description and homepage to the canonical repository.
 4. Disable write-oriented workflows and direct users to the canonical issue
    tracker while preserving existing history, issues, tags, and releases.

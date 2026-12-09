@@ -1,0 +1,26 @@
+---
+id: playwright
+title: SHAFT.GUI.Playwright — Java 25 API Reference
+description: Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
+keywords: [SHAFT.GUI.Playwright, Web (Playwright), Java 25, SHAFT Engine]
+---
+
+# SHAFT.GUI.Playwright
+
+Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
+
+- **Surface:** Web (Playwright)
+- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html)
+
+## Usage example
+
+```java
+// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright
+// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html
+```
+
+## Related
+
+- [All 20 SHAFT Java facades](/shaft/reference/java-api/)
+- [Properties reference](/shaft/reference/properties/)
+- [Troubleshooting](/shaft/troubleshooting/)

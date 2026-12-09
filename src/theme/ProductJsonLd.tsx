@@ -11,6 +11,7 @@ import {buildShaftJsonLd} from '@site/src/data/shaft-jsonld';
  */
 export function isChaosEngineRoute(pathname: string): boolean {
   return (
+    pathname.startsWith('/chaos') ||
     pathname.startsWith('/docs/agentic/chaos-engine') ||
     pathname.startsWith('/entity/chaos-engine')
   );

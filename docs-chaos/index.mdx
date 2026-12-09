@@ -1,0 +1,58 @@
+---
+id: index
+slug: /
+title: ChaosEngine — Autonomous SDLC Agentic Engineering Harness
+description: Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10+ AI hosts.
+keywords: [ChaosEngine, chaosengine-harness, Python 3.14, Graphify, MemPalace, Memory, SDLC harness, AI coding agents]
+---
+
+import { ChaosInstallCommands } from '@site/src/components/DocSnippets';
+import { chaosEngineFaqs } from '@site/src/data/chaosengine-faqs';
+
+# ChaosEngine overview
+
+ChaosEngine (`ShaftHQ/chaosengine-harness`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
+
+:::info Disambiguation
+ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.
+:::
+
+![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)
+
+## Install in one command
+
+Run the rootless installer from your workspace or home directory:
+
+<ChaosInstallCommands />
+
+Verify the installation with the deterministic doctor probe:
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+```
+
+## Five pillars
+
+| Pillar | Purpose | Runtime Command |
+| :--- | :--- | :--- |
+| `caveman=ultra` | Dense fragments between agents; clear prose for humans | Set in session state |
+| `ponytail=ultra` | Smallest change inside the design boundary | Set in session state |
+| `Graphify` | AST symbol and call-graph index before broad search | `python3 .chaos-engine/tool.py graphify query "<symbol>"` |
+| `MemPalace` | Episodic session recall across prior decisions | `python3 .chaos-engine/tool.py mempalace search "<topic>"` |
+| `Memory` | Durable typed rules and environment memory | `python3 .chaos-engine/tool.py env-memory` |
+
+## Common questions
+
+{chaosEngineFaqs.map((faq) => (
+  <details key={faq.id} {...(faq.rtl ? { dir: 'rtl', lang: 'ar' } : {})}>
+    <summary>{faq.question}</summary>
+    <p>{faq.answerText}</p>
+  </details>
+))}
+
+## Related
+
+- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)
+- [Install quickstart](/chaos/install/quickstart)
+- [Installer CLI reference](/chaos/reference/installer-cli)
+- [Single-page AI agent contract](/chaos/agents/)
