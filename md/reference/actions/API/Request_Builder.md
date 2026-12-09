@@ -455,13 +455,17 @@ public class Test_Api {
 }
 ```
 
-## Session headers, cookies and perform() 
+## Session headers, cookies, GraphQL, SSE and retries 
 
 | Method | What it does |
 | --- | --- |
 | `addHeaders(Map headers)` | Appends headers to the session, used by this and every following request. |
 | `addCookies(Map cookies)` | Appends cookies to the session, used by this and every following request. |
 | `perform()` | Sends the built request and returns the response. |
+| `performStream()` / `performStream(int maxEvents)` | Executes the request and parses Server-Sent Events (`text/event-stream`) into `List `. |
+| `api.graphql(String endpoint)` | Starts a fluent `GraphQlRequestBuilder` supporting `.query(...)`, `.operationName(...)`, `.variables(...)`, `.addHeader(String key, String value)`, `.withRetry(RetryPolicy)`, `.perform()`, and `.assertNoGraphQlErrors()`. |
+| `api.getBodyAs(Class )` / `api.getBodyAs(TypeReference )` | Deserializes the current response body directly into a POJO/record/type using SHAFT's Jackson mapper. |
+| `RetryPolicy` | Honors `Retry-After` response headers alongside exponential backoff on `429` and transient `5xx` responses. |
 
 `performRequest()` is deprecated; use `perform()` instead.
 

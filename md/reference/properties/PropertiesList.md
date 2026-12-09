@@ -373,6 +373,11 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_flutterServerLaunchTimeout | `0` | | Mobile flutter server launch timeout. |
 | mobile_flutterSystemPort | `0` | | Mobile flutter system port. |
 | mobile_flutterEnableMockCamera | `false` | `true`, `false` | Mobile flutter enable mock camera. |
+| mobile_language | ` ` | example: `en`, `ar` | Appium device language capability. |
+| mobile_locale | ` ` | example: `US`, `EG` | Appium device locale capability. |
+| mobile_preflight | `true` | `true`, `false` | Run mobile preflight checks before driver creation. |
+| mobile_preflightResolveHosts | ` ` | hostname list | Resolve configured hosts during mobile preflight. |
+| mobile_verifyRunningLocale | `true` | `true`, `false` | Verify active device locale matches requested locale after launch. |
 
 ## API
 
@@ -545,6 +550,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | disableSslCertificateCheck | `false` | `true`, `false` | • Disable SSL certificate validation. |
 | telemetry.enabled | `true` | `true`, `false` | • Enable telemetry data collection for SHAFT usage analytics. |
 | hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |
+| iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |
 
 ## Reporting
 
@@ -601,6 +607,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | openLighthouseReportWhileExecution | `false` | `true`, `false` | • Open Lighthouse performance report during execution. |
 | cleanSummaryReportsDirectoryBeforeExecution | `true` | `true`, `false` | • Clean summary reports directory before execution. |
 | openExecutionSummaryReportAfterExecution | `false` | `true`, `false` | • Open execution summary report after test execution. |
+| consoleVerbosity | `standard` | `minimal`, `standard`, `verbose` | • Console log verbosity tier; `minimal` keeps warnings, errors, and end-of-run triage digest on the console while preserving full logs in `target/logs/` and Allure. |
+| appendGithubStepSummary | `false` | `true`, `false` | • Append generated `execution-summary.md` to `$GITHUB_STEP_SUMMARY` when running in GitHub Actions. |
 | disableLogging | `false` | `true`, `false` | • Disable all logging output. |
 | attachFullLog | `false` | `true`, `false` | • Attach a streamed, deduplicated snapshot of the full engine log to the Allure report after test execution without deleting the live log file. |
 | attachFailureEvidence | `true` | `true`, `false` | • Attach one redacted "Failure evidence" JSON (at most 256 KB) when an element action fails: locator, match counts per frame, nearest candidates, URL, title and screenshot reference. |
@@ -715,6 +723,11 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.groupBy | `package,testClass` | Comma-separated Allure label names | • Controls the Allure 3 Awesome plugin `groupBy` hierarchy. Common values include `epic,feature,story` and `parentSuite,suite,subSuite`. |
 | allure.theme | `auto` | `auto`, `light`, `dark` | • Controls the Allure 3 Awesome plugin report theme. |
 | allure.forceConfiguredCliVersion | `true` | `true`, `false` | • `true` enforces the configured Allure 3 CLI version; `false` falls back to legacy PATH-first CLI resolution. |
+| allure.automaticRunLabels | `true` | `true`, `false` | • Automatically attach SHAFT runtime and platform labels to Allure results. |
+| allure.incrementalStore | `false` | `true`, `false` | • Record passing test outcomes into SHAFT's incremental result store. |
+| allure.incrementalStoreMerge | `false` | `true`, `false` | • Merge incremental stored passes into generated reports. |
+| allure.incrementalStoreJourney | `default` | Any string | • Journey identifier used to partition incremental store entries. |
+| allure.incrementalStoreHashGlobs | `pom.xml,src/main/java/**,src/test/java/**/base/**,src/test/resources/**` | Comma-separated globs | • Source globs hashed for incremental store cache invalidation. |
 
 ## Timeouts
 

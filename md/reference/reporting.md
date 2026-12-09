@@ -765,10 +765,10 @@ SHAFT.Properties.allure.set()
 
 ## Execution Summary Report
 
-The **Execution Summary** report is a lightweight supplement to the Allure report. It is disabled by default and is most useful when you want a quick, portable HTML summary without opening the full Allure report.
+The **Execution Summary** report is a lightweight, zero-CDN interactive dashboard generated alongside Allure.
 
-- **No extra setup required** — just enable the property.
-- **Portable** — a fast self-contained HTML file you can share or archive.
+- **No extra setup required**: single offline HTML file (`latest.html`) with dark/light toggle, search, status/cause/healed filter pills, sortable columns, `p50`/`p95` test latency, inline failure forensics drawers, 1-click Maven rerun copy buttons, and healed-locator patch cards.
+- **CI & agent sidecars**: emits `execution-summary.json` (schema `2.0`) and GitHub-flavored `execution-summary.md` (optionally appended to `$GITHUB_STEP_SUMMARY` when `appendGithubStepSummary=true`), plus prints a `NO_COLOR`-aware End-of-Run Triage Digest on failure or locator healing.
 
 ### Enable the Execution Summary Report
 
@@ -1115,6 +1115,10 @@ Key properties quick reference:
  Default package,testClass . Comma-separated label hierarchy for the Allure 3 report tree 
  openExecutionSummaryReportAfterExecution 
  Default false . Open the Execution Summary report after the run 
+ consoleVerbosity 
+ Default standard . Console output tier: minimal , standard , or verbose 
+ appendGithubStepSummary 
+ Default false . Append generated execution-summary.md to $GITHUB_STEP_SUMMARY 
  evidenceLevel 
  Default FAILURE_ONLY . Evidence profile: FAILURE_ONLY , BALANCED , FAST , FULL , or CUSTOM 
  whenToAttachSourceCode 

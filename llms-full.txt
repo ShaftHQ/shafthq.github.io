@@ -8928,6 +8928,8 @@ prints the port and pid; `status` prints
 - `shaft-cli guide search` (stateless)
 - `shaft-cli doctor analyze|suggest` (stateless)
 
+**`shaft-cli triage [--dir ] [--json] [--max-clusters ]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.
+
 **`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,
 reviewable plan for SHAFT-owned tools. Setup commands run directly and do not
 require an MCP session. Follow the
@@ -11172,7 +11174,7 @@ SHAFT provides automatic reporting for every browser action. Check the **Reporti
 
 | Accessor | Purpose and main methods |
 | --- | --- |
-| `network()` | Network conditions: `offline()`, `online()`, `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, and `block(String... urlPatterns)` to block matching requests. |
+| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `mockResponse(String urlContains, int statusCode, String body)`, and `capturedTransactions()` (typed `NetworkTransaction` records; also `capturedNetworkTransactions()`). |
 | `storage()` | Web storage: `local()` and `session()` return key-value controls (`get`, `set`, `remove`, `clear`); `state()` returns storage-state controls with `save(String filePath)` and `load(String filePath)`. |
 | `downloads()` | Downloads: `all()` lists captured downloads, `latest()` returns the newest one, `waitFor(Runnable trigger)` or `waitFor(Predicate , Runnable trigger)` runs the trigger and waits for a matching download, and `clear()` resets the list. |
 | `emulation()` | Device emulation: `screen()` (viewport and screen size), `location()` (geolocation, timezone, locale), `media()` (media type, color scheme, reduced motion), and `runtime()` (user agent, scripting override). |
@@ -12233,6 +12235,11 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_flutterServerLaunchTimeout | `0` | | Mobile flutter server launch timeout. |
 | mobile_flutterSystemPort | `0` | | Mobile flutter system port. |
 | mobile_flutterEnableMockCamera | `false` | `true`, `false` | Mobile flutter enable mock camera. |
+| mobile_language | ` ` | example: `en`, `ar` | Appium device language capability. |
+| mobile_locale | ` ` | example: `US`, `EG` | Appium device locale capability. |
+| mobile_preflight | `true` | `true`, `false` | Run mobile preflight checks before driver creation. |
+| mobile_preflightResolveHosts | ` ` | hostname list | Resolve configured hosts during mobile preflight. |
+| mobile_verifyRunningLocale | `true` | `true`, `false` | Verify active device locale matches requested locale after launch. |
 
 ## API
 
@@ -12405,6 +12412,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | disableSslCertificateCheck | `false` | `true`, `false` | • Disable SSL certificate validation. |
 | telemetry.enabled | `true` | `true`, `false` | • Enable telemetry data collection for SHAFT usage analytics. |
 | hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |
+| iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |
 
 ## Reporting
 
@@ -12461,6 +12469,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | openLighthouseReportWhileExecution | `false` | `true`, `false` | • Open Lighthouse performance report during execution. |
 | cleanSummaryReportsDirectoryBeforeExecution | `true` | `true`, `false` | • Clean summary reports directory before execution. |
 | openExecutionSummaryReportAfterExecution | `false` | `true`, `false` | • Open execution summary report after test execution. |
+| consoleVerbosity | `standard` | `minimal`, `standard`, `verbose` | • Console log verbosity tier; `minimal` keeps warnings, errors, and end-of-run triage digest on the console while preserving full logs in `target/logs/` and Allure. |
+| appendGithubStepSummary | `false` | `true`, `false` | • Append generated `execution-summary.md` to `$GITHUB_STEP_SUMMARY` when running in GitHub Actions. |
 | disableLogging | `false` | `true`, `false` | • Disable all logging output. |
 | attachFullLog | `false` | `true`, `false` | • Attach a streamed, deduplicated snapshot of the full engine log to the Allure report after test execution without deleting the live log file. |
 | attachFailureEvidence | `true` | `true`, `false` | • Attach one redacted "Failure evidence" JSON (at most 256 KB) when an element action fails: locator, match counts per frame, nearest candidates, URL, title and screenshot reference. |
@@ -12575,6 +12585,11 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.groupBy | `package,testClass` | Comma-separated Allure label names | • Controls the Allure 3 Awesome plugin `groupBy` hierarchy. Common values include `epic,feature,story` and `parentSuite,suite,subSuite`. |
 | allure.theme | `auto` | `auto`, `light`, `dark` | • Controls the Allure 3 Awesome plugin report theme. |
 | allure.forceConfiguredCliVersion | `true` | `true`, `false` | • `true` enforces the configured Allure 3 CLI version; `false` falls back to legacy PATH-first CLI resolution. |
+| allure.automaticRunLabels | `true` | `true`, `false` | • Automatically attach SHAFT runtime and platform labels to Allure results. |
+| allure.incrementalStore | `false` | `true`, `false` | • Record passing test outcomes into SHAFT's incremental result store. |
+| allure.incrementalStoreMerge | `false` | `true`, `false` | • Merge incremental stored passes into generated reports. |
+| allure.incrementalStoreJourney | `default` | Any string | • Journey identifier used to partition incremental store entries. |
+| allure.incrementalStoreHashGlobs | `pom.xml,src/main/java/**,src/test/java/**/base/**,src/test/resources/**` | Comma-separated globs | • Source globs hashed for incremental store cache invalidation. |
 
 ## Timeouts
 
@@ -13823,6 +13838,10 @@ Supported `DatabaseType` values:
 | `ORACLE` | Oracle (SID) |
 | `ORACLE_SERVICE_NAME` | Oracle (Service Name) |
 | `IBM_DB2` | IBM DB2 |
+| `SQLITE` | SQLite |
+| `H2` | H2 Database |
+
+For custom JDBC URLs or externally managed pools, use `SHAFT.DB.fromJdbcUrl(String jdbcUrl, String username, String password)` or `SHAFT.DB.fromDataSource(DataSource dataSource)`.
 
 ### Using a Custom JDBC Connection String
 
@@ -14065,6 +14084,9 @@ See [Connection Strings →](./Connection_Strings) for common JDBC URL formats f
 
 | Method | What it does |
 | --- | --- |
+| `select(String sql, Object... params)` / `execute(String sql, Object... params)` | Runs parameterized `PreparedStatement` queries safely with `?` placeholders. |
+| `queryForList(String sql, Class type, Object... params)` | Maps parameterized result rows directly to typed scalars or records/POJOs. |
+| `queryForMapList(String sql, Object... params)` / `queryForScalar(String sql, Class type, Object... params)` | Returns `List >` rows or a typed single scalar value (`Optional `). |
 | `executeInsertQuery(String sql)` / `executeDeleteQuery(String sql)` | Runs an INSERT or DELETE statement and returns the number of affected rows. |
 | `executeDDLStatement(String sql)` | Runs a DDL statement such as CREATE, ALTER or DROP. |
 | `getRow(String columnName, String knownCellValue)` | Returns the tab-separated rows from the latest result set whose column matches the value. |
@@ -19081,10 +19103,10 @@ SHAFT.Properties.allure.set()
 
 ## Execution Summary Report
 
-The **Execution Summary** report is a lightweight supplement to the Allure report. It is disabled by default and is most useful when you want a quick, portable HTML summary without opening the full Allure report.
+The **Execution Summary** report is a lightweight, zero-CDN interactive dashboard generated alongside Allure.
 
-- **No extra setup required** — just enable the property.
-- **Portable** — a fast self-contained HTML file you can share or archive.
+- **No extra setup required**: single offline HTML file (`latest.html`) with dark/light toggle, search, status/cause/healed filter pills, sortable columns, `p50`/`p95` test latency, inline failure forensics drawers, 1-click Maven rerun copy buttons, and healed-locator patch cards.
+- **CI & agent sidecars**: emits `execution-summary.json` (schema `2.0`) and GitHub-flavored `execution-summary.md` (optionally appended to `$GITHUB_STEP_SUMMARY` when `appendGithubStepSummary=true`), plus prints a `NO_COLOR`-aware End-of-Run Triage Digest on failure or locator healing.
 
 ### Enable the Execution Summary Report
 
@@ -19431,6 +19453,10 @@ Key properties quick reference:
  Default package,testClass . Comma-separated label hierarchy for the Allure 3 report tree 
  openExecutionSummaryReportAfterExecution 
  Default false . Open the Execution Summary report after the run 
+ consoleVerbosity 
+ Default standard . Console output tier: minimal , standard , or verbose 
+ appendGithubStepSummary 
+ Default false . Append generated execution-summary.md to $GITHUB_STEP_SUMMARY 
  evidenceLevel 
  Default FAILURE_ONLY . Evidence profile: FAILURE_ONLY , BALANCED , FAST , FULL , or CUSTOM 
  whenToAttachSourceCode 
@@ -20024,13 +20050,17 @@ public class Test_Api {
 }
 ```
 
-## Session headers, cookies and perform() 
+## Session headers, cookies, GraphQL, SSE and retries 
 
 | Method | What it does |
 | --- | --- |
 | `addHeaders(Map headers)` | Appends headers to the session, used by this and every following request. |
 | `addCookies(Map cookies)` | Appends cookies to the session, used by this and every following request. |
 | `perform()` | Sends the built request and returns the response. |
+| `performStream()` / `performStream(int maxEvents)` | Executes the request and parses Server-Sent Events (`text/event-stream`) into `List `. |
+| `api.graphql(String endpoint)` | Starts a fluent `GraphQlRequestBuilder` supporting `.query(...)`, `.operationName(...)`, `.variables(...)`, `.addHeader(String key, String value)`, `.withRetry(RetryPolicy)`, `.perform()`, and `.assertNoGraphQlErrors()`. |
+| `api.getBodyAs(Class )` / `api.getBodyAs(TypeReference )` | Deserializes the current response body directly into a POJO/record/type using SHAFT's Jackson mapper. |
+| `RetryPolicy` | Honors `Retry-After` response headers alongside exponential backoff on `429` and transient `5xx` responses. |
 
 `performRequest()` is deprecated; use `perform()` instead.
 
@@ -23419,6 +23449,13 @@ Validations.verifyThat().browser(driver.getDriver()).attribute("url").contains("
 // Using driver-based validation (recommended)
 driver.assertThat().browser().attribute("title").isEqualTo("My Page Title");
 driver.verifyThat().browser().attribute("title").contains("Page");
+
+// Accessibility and W3C navigation timing assertions
+driver.assertThat().browser()
+ .isAccessible("wcag2a", "wcag2aa")
+ .firstContentfulPaintUnder(1500)
+ .domInteractiveUnder(2500)
+ .responseEndUnder(3000);
 ```
 
 :::tip

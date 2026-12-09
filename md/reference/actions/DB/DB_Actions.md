@@ -62,6 +62,10 @@ Supported `DatabaseType` values:
 | `ORACLE` | Oracle (SID) |
 | `ORACLE_SERVICE_NAME` | Oracle (Service Name) |
 | `IBM_DB2` | IBM DB2 |
+| `SQLITE` | SQLite |
+| `H2` | H2 Database |
+
+For custom JDBC URLs or externally managed pools, use `SHAFT.DB.fromJdbcUrl(String jdbcUrl, String username, String password)` or `SHAFT.DB.fromDataSource(DataSource dataSource)`.
 
 ### Using a Custom JDBC Connection String
 
@@ -304,6 +308,9 @@ See [Connection Strings →](./Connection_Strings) for common JDBC URL formats f
 
 | Method | What it does |
 | --- | --- |
+| `select(String sql, Object... params)` / `execute(String sql, Object... params)` | Runs parameterized `PreparedStatement` queries safely with `?` placeholders. |
+| `queryForList(String sql, Class type, Object... params)` | Maps parameterized result rows directly to typed scalars or records/POJOs. |
+| `queryForMapList(String sql, Object... params)` / `queryForScalar(String sql, Class type, Object... params)` | Returns `List >` rows or a typed single scalar value (`Optional `). |
 | `executeInsertQuery(String sql)` / `executeDeleteQuery(String sql)` | Runs an INSERT or DELETE statement and returns the number of affected rows. |
 | `executeDDLStatement(String sql)` | Runs a DDL statement such as CREATE, ALTER or DROP. |
 | `getRow(String columnName, String knownCellValue)` | Returns the tab-separated rows from the latest result set whose column matches the value. |
