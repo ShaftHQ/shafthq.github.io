@@ -265,12 +265,13 @@
 .agentInstallerTabs { display: inline-flex; gap: 0.35rem; }
 .agentInstallerTab { min-height: 2rem; padding: 0.2rem 0.65rem; border: 1px solid rgba(var(--site-color-on-dark-rgb), 0.28); border-radius: 0.35rem; color: var(--site-color-on-dark); background: transparent; font-size: var(--site-font-caption); font-weight: var(--site-font-weight-bold); cursor: pointer; }
 .agentInstallerTab[aria-pressed='true'] { border-color: var(--site-hero-primary); color: var(--site-hero-on-primary); background: var(--site-hero-primary); }
-.agentInstallerCmd { display: block; padding: 0.55rem 0.7rem; overflow-x: auto; border-radius: 0.35rem; color: var(--site-color-on-dark); background: rgba(var(--site-color-on-dark-rgb), 0.12); font-size: var(--site-font-small); white-space: nowrap; }
+.agentInstallerCmd { display: block; padding: 0.55rem 0.7rem; border-radius: 0.35rem; color: var(--site-color-on-dark); background: rgba(var(--site-color-on-dark-rgb), 0.12); font-size: var(--site-font-small); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 
 .siblingCard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-top: 2rem; padding: 1.25rem 1.4rem; border: 1px solid rgba(var(--site-color-deep-rgb), 0.16); border-left: 4px solid var(--site-color-primary); border-radius: 0.6rem; background: var(--ifm-background-surface-color); }
 .siblingCardBody { flex: 1 1 24rem; min-width: 0; }
 .siblingCardBody h3 { margin-bottom: 0.4rem; font-size: var(--site-font-card-title); }
 .siblingCardBody p { margin: 0; line-height: 1.55; }
+.siblingCardBody a { text-decoration: underline; text-underline-offset: 0.16em; }
 :global([data-theme='dark']) .siblingCard { border-color: rgba(var(--site-color-on-dark-rgb), 0.16); border-left-color: var(--site-hero-primary); }
 
 .finalContent { position: relative; z-index: 1; }

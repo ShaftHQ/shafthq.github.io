@@ -91,10 +91,16 @@ for (const theme of ['light', 'dark']) {
       await page.goto(`${path}?docusaurus-theme=${theme}`);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('article h1')).toBeVisible();
-      await expect.poll(async () => page.evaluate((expectedColor) =>
-        document.documentElement.dataset.theme !== ''
-        && getComputedStyle(document.body).color === expectedColor,
-      expectedBodyColor[theme])).toBe(true);
+      await expect.poll(async () => page.evaluate(({expectedColor, oppositeColor}) => {
+        const bodyReady = document.documentElement.dataset.theme !== ''
+          && getComputedStyle(document.body).color === expectedColor;
+        const nodesReady = Array.from(document.querySelectorAll('article p, article time, nav.doc-orientation'))
+          .every((el) => getComputedStyle(el).color !== oppositeColor);
+        return bodyReady && nodesReady;
+      }, {
+        expectedColor: expectedBodyColor[theme],
+        oppositeColor: theme === 'dark' ? expectedBodyColor.light : expectedBodyColor.dark,
+      })).toBe(true);
 
       const {violations} = await new AxeBuilder({page})
         .withTags(wcagTags)
