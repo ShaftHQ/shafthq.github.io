@@ -2,10 +2,10 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const spawn = require('cross-spawn');
+const {spawn, spawnSync} = require('cross-spawn');
 
 const repoRoot = path.join(__dirname, '..');
-const invalidPort = spawn.sync(
+const invalidPort = spawnSync(
   process.execPath,
   ['-e', "require('./playwright.config')"],
   {
