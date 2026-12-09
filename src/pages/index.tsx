@@ -213,22 +213,21 @@ export default function Home(): JSX.Element {
       <h1><span className={styles.h1Line}>Write the test.</span> <span className={`${styles.h1Line} ${styles.h1Accent}`}>SHAFT does the rest.</span></h1>
       <p className={styles.lead}>One Java engine for web, mobile, API, CLI, database, and desktop. Drivers, waits, and evidence are handled. Every run ends in an Allure report.</p>
       <Ctas placement="hero" />
-      <div className={styles.firstRun}><p className={styles.firstRunLabel} id="first-run-label">Your first run</p><ol className={styles.proofRail} aria-labelledby="first-run-label"><li>Generate project</li><li><code>{snippets.firstRunCommand}</code></li><li>Inspect report</li></ol>
-        <div className={styles.agentInstaller}>
-          <div className={styles.agentInstallerHead}>
-            <span className={styles.firstRunLabel} id="agent-installer-label">1-line Agentic Tools Installer</span>
-            <div className={styles.agentInstallerTabs} role="group" aria-labelledby="agent-installer-label">
-              <button type="button" className={styles.agentInstallerTab} aria-pressed={installerOs === 'posix'} onClick={() => setInstallerOs('posix')}>macOS / Linux</button>
-              <button type="button" className={styles.agentInstallerTab} aria-pressed={installerOs === 'powershell'} onClick={() => setInstallerOs('powershell')}>Windows PowerShell</button>
-            </div>
+      <div className={styles.firstRun}><p className={styles.firstRunLabel} id="first-run-label">Your first run</p><ol className={styles.proofRail} aria-labelledby="first-run-label"><li>Generate project</li><li><code>{snippets.firstRunCommand}</code></li><li>Inspect report</li></ol><p className={styles.firstRunNote}>Already on Maven? <Link to="/docs/start/installation">Install SHAFT</Link> · <a className={styles.workflowLink} data-testid="landing-hero-workflow" href="#agent-workflow" onClick={() => track('view_agent_workflow', 'hero', '#agent-workflow')}>See agent-to-evidence workflow</a></p></div>
+      <div className={styles.agentInstaller}>
+        <div className={styles.agentInstallerHead}>
+          <span className={styles.firstRunLabel} id="agent-installer-label">1-line Agentic Tools Installer</span>
+          <div className={styles.agentInstallerTabs} role="group" aria-labelledby="agent-installer-label">
+            <button type="button" className={styles.agentInstallerTab} aria-pressed={installerOs === 'posix'} onClick={() => setInstallerOs('posix')}>macOS / Linux</button>
+            <button type="button" className={styles.agentInstallerTab} aria-pressed={installerOs === 'powershell'} onClick={() => setInstallerOs('powershell')}>Windows PowerShell</button>
           </div>
-          <code className={styles.agentInstallerCmd} data-testid="landing-agentic-installer-cmd">
-            {installerOs === 'posix'
-              ? 'curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh'
-              : 'irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex'}
-          </code>
         </div>
-        <p className={styles.firstRunNote}>Already on Maven? <Link to="/docs/start/installation">Install SHAFT</Link> · <a className={styles.workflowLink} data-testid="landing-hero-workflow" href="#agent-workflow" onClick={() => track('view_agent_workflow', 'hero', '#agent-workflow')}>See agent-to-evidence workflow</a></p></div>
+        <code className={styles.agentInstallerCmd} data-testid="landing-agentic-installer-cmd">
+          {installerOs === 'posix'
+            ? 'curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh'
+            : 'irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex'}
+        </code>
+      </div>
     </div><HeroClip /></div></header>
 
     <section className={`${styles.section} ${styles.proofSection}`} data-testid="landing-proof" aria-labelledby="proof-heading"><div className="container">

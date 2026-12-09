@@ -260,7 +260,7 @@
 .trustGrid a:hover strong { color: var(--site-color-primary); }
 .trustGrid span { line-height: 1.5; }
 
-.agentInstaller { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid rgba(var(--site-color-on-dark-rgb), 0.16); }
+.agentInstaller { margin-top: 1rem; padding: 1rem 1.15rem; border: 1px solid rgba(var(--site-color-on-dark-rgb), 0.18); border-radius: 0.6rem; background: rgba(var(--site-color-on-dark-rgb), 0.04); }
 .agentInstallerHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
 .agentInstallerTabs { display: inline-flex; gap: 0.35rem; }
 .agentInstallerTab { min-height: 2rem; padding: 0.2rem 0.65rem; border: 1px solid rgba(var(--site-color-on-dark-rgb), 0.28); border-radius: 0.35rem; color: var(--site-color-on-dark); background: transparent; font-size: var(--site-font-caption); font-weight: var(--site-font-weight-bold); cursor: pointer; }
@@ -458,7 +458,8 @@
   .actions { display: grid; grid-template-columns: 1fr; }
   .actions :global(.button),
   .workflowLink { width: 100%; }
-  .firstRun { margin-inline-end: 0; padding: 0.85rem; }
+  .firstRun,
+  .agentInstaller { margin-inline-end: 3.75rem; padding: 0.85rem; }
   .proofRail { display: grid; align-items: start; gap: 0.6rem; }
   .proofRail li { display: grid; grid-template-columns: 1.5rem minmax(0, auto); justify-content: start; align-items: center; column-gap: 0.75rem; }
   .proofRail li::before,
