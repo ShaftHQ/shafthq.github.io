@@ -1,4 +1,4 @@
-import crossSpawn from 'cross-spawn';
+import {spawn as crossSpawn, spawnSync as crossSpawnSync} from 'cross-spawn';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import http from 'node:http';
@@ -129,7 +129,7 @@ if (isDirectRun && !baseUrl) {
 if (isDirectRun) try {
   await waitForSite(baseUrl);
 
-  const result = crossSpawn.sync(mavenCommand, [
+  const result = crossSpawnSync(mavenCommand, [
     '-f',
     'tests/shaft/pom.xml',
     'test',
@@ -149,7 +149,7 @@ if (isDirectRun) try {
 } finally {
   if (server) {
     if (isWindows) {
-      crossSpawn.sync('taskkill', ['/pid', String(server.pid), '/t', '/f'], {stdio: 'ignore'});
+      crossSpawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f'], {stdio: 'ignore'});
     } else {
       server.kill('SIGTERM');
     }
