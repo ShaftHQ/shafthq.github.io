@@ -56,11 +56,18 @@ function publicRecord(map) {
 export function extractThemeStorageKeys(html) {
   const keys = ['theme'];
   if (typeof html === 'string') {
-    for (const match of html.matchAll(/localStorage\.getItem\(\s*(['"])(theme[^'"]*)\1\s*\)/g)) {
+    const pattern =
+      /(?:localStorage|\[\s*['"]localStorage['"]\s*\])(?:\.getItem|\[\s*['"]getItem['"]\s*\])\(\s*(['"])(theme[^'"]*)\1\s*\)/g;
+    for (const match of html.matchAll(pattern)) {
       if (!keys.includes(match[2])) keys.push(match[2]);
     }
   }
   return keys;
+}
+
+/** True when no inspected article code element is painted in the opposite theme color. */
+export function isArticleCodeColorSettled(codeColors, oppositeColor) {
+  return Array.isArray(codeColors) && codeColors.every((color) => color !== oppositeColor);
 }
 
 const isDirectRun = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;

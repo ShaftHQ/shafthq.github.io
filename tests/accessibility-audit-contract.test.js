@@ -21,7 +21,7 @@ const accessibilityAudit = fs.readFileSync(
 
 assert.strictEqual(
   packageJson.devDependencies['@playwright/test'],
-  '1.65.1',
+  '1.65.2',
   'Playwright Test must be exact so its managed Chromium revision is reproducible.',
 );
 assert.strictEqual(
@@ -80,11 +80,13 @@ console.log('Accessibility audit contract checks passed.');
 
 (async () => {
   const { pathToFileURL } = require('node:url');
-  const { extractThemeStorageKeys } = await import(
+  const { extractThemeStorageKeys, isArticleCodeColorSettled } = await import(
     pathToFileURL(path.join(repoRoot, 'scripts', 'a11y-sitewide.mjs')).href,
   );
   const snippet = '<script>window.localStorage.getItem("theme-d4e")</script>';
   assert.deepStrictEqual(extractThemeStorageKeys(snippet), ['theme', 'theme-d4e']);
+  const bracketSnippet = "<script>window['localStorage'].getItem('theme-abc123')</script>";
+  assert.deepStrictEqual(extractThemeStorageKeys(bracketSnippet), ['theme', 'theme-abc123']);
   assert.deepStrictEqual(extractThemeStorageKeys("no theme key here"), ['theme']);
   assert.deepStrictEqual(extractThemeStorageKeys(null), ['theme']);
   assert.deepStrictEqual(extractThemeStorageKeys(42), ['theme']);
@@ -102,5 +104,13 @@ console.log('Accessibility audit contract checks passed.');
     extractThemeStorageKeys('localStorage.getItem("nottheme")'),
     ['theme'],
   );
-  console.log('extractThemeStorageKeys checks passed.');
+  assert.strictEqual(
+    isArticleCodeColorSettled(['rgb(227, 227, 227)'], 'rgb(28, 30, 33)'),
+    true,
+  );
+  assert.strictEqual(
+    isArticleCodeColorSettled(['rgb(28, 30, 33)'], 'rgb(28, 30, 33)'),
+    false,
+  );
+  console.log('extractThemeStorageKeys and article-code predicate checks passed.');
 })();

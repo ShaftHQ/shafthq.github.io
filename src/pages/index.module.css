@@ -14,6 +14,7 @@
   gap: clamp(2rem, 4vw, 4rem);
 }
 
+.heroLayout > * { min-width: 0; }
 .heroCopy { min-width: 0; }
 
 .kicker { margin: 0 0 1rem; font-size: var(--site-font-label); font-weight: var(--site-font-weight-bold); letter-spacing: 0.02em; }
@@ -158,6 +159,8 @@
 
 .workflowGrid,
 .surfacePanel { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 1.5rem; padding: 1.5rem; border: 1px solid rgba(var(--site-color-deep-rgb), 0.18); background: var(--ifm-background-color); }
+.workflowGrid > *,
+.surfacePanel > * { min-width: 0; }
 .workflowGrid h3 { max-width: 30ch; }
 .workflowGrid p,
 .surfacePanel p { line-height: 1.6; }
@@ -218,6 +221,7 @@
 .proofNote { margin: 1rem 0 0; color: var(--ifm-color-emphasis-800); font-size: var(--site-font-small); }
 
 .videoLayout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem; align-items: center; }
+.videoLayout > * { min-width: 0; }
 .chapters { display: grid; gap: 0.35rem; padding: 0; margin: 1.25rem 0; list-style: none; }
 .chapters span { display: inline-block; min-width: 3rem; color: var(--ifm-color-emphasis-800); font-variant-numeric: tabular-nums; }
 .overviewVideo { display: block; width: 100%; height: auto; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 0.5rem; background: var(--site-color-deep); }
@@ -256,6 +260,19 @@
 .trustGrid a:hover strong { color: var(--site-color-primary); }
 .trustGrid span { line-height: 1.5; }
 
+.agentInstaller { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid rgba(var(--site-color-on-dark-rgb), 0.16); }
+.agentInstallerHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.agentInstallerTabs { display: inline-flex; gap: 0.35rem; }
+.agentInstallerTab { min-height: 2rem; padding: 0.2rem 0.65rem; border: 1px solid rgba(var(--site-color-on-dark-rgb), 0.28); border-radius: 0.35rem; color: var(--site-color-on-dark); background: transparent; font-size: var(--site-font-caption); font-weight: var(--site-font-weight-bold); cursor: pointer; }
+.agentInstallerTab[aria-pressed='true'] { border-color: var(--site-hero-primary); color: var(--site-hero-on-primary); background: var(--site-hero-primary); }
+.agentInstallerCmd { display: block; padding: 0.55rem 0.7rem; overflow-x: auto; border-radius: 0.35rem; color: var(--site-color-on-dark); background: rgba(var(--site-color-on-dark-rgb), 0.12); font-size: var(--site-font-small); white-space: nowrap; }
+
+.siblingCard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-top: 2rem; padding: 1.25rem 1.4rem; border: 1px solid rgba(var(--site-color-deep-rgb), 0.16); border-left: 4px solid var(--site-color-primary); border-radius: 0.6rem; background: var(--ifm-background-surface-color); }
+.siblingCardBody { flex: 1 1 24rem; min-width: 0; }
+.siblingCardBody h3 { margin-bottom: 0.4rem; font-size: var(--site-font-card-title); }
+.siblingCardBody p { margin: 0; line-height: 1.55; }
+:global([data-theme='dark']) .siblingCard { border-color: rgba(var(--site-color-on-dark-rgb), 0.16); border-left-color: var(--site-hero-primary); }
+
 .finalContent { position: relative; z-index: 1; }
 
 .footer { padding: 4.5rem 0 3rem; color: var(--site-color-on-dark); background: var(--site-color-deep-alt); }
@@ -291,82 +308,6 @@
   .tab,
   .evidenceImage,
   .evidenceMedia > span { transition: none; transform: none; }
-}
-
-@media (max-width: 1100px) {
-  .trustGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .trustGrid a:nth-child(3n) { border-right: 0; }
-  .proofSteps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .proofSteps li:first-child { grid-column: 1 / -1; }
-  .communityLogos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (max-width: 980px) {
-  .heroLayout,
-  .workflowGrid,
-  .surfacePanel { grid-template-columns: minmax(0, 1fr); }
-  .heroFigure { max-width: 52rem; }
-  .videoLayout { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 760px) {
-  .actions { display: grid; grid-template-columns: 1fr; }
-  .actions :global(.button),
-  .workflowLink { width: 100%; }
-  /* First-run strip on phones (#1082): three numbered steps on one aligned
-     text edge. The numerals are generated content with empty alt text, so
-     AT doesn't hear them twice (the <ol> already conveys order). The strip ends before the fixed
-     AutoBot launcher column (56px button + 14px inset). */
-  .firstRun { margin-inline-end: 3.75rem; }
-  .proofRail { display: grid; align-items: start; gap: 0.6rem; }
-  .proofRail li { display: grid; grid-template-columns: 1.5rem minmax(0, auto); justify-content: start; align-items: center; column-gap: 0.75rem; }
-  .proofRail li::before,
-  .proofRail li + li::before {
-    display: grid;
-    width: 1.5rem;
-    height: 1.5rem;
-    place-items: center;
-    border: 1px solid rgba(var(--site-color-on-dark-rgb), 0.55);
-    border-radius: 50%;
-    color: var(--site-color-on-dark);
-    font-size: var(--site-font-small);
-    font-weight: var(--site-font-weight-bold);
-    line-height: 1;
-  }
-  .proofRail li:nth-child(1)::before { content: '1'; content: '1' / ''; }
-  .proofRail li:nth-child(2)::before { content: '2'; content: '2' / ''; }
-  .proofRail li:nth-child(3)::before { content: '3'; content: '3' / ''; }
-  /* Hang the code chip so its text starts on the same edge as the other steps. */
-  .proofRail code { justify-self: start; margin-inline-start: calc(-0.45rem - 1px); }
-  .workflowEvidence,
-  .communityLogos,
-  .wordmarks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .outcomeGrid,
-  .outcomeMore,
-  .proofSteps,
-  .trustGrid { grid-template-columns: minmax(0, 1fr); }
-  .trustGrid a,
-  .trustGrid a:nth-child(3n) { min-height: 0; border-right: 0; }
-  .hero { padding: 2rem 0 2.5rem; }
-  .section,
-  .final { padding: 2.75rem 0; }
-  .outcomeMore li span,
-  .trustGrid span,
-  .proofNote { display: none; }
-  .outcomeMore ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .trustGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .trustGrid a { padding: 0.75rem; }
-  .chapters { font-size: var(--site-font-small); }
-  .workflowEvidence {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workflowEvidence > *:nth-child(n + 2) { display: none; }
-  .footer { padding: 2.75rem 0 7.25rem; }
-  .communityLogos { padding: 0 4.75rem 5.25rem 0; }
-  .footer section + section { margin-top: 2rem; }
-  .starRow { display: flex; justify-content: center; }
-  .tabList { max-width: 100%; }
 }
 
 /* ---- #1138 landing polish: SHAFT brand tokens only ---- */
@@ -496,11 +437,76 @@
   .outcomeGrid article:hover { transform: none; }
 }
 
+@media (max-width: 1100px) {
+  .trustGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trustGrid a:nth-child(3n) { border-right: 0; }
+  .proofSteps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .proofSteps li:first-child { grid-column: 1 / -1; }
+  .communityLogos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 980px) {
+  .heroLayout,
+  .workflowGrid,
+  .surfacePanel { grid-template-columns: minmax(0, 1fr); }
+  .heroFigure { max-width: 52rem; }
+  .videoLayout { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 760px) {
-  .hero { padding: 2.5rem 0 3rem; }
-  .section { padding: 3.25rem 0; }
-  .final { padding: 3.5rem 0; }
+  .actions { display: grid; grid-template-columns: 1fr; }
+  .actions :global(.button),
+  .workflowLink { width: 100%; }
+  .firstRun { margin-inline-end: 0; padding: 0.85rem; }
+  .proofRail { display: grid; align-items: start; gap: 0.6rem; }
+  .proofRail li { display: grid; grid-template-columns: 1.5rem minmax(0, auto); justify-content: start; align-items: center; column-gap: 0.75rem; }
+  .proofRail li::before,
+  .proofRail li + li::before {
+    display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    border: 1px solid rgba(var(--site-color-on-dark-rgb), 0.55);
+    border-radius: 50%;
+    color: var(--site-color-on-dark);
+    font-size: var(--site-font-small);
+    font-weight: var(--site-font-weight-bold);
+    line-height: 1;
+  }
+  .proofRail li:nth-child(1)::before { content: '1'; content: '1' / ''; }
+  .proofRail li:nth-child(2)::before { content: '2'; content: '2' / ''; }
+  .proofRail li:nth-child(3)::before { content: '3'; content: '3' / ''; }
+  .proofRail code { justify-self: start; margin-inline-start: calc(-0.45rem - 1px); }
+  .workflowEvidence { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .workflowEvidence > *:nth-child(n + 2) { display: none; }
+  .communityLogos,
+  .wordmarks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .outcomeGrid,
+  .outcomeMore,
+  .proofSteps { grid-template-columns: minmax(0, 1fr); }
+  .trustGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trustGrid a,
+  .trustGrid a:nth-child(3n) { min-height: 0; padding: 0.75rem; border-right: 0; }
+  .hero { padding: 2.25rem 0 2.75rem; }
+  .section,
+  .final { padding: 2.75rem 0; }
   .kicker { border-radius: 0.75rem; }
-  .firstRun { padding: 0.85rem; }
   .final .actions { justify-content: stretch; }
+  .outcomeMore li span,
+  .trustGrid span,
+  .proofNote { display: none; }
+  .outcomeMore ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chapters { font-size: var(--site-font-small); }
+  .footer { padding: 2.75rem 0 7.25rem; }
+  .communityLogos { padding: 0 0 2.5rem 0; }
+  .footer section + section { margin-top: 2rem; }
+  .starRow { display: flex; justify-content: center; }
+  .tabList { max-width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .outcomeMore ul,
+  .trustGrid { grid-template-columns: minmax(0, 1fr); }
+  .workflowGrid,
+  .surfacePanel { padding: 1rem; }
 }

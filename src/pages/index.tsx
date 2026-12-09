@@ -188,6 +188,7 @@ function Ctas({placement}: {placement: Placement}): JSX.Element {
 
 export default function Home(): JSX.Element {
   const [activeImage, setActiveImage] = React.useState<ProductImage | null>(null);
+  const [installerOs, setInstallerOs] = React.useState<'posix' | 'powershell'>('posix');
   const openerRef = React.useRef<HTMLButtonElement | null>(null);
   const openImage = (item: ProductImage, opener: HTMLButtonElement): void => { openerRef.current = opener; setActiveImage(item); };
   const closeImage = (): void => { setActiveImage(null); window.setTimeout(() => openerRef.current?.focus(), 0); };
@@ -212,7 +213,22 @@ export default function Home(): JSX.Element {
       <h1><span className={styles.h1Line}>Write the test.</span> <span className={`${styles.h1Line} ${styles.h1Accent}`}>SHAFT does the rest.</span></h1>
       <p className={styles.lead}>One Java engine for web, mobile, API, CLI, database, and desktop. Drivers, waits, and evidence are handled. Every run ends in an Allure report.</p>
       <Ctas placement="hero" />
-      <div className={styles.firstRun}><p className={styles.firstRunLabel} id="first-run-label">Your first run</p><ol className={styles.proofRail} aria-labelledby="first-run-label"><li>Generate project</li><li><code>{snippets.firstRunCommand}</code></li><li>Inspect report</li></ol><p className={styles.firstRunNote}>Already on Maven? <Link to="/docs/start/installation">Install SHAFT</Link> · <a className={styles.workflowLink} data-testid="landing-hero-workflow" href="#agent-workflow" onClick={() => track('view_agent_workflow', 'hero', '#agent-workflow')}>See agent-to-evidence workflow</a></p></div>
+      <div className={styles.firstRun}><p className={styles.firstRunLabel} id="first-run-label">Your first run</p><ol className={styles.proofRail} aria-labelledby="first-run-label"><li>Generate project</li><li><code>{snippets.firstRunCommand}</code></li><li>Inspect report</li></ol>
+        <div className={styles.agentInstaller}>
+          <div className={styles.agentInstallerHead}>
+            <span className={styles.firstRunLabel} id="agent-installer-label">1-line Agentic Tools Installer</span>
+            <div className={styles.agentInstallerTabs} role="group" aria-labelledby="agent-installer-label">
+              <button type="button" className={styles.agentInstallerTab} aria-pressed={installerOs === 'posix'} onClick={() => setInstallerOs('posix')}>macOS / Linux</button>
+              <button type="button" className={styles.agentInstallerTab} aria-pressed={installerOs === 'powershell'} onClick={() => setInstallerOs('powershell')}>Windows PowerShell</button>
+            </div>
+          </div>
+          <code className={styles.agentInstallerCmd} data-testid="landing-agentic-installer-cmd">
+            {installerOs === 'posix'
+              ? 'curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh'
+              : 'irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex'}
+          </code>
+        </div>
+        <p className={styles.firstRunNote}>Already on Maven? <Link to="/docs/start/installation">Install SHAFT</Link> · <a className={styles.workflowLink} data-testid="landing-hero-workflow" href="#agent-workflow" onClick={() => track('view_agent_workflow', 'hero', '#agent-workflow')}>See agent-to-evidence workflow</a></p></div>
     </div><HeroClip /></div></header>
 
     <section className={`${styles.section} ${styles.proofSection}`} data-testid="landing-proof" aria-labelledby="proof-heading"><div className="container">
@@ -244,6 +260,14 @@ export default function Home(): JSX.Element {
     <section className={styles.section} data-testid="landing-outcomes" aria-labelledby="outcomes-heading"><div className="container"><Heading as="h2" id="outcomes-heading">Pick your starting point</Heading><p className={styles.intro}>Most teams start with one of these three. Upgrading an older suite? The quick start also covers the <Link to="/docs/start/quick-start#existing-project-upgrade">existing-project upgrade</Link>.</p>
       <div className={styles.outcomeGrid}>{primaryOutcomes.map((outcome) => <article key={outcome.title}><Heading as="h3">{outcome.title}</Heading><p>{outcome.body}</p><Link to={outcome.to}>{outcome.action}</Link></article>)}</div>
       <div className={styles.outcomeMore}>{outcomeGroups.map(({group, items}) => <div key={group}><Heading as="h3">{group}</Heading><ul>{items.map((outcome) => <li key={outcome.title}><Link to={outcome.to}>{outcome.title}</Link><span>{outcome.body}</span></li>)}</ul></div>)}</div>
+      <div className={styles.siblingCard} data-testid="landing-chaosengine-sibling">
+        <div className={styles.siblingCardBody}>
+          <p className={styles.eyebrow}>Recommended sibling project</p>
+          <Heading as="h3">ChaosEngine — Full-SDLC AI Agent Harness</Heading>
+          <p>Pair SHAFT Engine with <a href="https://github.com/ShaftHQ/chaosengine-harness" target="_blank" rel="noreferrer">ShaftHQ/chaosengine-harness</a> for disciplined planning, TDD, adversarial fresh-context review, and verified agent loops across Claude Code, Codex, Gemini CLI, Copilot, Cursor, Antigravity, Grok, and OpenCode.</p>
+        </div>
+        <Link className="button button--primary" to="/docs/agentic/chaos-engine">Explore ChaosEngine</Link>
+      </div>
     </div></section>
 
     <section className={`${styles.section} ${styles.surfaceSection}`} data-testid="landing-surfaces" aria-labelledby="surface-explorer"><div className="container"><Heading as="h2" id="surface-explorer">One evidence model across six test surfaces</Heading><p className={styles.intro}>Each surface runs on its native engine. The suite, the API style, and the report stay the same.</p><AccessibleTabs id="surface-explorer-tabs" label="Testing surfaces" tabs={explorerTabs} className={styles.tabs} tabListClassName={styles.tabList} tabClassName={styles.tab} panelClassName={styles.tabPanel} /></div></section>

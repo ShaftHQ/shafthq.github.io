@@ -52,6 +52,12 @@ export const SHAFT_SOFTWARE_APPLICATION = {
   downloadUrl: 'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
   author: {'@id': 'https://shafthq.github.io/#organization'},
   creator: {'@id': 'https://shafthq.github.io/#person-mohab-mohie'},
+  isRelatedTo: {
+    '@type': 'SoftwareApplication',
+    '@id': 'https://shafthq.github.io/docs/agentic/chaos-engine#software',
+    name: 'ChaosEngine',
+    codeRepository: 'https://github.com/ShaftHQ/chaosengine-harness',
+  },
   offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
 } as const;
 

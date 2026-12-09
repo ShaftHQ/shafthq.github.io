@@ -37,6 +37,7 @@ const config = {
   tagline: 'Stop reinventing the wheel. Start using SHAFT.',
   url: siteUrl,
   baseUrl: '/',
+  baseUrlIssueBanner: false,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   favicon: 'img/shaft.ico',
