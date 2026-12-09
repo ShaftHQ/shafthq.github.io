@@ -348,6 +348,16 @@ body.dark {
 }
 
 @media (max-width: 576px) {
+  .navbar__brand {
+    flex-shrink: 0;
+  }
+
+  .navbar__logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
   .navbar__items--right {
     padding-right: 3rem;
   }
@@ -357,6 +367,10 @@ body.dark {
      font-size:0 hides only the text. */
   .navbar__items--right > .header-github-link {
     font-size: 0;
+  }
+
+  .navbar__items--right > .header-github-link svg {
+    display: none;
   }
 }
 

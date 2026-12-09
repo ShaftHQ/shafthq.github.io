@@ -259,7 +259,7 @@ export default function ChaosDock(): React.JSX.Element {
               rows={2}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about ChaosEngine hooks/skills or SHAFT Java 25/MCP/CLI..."
+              placeholder="Ask about ChaosEngine or SHAFT..."
               className={styles.textarea}
             />
             <button type="submit" className={styles.sendBtn}>

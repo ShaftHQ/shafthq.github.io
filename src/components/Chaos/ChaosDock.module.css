@@ -112,6 +112,8 @@
   flex: 1;
   min-width: 0;
   padding: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.35;
   border-radius: 8px;
   border: 1px solid var(--b-line);
   background: var(--b-surf);
