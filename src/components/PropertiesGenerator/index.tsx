@@ -175,7 +175,7 @@ export function PropertiesGenerator(): JSX.Element {
   }
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-product="shaft">
       <section className={styles.destination} aria-label="Generated file destination">
         <strong>Place generated files here:</strong>
         <code>{propertiesDirectory}/</code>
@@ -343,3 +343,5 @@ export function PropertiesGenerator(): JSX.Element {
     </div>
   );
 }
+
+export default PropertiesGenerator;

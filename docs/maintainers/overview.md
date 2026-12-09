@@ -2,7 +2,7 @@
 id: overview
 title: Maintainer runbooks
 description: Build, release, CI, agent guidance, and repository maintenance procedures.
-slug: /maintainers/overview
+slug: /overview
 sidebar_position: 1
 tags: [maintainers, release, ci]
 ---

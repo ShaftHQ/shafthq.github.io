@@ -30,7 +30,7 @@ function* files(dir) {
 
 export function scanRepository() {
   const findings = [];
-  for (const dir of ['docs', 'blog', 'src']) {
+  for (const dir of ['docs', 'docs-chaos', 'docs-shaft', 'blog', 'src']) {
     for (const file of files(join(root, dir))) {
       const text = readFileSync(file, 'utf8');
       // In JS/TS sources only code matters; in Markdown skip code samples.

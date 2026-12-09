@@ -2,7 +2,7 @@
 id: agent-guidance
 title: Agent guidance maintenance
 description: Keep repository agent instructions concise, validated, and current.
-slug: /maintainers/agent-guidance
+slug: /agent-guidance
 tags: [maintainers, agents]
 ---
 

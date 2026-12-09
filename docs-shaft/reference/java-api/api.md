@@ -1,0 +1,56 @@
+---
+id: api
+title: SHAFT.API — Java 25 API Reference
+description: Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.
+keywords: [SHAFT.API, API, Java 25, SHAFT Engine]
+---
+
+# SHAFT.API
+
+Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.
+
+- **Surface:** API
+- **JavaDoc:** [SHAFT.API JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html)
+
+## Public methods
+
+- `addCookie()`
+- `addHeader()`
+- `assertThatResponse()`
+- `delete()`
+- `exportCookiesTo()`
+- `get()`
+- `getCookies()`
+- `getHeaders()`
+- `getInstance()`
+- `getResponse()`
+- `getResponseAs()`
+- `getResponseAsList()`
+- `getResponseBody()`
+- `getResponseJSONValue()`
+- `getResponseJSONValueAsList()`
+- `getResponseStatusCode()`
+- `getResponseTime()`
+- `getResponseXMLValue()`
+- `getResponseXMLValueAsList()`
+- `head()`
+- `importCookiesFrom()`
+- `options()`
+- `patch()`
+- `post()`
+- `put()`
+- `sendGraphQlRequest()`
+- `verifyThatResponse()`
+
+## Usage example
+
+```java
+// Refer to the official JavaDoc for full fluent signatures on SHAFT.API
+// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html
+```
+
+## Related
+
+- [All 20 SHAFT Java facades](/shaft/reference/java-api/)
+- [Properties reference](/shaft/reference/properties/)
+- [Troubleshooting](/shaft/troubleshooting/)

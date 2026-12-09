@@ -18,17 +18,17 @@ html {
 /* You can override the default Infima variables here. */
 :root {
   /* Use var(--site-*) for all new and updated UI styles. */
-  --ifm-color-primary: #006ec0;
-  --ifm-color-primary-dark: #0063ad;
-  --ifm-color-primary-darker: #005da3;
-  --ifm-color-primary-darkest: #004d86;
-  --ifm-color-primary-light: #147bc7;
-  --ifm-color-primary-lighter: #2585cc;
-  --ifm-color-primary-lightest: #4b9bd6;
+  --ifm-color-primary: #005ea8;
+  --ifm-color-primary-dark: #005294;
+  --ifm-color-primary-darker: #004b87;
+  --ifm-color-primary-darkest: #003c6d;
+  --ifm-color-primary-light: #006ec0;
+  --ifm-color-primary-lighter: #147bc7;
+  --ifm-color-primary-lightest: #2585cc;
   --ifm-code-font-size: 95%;
   --ifm-navbar-search-input-placeholder-color: var(--ifm-color-emphasis-700);
   --docusaurus-highlighted-code-line-bg: rgba(var(--site-color-primary-rgb), 0.12);
-  --site-color-primary: #006ec0;
+  --site-color-primary: #005ea8;
   --site-color-primary-rgb: 0, 110, 192;
   --site-color-on-dark-rgb: 255, 255, 255;
   --site-color-deep: #102a31;
@@ -326,9 +326,7 @@ body.dark {
   }
 }
 
-html[data-theme='dark'] .navbar .navbar__logo {
-content: url(../../static/img/shaft_white.svg)
-}
+
 
 /* ----- Search UI enhancements ----- */
 
@@ -350,6 +348,16 @@ content: url(../../static/img/shaft_white.svg)
 }
 
 @media (max-width: 576px) {
+  .navbar__brand {
+    flex-shrink: 0;
+  }
+
+  .navbar__logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
   .navbar__items--right {
     padding-right: 3rem;
   }
@@ -360,6 +368,10 @@ content: url(../../static/img/shaft_white.svg)
   .navbar__items--right > .header-github-link {
     font-size: 0;
   }
+
+  .navbar__items--right > .header-github-link svg {
+    display: none;
+  }
 }
 
 /* Infima narrows .navbar__search-input to 9rem (144px) between 577-996px
@@ -369,9 +381,16 @@ content: url(../../static/img/shaft_white.svg)
    *unfocused*; focused/expanded search below 997px still falls back to
    that same clipped 9rem. Guarantee a comfortable width everywhere the
    input can show text (issue #868 requirement 4). */
-@media (min-width: 577px) {
+@media (min-width: 577px) and (max-width: 996px), (min-width: 1360px) {
   .navbar__search-input {
     min-width: 13rem !important;
+  }
+}
+
+@media (min-width: 997px) and (max-width: 1359px) {
+  .navbar__search-input {
+    min-width: 9.5rem !important;
+    width: 9.5rem !important;
   }
 }
 
@@ -621,10 +640,59 @@ input[aria-label='Search']:focus-visible {
 }
 [data-theme='dark'] .navbar-sidebar .menu__link.navbar-get-started { color: var(--site-color-deep); }
 
-/* #1128: keep the three footer link columns side by side on phones. */
+html.plugin-id-chaos,
+html.plugin-id-chaos body,
+[data-product='chaos'] {
+  --ifm-color-primary: var(--b-accent);
+  --ifm-color-primary-darkest: #8f0f1e;
+  --site-color-primary: var(--b-accent);
+  --site-color-primary-rgb: 200, 25, 46;
+  color: var(--b-fg);
+}
+
+html.plugin-id-chaos[data-theme='dark'],
+html.plugin-id-chaos[data-theme='dark'] body,
+[data-theme='dark'] [data-product='chaos'] {
+  --ifm-color-primary-darkest: #ff8794;
+  --site-color-primary-rgb: 255, 92, 108;
+  color: var(--b-fg);
+}
+
+html.plugin-id-shaft,
+html.plugin-id-shaft body,
+[data-product='shaft'] {
+  --ifm-color-primary: var(--b-accent);
+  --site-color-primary: var(--b-accent);
+  color: var(--b-fg);
+}
+
+@media (min-width: 997px) {
+  .navbar__inner { flex-wrap: nowrap; }
+  .navbar__brand { flex-shrink: 0; margin-right: 0.5rem; }
+  .navbar__title { overflow: visible; text-overflow: clip; }
+  .navbar__item.navbar__link { white-space: nowrap; font-size: 0.85rem; padding: 0.25rem 0.4rem; }
+}
+
+@media (min-width: 997px) and (max-width: 1180px) {
+  .navbar__title { display: none; }
+  .navbar__item.navbar__link { font-size: 0.8125rem; padding: 0.25rem 0.32rem; }
+}
+
+@media (min-width: 997px) and (max-width: 1120px) {
+  .navbar__search-input { min-width: 7.5rem !important; width: 7.5rem !important; }
+  .navbar__item.navbar__link { font-size: 0.79rem; padding: 0.25rem 0.25rem; }
+  .sponsorship-link::before { width: 16px; height: 16px; margin-right: 0.25rem; }
+}
+
+@media (max-width: 480px) {
+  .navbar__title { display: none; }
+}
+
+/* #1128 / #1225: keep footer columns aligned while wrapping cleanly on narrow phones (320px+). */
 @media (max-width: 996px) {
-  .footer__links > .row { flex-wrap: nowrap; }
-  .footer__links .footer__col { flex: 1 1 0; min-width: 0; margin-bottom: 1rem; }
+  .footer__links > .row { flex-wrap: wrap; gap: 0.75rem 0; }
+  .footer__links .footer__col { flex: 1 1 8.5rem; max-width: 100%; min-width: 0; margin-bottom: 1rem; }
+  .footer__link-item { overflow-wrap: anywhere; }
 }
 
 /* #1128: Font Awesome injects its sizing CSS from JavaScript after hydration.

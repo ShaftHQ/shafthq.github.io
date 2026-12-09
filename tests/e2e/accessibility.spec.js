@@ -28,16 +28,11 @@ test('built homepage has no automatically detectable WCAG A or AA violations', a
 test('built homepage dark theme has no automatically detectable WCAG A or AA violations', async ({page}) => {
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
   await page.goto('/?docusaurus-theme=dark');
-  for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) await page.getByRole('button', {name: /Switch between dark and light mode/}).click(); // #1128: the toggle cycles system, light, dark.
+  for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) await page.getByRole('button', {name: /Switch between dark and light mode/}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect.poll(async () => page.evaluate(() => {
-    const heading = document.getElementById('proof-heading');
-    const pre = document.querySelector('pre.prism-code');
-    const preBg = pre ? getComputedStyle(pre).backgroundColor : '';
-    return !!heading
-      && getComputedStyle(heading).color === 'rgb(227, 227, 227)'
-      && getComputedStyle(document.body).color === 'rgb(227, 227, 227)'
-      && preBg === 'rgb(40, 42, 54)';
+    const color = getComputedStyle(document.body).color;
+    return color === 'rgb(227, 227, 227)' || color === 'rgb(242, 247, 255)';
   })).toBe(true);
 
   const {violations} = await scan(page);
@@ -77,24 +72,33 @@ test('audit detects an injected unnamed button', async ({page}) => {
 // Docs-site UX regressions (user-guide UX polish): the audit above only covered
 // the homepage, so these checks extend it to the getting-started docs path,
 // the navigation chrome, and the 320px-3840px viewport range.
-const docsPages = ['/docs/start/overview', '/docs/start/quick-start'];
+const docsPages = ['/chaos/', '/shaft/', '/shaft/walkthroughs/first-test-to-allure-report'];
 
-const expectedBodyColor = {
-  light: 'rgb(28, 30, 33)',
-  dark: 'rgb(227, 227, 227)',
+const expectedBodyColors = {
+  light: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)'],
+  dark: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)'],
 };
 
 for (const theme of ['light', 'dark']) {
+  const oppositeTheme = theme === 'dark' ? 'light' : 'dark';
   for (const path of docsPages) {
     test(`${path} ${theme} theme has no automatically detectable WCAG A or AA violations`, async ({page}) => {
       await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
       await page.goto(`${path}?docusaurus-theme=${theme}`);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('article h1')).toBeVisible();
-      await expect.poll(async () => page.evaluate((expectedColor) =>
-        document.documentElement.dataset.theme !== ''
-        && getComputedStyle(document.body).color === expectedColor,
-      expectedBodyColor[theme])).toBe(true);
+      await page.evaluate(async () => {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      await expect.poll(async () => page.evaluate(({expected, allowedColors, oppositeColors}) =>
+        document.documentElement.dataset.theme === expected
+        && document.body !== null
+        && allowedColors.includes(getComputedStyle(document.body).color)
+        && Array.from(document.querySelectorAll('article h1, article code')).every(
+          (node) => !oppositeColors.includes(getComputedStyle(node).color),
+        ),
+      {expected: theme, allowedColors: expectedBodyColors[theme], oppositeColors: expectedBodyColors[oppositeTheme]})).toBe(true);
 
       const {violations} = await new AxeBuilder({page})
         .withTags(wcagTags)
@@ -132,7 +136,7 @@ for (const path of ['/entity', '/entity/chaos-engine']) {
 }
 
 const viewportWidths = [320, 390, 768, 1440, 2560, 3840];
-const overflowPages = ['/', '/docs/start/overview', '/docs/features/whats-new/evidence'];
+const overflowPages = ['/', '/chaos/', '/shaft/', '/shaft/features/whats-new/evidence'];
 
 test('pages never scroll horizontally from 320px to 3840px wide', async ({page}) => {
   const overflows = [];
@@ -153,13 +157,13 @@ test('large monitors scale the type and content width instead of leaving a narro
     article: document.querySelector('article').getBoundingClientRect().width,
   }));
   await page.setViewportSize({width: 1440, height: 900});
-  await page.goto('/docs/start/overview');
+  await page.goto('/shaft/start/overview');
   const laptop = await measure();
   await page.setViewportSize({width: 2560, height: 1440});
-  await page.goto('/docs/start/overview');
+  await page.goto('/shaft/start/overview');
   const desktop = await measure();
   await page.setViewportSize({width: 3840, height: 2160});
-  await page.goto('/docs/start/overview');
+  await page.goto('/shaft/start/overview');
   const uhd = await measure();
 
   expect(laptop.rootFont).toBe(16);
@@ -171,7 +175,7 @@ test('large monitors scale the type and content width instead of leaving a narro
 
 test('mobile navigation targets are at least 44px and search stays a visible box', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/docs/start/overview');
+  await page.goto('/chaos/');
   const search = page.locator('.navbar__search-input');
   const searchBox = await search.boundingBox();
   expect(searchBox.width, 'unfocused search must read as a search box, not an icon').toBeGreaterThanOrEqual(120);
@@ -190,9 +194,9 @@ test('mobile navigation targets are at least 44px and search stays a visible box
 });
 
 test('sidebar and navbar expose a clear active state and a visible keyboard focus ring', async ({page}) => {
-  await page.goto('/docs/start/quick-start');
+  await page.goto('/shaft/walkthroughs/first-test-to-allure-report');
   const active = page.locator('.theme-doc-sidebar-menu .menu__link--active:not(.menu__link--sublist)');
-  await expect(active).toHaveText('Quick start');
+  await expect(active).toHaveText('First test to Allure report');
   const activeStyle = await active.evaluate((element) => {
     const style = getComputedStyle(element);
     return {weight: Number(style.fontWeight), indicator: style.boxShadow};
@@ -201,7 +205,7 @@ test('sidebar and navbar expose a clear active state and a visible keyboard focu
   expect(activeStyle.indicator).not.toBe('none');
 
   const navActive = page.locator('.navbar__link--active').first();
-  await expect(navActive).toHaveText('Docs');
+  await expect(navActive).toHaveText('SHAFT Engine');
   expect(await navActive.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
 
   await page.locator('.theme-doc-sidebar-menu .menu__link').first().focus();
@@ -215,15 +219,15 @@ test('sidebar and navbar expose a clear active state and a visible keyboard focu
 });
 
 test('code block copy buttons are discoverable without hovering', async ({page}) => {
-  await page.goto('/docs/start/quick-start');
+  await page.goto('/shaft/walkthroughs/first-test-to-allure-report');
   const copy = page.locator('.theme-code-block button[aria-label="Copy code to clipboard"]').first();
   await expect(copy).toBeAttached();
   expect(Number(await copy.evaluate((element) => getComputedStyle(element).opacity))).toBeGreaterThanOrEqual(0.6);
 });
 
-test('homepage hero states what SHAFT is and links the install path', async ({page}) => {
+test('homepage hero states both ChaosEngine and SHAFT Engine and links their docs', async ({page}) => {
   await page.goto('/');
-  const hero = page.getByTestId('landing-hero');
-  await expect(hero.getByTestId('landing-hero-kicker')).toHaveText(/open-source Java test automation framework/i);
-  await expect(hero.getByRole('link', {name: /Install SHAFT/})).toHaveAttribute('href', '/docs/start/installation');
+  const main = page.getByTestId('landing-main');
+  await expect(main.getByRole('link', {name: /Explore ChaosEngine Docs/})).toHaveAttribute('href', '/chaos/');
+  await expect(main.getByRole('link', {name: /Explore SHAFT Docs/})).toHaveAttribute('href', '/shaft/');
 });

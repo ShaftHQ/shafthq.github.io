@@ -46,12 +46,29 @@ export function HealCommand(): JSX.Element {
   return <CodeBlock language="bash">{snippets.heal}</CodeBlock>;
 }
 
+export function DoctorCommand(): JSX.Element {
+  return <CodeBlock language="bash">{snippets.doctor ?? 'shaft-cli --stateless doctor --json'}</CodeBlock>;
+}
+
 export function FirstRunCommand(): JSX.Element {
   return <CodeBlock language="bash">{snippets.firstRunCommand}</CodeBlock>;
 }
 
 export function ReflectionReceiptCommand(): JSX.Element {
   return <CodeBlock language="bash">{snippets.reflectionReceiptCommand}</CodeBlock>;
+}
+
+export function ChaosInstallCommands(): JSX.Element {
+  return (
+    <>
+      <CodeBlock language="bash" title="macOS and Linux">
+        {snippets.chaosEngineInstall.posix}
+      </CodeBlock>
+      <CodeBlock language="powershell" title="Windows PowerShell">
+        {snippets.chaosEngineInstall.windows}
+      </CodeBlock>
+    </>
+  );
 }
 
 export function ChaosEngineOperatorCommands(): JSX.Element {

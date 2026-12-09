@@ -7,11 +7,11 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'u
 
 // The guide is split by Diátaxis page type (#1079); the contract covers the whole set.
 const infrastructure = [
-  'docs/start/local-infrastructure.mdx',
-  'docs/start/local-infrastructure/mobile.mdx',
-  'docs/start/local-infrastructure/services.mdx',
-  'docs/start/local-infrastructure/previews.mdx',
-  'docs/start/local-infrastructure/reference.mdx',
+  'docs-shaft/start/local-infrastructure.mdx',
+  'docs-shaft/start/local-infrastructure/mobile.mdx',
+  'docs-shaft/start/local-infrastructure/services.mdx',
+  'docs-shaft/start/local-infrastructure/previews.mdx',
+  'docs-shaft/start/local-infrastructure/reference.mdx',
 ].map(read).join('\n');
 const normalized = infrastructure.replace(/\s+/g, ' ');
 
@@ -165,13 +165,13 @@ assert(
   'Doctor/MCP doctor managed-local status must not be said to list the reviewed pin table.',
 );
 
-const doctor = read('docs/agentic/doctor.mdx');
-const providers = read('docs/agentic/providers.md');
-const heal = read('docs/agentic/heal.mdx');
-const capture = read('docs/agentic/capture.md');
-const cli = read('docs/agentic/cli.md');
-const intellij = read('docs/agentic/intellij.md');
-const mcp = read('docs/agentic/mcp.mdx');
+const doctor = read('docs-shaft/agentic/doctor.mdx');
+const providers = read('docs-shaft/agentic/providers.md');
+const heal = read('docs-shaft/agentic/heal.mdx');
+const capture = read('docs-shaft/agentic/capture.md');
+const cli = read('docs-shaft/agentic/cli.md');
+const intellij = read('docs-shaft/agentic/intellij.md');
+const mcp = read('docs-shaft/agentic/mcp.mdx');
 for (const [name, body] of [
   ['Doctor', doctor],
   ['providers', providers],
@@ -182,7 +182,7 @@ for (const [name, body] of [
   ['MCP', mcp],
 ]) {
   assert(
-    body.includes('/docs/start/local-infrastructure/previews#inventory-defaults-and-troubleshooting'),
+    body.includes('/shaft/start/local-infrastructure/previews#inventory-defaults-and-troubleshooting'),
     `${name} must link to the managed local AI inventory and troubleshooting section.`,
   );
 }
@@ -265,9 +265,9 @@ assert(
   'Providers must not say Status/setup list the reviewed pin-table fields.',
 );
 
-const locators = read('docs/reference/actions/GUI/Locators_And_Self_Healing.md');
+const locators = read('docs-shaft/reference/actions/GUI/Locators_And_Self_Healing.md');
 assert(
-  locators.includes('/docs/start/local-infrastructure/services#install-managed-healenium'),
+  locators.includes('/shaft/start/local-infrastructure/services#install-managed-healenium'),
   'The Healenium locators page must link to the managed Healenium setup flow.',
 );
 assert(
@@ -275,9 +275,9 @@ assert(
   'The Healenium locators Related list must include the managed setup page.',
 );
 
-const browserstack = read('docs/integrations/browserstack.md');
+const browserstack = read('docs-shaft/integrations/browserstack.md');
 assert(
-  browserstack.includes('/docs/start/local-infrastructure/services#install-managed-browserstack-local'),
+  browserstack.includes('/shaft/start/local-infrastructure/services#install-managed-browserstack-local'),
   'The BrowserStack integration page must link to the managed Local tunnel setup flow.',
 );
 assert(

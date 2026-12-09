@@ -1,0 +1,38 @@
+---
+id: maven-and-jdk25
+title: Maven and JDK 25 setup
+description: Install JDK 25 LTS and Maven 3.9+, import io.github.shafthq:shaft-bom, and generate a new project.
+keywords: [Java 25, JDK 25, Maven 3.9, shaft-bom, project generator]
+---
+
+import { EngineDependencies, FirstRunNoOpenCommand, ReleaseFacts } from '@site/src/components/DocSnippets';
+
+# Maven and JDK 25 setup
+
+SHAFT Engine builds and executes on Java 25 LTS and Maven 3.9+.
+
+## Supported baseline
+
+<ReleaseFacts />
+
+Verify your local toolchain before running Maven:
+
+```bash
+java -version && mvn -version
+```
+
+## Add shaft-bom to pom.xml
+
+<EngineDependencies />
+
+## Verify headless execution
+
+<FirstRunNoOpenCommand />
+
+Need a pre-wired starter repository? Open the [SHAFT Project Generator](/project-generator) to export a ready-to-run Maven archive.
+
+## Related
+
+- [First test to Allure report](/shaft/walkthroughs/first-test-to-allure-report)
+- [Agentic installer](/shaft/install/agentic-installer)
+- [Properties generator and reference](/shaft/reference/properties/)

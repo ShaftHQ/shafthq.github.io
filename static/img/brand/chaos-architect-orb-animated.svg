@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1024 1024" role="img" aria-label="Chaos Architect Animated Seal (dark)">
+  <style>
+    .orb-bg { fill: #06080D; stroke: #FF3B4D; stroke-width: 26; }
+    .orb-armor { fill: #F2F7FF; }
+    .orb-core { fill: #FF3B4D; transform-origin: 548px 486px; }
+    .orb-ring { fill: none; stroke: #FF3B4D; stroke-width: 16; opacity: 0.38; transform-origin: 548px 486px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .orb-core { animation: corePulse 2.4s ease-in-out infinite; }
+      .orb-ring { animation: ringWave 2.4s ease-out infinite; }
+    }
+    @keyframes corePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.13); opacity: 0.88; } }
+    @keyframes ringWave { 0% { transform: scale(0.85); opacity: 0.65; } 100% { transform: scale(1.9); opacity: 0; } }
+  </style>
+  <rect class="orb-bg" x="24" y="24" width="976" height="976" rx="220"/>
+  <circle class="orb-ring" cx="548" cy="486" r="108"/>
+  <g data-geometry="quantum-mandate-v4">
+    <path class="orb-armor" d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z"/>
+    <path class="orb-armor" d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z"/>
+    <path class="orb-core" d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z"/>
+    <path class="orb-armor" d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z"/>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" role="img" aria-label="SHAFT ExecutionSummary v2 and Allure 3 Evidence (light theme)">
+  <rect width="880" height="320" rx="14" fill="#F5FDFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="18" y="16" width="844" height="48" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <g transform="translate(30 24) scale(0.031)">
+    <path fill="#006EC0" fill-rule="evenodd" d="M342 77L301 94L275 108L237 134L210 157L183 185L157 218L137 250L120 284L107 317L99 346L78 397L66 440L58 485L54 539L56 588L66 648L80 693L79 696L57 669L66 692L94 744L141 807L142 806L183 845L210 866L253 893L310 920L348 933L392 944L432 950L453 951L488 962L541 970L589 970L635 964L671 955L712 940L741 926L780 902L813 876L842 848L865 821L888 788L904 760L922 720L933 687L942 649L947 607L955 578L962 540L966 499L966 451L961 404L950 354L938 320L939 317L959 341L952 323L935 290L914 257L885 220L852 187L818 159L789 139L746 115L717 102L678 88L645 79L595 70L560 67L515 67L479 70L437 77L392 89L392 87L411 78L462 59L434 59L404 62L377 67ZM655 217L694 241L722 262L766 304L786 328L809 361L828 395L845 435L859 484L867 541L867 586L860 637L845 663L818 701L795 728L766 757L724 791L692 812L655 832L609 851L577 861L525 872L473 877L438 877L392 873L344 864L297 850L262 836L222 816L179 789L150 767L119 739L110 699L104 650L103 592L106 571L119 605L134 636L158 675L178 701L224 748L255 772L287 792L321 809L358 823L397 833L430 838L464 840L503 838L562 826L489 817L428 800L376 777L329 748L288 714L262 687L239 658L217 624L204 599L185 548L187 548L200 576L222 610L236 627L258 649L271 659L248 608L238 577L230 542L225 500L225 464L229 428L242 379L252 355L265 331L290 297L313 274L337 255L370 236L416 219L464 211L512 211L562 219L604 232L650 253L692 280L699 282L702 278L692 262L672 237L653 218ZM512 146L544 142L589 142L646 148L679 155L726 169L761 183L799 202L835 224L874 253L904 281L911 312L917 355L919 419L916 418L902 387L886 360L858 322L825 287L777 249L754 235L702 211L662 199L621 193L592 175L569 164L539 153Z"/>
+    <path fill="#102A31" d="M323 289L298 316L275 351L264 374L254 402L245 444L242 491L247 534L257 576L271 615L275 619L648 698L671 705L691 726L691 752L685 761L669 777L606 829L608 831L647 815L700 785L748 749L780 718L805 688L822 663L822 587L819 580L811 573L770 562L332 468L315 460L301 446L298 440L298 419L300 414L319 396L336 391L800 391L802 389L800 382L776 345L751 314L720 284L717 284L714 289L704 297L686 297L648 274L344 274Z"/>
+  </g>
+  <text x="74" y="45" fill="#102A31" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">SHAFT ExecutionSummary v2 · Allure 3 Evidence Bundle</text>
+  <rect x="698" y="26" width="146" height="28" rx="14" fill="#DCFCE7"/>
+  <text x="771" y="44" text-anchor="middle" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">12 / 12 PASSED</text>
+
+  <rect x="18" y="78" width="496" height="224" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="36" y="104" fill="#006EC0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">STEP TIMELINE · CheckoutFlowTest.verifyOrderReceipt (1.84s)</text>
+  <text x="36" y="134" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
+  <text x="92" y="134" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Browser.navigateToURL("https://shop.example/cart")</text>
+  <text x="36" y="164" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
+  <text x="92" y="164" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Element.click(hasRole(BUTTON).and.hasText("Pay"))</text>
+  <text x="36" y="194" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
+  <text x="92" y="194" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">API.graphQL(ORDER_QUERY).assertStatusCode(200)</text>
+  <text x="36" y="224" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
+  <text x="92" y="224" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Validations.assertThat().element(receipt).exists()</text>
+  <text x="36" y="278" fill="#47596A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Attached: BiDi HAR · Playwright Trace · DOM Snapshot · Video</text>
+
+  <rect x="530" y="78" width="332" height="224" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="548" y="104" fill="#006EC0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">HEALER v2 · EXPLAINABLE PATCH CARD</text>
+  <rect x="548" y="118" width="296" height="96" rx="8" fill="#F1F5F9"/>
+  <text x="560" y="144" fill="#EF4444" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">- By.id("legacy-submit-btn")</text>
+  <text x="560" y="170" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">+ SHAFT.GUI.Locator.hasRole("button")</text>
+  <text x="560" y="192" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">    .hasAccessibleName("Pay Now")</text>
+  <rect x="548" y="228" width="296" height="54" rx="8" fill="#EFF6FF"/>
+  <text x="562" y="250" fill="#102A31" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">Confidence: 0.98 (ARIA + Visual ROI)</text>
+  <text x="562" y="270" fill="#47596A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Apply: shaft-cli heal --apply</text>
+</svg>

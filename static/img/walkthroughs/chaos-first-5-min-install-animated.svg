@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" role="img" aria-label="ChaosEngine First 5 Minutes Animated Terminal Walkthrough">
+  <style>
+    .term { fill: #06080D; stroke: #2F7DFF; stroke-width: 1.4; }
+    .cmd { fill: #61D4FF; font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .w { fill: #F2F7FF; font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .d { fill: #9FB0C7; font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .g { fill: #22C55E; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media (prefers-reduced-motion: no-preference) {
+      .st1 { animation: w1 6s infinite; }
+      .st2 { animation: w2 6s infinite; }
+      .st3 { animation: w3 6s infinite; }
+    }
+    @keyframes w1 { 0%, 15% { opacity: 1; } 20%, 30% { opacity: 0.25; } 38%, 100% { opacity: 1; } }
+    @keyframes w2 { 0%, 15% { opacity: 1; } 20%, 52% { opacity: 0.25; } 62%, 100% { opacity: 1; } }
+    @keyframes w3 { 0%, 15% { opacity: 1; } 20%, 74% { opacity: 0.2; } 85%, 100% { opacity: 1; } }
+  </style>
+  <rect class="term" x="1" y="1" width="918" height="328" rx="12"/>
+  <text class="cmd" x="26" y="34">$ curl -fsSL https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh | bash</text>
+  <g transform="translate(26 52) scale(0.082)" data-geometry="quantum-mandate-v4">
+    <path d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z" fill="#F2F7FF"/>
+    <path d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z" fill="#F2F7FF"/>
+    <path d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z" fill="#FF3B4D"/>
+    <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#F2F7FF"/>
+  </g>
+  <text class="w" x="132" y="74" font-weight="700">ChaosEngine 1.20261209.1 · Scope: user (global protection active)</text>
+  <text class="d" x="132" y="96">Source   ShaftHQ/chaosengine-harness@main</text>
+  <text class="d" x="132" y="116">Runtime  uv-managed Python 3.14.2 (rootless user-space)</text>
+
+  <g class="st1">
+    <text class="g" x="30" y="164">[✓]</text><text class="w" x="64" y="164">Resolve &amp; download verified release payload           00:03</text>
+    <text class="g" x="30" y="188">[✓]</text><text class="w" x="64" y="188">Provision Python 3.14 + Graphify + MemPalace + Memory  00:19</text>
+  </g>
+  <g class="st2">
+    <text class="g" x="30" y="212">[✓]</text><text class="w" x="64" y="212">Activate 10 detected AI CLI &amp; IDE host adapters        00:04</text>
+    <text class="g" x="30" y="236">[✓]</text><text class="w" x="64" y="236">Verify installation &amp; stores health                    00:02</text>
+  </g>
+  <g class="st3">
+    <rect x="26" y="256" width="868" height="50" rx="8" fill="#10141C" stroke="#22C55E" stroke-width="1.4"/>
+    <text class="g" x="44" y="286">✓ Doctor healthy (20/20) · Ready! Open Claude Code, Codex, Gemini CLI, Cursor, or Copilot in any repo.</text>
+  </g>
+</svg>

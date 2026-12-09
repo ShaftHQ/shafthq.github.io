@@ -1,0 +1,47 @@
+---
+id: local-and-cloud-infra
+title: Local and cloud test infrastructure
+description: Provision managed Android emulators, Playwright browsers, Lighthouse, local AI models, and BrowserStack/Grid cloud execution.
+keywords: [Android SDK, Appium, Playwright, Lighthouse, BrowserStack, Selenium Grid, local AI]
+---
+
+import {
+  AndroidSetupCommands,
+  LighthouseSetupCommands,
+  ManagedLocalAiSetupCommands,
+  PlaywrightSetupCommands,
+} from '@site/src/components/DocSnippets';
+
+# Local and cloud test infrastructure
+
+Use `shaft-cli setup` for deterministic, SHA-256 plan-approved provisioning of local mobile, browser, audit, and AI dependencies, or connect remote Selenium Grid and BrowserStack runners.
+
+Check current setup status across profiles:
+
+```bash
+shaft-cli setup status --json
+```
+
+## Managed Android and Appium
+
+<AndroidSetupCommands />
+
+## Managed Playwright browsers
+
+<PlaywrightSetupCommands />
+
+## Managed Lighthouse
+
+<LighthouseSetupCommands />
+
+## Managed local AI runtime
+
+<ManagedLocalAiSetupCommands />
+
+For remote cloud capabilities and BrowserStack Local tunnels, inspect the [BrowserStack integration guide](/shaft/integrations/browserstack) and [local infrastructure reference](/shaft/start/local-infrastructure/reference).
+
+## Related
+
+- [Mobile and Flutter testing](/shaft/guides/mobile-and-flutter)
+- [Web testing guide](/shaft/guides/web-testing)
+- [Properties reference](/shaft/reference/properties/)

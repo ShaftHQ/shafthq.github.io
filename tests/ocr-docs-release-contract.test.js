@@ -6,19 +6,19 @@ const root = path.resolve(__dirname, '..');
 const managedPreviewStart = '<!-- managed-ocr-preview:start -->';
 const managedPreviewEnd = '<!-- managed-ocr-preview:end -->';
 const managedPreviewPages = [
-  'docs/start/local-infrastructure/previews.mdx',
-  'docs/integrations/ocr.md',
+  'docs-shaft/start/local-infrastructure/previews.mdx',
+  'docs-shaft/integrations/ocr.md',
 ];
 const currentGuidanceFiles = [
-  'docs/features/modules.md',
-  'docs/integrations/ocr.md',
-  'docs/reference/properties/PropertiesList.mdx',
-  'docs/start/local-infrastructure.mdx',
-  'docs/start/local-infrastructure/mobile.mdx',
-  'docs/start/local-infrastructure/previews.mdx',
-  'docs/start/local-infrastructure/reference.mdx',
-  'docs/start/local-infrastructure/services.mdx',
-  'docs/testing/mobile.md',
+  'docs-shaft/features/modules.md',
+  'docs-shaft/integrations/ocr.md',
+  'docs-shaft/reference/properties/PropertiesList.mdx',
+  'docs-shaft/start/local-infrastructure.mdx',
+  'docs-shaft/start/local-infrastructure/mobile.mdx',
+  'docs-shaft/start/local-infrastructure/previews.mdx',
+  'docs-shaft/start/local-infrastructure/reference.mdx',
+  'docs-shaft/start/local-infrastructure/services.mdx',
+  'docs-shaft/testing/mobile.md',
   'src/data/properties-catalog.json',
 ];
 
@@ -57,7 +57,7 @@ assert(!/Managed installation is currently available[^.]*\bOCR\b/s.test(currentG
 assert(!/missing models? (?:still )?require(?:s)? (?:an )?(?:explicitly )?reviewed setup/i.test(currentGuidance),
   'Current OCR property guidance must retain the released first-use download behavior.');
 
-const ocrGuide = currentByFile.get('docs/integrations/ocr.md');
+const ocrGuide = currentByFile.get('docs-shaft/integrations/ocr.md');
 assert.match(ocrGuide, /:::warning\[Preview: module not released\]/,
   'The OCR guide must visibly identify the module itself as unreleased.');
 assert.match(ocrGuide, /not included in the\s+current published SHAFT release/i,
@@ -65,7 +65,7 @@ assert.match(ocrGuide, /not included in the\s+current published SHAFT release/i,
 assert(ocrGuide.indexOf('Preview: module not released') < ocrGuide.indexOf('## Add the module'),
   'The module-release warning must appear before dependency instructions.');
 
-const moduleGuide = currentByFile.get('docs/features/modules.md');
+const moduleGuide = currentByFile.get('docs-shaft/features/modules.md');
 const publishedArtifactMap = moduleGuide.slice(
   moduleGuide.indexOf('## Published artifact map'),
   moduleGuide.indexOf('## Feature-to-module map'));
@@ -89,7 +89,7 @@ for (const [file, {preview}] of splitPages) {
     `${file} must retain the future CLI verification workflow inside its preview.`);
 }
 
-const ocrPreview = splitPages.get('docs/integrations/ocr.md').preview;
+const ocrPreview = splitPages.get('docs-shaft/integrations/ocr.md').preview;
 assert.match(ocrPreview, /SetupSelection/,
   'The future selection-aware Java workflow must remain documented inside the preview.');
 const selectionWorkflow = ocrPreview.slice(ocrPreview.indexOf('SetupSelection'));
@@ -97,14 +97,14 @@ for (const operation of ['plan', 'status', 'verify', 'install']) {
   assert(selectionWorkflow.includes(`SHAFT.Infrastructure.${operation}`),
     `The future selection-aware Java workflow must retain SHAFT.Infrastructure.${operation}.`);
 }
-assert.match(splitPages.get('docs/start/local-infrastructure/previews.mdx').preview,
+assert.match(splitPages.get('docs-shaft/start/local-infrastructure/previews.mdx').preview,
   /current OCR first-use model flow/,
   'The infrastructure preview must route current users to executable OCR guidance.');
 
 assert.match(ocrGuide,
   /downloads?\s+missing\s+models?\s+on\s+first\s+use/i,
   'The OCR guide must explain the current first-use model download behavior.');
-const mobileGuide = currentByFile.get('docs/testing/mobile.md');
+const mobileGuide = currentByFile.get('docs-shaft/testing/mobile.md');
 assert.match(mobileGuide,
   /downloads?\s+missing\s+pinned\s+models?\s+on\s+first\s+use/i,
   'The mobile guide must retain an executable current OCR cache-warmup path.');
@@ -112,7 +112,7 @@ assert.match(mobileGuide, /unreleased source-preview OCR runtime/i,
   'The mobile guide must label its OCR runtime workflow as an unreleased source preview.');
 assert.match(mobileGuide, /only for source-build evaluation[\s\S]*containing SHAFT release is published/i,
   'The mobile guide must prevent released-project use before a containing release.');
-assert.match(currentByFile.get('docs/reference/properties/PropertiesList.mdx'),
+assert.match(currentByFile.get('docs-shaft/reference/properties/PropertiesList.mdx'),
   /shaft\.ocr\.downloadEnabled[^\n]*Allows[^\n]*download/i,
   'The property reference must describe current download consent accurately.');
 
