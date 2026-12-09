@@ -24,12 +24,12 @@ const {expect, test} = require('@playwright/test');
 test('anchor scroll self-corrects when a Mermaid diagram above the target renders slowly (cold cache, #859)', async ({page, context}) => {
   const client = await context.newCDPSession(page);
 
-  await page.goto('/');
-  const upgradePath = page.locator('a[href="/docs/start/quick-start#existing-project-upgrade"]').first();
+  await page.goto('/shaft/');
+  const upgradePath = page.locator('a[href="/shaft/start/quick-start#existing-project-upgrade"]').first();
   await upgradePath.scrollIntoViewIfNeeded();
 
   // Throttle CPU only for the navigation itself, so the click action and
-  // initial homepage hydration aren't affected -- this isolates the slowdown
+  // initial page hydration aren't affected -- this isolates the slowdown
   // to the target page's own rendering (including Mermaid), matching a real
   // slower device rather than a generally sluggish test browser. 2x reliably
   // pushes Mermaid's first render past the fixed retry schedule's 900ms
@@ -38,7 +38,7 @@ test('anchor scroll self-corrects when a Mermaid diagram above the target render
   await client.send('Emulation.setCPUThrottlingRate', {rate: 2});
   try {
     await Promise.all([
-      page.waitForURL('**/docs/start/quick-start#existing-project-upgrade'),
+      page.waitForURL('**/shaft/start/quick-start#existing-project-upgrade'),
       upgradePath.click(),
     ]);
 
@@ -70,14 +70,14 @@ test('anchor scroll self-corrects when a Mermaid diagram above the target render
 test('anchor auto-correction stops as soon as the user scrolls manually (no scroll-jacking)', async ({page, context}) => {
   const client = await context.newCDPSession(page);
 
-  await page.goto('/');
-  const upgradePath = page.locator('a[href="/docs/start/quick-start#existing-project-upgrade"]').first();
+  await page.goto('/shaft/');
+  const upgradePath = page.locator('a[href="/shaft/start/quick-start#existing-project-upgrade"]').first();
   await upgradePath.scrollIntoViewIfNeeded();
 
   await client.send('Emulation.setCPUThrottlingRate', {rate: 2});
   try {
     await Promise.all([
-      page.waitForURL('**/docs/start/quick-start#existing-project-upgrade'),
+      page.waitForURL('**/shaft/start/quick-start#existing-project-upgrade'),
       upgradePath.click(),
     ]);
 

@@ -8,8 +8,11 @@
 .docusaurus
 .cache-loader
 static/autobot-index.json
+static/chaos-index.json
 static/llms.txt
 static/llms-full.txt
+static/chaos/
+static/shaft/
 static/md/
 /graphify-out/
 TEST_REPORT.md

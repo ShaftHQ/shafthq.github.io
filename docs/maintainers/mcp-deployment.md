@@ -2,7 +2,7 @@
 id: mcp-deployment
 title: MCP publication and deployment
 description: Build, publish, and optionally host the SHAFT MCP server.
-slug: /maintainers/mcp-deployment
+slug: /mcp-deployment
 sidebar_position: 8
 tags: [maintainers, mcp, deployment]
 ---

@@ -2,7 +2,7 @@
 id: site-operations
 title: Documentation site operations
 description: Develop, validate, and deploy the canonical SHAFT documentation site.
-slug: /maintainers/site-operations
+slug: /site-operations
 sidebar_position: 2
 tags: [maintainers, docusaurus, cloudflare-workers, github-pages]
 ---

@@ -1,52 +1,200 @@
-import { onRequest as geminiProxy } from '../functions/api/gemini-proxy.js';
+import {
+  validateChaosRequest,
+  retrieveChaosEvidence,
+  buildGemini4Payload,
+  extractNonThoughtTextFromCandidate,
+} from '../shared/chaos-core.mjs';
 
-const allowedOrigins = new Set(['https://shafthq.github.io']);
-const corsHeaders = {
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Max-Age': '86400',
-};
+const ALLOWED_PROD_ORIGIN = 'https://shafthq.github.io';
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
+const ipWindows = new Map();
+let cachedIndex = null;
 
-function allowedOrigin(request) {
-  const origin = request.headers.get('Origin');
-  return allowedOrigins.has(origin) ? origin : null;
-}
-
-function withCors(request, response) {
-  const origin = allowedOrigin(request);
-  if (!origin) return response;
-
-  const headers = new Headers(response.headers);
-  headers.set('Access-Control-Allow-Origin', origin);
-  headers.set('Vary', 'Origin');
-  Object.entries(corsHeaders).forEach(([name, value]) => headers.set(name, value));
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
-function preflight(request) {
-  const headers = new Headers(corsHeaders);
-  const origin = allowedOrigin(request);
-  if (origin) {
-    headers.set('Access-Control-Allow-Origin', origin);
-    headers.set('Vary', 'Origin');
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const timestamps = (ipWindows.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (timestamps.length >= RATE_MAX_REQUESTS) {
+    ipWindows.set(ip, timestamps);
+    return false;
   }
-  return new Response(null, { status: 204, headers });
+  timestamps.push(now);
+  ipWindows.set(ip, timestamps);
+  return true;
+}
+
+function isOriginAllowed(origin, env) {
+  const isDev = env?.ENVIRONMENT === 'development';
+  return origin === ALLOWED_PROD_ORIGIN || (isDev && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || ''));
+}
+
+function corsHeaders(origin, env) {
+  const base = {
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Accept',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+  if (isOriginAllowed(origin, env)) {
+    return {
+      ...base,
+      'Access-Control-Allow-Origin': origin,
+    };
+  }
+  return base;
+}
+
+async function verifyTurnstile(token, ip, secret) {
+  if (!secret) return true;
+  if (!token) return false;
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ secret, response: token, remoteip: ip || '' }),
+  });
+  if (!res.ok) return false;
+  const data = await res.json();
+  return Boolean(data.success);
+}
+
+async function loadIndex(requestUrl, env) {
+  if (cachedIndex) return cachedIndex;
+  const origin = new URL(requestUrl).origin;
+  const assetRes = env?.ASSETS
+    ? await env.ASSETS.fetch(new Request(`${origin}/chaos-index.json`))
+    : await fetch(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`);
+  if (!assetRes.ok) throw new Error(`Unable to load chaos-index.json (${assetRes.status})`);
+  const parsed = await assetRes.json();
+  if (Array.isArray(parsed)) return parsed;
+  cachedIndex = parsed;
+  return cachedIndex;
 }
 
 export default {
-  async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
-    if (pathname === '/api/gemini-proxy') {
-      if (request.method === 'OPTIONS') {
-        return preflight(request);
-      }
-      return withCors(request, await geminiProxy({ request, env, ctx }));
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('Origin') || '';
+    const headers = corsHeaders(origin, env);
+
+    if (url.pathname === '/autobot-index.json') {
+      if (env?.ASSETS) return env.ASSETS.fetch(request);
+      return Response.redirect(`${url.origin}/chaos-index.json`, 301);
     }
-    return env.ASSETS.fetch(request);
+
+    if (url.pathname === '/api/chaos-chat' || url.pathname === '/api/gemini-proxy') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers });
+      }
+      if (request.method !== 'POST') {
+        return Response.json({ error: 'Method Not Allowed' }, { status: 405, headers });
+      }
+
+      if (!isOriginAllowed(origin, env)) {
+        return Response.json({ error: 'Forbidden Origin' }, { status: 403, headers });
+      }
+
+      const clientIp = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
+      if (!checkRateLimit(clientIp)) {
+        return Response.json({ error: 'Rate limit exceeded. Try again in 60 seconds.' }, { status: 429, headers });
+      }
+
+      let rawBody;
+      try {
+        rawBody = await request.json();
+      } catch {
+        return Response.json({ error: 'Malformed JSON body.' }, { status: 400, headers });
+      }
+
+      const validated = validateChaosRequest(rawBody);
+      if (!validated.ok) {
+        return Response.json({ error: validated.error }, { status: validated.status, headers });
+      }
+
+      const turnstileOk = await verifyTurnstile(validated.value.turnstileToken, clientIp, env?.TURNSTILE_SECRET_KEY);
+      if (!turnstileOk) {
+        return Response.json({ error: 'Turnstile verification failed.' }, { status: 403, headers });
+      }
+
+      if (!env?.GEMINI_API_KEY) {
+        return Response.json({ error: 'GEMINI_API_KEY is not configured.' }, { status: 503, headers });
+      }
+
+      const indexData = await loadIndex(request.url, env);
+      const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
+      const sources = retrieveChaosEvidence(chunks, validated.value);
+      const { model, body } = buildGemini4Payload({ request: validated.value, sources });
+
+      const upstream = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${env.GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+      );
+
+      if (!upstream.ok || !upstream.body) {
+        return Response.json({ error: `Upstream model HTTP ${upstream.status}` }, { status: 502, headers });
+      }
+
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+      let fullAnswer = '';
+      let sseBuffer = '';
+
+      const stream = new TransformStream({
+        start(controller) {
+          const publicSources = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
+          controller.enqueue(
+            encoder.encode(`event: sources\ndata: ${JSON.stringify({ model, sources: publicSources })}\n\n`),
+          );
+        },
+        transform(chunk, controller) {
+          sseBuffer += decoder.decode(chunk, { stream: true });
+          const lines = sseBuffer.split('\n');
+          sseBuffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const candidate = parsed?.candidates?.[0];
+              const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
+              if (sawThought && !visibleText) {
+                controller.enqueue(encoder.encode(`event: status\ndata: {"phase":"reasoning"}\n\n`));
+              }
+              if (visibleText) {
+                fullAnswer += visibleText;
+                controller.enqueue(encoder.encode(`event: delta\ndata: ${JSON.stringify({ text: visibleText })}\n\n`));
+              }
+            } catch {
+              // Ignore partial non-JSON keepalive comments
+            }
+          }
+        },
+        flush(controller) {
+          const validRefs = new Set(sources.map((s) => s.ref));
+          const citedRefs = Array.from(new Set(fullAnswer.match(/S\d+/g) || [])).filter((r) => validRefs.has(r));
+          controller.enqueue(
+            encoder.encode(
+              `event: done\ndata: ${JSON.stringify({ model, citedRefs, grounded: sources.length > 0 })}\n\n`,
+            ),
+          );
+        },
+      });
+
+      upstream.body.pipeTo(stream.writable);
+      return new Response(stream.readable, {
+        status: 200,
+        headers: {
+          ...headers,
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+        },
+      });
+    }
+
+    return env?.ASSETS ? env.ASSETS.fetch(request) : new Response('Not Found', { status: 404 });
   },
 };

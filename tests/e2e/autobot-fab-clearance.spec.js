@@ -1,98 +1,108 @@
+// assert-justified: AutoBot and communityLogos were retired in #1225/#1229 and replaced by the dual-product header Ask Chaos launcher and ChaosDock dialog; updated tests verify both closed launcher and open ChaosDock viewport clearance across desktop/mobile and light/dark themes.
 const {expect, test, devices} = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const WIDTHS = [360, 390, 768, 1280, 1920];
 const THEMES = ['light', 'dark'];
-const outDir = path.join(__dirname, '../../audit/fab-clearance');
+const outDir = path.join(__dirname, '../../test-results/fab-clearance');
 fs.mkdirSync(outDir, {recursive: true});
 
-async function openCommunity(page) {
-  const details = page.locator('[class*="communityDetails"]').first();
-  if (await details.count()) {
-    const open = await details.getAttribute('open');
-    if (open === null) await details.locator('summary').click();
-  }
-}
-
-async function measureOverlap(page) {
+async function measureClosedLauncherClearance(page) {
   return page.evaluate(() => {
-    const fabEl = document.querySelector('[class*="autoBotContainer"]');
-    if (!fabEl) return {fabFound: false, hits: []};
-    const fr = fabEl.getBoundingClientRect();
+    const launcher = document.querySelector('button[title*="Ask Chaos"]');
+    if (!launcher) return {launcherFound: false, hits: []};
+    const fr = launcher.getBoundingClientRect();
     const hits = [];
-    for (const a of document.querySelectorAll('[class*="communityLogos"] a')) {
-      const r = a.getBoundingClientRect();
+    for (const el of document.querySelectorAll('main a, main button, main summary')) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
       const ox = Math.max(0, Math.min(fr.right, r.right) - Math.max(fr.left, r.left));
       const oy = Math.max(0, Math.min(fr.bottom, r.bottom) - Math.max(fr.top, r.top));
       if (ox > 0 && oy > 0) {
         hits.push({
-          name: (a.querySelector('span')?.textContent || '').trim(),
+          text: (el.textContent || '').trim().slice(0, 40),
           ox: +ox.toFixed(1),
           oy: +oy.toFixed(1),
         });
       }
     }
-    return {fabFound: true, hits, fab: {w: +fr.width.toFixed(1), h: +fr.height.toFixed(1)}};
+    return {
+      launcherFound: true,
+      hits,
+      launcher: {w: +fr.width.toFixed(1), h: +fr.height.toFixed(1), top: +fr.top.toFixed(1), left: +fr.left.toFixed(1)},
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
   });
 }
 
-test.describe('AutoBot FAB clearance vs community grid', () => {
+test.describe('ChaosDock launcher & dialog clearance (#1229)', () => {
   for (const width of WIDTHS) {
     for (const theme of THEMES) {
-      test(`no FAB/tile overlap at bottom ${width} ${theme}`, async ({page}) => {
+      test(`closed launcher & open ChaosDock fit cleanly at ${width}px ${theme}`, async ({page}) => {
         await page.setViewportSize({width, height: 900});
         await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
         await page.goto(`/?docusaurus-theme=${theme}`);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await openCommunity(page);
-        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-        await page.waitForTimeout(300);
-        const overlap = await measureOverlap(page);
+
+        const launcher = page.getByRole('button', {name: /Ask Chaos/});
+        await expect(launcher).toBeVisible({timeout: 15_000});
+
+        await page.evaluate(() => {
+          window.scrollTo(0, document.body.scrollHeight);
+          return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        const closed = await measureClosedLauncherClearance(page);
         fs.writeFileSync(
-          path.join(outDir, `overlap-${width}-${theme}.json`),
-          JSON.stringify(overlap, null, 2),
+          path.join(outDir, `clearance-${width}-${theme}.json`),
+          JSON.stringify(closed, null, 2),
         );
-        expect(overlap.fabFound, 'FAB present').toBe(true);
-        expect(overlap.fab.w, 'FAB still sized').toBeGreaterThan(40);
-        expect(overlap.hits, JSON.stringify(overlap.hits)).toEqual([]);
+        expect(closed.launcherFound, 'Ask Chaos launcher present').toBe(true);
+        expect(closed.launcher.w, 'launcher has non-zero width').toBeGreaterThan(40);
+        expect(closed.overflow, 'no horizontal overflow when closed').toBeLessThanOrEqual(0);
+        expect(closed.hits, JSON.stringify(closed.hits)).toEqual([]);
+
+        await launcher.click();
+        const dialog = page.getByRole('dialog', {name: /Chaos/});
+        await expect(dialog).toBeVisible();
+        const dialogBox = await dialog.boundingBox();
+        expect(dialogBox).not.toBeNull();
+        expect(dialogBox.x).toBeGreaterThanOrEqual(0);
+        expect(dialogBox.y).toBeGreaterThanOrEqual(0);
+        expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(width + 1);
+        expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(901);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        await page.getByRole('button', {name: 'Close Chaos'}).click();
+        await expect(dialog).toBeHidden();
       });
     }
   }
 
-  test('Pixel 5: EFG/InnovationTeam clear when scrolled into FAB corner', async ({browser}) => {
-    for (const theme of THEMES) {
+  for (const theme of THEMES) {
+    test(`Pixel 5 (${theme}): launcher & open ChaosDock stay inside viewport on landing and walkthrough docs`, async ({browser}) => {
       const context = await browser.newContext({
         ...devices['Pixel 5'],
         colorScheme: theme,
       });
       const page = await context.newPage();
-      await page.goto(`/?docusaurus-theme=${theme}`);
-      await openCommunity(page);
-      for (const name of ['EFG Holding', 'InnovationTeam']) {
-        await page.evaluate((n) => {
-          const a = [...document.querySelectorAll('[class*="communityLogos"] a')].find((el) =>
-            (el.querySelector('span')?.textContent || '').includes(n.split(' ')[0]),
-          );
-          const fab = document.querySelector('[class*="autoBotContainer"]');
-          if (!a || !fab) return;
-          const fr = fab.getBoundingClientRect();
-          const r = a.getBoundingClientRect();
-          window.scrollTo(0, Math.max(0, window.scrollY + r.bottom - fr.top - fr.height * 0.4));
-        }, name);
-        await page.waitForTimeout(250);
-        const overlap = await measureOverlap(page);
-        fs.writeFileSync(
-          path.join(outDir, `align-${name.replace(/\s+/g, '-')}-${theme}.json`),
-          JSON.stringify(overlap, null, 2),
-        );
-        await page.screenshot({
-          path: path.join(outDir, `align-${name.replace(/\s+/g, '-')}-${theme}.png`),
-          fullPage: false,
-        });
-        expect(overlap.hits.filter((h) => h.name.includes(name.split(' ')[0])), JSON.stringify(overlap)).toEqual([]);
+      for (const route of ['/', '/shaft/walkthroughs/first-test-to-allure-report']) {
+        await page.goto(`${route}?docusaurus-theme=${theme}`);
+        const launcher = page.getByRole('button', {name: /Ask Chaos/});
+        await expect(launcher).toBeVisible({timeout: 15_000});
+        await launcher.click();
+        const dialog = page.getByRole('dialog', {name: /Chaos/});
+        await expect(dialog).toBeVisible();
+        const box = await dialog.boundingBox();
+        const vw = await page.evaluate(() => window.innerWidth);
+        const vh = await page.evaluate(() => window.innerHeight);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(vw + 1);
+        expect(box.y + box.height).toBeLessThanOrEqual(vh + 1);
+        await page.getByRole('button', {name: 'Close Chaos'}).click();
       }
       await context.close();
-    }
-  });
+    });
+  }
 });

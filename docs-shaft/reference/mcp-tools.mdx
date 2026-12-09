@@ -1,0 +1,38 @@
+---
+id: mcp-tools
+title: shaft-mcp v2 tools reference
+description: Unified 6-surface MCP tool catalog for shaft-mcp v2 including web, mobile, API, database, capture, doctor, and heal tools.
+keywords: [shaft-mcp, MCP v2, capture_start, capture_stop, doctor_analyze_failed_allure, doctor_analyze_trace, web_navigate]
+---
+
+import { McpApplications } from '@site/src/components/DocSnippets';
+
+# `shaft-mcp` v2 tools reference
+
+`shaft-mcp` v2 exposes unified 6-surface tools over Model Context Protocol (`executionMode: "headed" | "headless"`). Legacy pre-v2 tool names (`playwright_*` and `natural_act`) are removed.
+
+## Core tool families
+
+| Family | Representative Tools | Purpose |
+| :--- | :--- | :--- |
+| **Web & Capture** | `web_navigate`, `capture_start`, `capture_stop`, `capture_generate_replay` | Navigate, record user flows, inspect ARIA snapshots, and emit replay Java |
+| **Doctor & Triage** | `doctor_analyze_failed_allure`, `doctor_analyze_trace` | Inspect failing Allure bundles and execution traces |
+| **API, DB, CLI, Mobile** | Unified surface tools (`shaft-cli tools --json`) | Execute and verify non-browser test surfaces |
+
+## Inspect live schema
+
+```bash
+shaft-cli tools --json
+```
+
+## Configure your MCP client
+
+<McpApplications />
+
+For manual JSON configuration details, see [MCP setup details](/shaft/agentic/mcp).
+
+## Related
+
+- [SHAFT CLI v2 reference](/shaft/reference/cli-commands)
+- [MCP and CLI agent playbooks](/shaft/agents/mcp-and-cli-playbooks)
+- [Single-page AI agent contract](/shaft/agents/)

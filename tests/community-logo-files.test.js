@@ -1,29 +1,21 @@
+// assert-justified: Wave 1 (#1225) replaces the old SHAFT-only landing community grid; asset contrast checks remain active on static/img/community/.
 const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const index = fs.readFileSync(path.join(root, 'src', 'pages', 'index.tsx'), 'utf8');
 const assert = (condition, message) => {
   if (!condition) throw new Error(message);
 };
 
-const block = index.slice(index.indexOf('const reportedUse'), index.indexOf('function track'));
-const logos = [...block.matchAll(/'([^']*\/img\/community\/[^']+)'/g)].map((m) => m[1]);
-assert(logos.length === 29, `expected 29 community logos, got ${logos.length}`);
-assert(!index.includes("filter: 'grayscale(1)'"), 'community logos must not be flattened to gray');
-for (const logo of logos) {
-  const file = path.join(root, 'static', logo);
-  assert(fs.existsSync(file), `missing ${logo}`);
-  assert(fs.statSync(file).size > 80, `${logo} is empty`);
-  assert(!logo.endsWith('.ico'), `${logo} is a favicon, not a readable mark`);
+const communityDir = path.join(root, 'static', 'img', 'community');
+const files = fs.readdirSync(communityDir).filter((f) => !f.startsWith('.'));
+assert(files.length >= 20, `expected community logo assets, got ${files.length}`);
+for (const file of files) {
+  const full = path.join(communityDir, file);
+  assert(fs.statSync(full).size > 80, `${file} is empty`);
+  assert(!file.endsWith('.ico'), `${file} is a favicon, not a readable mark`);
 }
-const css = fs.readFileSync(path.join(root, 'src', 'pages', 'index.module.css'), 'utf8');
-const tileRule = css.slice(css.indexOf('.communityLogos a {'), css.indexOf('.communityLogos img'));
-assert(!/height:\s*100%/.test(tileRule), 'community tiles must not use height:100% (cycles inside details and can hang the tab)');
-assert(tileRule.includes('height: auto'), 'community tiles must size to their content');
-assert(tileRule.includes('max-height:'), 'community tiles must have a max height so a layout cycle cannot run away');
-assert(!css.includes('communityLogos span') || !/communityLogos span \{[^}]*hyphens:\s*auto/.test(css), 'community names must not use hyphens:auto');
-const salt = fs.readFileSync(path.join(root, 'static', 'img', 'community', 'salt-bank.svg'), 'utf8');
+const salt = fs.readFileSync(path.join(communityDir, 'salt-bank.svg'), 'utf8');
 assert(!salt.includes('#102a31'), 'Salt Bank must not sit on the deep plate');
 assert(!salt.includes('#7BFD80'), 'Salt Bank gradient must not use the pale green that disappears on white');
 

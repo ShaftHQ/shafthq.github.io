@@ -71,7 +71,7 @@ export default function DocItemMetadata(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   const {metadata, frontMatter, assets} = useDoc();
   const sidebarBreadcrumbs = useSidebarBreadcrumbs() ?? [];
-  const isInternalOnly = metadata.permalink.includes('/docs/archive/');
+  const isInternalOnly = metadata.permalink.includes('/archive/');
   const pageUrl = absoluteUrl(siteConfig.url, metadata.permalink);
   const crumbs: Crumb[] = sidebarBreadcrumbs.map((crumb) => ({
     label: crumb.label,
@@ -105,7 +105,7 @@ export default function DocItemMetadata(): ReactNode {
           {isChaosEngineRoute(metadata.permalink) ? (
             <script type="application/ld+json">
               {JSON.stringify(
-                metadata.permalink === '/docs/agentic/chaos-engine'
+                metadata.permalink === '/chaos' || metadata.permalink === '/chaos/'
                   ? chaosEngineJsonLd
                   : chaosEngineJsonLdNoFaq,
               )}

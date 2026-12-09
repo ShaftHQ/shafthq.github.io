@@ -1,0 +1,33 @@
+---
+id: quickstart
+title: Install quickstart
+description: Install ChaosEngine on macOS, Linux, or Windows PowerShell with uv-managed Python 3.14 and inspect status.
+keywords: [install.sh, install.ps1, quickstart, uv, Python 3.14, doctor, status]
+---
+
+import { ChaosInstallCommands, ChaosEngineOperatorCommands } from '@site/src/components/DocSnippets';
+
+# Install quickstart
+
+Install ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaosengine-harness`, and runs `doctor`.
+
+## Run the installer
+
+<ChaosInstallCommands />
+
+Pass non-interactive flags or select hosts explicitly when automating setup:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --yes --hosts claude,codex,gemini
+```
+
+## Inspect status and explain hooks
+
+<ChaosEngineOperatorCommands />
+
+## Related
+
+- [Air-gapped installs and offline bundles](/chaos/install/airgapped-and-bundles)
+- [Upgrade, repair, and uninstall](/chaos/install/upgrade-repair-uninstall)
+- [Add-on skill packs](/chaos/guides/addons)
+- [Installer CLI reference](/chaos/reference/installer-cli)

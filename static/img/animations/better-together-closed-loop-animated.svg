@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" width="960" height="310" role="img" aria-labelledby="btTitle btDesc">
+  <title id="btTitle">ChaosEngine + SHAFT Engine Closed-Loop Autonomous Engineering &amp; Verification</title>
+  <desc id="btDesc">ChaosEngine governs planning, Graphify/MemPalace context, and coding on the left, dispatching 6-surface E2E verification to SHAFT Engine on the right and receiving Allure 3 and Doctor v2 forensic patch evidence back.</desc>
+  <defs>
+    <style>
+      .shell { fill: #080B11; stroke: #1E293B; stroke-width: 1.5; }
+      .ce-card { fill: #10141C; stroke: #FF3B4D; stroke-width: 1.8; }
+      .sh-card { fill: #0B1B29; stroke: #4CC2FF; stroke-width: 1.8; }
+      .mid-pill { fill: #111827; stroke: #334155; stroke-width: 1.2; }
+      .h-ce { fill: #FF3B4D; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
+      .h-sh { fill: #4CC2FF; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
+      .title { fill: #F2F7FF; font: 700 15.5px Inter, Segoe UI, system-ui, sans-serif; }
+      .mono { fill: #D8E4F5; font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .muted { fill: #9FB0C7; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .arc-top { fill: none; stroke: #FF3B4D; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .arc-bot { fill: none; stroke: #4CC2FF; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      @media (prefers-reduced-motion: no-preference) {
+        .arc-top { animation: flowRight 1.5s linear infinite; }
+        .arc-bot { animation: flowLeft 1.5s linear infinite; }
+      }
+      @keyframes flowRight { to { stroke-dashoffset: -28; } }
+      @keyframes flowLeft { to { stroke-dashoffset: 28; } }
+    </style>
+  </defs>
+  <rect class="shell" x="1" y="1" width="958" height="308" rx="16"/>
+
+  <!-- Left: ChaosEngine Quantum Mandate Hub -->
+  <rect class="ce-card" x="26" y="32" width="328" height="246" rx="12"/>
+  <g transform="translate(44 48) scale(0.036)" data-geometry="quantum-mandate-v4">
+    <path d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z" fill="#F2F7FF"/>
+    <path d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z" fill="#F2F7FF"/>
+    <path d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z" fill="#FF3B4D"/>
+    <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#F2F7FF"/>
+  </g>
+  <text class="h-ce" x="92" y="64">CHAOSENGINE HARNESS</text>
+  <text class="title" x="92" y="84">SDLC Brain &amp; Governance</text>
+  <text class="mono" x="46" y="120">• Intake Epic / PRD &amp; Plan Wave</text>
+  <text class="mono" x="46" y="146">• Recall Graphify AST &amp; MemPalace</text>
+  <text class="mono" x="46" y="172">• Author Feature + Test Architecture</text>
+  <text class="mono" x="46" y="198">• Enforce PreToolUse &amp; Budget Gates</text>
+  <text class="mono" x="46" y="224">• Fresh-Context Adversarial Review</text>
+  <text class="muted" x="46" y="256">Any Language · Any Repo · 10 AI Hosts</text>
+
+  <!-- Center Top Pill + Clear Animated Conduit Below It -->
+  <rect class="mid-pill" x="390" y="34" width="180" height="46" rx="8"/>
+  <text class="h-ce" x="480" y="54" text-anchor="middle" font-size="11">1. DISPATCH VERIFY</text>
+  <text class="muted" x="480" y="70" text-anchor="middle">shaft-skills · MCP · CLI</text>
+  <path class="arc-top" d="M 354 118 C 430 92, 530 92, 606 118"/>
+  <polygon points="606,118 593,109 595,123" fill="#FF3B4D"/>
+
+  <!-- Center Bottom Conduit + Clear Pill Below It -->
+  <path class="arc-bot" d="M 606 192 C 530 218, 430 218, 354 192"/>
+  <polygon points="354,192 367,201 365,187" fill="#4CC2FF"/>
+  <rect class="mid-pill" x="386" y="230" width="188" height="46" rx="8"/>
+  <text class="h-sh" x="480" y="250" text-anchor="middle" font-size="11">2. RETURN EVIDENCE</text>
+  <text class="muted" x="480" y="266" text-anchor="middle">Allure 3 · Doctor · Heal Diff</text>
+
+  <!-- Right: SHAFT Engine Atlantic Evidence Hub -->
+  <rect class="sh-card" x="606" y="32" width="328" height="246" rx="12"/>
+  <g transform="translate(624 46) scale(0.038)">
+    <path fill="#4CC2FF" fill-rule="evenodd" d="M342 77L301 94L275 108L237 134L210 157L183 185L157 218L137 250L120 284L107 317L99 346L78 397L66 440L58 485L54 539L56 588L66 648L80 693L79 696L57 669L66 692L94 744L141 807L142 806L183 845L210 866L253 893L310 920L348 933L392 944L432 950L453 951L488 962L541 970L589 970L635 964L671 955L712 940L741 926L780 902L813 876L842 848L865 821L888 788L904 760L922 720L933 687L942 649L947 607L955 578L962 540L966 499L966 451L961 404L950 354L938 320L939 317L959 341L952 323L935 290L914 257L885 220L852 187L818 159L789 139L746 115L717 102L678 88L645 79L595 70L560 67L515 67L479 70L437 77L392 89L392 87L411 78L462 59L434 59L404 62L377 67ZM655 217L694 241L722 262L766 304L786 328L809 361L828 395L845 435L859 484L867 541L867 586L860 637L845 663L818 701L795 728L766 757L724 791L692 812L655 832L609 851L577 861L525 872L473 877L438 877L392 873L344 864L297 850L262 836L222 816L179 789L150 767L119 739L110 699L104 650L103 592L106 571L119 605L134 636L158 675L178 701L224 748L255 772L287 792L321 809L358 823L397 833L430 838L464 840L503 838L562 826L489 817L428 800L376 777L329 748L288 714L262 687L239 658L217 624L204 599L185 548L187 548L200 576L222 610L236 627L258 649L271 659L248 608L238 577L230 542L225 500L225 464L229 428L242 379L252 355L265 331L290 297L313 274L337 255L370 236L416 219L464 211L512 211L562 219L604 232L650 253L692 280L699 282L702 278L692 262L672 237L653 218ZM512 146L544 142L589 142L646 148L679 155L726 169L761 183L799 202L835 224L874 253L904 281L911 312L917 355L919 419L916 418L902 387L886 360L858 322L825 287L777 249L754 235L702 211L662 199L621 193L592 175L569 164L539 153Z"/>
+    <path fill="#F5FDFF" d="M323 289L298 316L275 351L264 374L254 402L245 444L242 491L247 534L257 576L271 615L275 619L648 698L671 705L691 726L691 752L685 761L669 777L606 829L608 831L647 815L700 785L748 749L780 718L805 688L822 663L822 587L819 580L811 573L770 562L332 468L315 460L301 446L298 440L298 419L300 414L319 396L336 391L800 391L802 389L800 382L776 345L751 314L720 284L717 284L714 289L704 297L686 297L648 274L344 274Z"/>
+  </g>
+  <text class="h-sh" x="674" y="64">SHAFT ENGINE 10.4</text>
+  <text class="title" x="674" y="84">6-Surface Execution &amp; Proof</text>
+  <text class="mono" x="626" y="120">• Web (Selenium BiDi &amp; Playwright)</text>
+  <text class="mono" x="626" y="146">• Mobile (Appium 3 Android/iOS/Flutter)</text>
+  <text class="mono" x="626" y="172">• API (REST / GraphQL / SSE / gRPC)</text>
+  <text class="mono" x="626" y="198">• Database (JDBC) · CLI/SSH · Desktop</text>
+  <text class="mono" x="626" y="224">• Doctor v2 Triage &amp; Healer v2 Patches</text>
+  <text class="muted" x="626" y="256">Java 25 · shaft-mcp v2 · shaft-cli v2</text>
+</svg>

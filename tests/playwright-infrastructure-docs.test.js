@@ -24,11 +24,11 @@ assert(component.includes('export function PlaywrightSetupCommands'),
 
 // The guide is split by Diátaxis page type (#1079); the contract covers the whole set.
 const infrastructure = [
-  'docs/start/local-infrastructure.mdx',
-  'docs/start/local-infrastructure/mobile.mdx',
-  'docs/start/local-infrastructure/services.mdx',
-  'docs/start/local-infrastructure/previews.mdx',
-  'docs/start/local-infrastructure/reference.mdx',
+  'docs-shaft/start/local-infrastructure.mdx',
+  'docs-shaft/start/local-infrastructure/mobile.mdx',
+  'docs-shaft/start/local-infrastructure/services.mdx',
+  'docs-shaft/start/local-infrastructure/previews.mdx',
+  'docs-shaft/start/local-infrastructure/reference.mdx',
 ].map(read).join('\n');
 assert(infrastructure.includes('<PlaywrightSetupCommands />'),
   'The canonical infrastructure guide must render the shared Playwright command sequence.');
@@ -44,8 +44,8 @@ for (const fact of [
   assert(infrastructure.includes(fact), `The infrastructure guide must document ${fact}.`);
 }
 
-const backend = read('docs/reference/actions/GUI/Playwright_Backend.md');
-assert(backend.includes('/docs/start/local-infrastructure/services#install-managed-playwright-browsers'),
+const backend = read('docs-shaft/reference/actions/GUI/Playwright_Backend.md');
+assert(backend.includes('/shaft/start/local-infrastructure/services#install-managed-playwright-browsers'),
   'The Playwright backend must link to its canonical managed setup flow.');
 
 console.log('Managed Playwright infrastructure documentation contract checks passed.');

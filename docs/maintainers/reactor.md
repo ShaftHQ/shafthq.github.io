@@ -2,7 +2,7 @@
 id: reactor
 title: Maven reactor
 description: SHAFT modules, compatibility artifacts, and build boundaries.
-slug: /maintainers/reactor
+slug: /reactor
 tags: [maintainers, maven, architecture]
 ---
 
@@ -172,21 +172,21 @@ optional SHAFT Heal, BrowserStack, desktop-video, or visual-processing
 dependencies that leak back into the core engine.
 
 Consumer-facing method boundaries are documented in the
-[upgrade guide](/docs/start/upgrade), with focused guides for SHAFT Heal,
+[upgrade guide](/shaft/start/upgrade), with focused guides for SHAFT Heal,
 BrowserStack, desktop video, and visual processing.
 
 Deterministic element recovery, Healenium coexistence, privacy, and optional
-visual/AI evidence are documented in [SHAFT Heal](/docs/agentic/heal).
+visual/AI evidence are documented in [SHAFT Heal](/shaft/agentic/heal).
 
 MCP client configuration, transport behavior, and credential boundaries are
-documented in [SHAFT MCP](/docs/agentic/mcp).
+documented in [SHAFT MCP](/shaft/agentic/mcp).
 
 Pilot contracts, direct-provider configuration, approval, and redaction are
-documented in [optional AI providers](/docs/agentic/providers).
+documented in [optional AI providers](/shaft/agentic/providers).
 
 Managed-browser recording, its CLI/MCP controls, the versioned format, and the
 deterministic privacy boundary are documented in
-[SHAFT Capture](/docs/agentic/capture).
+[SHAFT Capture](/shaft/agentic/capture).
 
 Portable evidence, deterministic diagnosis, CLI/MCP usage, and sharing guidance
-are documented in [SHAFT Doctor](/docs/agentic/doctor).
+are documented in [SHAFT Doctor](/shaft/agentic/doctor).

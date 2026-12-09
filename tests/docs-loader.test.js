@@ -56,7 +56,7 @@ for (const [query, expectedTerms] of cases) {
 const mcpSelection = retrieveDocumentation('shaft-mcp LATEST install --codex');
 assert(
   mcpSelection.some(
-    (chunk) => chunk.path === 'agentic/mcp.mdx'
+    (chunk) => chunk.path.endsWith('agentic/mcp.mdx')
       && chunk.content.includes('install-shaft-agentic-tools.sh')
       && chunk.content.includes('Install-ShaftMcp')
       && chunk.content.includes('io.github.shafthq:shaft-mcp:LATEST'),

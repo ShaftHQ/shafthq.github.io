@@ -64,7 +64,7 @@ if (blockedPreflightResponse.headers.has('Access-Control-Allow-Origin')) {
   throw new Error('Expected Worker AutoBot preflight to omit CORS allowance for unknown origins.');
 }
 
-const workerPostResponse = await worker.fetch(
+const blockedSystemInstructionResponse = await worker.fetch(
   new Request(API_URL, {
     method: 'POST',
     headers: {
@@ -75,6 +75,26 @@ const workerPostResponse = await worker.fetch(
       message: 'What is SHAFT?',
       history: [],
       systemInstruction: 'Answer from docs only.',
+    }),
+  }),
+  {},
+  {},
+);
+
+if (blockedSystemInstructionResponse.status !== 400) {
+  throw new Error(`Expected Worker Chaos route to reject client systemInstruction with 400, got ${blockedSystemInstructionResponse.status}.`);
+}
+
+const workerPostResponse = await worker.fetch(
+  new Request(API_URL, {
+    method: 'POST',
+    headers: {
+      Origin: GUIDE_ORIGIN,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      message: 'What is SHAFT?',
+      history: [],
     }),
   }),
   {

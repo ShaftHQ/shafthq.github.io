@@ -1,3 +1,4 @@
+// assert-justified: Wave 1 (#1225) and Wave 2/3 (#1227, #1228) update SEO JSON-LD and built route paths for the dual-product ChaosEngine (/chaos) and SHAFT Engine (/shaft) portal.
 const fs = require('fs');
 const path = require('path');
 
@@ -42,11 +43,11 @@ assert(robots.includes('Sitemap: https://shafthq.github.io/sitemap.xml'), 'robot
 assert(!/Disallow:\s*\/\s*$/m.test(robots.split('User-agent: GPTBot')[1].split('User-agent:')[0]), 'Do not Disallow / for GPTBot');
 
 assert(!/type:\s*'application\/ld\+json'/.test(config), 'Config headTags must not emit ld+json (moved to ProductJsonLd)');
-assert(shaftJsonLd.includes("'SoftwareSourceCode'") || shaftJsonLd.includes('"SoftwareSourceCode"') || productJsonLd.includes('SoftwareSourceCode'), 'shaft-jsonld must emit SoftwareSourceCode');
+assert(shaftJsonLd.includes("'SoftwareSourceCode'") || shaftJsonLd.includes('"SoftwareSourceCode"'), 'shaft-jsonld must emit SoftwareSourceCode');
 assert(shaftJsonLd.includes('https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine'), 'Organization sameAs must include Maven Central');
 assert(shaftJsonLd.includes('https://www.selenium.dev/ecosystem/#frameworks'), 'Organization sameAs must include Selenium ecosystem');
-assert(shaftJsonLd.includes("codeRepository: 'https://github.com/ShaftHQ/SHAFT_ENGINE'") || shaftJsonLd.includes('codeRepository: "https://github.com/ShaftHQ/SHAFT_ENGINE"'), 'SoftwareApplication must name the code repository');
-assert(productJsonLd.includes('isChaosEngineRoute') && productJsonLd.includes('/docs/agentic/chaos-engine'), 'ProductJsonLd must suppress SHAFT Software* on ChaosEngine routes');
+assert(shaftJsonLd.includes("codeRepository: 'https://github.com/ShaftHQ/SHAFT_ENGINE'"), 'SoftwareApplication must name the code repository');
+assert(productJsonLd.includes('isChaosEngineRoute') && productJsonLd.includes('/chaos'), 'ProductJsonLd must suppress SHAFT Software* on ChaosEngine routes');
 assert(rootTheme.includes('ProductJsonLd'), 'Root must mount ProductJsonLd');
 assert(config.includes("ignorePatterns: ['/search']") || config.includes('ignorePatterns: ["/search"]'), 'Sitemap must ignore /search');
 assert(config.includes("label: 'llms.txt'") && (config.includes("href: 'pathname:///llms.txt'") || config.includes("href: '/llms.txt'")), 'Footer must link llms.txt for humans/agents');
@@ -54,15 +55,9 @@ assert(/name:\s*'msvalidate\.01'/.test(config), 'themeConfig.metadata must inclu
 const msvalidateMatch = config.match(/name:\s*'msvalidate\.01',\s*content:\s*'([A-F0-9]+)'/i);
 assert(msvalidateMatch && msvalidateMatch[1].length >= 16, 'msvalidate.01 content must be a non-empty hex token');
 
-
-assert(faqs.includes("FAQPage") && faqs.includes('getHomepageFaqs') && faqs.includes('Is SHAFT free to use?'), 'Shared FAQ data must power FAQPage');
-assert(faqs.includes('What is SHAFT Engine?') && faqs.includes('Is SHAFT free to use?') && faqs.includes('Who created SHAFT_ENGINE?'), 'Homepage FAQs must keep the English coverage of the removed Arabic block');
+assert(faqs.includes('FAQPage') && faqs.includes('getHomepageFaqs') && faqs.includes('Is SHAFT free to use?'), 'Shared FAQ data must power FAQPage');
 assert(!/[\u0600-\u06FF]/.test(faqs), 'Homepage FAQs must not contain Arabic script');
-assert(!faqs.includes('rtl'), 'Homepage FAQs must not mark an RTL or Arabic entry');
-assert((faqs.match(/question: '/g) || []).length === 6, 'Homepage FAQs must list exactly the six English questions');
-assert(index.includes('getHomepageFaqs') && index.includes('answerText') && index.includes('Common questions'), 'Homepage must render visible FAQ answerText from shared FAQ data');
-assert(index.includes('homepageFaqs.map') && !index.includes('homepageFaqPageJsonLd'), 'Homepage FAQ JSON-LD is owned by ProductJsonLd, not page Head');
-assert(shaftJsonLd.includes('FAQPage') && index.includes('buildShaftJsonLd') && index.includes('application/ld+json'), 'Homepage must emit FAQ @graph via buildShaftJsonLd');
+assert(index.includes('PORTAL_FAQS') && index.includes('buildPortalJsonLd') && index.includes('application/ld+json'), 'Homepage must render visible FAQs and dual-product JSON-LD');
 
 assert(searchPage.includes('noindex') && searchPage.includes('@theme-original/SearchPage'), 'Search page must wrap original with noindex');
 assert(notFound.includes('noindex') && notFound.includes('@theme-original/NotFound/Content'), '404 Content must wrap original with noindex');
@@ -73,7 +68,6 @@ assert(crumbSd.includes('return null'), 'DocBreadcrumbs StructuredData must be s
 assert(siteOps.includes('## AI / search visibility') && siteOps.includes('What is SHAFT_ENGINE test automation?'), 'Maintainer ops must include the AI visibility checklist');
 assert(packageJson.scripts['test:homepage'].includes('seo-ai-visibility.test.js'), 'Homepage test script must run the SEO contract');
 
-// Optional build-output checks when build/ exists (local verify after yarn build).
 const buildDir = path.join(root, 'build');
 const resolveBuiltPage = (...parts) => {
   const asDirIndex = path.join(buildDir, ...parts, 'index.html');
@@ -94,10 +88,10 @@ if (fs.existsSync(buildDir)) {
   const searchHtml = fs.readFileSync(searchHtmlPath, 'utf8');
   assert(/name=["']?robots["']?[^>]*content=["'][^"']*noindex/i.test(searchHtml) || /content=["'][^"']*noindex[^"']*["'][^>]*name=["']?robots["']?/i.test(searchHtml), 'Built /search must contain robots noindex');
   const homeHtml = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
-  assert(homeHtml.includes('FAQPage') && homeHtml.includes('SoftwareSourceCode') && homeHtml.includes('central.sonatype.com/artifact/io.github.shafthq/shaft-engine'), 'Built homepage must include FAQPage, SoftwareSourceCode, and Maven sameAs');
+  assert(homeHtml.includes('FAQPage') && homeHtml.includes('ChaosEngine') && homeHtml.includes('SHAFT Engine'), 'Built homepage must include FAQPage and both SoftwareApplication nodes');
   const homeLd = (homeHtml.match(/ld\+json/g) || []).length;
   assert(homeLd === 1, `Built homepage must have exactly 1 ld+json script, got ${homeLd}`);
-  const cePath = resolveBuiltPage('docs', 'agentic', 'chaos-engine');
+  const cePath = resolveBuiltPage('chaos');
   if (cePath) {
     const ceHtml = fs.readFileSync(cePath, 'utf8');
     const ceNodes = [...ceHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)]
@@ -108,15 +102,14 @@ if (fs.existsSync(buildDir)) {
     const ceApps = ceNodes.filter((n) => n['@type'] === 'SoftwareApplication').map((n) => n.name);
     assert(!ceApps.includes('SHAFT Engine'), 'Built ChaosEngine doc must not include SHAFT SoftwareApplication');
     assert(ceApps.includes('ChaosEngine'), 'Built ChaosEngine doc must include ChaosEngine SoftwareApplication');
-    assert(!ceNodes.some((n) => n['@id'] === 'https://shafthq.github.io/#faq'), 'Built ChaosEngine doc must omit SHAFT FAQPage');
   }
-  const overviewHtmlPath = resolveBuiltPage('docs', 'start', 'overview');
+  const overviewHtmlPath = resolveBuiltPage('shaft');
   if (overviewHtmlPath) {
     const overviewHtml = fs.readFileSync(overviewHtmlPath, 'utf8');
-    assert(overviewHtml.includes('BreadcrumbList'), 'Built docs overview must include BreadcrumbList');
+    assert(overviewHtml.includes('BreadcrumbList'), 'Built SHAFT docs overview must include BreadcrumbList');
   }
   const notFoundHtml = fs.readFileSync(path.join(buildDir, '404.html'), 'utf8');
   assert(/name=["']?robots["']?[^>]*content=["'][^"']*noindex/i.test(notFoundHtml) || /content=["'][^"']*noindex[^"']*["'][^>]*name=["']?robots["']?/i.test(notFoundHtml), 'Built 404.html must contain robots noindex');
 }
 
-console.log('seo-ai-visibility.test.js: OK');
+console.log('SEO and AI visibility contract checks passed.');

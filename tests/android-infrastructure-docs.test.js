@@ -28,11 +28,11 @@ assert(component.includes('export function AndroidSetupCommands'),
 
 // The guide is split by Diátaxis page type (#1079); the contract covers the whole set.
 const infrastructure = [
-  'docs/start/local-infrastructure.mdx',
-  'docs/start/local-infrastructure/mobile.mdx',
-  'docs/start/local-infrastructure/services.mdx',
-  'docs/start/local-infrastructure/previews.mdx',
-  'docs/start/local-infrastructure/reference.mdx',
+  'docs-shaft/start/local-infrastructure.mdx',
+  'docs-shaft/start/local-infrastructure/mobile.mdx',
+  'docs-shaft/start/local-infrastructure/services.mdx',
+  'docs-shaft/start/local-infrastructure/previews.mdx',
+  'docs-shaft/start/local-infrastructure/reference.mdx',
 ].map(read).join('\n');
 assert(infrastructure.includes('<AndroidSetupCommands />'),
   'The canonical infrastructure guide must render the shared Android command sequence.');
@@ -61,7 +61,7 @@ for (const fact of [
 assert(!/other profiles are cataloged[\s\S]*currently return\s+unsupported/i.test(infrastructure),
   'Current guidance must not describe MOBILE_ANDROID as catalog-only.');
 
-const mobile = read('docs/testing/mobile.md');
+const mobile = read('docs-shaft/testing/mobile.md');
 const normalizedMobile = mobile.replace(/\s+/g, ' ');
 for (const fact of [
   'compatible managed setup receipt',

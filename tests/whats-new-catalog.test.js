@@ -32,9 +32,22 @@ for (const feature of catalog.features) {
   for (const field of ['title', 'what', 'why', 'configure', 'use', 'guide']) {
     assert(feature[field]?.trim(), `${feature.id} needs ${field}.`);
   }
-  assert(/^\/docs\//.test(feature.guide), `${feature.id} guide must be an internal docs link.`);
-  const [route, anchor] = feature.guide.slice('/docs/'.length).split('#');
-  const candidates = [join(root, 'docs', `${route}.md`), join(root, 'docs', `${route}.mdx`)];
+  assert(/^\/(?:shaft|chaos|docs\/maintainers)\//.test(feature.guide), `${feature.id} guide must be an internal docs link.`);
+  const isMaintainer = feature.guide.startsWith('/docs/maintainers/');
+  const isChaos = feature.guide.startsWith('/chaos/');
+  const [route, anchor] = (
+    isMaintainer ? feature.guide.slice('/docs/'.length)
+      : isChaos ? feature.guide.slice('/chaos/'.length)
+      : feature.guide.slice('/shaft/'.length)
+  ).split('#');
+  const baseDir = isMaintainer ? join(root, 'docs') : isChaos ? join(root, 'docs-chaos') : join(root, 'docs-shaft');
+  const cleanRoute = route.replace(/\/$/, '');
+  const candidates = [
+    join(baseDir, `${cleanRoute}.md`),
+    join(baseDir, `${cleanRoute}.mdx`),
+    join(baseDir, cleanRoute, 'index.md'),
+    join(baseDir, cleanRoute, 'index.mdx'),
+  ];
   const guidePath = candidates.find(existsSync);
   assert(guidePath, `${feature.id} guide route does not exist: ${feature.guide}`);
   if (anchor) {
@@ -60,7 +73,7 @@ for (const required of [
 }
 
 for (const group of catalog.groups) {
-  assert(existsSync(join(root, `docs/features/whats-new/${group.id}.md`)), `Missing group page for ${group.id}.`);
+  assert(existsSync(join(root, `docs-shaft/features/whats-new/${group.id}.md`)), `Missing group page for ${group.id}.`);
 }
 
 console.log(`Validated ${catalog.features.length} What\'s New catalog entries.`);

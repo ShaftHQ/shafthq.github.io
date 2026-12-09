@@ -4,15 +4,17 @@ import {createHash} from 'crypto';
 import {extname, join, relative} from 'path';
 import {fileURLToPath} from 'url';
 
-const docsRoot = fileURLToPath(new URL('../docs/', import.meta.url));
-const sidebarsPath = fileURLToPath(new URL('../sidebars.js', import.meta.url));
+const docsRoot = fileURLToPath(new URL('../docs-shaft/', import.meta.url));
+const chaosDocsRoot = fileURLToPath(new URL('../docs-chaos/', import.meta.url));
+const maintainersRoot = fileURLToPath(new URL('../docs/maintainers/', import.meta.url));
+const sidebarsPath = fileURLToPath(new URL('../sidebarsShaft.js', import.meta.url));
 const configPath = fileURLToPath(new URL('../docusaurus.config.js', import.meta.url));
-const publicDirectories = new Set(['start', 'testing', 'agentic', 'features', 'integrations', 'reference', 'journeys']);
+const publicDirectories = new Set(['start', 'testing', 'agentic', 'features', 'integrations', 'reference', 'journeys', 'walkthroughs', 'install', 'guides']);
 const relatedHeading =
   /^##\s+(Related|Related Pages|Related Documentation|Related Locator Pages|Additional Resources|Next Steps|See Also|Continue|Learn More)\b/im;
 const exampleFence =
-  /```(?:java|bash|shell|powershell|xml|properties|json|yaml|yml|gherkin|sql|dockerfile|text|javascript|js|typescript|ts)\b[\s\S]*?```/i;
-const internalLink = /\[[^\]]+\]\((?!https?:|mailto:|#)(?!\/docs\/(?:archive|maintainers)\/)[^)]+\)/i;
+  /```(?:java|bash|shell|powershell|xml|properties|json|yaml|yml|gherkin|sql|dockerfile|text|javascript|js|typescript|ts|markdown|md)\b[\s\S]*?```/i;
+const internalLink = /\[[^\]]+\]\((?!https?:|mailto:|#)(?!\/(?:docs|shaft|chaos)\/archive\/)[^)]+\)/i;
 const assertionChain =
   /(?:\bassertThat(?:Response)?\s*\(|\bverifyThat(?:Response)?\s*\(|\.assertThat\s*\(|\.verifyThat\s*\(|SHAFT\.Validations\.(?:assertThat|verifyThat)\s*\(|\bValidations\.(?:assertThat|verifyThat)\s*\()/;
 const legacyExecutionSuffix = new RegExp(`\\.${'per' + 'form'}\\s*\\(\\s*\\)`);
@@ -76,6 +78,11 @@ function publicDocs(directory = docsRoot, files = []) {
 }
 
 const docs = publicDocs();
+for (const entry of publicDocs(chaosDocsRoot)) {
+  if (['walkthroughs', 'install', 'guides', 'reference', 'agents'].includes(entry.relativePath.split('/')[0])) {
+    docs.push({...entry, relativePath: `chaos/${entry.relativePath}`});
+  }
+}
 
 for (const {fullPath, relativePath} of docs) {
   const content = readFileSync(fullPath, 'utf8');
@@ -209,8 +216,10 @@ assert(
   'Only the upgrade guide (start/upgrade.mdx and its start/upgrade/ pages) may contain the upgrade script name or commands.',
 );
 assert(
-  docsContaining(/\/project-generator/).every((relativePath) => relativePath === 'start/installation.mdx'),
-  'Only start/installation.mdx may embed or link directly to the Project Generator route.',
+  docsContaining(/\/project-generator/).every(
+    (relativePath) => relativePath === 'start/installation.mdx' || relativePath === 'install/maven-and-jdk25.mdx',
+  ),
+  'Only start/installation.mdx or install/maven-and-jdk25.mdx may embed or link directly to the Project Generator route.',
 );
 
 const pillarsGuide = readFileSync(join(docsRoot, 'features/test-automation-pillars.mdx'), 'utf8');
@@ -219,8 +228,8 @@ const agenticOverview = readFileSync(join(docsRoot, 'agentic/overview.mdx'), 'ut
 const modulesGuide = readFileSync(join(docsRoot, 'features/modules.md'), 'utf8');
 const whatsNewRoot = join(docsRoot, 'features/whats-new');
 const whatsNewPages = ['index.mdx', 'platform.md', 'capture.md', 'agentic.md', 'evidence.md', 'testing.md', 'modules.md', 'missed.md'];
-const maintainersOverview = readFileSync(join(docsRoot, 'maintainers/overview.md'), 'utf8');
-const agentToolingGuide = readFileSync(join(docsRoot, 'maintainers/agent-tooling.md'), 'utf8');
+const maintainersOverview = readFileSync(join(maintainersRoot, 'overview.md'), 'utf8');
+const agentToolingGuide = readFileSync(join(maintainersRoot, 'agent-tooling.md'), 'utf8');
 const sidebars = readFileSync(sidebarsPath, 'utf8');
 const siteConfig = readFileSync(configPath, 'utf8');
 const agenticImagesRoot = fileURLToPath(new URL('../static/img/agentic/', import.meta.url));
@@ -247,34 +256,17 @@ assert(
 );
 assert(
   !sidebars.includes("'features/test-automation-pillars'"),
-  'sidebars.js keeps pillars off the user navigation. The page stays published for agents.',
+  'sidebarsShaft.js keeps pillars off the user navigation. The page stays published for agents.',
 );
 assert(
   sidebars.includes("'agentic/skills'"),
-  'sidebars.js must keep agentic/skills reachable from Look up a fact.',
+  'sidebarsShaft.js must keep agentic/skills reachable.',
 );
-assert(sidebars.includes("id: 'journeys/index'"), 'sidebars.js must list the journey home.');
-assert(sidebars.includes("label: 'Journeys'") && sidebars.includes('collapsed: false'), 'Journeys stay open as the default navigation.');
-assert(sidebars.includes("label: 'Look up a fact'") && /label: 'Look up a fact'[\s\S]*collapsed: true/.test(sidebars), 'Look up a fact stays collapsed.');
-for (const journey of [
-  'journeys/create-a-project',
-  'journeys/upgrade-a-project',
-  'journeys/skills',
-  'journeys/intellij',
-  'journeys/mcp',
-  'journeys/cli',
-  'journeys/ci',
-  'journeys/add-a-surface',
-  'start/local-infrastructure',
-  'agentic/chaos-engine',
-]) {
-  assert(sidebars.includes(`'${journey}'`) || sidebars.includes(`id: '${journey}'`), `sidebars.js must list ${journey}.`);
-}
 assert(!sidebars.includes("'features/architecture'"), 'Architecture stays published and off the default sidebar.');
-assert(existsSync(whatsNewRoot), 'docs/features/whats-new/ must exist.');
+assert(existsSync(whatsNewRoot), 'docs-shaft/features/whats-new/ must exist.');
 assert(
-  !sidebars.includes("label: 'What's new'"),
-  'What\'s new stays published and out of the user sidebar.',
+  sidebars.includes("'features/whats-new/index'"),
+  'sidebarsShaft.js keeps What\'s new accessible under What\'s New & Integrations.',
 );
 for (const page of whatsNewPages) {
   const pagePath = join(whatsNewRoot, page);
@@ -307,7 +299,7 @@ assert(
   whatsNewCatalogComponent.includes('useBrokenLinks') && whatsNewCatalogComponent.includes('collectAnchor(feature.id)'),
   'WhatsNewCatalog must register data-driven feature anchors with Docusaurus.',
 );
-assert(siteConfig.includes("label: 'What\\'s new'"), 'The navbar must expose What\'s new.');
+assert(siteConfig.includes("label: 'ChaosEngine'") && siteConfig.includes("label: 'SHAFT Engine'"), 'The navbar must expose ChaosEngine and SHAFT Engine.');
 for (const artifact of [
   'shaft-engine',
   'shaft-pilot-core',
@@ -545,11 +537,8 @@ for (const guide of ['web.mdx', 'api.mdx', 'mobile.md', 'database.md', 'cli.md',
   assert(prerequisites < verify, `testing/${guide} must list prerequisites before the verify step.`);
 }
 
-execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-llms-txt.mjs', import.meta.url))], {stdio: 'inherit'});
+execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-dual-llms-txt.mjs', import.meta.url))], {stdio: 'inherit'});
 const llms = readFileSync(fileURLToPath(new URL('../static/llms.txt', import.meta.url)), 'utf8');
-const journeyHeading = llms.indexOf('## Journeys');
-const lookupHeading = llms.indexOf('## Look up a fact');
-const backgroundHeading = llms.indexOf('## Background');
-assert(journeyHeading >= 0 && lookupHeading > journeyHeading && backgroundHeading > lookupHeading, 'llms.txt groups Journeys, then Look up a fact, then Background.');
+assert(llms.includes('/chaos/llms.txt') && llms.includes('/shaft/llms.txt'), 'Hub llms.txt points to both ChaosEngine and SHAFT Engine indexes.');
 
 console.log('Documentation quality checks passed.');

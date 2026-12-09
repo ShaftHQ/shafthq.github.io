@@ -52,7 +52,13 @@ export function retrieveFromIndex(index, query, options = {}) {
   const selected = [];
   let characters = 0;
   for (const chunk of ranked) {
-    const rendered = `## ${chunk.heading}\nSource: /docs/${chunk.path.replace(/\.(?:md|mdx)$/u, '')}\n\n${chunk.content}`;
+    const cleanPath = String(chunk.path || '').replace(/\.(?:md|mdx)$/u, '').replace(/(?:^|\/)index$/u, '');
+    const sourceRoute = cleanPath === 'chaos' || cleanPath.startsWith('chaos/')
+      ? `/${cleanPath}`
+      : cleanPath.startsWith('maintainers/')
+        ? `/docs/${cleanPath}`
+        : `/shaft/${cleanPath}`.replace(/\/$/, '') || '/shaft';
+    const rendered = `## ${chunk.heading}\nSource: ${sourceRoute}\n\n${chunk.content}`;
     if (selected.length >= maxChunks) break;
     if (characters + rendered.length > maxCharacters) continue;
     selected.push({...chunk, rendered});

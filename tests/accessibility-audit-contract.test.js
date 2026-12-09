@@ -21,7 +21,7 @@ const accessibilityAudit = fs.readFileSync(
 
 assert.strictEqual(
   packageJson.devDependencies['@playwright/test'],
-  '1.65.1',
+  '1.65.2',
   'Playwright Test must be exact so its managed Chromium revision is reproducible.',
 );
 assert.strictEqual(
@@ -84,15 +84,20 @@ console.log('Accessibility audit contract checks passed.');
     pathToFileURL(path.join(repoRoot, 'scripts', 'a11y-sitewide.mjs')).href,
   );
   const snippet = '<script>window.localStorage.getItem("theme-d4e")</script>';
-  assert.deepStrictEqual(extractThemeStorageKeys(snippet), ['theme', 'theme-d4e']);
-  assert.deepStrictEqual(extractThemeStorageKeys("no theme key here"), ['theme']);
-  assert.deepStrictEqual(extractThemeStorageKeys(null), ['theme']);
-  assert.deepStrictEqual(extractThemeStorageKeys(42), ['theme']);
-  assert.deepStrictEqual(extractThemeStorageKeys(undefined), ['theme']);
-  assert.deepStrictEqual(extractThemeStorageKeys(''), ['theme']);
+  assert.deepStrictEqual(extractThemeStorageKeys(snippet), ['theme-d4e']);
+  assert.deepStrictEqual(
+    extractThemeStorageKeys("var t = window['localStorage'].getItem('theme-shafthq');"),
+    ['theme-shafthq'],
+  );
+  assert.deepStrictEqual(extractThemeStorageKeys("no theme key here"), []);
+  assert.deepStrictEqual(extractThemeStorageKeys("no theme key here", {includeDefaultFallback: true}), ['theme']);
+  assert.deepStrictEqual(extractThemeStorageKeys(null, {includeDefaultFallback: true}), ['theme']);
+  assert.deepStrictEqual(extractThemeStorageKeys(42), []);
+  assert.deepStrictEqual(extractThemeStorageKeys(undefined), []);
+  assert.deepStrictEqual(extractThemeStorageKeys('', {includeDefaultFallback: true}), ['theme']);
   assert.deepStrictEqual(
     extractThemeStorageKeys("localStorage.getItem('theme-abc')"),
-    ['theme', 'theme-abc'],
+    ['theme-abc'],
   );
   assert.deepStrictEqual(
     extractThemeStorageKeys('localStorage.getItem("theme")'),
@@ -100,7 +105,7 @@ console.log('Accessibility audit contract checks passed.');
   );
   assert.deepStrictEqual(
     extractThemeStorageKeys('localStorage.getItem("nottheme")'),
-    ['theme'],
+    [],
   );
   console.log('extractThemeStorageKeys checks passed.');
 })();

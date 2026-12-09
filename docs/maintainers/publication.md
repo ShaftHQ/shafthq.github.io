@@ -2,7 +2,7 @@
 id: publication
 title: Maven Central publication
 description: SHAFT reactor publication order, verification, and rollback contract.
-slug: /maintainers/publication
+slug: /publication
 tags: [maintainers, release, maven-central]
 ---
 

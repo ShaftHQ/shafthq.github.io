@@ -2,7 +2,7 @@
 id: history-rewrite
 title: Repository history rewrite
 description: Maintainer-only procedure for approved repository history rewrites.
-slug: /maintainers/history-rewrite
+slug: /history-rewrite
 tags: [maintainers, git]
 ---
 
@@ -15,7 +15,7 @@ Optimize clone/fetch performance by flattening repository history and reducing h
 - **Mode**: single-commit snapshot (maximum pack-size reduction)
 - **Why**: this repository contains large historical binary artifacts; flattening to a single root commit yields the largest transfer reduction.
 - **Maintainer preservation strategy**: preserve full pre-flatten attribution
-  in the unlisted [maintainer history manifest](/docs/archive/engine/contributors-history).
+  in the unlisted [maintainer history manifest](/shaft/archive/engine/contributors-history).
 
 ## Pre-Cutover Inputs
 1. Ensure full history is present (`git fetch --unshallow origin` when required).
@@ -59,7 +59,7 @@ scripts/maintenance/flatten-history.sh --execute
   ```
 - Ref/tag integrity review completed (release tags preserved only if intentionally recreated).
 - Example measured results are retained in the
-  [history rewrite validation record](/docs/archive/engine/history-rewrite-validation).
+  [history rewrite validation record](/shaft/archive/engine/history-rewrite-validation).
 
 ## Maintainer Cutover Procedure (Force Push)
 1. Announce maintenance window and temporary push freeze.

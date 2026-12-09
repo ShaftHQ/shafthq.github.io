@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "2026.12",
+  "portal": "ShaftHQ Open-Source Engineering Hub",
+  "brands": {
+    "chaosengine": {
+      "codename": "Quantum Mandate",
+      "geometry": "quantum-mandate-v4",
+      "dark": {
+        "bg": "#06080D",
+        "surface": "#10141C",
+        "text": "#F2F7FF",
+        "textMuted": "#9FB0C7",
+        "accent": "#FF3B4D",
+        "telemetryCyan": "#61D4FF",
+        "telemetryBlue": "#2F7DFF",
+        "contrastAccentOnBg": "5.71:1 (WCAG AA)",
+        "contrastTextOnBg": "18.62:1 (WCAG AAA)"
+      },
+      "light": {
+        "bg": "#F2F7FF",
+        "surface": "#FFFFFF",
+        "text": "#10141C",
+        "textMuted": "#425066",
+        "accentTextAndAction": "#C8192E",
+        "sealCoreOnly": "#FF3B4D",
+        "contrastAccentOnBg": "5.37:1 on #F2F7FF / 5.78:1 on #FFFFFF (WCAG AA)",
+        "contrastTextOnBg": "17.14:1 (WCAG AAA)"
+      }
+    },
+    "shaft_engine": {
+      "codename": "Atlantic Evidence",
+      "geometry": "atlantic-evidence-v2",
+      "dark": {
+        "bg": "#07111F",
+        "surface": "#102A31",
+        "text": "#F5FDFF",
+        "textMuted": "#C8D6E7",
+        "accent": "#4CC2FF",
+        "pass": "#22C55E",
+        "contrastAccentOnBg": "9.44:1 on #07111F / 7.49:1 on #102A31 (WCAG AAA)",
+        "contrastTextOnBg": "17.90:1 (WCAG AAA)"
+      },
+      "light": {
+        "bg": "#F5FDFF",
+        "surface": "#FFFFFF",
+        "text": "#102A31",
+        "textMuted": "#47596A",
+        "accent": "#006EC0",
+        "pass": "#14804A",
+        "contrastAccentOnBg": "5.10:1 on #F5FDFF / 5.26:1 on #FFFFFF (WCAG AA)",
+        "contrastTextOnBg": "14.80:1 (WCAG AAA)"
+      }
+    }
+  }
+}
