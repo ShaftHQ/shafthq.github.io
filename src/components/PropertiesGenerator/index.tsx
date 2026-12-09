@@ -187,7 +187,6 @@ export function PropertiesGenerator(): JSX.Element {
           <span><FontAwesomeIcon icon={faMagnifyingGlass} /> Search {catalog.length} properties</span>
           <input
             type="search"
-            autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Property name, section, or description"
@@ -207,6 +206,11 @@ export function PropertiesGenerator(): JSX.Element {
       <div className={styles.summary} aria-live="polite">
         <span>{filteredProperties.length} of {catalog.length} properties shown</span>
         <span>{selectedProperties.length} selected</span>
+        {selectedProperties.length > 0 && (
+          <a className={styles.jumpOutput} href="#generated-files">
+            View {generatedFiles.length} {generatedFiles.length === 1 ? 'file' : 'files'} ↓
+          </a>
+        )}
         {selectedProperties.length > 0 && (
           <button type="button" className={styles.clearButton} onClick={clearSelection}>
             <FontAwesomeIcon icon={faBroom} /> Clear selection
@@ -311,7 +315,7 @@ export function PropertiesGenerator(): JSX.Element {
           ))}
         </section>
 
-        <aside className={styles.outputPanel} aria-label="Generated properties files">
+        <aside id="generated-files" className={styles.outputPanel} aria-label="Generated properties files">
           <div className={styles.outputHeader}>
             <h2>Generated files</h2>
             {status ? <span className={styles.status}><FontAwesomeIcon icon={faCheck} /> {status}</span> : null}

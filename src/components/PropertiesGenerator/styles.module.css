@@ -62,6 +62,7 @@
 .valueField input,
 .valueField select {
   min-width: 0;
+  min-height: 2.75rem;
   width: 100%;
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--ifm-color-emphasis-300);
@@ -81,11 +82,18 @@
   flex-direction: row !important;
   align-items: center;
   gap: 0.4rem !important;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  cursor: pointer;
   white-space: nowrap;
 }
 
 .selectedOnly input {
-  width: auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
 }
 
 .summary {
@@ -99,12 +107,17 @@
   font-size: var(--site-font-label);
 }
 
+.jumpOutput {
+  display: none;
+}
+
 .clearButton {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 2.75rem;
   margin-left: auto;
-  padding: 0.3rem 0.6rem;
+  padding: 0.35rem 0.75rem;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 999px;
   background: transparent;
@@ -425,10 +438,37 @@
   background: var(--ifm-color-primary-dark);
 }
 
+@media (max-width: 996px), (pointer: coarse) {
+  .removeButton {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
 @media (max-width: 996px) {
   .toolbar {
     grid-template-columns: 1fr;
     align-items: stretch;
+  }
+
+  .summary {
+    position: sticky;
+    top: var(--ifm-navbar-height);
+    z-index: 5;
+    background: var(--ifm-background-surface-color);
+    border: 1px solid var(--ifm-color-emphasis-300);
+  }
+
+  .jumpOutput {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--ifm-color-primary);
+    color: var(--ifm-color-white);
+    font-weight: var(--site-font-weight-bold);
+    text-decoration: none;
   }
 
   .layout {
@@ -441,6 +481,20 @@
     flex-direction: row;
     flex-wrap: nowrap;
     overflow-x: auto;
+    padding-bottom: 0.25rem;
+    background:
+      linear-gradient(to right, var(--ifm-background-surface-color) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--ifm-background-surface-color) 30%, transparent) right center / 2rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.22), transparent) left center / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.22), transparent) right center / 0.75rem 100% no-repeat scroll;
+  }
+
+  [data-theme='dark'] .categoryRail {
+    background:
+      linear-gradient(to right, var(--ifm-background-surface-color) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--ifm-background-surface-color) 30%, transparent) right center / 2rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.24), transparent) left center / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.24), transparent) right center / 0.75rem 100% no-repeat scroll;
   }
 
   .category,

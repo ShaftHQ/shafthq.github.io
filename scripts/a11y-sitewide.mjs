@@ -238,8 +238,8 @@ if (isDirectRun) {
             document.documentElement.dataset.themeChoice === expected &&
             document.body !== null &&
             expectedColors.includes(getComputedStyle(document.body).color) &&
-            Array.from(document.querySelectorAll('article code')).every(
-              (code) => !oppositeColors.includes(getComputedStyle(code).color),
+            Array.from(document.querySelectorAll('article code, article dd, article p')).every(
+              (node) => !oppositeColors.includes(getComputedStyle(node).color),
             ),
           {
             expected: theme,
@@ -264,8 +264,8 @@ if (isDirectRun) {
             document.documentElement.dataset.themeChoice === expected &&
             document.body !== null &&
             expectedColors.includes(getComputedStyle(document.body).color) &&
-            Array.from(document.querySelectorAll('article code')).every(
-              (code) => !oppositeColors.includes(getComputedStyle(code).color),
+            Array.from(document.querySelectorAll('article code, article dd, article p')).every(
+              (node) => !oppositeColors.includes(getComputedStyle(node).color),
             ),
           {
             expected: theme,

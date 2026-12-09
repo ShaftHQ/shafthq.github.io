@@ -46,13 +46,58 @@ export default function ProductModeSwitcher(): React.JSX.Element {
         </Link>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.25rem' }} role="navigation" aria-label="Documentation Tree Mode">
-        <Link to={`${base}/`} style={{ minHeight: '2.75rem', display: 'grid', placeItems: 'center', fontSize: '0.78rem', fontWeight: !isRef && !isAgents ? 800 : 500 }}>
+        <Link
+          to={`${base}/`}
+          aria-current={!isRef && !isAgents ? 'page' : undefined}
+          style={{
+            minHeight: '2.75rem',
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: '6px',
+            textDecoration: 'none',
+            fontSize: '0.78rem',
+            fontWeight: !isRef && !isAgents ? 700 : 500,
+            color: !isRef && !isAgents ? 'var(--b-accent)' : 'var(--b-fg)',
+            background: !isRef && !isAgents ? 'var(--b-surf)' : 'transparent',
+            border: !isRef && !isAgents ? '1px solid var(--b-accent)' : '1px solid transparent',
+            boxShadow: !isRef && !isAgents ? 'inset 0 -2px 0 var(--b-accent)' : 'none',
+          }}>
           Guides
         </Link>
-        <Link to={isShaft ? '/shaft/reference/java-api/' : '/chaos/reference/installer-cli'} style={{ minHeight: '2.75rem', display: 'grid', placeItems: 'center', fontSize: '0.78rem', fontWeight: isRef ? 800 : 500 }}>
+        <Link
+          to={isShaft ? '/shaft/reference/java-api/' : '/chaos/reference/installer-cli'}
+          aria-current={isRef ? 'page' : undefined}
+          style={{
+            minHeight: '2.75rem',
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: '6px',
+            textDecoration: 'none',
+            fontSize: '0.78rem',
+            fontWeight: isRef ? 700 : 500,
+            color: isRef ? 'var(--b-accent)' : 'var(--b-fg)',
+            background: isRef ? 'var(--b-surf)' : 'transparent',
+            border: isRef ? '1px solid var(--b-accent)' : '1px solid transparent',
+            boxShadow: isRef ? 'inset 0 -2px 0 var(--b-accent)' : 'none',
+          }}>
           Reference
         </Link>
-        <Link to={`${base}/agents/`} style={{ minHeight: '2.75rem', display: 'grid', placeItems: 'center', fontSize: '0.78rem', fontWeight: isAgents ? 800 : 500 }}>
+        <Link
+          to={`${base}/agents/`}
+          aria-current={isAgents ? 'page' : undefined}
+          style={{
+            minHeight: '2.75rem',
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: '6px',
+            textDecoration: 'none',
+            fontSize: '0.78rem',
+            fontWeight: isAgents ? 700 : 500,
+            color: isAgents ? 'var(--b-accent)' : 'var(--b-fg)',
+            background: isAgents ? 'var(--b-surf)' : 'transparent',
+            border: isAgents ? '1px solid var(--b-accent)' : '1px solid transparent',
+            boxShadow: isAgents ? 'inset 0 -2px 0 var(--b-accent)' : 'none',
+          }}>
           AI Agents
         </Link>
       </div>

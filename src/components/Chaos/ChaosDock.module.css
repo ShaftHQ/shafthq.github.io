@@ -62,6 +62,12 @@
   padding: 0.65rem 0.85rem;
   border-bottom: 1px solid var(--b-line);
 }
+.header > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .scopeGroup { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .pill, .pillActive, .handoffBtn, .closeBtn, .sendBtn {
   min-height: 2.75rem;
@@ -72,6 +78,7 @@
   color: var(--b-fg);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 .pillActive, .sendBtn {
@@ -100,11 +107,16 @@
   margin-top: 0.55rem;
 }
 .sourceChip {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  font-size: 0.78rem;
+  padding: 0.4rem 0.65rem;
   border-radius: 6px;
   border: 1px solid var(--b-accent);
   color: var(--b-accent);
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 .composer { border-top: 1px solid var(--b-line); border-bottom: none; }
@@ -136,6 +148,23 @@
     border-inline-start: none;
     border-top: 2px solid var(--b-accent);
     border-radius: 16px 16px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--kb-offset, 0px));
+  }
+}
+@media (max-width: 480px) {
+  .header, .toolbar, .composer {
+    padding: 0.5rem 0.65rem;
+  }
+  .header > div {
+    font-size: 0.82rem;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+  .scopeGroup {
+    flex-wrap: nowrap;
+    overflow-x: auto;
   }
 }

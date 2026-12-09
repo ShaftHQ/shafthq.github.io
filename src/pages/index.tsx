@@ -4,6 +4,8 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
+import { useColorMode } from '@docusaurus/theme-common';
+import { SharedImageViewer, type ProductImage } from '../components/ImageViewer';
 import projectSignals from '../data/project-signals.json';
 import styles from './index.module.css';
 
@@ -194,18 +196,32 @@ function OverflowTabList({
 }) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const [overflows, setOverflows] = useState(false);
+  const [scrollState, setScrollState] = useState({ left: false, right: false });
+
+  const measure = () => {
+    const el = listRef.current;
+    if (!el) return;
+    setScrollState({
+      left: el.scrollLeft > 2,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+    });
+  };
 
   useEffect(() => {
     const el = listRef.current;
     if (!el) return undefined;
-    const measure = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
     measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
+    el.addEventListener('scroll', measure, { passive: true });
+    if (typeof ResizeObserver === 'undefined') {
+      return () => el.removeEventListener('scroll', measure);
+    }
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [tabs]);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      ro.disconnect();
+    };
+  }, [tabs, activeId]);
 
   const onKeyDown = (e: React.KeyboardEvent, idx: number) => {
     let next = idx;
@@ -219,9 +235,34 @@ function OverflowTabList({
     tabRefs.current[next]?.focus();
   };
 
+  const hasOverflow = scrollState.left || scrollState.right;
+  const fadeClass = scrollState.left && scrollState.right
+    ? styles.tabListFadeBoth
+    : scrollState.right
+      ? styles.tabListFadeRight
+      : scrollState.left
+        ? styles.tabListFadeLeft
+        : '';
+
+  const nudge = (direction: -1 | 1) => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(160, el.clientWidth * 0.65), behavior: 'smooth' });
+  };
+
   return (
-    <div className={`${styles.tabListWrap} ${overflows ? styles.tabListOverflow : ''}`}>
-      <div ref={listRef} className={styles.tabList} role="tablist" aria-label={label}>
+    <div className={styles.tabListWrap}>
+      {hasOverflow ? (
+        <button
+          type="button"
+          className={styles.tabScrollBtn}
+          aria-label={`Scroll ${label} left`}
+          disabled={!scrollState.left}
+          onClick={() => nudge(-1)}>
+          ‹
+        </button>
+      ) : null}
+      <div ref={listRef} className={`${styles.tabList} ${fadeClass}`} role="tablist" aria-label={label}>
         {tabs.map((tab, idx) => {
           const selected = tab.id === activeId;
           return (
@@ -242,6 +283,16 @@ function OverflowTabList({
           );
         })}
       </div>
+      {hasOverflow ? (
+        <button
+          type="button"
+          className={styles.tabScrollBtn}
+          aria-label={`Scroll ${label} right`}
+          disabled={!scrollState.right}
+          onClick={() => nudge(1)}>
+          ›
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -266,10 +317,94 @@ function CopyCodeRow({ code }: { code: string }) {
 }
 
 export default function HomePage(): React.JSX.Element {
+  return (
+    <Layout title="ChaosEngine & SHAFT Engine" description="ShaftHQ Open-Source Engineering Ecosystem">
+      <Head>
+        <script type="application/ld+json">{JSON.stringify(buildPortalJsonLd())}</script>
+      </Head>
+      <HomeMain />
+    </Layout>
+  );
+}
+
+function HomeMain(): React.JSX.Element {
+  const { colorMode } = useColorMode();
   const [chaosTab, setChaosTab] = useState<'unix' | 'win' | 'doctor'>('unix');
   const [shaftTab, setShaftTab] = useState<'java' | 'agentic' | 'bom'>('java');
   const [roleTab, setRoleTab] = useState<string>('dev');
   const [surfaceTab, setSurfaceTab] = useState<string>('web');
+  const [zoomId, setZoomId] = useState<string | null>(null);
+
+  const chaosHeroSvg = useBaseUrl('/img/animations/chaosengine-sdlc-hero-animated.svg');
+  const shaftEvidenceLightSvg = useBaseUrl('/img/animations/shaft-allure-evidence-light.svg');
+  const shaftEvidenceDarkSvg = useBaseUrl('/img/animations/shaft-allure-evidence-dark.svg');
+  const betterTogetherSvg = useBaseUrl('/img/animations/better-together-closed-loop-animated.svg');
+  const chaosWalkthroughSvg = useBaseUrl('/img/walkthroughs/chaos-first-5-min-install-animated.svg');
+  const shaftWalkthroughSvg = useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-animated.svg');
+
+  const diagrams: ProductImage[] = [
+    {
+      id: 'chaos-sdlc',
+      title: 'ChaosEngine Live Plan TUI and 5-Stage Hook Gates',
+      body: 'Live SDLC plan orchestration and determinism gates.',
+      image: chaosHeroSvg,
+      preview: chaosHeroSvg,
+      previewSrcSet: '',
+      previewSizes: '',
+      alt: 'ChaosEngine Live Plan TUI and 5-Stage Hook Gates',
+      width: 1200,
+      height: 680,
+    },
+    {
+      id: 'shaft-evidence',
+      title: 'SHAFT ExecutionSummary v2 and Healer Patch Card',
+      body: 'Self-healing locator diagnostics and failure forensics.',
+      image: colorMode === 'dark' ? shaftEvidenceDarkSvg : shaftEvidenceLightSvg,
+      preview: colorMode === 'dark' ? shaftEvidenceDarkSvg : shaftEvidenceLightSvg,
+      previewSrcSet: '',
+      previewSizes: '',
+      alt: 'SHAFT ExecutionSummary v2 and Healer Patch Card',
+      width: 1200,
+      height: 680,
+    },
+    {
+      id: 'better-together',
+      title: 'ChaosEngine and SHAFT Engine closed-loop SDLC diagram',
+      body: 'Closed-loop orchestration across 6 verification surfaces.',
+      image: betterTogetherSvg,
+      preview: betterTogetherSvg,
+      previewSrcSet: '',
+      previewSizes: '',
+      alt: 'ChaosEngine and SHAFT Engine closed-loop SDLC diagram',
+      width: 1200,
+      height: 640,
+    },
+    {
+      id: 'chaos-walkthrough',
+      title: 'ChaosEngine 5-Minute Install',
+      body: 'Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check.',
+      image: chaosWalkthroughSvg,
+      preview: chaosWalkthroughSvg,
+      previewSrcSet: '',
+      previewSizes: '',
+      alt: 'Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check',
+      width: 1200,
+      height: 680,
+    },
+    {
+      id: 'shaft-walkthrough',
+      title: 'SHAFT 3-Line Java 25 to Allure 3',
+      body: 'Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report.',
+      image: shaftWalkthroughSvg,
+      preview: shaftWalkthroughSvg,
+      previewSrcSet: '',
+      previewSizes: '',
+      alt: 'Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report',
+      width: 1200,
+      height: 680,
+    },
+  ];
+  const activeDiagram = diagrams.find((d) => d.id === zoomId) ?? null;
 
   const chaosSnippets: Record<'unix' | 'win' | 'doctor', string> = {
     unix: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash',
@@ -286,10 +421,7 @@ export default function HomePage(): React.JSX.Element {
   const activeSurface = SHAFT_SURFACES.find((s) => s.id === surfaceTab) || SHAFT_SURFACES[0];
 
   return (
-    <Layout title="ChaosEngine & SHAFT Engine" description="ShaftHQ Open-Source Engineering Ecosystem">
-      <Head>
-        <script type="application/ld+json">{JSON.stringify(buildPortalJsonLd())}</script>
-      </Head>
+    <>
       <main data-testid="landing-main">
         <section className={styles.hero}>
           <div className={styles.heroInner}>
@@ -327,11 +459,20 @@ export default function HomePage(): React.JSX.Element {
                   onSelect={(id) => setChaosTab(id as 'unix' | 'win' | 'doctor')}
                 />
                 <CopyCodeRow code={chaosSnippets[chaosTab]} />
-                <img
-                  src={useBaseUrl('/img/animations/chaosengine-sdlc-hero-animated.svg')}
-                  alt="ChaosEngine Live Plan TUI and 5-Stage Hook Gates"
-                  style={{ width: '100%', height: 'auto', borderRadius: '10px' }}
-                />
+                <figure className={styles.diagramFigure}>
+                  <img
+                    src={chaosHeroSvg}
+                    alt="ChaosEngine Live Plan TUI and 5-Stage Hook Gates"
+                    style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px' }}
+                  />
+                  <button
+                    type="button"
+                    className={styles.diagramZoomBtn}
+                    aria-label="Tap to zoom: ChaosEngine Live Plan TUI and 5-Stage Hook Gates"
+                    onClick={() => setZoomId('chaos-sdlc')}>
+                    Tap to zoom
+                  </button>
+                </figure>
                 <div className={styles.ctaRow}>
                   <Link className={styles.primaryCta} to="/chaos/">Explore ChaosEngine Docs -&gt;</Link>
                   <Link className={styles.secondaryCta} to="/chaos/agents/">For AI Agents -&gt;</Link>
@@ -367,14 +508,23 @@ export default function HomePage(): React.JSX.Element {
                   onSelect={(id) => setShaftTab(id as 'java' | 'agentic' | 'bom')}
                 />
                 <CopyCodeRow code={shaftSnippets[shaftTab]} />
-                <ThemedImage
-                  alt="SHAFT ExecutionSummary v2 and Healer Patch Card"
-                  sources={{
-                    light: useBaseUrl('/img/animations/shaft-allure-evidence-light.svg'),
-                    dark: useBaseUrl('/img/animations/shaft-allure-evidence-dark.svg'),
-                  }}
-                  style={{ width: '100%', height: 'auto', borderRadius: '10px' }}
-                />
+                <figure className={styles.diagramFigure}>
+                  <ThemedImage
+                    alt="SHAFT ExecutionSummary v2 and Healer Patch Card"
+                    sources={{
+                      light: shaftEvidenceLightSvg,
+                      dark: shaftEvidenceDarkSvg,
+                    }}
+                    style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px' }}
+                  />
+                  <button
+                    type="button"
+                    className={styles.diagramZoomBtn}
+                    aria-label="Tap to zoom: SHAFT ExecutionSummary v2 and Healer Patch Card"
+                    onClick={() => setZoomId('shaft-evidence')}>
+                    Tap to zoom
+                  </button>
+                </figure>
                 <div className={styles.ctaRow}>
                   <Link className={styles.primaryCta} to="/shaft/">Explore SHAFT Docs -&gt;</Link>
                   <Link className={styles.secondaryCta} to="/shaft/reference/java-api/">Java API &amp; MCP -&gt;</Link>
@@ -391,11 +541,20 @@ export default function HomePage(): React.JSX.Element {
               ChaosEngine plans waves, retrieves AST call-graphs, and governs code quality while delegating real
               6-surface execution and failure forensics to SHAFT Engine.
             </p>
-            <img
-              src={useBaseUrl('/img/animations/better-together-closed-loop-animated.svg')}
-              alt="ChaosEngine and SHAFT Engine closed-loop SDLC diagram"
-              style={{ width: '100%', height: 'auto', borderRadius: '14px' }}
-            />
+            <figure className={styles.diagramFigure}>
+              <img
+                src={betterTogetherSvg}
+                alt="ChaosEngine and SHAFT Engine closed-loop SDLC diagram"
+                style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '14px' }}
+              />
+              <button
+                type="button"
+                className={styles.diagramZoomBtn}
+                aria-label="Tap to zoom: ChaosEngine and SHAFT Engine closed-loop SDLC"
+                onClick={() => setZoomId('better-together')}>
+                Tap to zoom
+              </button>
+            </figure>
           </div>
         </section>
 
@@ -491,22 +650,40 @@ export default function HomePage(): React.JSX.Element {
             <div className={styles.evidenceGrid} style={{ marginTop: '1.5rem' }}>
               <div className={styles.evidenceCard}>
                 <h3>ChaosEngine 5-Minute Install</h3>
-                <img
-                  className={styles.evidenceMedia}
-                  src={useBaseUrl('/img/walkthroughs/chaos-first-5-min-install-animated.svg')}
-                  alt="Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check"
-                />
+                <figure className={styles.diagramFigure}>
+                  <img
+                    className={styles.evidenceMedia}
+                    src={chaosWalkthroughSvg}
+                    alt="Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check"
+                  />
+                  <button
+                    type="button"
+                    className={styles.diagramZoomBtn}
+                    aria-label="Tap to zoom: ChaosEngine 5-Minute Install"
+                    onClick={() => setZoomId('chaos-walkthrough')}>
+                    Tap to zoom
+                  </button>
+                </figure>
                 <Link className={styles.secondaryCta} to="/chaos/walkthroughs/first-5-minutes">
                   Open ChaosEngine Walkthrough -&gt;
                 </Link>
               </div>
               <div className={styles.evidenceCard}>
                 <h3>SHAFT 3-Line Java 25 to Allure 3</h3>
-                <img
-                  className={styles.evidenceMedia}
-                  src={useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-animated.svg')}
-                  alt="Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report"
-                />
+                <figure className={styles.diagramFigure}>
+                  <img
+                    className={styles.evidenceMedia}
+                    src={shaftWalkthroughSvg}
+                    alt="Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report"
+                  />
+                  <button
+                    type="button"
+                    className={styles.diagramZoomBtn}
+                    aria-label="Tap to zoom: SHAFT 3-Line Java 25 to Allure 3"
+                    onClick={() => setZoomId('shaft-walkthrough')}>
+                    Tap to zoom
+                  </button>
+                </figure>
                 <Link className={styles.secondaryCta} to="/shaft/walkthroughs/first-test-to-allure-report">
                   Open SHAFT Walkthrough -&gt;
                 </Link>
@@ -529,6 +706,7 @@ export default function HomePage(): React.JSX.Element {
           </div>
         </section>
       </main>
-    </Layout>
+      <SharedImageViewer items={diagrams} activeItem={activeDiagram} onClose={() => setZoomId(null)} />
+    </>
   );
 }

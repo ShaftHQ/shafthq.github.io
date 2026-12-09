@@ -3,8 +3,9 @@ const {expect, test, devices} = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const WIDTHS = [360, 390, 768, 1280, 1920];
+const WIDTHS = [320, 360, 390, 768, 1280, 1920];
 const THEMES = ['light', 'dark'];
+const ROUTES = ['/', '/shaft/walkthroughs/first-test-to-allure-report'];
 const outDir = path.join(__dirname, '../../test-results/fab-clearance');
 fs.mkdirSync(outDir, {recursive: true});
 
@@ -14,7 +15,7 @@ async function measureClosedLauncherClearance(page) {
     if (!launcher) return {launcherFound: false, hits: []};
     const fr = launcher.getBoundingClientRect();
     const hits = [];
-    for (const el of document.querySelectorAll('main a, main button, main summary')) {
+    for (const el of document.querySelectorAll('main a, main button, main summary, footer a, footer button, .footer__copyright')) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       const ox = Math.max(0, Math.min(fr.right, r.right) - Math.max(fr.left, r.left));
@@ -37,45 +38,49 @@ async function measureClosedLauncherClearance(page) {
 }
 
 test.describe('ChaosDock launcher & dialog clearance (#1229)', () => {
-  for (const width of WIDTHS) {
-    for (const theme of THEMES) {
-      test(`closed launcher & open ChaosDock fit cleanly at ${width}px ${theme}`, async ({page}) => {
-        await page.setViewportSize({width, height: 900});
-        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
-        await page.goto(`/?docusaurus-theme=${theme}`);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  for (const route of ROUTES) {
+    for (const width of WIDTHS) {
+      for (const theme of THEMES) {
+        test(`${route} closed launcher & open ChaosDock fit cleanly at ${width}px ${theme}`, async ({page}) => {
+          await page.setViewportSize({width, height: 900});
+          await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+          await page.goto(`${route}?docusaurus-theme=${theme}`);
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-        const launcher = page.getByRole('button', {name: /Ask Chaos/});
-        await expect(launcher).toBeVisible({timeout: 15_000});
+          const launcher = page.getByRole('button', {name: /Ask Chaos/});
+          await expect(launcher).toBeVisible({timeout: 15_000});
 
-        await page.evaluate(() => {
-          window.scrollTo(0, document.body.scrollHeight);
-          return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          await page.evaluate(() => {
+            window.scrollTo(0, document.body.scrollHeight);
+            return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          });
+          const closed = await measureClosedLauncherClearance(page);
+          if (route === '/') {
+            fs.writeFileSync(
+              path.join(outDir, `clearance-${width}-${theme}.json`),
+              JSON.stringify(closed, null, 2),
+            );
+          }
+          expect(closed.launcherFound, 'Ask Chaos launcher present').toBe(true);
+          expect(closed.launcher.w, 'launcher has non-zero width').toBeGreaterThan(40);
+          expect(closed.overflow, 'no horizontal overflow when closed').toBeLessThanOrEqual(0);
+          expect(closed.hits, JSON.stringify(closed.hits)).toEqual([]);
+
+          await launcher.click();
+          const dialog = page.getByRole('dialog', {name: /Chaos/});
+          await expect(dialog).toBeVisible();
+          const dialogBox = await dialog.boundingBox();
+          expect(dialogBox).not.toBeNull();
+          expect(dialogBox.x).toBeGreaterThanOrEqual(0);
+          expect(dialogBox.y).toBeGreaterThanOrEqual(0);
+          expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(width + 1);
+          expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(901);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+          await page.getByRole('button', {name: 'Close Chaos'}).click();
+          await expect(dialog).toBeHidden();
         });
-        const closed = await measureClosedLauncherClearance(page);
-        fs.writeFileSync(
-          path.join(outDir, `clearance-${width}-${theme}.json`),
-          JSON.stringify(closed, null, 2),
-        );
-        expect(closed.launcherFound, 'Ask Chaos launcher present').toBe(true);
-        expect(closed.launcher.w, 'launcher has non-zero width').toBeGreaterThan(40);
-        expect(closed.overflow, 'no horizontal overflow when closed').toBeLessThanOrEqual(0);
-        expect(closed.hits, JSON.stringify(closed.hits)).toEqual([]);
-
-        await launcher.click();
-        const dialog = page.getByRole('dialog', {name: /Chaos/});
-        await expect(dialog).toBeVisible();
-        const dialogBox = await dialog.boundingBox();
-        expect(dialogBox).not.toBeNull();
-        expect(dialogBox.x).toBeGreaterThanOrEqual(0);
-        expect(dialogBox.y).toBeGreaterThanOrEqual(0);
-        expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(width + 1);
-        expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(901);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-
-        await page.getByRole('button', {name: 'Close Chaos'}).click();
-        await expect(dialog).toBeHidden();
-      });
+      }
     }
   }
 

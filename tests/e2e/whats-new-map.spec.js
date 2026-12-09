@@ -46,11 +46,20 @@ test('whats-new cover has one atlas and no duplicated group-card grid or BOM sni
 });
 
 test('atlas and trace rail have no detectable WCAG A or AA violations', async ({page}) => {
-  for (const path of ['/docs/features/whats-new', '/docs/features/whats-new/capture']) {
-    await page.goto(path);
-    const {violations} = await new AxeBuilder({page}).withTags([
-      'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa',
-    ]).analyze();
-    expect(violations, `${path}\n${JSON.stringify(violations, null, 2)}`).toEqual([]);
+  for (const theme of ['light', 'dark']) {
+    const oppositeColor = theme === 'dark' ? 'rgb(16, 42, 49)' : 'rgb(245, 253, 255)';
+    await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+    for (const path of ['/docs/features/whats-new', '/docs/features/whats-new/capture', '/shaft/features/whats-new/agentic']) {
+      await page.goto(`${path}?docusaurus-theme=${theme}`);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect.poll(() => page.evaluate((opp) =>
+        getComputedStyle(document.body).color !== opp
+        && (!document.querySelector('dd') || getComputedStyle(document.querySelector('dd')).color !== opp),
+      oppositeColor)).toBe(true);
+      const {violations} = await new AxeBuilder({page}).withTags([
+        'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa',
+      ]).analyze();
+      expect(violations, `${theme} ${path}\n${JSON.stringify(violations, null, 2)}`).toEqual([]);
+    }
   }
 });

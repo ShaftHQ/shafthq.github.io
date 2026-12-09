@@ -31,6 +31,7 @@ export default function ChaosDock(): React.JSX.Element {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [kbOffset, setKbOffset] = useState(0);
   const openerRef = useRef<HTMLElement | null>(null);
+  const dockRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
@@ -51,7 +52,12 @@ export default function ChaosDock(): React.JSX.Element {
   }, [open]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (!open) return;
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      dockRef.current?.focus();
+    } else {
+      inputRef.current?.focus();
+    }
   }, [open]);
 
   useEffect(() => {
@@ -61,9 +67,14 @@ export default function ChaosDock(): React.JSX.Element {
       const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       setKbOffset(offset);
     };
+    onResize();
     vv.addEventListener('resize', onResize);
-    return () => vv.removeEventListener('resize', onResize);
-  }, []);
+    vv.addEventListener('scroll', onResize);
+    return () => {
+      vv.removeEventListener('resize', onResize);
+      vv.removeEventListener('scroll', onResize);
+    };
+  }, [open]);
 
   const sendQuery = useCallback(async () => {
     const trimmed = input.trim();
@@ -181,12 +192,14 @@ export default function ChaosDock(): React.JSX.Element {
 
       {open ? (
         <aside
+          ref={dockRef}
+          tabIndex={-1}
           className={styles.dock}
           role="dialog"
           aria-modal="false"
           aria-label="Chaos — ShaftHQ Engineering & QA Architect"
           data-product="chaos"
-          style={{ paddingBottom: kbOffset > 0 ? `${kbOffset}px` : undefined }}>
+          style={kbOffset > 0 ? ({ '--kb-offset': `${kbOffset}px` } as React.CSSProperties) : undefined}>
           <header className={styles.header}>
             <div>
               <strong className={styles.brandTitle}>Chaos</strong>

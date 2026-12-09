@@ -96,16 +96,49 @@
 }
 .tabListWrap {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   min-width: 0;
 }
-.tabListOverflow {
-  mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
-}
 .tabList {
+  flex: 1;
+  min-width: 0;
   display: flex;
   gap: 0.4rem;
   overflow-x: auto;
   padding-bottom: 0.35rem;
+  scroll-behavior: smooth;
+}
+.tabListFadeRight {
+  mask-image: linear-gradient(90deg, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent 100%);
+}
+.tabListFadeLeft {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%);
+}
+.tabListFadeBoth {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.tabScrollBtn {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--b-line);
+  background: var(--b-surf);
+  color: var(--b-fg);
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabScrollBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 .tabButton {
   min-height: 2.75rem;
@@ -138,7 +171,11 @@
   margin: 0;
   min-width: 0;
   padding: 0.95rem 0.5rem 0.95rem 1rem;
-  background: transparent;
+  background:
+    linear-gradient(to right, var(--b-void) 25%, transparent) left center / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--b-void) 25%, transparent) right center / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(128, 128, 128, 0.32), transparent) left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(128, 128, 128, 0.32), transparent) right center / 0.75rem 100% no-repeat scroll;
   overflow-x: auto;
   font-size: 0.85rem;
   color: var(--b-fg);
@@ -240,6 +277,25 @@
   height: auto;
   border-radius: 10px;
 }
+.diagramFigure {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+}
+.diagramZoomBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--b-line);
+  background: var(--b-surf);
+  color: var(--b-fg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: zoom-in;
+}
 .faqGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -256,8 +312,27 @@
   min-height: 2.75rem;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
   font-weight: 700;
   cursor: pointer;
+}
+.faqSummary::-webkit-details-marker {
+  display: none;
+}
+.faqSummary::after {
+  content: '';
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-inline-end: 2px solid var(--b-fg);
+  border-bottom: 2px solid var(--b-fg);
+  transform: rotate(45deg);
+  transition: transform 0.16s ease;
+}
+.faqItem[open] > .faqSummary::after {
+  transform: rotate(-135deg);
 }
 .faqAnswer {
   margin: 0.65rem 0 0;
