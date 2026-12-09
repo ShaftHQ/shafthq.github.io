@@ -74,7 +74,7 @@ public void beforeClass(){
 ```
 
 :::note
-Note that per the above examples we prefer to use [AutomationName](https://appium.github.io/java-client/io/appium/java_client/remote/AutomationName.html) and [Platform](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/Platform.html) to ensure setting the relevant values correctly. You can also use [Browser](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/remote/Browser.html) to set the `targetBrowserName` property programmatically.
+Note that per the above examples we prefer to use [AutomationName](https://javadoc.io/static/io.appium/java-client/10.1.1/io/appium/java_client/remote/AutomationName.html) and [Platform](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/Platform.html) to ensure setting the relevant values correctly. You can also use [Browser](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/remote/Browser.html) to set the `targetBrowserName` property programmatically.
 ```java showLineNumbers title="src/test/java/testPackage/TestClass.java"
 
 SHAFT.Properties.web.set().targetBrowserName(Browser.FIREFOX.browserName());
