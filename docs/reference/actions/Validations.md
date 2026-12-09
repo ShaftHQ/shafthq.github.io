@@ -72,6 +72,13 @@ Validations.verifyThat().browser(driver.getDriver()).attribute("url").contains("
 // Using driver-based validation (recommended)
 driver.assertThat().browser().attribute("title").isEqualTo("My Page Title");
 driver.verifyThat().browser().attribute("title").contains("Page");
+
+// Accessibility and W3C navigation timing assertions
+driver.assertThat().browser()
+    .isAccessible("wcag2a", "wcag2aa")
+    .firstContentfulPaintUnder(1500)
+    .domInteractiveUnder(2500)
+    .responseEndUnder(3000);
 ```
 
 :::tip
