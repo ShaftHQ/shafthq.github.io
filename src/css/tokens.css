@@ -35,7 +35,7 @@
   }
 
   html.plugin-id-shaft:not([data-theme='dark']),
-  :root:not([data-theme='dark']) [data-product='shaft'],
+  :not([data-theme='dark']) [data-product='shaft'],
   [data-theme='light'] [data-product='shaft'] {
     --b-void: #F5FDFF;
     --b-surf: #FFFFFF;

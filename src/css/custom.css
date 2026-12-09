@@ -131,6 +131,14 @@ body.dark {
   --table-scroll-shadow: rgba(255, 255, 255, 0.24);
 }
 
+:is(.card, .doc-orientation, details, [class*='panelCard'], [class*='productCard']) .table-scroll {
+  --table-scroll-cover: var(--ifm-background-surface-color);
+}
+
+:is(.alert, .theme-admonition) .table-scroll {
+  --table-scroll-cover: var(--ifm-alert-background-color);
+}
+
 .table-scroll:focus-visible {
   outline: 2px solid var(--ifm-color-primary-darkest);
   outline-offset: 2px;
@@ -201,6 +209,15 @@ body.dark {
 
 .doc-agent-pointer {
   font-size: var(--site-font-small);
+  line-height: 2;
+}
+
+@media (max-width: 996px), (pointer: coarse) {
+  .doc-agent-pointer a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    overflow-wrap: anywhere;
+  }
 }
 
 .doc-orientation a {
@@ -395,8 +412,20 @@ body.dark {
 }
 
 @media (max-width: 576px) {
+  .navbar:has(.navbar__search-input:focus) .navbar__items--left,
+  .navbar:has(.navbar__search-input:focus) .header-github-link {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .navbar:has(.navbar__search-input:focus) [class*='navbarSearchContainer'] {
+    left: var(--ifm-navbar-padding-horizontal, 0.5rem);
+    right: var(--ifm-navbar-padding-horizontal, 0.5rem);
+    z-index: 2;
+  }
+
   .navbar__search-input:focus {
-    width: 13rem !important;
+    width: 100% !important;
     min-width: 0;
   }
 }
@@ -547,6 +576,8 @@ input[aria-label='Search']:focus-visible {
   .breadcrumbs__link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
   }
 
   .navbar__toggle,
@@ -666,6 +697,15 @@ html.plugin-id-shaft body,
   color: var(--b-fg);
 }
 
+html.plugin-id-shaft[data-theme='dark'],
+html.plugin-id-shaft[data-theme='dark'] body,
+[data-theme='dark'] [data-product='shaft'] {
+  --ifm-color-primary: var(--b-accent);
+  --site-color-primary: var(--b-accent);
+  --site-color-primary-rgb: 76, 194, 255;
+  color: var(--b-fg);
+}
+
 @media (min-width: 997px) {
   .navbar__inner { flex-wrap: nowrap; }
   .navbar__brand { flex-shrink: 0; margin-right: 0.5rem; }
@@ -688,11 +728,20 @@ html.plugin-id-shaft body,
   .navbar__title { display: none; }
 }
 
-/* #1128 / #1225: keep footer columns aligned while wrapping cleanly on narrow phones (320px+). */
+/* #1128 / #1225 / #1231 / #1233: clear Ask Chaos FAB at all widths, keep drawer above floating UI, compact mobile footer. */
+.footer { padding-bottom: 4.5rem; }
+
 @media (max-width: 996px) {
-  .footer__links > .row { flex-wrap: wrap; gap: 0.75rem 0; }
-  .footer__links .footer__col { flex: 1 1 8.5rem; max-width: 100%; min-width: 0; margin-bottom: 1rem; }
-  .footer__link-item { overflow-wrap: anywhere; }
+  .navbar-sidebar__backdrop { z-index: 1; }
+  .navbar-sidebar { z-index: 2; }
+  .navbar.navbar-sidebar--show { z-index: 220; }
+  .footer { padding-top: 1.25rem; }
+  .footer__links { margin-bottom: 0.75rem; }
+  .footer__links > .row { flex-wrap: wrap; gap: 0.5rem 0; }
+  .footer__links .footer__col { flex: 1 1 8.5rem; max-width: 100%; min-width: 0; margin-bottom: 0.5rem; }
+  .footer__title { margin-bottom: 0.25rem; }
+  .footer__logo { height: 48px !important; width: auto; }
+  .footer__link-item { display: inline-flex; align-items: center; min-height: 2.25rem; padding-block: 0.25rem; overflow-wrap: anywhere; }
 }
 
 /* #1128: Font Awesome injects its sizing CSS from JavaScript after hydration.
