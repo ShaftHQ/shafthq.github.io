@@ -633,6 +633,7 @@ html.plugin-id-chaos body,
   --ifm-color-primary-darkest: #8f0f1e;
   --site-color-primary: var(--b-accent);
   --site-color-primary-rgb: 200, 25, 46;
+  color: var(--b-fg);
 }
 
 html.plugin-id-chaos[data-theme='dark'],
@@ -640,6 +641,7 @@ html.plugin-id-chaos[data-theme='dark'] body,
 [data-theme='dark'] [data-product='chaos'] {
   --ifm-color-primary-darkest: #ff8794;
   --site-color-primary-rgb: 255, 92, 108;
+  color: var(--b-fg);
 }
 
 html.plugin-id-shaft,
@@ -647,6 +649,7 @@ html.plugin-id-shaft body,
 [data-product='shaft'] {
   --ifm-color-primary: var(--b-accent);
   --site-color-primary: var(--b-accent);
+  color: var(--b-fg);
 }
 
 @media (min-width: 997px) {

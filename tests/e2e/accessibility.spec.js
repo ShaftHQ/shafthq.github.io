@@ -80,16 +80,25 @@ const expectedBodyColors = {
 };
 
 for (const theme of ['light', 'dark']) {
+  const oppositeTheme = theme === 'dark' ? 'light' : 'dark';
   for (const path of docsPages) {
     test(`${path} ${theme} theme has no automatically detectable WCAG A or AA violations`, async ({page}) => {
       await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
       await page.goto(`${path}?docusaurus-theme=${theme}`);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('article h1')).toBeVisible();
-      await expect.poll(async () => page.evaluate((allowedColors) =>
-        document.documentElement.dataset.theme !== ''
-        && allowedColors.includes(getComputedStyle(document.body).color),
-      expectedBodyColors[theme])).toBe(true);
+      await page.evaluate(async () => {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      await expect.poll(async () => page.evaluate(({expected, allowedColors, oppositeColors}) =>
+        document.documentElement.dataset.theme === expected
+        && document.body !== null
+        && allowedColors.includes(getComputedStyle(document.body).color)
+        && Array.from(document.querySelectorAll('article h1, article code')).every(
+          (node) => !oppositeColors.includes(getComputedStyle(node).color),
+        ),
+      {expected: theme, allowedColors: expectedBodyColors[theme], oppositeColors: expectedBodyColors[oppositeTheme]})).toBe(true);
 
       const {violations} = await new AxeBuilder({page})
         .withTags(wcagTags)
