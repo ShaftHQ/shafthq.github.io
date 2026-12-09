@@ -1,0 +1,40 @@
+# SHAFT.DB — Java 25 API Reference
+
+Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.
+
+Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/db
+Hub Index: https://shafthq.github.io/llms.txt
+
+# SHAFT.DB
+
+Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.
+
+- **Surface:** Database
+- **JavaDoc:** [SHAFT.DB JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html)
+
+## Public methods
+
+- `cleanup()`
+- `executeDDLStatement()`
+- `executeDeleteQuery()`
+- `executeInsertQuery()`
+- `executeSelectQuery()`
+- `executeUpdateQuery()`
+- `getColumn()`
+- `getInstance()`
+- `getResult()`
+- `getRow()`
+- `getRowCount()`
+
+## Usage example
+
+```java
+// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB
+// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html
+```
+
+## Related
+
+- [All 20 SHAFT Java facades](/shaft/reference/java-api/)
+- [Properties reference](/shaft/reference/properties/)
+- [Troubleshooting](/shaft/troubleshooting/)

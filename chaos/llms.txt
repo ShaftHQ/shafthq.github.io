@@ -1,0 +1,27 @@
+# ChaosEngine Documentation
+
+> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (ShaftHQ/chaosengine-harness).
+
+## Pages
+
+- [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://shafthq.github.io/md/chaos.md): Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10+ AI hosts.
+- [ChaosEngine — Single-Page AI Agent Operating Contract](https://shafthq.github.io/md/chaos/agents.md)
+- [AI host configurations and thin pointers](https://shafthq.github.io/md/chaos/agents/host-configs.md): Understand how ChaosEngine keeps CLAUDE.md, AGENTS.md, GEMINI.md, and IDE rules within the 9,500-byte always-loaded budget.
+- [Skill authoring and sync](https://shafthq.github.io/md/chaos/agents/skill-authoring-and-sync.md): Author project-local skills in .chaos-engine-user/, verify supply-chain hashes, and keep custom rules synchronized across hosts.
+- [Optional ChaosEngine add-on skill packs](https://shafthq.github.io/md/chaos/guides/addons.md): Install, inspect, and remove optional ChaosEngine add-ons for design QC, SHAFT Engine users, and SHAFT core contributors.
+- [Guide for developers and architects](https://shafthq.github.io/md/chaos/guides/developers-and-architects.md): Use Graphify AST queries, architect replanning, ponytail minimal diffs, and fresh-context adversarial review during daily engineering.
+- [Guide for product owners](https://shafthq.github.io/md/chaos/guides/product-owners.md): Convert GitHub issues and vague feature ideas into bounded acceptance specs and verifiable plan checklists with tool.py intake.
+- [Guide for scrum masters and engineering leads](https://shafthq.github.io/md/chaos/guides/scrum-masters-and-leads.md): Monitor active plans, durable background jobs, checkpoint handoffs, and fleet doctor health across teams.
+- [Guide for testers and SDETs](https://shafthq.github.io/md/chaos/guides/testers-and-sdet.md): Pair ChaosEngine SDLC gates with SHAFT Engine verification, test-engineering skills, and strict zero-relaxation test policies.
+- [Air-gapped installs and offline bundles](https://shafthq.github.io/md/chaos/install/airgapped-and-bundles.md): Build deterministic offline ChaosEngine install bundles and verify supply-chain digests in restricted environments.
+- [Install quickstart](https://shafthq.github.io/md/chaos/install/quickstart.md): Install ChaosEngine on macOS, Linux, or Windows PowerShell with uv-managed Python 3.14 and inspect status.
+- [Upgrade, repair, and uninstall](https://shafthq.github.io/md/chaos/install/upgrade-repair-uninstall.md): Upgrade ChaosEngine to a pinned 40-hex commit, run targeted zero-LLM component repair, or cleanly roll back and uninstall.
+- [Configuration and environment variables](https://shafthq.github.io/md/chaos/reference/configuration-and-env.md): Configure ChaosEngine via .chaos-engine.toml, .chaos-engine-user/, environment variables, and uv-provisioned Python 3.14.
+- [Hooks and 5-stage lifecycle gates](https://shafthq.github.io/md/chaos/reference/hooks-and-lifecycle.md): Reference for ChaosEngine mechanical hooks across SessionStart, PreToolUse, PostToolUse, Stop, and SubagentStop.
+- [Installer CLI reference (install.py)](https://shafthq.github.io/md/chaos/reference/installer-cli.md): Complete reference for every ChaosEngine install.py subcommand including install, doctor, repair, upgrade, bundle, and rollback.
+- [Runtime tool CLI reference (tool.py)](https://shafthq.github.io/md/chaos/reference/runtime-tool-cli.md): Complete command reference for .chaos-engine/tool.py including retrieve, graphify, mempalace, plan, job, checkpoint, architect, and pre-done.
+- [Core skills catalog (36 skills)](https://shafthq.github.io/md/chaos/reference/skills-catalog.md): Complete catalog of ChaosEngine built-in SDLC skills across architecture, intake, implementation, verification, security, and release.
+- [ChaosEngine Interactive Troubleshooting Decision Tree](https://shafthq.github.io/md/chaos/troubleshooting.md)
+- [First 5 minutes with ChaosEngine](https://shafthq.github.io/md/chaos/walkthroughs/first-5-minutes.md): Visual walkthrough from running the ChaosEngine one-line installer to passing the 20/20 doctor check and opening your first coding agent session.
+- [IDE and CLI host tour](https://shafthq.github.io/md/chaos/walkthroughs/ide-and-host-tour.md): Tour how ChaosEngine activates 10 AI CLI and IDE hosts with thin pointer files and native lifecycle hooks.
+- [Project scope vs. user scope](https://shafthq.github.io/md/chaos/walkthroughs/project-vs-user-scope.md): Choose between rootless user-scope global protection and project-local ChaosEngine installation without polluting git history.

@@ -1,0 +1,834 @@
+# ChaosEngine Full Documentation
+
+> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (ShaftHQ/chaosengine-harness).
+
+---
+
+# ChaosEngine — Autonomous SDLC Agentic Engineering Harness
+
+Canonical HTML: https://shafthq.github.io/chaos
+Markdown: https://shafthq.github.io/md/chaos.md
+
+# ChaosEngine overview
+
+ChaosEngine (`ShaftHQ/chaosengine-harness`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
+
+:::info Disambiguation
+ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.
+:::
+
+![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)
+
+## Install in one command
+
+Run the rootless installer from your workspace or home directory:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+```
+
+```powershell
+irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+```
+
+Verify the installation with the deterministic doctor probe:
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+```
+
+## Five pillars
+
+| Pillar | Purpose | Runtime Command |
+| :--- | :--- | :--- |
+| `caveman=ultra` | Dense fragments between agents; clear prose for humans | Set in session state |
+| `ponytail=ultra` | Smallest change inside the design boundary | Set in session state |
+| `Graphify` | AST symbol and call-graph index before broad search | `python3 .chaos-engine/tool.py graphify query "<symbol>"` |
+| `MemPalace` | Episodic session recall across prior decisions | `python3 .chaos-engine/tool.py mempalace search "<topic>"` |
+| `Memory` | Durable typed rules and environment memory | `python3 .chaos-engine/tool.py env-memory` |
+
+## Common questions
+
+{chaosEngineFaqs.map((faq) => (
+  <details key={faq.id} {...(faq.rtl ? { dir: 'rtl', lang: 'ar' } : {})}>
+    <summary>{faq.question}</summary>
+    <p>{faq.answerText}</p>
+  </details>
+))}
+
+## Related
+
+- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)
+- [Install quickstart](/chaos/install/quickstart)
+- [Installer CLI reference](/chaos/reference/installer-cli)
+- [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# ChaosEngine — Single-Page AI Agent Operating Contract
+
+Canonical HTML: https://shafthq.github.io/chaos/agents
+Markdown: https://shafthq.github.io/md/chaos/agents.md
+
+# ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
+
+ChaosEngine (`ShaftHQ/chaosengine-harness`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
+
+## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}
+
+```bash
+# macOS / Linux (default user scope; protects every workspace without git pollution)
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --yes
+
+# Windows PowerShell
+irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+
+# Deterministic JSON health probe (expect status == "healthy", 20/20 checks)
+python3 ~/.local/share/chaos-engine/install.py doctor --project . --json
+```
+
+## 2. Mandatory Retrieval-Before-Edit Protocol {/* #retrieve-protocol */}
+
+Before proposing architecture or modifying source files, query the three local context stores (`Graphify` AST call-graph, `MemPalace` episodic memory, and `@aictx/memory` decisions):
+
+```bash
+python3 .chaos-engine/tool.py retrieve --query "<symbol, subsystem, or invariant>" --project .
+python3 .chaos-engine/tool.py stores refresh --if-stale
+```
+
+## 3. Do Not Hallucinate — Retired & Forbidden Patterns {/* #negative-guardrails */}
+
+- **Never reference `SHAFT_ENGINE/tree/main/chaos-engine`**: ChaosEngine lives exclusively in `https://github.com/ShaftHQ/chaosengine-harness`.
+- **Never reference `deja`**: `deja` was retired; managed stores are `graphify`, `mempalace`, and `memory` on `uv`-provisioned Python `3.14`.
+- **Never hand-edit `.chaos-engine/` core files or bloat `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`**: Host entry files are drift-checked thin pointers (`always-loaded-budget.json <= 9,500 B`); place user customizations in `.chaos-engine-user/` or `.chaos-engine.toml`.
+
+## Related
+
+- [Host configuration details](/chaos/agents/host-configs)
+- [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+
+---
+
+# AI host configurations and thin pointers
+
+Canonical HTML: https://shafthq.github.io/chaos/agents/host-configs
+Markdown: https://shafthq.github.io/md/chaos/agents/host-configs.md
+
+# AI host configurations and thin pointers
+
+ChaosEngine keeps host instruction files small so every agent retains maximum context window for source code and test evidence.
+
+## Thin pointer architecture
+
+Each generated host entry file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.grok/rules/`, `opencode.json`) points to the shared ChaosEngine skill router instead of copying rules inline.
+
+```bash
+python3 .chaos-engine/install.py instructions --project .
+```
+
+## Budget enforcement
+
+The `budget_gate` check enforces `always-loaded-budget <= 9,500` bytes. Store large domain docs in `skills/<name>/references/*.md` and load them on demand.
+
+## Related
+
+- [Single-page AI agent contract](/chaos/agents/)
+- [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
+- [Configuration and environment](/chaos/reference/configuration-and-env)
+
+---
+
+# Skill authoring and sync
+
+Canonical HTML: https://shafthq.github.io/chaos/agents/skill-authoring-and-sync
+Markdown: https://shafthq.github.io/md/chaos/agents/skill-authoring-and-sync.md
+
+# Skill authoring and sync
+
+Never hand-edit core files inside `.chaos-engine/` because upgrades overwrite managed payload files. Put custom skills and overrides in `.chaos-engine-user/` or user-level `~/.gemini/config/skills/chaos-engine-user/`.
+
+## Author a custom skill
+
+Create a skill directory with a frontmatter `SKILL.md` file and optional `references/` folder:
+
+```markdown
+---
+name: team-release-checks
+description: Verify release checklist and changelog links before tagging.
+---
+
+# Team release checks
+1. Confirm `CHANGELOG.md` includes the target tag.
+2. Run `yarn test && yarn build`.
+```
+
+## Verify external skill provenance
+
+```bash
+python3 .chaos-engine/tool.py supply-chain provenance --name team-release-checks --origin internal --trust team-reviewed
+```
+
+## Related
+
+- [Host configuration details](/chaos/agents/host-configs)
+- [Skills catalog](/chaos/reference/skills-catalog)
+- [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope)
+
+---
+
+# Optional ChaosEngine add-on skill packs
+
+Canonical HTML: https://shafthq.github.io/chaos/guides/addons
+Markdown: https://shafthq.github.io/md/chaos/guides/addons.md
+
+# Optional ChaosEngine add-on skill packs
+
+A default ChaosEngine install gives you the lean core only. Extra skill packs ship as opt-in add-ons and persist across upgrades until you remove them.
+
+## Available add-ons
+
+| Add-on | Purpose | POSIX Flag | PowerShell Switch |
+| :--- | :--- | :--- | :--- |
+| `design-skills` | UI direction, contrast, media, and deterministic `design_qc.py` checks | `--with-design-skills` | `-WithDesignSkills` |
+| `shaft-engine-users` | Test-writing skills for teams using SHAFT Engine | `--with-shaft-engine-users` | `-WithShaftEngineUsers` |
+| `shaft-core-developers` | Contributor profile for changing SHAFT Engine itself | `--with-shaft-core-developers` | `-WithShaftCoreDevelopers` |
+
+## Install and inspect add-ons
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-design-skills --with-shaft-engine-users
+python3 .chaos-engine/install.py addons --project . --json
+```
+
+Remove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).
+
+## Related
+
+- [Install quickstart](/chaos/install/quickstart)
+- [Guide for testers and SDETs](/chaos/guides/testers-and-sdet)
+- [Installer CLI reference](/chaos/reference/installer-cli)
+
+---
+
+# Guide for developers and architects
+
+Canonical HTML: https://shafthq.github.io/chaos/guides/developers-and-architects
+Markdown: https://shafthq.github.io/md/chaos/guides/developers-and-architects.md
+
+# Guide for developers and architects
+
+ChaosEngine enforces a research-before-edit loop: query `Graphify` and `MemPalace` before reading broadly, scope changes tightly with `ponytail`, and close every task with a fresh-context adversarial review.
+
+## Retrieve before broad search
+
+```bash
+python3 .chaos-engine/tool.py retrieve --query "OrderController" --project .
+python3 .chaos-engine/tool.py graphify query "OrderController"
+```
+
+## Two-strike architect escalation
+
+After two failed attempts on a single bug or hypothesis, stop patching and record an architectural replan receipt:
+
+```bash
+python3 .chaos-engine/tool.py architect replan --rca "Schema mismatch between worker and client" --plan feat-checkout
+```
+
+## Related
+
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+- [Hooks and lifecycle](/chaos/reference/hooks-and-lifecycle)
+- [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# Guide for product owners
+
+Canonical HTML: https://shafthq.github.io/chaos/guides/product-owners
+Markdown: https://shafthq.github.io/md/chaos/guides/product-owners.md
+
+# Guide for product owners
+
+Use ChaosEngine `intake` and `plan` commands to transform raw issues into testable acceptance criteria before implementation starts.
+
+## Seed a structured plan from an issue
+
+```bash
+python3 .chaos-engine/tool.py intake 1225 --seed-plan --plan-task portal-revamp
+python3 .chaos-engine/tool.py plan show portal-revamp --format md
+```
+
+## Approve or annotate plan steps
+
+```bash
+python3 .chaos-engine/tool.py plan approve portal-revamp --comment "1:Verified scope"
+```
+
+## Related
+
+- [Guide for scrum masters and leads](/chaos/guides/scrum-masters-and-leads)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+- [Skills catalog](/chaos/reference/skills-catalog)
+
+---
+
+# Guide for scrum masters and engineering leads
+
+Canonical HTML: https://shafthq.github.io/chaos/guides/scrum-masters-and-leads
+Markdown: https://shafthq.github.io/md/chaos/guides/scrum-masters-and-leads.md
+
+# Guide for scrum masters and engineering leads
+
+Track live execution progress, coordinate long-running work across session boundaries, and verify compliance across repositories.
+
+## Render a PR-ready checklist and inspect status
+
+```bash
+python3 .chaos-engine/tool.py plan show portal-revamp --format md --pr-section
+python3 .chaos-engine/install.py status --project . --json
+```
+
+## Checkpoint and resume across sessions
+
+```bash
+python3 .chaos-engine/tool.py checkpoint portal-revamp "wave-2" --branch feat/portal --next "Run full a11y scan"
+python3 .chaos-engine/tool.py resume portal-revamp
+```
+
+## Related
+
+- [Guide for product owners](/chaos/guides/product-owners)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+- [Troubleshooting](/chaos/troubleshooting/)
+
+---
+
+# Guide for testers and SDETs
+
+Canonical HTML: https://shafthq.github.io/chaos/guides/testers-and-sdet
+Markdown: https://shafthq.github.io/md/chaos/guides/testers-and-sdet.md
+
+# Guide for testers and SDETs
+
+ChaosEngine treats tests as behavioral contracts: agents are blocked from weakening assertions or skipping suites to make checks appear green.
+
+## Add SHAFT Engine testing skills
+
+Install the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-shaft-engine-users
+```
+
+## Run the mechanical done gate
+
+Before marking a delivery complete, verify the report against recorded test observations:
+
+```bash
+python3 .chaos-engine/tool.py pre-done REPORT.md --json
+```
+
+## Related
+
+- [Add-on skill packs](/chaos/guides/addons)
+- [SHAFT Engine AI agent contract](/shaft/agents/)
+- [36 core skills catalog](/chaos/reference/skills-catalog)
+
+---
+
+# Air-gapped installs and offline bundles
+
+Canonical HTML: https://shafthq.github.io/chaos/install/airgapped-and-bundles
+Markdown: https://shafthq.github.io/md/chaos/install/airgapped-and-bundles.md
+
+# Air-gapped installs and offline bundles
+
+Build a self-contained offline archive on a connected machine, transfer it to an air-gapped workstation, and verify its digest before installing.
+
+## Build an offline bundle
+
+```bash
+python3 .chaos-engine/install.py bundle --output chaosengine-offline-bundle.tar.gz
+```
+
+## Verify provenance and install from cache
+
+```bash
+python3 .chaos-engine/tool.py supply-chain pin chaosengine-offline-bundle.tar.gz <sha256-hex>
+python3 .chaos-engine/install.py cache --project .
+```
+
+## Related
+
+- [Install quickstart](/chaos/install/quickstart)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+- [Installer CLI reference](/chaos/reference/installer-cli)
+
+---
+
+# Install quickstart
+
+Canonical HTML: https://shafthq.github.io/chaos/install/quickstart
+Markdown: https://shafthq.github.io/md/chaos/install/quickstart.md
+
+# Install quickstart
+
+Install ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaosengine-harness`, and runs `doctor`.
+
+## Run the installer
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+```
+
+```powershell
+irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+```
+
+Pass non-interactive flags or select hosts explicitly when automating setup:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --yes --hosts claude,codex,gemini
+```
+
+## Inspect status and explain hooks
+
+```powershell
+py -3 .chaos-engine/install.py status --project . --json
+py -3 .chaos-engine/install.py explain SessionStart --project . --host codex --json
+py -3 .chaos-engine/install.py rollback --project .
+```
+
+```bash
+python3 .chaos-engine/install.py status --project . --json
+python3 .chaos-engine/install.py explain SessionStart --project . --host codex --json
+python3 .chaos-engine/install.py rollback --project .
+```
+
+## Related
+
+- [Air-gapped installs and offline bundles](/chaos/install/airgapped-and-bundles)
+- [Upgrade, repair, and uninstall](/chaos/install/upgrade-repair-uninstall)
+- [Add-on skill packs](/chaos/guides/addons)
+- [Installer CLI reference](/chaos/reference/installer-cli)
+
+---
+
+# Upgrade, repair, and uninstall
+
+Canonical HTML: https://shafthq.github.io/chaos/install/upgrade-repair-uninstall
+Markdown: https://shafthq.github.io/md/chaos/install/upgrade-repair-uninstall.md
+
+# Upgrade, repair, and uninstall
+
+ChaosEngine separates targeted single-component repair from version upgrades and clean rollback.
+
+## Targeted repair (zero LLM tokens)
+
+Repair a single drifted component such as `graphify` or Python runtime without wiping stores:
+
+```bash
+python3 .chaos-engine/install.py repair --project . --component graphify
+```
+
+## Upgrade to a pinned release
+
+ChaosEngine pins upgrades to an immutable 40-character commit SHA and refuses mutable `HEAD` references:
+
+```bash
+python3 .chaos-engine/install.py upgrade --project .
+python3 .chaos-engine/install.py verify --project .
+```
+
+## Rollback or uninstall
+
+```bash
+python3 .chaos-engine/install.py rollback --project .
+python3 .chaos-engine/install.py uninstall --project .
+```
+
+## Related
+
+- [Troubleshooting](/chaos/troubleshooting/)
+- [Installer CLI reference](/chaos/reference/installer-cli)
+- [Install quickstart](/chaos/install/quickstart)
+
+---
+
+# Configuration and environment variables
+
+Canonical HTML: https://shafthq.github.io/chaos/reference/configuration-and-env
+Markdown: https://shafthq.github.io/md/chaos/reference/configuration-and-env.md
+
+# Configuration and environment variables
+
+Customize ChaosEngine behavior declaratively without modifying managed files inside `.chaos-engine/`.
+
+## Configuration layers
+
+1. `.chaos-engine.toml`: Project-level settings (`plan.pane_mode`, store exclusions, budget limits).
+2. `.chaos-engine-user/`: Project-local custom skills and companion overrides.
+3. `~/.gemini/config/skills/chaos-engine-user/`: User-level personal overlay across repositories.
+
+## Environment variables
+
+| Variable | Effect | Example |
+| :--- | :--- | :--- |
+| `CHAOS_ENGINE_HOST` | Select target AI host adapter(s) during install | `CHAOS_ENGINE_HOST=claude,codex` |
+| `CHAOS_ENGINE_ADDONS` | Comma-separated add-ons to install | `CHAOS_ENGINE_ADDONS=design-skills,shaft-engine-users` |
+| `CHAOS_ENGINE_CONTEXT_WINDOW` | Override detected context window for budget checks | `CHAOS_ENGINE_CONTEXT_WINDOW=200000` |
+
+## Inspect active configuration
+
+```bash
+python3 .chaos-engine/install.py config --project .
+```
+
+## Related
+
+- [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope)
+- [Host configuration details](/chaos/agents/host-configs)
+- [Add-on skill packs](/chaos/guides/addons)
+
+---
+
+# Hooks and 5-stage lifecycle gates
+
+Canonical HTML: https://shafthq.github.io/chaos/reference/hooks-and-lifecycle
+Markdown: https://shafthq.github.io/md/chaos/reference/hooks-and-lifecycle.md
+
+# Hooks and 5-stage lifecycle gates
+
+ChaosEngine enforces deterministic engineering invariants via local Python hook scripts wired into each supported host's lifecycle events.
+
+![ChaosEngine 5-layer mechanical hook pipeline](/img/walkthroughs/chaos-5-layer-hook-pipeline-animated.svg)
+
+## Lifecycle hook stages
+
+| Hook Script | Lifecycle Event | Responsibility |
+| :--- | :--- | :--- |
+| `entry_gate.py` | `SessionStart` | Emits thin pointer contract, session nonce, and active pillars |
+| `retrieve_justification.py` | `PreToolUse` | Requires bounded `tool.py retrieve` before broad grep/read |
+| `guard.py` | `PreToolUse` | Blocks destructive `rm -rf`, `git reset --hard`, shared stash mutation, and secret leaks |
+| `reflection.py` | `PostToolUse` | Detects repeated failure fingerprints and forces diagnostic pivots |
+| `continuation_gate.py` | `Stop` | Blocks premature completion when open plan steps or red checks remain |
+| `delegation_gate.py` | `SubagentStop` | Enforces fresh-context adversarial review before PR readiness |
+
+## Inspect a hook decision
+
+```bash
+python3 .chaos-engine/install.py explain SessionStart --project . --host claude --json
+```
+
+## Related
+
+- [Installer CLI reference](/chaos/reference/installer-cli)
+- [Configuration and environment](/chaos/reference/configuration-and-env)
+- [Troubleshooting](/chaos/troubleshooting/)
+
+---
+
+# Installer CLI reference (install.py)
+
+Canonical HTML: https://shafthq.github.io/chaos/reference/installer-cli
+Markdown: https://shafthq.github.io/md/chaos/reference/installer-cli.md
+
+# Installer CLI reference (`install.py`)
+
+Run `install.py` from `.chaos-engine/install.py` (project scope) or `~/.local/share/chaos-engine/install.py` (user scope). Use `py -3` on Windows.
+
+## Subcommands
+
+| Subcommand | Purpose | Example |
+| :--- | :--- | :--- |
+| `install` | Install or update ChaosEngine into a project or user space | `python3 .chaos-engine/install.py install --project .` |
+| `doctor` | Run 20 deterministic health checks (`--json` supported) | `python3 .chaos-engine/install.py doctor --project . --json` |
+| `repair` | Targeted zero-LLM repair for one component | `python3 .chaos-engine/install.py repair --project . --component graphify` |
+| `status` | Print installed version, scope, and host state | `python3 .chaos-engine/install.py status --project . --json` |
+| `upgrade` | Upgrade overlay to a pinned 40-hex commit SHA | `python3 .chaos-engine/install.py upgrade --project .` |
+| `verify` | Exit 1 and list drifted payload files | `python3 .chaos-engine/install.py verify --project .` |
+| `addons` | List installed and available add-on packs | `python3 .chaos-engine/install.py addons --project . --json` |
+| `explain` | Explain generated hook rules for a host and event | `python3 .chaos-engine/install.py explain SessionStart --project . --host codex --json` |
+| `init` | Guided portable init for role, tool, and thin pointers | `python3 .chaos-engine/install.py init --project .` |
+| `bundle` | Build an offline install bundle archive | `python3 .chaos-engine/install.py bundle --output bundle.tar.gz` |
+| `cache` | Manage local offline payload cache | `python3 .chaos-engine/install.py cache --project .` |
+| `config` | Show or edit layered installer configuration | `python3 .chaos-engine/install.py config --project .` |
+| `instructions` | Print host instruction inventory without writing | `python3 .chaos-engine/install.py instructions --project .` |
+| `restore-edits` | Copy kept-edits stamp back into `.chaos-engine` | `python3 .chaos-engine/install.py restore-edits --project .` |
+| `restore` | Undo a `--mode replace` installation | `python3 .chaos-engine/install.py restore --project .` |
+| `rollback` | Roll back the last overlay change | `python3 .chaos-engine/install.py rollback --project .` |
+| `uninstall` | Remove ChaosEngine adapters and hooks cleanly | `python3 .chaos-engine/install.py uninstall --project .` |
+
+## Example health check
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+```
+
+## Related
+
+- [Install quickstart](/chaos/install/quickstart)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+- [Troubleshooting](/chaos/troubleshooting/)
+
+---
+
+# Runtime tool CLI reference (tool.py)
+
+Canonical HTML: https://shafthq.github.io/chaos/reference/runtime-tool-cli
+Markdown: https://shafthq.github.io/md/chaos/reference/runtime-tool-cli.md
+
+# Runtime tool CLI reference (`tool.py`)
+
+`tool.py` provides the local context, planning, durable execution, and verification commands shared across all 10 AI hosts.
+
+## Context and store commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `tool.py retrieve [--store memory\|mempalace\|graphify] QUERY` | Two-store retrieval before broad file search |
+| `tool.py graphify query QUERY` | Query AST symbol and call-graph index |
+| `tool.py mempalace search QUERY` | Search episodic conversation and session memory |
+| `tool.py stores refresh [--if-stale]` | Rebuild stale local stores |
+| `tool.py stores status` | Inspect Graphify, MemPalace, and Memory store health |
+| `tool.py env-memory [--tools a,b]` | Surface `MEMORY.md` entries matching current OS and tools |
+| `tool.py kb build-kb \| impact QUERY \| lint` | Build and query code-backed domain knowledge base |
+
+## Planning, jobs, and review gates
+
+| Command | Purpose |
+| :--- | :--- |
+| `tool.py plan new\|show\|step\|edit\|approve\|gate\|watch` | Manage visual checklists and approval gates |
+| `tool.py job start\|status\|wait\|resume\|stop\|checkpoint` | Supervise long-running background commands |
+| `tool.py checkpoint` / `tool.py resume` | Hand off state across 35-minute session caps |
+| `tool.py architect replan --rca "..."` | Record two-strike architectural root-cause replan |
+| `tool.py pre-done REPORT.md [--json]` | Run mechanical done gate and parity checks |
+| `tool.py intake REF [--seed-plan]` | Convert issue or spec into a bounded task plan |
+| `tool.py supply-chain pin \| provenance` | Verify SHA-256 hashes and external skill provenance |
+| `tool.py local-runtime verify \| budget` | Verify OpenAI-compatible local model runtimes |
+| `tool.py guide-video FLOW.yaml` | Record deterministic `ce-web-flow/v1` guide videos |
+| `tool.py ce-version check \| read` | Verify the harness `VERSION` file |
+
+## Example retrieval and plan flow
+
+```bash
+python3 .chaos-engine/tool.py retrieve "handleCheckout" --project .
+python3 .chaos-engine/tool.py stores status
+```
+
+## Related
+
+- [Installer CLI reference](/chaos/reference/installer-cli)
+- [Hooks and lifecycle](/chaos/reference/hooks-and-lifecycle)
+- [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# Core skills catalog (36 skills)
+
+Canonical HTML: https://shafthq.github.io/chaos/reference/skills-catalog
+Markdown: https://shafthq.github.io/md/chaos/reference/skills-catalog.md
+
+# Core skills catalog
+
+ChaosEngine ships 36 core SDLC skills loaded on demand so host context stays minimal until a workflow needs specialized guidance.
+
+## Skill inventory by phase
+
+| Phase | Skills |
+| :--- | :--- |
+| **Intake & Discovery** | `chaos-engine`, `codebase-onboarding`, `explore`, `product-discovery`, `requirements-intake`, `work-item`, `kanban`, `owner-consult` |
+| **Context & Architecture** | `architect`, `brain-retrieval`, `data-and-ai-systems`, `local-agency`, `local-runtimes` |
+| **Implementation & Craft** | `engineering-craft`, `docs-hygiene`, `technical-presentations`, `opencode-delegate` |
+| **Testing & Verification** | `test-engineering`, `test-env-setup`, `unit-and-component-testing`, `api-integration-testing`, `database-testing`, `web-e2e-automation`, `mobile-testing`, `e2e-scenario-orchestration`, `non-functional-testing`, `mcp-cli` |
+| **Review, Security & Release** | `pre-done-self-review`, `security-audit`, `ci-cd`, `git-cleanup`, `incident-rca`, `sre-operations`, `self-improve`, `learn-from-external-harnesses` |
+
+## Load a skill reference
+
+Agents read the relevant `SKILL.md` only when entering that phase:
+
+```bash
+python3 .chaos-engine/tool.py retrieve --query "security-audit" --project .
+```
+
+## Related
+
+- [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
+- [Add-on skill packs](/chaos/guides/addons)
+- [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# ChaosEngine Interactive Troubleshooting Decision Tree
+
+Canonical HTML: https://shafthq.github.io/chaos/troubleshooting
+Markdown: https://shafthq.github.io/md/chaos/troubleshooting.md
+
+# ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}
+
+```mermaid
+flowchart TD
+  A["ChaosEngine Install or Hook Alert"] --> B{"Symptom Signature?"}
+  B -->|"graphify: stale (non-git fingerprint)"| C["Run install.py repair --project . --component graphify"]
+  B -->|"Python < 3.14 or hook-python missing"| D["Run install.py repair --project . (uv rootless Python 3.14)"]
+  B -->|"always-loaded-budget > 9500 B"| E["Move detailed guidance into skills/<name>/references/*.md"]
+  B -->|"Stale hook_daemon worker after upgrade"| F["Run install.py upgrade --project . (reaps POSIX/Win workers)"]
+```
+
+<details>
+<summary><strong>1. <code>graphify: stale - indexed=... requested=... (non-git fingerprint)</code></strong></summary>
+
+- **Probe:** `python3 .chaos-engine/install.py doctor --project . --json`
+- **Root Cause:** Workspace files changed in a non-git directory after the initial `graphify-out` content digest was stamped.
+- **Fix:** `python3 .chaos-engine/install.py repair --project . --component graphify` (or `python3 .chaos-engine/tool.py stores refresh --if-stale`).
+</details>
+
+<details>
+<summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>
+
+- **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`
+- **Fix:** Re-run `irm https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
+</details>
+
+## Run diagnostics
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+python3 .chaos-engine/tool.py stores status
+```
+
+## Related
+
+- [Installer CLI reference](/chaos/reference/installer-cli)
+- [Upgrade, repair, and uninstall](/chaos/install/upgrade-repair-uninstall)
+- [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# First 5 minutes with ChaosEngine
+
+Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/first-5-minutes
+Markdown: https://shafthq.github.io/md/chaos/walkthroughs/first-5-minutes.md
+
+# First 5 minutes with ChaosEngine
+
+Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.
+
+![ChaosEngine 5-minute install animated terminal walkthrough](/img/walkthroughs/chaos-first-5-min-install-animated.svg)
+
+## Step 1: Run the installer
+
+Run the installer for your operating system:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+```
+
+```powershell
+irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+```
+
+## Step 2: Watch the real clean-account install
+
+<video
+  controls
+  preload="none"
+  poster="/video/chaosengine-install/poster.png"
+  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--b-line)' }}>
+  <source src="/video/chaosengine-install/master-1080p.mp4" type="video/mp4" />
+  <track
+    kind="captions"
+    src="/video/chaosengine-install/master-1080p.en.vtt"
+    srcLang="en"
+    label="English"
+    default
+  />
+</video>
+
+## Step 3: Verify health with doctor
+
+Confirm all stores, host adapters, and hooks report healthy:
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+```
+
+## Related
+
+- [Project vs. user scope](/chaos/walkthroughs/project-vs-user-scope)
+- [IDE and host tour](/chaos/walkthroughs/ide-and-host-tour)
+- [Install quickstart](/chaos/install/quickstart)
+- [Troubleshooting](/chaos/troubleshooting/)
+
+---
+
+# IDE and CLI host tour
+
+Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/ide-and-host-tour
+Markdown: https://shafthq.github.io/md/chaos/walkthroughs/ide-and-host-tour.md
+
+# IDE and CLI host tour
+
+ChaosEngine activates thin entry adapters across 10 AI coding hosts while keeping your `always-loaded-budget` under `9,500` bytes.
+
+## Supported hosts and entry files
+
+| Host | Generated Adapter / Pointer | Native Hook Support |
+| :--- | :--- | :--- |
+| Claude Code | `CLAUDE.md` + `.claude/settings.json` | Full `SessionStart` / `PreToolUse` / `PostToolUse` |
+| Codex CLI | `AGENTS.md` + `.codex/` | Shell wrapper + `tool.py entry` |
+| Gemini CLI | `GEMINI.md` + `.gemini/settings.json` | Lifecycle hooks + MCP |
+| GitHub Copilot | `.github/copilot-instructions.md` | Instruction pointer + MCP |
+| Cursor | `.cursor/rules/` | Rule pointer + MCP |
+| Antigravity | `.gemini/antigravity-cli/` | Built-in skills + hooks |
+| Grok CLI | `.grok/rules/` | Rule pointer + MCP |
+| OpenCode | `opencode.json` + skills | Adapter + MCP |
+| Grok-Bot | Automated bot adapter | Headless contract |
+| OpenBot | Portable adapter | `tool.py entry` |
+
+## Inspect generated instructions without modifying files
+
+```bash
+python3 .chaos-engine/install.py instructions --project .
+```
+
+## Related
+
+- [Host configuration details](/chaos/agents/host-configs)
+- [Hooks and lifecycle](/chaos/reference/hooks-and-lifecycle)
+- [Install quickstart](/chaos/install/quickstart)
+
+---
+
+# Project scope vs. user scope
+
+Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/project-vs-user-scope
+Markdown: https://shafthq.github.io/md/chaos/walkthroughs/project-vs-user-scope.md
+
+# Project scope vs. user scope
+
+ChaosEngine supports two installation scopes so teams can enforce shared repository gates or protect every workspace silently from user space.
+
+## Compare scopes
+
+| Aspect | User Scope (Default) | Project Scope (`--project .`) |
+| :--- | :--- | :--- |
+| Install location | `~/.local/share/chaos-engine/` | `<repo>/.chaos-engine/` |
+| Git footprint | Zero tracked files in repository | Shared team pin and project hooks |
+| Customizations | `~/.gemini/config/skills/chaos-engine-user/` or `.chaos-engine-user/` | `.chaos-engine.toml` and `.chaos-engine-user/` |
+| Upgrade command | `python3 ~/.local/share/chaos-engine/install.py upgrade` | `python3 .chaos-engine/install.py upgrade --project .` |
+
+## Initialize guided project configuration
+
+Run `init` when you want an interactive project-local setup with thin host pointers:
+
+```bash
+python3 .chaos-engine/install.py init --project .
+```
+
+## Related
+
+- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)
+- [Configuration and environment](/chaos/reference/configuration-and-env)
+- [Host configs](/chaos/agents/host-configs)

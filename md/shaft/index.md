@@ -1,0 +1,54 @@
+# SHAFT Engine — Unified Java 25 & Agentic E2E Test Automation
+
+Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop with Allure 3 and ExecutionSummary v2 evidence.
+
+Canonical HTML: https://shafthq.github.io/shaft
+Hub Index: https://shafthq.github.io/llms.txt
+
+# SHAFT Engine overview
+
+SHAFT Engine (`ShaftHQ/SHAFT_ENGINE`) is an MIT-licensed unified Java 25 and agentic E2E test automation engine covering Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
+
+![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
+
+## Current baseline
+
+- SHAFT Engine: `10.4.20261127`
+- Java: `25`
+- Maven: `3.9+`
+
+## Add SHAFT BOM to Maven
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.shafthq</groupId>
+      <artifactId>shaft-bom</artifactId>
+      <version>10.4.20261127</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+Run your test suite or verify in 3 lines of Java 25:
+
+```java
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://shafthq.github.io/");
+driver.verifyThat().browser().title().contains("ShaftHQ");
+```
+
+```bash
+mvn test
+```
+
+## Related
+
+- [First test to Allure report walkthrough](/shaft/walkthroughs/first-test-to-allure-report)
+- [Upgrade an existing suite](/shaft/start/quick-start#existing-project-upgrade)
+- [20-facade Java 25 API reference](/shaft/reference/java-api/)
+- [Interactive properties generator](/shaft/reference/properties/)
+- [Single-page AI agent contract](/shaft/agents/)
