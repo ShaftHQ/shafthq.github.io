@@ -44,7 +44,7 @@ CRITICAL OPERATING RULES:
 const AMBIGUOUS_SHARED_TERMS = /\b(?:doctor|install|installer|skills|mcp|cli|verify|upgrade|setup|agent|agents)\b/i;
 const CHAOS_SIGNAL_TERMS = /\b(?:chaosengine|chaos-engine|graphify|mempalace|caveman|ponytail|install\.py|tool\.py|pretooluse|posttooluse|sessionstart|claude\.md|agents\.md|always-loaded-budget)\b/i;
 const SHAFT_SIGNAL_TERMS = /\b(?:shaft|webdriver|selenium|playwright|appium|allure|testng|junit|cucumber|maven|shaft-bom|shaft-mcp|shaft-cli|sikulix|by\.xpath|hasrole|jdbc)\b/i;
-const NON_CHAT_MODEL_ID_PATTERN = /(?:^|-)(?:embedding|text-embedding|gemini-embedding|imagen|veo|aqa|tts|transcribe|lyria|robotics|computer-use|image-generation|native-audio|live)(?:$|-)/i;
+const NON_CHAT_MODEL_ID_PATTERN = /(?:^|-)(?:embedding|text-embedding|gemini-embedding|imagen|veo|aqa|tts|transcribe|lyria|robotics|computer-use|image|image-generation|native-audio|live)(?:$|-)/i;
 
 export function validateChaosRequest(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {

@@ -78,6 +78,7 @@ test('filters and ranks user-available v1beta/models to chat-capable Gemini and 
       { name: 'models/gemini-embedding-001', displayName: 'Gemini Embedding', supportedGenerationMethods: ['embedContent'] },
       { name: 'models/imagen-3.0-generate-002', displayName: 'Imagen 3', supportedGenerationMethods: ['predict'] },
       { name: 'models/gemini-2.5-flash-preview-tts', displayName: 'Gemini TTS', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-2.5-flash-image', displayName: 'Gemini Image', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemma-3-27b-it', displayName: 'Gemma 3 27B', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 8192 },
       { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536, thinking: true },
       { name: 'models/gemini-3-pro', displayName: 'Gemini 3 Pro', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536, thinking: true },

@@ -23,6 +23,7 @@ export interface ChatTurn {
   text: string;
   sources?: SourceItem[];
   model?: string;
+  isError?: boolean;
 }
 
 export interface AvailableModel {
@@ -83,11 +84,12 @@ function ensureGisScript(): Promise<void> {
   if (gisPromise) return gisPromise;
   gisPromise = new Promise<void>((resolve, reject) => {
     const existing = document.querySelector(`script[src="${GIS_SCRIPT_SRC}"]`) as HTMLScriptElement | null;
-    if (existing?.dataset.loaded === '1') {
+    if (existing?.dataset.loaded === '1' && window.google?.accounts?.oauth2?.initTokenClient) {
       resolve();
       return;
     }
-    const s = existing || document.createElement('script');
+    if (existing) existing.remove();
+    const s = document.createElement('script');
     const fail = () => {
       gisPromise = null;
       s.remove();
@@ -98,12 +100,10 @@ function ensureGisScript(): Promise<void> {
       resolve();
     }, { once: true });
     s.addEventListener('error', fail, { once: true });
-    if (!existing) {
-      s.src = GIS_SCRIPT_SRC;
-      s.async = true;
-      s.defer = true;
-      document.head.appendChild(s);
-    }
+    s.src = GIS_SCRIPT_SRC;
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
   });
   return gisPromise;
 }
@@ -264,7 +264,7 @@ export function useChaosGoogleSession(opts: {
       try {
         const p = JSON.parse(rawOAuth);
         if (p.accessToken && p.expiresAt > Date.now() + 15_000) {
-          const proj = p.project || savedProj;
+          const proj = savedProj || p.project || '';
           const qMode: 'user-project' | 'peruserquota' = p.quotaMode === 'peruserquota' ? 'peruserquota' : p.quotaMode === 'user-project' ? 'user-project' : defaultQuotaMode;
           setAuthMode('oauth');
           setAccessToken(p.accessToken);
@@ -348,14 +348,16 @@ export function useChaosGoogleSession(opts: {
             setAuthMode('oauth');
             setAccessToken(token);
             setTokenExpiresAt(expiresAt);
+            setApiKey('');
             setUserEmail(email);
             setQuotaProjects(projects);
             if (activeProj) {
               setQuotaProject(activeProj);
               writeStore(window.localStorage, STORE_PROJECT, activeProj);
             }
+            writeStore(window.sessionStorage, STORE_APIKEY, '');
             writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ accessToken: token, expiresAt, email, project: activeProj, projects, quotaMode }));
-            if (quotaMode === 'peruserquota' || activeProj) await discoverAvailableModels({ token, project: activeProj, mode: 'oauth' });
+            if (quotaMode === 'peruserquota' || activeProj) await discoverAvailableModels({ token, project: activeProj, mode: 'oauth', quotaMode });
             else setAuthError('Signed in with Google. Enter your Google AI Studio / Cloud project ID below to use your quota.');
             setAuthBusy(false);
           },
@@ -377,14 +379,69 @@ export function useChaosGoogleSession(opts: {
       setAuthBusy(false);
       if (models.length > 0) {
         setAuthMode('apikey');
+        setAccessToken('');
+        setTokenExpiresAt(0);
+        setQuotaProjects([]);
         setApiKey(trimmed);
         setApiKeyDraft('');
         setUserEmail('Google AI Studio (Personal Quota)');
+        writeStore(window.sessionStorage, STORE_OAUTH, '');
         writeStore(window.sessionStorage, STORE_APIKEY, trimmed);
       }
     },
     [apiKeyDraft, discoverAvailableModels],
   );
+
+  const updateCustomClientId = useCallback((value: string) => {
+    setCustomClientId(value);
+    if (typeof window !== 'undefined') writeStore(window.localStorage, STORE_CLIENT_ID, value.trim());
+  }, []);
+
+  const updateQuotaProject = useCallback(
+    (value: string) => {
+      setQuotaProject(value);
+      if (typeof window === 'undefined') return;
+      const trimmed = value.trim();
+      writeStore(window.localStorage, STORE_PROJECT, trimmed);
+      if (authMode === 'oauth') {
+        const raw = readStore(window.sessionStorage, STORE_OAUTH);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ ...parsed, project: trimmed }));
+          } catch {
+            /* ignore */
+          }
+        }
+      }
+    },
+    [authMode],
+  );
+
+  const updateQuotaMode = useCallback(
+    (mode: 'user-project' | 'peruserquota') => {
+      setQuotaMode(mode);
+      if (typeof window === 'undefined') return;
+      writeStore(window.localStorage, STORE_QUOTA_MODE, mode);
+      if (authMode === 'oauth') {
+        const raw = readStore(window.sessionStorage, STORE_OAUTH);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ ...parsed, quotaMode: mode }));
+          } catch {
+            /* ignore */
+          }
+        }
+      }
+    },
+    [authMode],
+  );
+
+  const updateSelectedModel = useCallback((model: string) => {
+    setSelectedModel(model);
+    if (typeof window !== 'undefined') writeStore(window.localStorage, STORE_MODEL, model);
+  }, []);
 
   const clearConversation = useCallback(() => {
     abortRef.current?.abort();
@@ -426,7 +483,10 @@ export function useChaosGoogleSession(opts: {
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const priorHistory = turns.slice(-8).map(({ role, text }) => ({ role, text }));
+      const priorHistory = turns
+        .filter((t) => !t.isError && t.text.trim().length > 0)
+        .slice(-8)
+        .map(({ role, text }) => ({ role, text }));
       const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
 
       setTurns((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'model', text: '', sources: [], model: selectedModel }]);
@@ -533,6 +593,7 @@ export function useChaosGoogleSession(opts: {
               idx === prev.length - 1 && !turn.text
                 ? {
                     ...turn,
+                    isError: true,
                     text: `No answer text returned (${finishReason || 'empty response'}). Try rephrasing or selecting another model.`,
                   }
                 : turn,
@@ -542,12 +603,12 @@ export function useChaosGoogleSession(opts: {
         setStatus('');
         return true;
       } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return false;
+        if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return false;
         setStatus('');
         setTurns((prev) =>
           prev.map((turn, idx) =>
             idx === prev.length - 1
-              ? { ...turn, text: `Gemini request failed: ${err instanceof Error ? err.message : 'network error'}` }
+              ? { ...turn, isError: true, text: `Gemini request failed: ${err instanceof Error ? err.message : 'network error'}` }
               : turn,
           ),
         );
@@ -568,16 +629,16 @@ export function useChaosGoogleSession(opts: {
     setApiKeyDraft,
     userEmail,
     customClientId,
-    setCustomClientId,
+    setCustomClientId: updateCustomClientId,
     effectiveClientId,
     quotaProjects,
     quotaProject,
-    setQuotaProject,
+    setQuotaProject: updateQuotaProject,
     quotaMode,
-    setQuotaMode,
+    setQuotaMode: updateQuotaMode,
     availableModels,
     selectedModel,
-    setSelectedModel,
+    setSelectedModel: updateSelectedModel,
     authBusy,
     modelsLoading,
     sending,

@@ -116,9 +116,9 @@ export default {
         return Response.json({ error: 'Turnstile verification failed.' }, { status: 403, headers });
       }
 
-      const bearerAuth = request.headers.get('Authorization') || '';
-      const userProject = request.headers.get('X-Goog-User-Project') || '';
-      const hasBearer = /^Bearer\s+\S+/i.test(bearerAuth);
+      const bearerAuth = (request.headers.get('Authorization') || '').trim();
+      const userProject = (request.headers.get('X-Goog-User-Project') || '').trim();
+      const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
 
       if (!hasBearer && !env?.GEMINI_API_KEY) {
         return Response.json({ error: 'GEMINI_API_KEY is not configured.' }, { status: 503, headers });
@@ -152,6 +152,7 @@ export default {
 
       let upstream = await callUpstream(model, body);
       if (upstream.status === 404 && model !== FALLBACK_UPSTREAM_MODEL) {
+        await upstream.body?.cancel();
         model = FALLBACK_UPSTREAM_MODEL;
         const fallbackBody = {
           systemInstruction: body.systemInstruction,
@@ -162,7 +163,8 @@ export default {
       }
 
       if (!upstream.ok || !upstream.body) {
-        return Response.json({ error: `Upstream model HTTP ${upstream.status}` }, { status: 502, headers });
+        const status = upstream.status === 401 || upstream.status === 403 || upstream.status === 429 ? upstream.status : 502;
+        return Response.json({ error: `Upstream model HTTP ${upstream.status}` }, { status, headers });
       }
 
       const encoder = new TextEncoder();
