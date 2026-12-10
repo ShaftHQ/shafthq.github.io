@@ -145,7 +145,8 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     }
   });
 
-  test('Google OAuth sign-in discovers user quota project, lists available Gemini models, and streams from user quota', async ({page}) => {
+  test('Google OAuth sign-in discovers user quota project, lists available Gemini models, and streams from user quota', async ({context, page}) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const capturedHeaders = [];
     const capturedUrls = [];
 
@@ -229,7 +230,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       const sse = [
         'data: ' + JSON.stringify({candidates: [{content: {parts: [{thought: true, text: 'hidden thought'}]}}]}),
         '',
-        'data: ' + JSON.stringify({candidates: [{content: {parts: [{text: 'Install ChaosEngine with `install.sh` [S1].'}]}}]}),
+        'data: ' + JSON.stringify({candidates: [{content: {parts: [{text: 'Install ChaosEngine with `install.sh` [S1]. <script>window.__xss=1</script>'}]}}]}),
         '',
       ].join('\n');
       await route.fulfill({
@@ -258,7 +259,15 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await dialog.getByPlaceholder(/Ask gemini-2\.5-pro/).fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
 
-    await expect(dialog.getByText(/Install ChaosEngine with `install\.sh` \[S1\]\./)).toBeVisible();
+    await expect(dialog.locator('code', {hasText: 'install.sh'})).toBeVisible();
+    await expect(dialog.getByRole('link', {name: '[S1]', exact: true})).toBeVisible();
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(await dialog.locator('script').count()).toBe(0);
+
+    await dialog.getByRole('button', {name: 'Copy as Agent Prompt'}).click();
+    await expect(dialog.getByRole('button', {name: 'Copied'})).toBeVisible();
+    await expect(dialog.getByText('Copied agent prompt to clipboard.')).toBeAttached();
+
     expect(capturedUrls[0]).toContain('/models/gemini-2.5-pro:streamGenerateContent');
     for (const h of capturedHeaders) {
       expect(h.authorization).toBe('Bearer ya29.mock_user_oauth_token');
@@ -280,7 +289,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog.getByPlaceholder(/Ask gemini-2\.5-pro/)).toBeEnabled();
 
     await dialog.getByRole('button', {name: 'Clear conversation'}).click();
-    await expect(dialog.getByText(/Install ChaosEngine with `install\.sh`/)).toBeHidden();
+    await expect(dialog.locator('code', {hasText: 'install.sh'})).toBeHidden();
 
     await dialog.getByRole('button', {name: 'Sign out'}).click();
     await expect(dialog.getByRole('button', {name: 'Sign in with Google'})).toBeVisible();

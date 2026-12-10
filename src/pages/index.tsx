@@ -235,7 +235,6 @@ function OverflowTabList({
     tabRefs.current[next]?.focus();
   };
 
-  const hasOverflow = scrollState.left || scrollState.right;
   const fadeClass = scrollState.left && scrollState.right
     ? styles.tabListFadeBoth
     : scrollState.right
@@ -252,12 +251,11 @@ function OverflowTabList({
 
   return (
     <div className={styles.tabListWrap}>
-      {hasOverflow ? (
+      {scrollState.left ? (
         <button
           type="button"
-          className={styles.tabScrollBtn}
+          className={`${styles.tabScrollBtn} ${styles.tabScrollBtnLeft}`}
           aria-label={`Scroll ${label} left`}
-          disabled={!scrollState.left}
           onClick={() => nudge(-1)}>
           ‹
         </button>
@@ -283,12 +281,11 @@ function OverflowTabList({
           );
         })}
       </div>
-      {hasOverflow ? (
+      {scrollState.right ? (
         <button
           type="button"
-          className={styles.tabScrollBtn}
+          className={`${styles.tabScrollBtn} ${styles.tabScrollBtnRight}`}
           aria-label={`Scroll ${label} right`}
-          disabled={!scrollState.right}
           onClick={() => nudge(1)}>
           ›
         </button>
@@ -352,8 +349,8 @@ function HomeMain(): React.JSX.Element {
       previewSrcSet: '',
       previewSizes: '',
       alt: 'ChaosEngine Live Plan TUI and 5-Stage Hook Gates',
-      width: 1200,
-      height: 680,
+      width: 960,
+      height: 360,
     },
     {
       id: 'shaft-evidence',
@@ -364,8 +361,8 @@ function HomeMain(): React.JSX.Element {
       previewSrcSet: '',
       previewSizes: '',
       alt: 'SHAFT ExecutionSummary v2 and Healer Patch Card',
-      width: 1200,
-      height: 680,
+      width: 880,
+      height: 320,
     },
     {
       id: 'better-together',
@@ -376,8 +373,8 @@ function HomeMain(): React.JSX.Element {
       previewSrcSet: '',
       previewSizes: '',
       alt: 'ChaosEngine and SHAFT Engine closed-loop SDLC diagram',
-      width: 1200,
-      height: 640,
+      width: 960,
+      height: 310,
     },
     {
       id: 'chaos-walkthrough',
@@ -388,8 +385,8 @@ function HomeMain(): React.JSX.Element {
       previewSrcSet: '',
       previewSizes: '',
       alt: 'Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check',
-      width: 1200,
-      height: 680,
+      width: 920,
+      height: 330,
     },
     {
       id: 'shaft-walkthrough',
@@ -400,8 +397,8 @@ function HomeMain(): React.JSX.Element {
       previewSrcSet: '',
       previewSizes: '',
       alt: 'Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report',
-      width: 1200,
-      height: 680,
+      width: 920,
+      height: 310,
     },
   ];
   const activeDiagram = diagrams.find((d) => d.id === zoomId) ?? null;
@@ -439,6 +436,8 @@ function HomeMain(): React.JSX.Element {
                       light: useBaseUrl('/img/brand/chaos-lockup-light.svg'),
                       dark: useBaseUrl('/img/brand/chaos-lockup-dark.svg'),
                     }}
+                    width={2400}
+                    height={1024}
                     style={{ height: '42px', width: 'auto' }}
                   />
                   <span className={styles.cardMeta}>Python 3.14 · 36 Skills · 10 Hosts</span>
@@ -463,6 +462,8 @@ function HomeMain(): React.JSX.Element {
                   <img
                     src={chaosHeroSvg}
                     alt="ChaosEngine Live Plan TUI and 5-Stage Hook Gates"
+                    width={960}
+                    height={360}
                     style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px' }}
                   />
                   <button
@@ -487,6 +488,8 @@ function HomeMain(): React.JSX.Element {
                       light: useBaseUrl('/img/brand/shaft-lockup-light.svg'),
                       dark: useBaseUrl('/img/brand/shaft-lockup-dark.svg'),
                     }}
+                    width={2400}
+                    height={1024}
                     style={{ height: '42px', width: 'auto' }}
                   />
                   <span className={styles.cardMeta}>
@@ -515,6 +518,8 @@ function HomeMain(): React.JSX.Element {
                       light: shaftEvidenceLightSvg,
                       dark: shaftEvidenceDarkSvg,
                     }}
+                    width={880}
+                    height={320}
                     style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px' }}
                   />
                   <button
@@ -545,6 +550,8 @@ function HomeMain(): React.JSX.Element {
               <img
                 src={betterTogetherSvg}
                 alt="ChaosEngine and SHAFT Engine closed-loop SDLC diagram"
+                width={960}
+                height={310}
                 style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '14px' }}
               />
               <button
@@ -634,6 +641,8 @@ function HomeMain(): React.JSX.Element {
               </div>
               <video
                 className={styles.videoEl}
+                width={1280}
+                height={720}
                 controls
                 preload="none"
                 poster={useBaseUrl('/video/chaosengine-install/poster.png')}>
@@ -654,6 +663,8 @@ function HomeMain(): React.JSX.Element {
                   <img
                     className={styles.evidenceMedia}
                     src={chaosWalkthroughSvg}
+                    width={920}
+                    height={330}
                     alt="Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check"
                   />
                   <button
@@ -674,6 +685,8 @@ function HomeMain(): React.JSX.Element {
                   <img
                     className={styles.evidenceMedia}
                     src={shaftWalkthroughSvg}
+                    width={920}
+                    height={310}
                     alt="Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report"
                   />
                   <button

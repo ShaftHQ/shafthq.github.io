@@ -471,3 +471,37 @@ export function buildUserGeminiPayload({
     body,
   };
 }
+
+/**
+ * Rewrite inline [S1] citation markers in Markdown text into links pointing to
+ * verified source URLs while leaving fenced/inline code spans untouched.
+ * @param {string} text
+ * @param {Array<{ ref?: string, url?: string }>} [sources]
+ * @returns {string}
+ */
+export function linkifyChaosCitations(text, sources = []) {
+  const input = String(text || '');
+  if (!input || !Array.isArray(sources) || sources.length === 0) return input;
+
+  const urlMap = new Map();
+  for (const s of sources) {
+    const ref = typeof s?.ref === 'string' ? s.ref.trim() : '';
+    const url = typeof s?.url === 'string' ? s.url.trim() : '';
+    if (!/^S\d+$/.test(ref)) continue;
+    const isSafeRelative = url.startsWith('/') && !/^[/\\]{2}/.test(url);
+    const isSafeHttps = url.startsWith('https://');
+    if (isSafeRelative || isSafeHttps) urlMap.set(ref, url);
+  }
+  if (urlMap.size === 0) return input;
+
+  const codeParts = input.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]+`)/g);
+  return codeParts
+    .map((part, i) => {
+      if (i % 2 === 1) return part;
+      return part.replace(/(?<!\[)\[(S\d+)\](?!\]?\(|\[)/g, (match, ref) => {
+        const target = urlMap.get(ref);
+        return target ? `[[${ref}]](${target})` : match;
+      });
+    })
+    .join('');
+}
