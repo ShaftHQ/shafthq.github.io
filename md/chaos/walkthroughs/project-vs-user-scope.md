@@ -26,6 +26,14 @@ Run `init` when you want an interactive project-local setup with thin host point
 python3 .chaos-engine/install.py init --project .
 ```
 
+## Migrate a project install to user scope
+
+Move an existing project-local `.chaos-engine/` install into user space without leaving tracked files behind by passing `--migrate-to-user`:
+
+```bash
+python3 .chaos-engine/install.py install --project . --migrate-to-user
+```
+
 ## Related
 
 - [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)

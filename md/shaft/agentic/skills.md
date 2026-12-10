@@ -49,6 +49,11 @@ With no arguments in an interactive terminal, the installer asks which
 components to install; skills default to yes. A non-interactive run must pass a
 component selector. Use `--install-shaft-skills` to install skills without a
 prompt or `--skip-shaft-skills` to decline them in an interactive selection.
+Add `--ensure-up-to-date` in CI or post-install hooks to skip redundant work when
+the installed skills, launcher, and receipt already match the requested release.
+Pass `--scope user` (or set `CHAOS_ENGINE_SCOPE=user`) to install skills into
+`~/.agents/skills` and active user host directories without writing files into
+the project repository, or `--scope both` to populate both locations.
 When also configuring MCP, select one client with `--codex`, `--claude`,
 `--claude-desktop`, `--copilot`, `--copilot-intellij`, `--grok`, or
 `--intellij-plugin`. A client selector alone configures MCP but does not install

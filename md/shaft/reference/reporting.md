@@ -766,6 +766,12 @@ allure.accumulateHistory=true
 # Keep previous HTML report files in the report directory (default: true)
 allure.accumulateReports=true
 
+# Retain at most N *_AllureReport.html files when accumulateReports=true (default: 5; <= 0 keeps all)
+allure.keepLatestReports=5
+
+# Node.js V8 heap limit in MiB for Allure 3 single-file HTML generation (default: 4096)
+allure.cliMaxOldSpaceSizeMb=4096
+
 # Clean the results directory before each run (default: true)
 allure.cleanResultsDirectory=true
 ```
@@ -779,6 +785,8 @@ import com.shaft.driver.SHAFT;
 SHAFT.Properties.allure.set()
     .accumulateHistory(true)
     .accumulateReports(true)
+    .keepLatestReports(5)
+    .cliMaxOldSpaceSizeMb(4096)
     .cleanResultsDirectory(true);
 ```
 
@@ -1122,6 +1130,10 @@ Key properties quick reference:
   <dd>Default <code>true</code>. Accumulate history across runs for trend graphs</dd>
   <dt><code>allure.accumulateReports</code></dt>
   <dd>Default <code>true</code>. Keep previous Allure HTML report files</dd>
+  <dt><code>allure.keepLatestReports</code></dt>
+  <dd>Default <code>5</code>. Prune older timestamped <code>*_AllureReport.html</code> files when <code>allure.accumulateReports=true</code></dd>
+  <dt><code>allure.cliMaxOldSpaceSizeMb</code></dt>
+  <dd>Default <code>4096</code>. Inject <code>NODE_OPTIONS=--max-old-space-size=&lt;mb&gt;</code> when launching Allure 3 CLI</dd>
   <dt><code>allure.cleanResultsDirectory</code></dt>
   <dd>Default <code>true</code>. Clean Allure results directory before each run</dd>
   <dt><code>allure.customTitle</code></dt>

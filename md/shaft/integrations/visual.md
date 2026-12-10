@@ -176,16 +176,26 @@ When an intentional UI change is made, delete the relevant baseline image from `
 
 ## matchesScreenshot()
 
-`matchesScreenshot()` is an OpenCV-only pixel-diff assertion built into `shaft-engine`, so it does not require `shaft-visual`. It runs when you call it. Pass a `VisualComparisonOptions` object to tune the diff budget and masks, mirroring Playwright's `toHaveScreenshot()` options:
+`matchesScreenshot()` is an OpenCV-only pixel-diff assertion built into `shaft-engine`, so it does not require `shaft-visual`. It runs when you call it. Pass a `VisualComparisonOptions` object to tune the diff budget, masks, and explicit baseline key, mirroring Playwright's `toHaveScreenshot()` options. You can also pass `VisualComparisonOptions` directly to `matchesReferenceImage(...)` or `matchesReferenceImageWhenStable(...)`:
 
 ```java title="ScreenshotBaseline.java"
+String lang = "AR";
+VisualComparisonOptions options = VisualComparisonOptions.create()
+        .baselineKey("service_row_" + lang)
+        .maxDiffPixelRatio(0.015)
+        .mask(By.id("timestamp"));
+
+driver.element().assertThat(By.id("header"))
+        .matchesScreenshot(options);
+
+driver.element().assertThat(By.id("service_row"))
+        .matchesReferenceImageWhenStable(options);
+
 driver.element().assertThat(By.id("logo"))
-      .matchesScreenshot(VisualComparisonOptions.create()
-          .maxDiffPixelRatio(0.01)
-          .mask(By.id("timestamp")));
+        .matchesReferenceImage("brand_logo_" + lang, VisualComparisonOptions.create().maxDiffPixels(12));
 ```
 
-For a straight comparison with default settings, call `matchesScreenshot()` with no arguments.
+Use `.baselineKey(...)` (or the `(String baselineKey, VisualComparisonOptions options)` overload) when translucent Compose surfaces or multi-locale (`EN`/`AR`) baselines share a single locator. For a straight comparison with default settings, call `matchesScreenshot()` with no arguments.
 
 ### Per-browser/OS baseline naming
 

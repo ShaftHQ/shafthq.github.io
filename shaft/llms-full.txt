@@ -4121,6 +4121,11 @@ With no arguments in an interactive terminal, the installer asks which
 components to install; skills default to yes. A non-interactive run must pass a
 component selector. Use `--install-shaft-skills` to install skills without a
 prompt or `--skip-shaft-skills` to decline them in an interactive selection.
+Add `--ensure-up-to-date` in CI or post-install hooks to skip redundant work when
+the installed skills, launcher, and receipt already match the requested release.
+Pass `--scope user` (or set `CHAOS_ENGINE_SCOPE=user`) to install skills into
+`~/.agents/skills` and active user host directories without writing files into
+the project repository, or `--scope both` to populate both locations.
 When also configuring MCP, select one client with `--codex`, `--claude`,
 `--claude-desktop`, `--copilot`, `--copilot-intellij`, `--grok`, or
 `--intellij-plugin`. A client selector alone configures MCP but does not install
@@ -6433,16 +6438,26 @@ When an intentional UI change is made, delete the relevant baseline image from `
 
 ## matchesScreenshot()
 
-`matchesScreenshot()` is an OpenCV-only pixel-diff assertion built into `shaft-engine`, so it does not require `shaft-visual`. It runs when you call it. Pass a `VisualComparisonOptions` object to tune the diff budget and masks, mirroring Playwright's `toHaveScreenshot()` options:
+`matchesScreenshot()` is an OpenCV-only pixel-diff assertion built into `shaft-engine`, so it does not require `shaft-visual`. It runs when you call it. Pass a `VisualComparisonOptions` object to tune the diff budget, masks, and explicit baseline key, mirroring Playwright's `toHaveScreenshot()` options. You can also pass `VisualComparisonOptions` directly to `matchesReferenceImage(...)` or `matchesReferenceImageWhenStable(...)`:
 
 ```java title="ScreenshotBaseline.java"
+String lang = "AR";
+VisualComparisonOptions options = VisualComparisonOptions.create()
+        .baselineKey("service_row_" + lang)
+        .maxDiffPixelRatio(0.015)
+        .mask(By.id("timestamp"));
+
+driver.element().assertThat(By.id("header"))
+        .matchesScreenshot(options);
+
+driver.element().assertThat(By.id("service_row"))
+        .matchesReferenceImageWhenStable(options);
+
 driver.element().assertThat(By.id("logo"))
-      .matchesScreenshot(VisualComparisonOptions.create()
-          .maxDiffPixelRatio(0.01)
-          .mask(By.id("timestamp")));
+        .matchesReferenceImage("brand_logo_" + lang, VisualComparisonOptions.create().maxDiffPixels(12));
 ```
 
-For a straight comparison with default settings, call `matchesScreenshot()` with no arguments.
+Use `.baselineKey(...)` (or the `(String baselineKey, VisualComparisonOptions options)` overload) when translucent Compose surfaces or multi-locale (`EN`/`AR`) baselines share a single locator. For a straight comparison with default settings, call `matchesScreenshot()` with no arguments.
 
 ### Per-browser/OS baseline naming
 
@@ -20093,6 +20108,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   boolean automaticallyOpen = SHAFT.Properties.allure.automaticallyOpen();
   boolean accumulateHistory = SHAFT.Properties.allure.accumulateHistory();
   boolean accumulateReports = SHAFT.Properties.allure.accumulateReports();
+  int keepLatestReports = SHAFT.Properties.allure.keepLatestReports();
+  int cliMaxOldSpaceSizeMb = SHAFT.Properties.allure.cliMaxOldSpaceSizeMb();
   boolean cleanResultsDirectory = SHAFT.Properties.allure.cleanResultsDirectory();
   boolean generateArchive = SHAFT.Properties.allure.generateArchive();
   boolean generateReport = SHAFT.Properties.allure.generateReport();
@@ -20109,6 +20126,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
     .automaticallyOpen(true)
     .accumulateHistory(true)
     .accumulateReports(true)
+    .keepLatestReports(5)
+    .cliMaxOldSpaceSizeMb(4096)
     .cleanResultsDirectory(true)
     .generateArchive(false)
     .generateReport(true)
@@ -20129,6 +20148,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   allure.automaticallyOpen=true
   allure.accumulateHistory=true
   allure.accumulateReports=true
+  allure.keepLatestReports=5
+  allure.cliMaxOldSpaceSizeMb=4096
   allure.cleanResultsDirectory=true
   allure.generateArchive=false
   allure.generateReport=true
@@ -20149,6 +20170,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.automaticallyOpen      | `true`                                                                                                                                           | `true`, `false`                                              | • Open the Allure report in the default browser automatically after test execution. *(previously: `openAllureReportAfterExecution`)*                                 |
 | allure.accumulateHistory      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, accumulates Allure history across runs to enable trend graphs and historical comparison. When `false`, old results are deleted before the new run. *(previously: `cleanAllureResultsDirectoryBeforeExecution`)* |
 | allure.accumulateReports      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, keeps previous Allure HTML report files in the report directory. When `false`, only the latest run report is retained.                               |
+| allure.keepLatestReports      | `5`                                                                                                                                              | Positive integer (`<= 0` keeps all)                          | • Maximum number of timestamped `*_AllureReport.html` files retained when `allure.accumulateReports=true`.                                                         |
+| allure.cliMaxOldSpaceSizeMb   | `4096`                                                                                                                                           | Positive integer in MiB (`<= 0` disables injection)          | • V8 old-space heap limit injected via `NODE_OPTIONS=--max-old-space-size=<mb>` when running the Allure 3 CLI.                                                     |
 | allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |
 | allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |
 | allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |
@@ -22121,6 +22144,12 @@ allure.accumulateHistory=true
 # Keep previous HTML report files in the report directory (default: true)
 allure.accumulateReports=true
 
+# Retain at most N *_AllureReport.html files when accumulateReports=true (default: 5; <= 0 keeps all)
+allure.keepLatestReports=5
+
+# Node.js V8 heap limit in MiB for Allure 3 single-file HTML generation (default: 4096)
+allure.cliMaxOldSpaceSizeMb=4096
+
 # Clean the results directory before each run (default: true)
 allure.cleanResultsDirectory=true
 ```
@@ -22134,6 +22163,8 @@ import com.shaft.driver.SHAFT;
 SHAFT.Properties.allure.set()
     .accumulateHistory(true)
     .accumulateReports(true)
+    .keepLatestReports(5)
+    .cliMaxOldSpaceSizeMb(4096)
     .cleanResultsDirectory(true);
 ```
 
@@ -22477,6 +22508,10 @@ Key properties quick reference:
   <dd>Default <code>true</code>. Accumulate history across runs for trend graphs</dd>
   <dt><code>allure.accumulateReports</code></dt>
   <dd>Default <code>true</code>. Keep previous Allure HTML report files</dd>
+  <dt><code>allure.keepLatestReports</code></dt>
+  <dd>Default <code>5</code>. Prune older timestamped <code>*_AllureReport.html</code> files when <code>allure.accumulateReports=true</code></dd>
+  <dt><code>allure.cliMaxOldSpaceSizeMb</code></dt>
+  <dd>Default <code>4096</code>. Inject <code>NODE_OPTIONS=--max-old-space-size=&lt;mb&gt;</code> when launching Allure 3 CLI</dd>
   <dt><code>allure.cleanResultsDirectory</code></dt>
   <dd>Default <code>true</code>. Clean Allure results directory before each run</dd>
   <dt><code>allure.customTitle</code></dt>
@@ -26465,10 +26500,57 @@ flowchart LR
 
 Mobile and Windows desktop sessions use the same `element().click` /
 `element().type` facade as web. SHAFT classifies Appium/UIA controls and routes
-accordingly (focus → `sendKeys` / `mobile: type`, touch click fallback, checkbox
+accordingly (focus -> `sendKeys` / `mobile: type`, touch click fallback, checkbox
 toggle, WinAppDriver Edit/Button/CheckBox/ComboBox recipes). See
 [Web testing — Click and type by control kind](/shaft/testing/web#click-and-type-by-control-kind)
 for the short cross-surface pointer; no new public API.
+
+## Platform-scoped mobile locators
+
+Avoid multi-predicate cross-platform XPath unions (`@content-desc or @resource-id or contains(@resource-id, ':id/') or @name`) on deep Android Jetpack Compose trees, where each lookup can stall `POST /element(s)` for 10 to 55 seconds. Split Android and iOS branches at lookup time with `SHAFT.GUI.Locator.mobilePlatform(androidBy, iosBy)` or the fluent `SHAFT.GUI.Locator.mobile()` builder:
+
+```java
+By payButton = SHAFT.GUI.Locator.mobilePlatform(
+        AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"checkout_pay_btn\")"),
+        AppiumBy.accessibilityId("checkout_pay_btn"));
+
+By cardRow = SHAFT.GUI.Locator.mobile()
+        .android(AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"card_row\")"))
+        .ios(AppiumBy.accessibilityId("card_row"))
+        .build();
+```
+
+On Android Jetpack Compose screens configured with `testTagsAsResourceId = true`, bare tags live in XML `@resource-id` without a `<package>:id/` prefix. Use `AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"...\")")` or a narrow `//*[@resource-id='...']` selector instead of `By.id(...)`.
+
+## Prevent `@BeforeMethod(alwaysRun = true)` skip cascades
+
+:::warning
+Under TestNG's default `configFailurePolicy=skip`, a single failure inside `@BeforeMethod(alwaysRun = true)` marks every remaining `@Test` in the class as skipped while still launching drivers and apps for each method. On mobile device clouds, that cascade can spend 10 to 25 minutes per class only to skip tests.
+:::
+
+Configure lowercase `configfailurepolicy=continue` in `maven-surefire-plugin` `<properties>` so transient setup failures only fail the affected method:
+
+```xml
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+    <version>3.5.6</version>
+    <configuration>
+        <properties>
+            <property>
+                <name>configfailurepolicy</name>
+                <value>continue</value>
+            </property>
+            <property>
+                <name>listener</name>
+                <value>com.shaft.listeners.TestNGListener</value>
+            </property>
+        </properties>
+    </configuration>
+</plugin>
+```
+
+When an unrecoverable `@BeforeClass` precondition fails and should skip the rest of the class intentionally, record a `classSkipReason` string and throw `org.testng.SkipException` at the top of `@BeforeMethod` before booting a session.
 
 ## Windows desktop apps
 

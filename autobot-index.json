@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1181,
+  "totalChunks": 1184,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -355,9 +355,21 @@
         "uv",
         "3.14",
         "ShaftHQ/chaosengine-harness",
-        "doctor"
+        "doctor",
+        "--hosts",
+        "-Hosts",
+        "--dry-run",
+        "-DryRun",
+        "; updated files:",
+        "--scope project",
+        "~/.cache/chaos-engine",
+        "~/.local/share/chaos-engine",
+        "~/Library/Caches/chaos-engine",
+        "~/Library/Application Support/chaos-engine",
+        "%LOCALAPPDATA%\\chaos-engine",
+        "%APPDATA%\\chaos-engine"
       ],
-      "text": "# Install quickstart\n\nInstall ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaosengine-harness`, and runs `doctor`.\n\n## Run the installer\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\" | iex\n```\n\nPass non-interactive flags or select hosts explicitly when automating setup:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash -s -- --yes --hosts claude,codex,gemini\n```"
+      "text": "# Install quickstart\n\nInstall ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaosengine-harness`, and runs `doctor`.\n\n## Run the installer\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\" | iex\n```\n\nPass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash -s -- --yes --hosts claude,codex,gemini\n```\n\n```powershell\n& ([scriptblock]::Create((irm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\"))) -Yes -Hosts claude,codex -DryRun\n```\n\n:::info\nEven with `--scope project`, ChaosEngine stores rootless `uv` toolchains and offline payload caches outside the repository under `~/.cache/chaos-engine` and `~/.local/share/chaos-engine` on Linux, `~/Library/Caches/chaos-engine` and `~/Library/Application Support/chaos-engine` on macOS, or `%LOCALAPPDATA%\\chaos-engine` and `%APPDATA%\\chaos-engine` on Windows.\n:::"
     },
     {
       "id": "chaosengine-eead7db61aea",
@@ -791,9 +803,11 @@
       "anchor": "related",
       "mdUrl": "/md/chaos/walkthroughs/project-vs-user-scope.md",
       "keywords": [
-        "init"
+        "init",
+        ".chaos-engine/",
+        "--migrate-to-user"
       ],
-      "text": "## Initialize guided project configuration\n\nRun `init` when you want an interactive project-local setup with thin host pointers:\n\n```bash\npython3 .chaos-engine/install.py init --project .\n```\n\n## Related\n\n- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)\n- [Configuration and environment](/chaos/reference/configuration-and-env)\n- [Host configs](/chaos/agents/host-configs)"
+      "text": "## Initialize guided project configuration\n\nRun `init` when you want an interactive project-local setup with thin host pointers:\n\n```bash\npython3 .chaos-engine/install.py init --project .\n```\n\n## Migrate a project install to user scope\n\nMove an existing project-local `.chaos-engine/` install into user space without leaving tracked files behind by passing `--migrate-to-user`:\n\n```bash\npython3 .chaos-engine/install.py install --project . --migrate-to-user\n```\n\n## Related\n\n- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)\n- [Configuration and environment](/chaos/reference/configuration-and-env)\n- [Host configs](/chaos/agents/host-configs)"
     },
     {
       "id": "shaft_engine-15a7506efe3d",
@@ -4359,56 +4373,60 @@
         ".github/skills",
         "--install-shaft-skills",
         "--skip-shaft-skills",
+        "--ensure-up-to-date"
+      ],
+      "text": "## Install with the SHAFT installer\n\nRun from the project that should receive the skills.\n\n```powershell\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')\"\n```\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills\n```\n\nWhen the installer has a client target, it writes to that client's native\ndirectory: `.agents/skills` for Codex and Grok, `.claude/skills` for Claude clients, or\n`.github/skills` for Copilot clients. The IntelliJ plugin target installs all\nthree layouts for project portability. A skills-only run with no client target\nalso installs all three layouts.\n\nRe-run the same command to upgrade. SHAFT replaces its own installed files and\nleaves unrelated user skills untouched. It refuses linked or junctioned native\nskill directories on Windows so installation cannot escape the project.\n\nWith no arguments in an interactive terminal, the installer asks which\ncomponents to install; skills default to yes. A non-interactive run must pass a\ncomponent selector. Use `--install-shaft-skills` to install skills without a\nprompt or `--skip-shaft-skills` to decline them in an interactive selection.\nAdd `--ensure-up-to-date` in CI or post-install hooks to skip redundant work when\nthe installed skills, launcher, and receipt already match the requested release."
+    },
+    {
+      "id": "shaft_engine-df23ecb2ab64",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Install SHAFT agent skills",
+      "heading": "Install from the Claude Code marketplace",
+      "route": "/shaft/agentic/skills",
+      "anchor": "install-from-the-claude-code-marketplace",
+      "mdUrl": "/md/shaft/agentic/skills.md",
+      "keywords": [
+        "--scope user",
+        "CHAOS_ENGINE_SCOPE=user",
+        "~/.agents/skills",
+        "--scope both",
         "--codex",
         "--claude",
         "--claude-desktop",
         "--copilot",
         "--copilot-intellij",
-        "--grok"
-      ],
-      "text": "## Install with the SHAFT installer\n\nRun from the project that should receive the skills.\n\n```powershell\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')\"\n```\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills\n```\n\nWhen the installer has a client target, it writes to that client's native\ndirectory: `.agents/skills` for Codex and Grok, `.claude/skills` for Claude clients, or\n`.github/skills` for Copilot clients. The IntelliJ plugin target installs all\nthree layouts for project portability. A skills-only run with no client target\nalso installs all three layouts.\n\nRe-run the same command to upgrade. SHAFT replaces its own installed files and\nleaves unrelated user skills untouched. It refuses linked or junctioned native\nskill directories on Windows so installation cannot escape the project.\n\nWith no arguments in an interactive terminal, the installer asks which\ncomponents to install; skills default to yes. A non-interactive run must pass a\ncomponent selector. Use `--install-shaft-skills` to install skills without a\nprompt or `--skip-shaft-skills` to decline them in an interactive selection.\nWhen also configuring MCP, select one client with `--codex`, `--claude`,\n`--claude-desktop`, `--copilot`, `--copilot-intellij`, `--grok`, or"
-    },
-    {
-      "id": "shaft_engine-990df987bc55",
-      "product": "shaft_engine",
-      "surface": "documentation",
-      "status": "current",
-      "title": "Install SHAFT agent skills",
-      "heading": "Install with the Skills CLI",
-      "route": "/shaft/agentic/skills",
-      "anchor": "install-with-the-skills-cli",
-      "mdUrl": "/md/shaft/agentic/skills.md",
-      "keywords": [
+        "--grok",
         "--intellij-plugin",
-        "--install-shaft-skills",
-        "shaft-mcp-tools.md",
-        "shaft-cli-commands.md"
+        "--install-shaft-skills"
       ],
-      "text": "`--intellij-plugin`. A client selector alone configures MCP but does not install\nskills, so combine it with `--install-shaft-skills` when both are required.\n\n## Install from the Claude Code marketplace\n\nClaude Code can load the repository's bundled marketplace manifest directly:\n\n```shell\nclaude plugin marketplace add ShaftHQ/SHAFT_ENGINE --scope project\nclaude plugin install shaft-skills@shafthq --scope project\n```\n\nThis route includes shared references and generated MCP/CLI catalogs.\nFor Codex, use the SHAFT installer above; the repository-root marketplace\nmanifest is Claude-specific.\n\n## Install with the Skills CLI\n\nUse the Skills CLI when direct skill-directory installation is preferred:\n\n```shell\nnpx skills add https://github.com/ShaftHQ/SHAFT_ENGINE/tree/main/shaft-skills --skill '*' --agent '*' -y\n```\n\nThis route installs each skill but omits the pack's shared generated\n`shaft-mcp-tools.md` and `shaft-cli-commands.md` catalogs. Prefer the SHAFT\ninstaller or plugin marketplace when an agent needs exact offline tool and\ncommand lookup."
+      "text": "Pass `--scope user` (or set `CHAOS_ENGINE_SCOPE=user`) to install skills into\n`~/.agents/skills` and active user host directories without writing files into\nthe project repository, or `--scope both` to populate both locations.\nWhen also configuring MCP, select one client with `--codex`, `--claude`,\n`--claude-desktop`, `--copilot`, `--copilot-intellij`, `--grok`, or\n`--intellij-plugin`. A client selector alone configures MCP but does not install\nskills, so combine it with `--install-shaft-skills` when both are required.\n\n## Install from the Claude Code marketplace\n\nClaude Code can load the repository's bundled marketplace manifest directly:\n\n```shell\nclaude plugin marketplace add ShaftHQ/SHAFT_ENGINE --scope project\nclaude plugin install shaft-skills@shafthq --scope project\n```\n\nThis route includes shared references and generated MCP/CLI catalogs.\nFor Codex, use the SHAFT installer above; the repository-root marketplace\nmanifest is Claude-specific."
     },
     {
-      "id": "shaft_engine-58834e5366d7",
+      "id": "shaft_engine-8fd97b6b4496",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
       "title": "Install SHAFT agent skills",
-      "heading": "Verify the installation",
+      "heading": "Initialize skills through SHAFT MCP",
       "route": "/shaft/agentic/skills",
-      "anchor": "verify-the-installation",
+      "anchor": "initialize-skills-through-shaft-mcp",
       "mdUrl": "/md/shaft/agentic/skills.md",
       "keywords": [
+        "shaft-mcp-tools.md",
+        "shaft-cli-commands.md",
         "codex",
         "claude",
         "grok",
         "opencode",
         "vscode",
-        "overwrite: true",
-        "$shaft-developer"
+        "overwrite: true"
       ],
-      "text": "## Initialize skills through SHAFT MCP\n\nFor a project already connected to SHAFT MCP, initialize every supported host\nlayout without overwriting existing files:\n\n```json\n{\"tool\": \"shaft_project_init_agents\", \"arguments\": {\"loop\": \"all\", \"targetDirectory\": \".\", \"overwrite\": false}}\n```\n\nUse a single loop such as `codex`, `claude`, `grok`, `opencode`, or `vscode` when the\nproject targets only one host. Review the returned skipped-file warnings before\nusing `overwrite: true`.\n\n## Verify the installation\n\nStart a fresh agent session in the project and ask it to load\n`$shaft-developer`. For an MCP-connected project, search the official guide\nbefore generating code:\n\n```json\n{\"tool\": \"shaft_guide_search\", \"arguments\": {\"query\": \"page object model locators\", \"maxResults\": 3}}\n```"
+      "text": "## Install with the Skills CLI\n\nUse the Skills CLI when direct skill-directory installation is preferred:\n\n```shell\nnpx skills add https://github.com/ShaftHQ/SHAFT_ENGINE/tree/main/shaft-skills --skill '*' --agent '*' -y\n```\n\nThis route installs each skill but omits the pack's shared generated\n`shaft-mcp-tools.md` and `shaft-cli-commands.md` catalogs. Prefer the SHAFT\ninstaller or plugin marketplace when an agent needs exact offline tool and\ncommand lookup.\n\n## Initialize skills through SHAFT MCP\n\nFor a project already connected to SHAFT MCP, initialize every supported host\nlayout without overwriting existing files:\n\n```json\n{\"tool\": \"shaft_project_init_agents\", \"arguments\": {\"loop\": \"all\", \"targetDirectory\": \".\", \"overwrite\": false}}\n```\n\nUse a single loop such as `codex`, `claude`, `grok`, `opencode`, or `vscode` when the\nproject targets only one host. Review the returned skipped-file warnings before\nusing `overwrite: true`."
     },
     {
-      "id": "shaft_engine-906f3face72c",
+      "id": "shaft_engine-d7ef5ee4a72d",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -4417,8 +4435,10 @@
       "route": "/shaft/agentic/skills",
       "anchor": "related",
       "mdUrl": "/md/shaft/agentic/skills.md",
-      "keywords": [],
-      "text": "## Related\n\n- [Add SHAFT skills to ChaosEngine as an add-on](/chaos/guides/addons)\n- [Connect shaft-mcp](/shaft/agentic/mcp)\n- [SHAFT CLI](/shaft/agentic/cli)\n- [IntelliJ IDEA plugin](/shaft/agentic/intellij)\n- [Agentic testing overview](/shaft/agentic/overview)"
+      "keywords": [
+        "$shaft-developer"
+      ],
+      "text": "## Verify the installation\n\nStart a fresh agent session in the project and ask it to load\n`$shaft-developer`. For an MCP-connected project, search the official guide\nbefore generating code:\n\n```json\n{\"tool\": \"shaft_guide_search\", \"arguments\": {\"query\": \"page object model locators\", \"maxResults\": 3}}\n```\n\n## Related\n\n- [Add SHAFT skills to ChaosEngine as an add-on](/chaos/guides/addons)\n- [Connect shaft-mcp](/shaft/agentic/mcp)\n- [SHAFT CLI](/shaft/agentic/cli)\n- [IntelliJ IDEA plugin](/shaft/agentic/intellij)\n- [Agentic testing overview](/shaft/agentic/overview)"
     },
     {
       "id": "shaft_engine-0f5dac5645fd",
@@ -6007,9 +6027,14 @@
         "shaft-engine",
         "shaft-visual",
         "VisualComparisonOptions",
-        "toHaveScreenshot()"
+        "toHaveScreenshot()",
+        "matchesReferenceImage(...)",
+        "matchesReferenceImageWhenStable(...)",
+        ".baselineKey(...)",
+        "EN",
+        "AR"
       ],
-      "text": "## matchesScreenshot()\n\n`matchesScreenshot()` is an OpenCV-only pixel-diff assertion built into `shaft-engine`, so it does not require `shaft-visual`. It runs when you call it. Pass a `VisualComparisonOptions` object to tune the diff budget and masks, mirroring Playwright's `toHaveScreenshot()` options:\n\n```java title=\"ScreenshotBaseline.java\"\ndriver.element().assertThat(By.id(\"logo\"))\n      .matchesScreenshot(VisualComparisonOptions.create()\n          .maxDiffPixelRatio(0.01)\n          .mask(By.id(\"timestamp\")));\n```\n\nFor a straight comparison with default settings, call `matchesScreenshot()` with no arguments."
+      "text": "## matchesScreenshot()\n\n`matchesScreenshot()` is an OpenCV-only pixel-diff assertion built into `shaft-engine`, so it does not require `shaft-visual`. It runs when you call it. Pass a `VisualComparisonOptions` object to tune the diff budget, masks, and explicit baseline key, mirroring Playwright's `toHaveScreenshot()` options. You can also pass `VisualComparisonOptions` directly to `matchesReferenceImage(...)` or `matchesReferenceImageWhenStable(...)`:\n\n```java title=\"ScreenshotBaseline.java\"\nString lang = \"AR\";\nVisualComparisonOptions options = VisualComparisonOptions.create()\n        .baselineKey(\"service_row_\" + lang)\n        .maxDiffPixelRatio(0.015)\n        .mask(By.id(\"timestamp\"));\n\ndriver.element().assertThat(By.id(\"header\"))\n        .matchesScreenshot(options);\n\ndriver.element().assertThat(By.id(\"service_row\"))\n        .matchesReferenceImageWhenStable(options);\n\ndriver.element().assertThat(By.id(\"logo\"))\n        .matchesReferenceImage(\"brand_logo_\" + lang, VisualComparisonOptions.create().maxDiffPixels(12));\n```\n\nUse `.baselineKey(...)` (or the `(String baselineKey, VisualComparisonOptions options)` overload) when translucent Compose surfaces or multi-locale (`EN`/`AR`) baselines share a single locator. For a straight comparison with default settings, call `matchesScreenshot()` with no arguments."
     },
     {
       "id": "shaft_engine-f68f5849e901",
@@ -14563,7 +14588,7 @@
       "anchor": "allure",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [],
-      "text": "## Allure\n\n- These properties control the engine's built-in Allure reporting capabilities, such as when to open the report, whether to accumulate history and reports, and how to customize the report appearance.\n- *Since version 8.3.20240827, the Allure properties have been renamed and extended. The old property names are listed in the table below for reference.*\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Allure\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean automaticallyOpen = SHAFT.Properties.allure.automaticallyOpen();\n  boolean accumulateHistory = SHAFT.Properties.allure.accumulateHistory();\n  boolean accumulateReports = SHAFT.Properties.allure.accumulateReports();\n  boolean cleanResultsDirectory = SHAFT.Properties.allure.cleanResultsDirectory();\n  boolean generateArchive = SHAFT.Properties.allure.generateArchive();\n  boolean generateReport = SHAFT.Properties.allure.generateReport();\n  String customLogo = SHAFT.Properties.allure.customLogo();\n  String customTitle = SHAFT.Properties.allure.customTitle();\n  boolean realtimeMonitoring = SHAFT.Properties.allure.realtimeMonitoring();\n  boolean singleFile = SHAFT.Properties.allure.singleFile();\n  String reportLanguage = SHAFT.Properties.allure.reportLanguage();\n  boolean open = SHAFT.Properties.allure.open();\n  String groupBy = SHAFT.Properties.allure.groupBy();\n\n  /** set **/\n  SHAFT.Properties.allure.set()\n    .automaticallyOpen(true)\n    .accumulateHistory(true)\n    .accumulateReports(true)\n    .cleanResultsDirectory(true)\n    .generateArchive(false)\n    .generateReport(true)\n    .customLogo(\"https://example.com/logo.png\")\n    .customTitle(\"My Test Suite Report\")\n    .realtimeMonitoring(false)\n    .singleFile(true)\n    .reportLanguage(\"en\")\n    .open(false)\n    .groupBy(\"package,testClass\");\n  ```"
+      "text": "## Allure\n\n- These properties control the engine's built-in Allure reporting capabilities, such as when to open the report, whether to accumulate history and reports, and how to customize the report appearance.\n- *Since version 8.3.20240827, the Allure properties have been renamed and extended. The old property names are listed in the table below for reference.*\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Allure\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean automaticallyOpen = SHAFT.Properties.allure.automaticallyOpen();\n  boolean accumulateHistory = SHAFT.Properties.allure.accumulateHistory();\n  boolean accumulateReports = SHAFT.Properties.allure.accumulateReports();\n  int keepLatestReports = SHAFT.Properties.allure.keepLatestReports();\n  int cliMaxOldSpaceSizeMb = SHAFT.Properties.allure.cliMaxOldSpaceSizeMb();\n  boolean cleanResultsDirectory = SHAFT.Properties.allure.cleanResultsDirectory();\n  boolean generateArchive = SHAFT.Properties.allure.generateArchive();\n  boolean generateReport = SHAFT.Properties.allure.generateReport();\n  String customLogo = SHAFT.Properties.allure.customLogo();\n  String customTitle = SHAFT.Properties.allure.customTitle();\n  boolean realtimeMonitoring = SHAFT.Properties.allure.realtimeMonitoring();\n  boolean singleFile = SHAFT.Properties.allure.singleFile();\n  String reportLanguage = SHAFT.Properties.allure.reportLanguage();\n  boolean open = SHAFT.Properties.allure.open();\n  String groupBy = SHAFT.Properties.allure.groupBy();\n\n  /** set **/\n  SHAFT.Properties.allure.set()\n    .automaticallyOpen(true)\n    .accumulateHistory(true)\n    .accumulateReports(true)\n    .keepLatestReports(5)\n    .cliMaxOldSpaceSizeMb(4096)\n    .cleanResultsDirectory(true)\n    .generateArchive(false)\n    .generateReport(true)\n    .customLogo(\"https://example.com/logo.png\")\n    .customTitle(\"My Test Suite Report\")\n    .realtimeMonitoring(false)\n    .singleFile(true)\n    .reportLanguage(\"en\")\n    .open(false)\n    .groupBy(\"package,testClass\");\n  ```"
     },
     {
       "id": "shaft_engine-32758f8f6036",
@@ -14579,7 +14604,7 @@
         "mvn test '-DpropertyName=value'",
         "propertyName"
       ],
-      "text": "</TabItem>\n  <TabItem value=\"cli-based\" label=\"CLI-based\">Override one run with Maven, for example `mvn test '-DpropertyName=value'`. Replace `propertyName` with the key from the Default Values table below.</TabItem>\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/custom.properties\"\n  allure.automaticallyOpen=true\n  allure.accumulateHistory=true\n  allure.accumulateReports=true\n  allure.cleanResultsDirectory=true\n  allure.generateArchive=false\n  allure.generateReport=true\n  allure.customLogo=https://example.com/logo.png\n  allure.customTitle=My Test Suite Report\n  allure.realtimeMonitoring=false\n  allure.singleFile=true\n  allure.reportLanguage=en\n  allure.open=false\n  allure.groupBy=package,testClass\n  ```\n\n  </TabItem>\n  <TabItem value=\"defaults\" label=\"Default Values\">\n\n| Property Name                 | Default Value                                                                                                                                    | Possible Values                                              | Description                                                                                                                                                         |\n| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |"
+      "text": "</TabItem>\n  <TabItem value=\"cli-based\" label=\"CLI-based\">Override one run with Maven, for example `mvn test '-DpropertyName=value'`. Replace `propertyName` with the key from the Default Values table below.</TabItem>\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/custom.properties\"\n  allure.automaticallyOpen=true\n  allure.accumulateHistory=true\n  allure.accumulateReports=true\n  allure.keepLatestReports=5\n  allure.cliMaxOldSpaceSizeMb=4096\n  allure.cleanResultsDirectory=true\n  allure.generateArchive=false\n  allure.generateReport=true\n  allure.customLogo=https://example.com/logo.png\n  allure.customTitle=My Test Suite Report\n  allure.realtimeMonitoring=false\n  allure.singleFile=true\n  allure.reportLanguage=en\n  allure.open=false\n  allure.groupBy=package,testClass\n  ```\n\n  </TabItem>\n  <TabItem value=\"defaults\" label=\"Default Values\">\n\n| Property Name                 | Default Value                                                                                                                                    | Possible Values                                              | Description                                                                                                                                                         |\n| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |"
     },
     {
       "id": "shaft_engine-24f50a5cdc31",
@@ -14595,12 +14620,15 @@
         "true",
         "false",
         "openAllureReportAfterExecution",
-        "cleanAllureResultsDirectoryBeforeExecution"
+        "cleanAllureResultsDirectoryBeforeExecution",
+        "<= 0",
+        "*_AllureReport.html",
+        "allure.accumulateReports=true"
       ],
-      "text": "| allure.automaticallyOpen      | `true`                                                                                                                                           | `true`, `false`                                              | • Open the Allure report in the default browser automatically after test execution. *(previously: `openAllureReportAfterExecution`)*                                 |\n| allure.accumulateHistory      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, accumulates Allure history across runs to enable trend graphs and historical comparison. When `false`, old results are deleted before the new run. *(previously: `cleanAllureResultsDirectoryBeforeExecution`)* |\n| allure.accumulateReports      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, keeps previous Allure HTML report files in the report directory. When `false`, only the latest run report is retained.                               |\n| allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |"
+      "text": "| allure.automaticallyOpen      | `true`                                                                                                                                           | `true`, `false`                                              | • Open the Allure report in the default browser automatically after test execution. *(previously: `openAllureReportAfterExecution`)*                                 |\n| allure.accumulateHistory      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, accumulates Allure history across runs to enable trend graphs and historical comparison. When `false`, old results are deleted before the new run. *(previously: `cleanAllureResultsDirectoryBeforeExecution`)* |\n| allure.accumulateReports      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, keeps previous Allure HTML report files in the report directory. When `false`, only the latest run report is retained.                               |\n| allure.keepLatestReports      | `5`                                                                                                                                              | Positive integer (`<= 0` keeps all)                          | • Maximum number of timestamped `*_AllureReport.html` files retained when `allure.accumulateReports=true`.                                                         |"
     },
     {
-      "id": "shaft_engine-3c15b0223f27",
+      "id": "shaft_engine-84fdea06d884",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -14610,15 +14638,17 @@
       "anchor": "allure",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [
-        "false",
+        "4096",
+        "<= 0",
+        "NODE_OPTIONS=--max-old-space-size=<mb>",
         "true",
-        "allure-results",
-        "SHAFT-powered test report"
+        "false",
+        "allure-results"
       ],
-      "text": "| allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |\n| allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |\n| allure.customLogo             | `https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |\n| allure.customTitle            | `SHAFT-powered test report`                                                                                                                       | Any string                                                   | • Custom title displayed in the header of the generated Allure report.                                                                                              |"
+      "text": "| allure.cliMaxOldSpaceSizeMb   | `4096`                                                                                                                                           | Positive integer in MiB (`<= 0` disables injection)          | • V8 old-space heap limit injected via `NODE_OPTIONS=--max-old-space-size=<mb>` when running the Allure 3 CLI.                                                     |\n| allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |\n| allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |\n| allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |"
     },
     {
-      "id": "shaft_engine-92ba1e81e024",
+      "id": "shaft_engine-f6f035228676",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -14628,43 +14658,44 @@
       "anchor": "allure",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [
+        "SHAFT-powered test report",
         "false",
         "true",
         "allure watch",
-        "singleFile",
+        "singleFile"
+      ],
+      "text": "| allure.customLogo             | `https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |\n| allure.customTitle            | `SHAFT-powered test report`                                                                                                                       | Any string                                                   | • Custom title displayed in the header of the generated Allure report.                                                                                              |\n| allure.realtimeMonitoring     | `false`                                                                                                                                          | `true`, `false`                                              | • Enables SHAFT-managed Allure 3 native real-time monitoring via `allure watch` while tests run. Ignored for Allure 2 or when the Allure CLI cannot be resolved.    |\n| allure.singleFile             | `true`                                                                                                                                           | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `singleFile` option. When `true`, the report is generated as a self-contained HTML file.                                      |"
+    },
+    {
+      "id": "shaft_engine-d7ab1c9dc509",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Complete Properties Reference",
+      "heading": "Allure",
+      "route": "/shaft/reference/properties/PropertiesList",
+      "anchor": "allure",
+      "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
+      "keywords": [
         "en",
         "fr",
         "ru",
         "reportLanguage",
-        "open"
-      ],
-      "text": "| allure.realtimeMonitoring     | `false`                                                                                                                                          | `true`, `false`                                              | • Enables SHAFT-managed Allure 3 native real-time monitoring via `allure watch` while tests run. Ignored for Allure 2 or when the Allure CLI cannot be resolved.    |\n| allure.singleFile             | `true`                                                                                                                                           | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `singleFile` option. When `true`, the report is generated as a self-contained HTML file.                                      |\n| allure.reportLanguage         | `en`                                                                                                                                             | Language code, such as `en`, `fr`, or `ru`                   | • Controls the Allure 3 Awesome plugin `reportLanguage` option used by the generated report UI.                                                                     |\n| allure.open                   | `false`                                                                                                                                          | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `open` option passed to Allure CLI report generation.                                                                        |"
-    },
-    {
-      "id": "shaft_engine-d350e330fc64",
-      "product": "shaft_engine",
-      "surface": "documentation",
-      "status": "current",
-      "title": "Complete Properties Reference",
-      "heading": "Allure",
-      "route": "/shaft/reference/properties/PropertiesList",
-      "anchor": "allure",
-      "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
-      "keywords": [
+        "false",
+        "true",
+        "open",
         "package,testClass",
         "groupBy",
         "epic,feature,story",
         "parentSuite,suite,subSuite",
         "auto",
         "light",
-        "dark",
-        "true",
-        "false"
+        "dark"
       ],
-      "text": "| allure.groupBy                | `package,testClass`                                                                                                                              | Comma-separated Allure label names                           | • Controls the Allure 3 Awesome plugin `groupBy` hierarchy. Common values include `epic,feature,story` and `parentSuite,suite,subSuite`.                             |\n| allure.theme                  | `auto`                                                                                                                                            | `auto`, `light`, `dark`                                       | • Controls the Allure 3 Awesome plugin report theme.                                                                                                                  |\n| allure.forceConfiguredCliVersion | `true`                                                                                                                                          | `true`, `false`                                               | • `true` enforces the configured Allure 3 CLI version; `false` falls back to legacy PATH-first CLI resolution.                                                       |\n| allure.automaticRunLabels        | `true`                                                                                                                                          | `true`, `false`                                               | • Automatically attach SHAFT runtime and platform labels to Allure results.                                                                                          |"
+      "text": "| allure.reportLanguage         | `en`                                                                                                                                             | Language code, such as `en`, `fr`, or `ru`                   | • Controls the Allure 3 Awesome plugin `reportLanguage` option used by the generated report UI.                                                                     |\n| allure.open                   | `false`                                                                                                                                          | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `open` option passed to Allure CLI report generation.                                                                        |\n| allure.groupBy                | `package,testClass`                                                                                                                              | Comma-separated Allure label names                           | • Controls the Allure 3 Awesome plugin `groupBy` hierarchy. Common values include `epic,feature,story` and `parentSuite,suite,subSuite`.                             |\n| allure.theme                  | `auto`                                                                                                                                            | `auto`, `light`, `dark`                                       | • Controls the Allure 3 Awesome plugin report theme.                                                                                                                  |"
     },
     {
-      "id": "shaft_engine-07e1a1a9c286",
+      "id": "shaft_engine-35410dcc4d10",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -14674,14 +14705,28 @@
       "anchor": "allure",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [
-        "false",
         "true",
-        "default"
+        "false"
       ],
-      "text": "| allure.incrementalStore          | `false`                                                                                                                                         | `true`, `false`                                               | • Record passing test outcomes into SHAFT's incremental result store.                                                                                                |\n| allure.incrementalStoreMerge     | `false`                                                                                                                                         | `true`, `false`                                               | • Merge incremental stored passes into generated reports.                                                                                                            |\n| allure.incrementalStoreJourney   | `default`                                                                                                                                       | Any string                                                    | • Journey identifier used to partition incremental store entries.                                                                                                    |\n| allure.incrementalStoreHashGlobs | `pom.xml,src/main/java/**,src/test/java/**/base/**,src/test/resources/**`                                                                       | Comma-separated globs                                         | • Source globs hashed for incremental store cache invalidation.                                                                                                      |"
+      "text": "| allure.forceConfiguredCliVersion | `true`                                                                                                                                          | `true`, `false`                                               | • `true` enforces the configured Allure 3 CLI version; `false` falls back to legacy PATH-first CLI resolution.                                                       |\n| allure.automaticRunLabels        | `true`                                                                                                                                          | `true`, `false`                                               | • Automatically attach SHAFT runtime and platform labels to Allure results.                                                                                          |\n| allure.incrementalStore          | `false`                                                                                                                                         | `true`, `false`                                               | • Record passing test outcomes into SHAFT's incremental result store.                                                                                                |\n| allure.incrementalStoreMerge     | `false`                                                                                                                                         | `true`, `false`                                               | • Merge incremental stored passes into generated reports.                                                                                                            |"
     },
     {
-      "id": "shaft_engine-0560c9430e40",
+      "id": "shaft_engine-d00c8ad8f081",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Complete Properties Reference",
+      "heading": "Allure",
+      "route": "/shaft/reference/properties/PropertiesList",
+      "anchor": "allure",
+      "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
+      "keywords": [
+        "default"
+      ],
+      "text": "| allure.incrementalStoreJourney   | `default`                                                                                                                                       | Any string                                                    | • Journey identifier used to partition incremental store entries.                                                                                                    |\n| allure.incrementalStoreHashGlobs | `pom.xml,src/main/java/**,src/test/java/**/base/**,src/test/resources/**`                                                                       | Comma-separated globs                                         | • Source globs hashed for incremental store cache invalidation.                                                                                                      |\n\n  </TabItem>\n</Tabs>"
+    },
+    {
+      "id": "shaft_engine-4ce09f4da0cc",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -14696,7 +14741,7 @@
         ".properties",
         "propertyName=value"
       ],
-      "text": "</TabItem>\n</Tabs>\n\n## Timeouts\n\n- These properties control the engine's built-in synchronization capabilities, such as waiting for lazy loading, element identification timeout, API connection timeout, database query timeout, and shell session timeout.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Timeouts\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n  \n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  var elementIdentificationTimeout = SHAFT.Properties.timeouts.defaultElementIdentificationTimeout();\n  var uiStateTimeout = SHAFT.Properties.timeouts.waitForUiStateTimeout();\n\n  /** set **/\n  SHAFT.Properties.timeouts.set()\n    .defaultElementIdentificationTimeout(5)\n    .waitForUiStateTimeout(600);\n  ```\n  \n  </TabItem>\n  <TabItem value=\"cli-based\" label=\"CLI-based\">Override one run with Maven, for example `mvn test '-DpropertyName=value'`. Replace `propertyName` with the key from the Default Values table below.</TabItem>\n  <TabItem value=\"file-based\" label=\"File-based\">Add the key to the relevant `.properties` file, for example `propertyName=value`. Use the target file and exact key from the Default Values table below.</TabItem>\n  <TabItem value=\"defaults\" label=\"Default Values\">\n  \n| Property Name                       | Default Value | Possible Values | Description                                                                        |\n| ----------------------------------- | ------------- | --------------- | ---------------------------------------------------------------------------------- |"
+      "text": "## Timeouts\n\n- These properties control the engine's built-in synchronization capabilities, such as waiting for lazy loading, element identification timeout, API connection timeout, database query timeout, and shell session timeout.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Timeouts\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n  \n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  var elementIdentificationTimeout = SHAFT.Properties.timeouts.defaultElementIdentificationTimeout();\n  var uiStateTimeout = SHAFT.Properties.timeouts.waitForUiStateTimeout();\n\n  /** set **/\n  SHAFT.Properties.timeouts.set()\n    .defaultElementIdentificationTimeout(5)\n    .waitForUiStateTimeout(600);\n  ```\n  \n  </TabItem>\n  <TabItem value=\"cli-based\" label=\"CLI-based\">Override one run with Maven, for example `mvn test '-DpropertyName=value'`. Replace `propertyName` with the key from the Default Values table below.</TabItem>\n  <TabItem value=\"file-based\" label=\"File-based\">Add the key to the relevant `.properties` file, for example `propertyName=value`. Use the target file and exact key from the Default Values table below.</TabItem>\n  <TabItem value=\"defaults\" label=\"Default Values\">\n  \n| Property Name                       | Default Value | Possible Values | Description                                                                        |\n| ----------------------------------- | ------------- | --------------- | ---------------------------------------------------------------------------------- |"
     },
     {
       "id": "shaft_engine-61a659ff6cc9",
@@ -16379,7 +16424,7 @@
       "anchor": "accumulate-history-and-reports-across-runs",
       "mdUrl": "/md/shaft/reference/reporting.md",
       "keywords": [],
-      "text": "### Accumulate History and Reports Across Runs\n\nBy default, SHAFT keeps Allure history to enable trend graphs across runs. You can control this behavior:\n\n<Tabs groupId=\"configMethod\">\n  <TabItem value=\"file\" label=\"File-based\">\n\n```properties title=\"src/main/resources/properties/custom.properties\"\n# Accumulate history to show trends across runs (default: true)\nallure.accumulateHistory=true\n\n# Keep previous HTML report files in the report directory (default: true)\nallure.accumulateReports=true\n\n# Clean the results directory before each run (default: true)\nallure.cleanResultsDirectory=true\n```\n\n  </TabItem>\n  <TabItem value=\"code\" label=\"Code-based\">\n\n```java\nimport com.shaft.driver.SHAFT;\n\nSHAFT.Properties.allure.set()\n    .accumulateHistory(true)\n    .accumulateReports(true)\n    .cleanResultsDirectory(true);\n```\n\n  </TabItem>\n</Tabs>\n\n---"
+      "text": "### Accumulate History and Reports Across Runs\n\nBy default, SHAFT keeps Allure history to enable trend graphs across runs. You can control this behavior:\n\n<Tabs groupId=\"configMethod\">\n  <TabItem value=\"file\" label=\"File-based\">\n\n```properties title=\"src/main/resources/properties/custom.properties\"\n# Accumulate history to show trends across runs (default: true)\nallure.accumulateHistory=true\n\n# Keep previous HTML report files in the report directory (default: true)\nallure.accumulateReports=true\n\n# Retain at most N *_AllureReport.html files when accumulateReports=true (default: 5; <= 0 keeps all)\nallure.keepLatestReports=5\n\n# Node.js V8 heap limit in MiB for Allure 3 single-file HTML generation (default: 4096)\nallure.cliMaxOldSpaceSizeMb=4096\n\n# Clean the results directory before each run (default: true)\nallure.cleanResultsDirectory=true\n```\n\n  </TabItem>\n  <TabItem value=\"code\" label=\"Code-based\">\n\n```java\nimport com.shaft.driver.SHAFT;\n\nSHAFT.Properties.allure.set()\n    .accumulateHistory(true)\n    .accumulateReports(true)\n    .keepLatestReports(5)\n    .cliMaxOldSpaceSizeMb(4096)\n    .cleanResultsDirectory(true);\n```\n\n  </TabItem>\n</Tabs>\n\n---"
     },
     {
       "id": "shaft_engine-cc295812ea4c",
@@ -16532,10 +16577,10 @@
       "anchor": "all-reporting-properties",
       "mdUrl": "/md/shaft/reference/reporting.md",
       "keywords": [],
-      "text": "### Active Debugging (rich visuals)\n\n```properties title=\"src/main/resources/properties/custom.properties\"\n# Allure opens automatically by default; add rich evidence\nevidenceLevel=FULL\n```\n\n### Quick Pass/Fail Summary\n\n```properties title=\"src/main/resources/properties/custom.properties\"\n# Enable fast portable summary alongside the Allure report\nopenExecutionSummaryReportAfterExecution=true\n```\n\n---\n\n## All Reporting Properties\n\nFor the full list of reporting-related properties and their default values,\nsee the [Properties List](/shaft/reference/properties/PropertiesList).\n\nKey properties quick reference:\n\n<dl className=\"fact-list\">\n  <dt><code>allure.automaticallyOpen</code></dt>\n  <dd>Default <code>true</code>. Open the Allure report in the browser automatically after the run</dd>\n  <dt><code>allure.generateReport</code></dt>\n  <dd>Default <code>true</code>. Generate the Allure HTML report, helper script, archive, and live watch process</dd>\n  <dt><code>allure.generateArchive</code></dt>\n  <dd>Default <code>false</code>. Generate a portable ZIP archive of the Allure report</dd>\n  <dt><code>allure.accumulateHistory</code></dt>\n  <dd>Default <code>true</code>. Accumulate history across runs for trend graphs</dd>\n  <dt><code>allure.accumulateReports</code></dt>\n  <dd>Default <code>true</code>. Keep previous Allure HTML report files</dd>\n  <dt><code>allure.cleanResultsDirectory</code></dt>\n  <dd>Default <code>true</code>. Clean Allure results directory before each run</dd>\n  <dt><code>allure.customTitle</code></dt>"
+      "text": "### Active Debugging (rich visuals)\n\n```properties title=\"src/main/resources/properties/custom.properties\"\n# Allure opens automatically by default; add rich evidence\nevidenceLevel=FULL\n```\n\n### Quick Pass/Fail Summary\n\n```properties title=\"src/main/resources/properties/custom.properties\"\n# Enable fast portable summary alongside the Allure report\nopenExecutionSummaryReportAfterExecution=true\n```\n\n---\n\n## All Reporting Properties\n\nFor the full list of reporting-related properties and their default values,\nsee the [Properties List](/shaft/reference/properties/PropertiesList).\n\nKey properties quick reference:\n\n<dl className=\"fact-list\">\n  <dt><code>allure.automaticallyOpen</code></dt>\n  <dd>Default <code>true</code>. Open the Allure report in the browser automatically after the run</dd>\n  <dt><code>allure.generateReport</code></dt>\n  <dd>Default <code>true</code>. Generate the Allure HTML report, helper script, archive, and live watch process</dd>\n  <dt><code>allure.generateArchive</code></dt>\n  <dd>Default <code>false</code>. Generate a portable ZIP archive of the Allure report</dd>\n  <dt><code>allure.accumulateHistory</code></dt>\n  <dd>Default <code>true</code>. Accumulate history across runs for trend graphs</dd>\n  <dt><code>allure.accumulateReports</code></dt>\n  <dd>Default <code>true</code>. Keep previous Allure HTML report files</dd>\n  <dt><code>allure.keepLatestReports</code></dt>\n  <dd>Default <code>5</code>. Prune older timestamped <code>*_AllureReport.html</code> files when <code>allure.accumulateReports=true</code></dd>"
     },
     {
-      "id": "shaft_engine-f4977ffaf968",
+      "id": "shaft_engine-9cf2c0d7cf13",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -16545,10 +16590,10 @@
       "anchor": "all-reporting-properties",
       "mdUrl": "/md/shaft/reference/reporting.md",
       "keywords": [],
-      "text": "<dd>Default <code>Test run report</code>. Custom title in the Allure report header</dd>\n  <dt><code>allure.customLogo</code></dt>\n  <dd>Default is the SHAFT logo. Custom logo URL for the Allure report</dd>\n  <dt><code>allure.realtimeMonitoring</code></dt>\n  <dd>Default <code>false</code>. Start native Allure 3 <code>allure watch</code> while tests run</dd>\n  <dt><code>allure.singleFile</code></dt>\n  <dd>Default <code>true</code>. Generate an Allure 3 Awesome report as a self-contained HTML file</dd>\n  <dt><code>allure.theme</code></dt>\n  <dd>Default <code>auto</code>. Default Allure 3 Awesome color mode: <code>auto</code>, <code>light</code>, or <code>dark</code></dd>\n  <dt><code>allure.reportLanguage</code></dt>\n  <dd>Default <code>en</code>. Language code used by the Allure 3 Awesome report UI</dd>\n  <dt><code>allure.open</code></dt>\n  <dd>Default <code>false</code>. Pass the browser-open flag to Allure 3 report generation</dd>\n  <dt><code>allure.groupBy</code></dt>\n  <dd>Default <code>package,testClass</code>. Comma-separated label hierarchy for the Allure 3 report tree</dd>\n  <dt><code>openExecutionSummaryReportAfterExecution</code></dt>\n  <dd>Default <code>false</code>. Open the Execution Summary report after the run</dd>\n  <dt><code>consoleVerbosity</code></dt>\n  <dd>Default <code>standard</code>. Console output tier: <code>minimal</code>, <code>standard</code>, or <code>verbose</code></dd>\n  <dt><code>appendGithubStepSummary</code></dt>\n  <dd>Default <code>false</code>. Append generated <code>execution-summary.md</code> to <code>$GITHUB_STEP_SUMMARY</code></dd>"
+      "text": "<dt><code>allure.cliMaxOldSpaceSizeMb</code></dt>\n  <dd>Default <code>4096</code>. Inject <code>NODE_OPTIONS=--max-old-space-size=&lt;mb&gt;</code> when launching Allure 3 CLI</dd>\n  <dt><code>allure.cleanResultsDirectory</code></dt>\n  <dd>Default <code>true</code>. Clean Allure results directory before each run</dd>\n  <dt><code>allure.customTitle</code></dt>\n  <dd>Default <code>Test run report</code>. Custom title in the Allure report header</dd>\n  <dt><code>allure.customLogo</code></dt>\n  <dd>Default is the SHAFT logo. Custom logo URL for the Allure report</dd>\n  <dt><code>allure.realtimeMonitoring</code></dt>\n  <dd>Default <code>false</code>. Start native Allure 3 <code>allure watch</code> while tests run</dd>\n  <dt><code>allure.singleFile</code></dt>\n  <dd>Default <code>true</code>. Generate an Allure 3 Awesome report as a self-contained HTML file</dd>\n  <dt><code>allure.theme</code></dt>\n  <dd>Default <code>auto</code>. Default Allure 3 Awesome color mode: <code>auto</code>, <code>light</code>, or <code>dark</code></dd>\n  <dt><code>allure.reportLanguage</code></dt>\n  <dd>Default <code>en</code>. Language code used by the Allure 3 Awesome report UI</dd>\n  <dt><code>allure.open</code></dt>\n  <dd>Default <code>false</code>. Pass the browser-open flag to Allure 3 report generation</dd>\n  <dt><code>allure.groupBy</code></dt>\n  <dd>Default <code>package,testClass</code>. Comma-separated label hierarchy for the Allure 3 report tree</dd>\n  <dt><code>openExecutionSummaryReportAfterExecution</code></dt>"
     },
     {
-      "id": "shaft_engine-c7c11dad41ca",
+      "id": "shaft_engine-ecd883b7295b",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -16558,10 +16603,10 @@
       "anchor": "all-reporting-properties",
       "mdUrl": "/md/shaft/reference/reporting.md",
       "keywords": [],
-      "text": "<dt><code>evidenceLevel</code></dt>\n  <dd>Default <code>FAILURE_ONLY</code>. Evidence profile: <code>FAILURE_ONLY</code>, <code>BALANCED</code>, <code>FAST</code>, <code>FULL</code>, or <code>CUSTOM</code></dd>\n  <dt><code>whenToAttachSourceCode</code></dt>\n  <dd>Default <code>Never</code>. Per-step source-code attachment policy: <code>Never</code>, <code>FailuresOnly</code>, <code>ValidationPointsOnly</code>, or <code>Always</code>. Independent of evidence profiles and trace code context</dd>\n  <dt><code>locatorHealthReportEnabled</code></dt>\n  <dd>Default <code>false</code>. Generate end-of-run HTML/JSON locator health reports and Allure attachments</dd>\n  <dt><code>shaft.locatorHealth.enabled</code></dt>\n  <dd>Default <code>false</code>. Generate end-of-run locator health reports</dd>\n  <dt><code>shaft.locatorHealth.warnBelowScore</code></dt>\n  <dd>Default <code>70</code>. Mark locators below this health score as risky</dd>\n  <dt><code>shaft.locatorHealth.attachDashboard</code></dt>\n  <dd>Default <code>true</code>. Attach the HTML locator health dashboard to Allure</dd>\n  <dt><code>shaft.locatorHealth.failBelowScore</code></dt>\n  <dd>Default <code>-1</code>. Fail the run when any locator score is below this threshold; <code>-1</code> disables score-based failure</dd>\n  <dt><code>slowLocatorThresholdMillis</code></dt>\n  <dd>Default <code>750</code>. Lookup duration that marks a locator as slow</dd>\n  <dt><code>failOnLocatorHealthWarnings</code></dt>\n  <dd>Default <code>false</code>. Fail the run when locator health warnings are present</dd>"
+      "text": "<dd>Default <code>false</code>. Open the Execution Summary report after the run</dd>\n  <dt><code>consoleVerbosity</code></dt>\n  <dd>Default <code>standard</code>. Console output tier: <code>minimal</code>, <code>standard</code>, or <code>verbose</code></dd>\n  <dt><code>appendGithubStepSummary</code></dt>\n  <dd>Default <code>false</code>. Append generated <code>execution-summary.md</code> to <code>$GITHUB_STEP_SUMMARY</code></dd>\n  <dt><code>evidenceLevel</code></dt>\n  <dd>Default <code>FAILURE_ONLY</code>. Evidence profile: <code>FAILURE_ONLY</code>, <code>BALANCED</code>, <code>FAST</code>, <code>FULL</code>, or <code>CUSTOM</code></dd>\n  <dt><code>whenToAttachSourceCode</code></dt>\n  <dd>Default <code>Never</code>. Per-step source-code attachment policy: <code>Never</code>, <code>FailuresOnly</code>, <code>ValidationPointsOnly</code>, or <code>Always</code>. Independent of evidence profiles and trace code context</dd>\n  <dt><code>locatorHealthReportEnabled</code></dt>\n  <dd>Default <code>false</code>. Generate end-of-run HTML/JSON locator health reports and Allure attachments</dd>\n  <dt><code>shaft.locatorHealth.enabled</code></dt>\n  <dd>Default <code>false</code>. Generate end-of-run locator health reports</dd>\n  <dt><code>shaft.locatorHealth.warnBelowScore</code></dt>\n  <dd>Default <code>70</code>. Mark locators below this health score as risky</dd>\n  <dt><code>shaft.locatorHealth.attachDashboard</code></dt>\n  <dd>Default <code>true</code>. Attach the HTML locator health dashboard to Allure</dd>"
     },
     {
-      "id": "shaft_engine-5acbf338d311",
+      "id": "shaft_engine-11cdd5026eb6",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -16571,10 +16616,10 @@
       "anchor": "all-reporting-properties",
       "mdUrl": "/md/shaft/reference/reporting.md",
       "keywords": [],
-      "text": "<dt><code>shaft.flakeProfiler.enabled</code></dt>\n  <dd>Default <code>false</code>. Attach opt-in flake and auto-wait timing profiles to Allure</dd>\n  <dt><code>shaft.flakeProfiler.attachPerTest</code></dt>\n  <dd>Default <code>true</code>. Attach each test's JSON/HTML profile when profiler signals exist</dd>\n  <dt><code>shaft.flakeProfiler.failOnSevereFlakeRisk</code></dt>\n  <dd>Default <code>false</code>. Fail the run when severe flake-risk actions are found</dd>\n  <dt><code>shaft.flakeProfiler.slowActionThresholdMs</code></dt>\n  <dd>Default <code>2000</code>. Duration threshold used to flag slow and severe-risk actions</dd>\n  <dt><code>shaft.trace.enabled</code></dt>\n  <dd>Default <code>true</code>. Attach the SHAFT failure trace viewer artifacts</dd>\n  <dt><code>shaft.trace.mode</code></dt>\n  <dd>Default <code>auto</code>. Trace mode: <code>auto</code> (retry-aware; resolves to <code>retry</code> when retryMaximumNumberOfAttempts &gt; 0, otherwise <code>failure</code>), <code>failure</code>, <code>retry</code>, or <code>always</code></dd>\n  <dt><code>shaft.trace.retainFailedAttempts</code></dt>\n  <dd>Default <code>true</code>. Retain failed-attempt trace archives (<code>shaft-trace-attempt-&lt;n&gt;.zip</code>) when retries are enabled</dd>\n  <dt><code>shaft.trace.includeCodeContext</code></dt>\n  <dd>Default <code>true</code>. Include the best matching source-code frame and snippet</dd>\n  <dt><code>shaft.trace.includeFullPageSnapshots</code></dt>\n  <dd>Default <code>true</code>. Include web snapshots when available</dd>"
+      "text": "<dt><code>shaft.locatorHealth.failBelowScore</code></dt>\n  <dd>Default <code>-1</code>. Fail the run when any locator score is below this threshold; <code>-1</code> disables score-based failure</dd>\n  <dt><code>slowLocatorThresholdMillis</code></dt>\n  <dd>Default <code>750</code>. Lookup duration that marks a locator as slow</dd>\n  <dt><code>failOnLocatorHealthWarnings</code></dt>\n  <dd>Default <code>false</code>. Fail the run when locator health warnings are present</dd>\n  <dt><code>shaft.flakeProfiler.enabled</code></dt>\n  <dd>Default <code>false</code>. Attach opt-in flake and auto-wait timing profiles to Allure</dd>\n  <dt><code>shaft.flakeProfiler.attachPerTest</code></dt>\n  <dd>Default <code>true</code>. Attach each test's JSON/HTML profile when profiler signals exist</dd>\n  <dt><code>shaft.flakeProfiler.failOnSevereFlakeRisk</code></dt>\n  <dd>Default <code>false</code>. Fail the run when severe flake-risk actions are found</dd>\n  <dt><code>shaft.flakeProfiler.slowActionThresholdMs</code></dt>\n  <dd>Default <code>2000</code>. Duration threshold used to flag slow and severe-risk actions</dd>\n  <dt><code>shaft.trace.enabled</code></dt>\n  <dd>Default <code>true</code>. Attach the SHAFT failure trace viewer artifacts</dd>\n  <dt><code>shaft.trace.mode</code></dt>\n  <dd>Default <code>auto</code>. Trace mode: <code>auto</code> (retry-aware; resolves to <code>retry</code> when retryMaximumNumberOfAttempts &gt; 0, otherwise <code>failure</code>), <code>failure</code>, <code>retry</code>, or <code>always</code></dd>"
     },
     {
-      "id": "shaft_engine-8aaa142630d6",
+      "id": "shaft_engine-1703001d2608",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -16584,10 +16629,10 @@
       "anchor": "all-reporting-properties",
       "mdUrl": "/md/shaft/reference/reporting.md",
       "keywords": [],
-      "text": "<dt><code>shaft.trace.includeNativePageSource</code></dt>\n  <dd>Default <code>true</code>. Include Appium/native page source when available</dd>\n  <dt><code>shaft.trace.includeNetwork</code></dt>\n  <dd>Default <code>true</code>. Capture redacted Selenium browser network evidence in the trace metadata and HAR-like export</dd>\n  <dt><code>shaft.trace.includeConsole</code></dt>\n  <dd>Default <code>true</code>. Capture browser console evidence in the trace metadata when the driver exposes browser logs</dd>\n  <dt><code>shaft.trace.maxArtifactMb</code></dt>\n  <dd>Default <code>50</code>. Maximum size for a single trace bundle entry</dd>\n  <dt><code>videoParams_recordVideo</code></dt>\n  <dd>Default <code>false</code>. Enable video recording of test sessions</dd>\n  <dt><code>videoParams_scope</code></dt>\n  <dd>Default <code>DriverSession</code>. Scope of video recording</dd>\n  <dt><code>createAnimatedGif</code></dt>\n  <dd>Default <code>false</code>. Create an animated GIF; retries can enable it automatically</dd>\n  <dt><code>animatedGif_frameDelay</code></dt>\n  <dd>Default <code>500</code>. Delay between GIF frames (milliseconds)</dd>\n  <dt><code>screenshotParams_whenToTakeAScreenshot</code></dt>\n  <dd>Default <code>ValidationPointsOnly</code>. Granular screenshot policy; profile levels except <code>CUSTOM</code> override it</dd>\n  <dt><code>whenToTakePageSourceSnapshot</code></dt>\n  <dd>Default <code>failuresOnly</code>. Granular page-source policy; profile levels except <code>CUSTOM</code> override it</dd>"
+      "text": "<dt><code>shaft.trace.retainFailedAttempts</code></dt>\n  <dd>Default <code>true</code>. Retain failed-attempt trace archives (<code>shaft-trace-attempt-&lt;n&gt;.zip</code>) when retries are enabled</dd>\n  <dt><code>shaft.trace.includeCodeContext</code></dt>\n  <dd>Default <code>true</code>. Include the best matching source-code frame and snippet</dd>\n  <dt><code>shaft.trace.includeFullPageSnapshots</code></dt>\n  <dd>Default <code>true</code>. Include web snapshots when available</dd>\n  <dt><code>shaft.trace.includeNativePageSource</code></dt>\n  <dd>Default <code>true</code>. Include Appium/native page source when available</dd>\n  <dt><code>shaft.trace.includeNetwork</code></dt>\n  <dd>Default <code>true</code>. Capture redacted Selenium browser network evidence in the trace metadata and HAR-like export</dd>\n  <dt><code>shaft.trace.includeConsole</code></dt>\n  <dd>Default <code>true</code>. Capture browser console evidence in the trace metadata when the driver exposes browser logs</dd>\n  <dt><code>shaft.trace.maxArtifactMb</code></dt>\n  <dd>Default <code>50</code>. Maximum size for a single trace bundle entry</dd>\n  <dt><code>videoParams_recordVideo</code></dt>\n  <dd>Default <code>false</code>. Enable video recording of test sessions</dd>\n  <dt><code>videoParams_scope</code></dt>\n  <dd>Default <code>DriverSession</code>. Scope of video recording</dd>\n  <dt><code>createAnimatedGif</code></dt>\n  <dd>Default <code>false</code>. Create an animated GIF; retries can enable it automatically</dd>"
     },
     {
-      "id": "shaft_engine-5b6fdcd26327",
+      "id": "shaft_engine-87c53ace02b9",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -16599,7 +16644,7 @@
       "keywords": [
         "withCustomReportMessage()"
       ],
-      "text": "</dl>\n\n---\n\n## Custom report messages {/* #custom-report-messages */}\n\nEvery SHAFT validation chain supports an optional `withCustomReportMessage()` call that replaces the default auto-generated step name in the Allure report with a meaningful, business-readable description. Add it after the validation condition:\n\n```java title=\"CustomMessageExample.java\"\ndriver.assertThat()\n    .browser().title()\n    .contains(\"Dashboard\")\n    .withCustomReportMessage(\"User should be redirected to the Dashboard after a successful login\");\n```\n\nThe same call works on element, object, number, file, and API response validations:\n\n```java title=\"ElementAndApiValidationMessages.java\"\nimport org.openqa.selenium.By;\n\n// Element validation\ndriver.assertThat()\n    .element(By.id(\"account-balance\")).text()\n    .contains(\"$1,000\")\n    .withCustomReportMessage(\"Account balance should display correctly after the deposit\");\n\n// API response validation\napi.assertThatResponse()\n    .extractedJsonValue(\"$.name\")\n    .isEqualTo(\"John Doe\")\n    .withCustomReportMessage(\"GET /users/1 must return the correct user name\");\n```"
+      "text": "<dt><code>animatedGif_frameDelay</code></dt>\n  <dd>Default <code>500</code>. Delay between GIF frames (milliseconds)</dd>\n  <dt><code>screenshotParams_whenToTakeAScreenshot</code></dt>\n  <dd>Default <code>ValidationPointsOnly</code>. Granular screenshot policy; profile levels except <code>CUSTOM</code> override it</dd>\n  <dt><code>whenToTakePageSourceSnapshot</code></dt>\n  <dd>Default <code>failuresOnly</code>. Granular page-source policy; profile levels except <code>CUSTOM</code> override it</dd>\n</dl>\n\n---\n\n## Custom report messages {/* #custom-report-messages */}\n\nEvery SHAFT validation chain supports an optional `withCustomReportMessage()` call that replaces the default auto-generated step name in the Allure report with a meaningful, business-readable description. Add it after the validation condition:\n\n```java title=\"CustomMessageExample.java\"\ndriver.assertThat()\n    .browser().title()\n    .contains(\"Dashboard\")\n    .withCustomReportMessage(\"User should be redirected to the Dashboard after a successful login\");\n```\n\nThe same call works on element, object, number, file, and API response validations:\n\n```java title=\"ElementAndApiValidationMessages.java\"\nimport org.openqa.selenium.By;\n\n// Element validation\ndriver.assertThat()\n    .element(By.id(\"account-balance\")).text()\n    .contains(\"$1,000\")\n    .withCustomReportMessage(\"Account balance should display correctly after the deposit\");\n\n// API response validation\napi.assertThatResponse()\n    .extractedJsonValue(\"$.name\")\n    .isEqualTo(\"John Doe\")\n    .withCustomReportMessage(\"GET /users/1 must return the correct user name\");\n```"
     },
     {
       "id": "shaft_engine-1362d93284e4",
@@ -19103,7 +19148,52 @@
         "sendKeys",
         "mobile: type"
       ],
-      "text": "## Verify {/* #mobile-verify */}\n\n- The driver session starts and Maven reports the test as run and passed.\n- The Allure report shows the tap and the existence assertion.\n- When a touch action fails, `shaft-trace.json` records it as a `touch` event\n  (see [Mobile failure trace evidence](#mobile-failure-trace-evidence)).\n\n## Click and type by control kind\n\nMobile and Windows desktop sessions use the same `element().click` /\n`element().type` facade as web. SHAFT classifies Appium/UIA controls and routes\naccordingly (focus → `sendKeys` / `mobile: type`, touch click fallback, checkbox\ntoggle, WinAppDriver Edit/Button/CheckBox/ComboBox recipes). See\n[Web testing — Click and type by control kind](/shaft/testing/web#click-and-type-by-control-kind)\nfor the short cross-surface pointer; no new public API."
+      "text": "## Verify {/* #mobile-verify */}\n\n- The driver session starts and Maven reports the test as run and passed.\n- The Allure report shows the tap and the existence assertion.\n- When a touch action fails, `shaft-trace.json` records it as a `touch` event\n  (see [Mobile failure trace evidence](#mobile-failure-trace-evidence)).\n\n## Click and type by control kind\n\nMobile and Windows desktop sessions use the same `element().click` /\n`element().type` facade as web. SHAFT classifies Appium/UIA controls and routes\naccordingly (focus -> `sendKeys` / `mobile: type`, touch click fallback, checkbox\ntoggle, WinAppDriver Edit/Button/CheckBox/ComboBox recipes). See\n[Web testing — Click and type by control kind](/shaft/testing/web#click-and-type-by-control-kind)\nfor the short cross-surface pointer; no new public API."
+    },
+    {
+      "id": "shaft_engine-6fd940eb2480",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Mobile and Flutter testing",
+      "heading": "Platform-scoped mobile locators",
+      "route": "/shaft/testing/mobile",
+      "anchor": "platform-scoped-mobile-locators",
+      "mdUrl": "/md/shaft/testing/mobile.md",
+      "keywords": [
+        "POST /element(s)",
+        " or the fluent ",
+        "testTagsAsResourceId = true",
+        "@resource-id",
+        "<package>:id/",
+        " or a narrow ",
+        " selector instead of "
+      ],
+      "text": "## Platform-scoped mobile locators\n\nAvoid multi-predicate cross-platform XPath unions (`@content-desc or @resource-id or contains(@resource-id, ':id/') or @name`) on deep Android Jetpack Compose trees, where each lookup can stall `POST /element(s)` for 10 to 55 seconds. Split Android and iOS branches at lookup time with `SHAFT.GUI.Locator.mobilePlatform(androidBy, iosBy)` or the fluent `SHAFT.GUI.Locator.mobile()` builder:\n\n```java\nBy payButton = SHAFT.GUI.Locator.mobilePlatform(\n        AppiumBy.androidUIAutomator(\"new UiSelector().resourceId(\\\"checkout_pay_btn\\\")\"),\n        AppiumBy.accessibilityId(\"checkout_pay_btn\"));\n\nBy cardRow = SHAFT.GUI.Locator.mobile()\n        .android(AppiumBy.androidUIAutomator(\"new UiSelector().resourceId(\\\"card_row\\\")\"))\n        .ios(AppiumBy.accessibilityId(\"card_row\"))\n        .build();\n```\n\nOn Android Jetpack Compose screens configured with `testTagsAsResourceId = true`, bare tags live in XML `@resource-id` without a `<package>:id/` prefix. Use `AppiumBy.androidUIAutomator(\"new UiSelector().resourceId(\\\"...\\\")\")` or a narrow `//*[@resource-id='...']` selector instead of `By.id(...)`."
+    },
+    {
+      "id": "shaft_engine-c766e2b2b788",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Mobile and Flutter testing",
+      "heading": "Prevent `@BeforeMethod(alwaysRun = true)` skip cascades",
+      "route": "/shaft/testing/mobile",
+      "anchor": "prevent-beforemethodalwaysrun-true-skip-cascades",
+      "mdUrl": "/md/shaft/testing/mobile.md",
+      "keywords": [
+        "@BeforeMethod(alwaysRun = true)",
+        "configFailurePolicy=skip",
+        "@Test",
+        "configfailurepolicy=continue",
+        "maven-surefire-plugin",
+        "<properties>",
+        "@BeforeClass",
+        "classSkipReason",
+        "org.testng.SkipException",
+        "@BeforeMethod"
+      ],
+      "text": "## Prevent `@BeforeMethod(alwaysRun = true)` skip cascades\n\n:::warning\nUnder TestNG's default `configFailurePolicy=skip`, a single failure inside `@BeforeMethod(alwaysRun = true)` marks every remaining `@Test` in the class as skipped while still launching drivers and apps for each method. On mobile device clouds, that cascade can spend 10 to 25 minutes per class only to skip tests.\n:::\n\nConfigure lowercase `configfailurepolicy=continue` in `maven-surefire-plugin` `<properties>` so transient setup failures only fail the affected method:\n\n```xml\n<plugin>\n    <groupId>org.apache.maven.plugins</groupId>\n    <artifactId>maven-surefire-plugin</artifactId>\n    <version>3.5.6</version>\n    <configuration>\n        <properties>\n            <property>\n                <name>configfailurepolicy</name>\n                <value>continue</value>\n            </property>\n            <property>\n                <name>listener</name>\n                <value>com.shaft.listeners.TestNGListener</value>\n            </property>\n        </properties>\n    </configuration>\n</plugin>\n```\n\nWhen an unrecoverable `@BeforeClass` precondition fails and should skip the rest of the class intentionally, record a `classSkipReason` string and throw `org.testng.SkipException` at the top of `@BeforeMethod` before booting a session."
     },
     {
       "id": "shaft_engine-37cb31f74595",

@@ -55,10 +55,57 @@ flowchart LR
 
 Mobile and Windows desktop sessions use the same `element().click` /
 `element().type` facade as web. SHAFT classifies Appium/UIA controls and routes
-accordingly (focus → `sendKeys` / `mobile: type`, touch click fallback, checkbox
+accordingly (focus -> `sendKeys` / `mobile: type`, touch click fallback, checkbox
 toggle, WinAppDriver Edit/Button/CheckBox/ComboBox recipes). See
 [Web testing — Click and type by control kind](/shaft/testing/web#click-and-type-by-control-kind)
 for the short cross-surface pointer; no new public API.
+
+## Platform-scoped mobile locators
+
+Avoid multi-predicate cross-platform XPath unions (`@content-desc or @resource-id or contains(@resource-id, ':id/') or @name`) on deep Android Jetpack Compose trees, where each lookup can stall `POST /element(s)` for 10 to 55 seconds. Split Android and iOS branches at lookup time with `SHAFT.GUI.Locator.mobilePlatform(androidBy, iosBy)` or the fluent `SHAFT.GUI.Locator.mobile()` builder:
+
+```java
+By payButton = SHAFT.GUI.Locator.mobilePlatform(
+        AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"checkout_pay_btn\")"),
+        AppiumBy.accessibilityId("checkout_pay_btn"));
+
+By cardRow = SHAFT.GUI.Locator.mobile()
+        .android(AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"card_row\")"))
+        .ios(AppiumBy.accessibilityId("card_row"))
+        .build();
+```
+
+On Android Jetpack Compose screens configured with `testTagsAsResourceId = true`, bare tags live in XML `@resource-id` without a `<package>:id/` prefix. Use `AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"...\")")` or a narrow `//*[@resource-id='...']` selector instead of `By.id(...)`.
+
+## Prevent `@BeforeMethod(alwaysRun = true)` skip cascades
+
+:::warning
+Under TestNG's default `configFailurePolicy=skip`, a single failure inside `@BeforeMethod(alwaysRun = true)` marks every remaining `@Test` in the class as skipped while still launching drivers and apps for each method. On mobile device clouds, that cascade can spend 10 to 25 minutes per class only to skip tests.
+:::
+
+Configure lowercase `configfailurepolicy=continue` in `maven-surefire-plugin` `<properties>` so transient setup failures only fail the affected method:
+
+```xml
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+    <version>3.5.6</version>
+    <configuration>
+        <properties>
+            <property>
+                <name>configfailurepolicy</name>
+                <value>continue</value>
+            </property>
+            <property>
+                <name>listener</name>
+                <value>com.shaft.listeners.TestNGListener</value>
+            </property>
+        </properties>
+    </configuration>
+</plugin>
+```
+
+When an unrecoverable `@BeforeClass` precondition fails and should skip the rest of the class intentionally, record a `classSkipReason` string and throw `org.testng.SkipException` at the top of `@BeforeMethod` before booting a session.
 
 ## Windows desktop apps
 
