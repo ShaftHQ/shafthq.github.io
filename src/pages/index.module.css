@@ -79,7 +79,7 @@
   opacity: 0.94;
 }
 .secondaryCta {
-  border: 1px solid var(--b-line);
+  border: 1.5px solid var(--b-accent);
   background: var(--b-void);
   color: var(--b-accent);
   text-decoration: underline;

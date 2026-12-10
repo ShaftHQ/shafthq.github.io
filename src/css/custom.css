@@ -738,10 +738,10 @@ html.plugin-id-shaft[data-theme='dark'] body,
   .footer { padding-top: 1.25rem; }
   .footer__links { margin-bottom: 0.75rem; }
   .footer__links > .row { flex-wrap: wrap; gap: 0.5rem 0; }
-  .footer__links .footer__col { flex: 1 1 8.5rem; max-width: 100%; min-width: 0; margin-bottom: 0.5rem; }
+  .footer__links .footer__col { flex: 1 1 10.5rem; max-width: 100%; min-width: 0; margin-bottom: 0.5rem; }
   .footer__title { margin-bottom: 0.25rem; }
   .footer__logo { height: 48px !important; width: auto; }
-  .footer__link-item { display: inline-flex; align-items: center; min-height: 2.25rem; padding-block: 0.25rem; overflow-wrap: anywhere; }
+  .footer__link-item { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-height: 2.25rem; padding-block: 0.25rem; overflow-wrap: anywhere; }
 }
 
 /* #1128: Font Awesome injects its sizing CSS from JavaScript after hydration.

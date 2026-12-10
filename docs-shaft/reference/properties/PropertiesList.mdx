@@ -692,6 +692,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   boolean automaticallyOpen = SHAFT.Properties.allure.automaticallyOpen();
   boolean accumulateHistory = SHAFT.Properties.allure.accumulateHistory();
   boolean accumulateReports = SHAFT.Properties.allure.accumulateReports();
+  int keepLatestReports = SHAFT.Properties.allure.keepLatestReports();
+  int cliMaxOldSpaceSizeMb = SHAFT.Properties.allure.cliMaxOldSpaceSizeMb();
   boolean cleanResultsDirectory = SHAFT.Properties.allure.cleanResultsDirectory();
   boolean generateArchive = SHAFT.Properties.allure.generateArchive();
   boolean generateReport = SHAFT.Properties.allure.generateReport();
@@ -708,6 +710,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
     .automaticallyOpen(true)
     .accumulateHistory(true)
     .accumulateReports(true)
+    .keepLatestReports(5)
+    .cliMaxOldSpaceSizeMb(4096)
     .cleanResultsDirectory(true)
     .generateArchive(false)
     .generateReport(true)
@@ -728,6 +732,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   allure.automaticallyOpen=true
   allure.accumulateHistory=true
   allure.accumulateReports=true
+  allure.keepLatestReports=5
+  allure.cliMaxOldSpaceSizeMb=4096
   allure.cleanResultsDirectory=true
   allure.generateArchive=false
   allure.generateReport=true
@@ -748,6 +754,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.automaticallyOpen      | `true`                                                                                                                                           | `true`, `false`                                              | • Open the Allure report in the default browser automatically after test execution. *(previously: `openAllureReportAfterExecution`)*                                 |
 | allure.accumulateHistory      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, accumulates Allure history across runs to enable trend graphs and historical comparison. When `false`, old results are deleted before the new run. *(previously: `cleanAllureResultsDirectoryBeforeExecution`)* |
 | allure.accumulateReports      | `true`                                                                                                                                           | `true`, `false`                                              | • When `true`, keeps previous Allure HTML report files in the report directory. When `false`, only the latest run report is retained.                               |
+| allure.keepLatestReports      | `5`                                                                                                                                              | Positive integer (`<= 0` keeps all)                          | • Maximum number of timestamped `*_AllureReport.html` files retained when `allure.accumulateReports=true`.                                                         |
+| allure.cliMaxOldSpaceSizeMb   | `4096`                                                                                                                                           | Positive integer in MiB (`<= 0` disables injection)          | • V8 old-space heap limit injected via `NODE_OPTIONS=--max-old-space-size=<mb>` when running the Allure 3 CLI.                                                     |
 | allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |
 | allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |
 | allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |
