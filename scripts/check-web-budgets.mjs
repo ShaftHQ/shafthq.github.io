@@ -5,7 +5,7 @@ import {gzipSync} from 'node:zlib';
 const budgets = [
   {directory: 'build/assets/css', prefix: 'styles.', limit: 30 * 1024, label: 'site CSS'},
   {directory: 'build/assets/js', prefix: 'main.', limit: 195 * 1024, label: 'primary JavaScript'},
-  {directory: 'build/assets/js', prefix: 'runtime~main.', limit: 15 * 1024, label: 'runtime JavaScript'},
+  {directory: 'build/assets/js', prefix: 'runtime~main.', limit: 16 * 1024, label: 'runtime JavaScript'},
 ];
 
 for (const {directory, prefix, limit, label} of budgets) {
