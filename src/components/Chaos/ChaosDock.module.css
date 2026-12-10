@@ -171,7 +171,8 @@
   font-size: 0.84em;
 }
 .turnBodyMarkdown pre code { padding: 0; background: transparent; font-size: inherit; }
-.turnBodyMarkdown table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.tableScroll { overflow-x: auto; max-width: 100%; margin: 0 0 0.6rem; }
+.tableScroll table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .turnBodyMarkdown th,
 .turnBodyMarkdown td { padding: 0.35rem 0.5rem; border: 1px solid var(--b-line); text-align: start; }
 .turnBodyMarkdown blockquote { padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--b-accent); color: var(--b-muted); }

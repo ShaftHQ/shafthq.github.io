@@ -490,9 +490,15 @@ export default function ChaosDock(): React.JSX.Element {
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
                           components={{
+                            pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
+                            table: ({ children }) => (
+                              <div className={styles.tableScroll} tabIndex={0}>
+                                <table>{children}</table>
+                              </div>
+                            ),
                             a: ({ href, children }) => {
                               const target = typeof href === 'string' ? href : '';
-                              if (target.startsWith('/') && !target.startsWith('//')) {
+                              if (target.startsWith('/') && !/^[/\\]{2}/.test(target)) {
                                 return <Link to={target}>{children}</Link>;
                               }
                               if (target.startsWith('https://') || target.startsWith('http://')) {

@@ -488,13 +488,13 @@ export function linkifyChaosCitations(text, sources = []) {
     const ref = typeof s?.ref === 'string' ? s.ref.trim() : '';
     const url = typeof s?.url === 'string' ? s.url.trim() : '';
     if (!/^S\d+$/.test(ref)) continue;
-    const isSafeRelative = url.startsWith('/') && !url.startsWith('//');
+    const isSafeRelative = url.startsWith('/') && !/^[/\\]{2}/.test(url);
     const isSafeHttps = url.startsWith('https://');
     if (isSafeRelative || isSafeHttps) urlMap.set(ref, url);
   }
   if (urlMap.size === 0) return input;
 
-  const fenceParts = input.split(/(```[\s\S]*?```)/g);
+  const fenceParts = input.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$))/g);
   return fenceParts
     .map((part, i) => {
       if (i % 2 === 1) return part;
@@ -502,7 +502,7 @@ export function linkifyChaosCitations(text, sources = []) {
       return inlineParts
         .map((seg, j) => {
           if (j % 2 === 1) return seg;
-          return seg.replace(/(?<!\[)\[(S\d+)\](?!\]\()/g, (match, ref) => {
+          return seg.replace(/(?<!\[)\[(S\d+)\](?!\]?\(|\[)/g, (match, ref) => {
             const target = urlMap.get(ref);
             return target ? `[[${ref}]](${target})` : match;
           });
