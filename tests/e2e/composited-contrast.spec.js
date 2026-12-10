@@ -300,14 +300,19 @@ test('ChaosEngine and SHAFT Engine hero card summaries clear WCAG AA contrast', 
   await assertClearsContrast(page, 'SHAFT Engine card summary', 'article[data-product="shaft"] p', adjacentSampler);
 });
 
-test('selected tabs clear WCAG AA contrast in dark theme', async ({page}) => {
-  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
-  await page.goto('/?docusaurus-theme=dark');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+test('selected tabs clear WCAG AA contrast in light and dark themes', async ({page}) => {
+  // assert-justified: assertClearsContrast asserts light and dark WCAG AA contrast ratios via expect().
   await assertClearsContrast(
     page,
-    'dark selected tab',
-    '[role="tab"][aria-selected="true"]',
+    'ChaosEngine selected tab',
+    'article[data-product="chaos"] [role="tab"][aria-selected="true"]',
+    interiorSampler(10),
+  );
+  await page.goto('/');
+  await assertClearsContrast(
+    page,
+    'SHAFT selected tab',
+    'article[data-product="shaft"] [role="tab"][aria-selected="true"]',
     interiorSampler(10),
   );
 });
@@ -329,10 +334,15 @@ test('ChaosEngine and SHAFT primary CTAs clear WCAG AA contrast against their ow
 });
 
 test('secondary CTA borders clear WCAG 1.4.11 non-text contrast', async ({page}) => {
-  const {ratio, border, bg} = await measureBorderContrast(page, 'article[data-product="chaos"] a[href="/chaos/agents/"]');
-  expect(
-    ratio,
-    `secondary button border rgba(${border.r},${border.g},${border.b},${border.a}) composited over measured bg ` +
-      `rgb(${bg.r.toFixed(1)},${bg.g.toFixed(1)},${bg.b.toFixed(1)}) = ${ratio.toFixed(2)}:1, needs >= 3:1`,
-  ).toBeGreaterThanOrEqual(3);
+  for (const selector of [
+    'article[data-product="chaos"] a[href="/chaos/agents/"]',
+    'article[data-product="shaft"] a[href="/shaft/reference/java-api/"]',
+  ]) {
+    const {ratio, border, bg} = await measureBorderContrast(page, selector);
+    expect(
+      ratio,
+      `${selector} border rgba(${border.r},${border.g},${border.b},${border.a}) composited over measured bg ` +
+        `rgb(${bg.r.toFixed(1)},${bg.g.toFixed(1)},${bg.b.toFixed(1)}) = ${ratio.toFixed(2)}:1, needs >= 3:1`,
+    ).toBeGreaterThanOrEqual(3);
+  }
 });

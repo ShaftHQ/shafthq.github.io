@@ -187,6 +187,9 @@ VisualComparisonOptions options = VisualComparisonOptions.create()
         .maxDiffPixelRatio(0.015)
         .mask(By.id("timestamp"));
 
+driver.element().assertThat(By.id("header"))
+        .matchesScreenshot(options);
+
 driver.element().assertThat(By.id("service_row"))
         .matchesReferenceImageWhenStable(options);
 
