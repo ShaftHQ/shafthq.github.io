@@ -21,7 +21,7 @@
   transition: none;
   cursor: pointer;
 }
-:global([dir='rtl']) .navLauncher { right: auto; left: calc(1rem + env(safe-area-inset-left, 0px)); }
+:global([dir='rtl']) .navLauncher { right: auto; left: calc(1rem + env(safe-area-inset-left, 0px) + var(--vv-left, 0px)); }
 .launcherIconWrap {
   position: relative;
   display: inline-flex;
@@ -74,7 +74,7 @@
   box-shadow: -12px 0 32px rgba(0, 0, 0, 0.28);
   box-sizing: border-box;
 }
-:global([dir='rtl']) .dock { right: auto; left: 0; }
+:global([dir='rtl']) .dock { right: auto; left: 0; box-shadow: 12px 0 32px rgba(0, 0, 0, 0.28); }
 .header, .toolbar, .accountBar, .composer {
   display: flex;
   align-items: center;
@@ -186,8 +186,10 @@
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--kb-offset, 0px));
   }
   .sheetGrip { display: block; width: 2.5rem; height: 0.25rem; border-radius: 999px; background: var(--b-line); margin: 0.45rem auto 0.1rem; flex-shrink: 0; }
+  :global([dir='rtl']) .dock { left: 0; right: 0; box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.28); }
 }
 @media (max-width: 768px), (pointer: coarse) {
+  .modelSelect, .projectSelect, .textInput { font-size: 1rem; }
   .navLauncher {
     width: 3.25rem;
     height: 3.25rem;
@@ -198,7 +200,7 @@
     bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px) + var(--vv-bottom, 0px));
     right: calc(0.75rem + env(safe-area-inset-right, 0px) + var(--vv-right, 0px));
   }
-  :global([dir='rtl']) .navLauncher { right: auto; left: calc(0.75rem + env(safe-area-inset-left, 0px)); }
+  :global([dir='rtl']) .navLauncher { right: auto; left: calc(0.75rem + env(safe-area-inset-left, 0px) + var(--vv-left, 0px)); }
   .launcherLabel {
     position: absolute;
     inset: 0;

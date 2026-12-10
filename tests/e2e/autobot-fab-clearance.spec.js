@@ -264,6 +264,63 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       expect(h.authorization).toBe('Bearer ya29.mock_user_oauth_token');
       expect(h['x-goog-user-project']).toBe('gen-lang-client-424242');
     }
+
+    const {violations} = await new AxeBuilder({page})
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+      .analyze();
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+
+    await dialog.getByRole('button', {name: 'Change project'}).click();
+    await expect(dialog.getByPlaceholder('gen-lang-client-0123456789')).toBeVisible();
+    await dialog.getByRole('button', {name: 'Cancel project'}).click();
+
+    await dialog.getByRole('button', {name: 'Clear conversation'}).click();
+    await expect(dialog.getByText(/Install ChaosEngine with `install\.sh`/)).toBeHidden();
+
+    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    await expect(dialog.getByRole('button', {name: 'Sign in with Google'})).toBeVisible();
+  });
+
+  test('mobile bottom sheet traps Shift+Tab/Tab focus, locks document overflow, and connects via AI Studio key', async ({page}) => {
+    const testKey = 'synthetic-studio-token-fixture';
+    await page.route('**/v1beta/models?pageSize=100', async (route) => {
+      expect(route.request().headers()['x-goog-api-key']).toBe(testKey);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          models: [
+            {
+              name: 'models/gemini-2.5-flash',
+              displayName: 'Gemini 2.5 Flash',
+              supportedGenerationMethods: ['generateContent'],
+              outputTokenLimit: 65536,
+              thinking: true,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/');
+    const launcher = page.getByRole('button', {name: /Ask Chaos/});
+    await launcher.click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    await expect(dialog).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+
+    await dialog.getByLabel(/Personal Google AI Studio Key/).fill(testKey);
+    await dialog.getByRole('button', {name: 'Connect'}).click();
+    await expect(dialog.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(launcher).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
   });
 
   for (const theme of THEMES) {

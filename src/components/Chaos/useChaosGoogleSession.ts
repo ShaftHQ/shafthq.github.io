@@ -463,9 +463,11 @@ export function useChaosGoogleSession(opts: {
     setApiKey('');
     setUserEmail('');
     setQuotaProjects([]);
+    setQuotaProject('');
     setAvailableModels([]);
     setSelectedModel('');
     setAuthError('');
+    writeStore(window.localStorage, STORE_PROJECT, '');
     writeStore(window.sessionStorage, STORE_OAUTH, '');
     writeStore(window.sessionStorage, STORE_APIKEY, '');
   }, [authMode, accessToken]);

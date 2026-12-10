@@ -23,15 +23,18 @@ export default function ChaosDock(): React.JSX.Element {
 
   const [open, setOpen] = useState(false);
   const [isMobileSheet, setIsMobileSheet] = useState(false);
+  const [editingProject, setEditingProject] = useState(false);
+  const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const [input, setInput] = useState('');
   const [scope, setScope] = useState<'auto' | 'chaosengine' | 'shaft_engine' | 'both'>('auto');
-  const [vvOffsets, setVvOffsets] = useState({ kb: 0, right: 0, bottom: 0 });
+  const [vvOffsets, setVvOffsets] = useState({ kb: 0, left: 0, right: 0, bottom: 0 });
 
   const openerRef = useRef<HTMLElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const dockRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const wasOpenRef = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
 
   const session = useChaosGoogleSession({
     configuredClientId,
@@ -40,6 +43,13 @@ export default function ChaosDock(): React.JSX.Element {
     pathname: location.pathname,
     scope,
   });
+
+  const canChatRef = useRef(session.canChat);
+  canChatRef.current = session.canChat;
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   const closeDock = useCallback(() => {
     setOpen(false);
@@ -68,10 +78,11 @@ export default function ChaosDock(): React.JSX.Element {
         }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && (document.activeElement === first || !dockRef.current.contains(document.activeElement))) {
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || active === dockRef.current || !dockRef.current.contains(active))) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && (document.activeElement === last || !dockRef.current.contains(document.activeElement))) {
+        } else if (!e.shiftKey && (active === last || !dockRef.current.contains(active))) {
           e.preventDefault();
           first.focus();
         }
@@ -101,7 +112,7 @@ export default function ChaosDock(): React.JSX.Element {
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
-      if (window.matchMedia('(pointer: coarse)').matches || !session.canChat) dockRef.current?.focus();
+      if (window.matchMedia('(pointer: coarse)').matches || !canChatRef.current) dockRef.current?.focus();
       else inputRef.current?.focus();
     } else if (wasOpenRef.current) {
       wasOpenRef.current = false;
@@ -110,15 +121,16 @@ export default function ChaosDock(): React.JSX.Element {
       return () => window.cancelAnimationFrame(raf);
     }
     return undefined;
-  }, [open, session.canChat]);
+  }, [open]);
 
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return undefined;
     const sync = () => {
       const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const left = Math.max(0, vv.offsetLeft);
       const right = Math.max(0, document.documentElement.clientWidth - (vv.offsetLeft + vv.width));
-      setVvOffsets({ kb, right: Math.round(right), bottom: open ? 0 : Math.round(kb) });
+      setVvOffsets({ kb, left: Math.round(left), right: Math.round(right), bottom: open ? 0 : Math.round(kb) });
     };
     sync();
     vv.addEventListener('resize', sync);
@@ -138,26 +150,35 @@ export default function ChaosDock(): React.JSX.Element {
     await session.sendPrompt(text);
   }, [input, session]);
 
-  const copyAsAgentPrompt = useCallback((question: string, turn: ChatTurn) => {
+  const copyAsAgentPrompt = useCallback(async (turnIdx: number, question: string, turn: ChatTurn) => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
     const mdLinks = (turn.sources || []).map((s) => `- https://shafthq.github.io${s.mdUrl} (${s.title})`).join('\n');
-    void navigator.clipboard.writeText(
-      [
-        `Objective: ${question}`,
-        '',
-        'Read these canonical ShaftHQ Markdown specs first:',
-        mdLinks || '- https://shafthq.github.io/llms.txt',
-        '',
-        'Chaos Architect Reference Guidance:',
-        turn.text,
-        '',
-        'Verification Gates:',
-        '- If ChaosEngine: python3 .chaos-engine/install.py doctor --project .',
-        '- If SHAFT Engine: shaft-cli --stateless doctor && mvn test',
-      ].join('\n'),
-    );
+    try {
+      await navigator.clipboard.writeText(
+        [
+          `Objective: ${question}`,
+          '',
+          'Read these canonical ShaftHQ Markdown specs first:',
+          mdLinks || '- https://shafthq.github.io/llms.txt',
+          '',
+          'Chaos Architect Reference Guidance:',
+          turn.text,
+          '',
+          'Verification Gates:',
+          '- If ChaosEngine: python3 .chaos-engine/install.py doctor --project .',
+          '- If SHAFT Engine: shaft-cli --stateless doctor && mvn test',
+        ].join('\n'),
+      );
+      setCopiedTurnIdx(turnIdx);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedTurnIdx(null), 2000);
+    } catch {
+      /* clipboard permission denied */
+    }
   }, []);
 
   const launcherVars = {
+    ...(vvOffsets.left > 0 ? { '--vv-left': `${vvOffsets.left}px` } : {}),
     ...(vvOffsets.right > 0 ? { '--vv-right': `${vvOffsets.right}px` } : {}),
     ...(vvOffsets.bottom > 0 ? { '--vv-bottom': `${vvOffsets.bottom}px` } : {}),
     ...(open ? { visibility: 'hidden', pointerEvents: 'none' } : {}),
@@ -302,17 +323,37 @@ export default function ChaosDock(): React.JSX.Element {
                       <option key={p.projectId} value={p.projectId}>{p.name} ({p.projectId})</option>
                     ))}
                   </select>
+                ) : session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
+                  <button
+                    type="button"
+                    className={styles.pill}
+                    onClick={() => setEditingProject((v) => !v)}
+                    aria-expanded={editingProject}>
+                    {editingProject ? 'Cancel project' : 'Change project'}
+                  </button>
                 ) : null}
-                <button type="button" className={styles.pill} onClick={session.handleSignOut}>Sign out</button>
+                <button
+                  type="button"
+                  className={styles.pill}
+                  onClick={() => {
+                    setEditingProject(false);
+                    session.handleSignOut();
+                  }}>
+                  Sign out
+                </button>
               </div>
             ) : null}
 
             <div className={styles.messages}>
               {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
-              {!session.isAuthenticated || session.needsQuotaProject ? (
+              {!session.isAuthenticated ||
+              session.needsQuotaProject ||
+              (session.authMode === 'oauth' &&
+                session.quotaMode === 'user-project' &&
+                (editingProject || (session.availableModels.length === 0 && !session.modelsLoading))) ? (
                 <section className={styles.authCard} aria-label="Google authentication required">
                   <h2 className={styles.authTitle}>
-                    {session.needsQuotaProject ? 'Select your Google quota project' : 'Sign in with Google to use your Gemini quota'}
+                    {session.isAuthenticated ? 'Select your Google quota project' : 'Sign in with Google to use your Gemini quota'}
                   </h2>
                   <p className={styles.authLead}>
                     Chaos connects directly from your browser to Google&apos;s Gemini API using your own Google authentication,
@@ -338,7 +379,7 @@ export default function ChaosDock(): React.JSX.Element {
                       ) : null}
                     </>
                   ) : null}
-                  {session.needsQuotaProject ? (
+                  {session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
                     <form
                       className={styles.authForm}
                       onSubmit={(e) => {
@@ -346,6 +387,7 @@ export default function ChaosDock(): React.JSX.Element {
                         const trimmed = session.quotaProject.trim();
                         if (!trimmed) return;
                         session.setQuotaProject(trimmed);
+                        setEditingProject(false);
                         void session.discoverAvailableModels({ project: trimmed, mode: 'oauth' });
                       }}>
                       <label className={styles.fieldLabel}>
@@ -429,8 +471,8 @@ export default function ChaosDock(): React.JSX.Element {
                           [{s.ref}] {s.product === 'chaosengine' ? 'ChaosEngine' : 'SHAFT'} · {s.title}
                         </a>
                       ))}
-                      <button type="button" className={styles.handoffBtn} onClick={() => copyAsAgentPrompt(session.turns[idx - 1]?.text || '', turn)}>
-                        Copy as Agent Prompt
+                      <button type="button" className={styles.handoffBtn} onClick={() => void copyAsAgentPrompt(idx, session.turns[idx - 1]?.text || '', turn)}>
+                        {copiedTurnIdx === idx ? 'Copied' : 'Copy as Agent Prompt'}
                       </button>
                     </div>
                   ) : null}
