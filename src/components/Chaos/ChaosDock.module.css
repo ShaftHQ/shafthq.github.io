@@ -140,6 +140,42 @@
 .starterBtn { text-align: start; white-space: normal; line-height: 1.3; }
 .turnHeader { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.35rem; font-size: 0.74rem; color: var(--b-muted); }
 .turnBody { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.turnBodyMarkdown { overflow-wrap: anywhere; line-height: 1.5; }
+.turnBodyMarkdown > :first-child { margin-top: 0; }
+.turnBodyMarkdown > :last-child { margin-bottom: 0; }
+.turnBodyMarkdown p,
+.turnBodyMarkdown ul,
+.turnBodyMarkdown ol,
+.turnBodyMarkdown blockquote,
+.turnBodyMarkdown table { margin: 0 0 0.6rem; }
+.turnBodyMarkdown ul,
+.turnBodyMarkdown ol { padding-inline-start: 1.25rem; }
+.turnBodyMarkdown h1,
+.turnBodyMarkdown h2,
+.turnBodyMarkdown h3,
+.turnBodyMarkdown h4 { margin: 0.7rem 0 0.35rem; font-size: 0.94rem; font-weight: 700; }
+.turnBodyMarkdown pre {
+  margin: 0 0 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--b-line);
+  background: var(--b-void);
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 0.82rem;
+}
+.turnBodyMarkdown code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  background: var(--b-void);
+  font-size: 0.84em;
+}
+.turnBodyMarkdown pre code { padding: 0; background: transparent; font-size: inherit; }
+.turnBodyMarkdown table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.turnBodyMarkdown th,
+.turnBodyMarkdown td { padding: 0.35rem 0.5rem; border: 1px solid var(--b-line); text-align: start; }
+.turnBodyMarkdown blockquote { padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--b-accent); color: var(--b-muted); }
+.turnBodyMarkdown a { color: var(--b-accent); font-weight: 600; text-decoration: underline; }
 .sourceList { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.55rem; }
 .sourceChip {
   display: inline-flex;

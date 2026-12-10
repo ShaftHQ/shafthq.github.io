@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { linkifyChaosCitations } from '@site/shared/chaos-core.mjs';
 import {
   useChaosGoogleSession,
   type ChatTurn,
@@ -26,6 +30,7 @@ export default function ChaosDock(): React.JSX.Element {
   const [editingProject, setEditingProject] = useState(false);
   const [projectDraft, setProjectDraft] = useState('');
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
+  const [copyAnnouncement, setCopyAnnouncement] = useState('');
   const [input, setInput] = useState('');
   const [scope, setScope] = useState<'auto' | 'chaosengine' | 'shaft_engine' | 'both'>('auto');
   const [vvOffsets, setVvOffsets] = useState({ kb: 0, left: 0, right: 0, bottom: 0 });
@@ -175,8 +180,12 @@ export default function ChaosDock(): React.JSX.Element {
         ].join('\n'),
       );
       setCopiedTurnIdx(turnIdx);
+      setCopyAnnouncement('Copied agent prompt to clipboard.');
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => setCopiedTurnIdx(null), 2000);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedTurnIdx(null);
+        setCopyAnnouncement('');
+      }, 2000);
     } catch {
       /* clipboard permission denied */
     }
@@ -475,13 +484,40 @@ export default function ChaosDock(): React.JSX.Element {
               {session.turns.map((turn, idx) => (
                 <div key={idx} className={turn.role === 'user' ? styles.userTurn : styles.modelTurn}>
                   {turn.role === 'model' && turn.model ? <div className={styles.turnHeader}><span>Chaos · {turn.model}</span></div> : null}
-                  <div className={styles.turnBody}>{turn.text}</div>
+                  {turn.role === 'model' ? (
+                    <div className={styles.turnBodyMarkdown}>
+                      {turn.text ? (
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            a: ({ href, children }) => {
+                              const target = typeof href === 'string' ? href : '';
+                              if (target.startsWith('/') && !target.startsWith('//')) {
+                                return <Link to={target}>{children}</Link>;
+                              }
+                              if (target.startsWith('https://') || target.startsWith('http://')) {
+                                return (
+                                  <a href={target} target="_blank" rel="noopener noreferrer">
+                                    {children}
+                                  </a>
+                                );
+                              }
+                              return <span>{children}</span>;
+                            },
+                          }}>
+                          {linkifyChaosCitations(turn.text, turn.sources)}
+                        </ReactMarkdown>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <div className={styles.turnBody}>{turn.text}</div>
+                  )}
                   {turn.role === 'model' && turn.sources && turn.sources.length > 0 ? (
                     <div className={styles.sourceList}>
                       {turn.sources.map((s) => (
-                        <a key={s.ref} href={s.url} className={styles.sourceChip} data-src-product={s.product}>
+                        <Link key={s.ref} to={s.url} className={styles.sourceChip} data-src-product={s.product}>
                           [{s.ref}] {s.product === 'chaosengine' ? 'ChaosEngine' : 'SHAFT'} · {s.title}
-                        </a>
+                        </Link>
                       ))}
                       <button type="button" className={styles.handoffBtn} onClick={() => void copyAsAgentPrompt(idx, session.turns[idx - 1]?.text || '', turn)}>
                         {copiedTurnIdx === idx ? 'Copied' : 'Copy as Agent Prompt'}
@@ -491,6 +527,7 @@ export default function ChaosDock(): React.JSX.Element {
                 </div>
               ))}
               {session.status ? <div className={styles.statusLine} role="status" aria-live="polite">{session.status}</div> : null}
+              <span className={styles.srOnly} role="status" aria-live="polite">{copyAnnouncement}</span>
             </div>
 
             <form

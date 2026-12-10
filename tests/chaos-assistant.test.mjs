@@ -9,6 +9,7 @@ import {
   pickDefaultUserModel,
   selectUserQuotaProjects,
   buildUserGeminiPayload,
+  linkifyChaosCitations,
 } from '../shared/chaos-core.mjs';
 
 test('rejects client-supplied systemInstruction open-proxy exploit with HTTP 400 (F-09)', () => {
@@ -155,4 +156,19 @@ test('adapts buildUserGeminiPayload across Gemini 3, Gemini 2.5, and Gemma model
   assert.equal(gemma.body.generationConfig.thinkingConfig, undefined);
   assert.match(gemma.body.contents[0].parts[0].text, /You are Chaos/);
   assert.match(gemma.body.contents[0].parts[0].text, /<documentation_evidence readonly="true">/);
+});
+
+test('linkifies valid [S1] citations outside code while ignoring unknown refs and unsafe URLs', () => {
+  const linked = linkifyChaosCitations(
+    'Install with `install.sh` [S1]. Ignore `[S1]` inside code, ```\n[S1]\n```, unknown [S9], and unsafe [S2].',
+    [
+      { ref: 'S1', url: '/chaos/install/quickstart#unix' },
+      { ref: 'S2', url: 'javascript:alert(1)' },
+      { ref: 'S3', url: '//evil.example/phish' },
+    ],
+  );
+  assert.equal(
+    linked,
+    'Install with `install.sh` [[S1]](/chaos/install/quickstart#unix). Ignore `[S1]` inside code, ```\n[S1]\n```, unknown [S9], and unsafe [S2].',
+  );
 });
