@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1184,
+  "totalChunks": 1185,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -21043,6 +21043,31 @@
         "https://shafthq.github.io/"
       ],
       "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[shafthq.github.io](https://shafthq.github.io).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` backend API that AutoBot calls from the browser and can also\nserve the same static build as an operational mirror. Do not change Squarespace\nDNS for this GitHub Pages recovery path.\n\n## Local development\n\nUse Node.js 20 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` through\n`worker/index.js`. Set `YARN_VERSION=1.22.22` and `GEMINI_API_KEY` in\nCloudflare environment variables; do not commit secrets.\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://shafthq.github.io/`."
+    },
+    {
+      "id": "ecosystem_shared-7a75f0210a7d",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "ChaosDock OAuth configuration",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "chaosdock-oauth-configuration",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
+        "ChaosDock",
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "*.apps.googleusercontent.com",
+        "https://shafthq.github.io",
+        "http://localhost:3000",
+        "GOOGLE_OAUTH_QUOTA_MODE",
+        "user-project",
+        "generative-language.retriever",
+        "x-goog-user-project",
+        "peruserquota",
+        "generative-language.peruserquota"
+      ],
+      "text": "### ChaosDock OAuth configuration\n\n`ChaosDock` connects directly from the visitor's browser to Google's Gemini\nAPI using per-user Google Identity Services OAuth 2.0 or a personal Google AI\nStudio key. Configure the public OAuth Web Client ID via GitHub Actions\nrepository variables (never secrets, since OAuth Client IDs are embedded in\nclient JS):\n\n- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Client ID\n  (`*.apps.googleusercontent.com`) with Authorized JavaScript Origins\n  `https://shafthq.github.io` and `http://localhost:3000`, and **Generative\n  Language API** + **Cloud Resource Manager API** enabled.\n- `GOOGLE_OAUTH_QUOTA_MODE`: Set to `user-project` (default; uses\n  `generative-language.retriever` + `x-goog-user-project`) or `peruserquota`\n  (allowlisted `generative-language.peruserquota` scope).\n\nUntil `GOOGLE_OAUTH_CLIENT_ID` is set on the repository, the site disables the\n**Sign in with Google** button and promotes the personal Google AI Studio key\nflow."
     },
     {
       "id": "ecosystem_shared-8d0927adf605",

@@ -29753,6 +29753,26 @@ Cloudflare environment variables; do not commit secrets.
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://shafthq.github.io/`.
 
+### ChaosDock OAuth configuration
+
+`ChaosDock` connects directly from the visitor's browser to Google's Gemini
+API using per-user Google Identity Services OAuth 2.0 or a personal Google AI
+Studio key. Configure the public OAuth Web Client ID via GitHub Actions
+repository variables (never secrets, since OAuth Client IDs are embedded in
+client JS):
+
+- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Client ID
+  (`*.apps.googleusercontent.com`) with Authorized JavaScript Origins
+  `https://shafthq.github.io` and `http://localhost:3000`, and **Generative
+  Language API** + **Cloud Resource Manager API** enabled.
+- `GOOGLE_OAUTH_QUOTA_MODE`: Set to `user-project` (default; uses
+  `generative-language.retriever` + `x-goog-user-project`) or `peruserquota`
+  (allowlisted `generative-language.peruserquota` scope).
+
+Until `GOOGLE_OAUTH_CLIENT_ID` is set on the repository, the site disables the
+**Sign in with Google** button and promotes the personal Google AI Studio key
+flow.
+
 ## Scheduled checks
 
 - `.github/workflows/link-check.yml` runs lychee weekly (Monday) with
