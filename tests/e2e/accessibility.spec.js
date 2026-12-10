@@ -79,8 +79,12 @@ const expectedBodyColors = {
   dark: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)'],
 };
 
+const oppositeBodyAndMutedColors = {
+  light: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(184, 199, 220)'],
+  dark: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
+};
+
 for (const theme of ['light', 'dark']) {
-  const oppositeTheme = theme === 'dark' ? 'light' : 'dark';
   for (const path of docsPages) {
     test(`${path} ${theme} theme has no automatically detectable WCAG A or AA violations`, async ({page}) => {
       await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
@@ -95,10 +99,10 @@ for (const theme of ['light', 'dark']) {
         document.documentElement.dataset.theme === expected
         && document.body !== null
         && allowedColors.includes(getComputedStyle(document.body).color)
-        && Array.from(document.querySelectorAll('article h1, article code')).every(
+        && Array.from(document.querySelectorAll('article h1, article code, article dd, article p, .theme-last-updated')).every(
           (node) => !oppositeColors.includes(getComputedStyle(node).color),
         ),
-      {expected: theme, allowedColors: expectedBodyColors[theme], oppositeColors: expectedBodyColors[oppositeTheme]})).toBe(true);
+      {expected: theme, allowedColors: expectedBodyColors[theme], oppositeColors: oppositeBodyAndMutedColors[theme]})).toBe(true);
 
       const {violations} = await new AxeBuilder({page})
         .withTags(wcagTags)

@@ -31,7 +31,7 @@
     "test:playwright": "npx playwright test --project=chromium",
     "test:project-generator:cross-browser": "playwright test tests/e2e/project-generator.spec.js --project=chromium --project=firefox --project=webkit --workers=1",
     "test:web-budgets": "node scripts/check-web-budgets.mjs",
-    "test:playwright:stability": "playwright test tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js --project=chromium --workers=1 --grep \"audience lane heading|auto-correction stops\" && playwright test tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js --project=chromium --workers=4 --repeat-each=5 --grep \"audience lane heading|auto-correction stops\"",
+    "test:playwright:stability": "playwright test tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js --project=chromium --workers=1 --grep \"hero headline|auto-correction stops\" && playwright test tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js --project=chromium --workers=4 --repeat-each=5 --grep \"hero headline|auto-correction stops\"",
     "test:shaft": "node scripts/run-shaft-tests.mjs",
     "verify-models": "node scripts/verify-models.js",
     "build:llms": "node scripts/build-dual-llms-txt.mjs",

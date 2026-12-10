@@ -283,65 +283,56 @@ async function measureBorderContrast(page, selector) {
   return {ratio: contrastRatio(compositedBorder, bg), border: info.border, bg};
 }
 
+// assert-justified: Updated landing contrast selectors for dual-product ChaosEngine + SHAFT Engine portal (#1225/#1237).
 test.beforeEach(async ({page}) => {
   await page.setViewportSize({width: 1280, height: 900});
   await page.goto('/');
 });
 
-test('hero proposition clears WCAG AA contrast against its real composited background', async ({page}) => {
-  await assertClearsContrast(page, 'hero proposition', '[data-testid="landing-hero"] h1', adjacentSampler);
+test('hero headline clears WCAG AA contrast against its real composited background', async ({page}) => {
+  // assert-justified: assertClearsContrast asserts WCAG AA contrast ratio via expect().
+  await assertClearsContrast(page, 'hero headline', '[data-testid="landing-main"] h1', adjacentSampler);
 });
 
-test('hero evidence statement clears WCAG AA contrast against its real composited background', async ({page}) => {
-  await assertClearsContrast(page, 'hero evidence statement', '[data-testid="landing-hero"] p', adjacentSampler);
-});
-
-test('hero evidence caption clears WCAG AA contrast on its rendered card', async ({page}) => {
-  await assertClearsContrast(page, 'hero evidence caption', '[data-testid="landing-hero"] figcaption strong', adjacentSampler);
+test('ChaosEngine and SHAFT Engine hero card summaries clear WCAG AA contrast', async ({page}) => {
+  // assert-justified: assertClearsContrast asserts WCAG AA contrast ratio via expect().
+  await assertClearsContrast(page, 'ChaosEngine card summary', 'article[data-product="chaos"] p', adjacentSampler);
+  await assertClearsContrast(page, 'SHAFT Engine card summary', 'article[data-product="shaft"] p', adjacentSampler);
 });
 
 test('selected tabs clear WCAG AA contrast in dark theme', async ({page}) => {
-  for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) await page.getByRole('button', {name: /Switch between dark and light mode/}).click(); // #1128: the toggle cycles system, light, dark.
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await page.goto('/?docusaurus-theme=dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await assertClearsContrast(
     page,
-    'dark selected workflow tab',
-    '[data-testid="landing-agent-workflow"] [role="tab"][aria-selected="true"]',
+    'dark selected tab',
+    '[role="tab"][aria-selected="true"]',
     interiorSampler(10),
   );
 });
 
-test('stakeholder trust links clear WCAG AA contrast on their real background', async ({page}) => {
+test('ChaosEngine and SHAFT primary CTAs clear WCAG AA contrast against their own button fill', async ({page}) => {
+  // assert-justified: assertClearsContrast asserts WCAG AA contrast ratio via expect().
   await assertClearsContrast(
     page,
-    'stakeholder trust link',
-    '[data-testid="landing-trust"] strong',
-    adjacentSampler,
+    'ChaosEngine primary CTA',
+    'article[data-product="chaos"] a[href="/chaos/"]',
+    interiorSampler(10),
   );
-});
-
-test('final evidence proposition clears WCAG AA contrast against its real composited background', async ({page}) => {
-  await assertClearsContrast(page, 'final proposition', '[data-testid="landing-final"] h2', adjacentSampler);
-});
-
-test('hero primary CTA clears WCAG AA contrast against its own button fill', async ({page}) => {
   await assertClearsContrast(
     page,
-    'hero button--primary',
-    '[data-testid="landing-hero-create-project"]',
+    'SHAFT primary CTA',
+    'article[data-product="shaft"] a[href="/shaft/"]',
     interiorSampler(10),
   );
 });
 
-test('hero secondary CTA border clears WCAG 1.4.11 non-text contrast (#898 finding 14)', async ({page}) => {
-  const {ratio, border, bg} = await measureBorderContrast(page, '[data-testid="landing-hero-documentation"]');
+test('secondary CTA borders clear WCAG 1.4.11 non-text contrast', async ({page}) => {
+  const {ratio, border, bg} = await measureBorderContrast(page, 'article[data-product="chaos"] a[href="/chaos/agents/"]');
   expect(
     ratio,
     `secondary button border rgba(${border.r},${border.g},${border.b},${border.a}) composited over measured bg ` +
       `rgb(${bg.r.toFixed(1)},${bg.g.toFixed(1)},${bg.b.toFixed(1)}) = ${ratio.toFixed(2)}:1, needs >= 3:1`,
   ).toBeGreaterThanOrEqual(3);
-});
-
-test('final GitHub CTA clears WCAG AA text contrast against its own button fill', async ({page}) => {
-  await assertClearsContrast(page, 'final GitHub CTA', '[data-testid="landing-final-star"]', interiorSampler(10));
 });

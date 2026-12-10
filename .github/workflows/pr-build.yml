@@ -60,6 +60,9 @@ jobs:
       - name: Homepage and reduced-motion browser tests
         run: yarn playwright test tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js --project=chromium
 
+      - name: What's new capability atlas and prose reflow browser tests
+        run: yarn playwright test tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js --project=chromium
+
       - name: Project generator cross-browser smoke test
         run: yarn test:project-generator:cross-browser
 

@@ -208,8 +208,8 @@ if (isDirectRun) {
     dark: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)'],
   };
   const oppositeThemeColors = {
-    light: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)'],
-    dark: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)'],
+    light: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(184, 199, 220)'],
+    dark: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
   };
 
   const axeWorker = async (theme, list) => {
@@ -238,7 +238,7 @@ if (isDirectRun) {
             document.documentElement.dataset.themeChoice === expected &&
             document.body !== null &&
             expectedColors.includes(getComputedStyle(document.body).color) &&
-            Array.from(document.querySelectorAll('article code, article dd, article p')).every(
+            Array.from(document.querySelectorAll('article code, article dd, article p, .theme-last-updated')).every(
               (node) => !oppositeColors.includes(getComputedStyle(node).color),
             ),
           {
@@ -264,7 +264,7 @@ if (isDirectRun) {
             document.documentElement.dataset.themeChoice === expected &&
             document.body !== null &&
             expectedColors.includes(getComputedStyle(document.body).color) &&
-            Array.from(document.querySelectorAll('article code, article dd, article p')).every(
+            Array.from(document.querySelectorAll('article code, article dd, article p, .theme-last-updated')).every(
               (node) => !oppositeColors.includes(getComputedStyle(node).color),
             ),
           {
