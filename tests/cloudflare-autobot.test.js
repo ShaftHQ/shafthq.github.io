@@ -32,7 +32,7 @@ const preflightResponse = await worker.fetch(
     headers: {
       Origin: GUIDE_ORIGIN,
       'Access-Control-Request-Method': 'POST',
-      'Access-Control-Request-Headers': 'content-type',
+      'Access-Control-Request-Headers': 'content-type, authorization, x-goog-user-project',
     },
   }),
   {},
@@ -45,6 +45,11 @@ if (preflightResponse.status !== 204) {
 
 if (preflightResponse.headers.get('Access-Control-Allow-Origin') !== GUIDE_ORIGIN) {
   throw new Error('Expected Worker AutoBot preflight to allow the GitHub Pages origin.');
+}
+
+const allowHeaders = preflightResponse.headers.get('Access-Control-Allow-Headers') || '';
+if (!allowHeaders.includes('Authorization') || !allowHeaders.includes('X-Goog-User-Project')) {
+  throw new Error(`Expected Worker CORS preflight to permit Authorization and X-Goog-User-Project, got "${allowHeaders}".`);
 }
 
 const blockedPreflightResponse = await worker.fetch(
@@ -108,7 +113,7 @@ const workerPostResponse = await worker.fetch(
 );
 
 if (workerPostResponse.status !== 503) {
-  throw new Error(`Expected Worker AutoBot POST without GEMINI_API_KEY to return 503, got ${workerPostResponse.status}.`);
+  throw new Error(`Expected Worker AutoBot POST without GEMINI_API_KEY or user Bearer token to return 503, got ${workerPostResponse.status}.`);
 }
 
 if (workerPostResponse.headers.get('Access-Control-Allow-Origin') !== GUIDE_ORIGIN) {
@@ -123,6 +128,82 @@ const workerAssetResponse = await worker.fetch(
 
 if (await workerAssetResponse.text() !== 'asset') {
   throw new Error('Expected Worker to serve non-API requests from static assets.');
+}
+
+// Verify Bearer + X-Goog-User-Project passthrough, 404 model fallback, and 429/401 status preservation
+const originalFetch = globalThis.fetch;
+try {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), headers: init?.headers || {} });
+    if (calls.length === 1) {
+      return new Response('not found', { status: 404 });
+    }
+    const sse = 'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Fallback OK [S1].' }] } }] }) + '\n\n';
+    return new Response(sse, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  };
+
+  const bearerRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ya29.test_user_token',
+        'X-Goog-User-Project': 'gen-lang-client-999',
+      },
+      body: JSON.stringify({ message: 'What is SHAFT?', history: [] }),
+    }),
+    {
+      ASSETS: {
+        fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }),
+      },
+    },
+    {},
+  );
+  if (bearerRes.status !== 200) {
+    throw new Error(`Expected Worker Bearer passthrough + 404 fallback to return 200, got ${bearerRes.status}.`);
+  }
+  const sseBody = await bearerRes.text();
+  if (!sseBody.includes('Fallback OK [S1].') || calls.length !== 2) {
+    throw new Error(`Expected 2 upstream calls with 404 fallback and SSE delta, got ${calls.length} calls.`);
+  }
+  if (calls[0].url.includes('key=') || calls[1].url.includes('key=')) {
+    throw new Error('Expected Bearer passthrough to omit server ?key= query parameter.');
+  }
+  if (calls[1].headers.Authorization !== 'Bearer ya29.test_user_token' || calls[1].headers['x-goog-user-project'] !== 'gen-lang-client-999') {
+    throw new Error('Expected Worker to forward Authorization and x-goog-user-project headers on fallback.');
+  }
+  if (!calls[1].url.includes('/models/gemini-2.5-flash:streamGenerateContent')) {
+    throw new Error(`Expected 404 fallback to target gemini-2.5-flash, got ${calls[1].url}.`);
+  }
+
+  globalThis.fetch = async () => new Response('quota exceeded', { status: 429 });
+  const rateLimitedRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ya29.test_user_token',
+      },
+      body: JSON.stringify({ message: 'What is SHAFT?', history: [] }),
+    }),
+    {
+      ASSETS: {
+        fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }),
+      },
+    },
+    {},
+  );
+  if (rateLimitedRes.status !== 429) {
+    throw new Error(`Expected Worker to preserve upstream 429 status, got ${rateLimitedRes.status}.`);
+  }
+} finally {
+  globalThis.fetch = originalFetch;
 }
 
 console.log('Cloudflare AutoBot route checks passed.');

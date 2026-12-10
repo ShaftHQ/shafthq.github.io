@@ -1,8 +1,8 @@
 /**
- * Server-locked Chaos AI Architect core:
+ * Chaos AI Architect core:
  * - Closes shared/autobot-core.mjs:52 open-proxy flaw (rejects client systemInstruction/model/generationConfig)
  * - Faceted BM25F + RRF multi-product retrieval across ChaosEngine + SHAFT Engine
- * - Gemini 4 Hydrogen / Neon SSE model router with explicit thinkingLevel and !part.thought stripping
+ * - Per-user Google OAuth / AI Studio model discovery, quota-project selection, and model-family-safe Gemini/Gemma SSE payload builder
  */
 
 export const FORBIDDEN_CLIENT_KEYS = new Set([
@@ -44,6 +44,7 @@ CRITICAL OPERATING RULES:
 const AMBIGUOUS_SHARED_TERMS = /\b(?:doctor|install|installer|skills|mcp|cli|verify|upgrade|setup|agent|agents)\b/i;
 const CHAOS_SIGNAL_TERMS = /\b(?:chaosengine|chaos-engine|graphify|mempalace|caveman|ponytail|install\.py|tool\.py|pretooluse|posttooluse|sessionstart|claude\.md|agents\.md|always-loaded-budget)\b/i;
 const SHAFT_SIGNAL_TERMS = /\b(?:shaft|webdriver|selenium|playwright|appium|allure|testng|junit|cucumber|maven|shaft-bom|shaft-mcp|shaft-cli|sikulix|by\.xpath|hasrole|jdbc)\b/i;
+const NON_CHAT_MODEL_ID_PATTERN = /(?:^|-)(?:embedding|text-embedding|gemini-embedding|imagen|veo|aqa|tts|transcribe|lyria|robotics|computer-use|image|image-generation|native-audio|live)(?:$|-)/i;
 
 export function validateChaosRequest(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -199,6 +200,115 @@ export function retrieveChaosEvidence(chunks, { message, currentRoute = '/', pro
   }));
 }
 
+export function detectGeminiModelFamily(modelId = '') {
+  const clean = String(modelId || '').replace(/^models\//, '').toLowerCase();
+  if (clean.startsWith('gemma-')) return 'gemma';
+  if (clean.startsWith('gemini-4')) return 'gemini-4';
+  if (clean.startsWith('gemini-3')) return 'gemini-3';
+  if (clean.startsWith('gemini-2.5')) return 'gemini-2.5';
+  if (clean.startsWith('gemini-2')) return 'gemini-2';
+  if (clean.startsWith('gemini-')) return 'gemini-other';
+  return 'other';
+}
+
+function scoreAvailableModel(item) {
+  const id = item.id.toLowerCase();
+  let score = 0;
+  if (id.startsWith('gemini-4')) score += 600;
+  else if (id.startsWith('gemini-3.1')) score += 540;
+  else if (id.startsWith('gemini-3')) score += 500;
+  else if (id.startsWith('gemini-2.5')) score += 400;
+  else if (id.startsWith('gemini-2.0')) score += 300;
+  else if (id.startsWith('gemini-')) score += 220;
+  else if (id.startsWith('gemma-3-27b')) score += 160;
+  else if (id.startsWith('gemma-3-12b')) score += 150;
+  else if (id.startsWith('gemma-3')) score += 130;
+  else if (id.startsWith('gemma-')) score += 100;
+
+  if (/(?:^|-)(?:flash|hydrogen)(?:$|-)/.test(id) && !id.includes('lite')) score += 35;
+  else if (/(?:^|-)(?:pro|neon)(?:$|-)/.test(id)) score += 30;
+  else if (id.includes('flash-lite') || id.includes('lite')) score += 18;
+
+  if (!id.includes('preview') && !id.includes('exp')) score += 8;
+  if (id.endsWith('-latest')) score -= 4;
+  return score;
+}
+
+export function filterAndRankAvailableModels(modelsResponse) {
+  const rawList = Array.isArray(modelsResponse)
+    ? modelsResponse
+    : Array.isArray(modelsResponse?.models)
+      ? modelsResponse.models
+      : [];
+
+  const seen = new Set();
+  const normalized = [];
+
+  for (const entry of rawList) {
+    if (!entry || typeof entry.name !== 'string') continue;
+    const methods = Array.isArray(entry.supportedGenerationMethods) ? entry.supportedGenerationMethods : [];
+    if (!methods.includes('generateContent')) continue;
+
+    const id = entry.name.replace(/^models\//, '').trim();
+    if (!id || seen.has(id)) continue;
+    if (NON_CHAT_MODEL_ID_PATTERN.test(id)) continue;
+
+    seen.add(id);
+    const family = detectGeminiModelFamily(id);
+    normalized.push({
+      id,
+      name: `models/${id}`,
+      displayName: typeof entry.displayName === 'string' && entry.displayName.trim() ? entry.displayName.trim() : id,
+      description: typeof entry.description === 'string' ? entry.description.trim() : '',
+      inputTokenLimit: Number(entry.inputTokenLimit) || 0,
+      outputTokenLimit: Number(entry.outputTokenLimit) || 8192,
+      thinking: Boolean(entry.thinking),
+      family,
+    });
+  }
+
+  return normalized.sort((a, b) => scoreAvailableModel(b) - scoreAvailableModel(a) || a.id.localeCompare(b.id));
+}
+
+export function pickDefaultUserModel(models, preferredId = '') {
+  if (!Array.isArray(models) || models.length === 0) return '';
+  if (preferredId && models.some((m) => m.id === preferredId)) return preferredId;
+  const fastFlash = models.find(
+    (m) =>
+      (m.family === 'gemini-4' || m.family === 'gemini-3' || m.family === 'gemini-2.5') &&
+      /(?:flash|hydrogen)/i.test(m.id) &&
+      !/lite/i.test(m.id),
+  );
+  return (fastFlash || models[0]).id;
+}
+
+export function selectUserQuotaProjects(projectsResponse) {
+  const rawProjects = Array.isArray(projectsResponse)
+    ? projectsResponse
+    : Array.isArray(projectsResponse?.projects)
+      ? projectsResponse.projects
+      : [];
+
+  const active = rawProjects
+    .filter((p) => p && typeof p.projectId === 'string' && p.projectId.trim() && (!p.lifecycleState || p.lifecycleState === 'ACTIVE'))
+    .map((p) => ({
+      projectId: p.projectId.trim(),
+      name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : p.projectId.trim(),
+      projectNumber: typeof p.projectNumber === 'string' ? p.projectNumber : '',
+    }));
+
+  return active.sort((a, b) => {
+    const rank = (proj) => {
+      const id = proj.projectId.toLowerCase();
+      const label = proj.name.toLowerCase();
+      if (id.startsWith('gen-lang-client-')) return 3;
+      if (id.includes('gemini') || label.includes('gemini') || label.includes('ai studio')) return 2;
+      return 1;
+    };
+    return rank(b) - rank(a) || a.projectId.localeCompare(b.projectId);
+  });
+}
+
 export function selectGemini4Route({ message, mode = 'fast' }) {
   const isStackTraceOrLong = message.length > 400 || /\b(?:Exception|Traceback|at com\.shaft|Caused by:|migration|migrate|architecture)\b/i.test(message);
   if (mode === 'architect' || isStackTraceOrLong) {
@@ -237,14 +347,18 @@ export function extractNonThoughtTextFromCandidate(candidate) {
   return { visibleText, sawThought };
 }
 
-export function buildGemini4Payload({ request, sources }) {
-  const route = selectGemini4Route(request);
-  const evidenceXml = sources
+function formatEvidenceXml(sources) {
+  return (Array.isArray(sources) ? sources : [])
     .map(
       (s) =>
         `<source ref="${s.ref}" product="${s.product}" url="${s.url}" md="${s.mdUrl}" title="${s.title} — ${s.heading}">\n${s.text}\n</source>`,
     )
     .join('\n\n');
+}
+
+export function buildGemini4Payload({ request, sources }) {
+  const route = selectGemini4Route(request);
+  const evidenceXml = formatEvidenceXml(sources);
 
   const contents = [
     ...request.history.map((h) => ({
@@ -268,5 +382,92 @@ export function buildGemini4Payload({ request, sources }) {
       contents,
       generationConfig: route.generationConfig,
     },
+  };
+}
+
+/**
+ * @param {{
+ *   request: { message: string, history?: Array<{ role: string, text: string }>, currentRoute?: string, productScope?: string },
+ *   sources: Array<Record<string, any>>,
+ *   modelId: string,
+ *   modelMeta?: { family?: string, thinking?: boolean, outputTokenLimit?: number } | null,
+ *   stripThinking?: boolean,
+ *   inlineSystemPrompt?: boolean,
+ * }} options
+ */
+export function buildUserGeminiPayload({
+  request,
+  sources,
+  modelId,
+  modelMeta = null,
+  stripThinking = false,
+  inlineSystemPrompt = false,
+}) {
+  const cleanModel = String(modelId || 'gemini-2.5-flash').replace(/^models\//, '').trim();
+  const family = modelMeta?.family || detectGeminiModelFamily(cleanModel);
+  const useInlineSystem = inlineSystemPrompt || family === 'gemma';
+  const evidenceXml = formatEvidenceXml(sources);
+
+  const userContextBlock = `<documentation_evidence readonly="true">\n${evidenceXml}\n</documentation_evidence>\n\nActive page: ${request.currentRoute || '/'}\nProduct scope: ${request.productScope || 'auto'}\nQuestion: ${request.message}`;
+
+  const historyTurns = (Array.isArray(request.history) ? request.history : []).map((h) => ({
+    role: h.role,
+    parts: [{ text: h.text }],
+  }));
+
+  const contents =
+    useInlineSystem && historyTurns.length > 0
+      ? [
+          {
+            role: historyTurns[0].role,
+            parts: [{ text: `${CHAOS_SYSTEM_PROMPT}\n\n${historyTurns[0].parts[0].text}` }],
+          },
+          ...historyTurns.slice(1),
+          { role: 'user', parts: [{ text: userContextBlock }] },
+        ]
+      : [
+          ...historyTurns,
+          {
+            role: 'user',
+            parts: [
+              {
+                text: useInlineSystem ? `${CHAOS_SYSTEM_PROMPT}\n\n${userContextBlock}` : userContextBlock,
+              },
+            ],
+          },
+        ];
+
+  const maxCap = Number(modelMeta?.outputTokenLimit) > 0 ? Number(modelMeta.outputTokenLimit) : 8192;
+  const generationConfig = {
+    maxOutputTokens: Math.min(maxCap, 8192),
+  };
+
+  const supportsThinkingLevel =
+    !stripThinking &&
+    (family === 'gemini-4' || family === 'gemini-3') &&
+    (modelMeta == null || modelMeta.thinking !== false);
+
+  if (supportsThinkingLevel) {
+    const deep =
+      request.message.length > 400 ||
+      /\b(?:Exception|Traceback|at com\.shaft|Caused by:|migration|migrate|architecture|code|example|snippet|java|python|pom\.xml|locator|write|implement|hook|skill)\b/i.test(
+        request.message,
+      );
+    generationConfig.thinkingConfig = {
+      thinkingLevel: deep ? 'medium' : 'low',
+    };
+  }
+
+  const body = {
+    contents,
+    generationConfig,
+  };
+  if (!useInlineSystem) {
+    body.systemInstruction = { parts: [{ text: CHAOS_SYSTEM_PROMPT }] };
+  }
+
+  return {
+    model: cleanModel,
+    body,
   };
 }
