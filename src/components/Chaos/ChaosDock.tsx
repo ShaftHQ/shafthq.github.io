@@ -24,6 +24,7 @@ export default function ChaosDock(): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const [isMobileSheet, setIsMobileSheet] = useState(false);
   const [editingProject, setEditingProject] = useState(false);
+  const [projectDraft, setProjectDraft] = useState('');
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const [input, setInput] = useState('');
   const [scope, setScope] = useState<'auto' | 'chaosengine' | 'shaft_engine' | 'both'>('auto');
@@ -46,6 +47,10 @@ export default function ChaosDock(): React.JSX.Element {
 
   const canChatRef = useRef(session.canChat);
   canChatRef.current = session.canChat;
+
+  useEffect(() => {
+    if (!editingProject) setProjectDraft(session.quotaProject);
+  }, [editingProject, session.quotaProject]);
 
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -327,7 +332,12 @@ export default function ChaosDock(): React.JSX.Element {
                   <button
                     type="button"
                     className={styles.pill}
-                    onClick={() => setEditingProject((v) => !v)}
+                    onClick={() => {
+                      setEditingProject((v) => {
+                        if (!v) setProjectDraft(session.quotaProject);
+                        return !v;
+                      });
+                    }}
                     aria-expanded={editingProject}>
                     {editingProject ? 'Cancel project' : 'Change project'}
                   </button>
@@ -384,7 +394,7 @@ export default function ChaosDock(): React.JSX.Element {
                       className={styles.authForm}
                       onSubmit={(e) => {
                         e.preventDefault();
-                        const trimmed = session.quotaProject.trim();
+                        const trimmed = projectDraft.trim();
                         if (!trimmed) return;
                         session.setQuotaProject(trimmed);
                         setEditingProject(false);
@@ -396,11 +406,13 @@ export default function ChaosDock(): React.JSX.Element {
                           <input
                             type="text"
                             className={styles.textInput}
-                            value={session.quotaProject}
-                            onChange={(e) => session.setQuotaProject(e.target.value)}
+                            value={projectDraft}
+                            onChange={(e) => setProjectDraft(e.target.value)}
                             placeholder="gen-lang-client-0123456789"
                           />
-                          <button type="submit" className={styles.pillActive}>Load Models</button>
+                          <button type="submit" className={styles.pillActive} disabled={!projectDraft.trim() || session.modelsLoading}>
+                            Load Models
+                          </button>
                         </div>
                       </label>
                     </form>

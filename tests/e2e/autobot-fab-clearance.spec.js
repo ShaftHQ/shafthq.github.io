@@ -271,8 +271,13 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 
     await dialog.getByRole('button', {name: 'Change project'}).click();
-    await expect(dialog.getByPlaceholder('gen-lang-client-0123456789')).toBeVisible();
+    const projectInput = dialog.getByPlaceholder('gen-lang-client-0123456789');
+    await expect(projectInput).toBeVisible();
+    await projectInput.fill('');
     await dialog.getByRole('button', {name: 'Cancel project'}).click();
+    await expect(projectInput).toBeHidden();
+    await expect(dialog.getByText(/gen-lang-client-424242/)).toBeVisible();
+    await expect(dialog.getByPlaceholder(/Ask gemini-2\.5-pro/)).toBeEnabled();
 
     await dialog.getByRole('button', {name: 'Clear conversation'}).click();
     await expect(dialog.getByText(/Install ChaosEngine with `install\.sh`/)).toBeHidden();
