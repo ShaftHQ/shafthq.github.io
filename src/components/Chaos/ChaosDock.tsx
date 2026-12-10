@@ -1,41 +1,67 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from '@docusaurus/router';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {
+  useChaosGoogleSession,
+  type ChatTurn,
+} from './useChaosGoogleSession';
 import styles from './ChaosDock.module.css';
 
-interface SourceItem {
-  ref: string;
-  product: 'chaosengine' | 'shaft_engine' | 'ecosystem_shared';
-  title: string;
-  heading: string;
-  url: string;
-  mdUrl: string;
-  excerpt?: string;
-}
-
-interface ChatTurn {
-  role: 'user' | 'model';
-  text: string;
-  sources?: SourceItem[];
-  model?: string;
-}
-
-const WORKER_ENDPOINT = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/chaos-chat';
+const STARTERS = [
+  'How do I install ChaosEngine in user scope?',
+  'Write a 3-line Java 25 SHAFT Web test',
+  'Difference between ChaosEngine doctor and shaft-cli doctor?',
+];
 
 export default function ChaosDock(): React.JSX.Element {
   const location = useLocation();
+  const { siteConfig } = useDocusaurusContext();
+  const chaosIndexUrl = useBaseUrl('/chaos-index.json');
+  const configuredClientId = String(siteConfig.customFields?.googleOAuthClientId || '').trim();
+  const configuredQuotaMode = String(siteConfig.customFields?.googleOAuthQuotaMode || 'user-project').trim();
+
   const [open, setOpen] = useState(false);
+  const [isMobileSheet, setIsMobileSheet] = useState(false);
+  const [editingProject, setEditingProject] = useState(false);
+  const [projectDraft, setProjectDraft] = useState('');
+  const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const [input, setInput] = useState('');
   const [scope, setScope] = useState<'auto' | 'chaosengine' | 'shaft_engine' | 'both'>('auto');
-  const [mode, setMode] = useState<'fast' | 'architect'>('fast');
-  const [status, setStatus] = useState<string>('');
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [kbOffset, setKbOffset] = useState(0);
+  const [vvOffsets, setVvOffsets] = useState({ kb: 0, left: 0, right: 0, bottom: 0 });
+
   const openerRef = useRef<HTMLElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const dockRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  const session = useChaosGoogleSession({
+    configuredClientId,
+    configuredQuotaMode,
+    chaosIndexUrl,
+    pathname: location.pathname,
+    scope,
+  });
+
+  const canChatRef = useRef(session.canChat);
+  canChatRef.current = session.canChat;
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    if (!editingProject) setProjectDraft(session.quotaProject);
+  }, [editingProject, session.quotaProject]);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
+
+  const closeDock = useCallback(() => {
+    setOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') {
         e.preventDefault();
         setOpen((prev) => {
@@ -43,243 +69,459 @@ export default function ChaosDock(): React.JSX.Element {
           return !prev;
         });
       } else if (e.key === 'Escape' && open) {
-        setOpen(false);
-        openerRef.current?.focus();
+        closeDock();
+      } else if (e.key === 'Tab' && open && isMobileSheet && dockRef.current) {
+        const focusables = Array.from(
+          dockRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          dockRef.current.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || active === dockRef.current || !dockRef.current.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !dockRef.current.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, isMobileSheet, closeDock]);
 
   useEffect(() => {
-    if (!open) return;
-    if (window.matchMedia('(pointer: coarse)').matches) {
-      dockRef.current?.focus();
-    } else {
-      inputRef.current?.focus();
+    const mq = window.matchMedia('(max-width: 996px)');
+    const sync = () => setIsMobileSheet(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!open || !isMobileSheet) return undefined;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prev;
+    };
+  }, [open, isMobileSheet]);
+
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+      if (window.matchMedia('(pointer: coarse)').matches || !canChatRef.current) dockRef.current?.focus();
+      else inputRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const target = openerRef.current?.isConnected ? openerRef.current : launcherRef.current;
+      const raf = window.requestAnimationFrame(() => target?.focus());
+      return () => window.cancelAnimationFrame(raf);
     }
+    return undefined;
   }, [open]);
 
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return undefined;
-    const onResize = () => {
-      const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      setKbOffset(offset);
+    const sync = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const left = Math.max(0, vv.offsetLeft);
+      const right = Math.max(0, document.documentElement.clientWidth - (vv.offsetLeft + vv.width));
+      setVvOffsets({ kb, left: Math.round(left), right: Math.round(right), bottom: open ? 0 : Math.round(kb) });
     };
-    onResize();
-    vv.addEventListener('resize', onResize);
-    vv.addEventListener('scroll', onResize);
+    sync();
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    window.addEventListener('resize', sync);
     return () => {
-      vv.removeEventListener('resize', onResize);
-      vv.removeEventListener('scroll', onResize);
+      vv.removeEventListener('resize', sync);
+      vv.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
     };
   }, [open]);
 
-  const sendQuery = useCallback(async () => {
-    const trimmed = input.trim();
-    if (!trimmed) return;
-    const priorHistory = turns.slice(-8).map(({ role, text }) => ({ role, text }));
-    setTurns((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'model', text: '', sources: [] }]);
+  const submitInput = useCallback(async () => {
+    const text = input.trim();
+    if (!text) return;
     setInput('');
-    setStatus('Retrieving verified docs...');
+    await session.sendPrompt(text);
+  }, [input, session]);
 
-    try {
-      const res = await fetch(WORKER_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: trimmed,
-          history: priorHistory,
-          currentRoute: location.pathname,
-          productScope: scope,
-          mode,
-        }),
-      });
-      if (!res.ok || !res.body) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let activeEvent = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-        for (const line of lines) {
-          if (line.startsWith('event:')) {
-            activeEvent = line.slice(6).trim();
-          } else if (line.startsWith('data:')) {
-            const payload = JSON.parse(line.slice(5).trim());
-            if (activeEvent === 'sources') {
-              setStatus(`Synthesizing (${payload.model})...`);
-              setTurns((prev) => {
-                const copy = [...prev];
-                const last = copy[copy.length - 1];
-                if (last) {
-                  last.sources = payload.sources;
-                  last.model = payload.model;
-                }
-                return copy;
-              });
-            } else if (activeEvent === 'status') {
-              setStatus('Reasoning over architecture...');
-            } else if (activeEvent === 'delta') {
-              setTurns((prev) => {
-                const copy = [...prev];
-                const last = copy[copy.length - 1];
-                if (last) last.text += payload.text;
-                return copy;
-              });
-            } else if (activeEvent === 'done') {
-              setStatus('');
-            }
-          }
-        }
-      }
-    } catch (err) {
-      setStatus('');
-      setTurns((prev) => {
-        const copy = [...prev];
-        const last = copy[copy.length - 1];
-        if (last) last.text = `Unable to reach Chaos Worker (${err instanceof Error ? err.message : 'network error'}).`;
-        return copy;
-      });
-    }
-  }, [input, turns, location.pathname, scope, mode]);
-
-  const copyAsAgentPrompt = useCallback((question: string, turn: ChatTurn) => {
+  const copyAsAgentPrompt = useCallback(async (turnIdx: number, question: string, turn: ChatTurn) => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
     const mdLinks = (turn.sources || []).map((s) => `- https://shafthq.github.io${s.mdUrl} (${s.title})`).join('\n');
-    const packet = [
-      `Objective: ${question}`,
-      '',
-      'Read these canonical ShaftHQ Markdown specs first:',
-      mdLinks || '- https://shafthq.github.io/llms.txt',
-      '',
-      'Chaos Architect Reference Guidance:',
-      turn.text,
-      '',
-      'Verification Gates:',
-      '- If ChaosEngine: python3 .chaos-engine/install.py doctor --project .',
-      '- If SHAFT Engine: shaft-cli --stateless doctor && mvn test',
-    ].join('\n');
-    void navigator.clipboard.writeText(packet);
+    try {
+      await navigator.clipboard.writeText(
+        [
+          `Objective: ${question}`,
+          '',
+          'Read these canonical ShaftHQ Markdown specs first:',
+          mdLinks || '- https://shafthq.github.io/llms.txt',
+          '',
+          'Chaos Architect Reference Guidance:',
+          turn.text,
+          '',
+          'Verification Gates:',
+          '- If ChaosEngine: python3 .chaos-engine/install.py doctor --project .',
+          '- If SHAFT Engine: shaft-cli --stateless doctor && mvn test',
+        ].join('\n'),
+      );
+      setCopiedTurnIdx(turnIdx);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedTurnIdx(null), 2000);
+    } catch {
+      /* clipboard permission denied */
+    }
   }, []);
+
+  const launcherVars = {
+    ...(vvOffsets.left > 0 ? { '--vv-left': `${vvOffsets.left}px` } : {}),
+    ...(vvOffsets.right > 0 ? { '--vv-right': `${vvOffsets.right}px` } : {}),
+    ...(vvOffsets.bottom > 0 ? { '--vv-bottom': `${vvOffsets.bottom}px` } : {}),
+    ...(open ? { visibility: 'hidden', pointerEvents: 'none' } : {}),
+  } as React.CSSProperties;
+
+  const apiKeyForm = (
+    <form className={styles.authForm} onSubmit={(e) => void session.handleApiKeyConnect(e)}>
+      <label className={styles.fieldLabel}>
+        <span>Personal Google AI Studio Key (kept in this tab only)</span>
+        <div className={styles.inlineRow}>
+          <input
+            type="password"
+            autoComplete="off"
+            className={styles.textInput}
+            value={session.apiKeyDraft}
+            onChange={(e) => session.setApiKeyDraft(e.target.value)}
+            placeholder="AIza..."
+          />
+          <button type="submit" className={styles.pillActive} disabled={!session.apiKeyDraft.trim() || session.authBusy}>
+            Connect
+          </button>
+        </div>
+      </label>
+    </form>
+  );
 
   return (
     <>
       <button
+        ref={launcherRef}
         type="button"
         className={styles.navLauncher}
         aria-expanded={open}
         aria-hidden={open}
         tabIndex={open ? -1 : 0}
-        style={open ? { visibility: 'hidden', pointerEvents: 'none' } : undefined}
+        style={launcherVars}
         title="Ask Chaos — Engineering and QA Architect (Ctrl+I)"
         onClick={(e) => {
           openerRef.current = e.currentTarget;
           setOpen((v) => !v);
         }}>
-        <span className={styles.coreDot} aria-hidden="true" />
-        <span>Ask Chaos</span>
-        <span className={styles.srOnly}> — Engineering and QA Architect (</span>
-        <kbd className={styles.kbd}>Ctrl+I</kbd>
-        <span className={styles.srOnly}>)</span>
+        <span className={styles.launcherIconWrap} aria-hidden="true">
+          <svg className={styles.launcherIcon} viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9l-4.2 3.4A.5.5 0 0 1 4 19V5.5Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path d="M12 6.2 13.1 8.9 15.8 10 13.1 11.1 12 13.8 10.9 11.1 8.2 10 10.9 8.9 12 6.2Z" fill="currentColor" />
+          </svg>
+          <span className={session.isAuthenticated ? styles.coreDotReady : styles.coreDot} />
+        </span>
+        <span className={styles.launcherLabel}>Ask Chaos</span>
+        <span className={styles.srOnly}> — Engineering and QA Architect</span>
+        <kbd className={styles.kbd} aria-hidden="true">Ctrl+I</kbd>
       </button>
 
       {open ? (
-        <aside
-          ref={dockRef}
-          tabIndex={-1}
-          className={styles.dock}
-          role="dialog"
-          aria-modal="false"
-          aria-label="Chaos — ShaftHQ Engineering & QA Architect"
-          data-product="chaos"
-          style={kbOffset > 0 ? ({ '--kb-offset': `${kbOffset}px` } as React.CSSProperties) : undefined}>
-          <header className={styles.header}>
-            <div>
-              <strong className={styles.brandTitle}>Chaos</strong>
-              <span className={styles.brandSub}> · Engineering &amp; QA Architect</span>
-            </div>
-            <button
-              type="button"
-              className={styles.closeBtn}
-              onClick={() => {
-                setOpen(false);
-                openerRef.current?.focus();
-              }}
-              aria-label="Close Chaos">
-              ✕
-            </button>
-          </header>
-
-          <div className={styles.toolbar}>
-            <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
-              {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={scope === s ? styles.pillActive : styles.pill}
-                  onClick={() => setScope(s)}>
-                  {s === 'auto' ? 'Auto' : s === 'chaosengine' ? 'ChaosEngine' : s === 'shaft_engine' ? 'SHAFT' : 'Both'}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className={mode === 'architect' ? styles.pillActive : styles.pill}
-              onClick={() => setMode((m) => (m === 'fast' ? 'architect' : 'fast'))}>
-              {mode === 'architect' ? 'Neon · Architect' : 'Hydrogen · Fast'}
-            </button>
-          </div>
-
-          <div className={styles.messages}>
-            {turns.map((turn, idx) => (
-              <div key={idx} className={turn.role === 'user' ? styles.userTurn : styles.modelTurn}>
-                <div className={styles.turnBody}>{turn.text}</div>
-                {turn.role === 'model' && turn.sources && turn.sources.length > 0 ? (
-                  <div className={styles.sourceList}>
-                    {turn.sources.map((s) => (
-                      <a key={s.ref} href={s.url} className={styles.sourceChip} data-src-product={s.product}>
-                        [{s.ref}] {s.product === 'chaosengine' ? 'ChaosEngine' : 'SHAFT'} · {s.title}
-                      </a>
-                    ))}
-                    <button
-                      type="button"
-                      className={styles.handoffBtn}
-                      onClick={() => copyAsAgentPrompt(turns[idx - 1]?.text || '', turn)}>
-                      Copy as Agent Prompt
-                    </button>
-                  </div>
-                ) : null}
+        <>
+          <div className={styles.backdrop} aria-hidden="true" onClick={closeDock} />
+          <aside
+            ref={dockRef}
+            tabIndex={-1}
+            className={styles.dock}
+            role="dialog"
+            aria-modal={isMobileSheet}
+            aria-label="Chaos — ShaftHQ Engineering & QA Architect"
+            data-product="chaos"
+            style={vvOffsets.kb > 0 ? ({ '--kb-offset': `${vvOffsets.kb}px` } as React.CSSProperties) : undefined}>
+            <div className={styles.sheetGrip} aria-hidden="true" />
+            <header className={styles.header}>
+              <div className={styles.headerTitle}>
+                <strong>Chaos</strong>
+                <span> · Engineering &amp; QA Architect</span>
               </div>
-            ))}
-            {status ? <div className={styles.statusLine}>{status}</div> : null}
-          </div>
+              <div className={styles.headerActions}>
+                {session.turns.length > 0 ? (
+                  <button type="button" className={styles.pill} onClick={session.clearConversation} aria-label="Clear conversation">
+                    Clear
+                  </button>
+                ) : null}
+                <button type="button" className={styles.closeBtn} onClick={closeDock} aria-label="Close Chaos">✕</button>
+              </div>
+            </header>
 
-          <form
-            className={styles.composer}
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendQuery();
-            }}>
-            <textarea
-              ref={inputRef}
-              rows={2}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about ChaosEngine or SHAFT..."
-              className={styles.textarea}
-            />
-            <button type="submit" className={styles.sendBtn}>
-              Send
-            </button>
-          </form>
-        </aside>
+            <div className={styles.toolbar}>
+              <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
+                {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
+                  <button key={s} type="button" className={scope === s ? styles.pillActive : styles.pill} onClick={() => setScope(s)}>
+                    {s === 'auto' ? 'Auto' : s === 'chaosengine' ? 'ChaosEngine' : s === 'shaft_engine' ? 'SHAFT' : 'Both'}
+                  </button>
+                ))}
+              </div>
+              {session.isAuthenticated ? (
+                <div className={styles.modelRow}>
+                  <select
+                    aria-label="Available Gemini models"
+                    className={styles.modelSelect}
+                    value={session.selectedModel}
+                    disabled={session.modelsLoading || session.availableModels.length === 0}
+                    onChange={(e) => {
+                      session.setSelectedModel(e.target.value);
+                    }}>
+                    {session.availableModels.length === 0 ? (
+                      <option value="">{session.modelsLoading ? 'Loading your Gemini models...' : 'Select quota project to load models'}</option>
+                    ) : (
+                      session.availableModels.map((m) => (
+                        <option key={m.id} value={m.id}>{m.displayName !== m.id ? `${m.displayName} (${m.id})` : m.id}</option>
+                      ))
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    className={styles.pill}
+                    disabled={session.modelsLoading || session.needsQuotaProject}
+                    onClick={() => void session.discoverAvailableModels()}
+                    aria-label="Refresh available Gemini models"
+                    title="Refresh available Gemini models">
+                    {session.modelsLoading ? '...' : '↻'}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {session.isAuthenticated ? (
+              <div className={styles.accountBar}>
+                <span className={styles.accountMeta} title={session.userEmail}>
+                  {session.userEmail}
+                  {session.authMode === 'oauth' && session.quotaProject ? ` · ${session.quotaProject}` : ' · Own quota'}
+                </span>
+                {session.authMode === 'oauth' && session.quotaProjects.length > 1 ? (
+                  <select
+                    aria-label="Google quota project"
+                    className={styles.projectSelect}
+                    value={session.quotaProject}
+                    onChange={(e) => {
+                      session.setQuotaProject(e.target.value);
+                      void session.discoverAvailableModels({ project: e.target.value, mode: 'oauth' });
+                    }}>
+                    {session.quotaProjects.map((p) => (
+                      <option key={p.projectId} value={p.projectId}>{p.name} ({p.projectId})</option>
+                    ))}
+                  </select>
+                ) : session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
+                  <button
+                    type="button"
+                    className={styles.pill}
+                    onClick={() => {
+                      setEditingProject((v) => {
+                        if (!v) setProjectDraft(session.quotaProject);
+                        return !v;
+                      });
+                    }}
+                    aria-expanded={editingProject}>
+                    {editingProject ? 'Cancel project' : 'Change project'}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={styles.pill}
+                  onClick={() => {
+                    setEditingProject(false);
+                    session.handleSignOut();
+                  }}>
+                  Sign out
+                </button>
+              </div>
+            ) : null}
+
+            <div className={styles.messages}>
+              {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
+              {!session.isAuthenticated ||
+              session.needsQuotaProject ||
+              (session.authMode === 'oauth' &&
+                session.quotaMode === 'user-project' &&
+                (editingProject || (session.availableModels.length === 0 && !session.modelsLoading))) ? (
+                <section className={styles.authCard} aria-label="Google authentication required">
+                  <h2 className={styles.authTitle}>
+                    {session.isAuthenticated ? 'Select your Google quota project' : 'Sign in with Google to use your Gemini quota'}
+                  </h2>
+                  <p className={styles.authLead}>
+                    Chaos connects directly from your browser to Google&apos;s Gemini API using your own Google authentication,
+                    lists every Gemini &amp; Gemma model available on your account, and consumes strictly from your own quota.
+                  </p>
+                  {!session.isAuthenticated ? (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.googleBtn}
+                        disabled={session.authBusy || !session.effectiveClientId}
+                        onClick={() => void session.handleGoogleSignIn()}>
+                        {session.authBusy ? 'Connecting to Google...' : 'Sign in with Google'}
+                      </button>
+                      {!session.effectiveClientId ? (
+                        <>
+                          <p className={styles.authLead}>
+                            Site Google OAuth Client ID is not configured yet. Connect with your Google AI Studio key below,
+                            or supply a custom OAuth Client ID in Advanced settings.
+                          </p>
+                          {apiKeyForm}
+                        </>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
+                    <form
+                      className={styles.authForm}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const trimmed = projectDraft.trim();
+                        if (!trimmed) return;
+                        session.setQuotaProject(trimmed);
+                        setEditingProject(false);
+                        void session.discoverAvailableModels({ project: trimmed, mode: 'oauth' });
+                      }}>
+                      <label className={styles.fieldLabel}>
+                        <span>Your Google Cloud / AI Studio Project ID (x-goog-user-project)</span>
+                        <div className={styles.inlineRow}>
+                          <input
+                            type="text"
+                            className={styles.textInput}
+                            value={projectDraft}
+                            onChange={(e) => setProjectDraft(e.target.value)}
+                            placeholder="gen-lang-client-0123456789"
+                          />
+                          <button type="submit" className={styles.pillActive} disabled={!projectDraft.trim() || session.modelsLoading}>
+                            Load Models
+                          </button>
+                        </div>
+                      </label>
+                    </form>
+                  ) : null}
+
+                  <details
+                    className={styles.authDetails}
+                    open={session.showAdvancedAuth}
+                    onToggle={(e) => session.setShowAdvancedAuth((e.currentTarget as HTMLDetailsElement).open)}>
+                    <summary className={styles.authSummary}>
+                      {session.effectiveClientId ? 'Use Google AI Studio key or custom OAuth Client ID' : 'Advanced: custom Google OAuth Client ID'}
+                    </summary>
+                    {session.effectiveClientId ? apiKeyForm : null}
+                    <div className={styles.authForm}>
+                      <label className={styles.fieldLabel}>
+                        <span>Google OAuth Web Client ID (*.apps.googleusercontent.com)</span>
+                        <input
+                          type="text"
+                          className={styles.textInput}
+                          value={session.customClientId}
+                          onChange={(e) => session.setCustomClientId(e.target.value)}
+                          placeholder={configuredClientId || '1234567890-abc.apps.googleusercontent.com'}
+                        />
+                      </label>
+                      <label className={styles.fieldLabel}>
+                        <span>OAuth Quota Billing Header</span>
+                        <select
+                          className={styles.projectSelect}
+                          value={session.quotaMode}
+                          onChange={(e) => session.setQuotaMode(e.target.value === 'peruserquota' ? 'peruserquota' : 'user-project')}>
+                          <option value="user-project">User Project Quota (generative-language.retriever + x-goog-user-project)</option>
+                          <option value="peruserquota">Allowlisted Personal Quota (generative-language.peruserquota)</option>
+                        </select>
+                      </label>
+                    </div>
+                  </details>
+                </section>
+              ) : session.turns.length === 0 && session.availableModels.length > 0 ? (
+                <section className={styles.emptyCard} aria-label="Starter questions">
+                  <p className={styles.authLead}>
+                    Connected to <strong>{session.selectedModel}</strong> ({session.availableModels.length} models available on your quota).
+                    Ask anything about ChaosEngine or SHAFT Engine:
+                  </p>
+                  <div className={styles.starterGrid}>
+                    {STARTERS.map((q) => (
+                      <button key={q} type="button" className={styles.starterBtn} onClick={() => void session.sendPrompt(q)}>{q}</button>
+                    ))}
+                  </div>
+                </section>
+              ) : session.turns.length === 0 ? (
+                <section className={styles.emptyCard} aria-label="Model discovery status">
+                  <p className={styles.authLead}>
+                    {session.modelsLoading
+                      ? 'Loading available Gemini and Gemma models on your Google quota...'
+                      : 'No models loaded yet. Refresh models above or check your Google quota settings.'}
+                  </p>
+                </section>
+              ) : null}
+
+              {session.turns.map((turn, idx) => (
+                <div key={idx} className={turn.role === 'user' ? styles.userTurn : styles.modelTurn}>
+                  {turn.role === 'model' && turn.model ? <div className={styles.turnHeader}><span>Chaos · {turn.model}</span></div> : null}
+                  <div className={styles.turnBody}>{turn.text}</div>
+                  {turn.role === 'model' && turn.sources && turn.sources.length > 0 ? (
+                    <div className={styles.sourceList}>
+                      {turn.sources.map((s) => (
+                        <a key={s.ref} href={s.url} className={styles.sourceChip} data-src-product={s.product}>
+                          [{s.ref}] {s.product === 'chaosengine' ? 'ChaosEngine' : 'SHAFT'} · {s.title}
+                        </a>
+                      ))}
+                      <button type="button" className={styles.handoffBtn} onClick={() => void copyAsAgentPrompt(idx, session.turns[idx - 1]?.text || '', turn)}>
+                        {copiedTurnIdx === idx ? 'Copied' : 'Copy as Agent Prompt'}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+              {session.status ? <div className={styles.statusLine} role="status" aria-live="polite">{session.status}</div> : null}
+            </div>
+
+            <form
+              className={styles.composer}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submitInput();
+              }}>
+              <textarea
+                ref={inputRef}
+                rows={2}
+                value={input}
+                disabled={!session.canChat}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !window.matchMedia('(pointer: coarse)').matches) {
+                    e.preventDefault();
+                    void submitInput();
+                  }
+                }}
+                placeholder={
+                  session.canChat
+                    ? `Ask ${session.selectedModel} about ChaosEngine or SHAFT...`
+                    : 'Sign in with Google above to start chatting...'
+                }
+                className={styles.textarea}
+              />
+              <button type="submit" className={styles.sendBtn} disabled={!session.canChat || !input.trim()}>Send</button>
+            </form>
+          </aside>
+        </>
       ) : null}
     </>
   );

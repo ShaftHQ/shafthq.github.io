@@ -1,9 +1,10 @@
-// assert-justified: AutoBot and communityLogos were retired in #1225/#1229 and replaced by the dual-product header Ask Chaos launcher and ChaosDock dialog; updated tests verify both closed launcher and open ChaosDock viewport clearance across desktop/mobile and light/dark themes.
+// assert-justified: AutoBot and communityLogos were retired in #1225/#1229 and replaced by the ChaosDock floating AI chat launcher, mobile circular icon FAB, and user-authenticated Google OAuth / own-quota Gemini model picker.
 const {expect, test, devices} = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
 const fs = require('node:fs');
 const path = require('node:path');
 
-const WIDTHS = [320, 360, 390, 768, 1280, 1920];
+const WIDTHS = [320, 360, 384, 390, 768, 1280, 1920];
 const THEMES = ['light', 'dark'];
 const ROUTES = ['/', '/shaft/walkthroughs/first-test-to-allure-report'];
 const outDir = path.join(__dirname, '../../test-results/fab-clearance');
@@ -31,13 +32,21 @@ async function measureClosedLauncherClearance(page) {
     return {
       launcherFound: true,
       hits,
-      launcher: {w: +fr.width.toFixed(1), h: +fr.height.toFixed(1), top: +fr.top.toFixed(1), left: +fr.left.toFixed(1)},
+      launcher: {
+        w: +fr.width.toFixed(1),
+        h: +fr.height.toFixed(1),
+        top: +fr.top.toFixed(1),
+        left: +fr.left.toFixed(1),
+        right: +fr.right.toFixed(1),
+        bottom: +fr.bottom.toFixed(1),
+      },
+      innerWidth: window.innerWidth,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
 }
 
-test.describe('ChaosDock launcher & dialog clearance (#1229)', () => {
+test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discovery (#1229, #1241, #1242)', () => {
   for (const route of ROUTES) {
     for (const width of WIDTHS) {
       for (const theme of THEMES) {
@@ -62,13 +71,23 @@ test.describe('ChaosDock launcher & dialog clearance (#1229)', () => {
             );
           }
           expect(closed.launcherFound, 'Ask Chaos launcher present').toBe(true);
-          expect(closed.launcher.w, 'launcher has non-zero width').toBeGreaterThan(40);
+          expect(closed.launcher.w, 'launcher meets >= 44px WCAG touch target').toBeGreaterThanOrEqual(44);
+          expect(closed.launcher.h, 'launcher meets >= 44px WCAG touch target').toBeGreaterThanOrEqual(44);
+          expect(closed.launcher.left, 'launcher stays inside left viewport edge').toBeGreaterThanOrEqual(0);
+          expect(closed.launcher.right, 'launcher never clips off right viewport edge').toBeLessThanOrEqual(width);
+          if (width <= 768) {
+            expect(closed.launcher.w, 'mobile launcher compacts to circular icon FAB').toBeLessThanOrEqual(64);
+          }
           expect(closed.overflow, 'no horizontal overflow when closed').toBeLessThanOrEqual(0);
           expect(closed.hits, JSON.stringify(closed.hits)).toEqual([]);
 
           await launcher.click();
           const dialog = page.getByRole('dialog', {name: /Chaos/});
           await expect(dialog).toBeVisible();
+          const googleBtn = dialog.getByRole('button', {name: /Sign in with Google/});
+          await expect(googleBtn).toBeVisible();
+          await expect(googleBtn).toBeDisabled();
+          await expect(dialog.getByPlaceholder('AIza...')).toBeVisible();
           const dialogBox = await dialog.boundingBox();
           expect(dialogBox).not.toBeNull();
           expect(dialogBox.x).toBeGreaterThanOrEqual(0);
@@ -79,10 +98,235 @@ test.describe('ChaosDock launcher & dialog clearance (#1229)', () => {
 
           await page.getByRole('button', {name: 'Close Chaos'}).click();
           await expect(dialog).toBeHidden();
+          await expect(launcher).toBeFocused();
         });
       }
     }
   }
+
+  for (const theme of THEMES) {
+    for (const width of [390, 1280]) {
+      test(`open ChaosDock passes WCAG 2.2 AA axe audit at ${width}px ${theme}`, async ({page}) => {
+        await page.setViewportSize({width, height: 900});
+        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+        await page.goto(`/?docusaurus-theme=${theme}`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await page.getByRole('button', {name: /Ask Chaos/}).click();
+        const dialog = page.getByRole('dialog', {name: /Chaos/});
+        await expect(dialog).toBeVisible();
+        const {violations} = await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+          .analyze();
+        expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+      });
+    }
+  }
+
+  test('mobile 125% OS font-scale stress test keeps floating AI icon fully inside 360px & 384px viewports', async ({browser}) => {
+    for (const width of [360, 384]) {
+      const context = await browser.newContext({
+        viewport: {width, height: 832},
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await page.goto('/');
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '125%';
+      });
+      const launcher = page.getByRole('button', {name: /Ask Chaos/});
+      await expect(launcher).toBeVisible({timeout: 15_000});
+      const box = await launcher.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width - 4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      await context.close();
+    }
+  });
+
+  test('Google OAuth sign-in discovers user quota project, lists available Gemini models, and streams from user quota', async ({page}) => {
+    const capturedHeaders = [];
+    const capturedUrls = [];
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'shafthq.chaos.google_client_id_v1',
+        '1234567890-mockclient.apps.googleusercontent.com',
+      );
+      window.google = {
+        accounts: {
+          oauth2: {
+            initTokenClient(cfg) {
+              return {
+                requestAccessToken() {
+                  cfg.callback({access_token: 'ya29.mock_user_oauth_token', expires_in: 3600});
+                },
+              };
+            },
+            revoke(_tok, done) {
+              if (done) done();
+            },
+          },
+        },
+      };
+    });
+
+    await page.route('https://openidconnect.googleapis.com/v1/userinfo', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({email: 'engineer@example.com'}),
+      });
+    });
+
+    await page.route('https://cloudresourcemanager.googleapis.com/v1/projects**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          projects: [
+            {projectId: 'gen-lang-client-424242', name: 'Generative Language Client', lifecycleState: 'ACTIVE'},
+          ],
+        }),
+      });
+    });
+
+    await page.route('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', async (route) => {
+      capturedHeaders.push(route.request().headers());
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          models: [
+            {
+              name: 'models/gemini-3-flash',
+              displayName: 'Gemini 3 Flash',
+              supportedGenerationMethods: ['generateContent'],
+              outputTokenLimit: 65536,
+              thinking: true,
+            },
+            {
+              name: 'models/gemini-2.5-pro',
+              displayName: 'Gemini 2.5 Pro',
+              supportedGenerationMethods: ['generateContent'],
+              outputTokenLimit: 65536,
+              thinking: true,
+            },
+            {
+              name: 'models/gemini-embedding-001',
+              displayName: 'Gemini Embedding',
+              supportedGenerationMethods: ['embedContent'],
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.route('https://generativelanguage.googleapis.com/v1beta/models/*:streamGenerateContent**', async (route) => {
+      capturedUrls.push(route.request().url());
+      capturedHeaders.push(route.request().headers());
+      const sse = [
+        'data: ' + JSON.stringify({candidates: [{content: {parts: [{thought: true, text: 'hidden thought'}]}}]}),
+        '',
+        'data: ' + JSON.stringify({candidates: [{content: {parts: [{text: 'Install ChaosEngine with `install.sh` [S1].'}]}}]}),
+        '',
+      ].join('\n');
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream; charset=utf-8',
+        body: sse,
+      });
+    });
+
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    await expect(dialog.getByPlaceholder(/Sign in with Google above/)).toBeDisabled();
+
+    await dialog.getByRole('button', {name: 'Sign in with Google'}).click();
+    await expect(dialog.getByText(/engineer@example\.com/)).toBeVisible();
+
+    const modelSelect = dialog.getByLabel('Available Gemini models', {exact: true});
+    await expect(modelSelect).toHaveValue('gemini-3-flash');
+    const optionValues = await modelSelect.locator('option').evaluateAll((opts) => opts.map((o) => o.value));
+    expect(optionValues).toEqual(['gemini-3-flash', 'gemini-2.5-pro']);
+
+    await modelSelect.selectOption('gemini-2.5-pro');
+    await dialog.getByPlaceholder(/Ask gemini-2\.5-pro/).fill('How do I install ChaosEngine?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+
+    await expect(dialog.getByText(/Install ChaosEngine with `install\.sh` \[S1\]\./)).toBeVisible();
+    expect(capturedUrls[0]).toContain('/models/gemini-2.5-pro:streamGenerateContent');
+    for (const h of capturedHeaders) {
+      expect(h.authorization).toBe('Bearer ya29.mock_user_oauth_token');
+      expect(h['x-goog-user-project']).toBe('gen-lang-client-424242');
+    }
+
+    const {violations} = await new AxeBuilder({page})
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+      .analyze();
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+
+    await dialog.getByRole('button', {name: 'Change project'}).click();
+    const projectInput = dialog.getByPlaceholder('gen-lang-client-0123456789');
+    await expect(projectInput).toBeVisible();
+    await projectInput.fill('');
+    await dialog.getByRole('button', {name: 'Cancel project'}).click();
+    await expect(projectInput).toBeHidden();
+    await expect(dialog.getByText(/gen-lang-client-424242/)).toBeVisible();
+    await expect(dialog.getByPlaceholder(/Ask gemini-2\.5-pro/)).toBeEnabled();
+
+    await dialog.getByRole('button', {name: 'Clear conversation'}).click();
+    await expect(dialog.getByText(/Install ChaosEngine with `install\.sh`/)).toBeHidden();
+
+    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    await expect(dialog.getByRole('button', {name: 'Sign in with Google'})).toBeVisible();
+  });
+
+  test('mobile bottom sheet traps Shift+Tab/Tab focus, locks document overflow, and connects via AI Studio key', async ({page}) => {
+    const testKey = 'synthetic-studio-token-fixture';
+    await page.route('**/v1beta/models?pageSize=100', async (route) => {
+      expect(route.request().headers()['x-goog-api-key']).toBe(testKey);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          models: [
+            {
+              name: 'models/gemini-2.5-flash',
+              displayName: 'Gemini 2.5 Flash',
+              supportedGenerationMethods: ['generateContent'],
+              outputTokenLimit: 65536,
+              thinking: true,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/');
+    const launcher = page.getByRole('button', {name: /Ask Chaos/});
+    await launcher.click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    await expect(dialog).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+
+    await dialog.getByLabel(/Personal Google AI Studio Key/).fill(testKey);
+    await dialog.getByRole('button', {name: 'Connect'}).click();
+    await expect(dialog.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(launcher).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  });
 
   for (const theme of THEMES) {
     test(`Pixel 5 (${theme}): launcher & open ChaosDock stay inside viewport on landing and walkthrough docs`, async ({browser}) => {
@@ -95,12 +339,15 @@ test.describe('ChaosDock launcher & dialog clearance (#1229)', () => {
         await page.goto(`${route}?docusaurus-theme=${theme}`);
         const launcher = page.getByRole('button', {name: /Ask Chaos/});
         await expect(launcher).toBeVisible({timeout: 15_000});
+        const lbox = await launcher.boundingBox();
+        const vw = await page.evaluate(() => window.innerWidth);
+        const vh = await page.evaluate(() => window.innerHeight);
+        expect(lbox.x).toBeGreaterThanOrEqual(0);
+        expect(lbox.x + lbox.width).toBeLessThanOrEqual(vw);
         await launcher.click();
         const dialog = page.getByRole('dialog', {name: /Chaos/});
         await expect(dialog).toBeVisible();
         const box = await dialog.boundingBox();
-        const vw = await page.evaluate(() => window.innerWidth);
-        const vh = await page.evaluate(() => window.innerHeight);
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.y).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(vw + 1);
