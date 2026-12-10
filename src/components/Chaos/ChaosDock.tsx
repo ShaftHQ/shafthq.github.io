@@ -492,7 +492,11 @@ export default function ChaosDock(): React.JSX.Element {
                           components={{
                             pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
                             table: ({ children }) => (
-                              <div className={styles.tableScroll} tabIndex={0}>
+                              <div
+                                className={styles.tableScroll}
+                                role="region"
+                                aria-label="Scrollable table"
+                                tabIndex={0}>
                                 <table>{children}</table>
                               </div>
                             ),

@@ -494,20 +494,14 @@ export function linkifyChaosCitations(text, sources = []) {
   }
   if (urlMap.size === 0) return input;
 
-  const fenceParts = input.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$))/g);
-  return fenceParts
+  const codeParts = input.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]+`)/g);
+  return codeParts
     .map((part, i) => {
       if (i % 2 === 1) return part;
-      const inlineParts = part.split(/(`[^`\n]+`)/g);
-      return inlineParts
-        .map((seg, j) => {
-          if (j % 2 === 1) return seg;
-          return seg.replace(/(?<!\[)\[(S\d+)\](?!\]?\(|\[)/g, (match, ref) => {
-            const target = urlMap.get(ref);
-            return target ? `[[${ref}]](${target})` : match;
-          });
-        })
-        .join('');
+      return part.replace(/(?<!\[)\[(S\d+)\](?!\]?\(|\[)/g, (match, ref) => {
+        const target = urlMap.get(ref);
+        return target ? `[[${ref}]](${target})` : match;
+      });
     })
     .join('');
 }

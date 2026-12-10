@@ -160,7 +160,7 @@ test('adapts buildUserGeminiPayload across Gemini 3, Gemini 2.5, and Gemma model
 
 test('linkifies valid [S1] citations outside code while ignoring existing links, unknown refs, and unsafe URLs', () => {
   const linked = linkifyChaosCitations(
-    'Install with `install.sh` [S1]. Keep [S1](/chaos/install/quickstart#unix), [S1][ref], `[S1]`, ```\n[S1], ~~~\n[S1]\n~~~, unknown [S9], and unsafe [S2] [S4].',
+    'Install with `install.sh` (`~~~`) [S1]. Keep [S1](/chaos/install/quickstart#unix), [S1][ref], `[S1]`, ~~~\n[S1]\n~~~, unknown [S9], unsafe [S2] [S3] [S4], and trailing ```\n[S1]',
     [
       { ref: 'S1', url: '/chaos/install/quickstart#unix' },
       { ref: 'S2', url: 'javascript:alert(1)' },
@@ -170,6 +170,6 @@ test('linkifies valid [S1] citations outside code while ignoring existing links,
   );
   assert.equal(
     linked,
-    'Install with `install.sh` [[S1]](/chaos/install/quickstart#unix). Keep [S1](/chaos/install/quickstart#unix), [S1][ref], `[S1]`, ```\n[S1], ~~~\n[S1]\n~~~, unknown [S9], and unsafe [S2] [S4].',
+    'Install with `install.sh` (`~~~`) [[S1]](/chaos/install/quickstart#unix). Keep [S1](/chaos/install/quickstart#unix), [S1][ref], `[S1]`, ~~~\n[S1]\n~~~, unknown [S9], unsafe [S2] [S3] [S4], and trailing ```\n[S1]',
   );
 });
