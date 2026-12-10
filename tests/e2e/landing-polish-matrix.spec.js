@@ -6,7 +6,7 @@ const path = require('node:path');
 const WIDTHS = [320, 360, 390, 414, 430, 768, 1024, 1280, 1440, 1920];
 const THEMES = ['light', 'dark'];
 const HEIGHT = 900;
-const outDir = path.join(__dirname, '../../audit/polish-matrix');
+const outDir = path.join(__dirname, '../../test-results/polish-matrix');
 fs.mkdirSync(outDir, {recursive: true});
 
 const settledH1Colors = {
