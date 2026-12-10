@@ -48,6 +48,10 @@ async function createConfigAsync() {
     projectName: 'shafthq.github.io',
     deploymentBranch: 'gh-pages',
     baseUrlIssueBanner: false,
+    customFields: {
+      googleOAuthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
+      googleOAuthQuotaMode: process.env.GOOGLE_OAUTH_QUOTA_MODE || 'user-project',
+    },
     onBrokenLinks: 'throw',
     onBrokenAnchors: 'throw',
     future: { v4: true, faster: true },

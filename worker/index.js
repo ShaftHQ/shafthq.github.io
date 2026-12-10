@@ -6,6 +6,7 @@ import {
 } from '../shared/chaos-core.mjs';
 
 const ALLOWED_PROD_ORIGIN = 'https://shafthq.github.io';
+const FALLBACK_UPSTREAM_MODEL = 'gemini-2.5-flash';
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;
 const ipWindows = new Map();
@@ -31,7 +32,7 @@ function isOriginAllowed(origin, env) {
 function corsHeaders(origin, env) {
   const base = {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Accept',
+    'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, X-Goog-User-Project',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -115,23 +116,50 @@ export default {
         return Response.json({ error: 'Turnstile verification failed.' }, { status: 403, headers });
       }
 
-      if (!env?.GEMINI_API_KEY) {
+      const bearerAuth = request.headers.get('Authorization') || '';
+      const userProject = request.headers.get('X-Goog-User-Project') || '';
+      const hasBearer = /^Bearer\s+\S+/i.test(bearerAuth);
+
+      if (!hasBearer && !env?.GEMINI_API_KEY) {
         return Response.json({ error: 'GEMINI_API_KEY is not configured.' }, { status: 503, headers });
       }
 
       const indexData = await loadIndex(request.url, env);
       const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
       const sources = retrieveChaosEvidence(chunks, validated.value);
-      const { model, body } = buildGemini4Payload({ request: validated.value, sources });
+      let { model, body } = buildGemini4Payload({ request: validated.value, sources });
 
-      const upstream = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${env.GEMINI_API_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
-      );
+      const buildUpstreamHeaders = () => {
+        const h = { 'Content-Type': 'application/json' };
+        if (hasBearer) {
+          h.Authorization = bearerAuth;
+          if (userProject) h['x-goog-user-project'] = userProject;
+        }
+        return h;
+      };
+
+      const callUpstream = (targetModel, targetBody) => {
+        const keyParam = hasBearer ? '' : `&key=${env.GEMINI_API_KEY}`;
+        return fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse${keyParam}`,
+          {
+            method: 'POST',
+            headers: buildUpstreamHeaders(),
+            body: JSON.stringify(targetBody),
+          },
+        );
+      };
+
+      let upstream = await callUpstream(model, body);
+      if (upstream.status === 404 && model !== FALLBACK_UPSTREAM_MODEL) {
+        model = FALLBACK_UPSTREAM_MODEL;
+        const fallbackBody = {
+          systemInstruction: body.systemInstruction,
+          contents: body.contents,
+          generationConfig: { maxOutputTokens: 8192 },
+        };
+        upstream = await callUpstream(model, fallbackBody);
+      }
 
       if (!upstream.ok || !upstream.body) {
         return Response.json({ error: `Upstream model HTTP ${upstream.status}` }, { status: 502, headers });

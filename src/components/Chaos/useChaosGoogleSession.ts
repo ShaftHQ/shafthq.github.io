@@ -1,0 +1,600 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  buildUserGeminiPayload,
+  extractNonThoughtTextFromCandidate,
+  filterAndRankAvailableModels,
+  pickDefaultUserModel,
+  retrieveChaosEvidence,
+  selectUserQuotaProjects,
+} from '@site/shared/chaos-core.mjs';
+
+export interface SourceItem {
+  ref: string;
+  product: 'chaosengine' | 'shaft_engine' | 'ecosystem_shared';
+  title: string;
+  heading: string;
+  url: string;
+  mdUrl: string;
+  excerpt?: string;
+}
+
+export interface ChatTurn {
+  role: 'user' | 'model';
+  text: string;
+  sources?: SourceItem[];
+  model?: string;
+}
+
+export interface AvailableModel {
+  id: string;
+  displayName: string;
+  outputTokenLimit: number;
+  thinking: boolean;
+  family: string;
+}
+
+export interface QuotaProject {
+  projectId: string;
+  name: string;
+}
+
+interface GoogleTokenResponse {
+  access_token?: string;
+  expires_in?: number | string;
+  error?: string;
+  error_description?: string;
+}
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        oauth2?: {
+          initTokenClient: (cfg: {
+            client_id: string;
+            scope: string;
+            callback: (resp: GoogleTokenResponse) => void;
+            error_callback?: (err: { type?: string; message?: string }) => void;
+          }) => { requestAccessToken: (opts?: { prompt?: string }) => void };
+          revoke?: (token: string, done?: () => void) => void;
+        };
+      };
+    };
+  }
+}
+
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const GOOGLE_USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
+const GOOGLE_PROJECTS_URL = 'https://cloudresourcemanager.googleapis.com/v1/projects?filter=lifecycleState%3AACTIVE';
+const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
+
+export const STORE_OAUTH = 'shafthq.chaos.google_oauth_v1';
+export const STORE_APIKEY = 'shafthq.chaos.google_apikey_v1';
+export const STORE_CLIENT_ID = 'shafthq.chaos.google_client_id_v1';
+export const STORE_PROJECT = 'shafthq.chaos.google_project_v1';
+export const STORE_MODEL = 'shafthq.chaos.selected_model_v1';
+export const STORE_QUOTA_MODE = 'shafthq.chaos.google_quota_mode_v1';
+
+let cachedChunks: unknown[] | null = null;
+let gisPromise: Promise<void> | null = null;
+
+function ensureGisScript(): Promise<void> {
+  if (typeof window === 'undefined' || window.google?.accounts?.oauth2?.initTokenClient) return Promise.resolve();
+  if (gisPromise) return gisPromise;
+  gisPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${GIS_SCRIPT_SRC}"]`) as HTMLScriptElement | null;
+    if (existing?.dataset.loaded === '1') {
+      resolve();
+      return;
+    }
+    const s = existing || document.createElement('script');
+    const fail = () => {
+      gisPromise = null;
+      s.remove();
+      reject(new Error('Unable to load Google Identity Services (check network or content blocker).'));
+    };
+    s.addEventListener('load', () => {
+      s.dataset.loaded = '1';
+      resolve();
+    }, { once: true });
+    s.addEventListener('error', fail, { once: true });
+    if (!existing) {
+      s.src = GIS_SCRIPT_SRC;
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+  });
+  return gisPromise;
+}
+
+export const readStore = (s: Storage | undefined, k: string): string => {
+  try {
+    return s?.getItem(k) || '';
+  } catch {
+    return '';
+  }
+};
+
+export const writeStore = (s: Storage | undefined, k: string, v: string): void => {
+  try {
+    if (s) v ? s.setItem(k, v) : s.removeItem(k);
+  } catch {
+    /* private mode */
+  }
+};
+
+export function useChaosGoogleSession(opts: {
+  configuredClientId: string;
+  configuredQuotaMode: string;
+  chaosIndexUrl: string;
+  pathname: string;
+  scope: 'auto' | 'chaosengine' | 'shaft_engine' | 'both';
+}) {
+  const { configuredClientId, configuredQuotaMode, chaosIndexUrl, pathname, scope } = opts;
+
+  const [authMode, setAuthMode] = useState<'none' | 'oauth' | 'apikey'>('none');
+  const [accessToken, setAccessToken] = useState('');
+  const [tokenExpiresAt, setTokenExpiresAt] = useState(0);
+  const [apiKey, setApiKey] = useState('');
+  const [apiKeyDraft, setApiKeyDraft] = useState('');
+  const [userEmail, setUserEmail] = useState('');
+  const [customClientId, setCustomClientId] = useState('');
+  const [quotaProjects, setQuotaProjects] = useState<QuotaProject[]>([]);
+  const [quotaProject, setQuotaProject] = useState('');
+  const [quotaMode, setQuotaMode] = useState<'user-project' | 'peruserquota'>(
+    configuredQuotaMode === 'peruserquota' ? 'peruserquota' : 'user-project',
+  );
+  const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
+  const [selectedModel, setSelectedModel] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [modelsLoading, setModelsLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [showAdvancedAuth, setShowAdvancedAuth] = useState(false);
+  const [status, setStatus] = useState('');
+  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const effectiveClientId = (customClientId || configuredClientId).trim();
+
+  const isAuthenticated = useMemo(() => {
+    if (authMode === 'apikey') return Boolean(apiKey.trim());
+    if (authMode === 'oauth') return Boolean(accessToken) && (tokenExpiresAt === 0 || Date.now() < tokenExpiresAt);
+    return false;
+  }, [authMode, apiKey, accessToken, tokenExpiresAt]);
+
+  const needsQuotaProject = authMode === 'oauth' && quotaMode === 'user-project' && !quotaProject.trim();
+  const canChat = isAuthenticated && !needsQuotaProject && Boolean(selectedModel) && !sending;
+
+  const resetOAuthSession = useCallback((message: string) => {
+    setAuthMode('none');
+    setAccessToken('');
+    setTokenExpiresAt(0);
+    setUserEmail('');
+    setQuotaProjects([]);
+    setAvailableModels([]);
+    setSelectedModel('');
+    setAuthError(message);
+    if (typeof window !== 'undefined') writeStore(window.sessionStorage, STORE_OAUTH, '');
+  }, []);
+
+  const buildAuthHeaders = useCallback(
+    (tok?: string, key?: string, proj?: string, mode?: 'oauth' | 'apikey', qMode?: 'user-project' | 'peruserquota') => {
+      const m = mode || authMode;
+      const effectiveQuotaMode = qMode || quotaMode;
+      const h: Record<string, string> = {};
+      if (m === 'apikey' && (key ?? apiKey).trim()) h['x-goog-api-key'] = (key ?? apiKey).trim();
+      if (m === 'oauth' && (tok ?? accessToken).trim()) {
+        h.Authorization = `Bearer ${(tok ?? accessToken).trim()}`;
+        const p = (proj ?? quotaProject).trim();
+        if (p && effectiveQuotaMode === 'user-project') h['x-goog-user-project'] = p;
+      }
+      return h;
+    },
+    [authMode, apiKey, accessToken, quotaProject, quotaMode],
+  );
+
+  const discoverAvailableModels = useCallback(
+    async (o?: { token?: string; key?: string; project?: string; mode?: 'oauth' | 'apikey'; quotaMode?: 'user-project' | 'peruserquota' }) => {
+      const m = o?.mode || authMode;
+      const effectiveQuotaMode = o?.quotaMode || quotaMode;
+      const proj = (o?.project ?? quotaProject).trim();
+      if (m === 'oauth' && !o?.token && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+        resetOAuthSession('Google session expired. Sign in again.');
+        return [];
+      }
+      if (m === 'oauth' && effectiveQuotaMode === 'user-project' && !proj) {
+        setAvailableModels([]);
+        setSelectedModel('');
+        return [];
+      }
+      setModelsLoading(true);
+      setAuthError('');
+      try {
+        const headers = buildAuthHeaders(o?.token, o?.key, proj, m === 'none' ? undefined : m, effectiveQuotaMode);
+        const res = await fetch(`${GEMINI_API_BASE}/models?pageSize=100`, { method: 'GET', headers });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null);
+          const detail = errJson?.error?.message || `HTTP ${res.status}`;
+          if (res.status === 401 && m === 'oauth') {
+            resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
+            return [];
+          }
+          throw new Error(detail);
+        }
+        const ranked = filterAndRankAvailableModels(await res.json()) as AvailableModel[];
+        if (ranked.length === 0) throw new Error('No generateContent-capable Gemini models returned for this account.');
+        const chosen = pickDefaultUserModel(ranked, readStore(window.localStorage, STORE_MODEL));
+        setAvailableModels(ranked);
+        setSelectedModel(chosen);
+        writeStore(window.localStorage, STORE_MODEL, chosen);
+        return ranked;
+      } catch (err) {
+        setAvailableModels([]);
+        setSelectedModel('');
+        setAuthError(`Could not load your Gemini models: ${err instanceof Error ? err.message : 'network error'}`);
+        return [];
+      } finally {
+        setModelsLoading(false);
+      }
+    },
+    [authMode, quotaMode, quotaProject, tokenExpiresAt, buildAuthHeaders, resetOAuthSession],
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const savedClient = readStore(window.localStorage, STORE_CLIENT_ID);
+    const savedProj = readStore(window.localStorage, STORE_PROJECT);
+    const savedQuotaMode = readStore(window.localStorage, STORE_QUOTA_MODE);
+    const defaultQuotaMode: 'user-project' | 'peruserquota' =
+      savedQuotaMode === 'peruserquota' || savedQuotaMode === 'user-project'
+        ? savedQuotaMode
+        : configuredQuotaMode === 'peruserquota'
+          ? 'peruserquota'
+          : 'user-project';
+    if (savedClient) setCustomClientId(savedClient);
+    if (savedProj) setQuotaProject(savedProj);
+    setQuotaMode(defaultQuotaMode);
+
+    const rawOAuth = readStore(window.sessionStorage, STORE_OAUTH);
+    if (rawOAuth) {
+      try {
+        const p = JSON.parse(rawOAuth);
+        if (p.accessToken && p.expiresAt > Date.now() + 15_000) {
+          const proj = p.project || savedProj;
+          const qMode: 'user-project' | 'peruserquota' = p.quotaMode === 'peruserquota' ? 'peruserquota' : p.quotaMode === 'user-project' ? 'user-project' : defaultQuotaMode;
+          setAuthMode('oauth');
+          setAccessToken(p.accessToken);
+          setTokenExpiresAt(p.expiresAt);
+          setUserEmail(p.email || 'Google Account');
+          if (Array.isArray(p.projects)) setQuotaProjects(p.projects);
+          if (proj) setQuotaProject(proj);
+          setQuotaMode(qMode);
+          if (qMode === 'peruserquota' || proj) {
+            void discoverAvailableModels({ token: p.accessToken, project: proj, mode: 'oauth', quotaMode: qMode });
+          }
+          return;
+        }
+      } catch {
+        /* reset */
+      }
+      writeStore(window.sessionStorage, STORE_OAUTH, '');
+    }
+    const savedKey = readStore(window.sessionStorage, STORE_APIKEY);
+    if (savedKey) {
+      setAuthMode('apikey');
+      setApiKey(savedKey);
+      setUserEmail('Google AI Studio (Personal Quota)');
+      void discoverAvailableModels({ key: savedKey, mode: 'apikey' });
+    }
+  }, [configuredQuotaMode]);
+
+  const handleGoogleSignIn = useCallback(async () => {
+    setAuthError('');
+    if (!effectiveClientId) {
+      setShowAdvancedAuth(true);
+      setAuthError('Configure a Google OAuth Web Client ID below (or connect with your Google AI Studio key).');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await ensureGisScript();
+      const oauth2 = window.google?.accounts?.oauth2;
+      if (!oauth2?.initTokenClient) throw new Error('Google Identity Services OAuth client is unavailable.');
+      const scopeList =
+        quotaMode === 'peruserquota'
+          ? 'https://www.googleapis.com/auth/generative-language.peruserquota openid email profile'
+          : 'https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/cloudplatformprojects.readonly openid email profile';
+
+      oauth2
+        .initTokenClient({
+          client_id: effectiveClientId,
+          scope: scopeList,
+          error_callback: (err) => {
+            setAuthBusy(false);
+            setAuthError(`Google Sign-In cancelled or blocked (${err?.type || err?.message || 'popup_closed'}).`);
+          },
+          callback: async (resp: GoogleTokenResponse) => {
+            if (resp.error || !resp.access_token) {
+              setAuthBusy(false);
+              setAuthError(resp.error_description || resp.error || 'Google authentication failed.');
+              return;
+            }
+            const token = resp.access_token;
+            const expiresAt = Date.now() + Math.max(60, Number(resp.expires_in) || 3600) * 1000;
+            let email = 'Google Account';
+            try {
+              const uRes = await fetch(GOOGLE_USERINFO_URL, { headers: { Authorization: `Bearer ${token}` } });
+              if (uRes.ok) email = (await uRes.json())?.email || email;
+            } catch {
+              /* optional */
+            }
+            let projects: QuotaProject[] = [];
+            let activeProj = quotaProject.trim();
+            if (quotaMode === 'user-project') {
+              try {
+                const pRes = await fetch(GOOGLE_PROJECTS_URL, { headers: { Authorization: `Bearer ${token}` } });
+                if (pRes.ok) {
+                  projects = selectUserQuotaProjects(await pRes.json()) as QuotaProject[];
+                  if (!activeProj || !projects.some((p) => p.projectId === activeProj)) activeProj = projects[0]?.projectId || activeProj;
+                }
+              } catch {
+                /* manual entry */
+              }
+            }
+            setAuthMode('oauth');
+            setAccessToken(token);
+            setTokenExpiresAt(expiresAt);
+            setUserEmail(email);
+            setQuotaProjects(projects);
+            if (activeProj) {
+              setQuotaProject(activeProj);
+              writeStore(window.localStorage, STORE_PROJECT, activeProj);
+            }
+            writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ accessToken: token, expiresAt, email, project: activeProj, projects, quotaMode }));
+            if (quotaMode === 'peruserquota' || activeProj) await discoverAvailableModels({ token, project: activeProj, mode: 'oauth' });
+            else setAuthError('Signed in with Google. Enter your Google AI Studio / Cloud project ID below to use your quota.');
+            setAuthBusy(false);
+          },
+        })
+        .requestAccessToken({ prompt: 'consent' });
+    } catch (err) {
+      setAuthBusy(false);
+      setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+    }
+  }, [effectiveClientId, quotaMode, quotaProject, discoverAvailableModels]);
+
+  const handleApiKeyConnect = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = apiKeyDraft.trim();
+      if (!trimmed) return;
+      setAuthBusy(true);
+      const models = await discoverAvailableModels({ key: trimmed, mode: 'apikey' });
+      setAuthBusy(false);
+      if (models.length > 0) {
+        setAuthMode('apikey');
+        setApiKey(trimmed);
+        setApiKeyDraft('');
+        setUserEmail('Google AI Studio (Personal Quota)');
+        writeStore(window.sessionStorage, STORE_APIKEY, trimmed);
+      }
+    },
+    [apiKeyDraft, discoverAvailableModels],
+  );
+
+  const clearConversation = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSending(false);
+    setStatus('');
+    setTurns([]);
+  }, []);
+
+  const handleSignOut = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSending(false);
+    setStatus('');
+    if (authMode === 'oauth' && accessToken) window.google?.accounts?.oauth2?.revoke?.(accessToken);
+    setAuthMode('none');
+    setAccessToken('');
+    setTokenExpiresAt(0);
+    setApiKey('');
+    setUserEmail('');
+    setQuotaProjects([]);
+    setAvailableModels([]);
+    setSelectedModel('');
+    setAuthError('');
+    writeStore(window.sessionStorage, STORE_OAUTH, '');
+    writeStore(window.sessionStorage, STORE_APIKEY, '');
+  }, [authMode, accessToken]);
+
+  const sendPrompt = useCallback(
+    async (rawPrompt: string) => {
+      const trimmed = rawPrompt.trim();
+      if (!trimmed || !canChat || !selectedModel) return false;
+      if (authMode === 'oauth' && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+        resetOAuthSession('Google session expired. Sign in again.');
+        return false;
+      }
+
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      const priorHistory = turns.slice(-8).map(({ role, text }) => ({ role, text }));
+      const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
+
+      setTurns((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'model', text: '', sources: [], model: selectedModel }]);
+      setSending(true);
+      setStatus('Retrieving verified docs...');
+
+      try {
+        if (!cachedChunks) {
+          const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
+          if (!idxRes.ok) throw new Error(`Unable to load docs index (HTTP ${idxRes.status}).`);
+          const parsed = await idxRes.json();
+          cachedChunks = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.chunks) ? parsed.chunks : [];
+        }
+        const sources = retrieveChaosEvidence(cachedChunks, {
+          message: trimmed,
+          currentRoute: pathname,
+          productScope: scope,
+        }) as Array<SourceItem & { text: string }>;
+        const publicSources: SourceItem[] = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
+
+        setTurns((prev) =>
+          prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: publicSources, model: selectedModel } : turn)),
+        );
+        setStatus(`Synthesizing with ${activeMeta?.displayName || selectedModel}...`);
+
+        const requestSpec = { message: trimmed, history: priorHistory, currentRoute: pathname, productScope: scope };
+        const headers = { 'Content-Type': 'application/json', ...buildAuthHeaders() };
+        const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`;
+
+        let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
+        let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
+
+        if (res.status === 400) {
+          const errText = await res.clone().text();
+          if (/thinking|systemInstruction|Developer instruction/i.test(errText)) {
+            payload = buildUserGeminiPayload({
+              request: requestSpec,
+              sources,
+              modelId: selectedModel,
+              modelMeta: activeMeta,
+              stripThinking: true,
+              inlineSystemPrompt: /systemInstruction|Developer instruction/i.test(errText),
+            });
+            res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
+          }
+        }
+
+        if (!res.ok || !res.body) {
+          const errJson = await res.json().catch(() => null);
+          const detail = errJson?.error?.message || `HTTP ${res.status}`;
+          if (res.status === 401) {
+            if (authMode === 'oauth') resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
+            throw new Error(`Google session expired (${detail}). Sign in again.`);
+          }
+          if (res.status === 429) throw new Error(`Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`);
+          throw new Error(detail);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let emittedText = false;
+        let finishReason = '';
+
+        const processSseLine = (line: string) => {
+          if (!line.startsWith('data:')) return;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') return;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const candidate = parsed?.candidates?.[0];
+            if (typeof candidate?.finishReason === 'string' && candidate.finishReason) finishReason = candidate.finishReason;
+            else if (typeof parsed?.promptFeedback?.blockReason === 'string' && parsed.promptFeedback.blockReason) {
+              finishReason = parsed.promptFeedback.blockReason;
+            }
+            const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
+            if (sawThought && !visibleText) setStatus(`Reasoning (${selectedModel})...`);
+            if (visibleText) {
+              emittedText = true;
+              setStatus(`Streaming (${selectedModel})...`);
+              setTurns((prev) =>
+                prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + visibleText } : turn)),
+              );
+            }
+          } catch {
+            /* ignore keepalive */
+          }
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) processSseLine(line);
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) processSseLine(buffer.trim());
+
+        if (!emittedText) {
+          setTurns((prev) =>
+            prev.map((turn, idx) =>
+              idx === prev.length - 1 && !turn.text
+                ? {
+                    ...turn,
+                    text: `No answer text returned (${finishReason || 'empty response'}). Try rephrasing or selecting another model.`,
+                  }
+                : turn,
+            ),
+          );
+        }
+        setStatus('');
+        return true;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return false;
+        setStatus('');
+        setTurns((prev) =>
+          prev.map((turn, idx) =>
+            idx === prev.length - 1
+              ? { ...turn, text: `Gemini request failed: ${err instanceof Error ? err.message : 'network error'}` }
+              : turn,
+          ),
+        );
+        return true;
+      } finally {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          setSending(false);
+        }
+      }
+    },
+    [authMode, tokenExpiresAt, canChat, selectedModel, turns, availableModels, chaosIndexUrl, pathname, scope, buildAuthHeaders, resetOAuthSession],
+  );
+
+  return {
+    authMode,
+    apiKeyDraft,
+    setApiKeyDraft,
+    userEmail,
+    customClientId,
+    setCustomClientId,
+    effectiveClientId,
+    quotaProjects,
+    quotaProject,
+    setQuotaProject,
+    quotaMode,
+    setQuotaMode,
+    availableModels,
+    selectedModel,
+    setSelectedModel,
+    authBusy,
+    modelsLoading,
+    sending,
+    authError,
+    showAdvancedAuth,
+    setShowAdvancedAuth,
+    status,
+    turns,
+    setTurns,
+    clearConversation,
+    isAuthenticated,
+    needsQuotaProject,
+    canChat,
+    discoverAvailableModels,
+    handleGoogleSignIn,
+    handleApiKeyConnect,
+    handleSignOut,
+    sendPrompt,
+  };
+}

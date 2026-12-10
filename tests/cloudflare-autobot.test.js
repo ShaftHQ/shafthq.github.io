@@ -32,7 +32,7 @@ const preflightResponse = await worker.fetch(
     headers: {
       Origin: GUIDE_ORIGIN,
       'Access-Control-Request-Method': 'POST',
-      'Access-Control-Request-Headers': 'content-type',
+      'Access-Control-Request-Headers': 'content-type, authorization, x-goog-user-project',
     },
   }),
   {},
@@ -45,6 +45,11 @@ if (preflightResponse.status !== 204) {
 
 if (preflightResponse.headers.get('Access-Control-Allow-Origin') !== GUIDE_ORIGIN) {
   throw new Error('Expected Worker AutoBot preflight to allow the GitHub Pages origin.');
+}
+
+const allowHeaders = preflightResponse.headers.get('Access-Control-Allow-Headers') || '';
+if (!allowHeaders.includes('Authorization') || !allowHeaders.includes('X-Goog-User-Project')) {
+  throw new Error(`Expected Worker CORS preflight to permit Authorization and X-Goog-User-Project, got "${allowHeaders}".`);
 }
 
 const blockedPreflightResponse = await worker.fetch(
@@ -108,7 +113,7 @@ const workerPostResponse = await worker.fetch(
 );
 
 if (workerPostResponse.status !== 503) {
-  throw new Error(`Expected Worker AutoBot POST without GEMINI_API_KEY to return 503, got ${workerPostResponse.status}.`);
+  throw new Error(`Expected Worker AutoBot POST without GEMINI_API_KEY or user Bearer token to return 503, got ${workerPostResponse.status}.`);
 }
 
 if (workerPostResponse.headers.get('Access-Control-Allow-Origin') !== GUIDE_ORIGIN) {

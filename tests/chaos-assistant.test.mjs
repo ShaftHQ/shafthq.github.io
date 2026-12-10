@@ -5,6 +5,10 @@ import {
   retrieveChaosEvidence,
   selectGemini4Route,
   extractNonThoughtTextFromCandidate,
+  filterAndRankAvailableModels,
+  pickDefaultUserModel,
+  selectUserQuotaProjects,
+  buildUserGeminiPayload,
 } from '../shared/chaos-core.mjs';
 
 test('rejects client-supplied systemInstruction open-proxy exploit with HTTP 400 (F-09)', () => {
@@ -66,4 +70,88 @@ test('strips Gemini 4 part.thought === true from forwarded SSE answer deltas', (
   const extracted = extractNonThoughtTextFromCandidate(candidate);
   assert.equal(extracted.sawThought, true);
   assert.equal(extracted.visibleText, 'Use `python3 .chaos-engine/install.py doctor` [S1].');
+});
+
+test('filters and ranks user-available v1beta/models to chat-capable Gemini and Gemma models', () => {
+  const ranked = filterAndRankAvailableModels({
+    models: [
+      { name: 'models/gemini-embedding-001', displayName: 'Gemini Embedding', supportedGenerationMethods: ['embedContent'] },
+      { name: 'models/imagen-3.0-generate-002', displayName: 'Imagen 3', supportedGenerationMethods: ['predict'] },
+      { name: 'models/gemini-2.5-flash-preview-tts', displayName: 'Gemini TTS', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemma-3-27b-it', displayName: 'Gemma 3 27B', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 8192 },
+      { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536, thinking: true },
+      { name: 'models/gemini-3-pro', displayName: 'Gemini 3 Pro', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536, thinking: true },
+      { name: 'models/gemini-3-flash', displayName: 'Gemini 3 Flash', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536, thinking: true },
+    ],
+  });
+
+  assert.deepEqual(
+    ranked.map((m) => m.id),
+    ['gemini-3-flash', 'gemini-3-pro', 'gemini-2.5-flash', 'gemma-3-27b-it'],
+  );
+  assert.equal(pickDefaultUserModel(ranked), 'gemini-3-flash');
+  assert.equal(pickDefaultUserModel(ranked, 'gemma-3-27b-it'), 'gemma-3-27b-it');
+});
+
+test('prioritizes Google AI Studio gen-lang-client-* active projects for user quota billing', () => {
+  const projects = selectUserQuotaProjects({
+    projects: [
+      { projectId: 'corp-analytics-prod', name: 'Corp Analytics', lifecycleState: 'ACTIVE' },
+      { projectId: 'retired-sandbox', name: 'Old Sandbox', lifecycleState: 'DELETE_REQUESTED' },
+      { projectId: 'gen-lang-client-0987654321', name: 'Generative Language Client', lifecycleState: 'ACTIVE' },
+    ],
+  });
+  assert.deepEqual(
+    projects.map((p) => p.projectId),
+    ['gen-lang-client-0987654321', 'corp-analytics-prod'],
+  );
+});
+
+test('adapts buildUserGeminiPayload across Gemini 3, Gemini 2.5, and Gemma model families safely', () => {
+  const sampleReq = {
+    message: 'Write a Java snippet using SHAFT.GUI.Locator',
+    history: [],
+    currentRoute: '/shaft/',
+    productScope: 'shaft_engine',
+  };
+  const sampleSources = [
+    {
+      ref: 'S1',
+      product: 'shaft_engine',
+      url: '/shaft/guides/web-testing',
+      mdUrl: '/md/shaft/guides/web-testing.md',
+      title: 'Web Testing',
+      heading: 'Locators',
+      text: 'Use SHAFT.GUI.Locator.hasRole(Role.BUTTON).build();',
+    },
+  ];
+
+  const g3 = buildUserGeminiPayload({
+    request: sampleReq,
+    sources: sampleSources,
+    modelId: 'gemini-3-flash',
+    modelMeta: { family: 'gemini-3', thinking: true, outputTokenLimit: 16384 },
+  });
+  assert.ok(g3.body.systemInstruction);
+  assert.equal(g3.body.generationConfig.thinkingConfig.thinkingLevel, 'medium');
+
+  const g25 = buildUserGeminiPayload({
+    request: sampleReq,
+    sources: sampleSources,
+    modelId: 'gemini-2.5-flash',
+    modelMeta: { family: 'gemini-2.5', thinking: true, outputTokenLimit: 16384 },
+  });
+  assert.ok(g25.body.systemInstruction);
+  assert.equal(g25.body.generationConfig.thinkingConfig, undefined);
+
+  const gemma = buildUserGeminiPayload({
+    request: sampleReq,
+    sources: sampleSources,
+    modelId: 'gemma-3-27b-it',
+    modelMeta: { family: 'gemma', thinking: false, outputTokenLimit: 8192 },
+  });
+  assert.equal(gemma.body.systemInstruction, undefined);
+  assert.equal(gemma.body.generationConfig.thinkingConfig, undefined);
+  assert.match(gemma.body.contents[0].parts[0].text, /You are Chaos/);
+  assert.match(gemma.body.contents[0].parts[0].text, /<documentation_evidence readonly="true">/);
 });
