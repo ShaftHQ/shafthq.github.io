@@ -1,21 +1,34 @@
 ---
 id: intellij-and-agentic-copilot
-title: IntelliJ IDEA plugin and agentic copilot
-description: Connect SHAFT Engine IntelliJ plugin, shaft-mcp v2, and AI coding assistants inside your IDE.
-keywords: [IntelliJ IDEA, shaft-mcp, GitHub Copilot, Codex, Claude, agentic IDE]
+title: IntelliJ IDEA Copilot and shaft-mcp
+description: Connect GitHub Copilot in IntelliJ IDEA (copilot-intellij), shaft-mcp v2, shaft-cli, and SHAFT agentic skills inside your IDE.
+keywords: [IntelliJ IDEA, copilot-intellij, shaft-mcp, shaft-cli, SHAFT skills, GitHub Copilot, agentic IDE]
 ---
 
 import { McpApplications } from '@site/src/components/DocSnippets';
 
-# IntelliJ IDEA plugin and agentic copilot
+# IntelliJ IDEA Copilot and `shaft-mcp`
 
-Pair the SHAFT IntelliJ plugin with `shaft-mcp` v2 so IDE agents inspect live browser DOMs, ARIA snapshots, and failing Allure bundles directly.
+:::note Retired standalone plugin
+The standalone SHAFT IntelliJ IDEA plugin is retired and archived at
+[`ShaftHQ/SHAFT_INTELLIJ`](https://github.com/ShaftHQ/SHAFT_INTELLIJ). For
+IntelliJ IDEA workflows, use **GitHub Copilot in IntelliJ IDEA (`copilot-intellij`)**
+together with `shaft-mcp`, `shaft-cli`, and SHAFT agentic skills. See the
+[SHAFT IntelliJ IDEA plugin retirement notice](/shaft/agentic/intellij).
+:::
 
-## Install shaft-mcp for your IDE or CLI client
+Pair **GitHub Copilot in IntelliJ IDEA** (`--copilot-intellij`) with `shaft-mcp`
+v2 and SHAFT agentic skills so IDE agents inspect live browser DOMs, ARIA
+snapshots, and failing Allure bundles directly.
+
+## Install `shaft-mcp` for your IDE or CLI client
+
+Select **GitHub Copilot in IntelliJ IDEA** (`--copilot-intellij`) or another
+supported client below to configure `shaft-mcp` and install SHAFT agentic skills:
 
 <McpApplications />
 
-## Verify the MCP server connection
+## Verify the MCP server and CLI connection
 
 ```bash
 shaft-cli --stateless doctor --json
@@ -24,5 +37,8 @@ shaft-cli --stateless doctor --json
 ## Related
 
 - [Agentic installer](/shaft/install/agentic-installer)
+- [Install SHAFT agent skills](/shaft/agentic/skills)
+- [Connect `shaft-mcp`](/shaft/agentic/mcp)
+- [SHAFT CLI](/shaft/agentic/cli)
 - [MCP tools v2 reference](/shaft/reference/mcp-tools)
 - [Single-page AI agent contract](/shaft/agents/)

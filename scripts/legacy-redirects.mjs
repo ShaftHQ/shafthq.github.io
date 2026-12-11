@@ -14,7 +14,7 @@ export const EXPLICIT_LEGACY_REDIRECTS = [
   { from: '/docs/agentic/heal', to: '/shaft/guides/web-testing' },
   { from: '/docs/agentic/pilot', to: '/shaft/agents/' },
   { from: '/docs/agentic/examples', to: '/shaft/agents/' },
-  { from: '/docs/agentic/intellij', to: '/shaft/walkthroughs/intellij-and-agentic-copilot' },
+  { from: '/docs/agentic/intellij', to: '/shaft/agentic/intellij' },
   { from: '/docs/reference/overview', to: '/shaft/reference/java-api/' },
   { from: '/docs/reference/configuration/basicConfig3', to: '/shaft/reference/properties/' },
   { from: '/docs/reference/properties/custom-properties-generator', to: '/shaft/reference/properties/' },

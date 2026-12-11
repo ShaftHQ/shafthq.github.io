@@ -23,7 +23,7 @@ behind one fluent API.
   <Link className="doc-card" to="/shaft/testing/web"><strong>Web</strong><span>Selenium sessions, resilient actions, assertions, screenshots, and reports.</span></Link>
   <Link className="doc-card" to="/shaft/testing/mobile"><strong>Mobile</strong><span>Appium native, mobile web, Android, iOS, and Flutter workflows.</span></Link>
   <Link className="doc-card" to="/shaft/testing/api"><strong>API</strong><span>REST Assured requests, authentication, extraction, schema checks, and assertions.</span></Link>
-  <Link className="doc-card" to="/shaft/agentic/intellij"><strong>IntelliJ coding partner</strong><span>Record, refactor, reuse Page Objects, diagnose failures, and call MCP from the IDE.</span></Link>
+  <Link className="doc-card" to="/shaft/agentic/mcp"><strong>SHAFT MCP &amp; skills</strong><span>Connect Codex, Claude, or Copilot in IntelliJ to Capture, Doctor, and Heal.</span></Link>
 </div>
 
 ```mermaid
@@ -36,9 +36,7 @@ flowchart LR
     Engine --> DB["Database"]
     Engine --> Evidence["Allure evidence"]
     Evidence --> Doctor["Doctor"]
-    Agent["Codex / Copilot / ChatGPT / Claude / Gemini"] --> IntelliJ["IntelliJ plugin"]
-    Agent --> MCP["SHAFT MCP"]
-    IntelliJ --> MCP
+    Agent["Codex / Copilot / ChatGPT / Claude / Gemini"] --> MCP["SHAFT MCP"]
     MCP --> Engine
 ```
 
@@ -119,7 +117,7 @@ The guide home is [Choose a path](/shaft/journeys). Use that list. The table bel
 | Run the first test | [Quick start](/shaft/start/quick-start) |
 | See where the evidence and reports come from | [Reporting and evidence](/shaft/features/reporting) |
 | Run the suite in a pipeline | [CI/CD Integration](/shaft/reference/guides/CI_CD_Integration) |
-| Use SHAFT from IntelliJ | [IntelliJ IDEA plugin](/shaft/agentic/intellij) |
+| Use SHAFT with GitHub Copilot in IntelliJ IDEA | [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot) |
 | Connect another AI coding agent | [SHAFT MCP](/shaft/agentic/mcp) |
 | Diagnose a failed run | [SHAFT Doctor](/shaft/agentic/doctor) |
 | Recover a changed locator | [SHAFT Heal](/shaft/agentic/heal) |
