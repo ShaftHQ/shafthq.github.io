@@ -18,19 +18,6 @@ Capture creation, validation, serialization, and privacy enforcement work with
 `pilot.ai.enabled=false`. Optional AI consumers may receive only the already
 redacted representation after the separate Pilot approval checks succeed.
 
-The IntelliJ Assistant and other SHAFT front doors expose this recorder as the
-`/record` slash command (aliases `/record-web`, `/rec`, `/capture`) and its
-mobile counterpart as `/record-mobile`. Use `/codegen recordings/flow.json`
-to generate replay-proven code from an existing persisted recording. In the
-IntelliJ Assistant, `/codegen <scenario>` instead runs the consent-gated
-AutoBot record, generate, replay, and heal workflow. See
-[Record and generate a new scenario](/shaft/agentic/intellij#record-and-generate-a-new-scenario)
-for that flow; the persisted-recording route remains unchanged.
-
-Generated Capture output follows the
-[generated locator policy](/shaft/reference/actions/GUI/Locators_And_Self_Healing#generated-locator-policy):
-unique author-written id via `hasAnyTagName().hasId(...)`, then ARIA role,
-then native relative `By.xpath(...)` only. Record first, confirm the flow with
 `capture_generate_replay` (`replay=true`) or `verify_run_focused`, then trust
 the snippets. `test_code_guardrails_check` rejects Smart Locators and raw
 locator factories.
@@ -162,8 +149,7 @@ avoid horizontal scrolling during review. The overlay follows the OS dark theme,
 `capture_set_mode` reads or toggles the active recorder's live authoring mode.
 `record` (default) captures interactions as replayable steps. `inspect` keeps
 the session alive for locator picking without appending ordinary click/type
-steps — required before `capture_pick_locator` / IntelliJ **Pick Locator from
-Live Session**. Omit `mode` to read the current value.
+steps — required before `capture_pick_locator`. Omit `mode` to read the current value.
 
 ```bash
 shaft-cli call capture_set_mode mode=inspect
@@ -190,7 +176,6 @@ The recorder overlay supports practical interactions:
 - **Step kind badges** — Each step row displays a badge indicating the action type: Click, Type, Select, Toggle, Upload, Keys, Navigate, Assert, or Pin. When a step carries a readiness warning, the badge is colored amber for visibility.
 - **Soft-delete with undo** — Deleting a step from the list is a soft delete with a 5-second undo window. A "Step deleted. Undo" notification appears; click Undo within the window to restore the step. The deletion is only persisted after the window elapses.
 - **Help sheet** — Click the "?" button in the overlay header to toggle a help sheet listing all recorder controls, including how to drag the overlay, press Esc to cancel assert or pick mode, and access undo.
-- **IntelliJ status alignment** — The IntelliJ Guided panel's live status mirror the overlay wording: "Recording · N steps · Ready · \<url\>. Stop here or in the browser overlay - both save the session." This makes it clear that stopping from either location (browser or IDE panel) saves the same recording.
 
 ### Stopping a recording
 
@@ -209,20 +194,16 @@ Teams can pin recorder behavior for a whole repository by checking in
 
 All fields are optional. When the file exists, SHAFT MCP's `capture_start`
 applies it to every recording started against that workspace — whichever
-client asked (IntelliJ plugin, agent CLI, raw MCP call): `headless` locks the
+client asked (agent CLI or raw MCP call): `headless` locks the
 browser visibility, `outputDirectory` re-roots every recording into the team
 directory (the requested file name is kept), and `browser` fills the default
-when a request names none. The IntelliJ Guided panel mirrors the policy
-visibly: the Headless toggle is applied and locked with a "locked by team
-policy" tooltip, and the default session path moves into the team directory.
+when a request names none.
 A malformed policy file never blocks recording; it just falls back to
 defaults.
 
-For the maintenance loop, the Guided panel's **Weekly flaky triage** template
-prefills a batch Doctor analysis with historical bundles
+For the maintenance loop, pair batch Doctor analysis with historical bundles
 (`target/shaft-doctor/history`) so repeat offenders surface as trends; follow
-up with `healer_run_failed_test` per flaky test, and pair the template with a
-weekly scheduled agent that sends `/doctor` and consolidates the report.
+up with `healer_run_failed_test` per flaky test.
 
 The recorder only keeps actions a user actually performed. Browser-synthesized
 noise is suppressed on both the in-page recorder and the server pipeline:
@@ -348,8 +329,7 @@ rather than a parallel one: recorded interactions are **steps**, readiness is
 `RISKY`; a stop with no steps is `BLOCKED`), and stopping surfaces the saved
 session path with a **Review code** next-step. Actions performed while
 recording is inactive are reported with the same `Ignored: <reason>`
-transparency note used by the web overlay. The IntelliJ Guided panel's live
-status mirrors this wording automatically.
+transparency note used by the web overlay.
 
 Use `FLOW_START` and `FLOW_END` checkpoints to mark an explicit reusable flow
 inside a recording. The checkpoint description becomes the generated helper
@@ -408,7 +388,6 @@ artifacts before any source file is edited.
 | 7 | Replay failure back-links | Validation review blocks point compile or replay failures back to recording step ids and generated code blocks. |
 | 8 | Backend comparison blocks | `capture_backend_comparison` returns WebDriver and Playwright code-block summaries for the same Capture session. |
 | 9 | PR evidence pack | `capture_evidence_pack` returns local screenshots, workbench HTML/review paths, generated source paths, and validation commands for review. |
-| 10 | Guided IDE action copy | IntelliJ Guided templates follow the real flow: plan coding partner work, record, review code, preview patch, apply, and verify. |
 
 All process arguments and filesystem paths are built with Java APIs
 (`ProcessBuilder`, `Path`, and `Files`). No Windows, POSIX shell, or path
@@ -750,25 +729,9 @@ Stop the recording with `capture_api_stop`:
 }
 ```
 
-### IntelliJ Record API (Web) action
-
-The IntelliJ IDEA plugin provides a **Record API (Web)** action that:
-
-1. Opens a fresh managed Chrome session with API capture enabled
-2. Shows the Capture panel with both browser interactions and API calls listed
-3. Captures request and response traffic according to configured properties
-4. Stores secret/authorization headers as environment variable references by default (respects `capture.api.storeSecretsLocally`)
-5. Stops when the user clicks the panel's stop button or closes the browser
-
-Access the action through:
-- **IDE menu:** IntelliJ IDEA > SHAFT > Record API (Web)
-- **Run configuration:** Select the "Record API (Web)" run type
-
-The recorded session is stored in the project's `target/shaft-capture/` directory and ready for immediate generation or further review.
-
 ### Chrome/Edge requirement (HasDevTools)
 
-API traffic capture is only available for browsers with DevTools Protocol support. The IntelliJ Record API (Web) action will work only with Chrome and Edge. This limitation is enforced by the `HasDevTools` browser capability check.
+API traffic capture is only available for browsers with DevTools Protocol support (Chrome and Edge). This limitation is enforced by the `HasDevTools` browser capability check.
 
 ### Code generation from API recordings
 

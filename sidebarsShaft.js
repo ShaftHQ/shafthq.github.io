@@ -109,7 +109,6 @@ module.exports = {
     'agentic/capture',
     'agentic/doctor',
     'agentic/heal',
-    'agentic/intellij',
     'agentic/pilot',
     'agentic/providers',
   ],

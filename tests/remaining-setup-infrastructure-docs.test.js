@@ -170,7 +170,6 @@ const providers = read('docs-shaft/agentic/providers.md');
 const heal = read('docs-shaft/agentic/heal.mdx');
 const capture = read('docs-shaft/agentic/capture.md');
 const cli = read('docs-shaft/agentic/cli.md');
-const intellij = read('docs-shaft/agentic/intellij.md');
 const mcp = read('docs-shaft/agentic/mcp.mdx');
 for (const [name, body] of [
   ['Doctor', doctor],
@@ -178,7 +177,6 @@ for (const [name, body] of [
   ['Heal', heal],
   ['Capture', capture],
   ['CLI', cli],
-  ['IntelliJ', intellij],
   ['MCP', mcp],
 ]) {
   assert(
@@ -247,17 +245,13 @@ assert(
     && !/Use `setup status` or `setup verify` for the reviewed pin/.test(doctor),
   'Doctor must not say setup status/verify list the pin table; its status is enablement/DISABLED only.',
 );
+const intellij = read('docs-shaft/agentic/intellij.md');
 assert(
-  intellij.includes('setup_verify')
-    && /DISABLED snapshot/.test(intellij)
-    && /target readiness version detail/.test(intellij)
-    && !setupListsPin(intellij),
-  'IntelliJ must separate setup readiness/version/action from the doctor DISABLED snapshot.',
-);
-assert(
-  /local-processing consent/.test(collapse(intellij))
-    && /not remote consent or tool approval/.test(collapse(intellij)),
-  'IntelliJ must say enablement is local-processing consent, not remote consent or tool approval.',
+  intellij.includes('https://github.com/ShaftHQ/SHAFT_INTELLIJ')
+    && intellij.includes('copilot-intellij')
+    && intellij.includes('shaft-cli')
+    && intellij.includes('shaft-mcp'),
+  'Retired IntelliJ page must point to archived ShaftHQ/SHAFT_INTELLIJ and recommend skills, shaft-cli, shaft-mcp, and copilot-intellij.',
 );
 assert(
   !/Status and setup list the reviewed revision/.test(providers)

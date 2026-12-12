@@ -1,6 +1,7 @@
 // assert-justified: Updated routes from legacy /docs/* to canonical /shaft/* and added settled-theme .theme-last-updated barrier (#1237, #1238).
 const {expect, test} = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const {features} = require('../../src/data/whats-new-catalog.json');
 
 const settledColors = {
   light: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
@@ -29,7 +30,8 @@ async function waitForSettledTheme(page, theme) {
 test('capability atlas searches, filters, resets, and opens direct feature links', async ({page}) => {
   await page.goto('/shaft/features/whats-new');
   const atlas = page.getByRole('region', {name: 'Find the feature for your goal'});
-  await expect(atlas.getByText('61 features')).toBeVisible();
+  const expectedFeatureCount = `${features.length} features`;
+  await expect(atlas.getByText(expectedFeatureCount)).toBeVisible();
 
   await atlas.getByLabel('Search capabilities').fill('GraphQL');
   await expect(atlas.getByRole('link', {name: /GraphQL API actions/})).toBeVisible();
@@ -45,7 +47,7 @@ test('capability atlas searches, filters, resets, and opens direct feature links
   await atlas.getByLabel('Search capabilities').fill('not-a-feature');
   await expect(atlas.getByText('No matching capabilities')).toBeVisible();
   await atlas.getByRole('button', {name: 'Reset filters'}).click();
-  await expect(atlas.getByText('61 features')).toBeVisible();
+  await expect(atlas.getByText(expectedFeatureCount)).toBeVisible();
 });
 
 test('atlas and trace rail remain usable on mobile, dark mode, and reduced motion', async ({page}) => {
