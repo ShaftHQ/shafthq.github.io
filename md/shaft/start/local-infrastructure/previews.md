@@ -84,8 +84,7 @@ Use `doctor local-ai-status` or MCP `doctor_managed_local_ai_status` for
 enablement, eligibility, and the DISABLED snapshot. They do not list the reviewed pin table.
 
 The MCP setup equivalents are `setup_status`, `setup_verify`, `setup_plan`,
-and `setup_install`. IntelliJ uses those generic MCP setup tools instead of a
-second lifecycle implementation.
+and `setup_install`.
 
 The pin table on this page is the documented inventory. Setup commands do not
 print revision, license, provenance, size, floors, update, cleanup, or
@@ -132,7 +131,6 @@ Inspect readiness from each setup surface:
 |---|---|
 | CLI | `shaft-cli setup status --profile LOCAL_AI --mode MANAGED` and `shaft-cli setup verify --profile LOCAL_AI --mode MANAGED` |
 | MCP | `setup_status` and `setup_verify` |
-| IntelliJ | the generic MCP setup tools; there is no second lifecycle |
 | CI / headless | keep `managedLocalAi.enabled=false`; normal Maven never provisions or downloads; always pass `-Dallure.automaticallyOpen=false` |
 
 `shaft-cli doctor local-ai-status` and `doctor_managed_local_ai_status` report

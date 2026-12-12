@@ -37,9 +37,8 @@ curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/m
 
 When the installer has a client target, it writes to that client's native
 directory: `.agents/skills` for Codex and Grok, `.claude/skills` for Claude clients, or
-`.github/skills` for Copilot clients. The IntelliJ plugin target installs all
-three layouts for project portability. A skills-only run with no client target
-also installs all three layouts.
+`.github/skills` for Copilot clients. A skills-only run with no client target
+installs all three layouts for project portability.
 
 Re-run the same command to upgrade. SHAFT replaces its own installed files and
 leaves unrelated user skills untouched. It refuses linked or junctioned native
@@ -55,9 +54,9 @@ Pass `--scope user` (or set `CHAOS_ENGINE_SCOPE=user`) to install skills into
 `~/.agents/skills` and active user host directories without writing files into
 the project repository, or `--scope both` to populate both locations.
 When also configuring MCP, select one client with `--codex`, `--claude`,
-`--claude-desktop`, `--copilot`, `--copilot-intellij`, `--grok`, or
-`--intellij-plugin`. A client selector alone configures MCP but does not install
-skills, so combine it with `--install-shaft-skills` when both are required.
+`--claude-desktop`, `--copilot`, `--copilot-intellij`, or `--grok`. A client
+selector alone configures MCP but does not install skills, so combine it with
+`--install-shaft-skills` when both are required.
 
 ## Install from the Claude Code marketplace
 
@@ -113,5 +112,5 @@ before generating code:
 - [Add SHAFT skills to ChaosEngine as an add-on](/chaos/guides/addons)
 - [Connect shaft-mcp](/shaft/agentic/mcp)
 - [SHAFT CLI](/shaft/agentic/cli)
-- [IntelliJ IDEA plugin](/shaft/agentic/intellij)
+- [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot)
 - [Agentic testing overview](/shaft/agentic/overview)

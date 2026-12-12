@@ -14,8 +14,7 @@ SHAFT is a Java test framework (`io.github.shafthq:shaft-engine`). This guide is
 | Starting from nothing | [Create a project and run the sample](/shaft/journeys/create-a-project) | The sample test runs and the report is on disk |
 | Already have a Maven test project | [Upgrade a Java project](/shaft/journeys/upgrade-a-project) | The project compiles on current SHAFT and one test runs |
 | Already have a coding agent | [Install SHAFT skills](/shaft/journeys/skills) | A new agent session loads `$shaft-developer` |
-| Working in IntelliJ IDEA | [Use the IntelliJ plugin](/shaft/journeys/intellij) | **Tools \| SHAFT \| Open SHAFT** opens and setup verifies |
-| Using Codex, Copilot, Claude, or another MCP client | [Connect an MCP client](/shaft/journeys/mcp) | The client lists SHAFT tools and one tool call returns |
+| Using Codex, Copilot (CLI or IntelliJ IDEA), Claude, or another MCP client | [Connect an MCP client](/shaft/journeys/mcp) | The client lists SHAFT tools and one tool call returns |
 | Staying in the terminal | [Use shaft-cli](/shaft/journeys/cli) | `shaft-cli` runs one command |
 | Putting the suite on a server | [Run the suite in CI](/shaft/journeys/ci) | The pipeline runs the suite headlessly and keeps the report |
 | Already running SHAFT, need another kind of test | [Add a test surface](/shaft/journeys/add-a-surface) | One new web, API, mobile, Flutter, database, CLI, or contract check runs |

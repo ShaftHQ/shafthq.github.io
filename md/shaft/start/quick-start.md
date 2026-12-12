@@ -43,9 +43,7 @@ flowchart TD
     Goal --> Manual["Constrained manual setup"]
     New --> Generator["Project Generator"]
     Existing --> Upgrade["Upgrade guide"]
-    Agent --> IntelliJ["IntelliJ plugin"]
     Agent --> MCP["MCP guide"]
-    IntelliJ --> MCP
     Manual --> Dependencies["Add BOM and shaft-engine"]
     Generator --> Run["mvn test"]
     Upgrade --> Run
@@ -165,26 +163,12 @@ Use this after a generated, upgraded, or manual project already compiles. MCP is
 for agent operations around a working SHAFT project, not a replacement for
 project setup.
 
-1. If you work in IntelliJ IDEA, start with the
-   [SHAFT IntelliJ plugin](/shaft/agentic/intellij); it wraps the same MCP tools
-   for recording, coding-partner planning, Doctor, Healer, and guide search.
-2. For other clients, connect from the
+1. Connect your client (including GitHub Copilot in IntelliJ IDEA) from the
    [SHAFT MCP guide](/shaft/agentic/mcp#applications).
-3. Keep model credentials in the MCP client or provider configuration, not in
+2. Keep model credentials in the MCP client or provider configuration, not in
    source files.
-4. Use Capture and Doctor output as evidence, then review generated code before
+3. Use Capture and Doctor output as evidence, then review generated code before
    committing it.
-
-The IntelliJ plugin's first-run wizard has five steps: this project,
-prerequisites, one recommended agent, install and check, then a first success
-action. The install step copies a command and pre-types it in the terminal.
-Review it and press Enter yourself. The plugin does not execute the installer.
-**Open the Assistant** or **Record a sample flow** finishes setup.
-
-![SHAFT IntelliJ first-run wizard on the project step, with Continue under the detected facts](/img/agentic/intellij-plugin-first-run-wizard.png)
-
-See the [IntelliJ plugin guide](/shaft/agentic/intellij) for the copied command,
-what a setup report contains, and what happens on a failed check.
 
 Use the [MCP command reference](/shaft/agentic/mcp#mcp-command-reference) for
 Capture, Doctor, and remote-server commands. Use the

@@ -129,9 +129,6 @@ there.
 - Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
 - Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
 - Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
-- SHAFT IntelliJ IDEA plugin (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client intellij-plugin --install-shaft-skills"`
-- SHAFT IntelliJ IDEA plugin (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --intellij-plugin --install-shaft-skills`
-- SHAFT IntelliJ IDEA plugin (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --intellij-plugin --install-shaft-skills`
 
 The command downloads a repository-hosted bootstrap script. The bootstrapper
 uses Python 3.9+ when available, or installs a checksum-verified portable Python
@@ -170,15 +167,10 @@ Then ask your client:
 The model provider remains owned by the client. `shaft-mcp` does not request,
 store, or proxy the client's model credentials.
 
-For an IDE-native experience in Java projects, start with the
-[IntelliJ IDEA plugin](/shaft/agentic/intellij). The plugin is the cohesive
-front door for Assistant, Coding Partner, Recorder, Doctor, Healer, Inspector,
-Projects, and Guide search, while still calling the same MCP tools and keeping
-engine, local agent, and provider behavior outside plugin code. It does not run
-installer scripts inside the IDE; its first-run setup lets you choose the
-target agent or SHAFT IntelliJ plugin (starting from an unselected placeholder,
-never a Codex default), open the matching Agentic Tools installer in IntelliJ
-Terminal, then verify setup and store the local stdio command automatically.
+For GitHub Copilot inside IntelliJ IDEA, use the `copilot-intellij` target in
+[IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot).
+(The standalone SHAFT IntelliJ IDEA plugin is retired; see its
+[retirement notice](/shaft/agentic/intellij).)
 
 ## Runtime workspace
 
@@ -186,8 +178,7 @@ Terminal, then verify setup and store the local stdio command automatically.
 that root is your project whenever the client can say so:
 
 1. An explicit `-Dshaft.mcp.workspaceRoot=<project>` JVM property or a
-   `SHAFT_MCP_WORKSPACE_ROOT` environment variable always wins. The SHAFT
-   IntelliJ IDEA plugin sets this per project automatically.
+   `SHAFT_MCP_WORKSPACE_ROOT` environment variable always wins.
 2. Otherwise the directory the MCP client launched the server from becomes the
    workspace. Agent clients such as Claude Code, Codex, and Copilot CLI launch
    stdio servers from the open project, so recordings, generated tests, and
@@ -394,8 +385,9 @@ embedding arbitrary code in SHAFT source.
 ## Coding partner plan
 
 Use `shaft_coding_partner_plan` before generating or repairing repository code.
-It is a read-only planning tool for IntelliJ, Codex, Claude, Copilot, and other
-MCP clients that have SHAFT skills installed.
+It is a read-only planning tool for Codex, Claude, Copilot (including
+GitHub Copilot in IntelliJ IDEA), and other MCP clients that have SHAFT skills
+installed.
 
 ```json
 {
@@ -845,9 +837,8 @@ authentication.
 
 ## Manual configuration
 
-Use manual configuration when the IntelliJ IDEA plugin cannot infer an installed
-stdio command, or when the installer cannot update your chosen target. You need
-Java 25, the selected client or plugin target, the thin `shaft-mcp` JAR, its
+Use manual configuration when the installer cannot update your chosen target. You need
+Java 25, the selected client target, the thin `shaft-mcp` JAR, its
 runtime dependencies, a writable runtime workspace, and absolute paths for both
 the Java executable and an argfile.
 

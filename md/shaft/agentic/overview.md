@@ -1,6 +1,6 @@
 # Agentic testing
 
-Understand how the IntelliJ plugin, MCP, Pilot, Capture, Doctor, and Heal fit together.
+Understand how MCP, CLI, Pilot, Capture, Doctor, and Heal fit together.
 
 Canonical HTML: https://shafthq.github.io/shaft/agentic/overview
 Hub Index: https://shafthq.github.io/llms.txt
@@ -12,7 +12,6 @@ MCP, Capture, Doctor, and Heal remain useful without provider credentials.
 
 ```mermaid
 flowchart TD
-    IntelliJ["IntelliJ plugin"] --> MCP["SHAFT MCP"]
     Client["AI client"] --> MCP["SHAFT MCP"]
     MCP --> Engine["shaft-engine tools"]
     MCP --> Capture["Capture"]
@@ -61,7 +60,6 @@ curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/m
 
 | Capability | Default behavior | Start here |
 |---|---|---|
-| IntelliJ plugin | IDE front door for Assistant, Coding Partner, Recorder, Doctor, Healer, Inspector, Projects, and Guide search | [IntelliJ IDEA plugin](/shaft/agentic/intellij) |
 | MCP | Local stdio tools; no model credentials stored | [Connect MCP](/shaft/agentic/mcp) |
 | Planning | Deterministic same-origin crawl drafts Markdown test plans into `specs/`; no AI calls | [Planning test coverage](/shaft/agentic/mcp#planning-test-coverage) |
 | Capture | Record and generate deterministic test code | [Capture](/shaft/agentic/capture) |

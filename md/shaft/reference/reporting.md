@@ -298,9 +298,8 @@ The overview displays:
 The overview provides a quick snapshot of test outcomes and captured diagnostics alongside Allure's native statistics.
 
 Alongside the HTML overview, SHAFT attaches a machine-readable **`Checkpoints`**
-JSON artifact (`application/json`) so tooling — SHAFT Doctor, the MCP server, and
-the IntelliJ plugin widgets — can consume structured checkpoint fields instead of
-scraping the HTML. It carries the same by-type breakdown the overview shows:
+JSON artifact (`application/json`) so tooling — SHAFT Doctor and the MCP server — can
+consume structured checkpoint fields instead of scraping the HTML. It carries the same by-type breakdown the overview shows:
 
 ```json
 {

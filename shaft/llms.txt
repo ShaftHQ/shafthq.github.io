@@ -9,9 +9,9 @@
 - [shaft-cli command line](https://shafthq.github.io/md/shaft/agentic/cli.md): Run all shaft-mcp tools from the command line with one-shot commands or a persistent session.
 - [Diagnose failures with Doctor](https://shafthq.github.io/md/shaft/agentic/doctor.md): Build deterministic, portable diagnoses from explicitly allowlisted test evidence.
 - [Recover locators with Heal](https://shafthq.github.io/md/shaft/agentic/heal.md): Enable deterministic, explainable WebDriver locator recovery.
-- [IntelliJ IDEA plugin](https://shafthq.github.io/md/shaft/agentic/intellij.md): Use the SHAFT coding partner front door for Assistant, Coding Partner, MCP tools, Recorder, Doctor, Healer, Inspector, Projects, and Guide search from IntelliJ IDEA.
+- [SHAFT IntelliJ IDEA plugin (retired)](https://shafthq.github.io/md/shaft/agentic/intellij.md): Retirement notice for the SHAFT IntelliJ IDEA plugin and recommended replacements using SHAFT agentic skills, shaft-cli, shaft-mcp, and GitHub Copilot in IntelliJ IDEA.
 - [Connect shaft-mcp](https://shafthq.github.io/md/shaft/agentic/mcp.md): Run SHAFT browser, guide search, Capture, Doctor, and healer tools from Codex, Copilot, and other MCP clients.
-- [Agentic testing](https://shafthq.github.io/md/shaft/agentic/overview.md): Understand how the IntelliJ plugin, MCP, Pilot, Capture, Doctor, and Heal fit together.
+- [Agentic testing](https://shafthq.github.io/md/shaft/agentic/overview.md): Understand how MCP, CLI, Pilot, Capture, Doctor, and Heal fit together.
 - [SHAFT Pilot](https://shafthq.github.io/md/shaft/agentic/pilot.md): Capture, generation, diagnosis, reviewed repairs, and MCP interoperability — plus downloadable credential-free Pilot example assets.
 - [Optional AI providers](https://shafthq.github.io/md/shaft/agentic/providers.md): Consent, redaction, budgets, and provider controls for optional SHAFT AI advice.
 - [Install SHAFT agent skills](https://shafthq.github.io/md/shaft/agentic/skills.md): Install the first-party SHAFT testing skill pack for agent-native projects.
@@ -23,7 +23,7 @@
 - [Reporting and evidence](https://shafthq.github.io/md/shaft/features/reporting.md): How SHAFT records actions, screenshots, logs, and Allure results.
 - [Pillars of successful test automation](https://shafthq.github.io/md/shaft/features/test-automation-pillars.md): How SHAFT helps teams build scalable, reliable, and maintainable test automation frameworks.
 - [What's new since modularization](https://shafthq.github.io/md/shaft/features/whats-new.md): Find and use user-facing SHAFT capabilities added since the modular release.
-- [Agentic tool updates](https://shafthq.github.io/md/shaft/features/whats-new/agentic.md): Configure deterministic local tools, IntelliJ workflows, and optional providers.
+- [Agentic tool updates](https://shafthq.github.io/md/shaft/features/whats-new/agentic.md): Configure deterministic local tools, MCP clients, and optional providers.
 - [Capture and generation updates](https://shafthq.github.io/md/shaft/features/whats-new/capture.md): Record browser, API, and mobile journeys and generate replayed SHAFT code.
 - [Evidence and report updates](https://shafthq.github.io/md/shaft/features/whats-new/evidence.md): Configure portable failure evidence, structured checkpoints, and merged reports.
 - [Features you might have missed](https://shafthq.github.io/md/shaft/features/whats-new/missed.md): Find useful locator, localization, and report compatibility features.
@@ -37,7 +37,7 @@
 - [Desktop automation (Windows UIA, SikuliX, and OCR)](https://shafthq.github.io/md/shaft/guides/desktop-automation.md): Automate Windows UIA desktop controls, SikuliX visual targets, and local OCR verification in SHAFT Engine.
 - [Mobile and Flutter testing (Appium 11.1.0)](https://shafthq.github.io/md/shaft/guides/mobile-and-flutter.md): Automate native Android, iOS, and Flutter apps with TouchActions, Appium 11.1.0 gestures, and managed emulator provisioning.
 - [Web testing (Selenium BiDi, Playwright, and self-healing locators)](https://shafthq.github.io/md/shaft/guides/web-testing.md): Automate modern web apps with SHAFT.GUI.WebDriver or SHAFT.GUI.Playwright, 3-tier ARIA locators, BiDi network mocking, and self-healing.
-- [Agentic installer (shaft-cli, shaft-mcp, and skills)](https://shafthq.github.io/md/shaft/install/agentic-installer.md): Install shaft-cli v2, shaft-mcp v2, and SHAFT agent skills across Codex, Claude Code, Copilot, IntelliJ, and Grok.
+- [Agentic installer (shaft-cli, shaft-mcp, and skills)](https://shafthq.github.io/md/shaft/install/agentic-installer.md): Install shaft-cli v2, shaft-mcp v2, and SHAFT agent skills across Codex, Claude Code, Copilot (CLI and IntelliJ IDEA), and Grok.
 - [Local and cloud test infrastructure](https://shafthq.github.io/md/shaft/install/local-and-cloud-infra.md): Provision managed Android emulators, Playwright browsers, Lighthouse, local AI models, and BrowserStack/Grid cloud execution.
 - [Maven and JDK 25 setup](https://shafthq.github.io/md/shaft/install/maven-and-jdk25.md): Install JDK 25 LTS and Maven 3.9+, import io.github.shafthq:shaft-bom, and generate a new project.
 - [BrowserStack](https://shafthq.github.io/md/shaft/integrations/browserstack.md): Choose direct BrowserStack sessions or the optional SDK orchestration module.
@@ -49,7 +49,7 @@
 - [Run the suite in CI](https://shafthq.github.io/md/shaft/journeys/ci.md): Run an existing SHAFT Maven suite headlessly and keep the Allure archive.
 - [Use shaft-cli](https://shafthq.github.io/md/shaft/journeys/cli.md): Install the SHAFT command line without an IDE or MCP client and run one command.
 - [Create a project and run the sample](https://shafthq.github.io/md/shaft/journeys/create-a-project.md): Generate a Maven project, run its sample test, and open the report.
-- [Use the IntelliJ plugin](https://shafthq.github.io/md/shaft/journeys/intellij.md): Install the SHAFT plugin, open the tool window, and finish setup.
+- [SHAFT IntelliJ plugin (retired)](https://shafthq.github.io/md/shaft/journeys/intellij.md): The standalone SHAFT IntelliJ IDEA plugin has been retired; use SHAFT agentic skills, shaft-cli, shaft-mcp, and GitHub Copilot in IntelliJ IDEA instead.
 - [Connect an MCP client](https://shafthq.github.io/md/shaft/journeys/mcp.md): Install shaft-mcp for Codex, Claude, Copilot, Grok, or another client and complete one tool call.
 - [Install SHAFT skills in your agent](https://shafthq.github.io/md/shaft/journeys/skills.md): Add the SHAFT skill pack to the coding agent you already use, then load shaft-developer.
 - [Upgrade a Java project](https://shafthq.github.io/md/shaft/journeys/upgrade-a-project.md): Move a legacy SHAFT, Selenium, Appium, REST Assured, or Cucumber Maven project onto current modular SHAFT and run one test.
@@ -147,5 +147,5 @@
 - [Web testing](https://shafthq.github.io/md/shaft/testing/web.md): A minimal SHAFT browser test with lifecycle, actions, and assertions.
 - [SHAFT Engine Interactive Troubleshooting Decision Tree](https://shafthq.github.io/md/shaft/troubleshooting.md)
 - [First test to Allure report](https://shafthq.github.io/md/shaft/walkthroughs/first-test-to-allure-report.md): Write a 3-line fluent Java 25 SHAFT test, run mvn test, and inspect ExecutionSummaryReport v2 and Allure 3 evidence.
-- [IntelliJ IDEA plugin and agentic copilot](https://shafthq.github.io/md/shaft/walkthroughs/intellij-and-agentic-copilot.md): Connect SHAFT Engine IntelliJ plugin, shaft-mcp v2, and AI coding assistants inside your IDE.
+- [IntelliJ IDEA Copilot and shaft-mcp](https://shafthq.github.io/md/shaft/walkthroughs/intellij-and-agentic-copilot.md): Connect GitHub Copilot in IntelliJ IDEA (copilot-intellij), shaft-mcp v2, shaft-cli, and SHAFT agentic skills inside your IDE.
 - [Upgrade an existing Selenium or SHAFT suite](https://shafthq.github.io/md/shaft/walkthroughs/upgrade-existing-selenium-suite.md): Migrate legacy SHAFT_ENGINE coordinates or raw Selenium suites onto modular shaft-bom with automated upgrade checks.

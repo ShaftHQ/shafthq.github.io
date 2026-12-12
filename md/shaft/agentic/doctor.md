@@ -174,9 +174,8 @@ Playwright assertions and actions.
 
 `doctor_suggest_fix` caps its remediation output at the top 5 ranked causes and
 tags each block with its category and trust score, for example
-`LOCATOR (trust 82%)`, so an MCP client (including the IntelliJ Assistant's
-`/doctor` command) can present causes in trust order without re-deriving the
-ranking itself.
+`LOCATOR (trust 82%)`, so an MCP client can present causes in trust order
+without re-deriving the ranking itself.
 
 ChatGPT, Codex, Claude, Gemini, and GitHub Copilot can invoke
 `doctor_analyze_failed_allure` as external MCP clients. Their model authentication stays in
