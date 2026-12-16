@@ -151,7 +151,7 @@ Flags such as `attemptToClickBeforeTyping`, `clearBeforeTypingMode`, and
 the defaults. Maintainer detail lives in
 `com.shaft.gui.element.internal.interaction` (`ElementClassifier`,
 `ClickStrategies`, `TypeStrategies`) from epic
-[#5732](https://github.com/ShaftHQ/shaft/issues/5732).
+[#5732](https://github.com/AutomatestHQ/shaft/issues/5732).
 
 ## Related
 

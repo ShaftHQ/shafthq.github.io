@@ -41,21 +41,21 @@ Change into the target project first. Public one-liners install SHAFT Agentic
 Tools (MCP, CLI, and skills):
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install.ps1" | iex
+irm "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install.ps1" | iex
 ```
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install.sh" | bash
 ```
 
 CLI-only install still uses the inner Agentic Tools script:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-cli')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-cli')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-cli
+curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-cli
 ```
 
 | Capability | Default behavior | Start here |

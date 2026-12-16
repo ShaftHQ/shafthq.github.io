@@ -14,8 +14,8 @@ Appium drivers for iOS and Windows. Every install follows the shared [review and
 
 :::warning[Not in a published release yet]
 The `MOBILE_ANDROID` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #4913](https://github.com/ShaftHQ/shaft/pull/4913) and its
-[readiness follow-up #4917](https://github.com/ShaftHQ/shaft/pull/4917).
+[engine PR #4913](https://github.com/AutomatestHQ/shaft/pull/4913) and its
+[readiness follow-up #4917](https://github.com/AutomatestHQ/shaft/pull/4917).
 Use these commands with a source build until a containing SHAFT release is
 published.
 :::

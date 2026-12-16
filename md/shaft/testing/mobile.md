@@ -860,5 +860,5 @@ driver.assertThat().mobileValues().deviceLockedValue().isFalse();
 - [Appium Flutter Driver documentation](https://github.com/AppiumTestDistribution/appium-flutter-integration-driver)
 - [Flutter testing guide](https://flutter.dev/shaft/testing)
 - [Appium Java client](https://github.com/appium/java-client) for native `AppiumBy.flutter*` locators
-- [SHAFT Engine issues](https://github.com/ShaftHQ/shaft/issues)
+- [SHAFT Engine issues](https://github.com/AutomatestHQ/shaft/issues)
 - [SHAFT community Slack](https://join.slack.com/t/shaft-engine/shared_invite/zt-oii5i2gg-0ZGnih_Y34NjK7QqDn01Dw)

@@ -7,7 +7,7 @@ Hub Index: https://shafthq.github.io/llms.txt
 
 # ChaosEngine overview
 
-ChaosEngine (`ShaftHQ/chaos-engine`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
+ChaosEngine (`AutomatestHQ/chaos-engine`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
 
 :::info Disambiguation
 ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.
@@ -20,11 +20,11 @@ ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993
 Run the rootless installer from your workspace or home directory:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex
+irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
 ```
 
 Verify the installation with the deterministic doctor probe:

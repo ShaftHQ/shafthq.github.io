@@ -294,7 +294,7 @@ Captures and serializes the current page DOM data and attaches it to the Allure 
 
 :::warning[Managed setup is not released]
 The managed flow below depends on
-[SHAFT Engine issue #4884](https://github.com/ShaftHQ/shaft/issues/4884).
+[SHAFT Engine issue #4884](https://github.com/AutomatestHQ/shaft/issues/4884).
 It is not yet available on `SHAFT_ENGINE` `main` or in a published SHAFT
 release. Keep using the current Lighthouse flow until a release that contains
 the managed `LIGHTHOUSE` provider is available.

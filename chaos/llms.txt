@@ -1,6 +1,6 @@
 # ChaosEngine Documentation
 
-> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (ShaftHQ/chaos-engine).
+> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (AutomatestHQ/chaos-engine).
 
 ## Pages
 

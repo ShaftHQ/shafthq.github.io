@@ -95,7 +95,7 @@ Then:
 
 1. Replace its README introduction with a prominent notice that development,
    releases, documentation, issues, and source moved to
-   `ShaftHQ/shaft`.
+   `AutomatestHQ/shaft`.
 2. Link the verified monorepo release, [SHAFT Pilot](/shaft/agentic/pilot), and
    [SHAFT MCP](/shaft/agentic/mcp).
 3. Update the repository description and homepage to the canonical repository.

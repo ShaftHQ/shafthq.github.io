@@ -9,7 +9,7 @@ Hub Index: https://shafthq.github.io/llms.txt
 
 The only recommended upgrade route is the transactional
 `shaft-upgrader` module and its
-[`upgrade_to_modular_shaft.py`](https://github.com/ShaftHQ/shaft/blob/main/shaft-upgrader/upgrade_to_modular_shaft.py)
+[`upgrade_to_modular_shaft.py`](https://github.com/AutomatestHQ/shaft/blob/main/shaft-upgrader/upgrade_to_modular_shaft.py)
 script. It upgrades:
 
 - Native Selenium, Appium, REST Assured, or Cucumber Maven projects using
