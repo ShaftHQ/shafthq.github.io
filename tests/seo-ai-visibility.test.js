@@ -46,7 +46,7 @@ assert(!/type:\s*'application\/ld\+json'/.test(config), 'Config headTags must no
 assert(shaftJsonLd.includes("'SoftwareSourceCode'") || shaftJsonLd.includes('"SoftwareSourceCode"'), 'shaft-jsonld must emit SoftwareSourceCode');
 assert(shaftJsonLd.includes('https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine'), 'Organization sameAs must include Maven Central');
 assert(shaftJsonLd.includes('https://www.selenium.dev/ecosystem/#frameworks'), 'Organization sameAs must include Selenium ecosystem');
-assert(shaftJsonLd.includes("codeRepository: 'https://github.com/ShaftHQ/shaft'"), 'SoftwareApplication must name the code repository');
+assert(shaftJsonLd.includes("codeRepository: 'https://github.com/AutomatestHQ/shaft'"), 'SoftwareApplication must name the code repository');
 assert(productJsonLd.includes('isChaosEngineRoute') && productJsonLd.includes('/chaos'), 'ProductJsonLd must suppress SHAFT Software* on ChaosEngine routes');
 assert(rootTheme.includes('ProductJsonLd'), 'Root must mount ProductJsonLd');
 assert(config.includes("ignorePatterns: ['/search']") || config.includes('ignorePatterns: ["/search"]'), 'Sitemap must ignore /search');

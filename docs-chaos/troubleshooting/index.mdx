@@ -28,7 +28,7 @@ flowchart TD
 <summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>
 
 - **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`
-- **Fix:** Re-run `irm https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
+- **Fix:** Re-run `irm https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
 </details>
 
 ## Run diagnostics

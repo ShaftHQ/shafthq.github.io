@@ -77,7 +77,7 @@ readability.
 - Is there a community for questions and support?
 - Is the source code open for inspection and contribution?
 
-SHAFT is [open-source on GitHub](https://github.com/ShaftHQ/shaft) with
+SHAFT is [open-source on GitHub](https://github.com/AutomatestHQ/shaft) with
 active development and [community support](/shaft/start/overview).
 
 ### 8. Scalability

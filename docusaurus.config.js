@@ -276,13 +276,13 @@ async function createConfigAsync() {
               target: '_blank',
             },
             {
-              href: 'https://github.com/ShaftHQ/chaos-engine',
+              href: 'https://github.com/AutomatestHQ/chaos-engine',
               label: 'Chaos Repo',
               position: 'right',
               target: '_blank',
             },
             {
-              href: 'https://github.com/ShaftHQ/shaft',
+              href: 'https://github.com/AutomatestHQ/shaft',
               label: 'Star SHAFT',
               position: 'right',
               className: 'header-github-link',
@@ -320,7 +320,7 @@ async function createConfigAsync() {
                 { label: 'Training', href: 'https://www.automatest.org' },
                 {
                   label: 'Security policy',
-                  href: 'https://github.com/ShaftHQ/shaft/security/policy',
+                  href: 'https://github.com/AutomatestHQ/shaft/security/policy',
                 },
               ],
             },
@@ -328,9 +328,9 @@ async function createConfigAsync() {
               title: 'More',
               items: [
                 { label: 'Blog', to: '/blog' },
-                { label: 'ChaosEngine GitHub', href: 'https://github.com/ShaftHQ/chaos-engine' },
-                { label: 'SHAFT GitHub', href: 'https://github.com/ShaftHQ/shaft' },
-                { label: 'Releases', href: 'https://github.com/ShaftHQ/shaft/releases' },
+                { label: 'ChaosEngine GitHub', href: 'https://github.com/AutomatestHQ/chaos-engine' },
+                { label: 'SHAFT GitHub', href: 'https://github.com/AutomatestHQ/shaft' },
+                { label: 'Releases', href: 'https://github.com/AutomatestHQ/shaft/releases' },
                 { label: 'llms.txt', href: 'pathname:///llms.txt' },
               ],
             },

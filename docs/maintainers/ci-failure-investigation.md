@@ -24,12 +24,12 @@ Collect run, job, failed-step, and artifact metadata before changing code:
 ```bash
 RUN_ID=<run-id>
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh run view "$RUN_ID" \
-  --repo ShaftHQ/shaft \
+  --repo AutomatestHQ/shaft \
   --json name,workflowName,conclusion,status,createdAt,updatedAt,url,jobs \
   | jq '{name,workflowName,conclusion,status,createdAt,updatedAt,url,jobs:[.jobs[]|{name,conclusion,status,databaseId,failedSteps:[.steps[]|select(.conclusion=="failure")|{name,number,conclusion}]}]}'
 
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api \
-  "repos/ShaftHQ/shaft/actions/runs/$RUN_ID/artifacts" \
+  "repos/AutomatestHQ/shaft/actions/runs/$RUN_ID/artifacts" \
   --jq '.artifacts[] | [.name,.size_in_bytes,.expired,.archive_download_url] | @tsv'
 ```
 
@@ -39,7 +39,7 @@ Download job logs for each failed job and search for post-test summaries, setup 
 JOB_ID=<job-id>
 mkdir -p /tmp/shaft-ci/logs
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api \
-  "repos/ShaftHQ/shaft/actions/jobs/$JOB_ID/logs" \
+  "repos/AutomatestHQ/shaft/actions/jobs/$JOB_ID/logs" \
   > "/tmp/shaft-ci/logs/$JOB_ID.txt"
 rg -n "(Allure Report Summary|::error::|FAILED|BROKEN|AssertionError|Exception|SessionNotCreated|401|TimeoutException)" \
   "/tmp/shaft-ci/logs/$JOB_ID.txt"
@@ -53,7 +53,7 @@ Many SHAFT workflow artifacts named `*_Allure.html` are already self-contained H
 RUN_ID=<run-id>
 mkdir -p /tmp/shaft-ci/allure-html
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api \
-  "repos/ShaftHQ/shaft/actions/runs/$RUN_ID/artifacts" \
+  "repos/AutomatestHQ/shaft/actions/runs/$RUN_ID/artifacts" \
   --jq '.artifacts[] | select(.name | endswith("_Allure.html")) | [.name,.archive_download_url] | @tsv' \
   | while IFS=$'\t' read -r name url; do
       GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api "$url" > "/tmp/shaft-ci/allure-html/$name"

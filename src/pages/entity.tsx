@@ -58,8 +58,8 @@ export default function EntityPage(): JSX.Element {
             <tr>
               <td>Source repo</td>
               <td>
-                <a href="https://github.com/ShaftHQ/shaft" target="_blank" rel="noreferrer">
-                  https://github.com/ShaftHQ/shaft
+                <a href="https://github.com/AutomatestHQ/shaft" target="_blank" rel="noreferrer">
+                  https://github.com/AutomatestHQ/shaft
                 </a>
               </td>
               <td>GitHub</td>
@@ -88,7 +88,7 @@ export default function EntityPage(): JSX.Element {
             <tr>
               <td>Stars</td>
               <td>
-                <a href="https://img.shields.io/github/stars/ShaftHQ/shaft" target="_blank" rel="noreferrer">
+                <a href="https://img.shields.io/github/stars/AutomatestHQ/shaft" target="_blank" rel="noreferrer">
                   GitHub stargazers badge
                 </a>
                 {' '}
@@ -99,7 +99,7 @@ export default function EntityPage(): JSX.Element {
             <tr>
               <td>Latest release</td>
               <td>
-                <a href="https://github.com/ShaftHQ/shaft/releases/latest" target="_blank" rel="noreferrer">
+                <a href="https://github.com/AutomatestHQ/shaft/releases/latest" target="_blank" rel="noreferrer">
                   Releases
                 </a>
                 {' '}

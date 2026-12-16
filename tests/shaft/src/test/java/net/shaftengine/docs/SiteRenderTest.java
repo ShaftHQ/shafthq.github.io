@@ -117,7 +117,7 @@ public class SiteRenderTest {
                 .contains("/docs/journeys");
         WebElement star = visible(By.cssSelector("[data-testid='landing-hero-star']"));
         SHAFT.Validations.assertThat().object(attribute(star, "href"))
-                .contains("github.com/ShaftHQ/shaft");
+                .contains("github.com/AutomatestHQ/shaft");
         SHAFT.Validations.assertThat().object(attribute(star, "aria-label"))
                 .contains("Star on GitHub");
         SHAFT.Validations.assertThat().object(rawAttribute(outcomeLink("Create a project"), "href"))
@@ -409,11 +409,11 @@ public class SiteRenderTest {
                             };
                             const samplePom = %s;
                             const responses = new Map([
-                              ['https://api.github.com/repos/ShaftHQ/shaft/contents/shaft-engine/src/main/resources/examples',
+                              ['https://api.github.com/repos/AutomatestHQ/shaft/contents/shaft-engine/src/main/resources/examples',
                                 {type: 'application/json', body: '[{"type":"dir","name":"TestNG","url":"https://api.github.test/examples/TestNG"}]'}],
                               ['https://api.github.test/examples/TestNG',
                                 {type: 'application/json', body: '[{"type":"dir","name":"shaft-testng-api"}]'}],
-                              ['https://api.github.com/repos/ShaftHQ/shaft/contents/shaft-engine/src/main/resources/examples/TestNG/shaft-testng-api',
+                              ['https://api.github.com/repos/AutomatestHQ/shaft/contents/shaft-engine/src/main/resources/examples/TestNG/shaft-testng-api',
                                 {type: 'application/json', body: '[{"type":"file","name":"pom.xml","download_url":"https://raw.test/pom.xml"}]'}],
                               ['https://raw.test/pom.xml',
                                 {type: 'text/xml', body: samplePom}],
