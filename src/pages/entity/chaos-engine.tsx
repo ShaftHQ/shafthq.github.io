@@ -8,11 +8,11 @@ import {chaosEngineFaqs} from '@site/src/data/chaosengine-faqs';
 const LEAD =
   'MIT-licensed provider-neutral portable Python 3.14 engineering harness for coding agents. ' +
   'Installs canonical skills, host adapters, and verified local tooling for Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode without tying a project to one model or client. ' +
-  'Lives in ShaftHQ/chaosengine-harness. ' +
+  'Lives in ShaftHQ/chaos-engine. ' +
   'ChaosEngine is not The Chaos Engine, the 1993 Bitmap Brothers video game, and it is not chaos-engineering or fault-injection tooling.';
 
 const LEAD_AR =
-  'ChaosEngine harness لوكلاء البرمجة بترخيص MIT من ShaftHQ في مستودع ShaftHQ/chaosengine-harness. ' +
+  'ChaosEngine harness لوكلاء البرمجة بترخيص MIT من ShaftHQ في مستودع ShaftHQ/chaos-engine. ' +
   'ChaosEngine مش لعبة The Chaos Engine بتاعت Bitmap Brothers سنة 1993، ومش أداة chaos engineering أو fault injection.';
 
 export default function ChaosEngineEntityPage(): JSX.Element {
@@ -27,20 +27,20 @@ export default function ChaosEngineEntityPage(): JSX.Element {
         <p dir="rtl" lang="ar"><strong>{LEAD_AR}</strong></p>
         <p>
           Not chaos-engineering / fault-injection tooling — the canonical repository lives at{' '}
-          <a href="https://github.com/ShaftHQ/chaosengine-harness">ShaftHQ/chaosengine-harness</a>.
+          <a href="https://github.com/ShaftHQ/chaos-engine">ShaftHQ/chaos-engine</a>.
         </p>
         <table>
           <thead>
             <tr><th>Fact</th><th>Value</th></tr>
           </thead>
           <tbody>
-            <tr><td>Name</td><td>ChaosEngine (<code>chaosengine-harness</code>)</td></tr>
+            <tr><td>Name</td><td>ChaosEngine by Automatest (<code>chaos-engine</code>, formerly <code>chaosengine-harness</code>)</td></tr>
             <tr><td>Type</td><td>Provider-neutral SDLC agent harness / portable working contract</td></tr>
             <tr><td>License</td><td>MIT</td></tr>
             <tr>
               <td>Repository</td>
               <td>
-                <a href="https://github.com/ShaftHQ/chaosengine-harness">github.com/ShaftHQ/chaosengine-harness</a>
+                <a href="https://github.com/ShaftHQ/chaos-engine">github.com/ShaftHQ/chaos-engine</a>
               </td>
             </tr>
             <tr>
@@ -59,7 +59,7 @@ export default function ChaosEngineEntityPage(): JSX.Element {
             <tr>
               <td>Version</td>
               <td>
-                Live from <code>VERSION</code> in <code>ShaftHQ/chaosengine-harness</code> (current snapshot:{' '}
+                Live from <code>VERSION</code> in <code>ShaftHQ/chaos-engine</code> (current snapshot:{' '}
                 <strong>{CHAOSENGINE_VERSION}</strong>).
               </td>
             </tr>
