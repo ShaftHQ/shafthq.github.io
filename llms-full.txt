@@ -4561,7 +4561,7 @@ heavy providers optional:
 | Test runners | [TestNG](https://testng.org/), [JUnit](https://junit.org/), [Cucumber](https://cucumber.io/) |
 | Evidence | [Allure Report](https://allurereport.org/) |
 | Optional visual providers | [OpenCV](https://opencv.org/), [Applitools](https://applitools.com/), Selenium Shutterbug |
-| Distribution | [Maven Central](https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine), [GitHub Container Registry](https://github.com/AutomatestHQ/shaft/pkgs/container/shaft-engine-mcp) |
+| Distribution | [Maven Central](https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine), [GitHub Container Registry](https://github.com/orgs/ShaftHQ/packages/container/package/shaft-engine-mcp) |
 
 The facade keeps test code on one entry point while the underlying libraries do
 the specialized work:
@@ -17809,7 +17809,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api.md
 | [`TerminalActions`](/shaft/reference/java-api/terminal-actions) | CLI & SSH | Local shell and authenticated SSH session runner with exit-code and stream evidence. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html) |
 | [`FileActions`](/shaft/reference/java-api/file-actions) | Files | Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html) |
 | [`SHAFT.Validations`](/shaft/reference/java-api/validations) | Assertions | Hard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html) |
-| [`SHAFT.Verifications`](/shaft/reference/java-api/verifications) | Soft Assertions | Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html) |
+| [`SHAFT.Verifications`](/shaft/reference/java-api/verifications) | Soft Assertions | Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()) |
 | [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html) |
 | [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html) |
 | [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |
@@ -18424,13 +18424,13 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/verifications.
 Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.
 
 - **Surface:** Soft Assertions
-- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html)
+- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat())
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()
 ```
 
 ## Related
@@ -20056,7 +20056,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |
 | allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |
 | allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |
-| allure.customLogo             | `https://github.com/AutomatestHQ/shaft/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |
+| allure.customLogo             | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_report_logo.png`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |
 | allure.customTitle            | `SHAFT-powered test report`                                                                                                                       | Any string                                                   | • Custom title displayed in the header of the generated Allure report.                                                                                              |
 | allure.realtimeMonitoring     | `false`                                                                                                                                          | `true`, `false`                                              | • Enables SHAFT-managed Allure 3 native real-time monitoring via `allure watch` while tests run. Ignored for Allure 2 or when the Allure CLI cannot be resolved.    |
 | allure.singleFile             | `true`                                                                                                                                           | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `singleFile` option. When `true`, the report is generated as a self-contained HTML file.                                      |

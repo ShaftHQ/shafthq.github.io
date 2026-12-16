@@ -10,13 +10,13 @@ Hub Index: https://docs.automatest.org/llms.txt
 Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.
 
 - **Surface:** Soft Assertions
-- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html)
+- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat())
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()
 ```
 
 ## Related
