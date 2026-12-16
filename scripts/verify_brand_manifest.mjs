@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
-const REQUIRED_BRANDS = ['shaft-engine', 'chaosengine', 'automatest'];
+const REQUIRED_BRANDS = ['shaft-engine', 'chaosengine', 'chaosterminal', 'automatest'];
 const REQUIRED_CLIENTS = [
   'claude-code',
   'codex',

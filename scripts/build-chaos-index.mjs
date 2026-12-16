@@ -150,5 +150,39 @@ if (isCli) {
   fs.mkdirSync(path.join(rootDir, 'static'), { recursive: true });
   fs.writeFileSync(path.join(rootDir, 'static/chaos-index.json'), payload, 'utf8');
   fs.writeFileSync(path.join(rootDir, 'static/autobot-index.json'), payload, 'utf8');
+
+  // Emit backward-compatible shaft-mcp GuideService index (search-index-docs-default-current.json)
+  const mcpDocuments = [];
+  const invertedMap = new Map();
+  const addPostings = (docId, field, rawText) => {
+    const tokens = String(rawText || '').toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 1);
+    for (const tok of new Set(tokens)) {
+      if (!invertedMap.has(tok)) invertedMap.set(tok, {});
+      const entry = invertedMap.get(tok);
+      if (!entry[field]) entry[field] = {};
+      entry[field][docId] = 1;
+    }
+  };
+  chunks.forEach((ch, idx) => {
+    if (ch.product !== 'shaft_engine' && ch.product !== 'chaosengine') return;
+    const docId = String(idx + 1);
+    const sectionRoute = ch.anchor ? `${ch.route}#${ch.anchor}` : ch.route;
+    mcpDocuments.push({
+      id: docId,
+      pageTitle: ch.title,
+      sectionTitle: ch.heading || ch.title,
+      sectionRoute,
+      canonicalRoute: ch.anchor ? `${ch.route}#${ch.anchor}` : ch.route,
+    });
+    addPostings(docId, 'title', `${ch.title} ${ch.heading || ''}`);
+    addPostings(docId, 'tags', (ch.keywords || []).join(' '));
+    addPostings(docId, 'content', ch.text);
+  });
+  const invertedIndex = Array.from(invertedMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  fs.writeFileSync(
+    path.join(rootDir, 'static/search-index-docs-default-current.json'),
+    JSON.stringify({ documents: mcpDocuments, index: { invertedIndex } }) + '\n',
+    'utf8',
+  );
   console.log(`Wrote ${chunks.length} chunks to static/chaos-index.json and static/autobot-index.json.`);
 }

@@ -3,63 +3,67 @@
   "portal": "ShaftHQ Open-Source Engineering Hub",
   "sources": [
     "ShaftHQ/shafthq.github.io",
+    "AutomatestHQ/shaft",
     "AutomatestHQ/chaos-engine",
-    "MohabMohie/video-producer"
+    "AutomatestHQ/chaos-terminal",
+    "MohabMohie/chaos-cut"
   ],
   "brands": {
     "shaft-engine": {
       "id": "shaft-engine",
       "display_name": "SHAFT Engine",
-      "geometry": "atlantic-evidence-v2",
+      "geometry": "shaft-monochrome-v1",
+      "canonical_raster_light": "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_standard.png",
+      "canonical_raster_dark": "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white.png",
       "assets": {
         "symbol_dark": {
           "relative_path": "img/brand/shaft-symbol-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "fa748674365a399b288435ea1f6220f44ee22a8234cbf71c1eb6443b4437f543",
+          "sha256": "35fdc2989d5bd42aaa2305c0da17b66e572d15e13fc23cb69f08fef0826dcec2",
           "viewBox": "0 0 1024 1024",
-          "recommended_plate": "#07111F",
+          "recommended_plate": "#06080D",
           "min_clear_space": "0.25w",
-          "data_geometry": "atlantic-evidence-v2",
+          "data_geometry": "shaft-monochrome-v1",
           "stand_ins_allowed": false
         },
         "symbol_light": {
           "relative_path": "img/brand/shaft-symbol-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "767ecceb355a18fdb8240443d5bee499d2fe5579cb16ef268deb2c06086a8fc2",
+          "sha256": "fa34cbcb858b6855c076d869407a6a6ca72afa5fa5ab6cbe735440ac5fe0f9c6",
           "viewBox": "0 0 1024 1024",
-          "recommended_plate": "#F5FDFF",
+          "recommended_plate": "#F2F7FF",
           "min_clear_space": "0.25w",
-          "data_geometry": "atlantic-evidence-v2",
+          "data_geometry": "shaft-monochrome-v1",
           "stand_ins_allowed": false
         },
         "lockup_dark": {
           "relative_path": "img/brand/shaft-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "77367ddc2c2e18d3a2e137a5cce237f21b3d3f2723c3d22ad6463d007f85a0a2",
+          "sha256": "b450cdc68a284940284f415a27cc397ee03572a08c5b1876e8002df1b2a74dc8",
           "viewBox": "0 0 2400 1024",
-          "recommended_plate": "#07111F",
+          "recommended_plate": "#06080D",
           "min_clear_space": "0.5h",
-          "data_geometry": "atlantic-evidence-v2",
+          "data_geometry": "shaft-monochrome-v1",
           "stand_ins_allowed": false
         },
         "lockup_light": {
           "relative_path": "img/brand/shaft-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "9333e8e20b1b88a89aa07177f84f920d893f7d9e3a51b0d51a6c610485155bef",
+          "sha256": "970dd63d7291e2eb661e992cef2d207f858e56698640ea71eb1a8a0386d4a437",
           "viewBox": "0 0 2400 1024",
-          "recommended_plate": "#F5FDFF",
+          "recommended_plate": "#F2F7FF",
           "min_clear_space": "0.5h",
-          "data_geometry": "atlantic-evidence-v2",
+          "data_geometry": "shaft-monochrome-v1",
           "stand_ins_allowed": false
         },
         "mark_adaptive": {
           "relative_path": "img/brand/shaft-mark-adaptive.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "8a8fa54eede5aa5cb6f5f18b82afd19ac59dfa224bf8e9f87a418c3be4551f37",
+          "sha256": "401c808d215b28f3a25297084024fddc2f6f86c2761d898a02d03fe03251e7a8",
           "viewBox": "0 0 1024 1024",
           "recommended_plate": "adaptive",
           "min_clear_space": "0.25w",
-          "data_geometry": "atlantic-evidence-v2",
+          "data_geometry": "shaft-monochrome-v1",
           "stand_ins_allowed": false
         }
       }
@@ -208,6 +212,64 @@
           "recommended_plate": "#FFFFFF",
           "min_clear_space": "1h",
           "raw_on_dark_forbidden": true,
+          "stand_ins_allowed": false
+        }
+      }
+    },
+    "chaosterminal": {
+      "id": "chaosterminal",
+      "display_name": "ChaosTerminal",
+      "geometry": "quantum-mandate-v4",
+      "canonical_apk_icon": "AutomatestHQ/chaos-terminal/android-app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "assets": {
+        "symbol_primary": {
+          "relative_path": "img/brand/chaosterminal-symbol-primary.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "13081f84f23c4138227802de457419677c41c48293820c1acd5004bdd964030e",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "symbol_dark": {
+          "relative_path": "img/brand/chaosterminal-symbol-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "78b78756507eba0e91c56a0f62fb58240bd8ed97c915b3cb627424861492cb9e",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "symbol_light": {
+          "relative_path": "img/brand/chaosterminal-symbol-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "0d8dc294bf59cb315c7f7a9eb2443ca25268bbc79c9a580364fe86993b011fe9",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#F2F7FF",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "lockup_dark": {
+          "relative_path": "img/brand/chaosterminal-lockup-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "e786eeb7727e1285a855b77c300767cc1dcaab381261adf2d3c903d9df06df7f",
+          "viewBox": "0 0 2400 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.5h",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "lockup_light": {
+          "relative_path": "img/brand/chaosterminal-lockup-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "8dfd7856d8595af324368f284b6e2b187c4889d1b7e012d5f0d8ef4ddc2726e2",
+          "viewBox": "0 0 2400 1024",
+          "recommended_plate": "#F2F7FF",
+          "min_clear_space": "0.5h",
+          "data_geometry": "quantum-mandate-v4",
           "stand_ins_allowed": false
         }
       }
