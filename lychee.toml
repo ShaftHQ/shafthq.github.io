@@ -5,7 +5,7 @@
 scheme = ["https", "http"]
 # Resolve root-relative links (/docs/..) against the site; the exclude list
 # below then skips them because the Docusaurus build already checks them.
-base_url = "https://shafthq.github.io"
+base_url = "https://docs.automatest.org"
 max_retries = 5
 retry_wait_time = 10
 timeout = 30

@@ -162,14 +162,14 @@ export default function ChaosDock(): React.JSX.Element {
 
   const copyAsAgentPrompt = useCallback(async (turnIdx: number, question: string, turn: ChatTurn) => {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
-    const mdLinks = (turn.sources || []).map((s) => `- https://shafthq.github.io${s.mdUrl} (${s.title})`).join('\n');
+    const mdLinks = (turn.sources || []).map((s) => `- https://docs.automatest.org${s.mdUrl} (${s.title})`).join('\n');
     try {
       await navigator.clipboard.writeText(
         [
           `Objective: ${question}`,
           '',
           'Read these canonical ShaftHQ Markdown specs first:',
-          mdLinks || '- https://shafthq.github.io/llms.txt',
+          mdLinks || '- https://docs.automatest.org/llms.txt',
           '',
           'Chaos Architect Reference Guidance:',
           turn.text,

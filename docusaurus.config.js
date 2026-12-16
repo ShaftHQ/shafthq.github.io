@@ -2,7 +2,7 @@
 const { themes } = require('prism-react-renderer');
 const rehypeTableRegion = require('./src/plugins/rehype-table-region');
 
-const SITE_URL = 'https://shafthq.github.io';
+const SITE_URL = 'https://docs.automatest.org';
 const siteAsset = (assetPath) => new URL(assetPath, SITE_URL).toString();
 
 // Prism token colors below WCAG 4.5:1 on code backgrounds are darkened/lightened

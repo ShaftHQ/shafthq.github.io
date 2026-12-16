@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE_URL = 'https://shafthq.github.io';
+const SITE_URL = 'https://docs.automatest.org';
 const EXCLUDED_SEGMENTS = new Set(['archive', 'superpowers', 'node_modules', '.git', '.docusaurus', 'build']);
 
 export function stripMdxImportsForMirror(rawMarkdown) {
@@ -125,7 +125,7 @@ export function expandMirrorMarkdown(rawMarkdown, snippetsMap = new Map()) {
 }
 
 export function generateHubLlmsTxt() {
-  return `# ShaftHQ Open-Source Engineering Hub (${SITE_URL})
+  return `# Automatest Open-Source Engineering Hub (${SITE_URL})
 
 > Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10+ AI hosts) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
 
