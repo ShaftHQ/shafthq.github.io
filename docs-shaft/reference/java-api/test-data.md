@@ -10,13 +10,13 @@ keywords: [SHAFT.TestData, Test Data, Java 25, SHAFT Engine]
 Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.
 
 - **Surface:** Test Data
-- **JavaDoc:** [SHAFT.TestData JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.TestData.html)
+- **JavaDoc:** [SHAFT.TestData JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.TestData
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.TestData.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html
 ```
 
 ## Related

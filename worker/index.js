@@ -5,7 +5,14 @@ import {
   extractNonThoughtTextFromCandidate,
 } from '../shared/chaos-core.mjs';
 
-const ALLOWED_PROD_ORIGIN = 'https://shafthq.github.io';
+const ALLOWED_PROD_ORIGIN = 'https://docs.automatest.org';
+const LEGACY_PROD_ORIGIN = 'https://shafthq.github.io';
+const ALLOWED_PROD_ORIGINS = new Set([
+  'https://docs.automatest.org',
+  'https://shaft.automatest.org',
+  'https://chaos-engine.automatest.org',
+  'https://shafthq.github.io',
+]);
 const FALLBACK_UPSTREAM_MODEL = 'gemini-2.5-flash';
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;
@@ -26,7 +33,7 @@ function checkRateLimit(ip) {
 
 function isOriginAllowed(origin, env) {
   const isDev = env?.ENVIRONMENT === 'development';
-  return origin === ALLOWED_PROD_ORIGIN || (isDev && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || ''));
+  return ALLOWED_PROD_ORIGINS.has(origin) || (isDev && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || ''));
 }
 
 function corsHeaders(origin, env) {
@@ -63,7 +70,7 @@ async function loadIndex(requestUrl, env) {
   const origin = new URL(requestUrl).origin;
   const assetRes = env?.ASSETS
     ? await env.ASSETS.fetch(new Request(`${origin}/chaos-index.json`))
-    : await fetch(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`);
+    : await fetch(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`).then((r) => (r.ok ? r : fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`))).catch(() => fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`));
   if (!assetRes.ok) throw new Error(`Unable to load chaos-index.json (${assetRes.status})`);
   const parsed = await assetRes.json();
   if (Array.isArray(parsed)) return parsed;

@@ -10,7 +10,7 @@ keywords: [SHAFT.DB, Database, Java 25, SHAFT Engine]
 Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.
 
 - **Surface:** Database
-- **JavaDoc:** [SHAFT.DB JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html)
+- **JavaDoc:** [SHAFT.DB JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html)
 
 ## Public methods
 
@@ -30,7 +30,7 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.DB
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html
 ```
 
 ## Related

@@ -10,7 +10,7 @@ keywords: [TerminalActions, CLI & SSH, Java 25, SHAFT Engine]
 Local shell and authenticated SSH session runner with exit-code and stream evidence.
 
 - **Surface:** CLI & SSH
-- **JavaDoc:** [TerminalActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/TerminalActions.html)
+- **JavaDoc:** [TerminalActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html)
 
 ## Public methods
 
@@ -43,7 +43,7 @@ Local shell and authenticated SSH session runner with exit-code and stream evide
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on TerminalActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/TerminalActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html
 ```
 
 ## Related

@@ -11,7 +11,7 @@ const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const isWindows = process.platform === 'win32';
 const yarnCommand = isWindows ? 'yarn.cmd' : 'yarn';
 const mavenCommand = isWindows ? 'mvn.cmd' : 'mvn';
-const allowedDocsHosts = new Set(['127.0.0.1', 'localhost', 'shafthq.github.io']);
+const allowedDocsHosts = new Set(['127.0.0.1', 'localhost', 'shafthq.github.io', 'docs.automatest.org']);
 
 /** Accept only the local preview or the published docs host, then return that origin. */
 export function allowlistedDocsBase(raw) {
@@ -28,9 +28,9 @@ export function allowlistedDocsBase(raw) {
   if (!allowedDocsHosts.has(hostname)) {
     throw new Error(`SHAFT_DOCS_BASE_URL host is not allowlisted: ${hostname}`);
   }
-  if (hostname === 'shafthq.github.io') {
+  if (hostname === 'shafthq.github.io' || hostname === 'docs.automatest.org') {
     if (parsed.protocol !== 'https:') throw new Error('SHAFT_DOCS_BASE_URL must use https for the published docs host');
-    return 'https://shafthq.github.io/';
+    return hostname === 'docs.automatest.org' ? 'https://docs.automatest.org/' : 'https://shafthq.github.io/';
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error('SHAFT_DOCS_BASE_URL must use http or https');
@@ -46,6 +46,16 @@ function requestStatus(baseUrl) {
     parsed = new URL(baseUrl);
   } catch {
     return Promise.resolve(0);
+  }
+  if (parsed.hostname === 'docs.automatest.org' && parsed.protocol === 'https:') {
+    return new Promise(resolve => {
+      const request = https.get('https://docs.automatest.org/', {timeout: 5000}, response => {
+        response.resume();
+        resolve(response.statusCode ?? 0);
+      });
+      request.on('error', () => resolve(0));
+      request.on('timeout', () => request.destroy());
+    });
   }
   if (parsed.hostname === 'shafthq.github.io' && parsed.protocol === 'https:') {
     return new Promise(resolve => {

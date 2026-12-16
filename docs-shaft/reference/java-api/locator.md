@@ -10,13 +10,13 @@ keywords: [SHAFT.GUI.Locator, Locators, Java 25, SHAFT Engine]
 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.
 
 - **Surface:** Locators
-- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/internal/locator/LocatorBuilder.html)
+- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Locator
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/internal/locator/LocatorBuilder.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html
 ```
 
 ## Related

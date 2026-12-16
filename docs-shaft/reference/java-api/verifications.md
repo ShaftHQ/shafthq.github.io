@@ -10,13 +10,13 @@ keywords: [SHAFT.Verifications, Soft Assertions, Java 25, SHAFT Engine]
 Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.
 
 - **Surface:** Soft Assertions
-- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Verifications.html)
+- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Verifications.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html
 ```
 
 ## Related

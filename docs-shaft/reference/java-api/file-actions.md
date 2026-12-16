@@ -10,7 +10,7 @@ keywords: [FileActions, Files, Java 25, SHAFT Engine]
 Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs.
 
 - **Surface:** Files
-- **JavaDoc:** [FileActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/FileActions.html)
+- **JavaDoc:** [FileActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html)
 
 ## Public methods
 
@@ -42,7 +42,7 @@ Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and 
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on FileActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/FileActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html
 ```
 
 ## Related

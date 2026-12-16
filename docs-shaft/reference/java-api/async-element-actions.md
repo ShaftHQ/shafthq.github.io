@@ -10,13 +10,13 @@ keywords: [AsyncElementActions, Web, Java 25, SHAFT Engine]
 Non-blocking parallel DOM actions and event-driven synchronization.
 
 - **Surface:** Web
-- **JavaDoc:** [AsyncElementActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AsyncElementActions.html)
+- **JavaDoc:** [AsyncElementActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on AsyncElementActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AsyncElementActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html
 ```
 
 ## Related

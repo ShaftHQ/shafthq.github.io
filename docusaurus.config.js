@@ -270,7 +270,7 @@ async function createConfigAsync() {
             { to: '/chaos/agents/', label: 'AI Agents', position: 'left' },
             { to: '/blog', label: 'Blog', position: 'left' },
             {
-              href: 'https://shafthq.github.io/SHAFT_ENGINE/',
+              href: 'https://automatesthq.github.io/shaft/',
               label: 'JavaDocs',
               position: 'right',
               target: '_blank',

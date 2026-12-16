@@ -10,13 +10,13 @@ keywords: [AlertActions, Web, Java 25, SHAFT Engine]
 Native JavaScript alert, confirm, and prompt inspection and dismissal.
 
 - **Surface:** Web
-- **JavaDoc:** [AlertActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AlertActions.html)
+- **JavaDoc:** [AlertActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on AlertActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AlertActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html
 ```
 
 ## Related
