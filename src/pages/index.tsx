@@ -309,10 +309,12 @@ function CopyCodeRow({ code }: { code: string }) {
       <button
         type="button"
         className={`${styles.copyBtn} ${copied ? styles.copyBtnCopied : ''}`}
-        onClick={copy}
-        aria-live="polite">
+        onClick={copy}>
         {copied ? 'Copied' : 'Copy'}
       </button>
+      <span className={styles.srOnly} role="status" aria-live="polite">
+        {copied ? 'Copied to clipboard' : ''}
+      </span>
     </div>
   );
 }
@@ -661,7 +663,7 @@ function HomeMain(): React.JSX.Element {
               </video>
             </div>
             <div className={styles.evidenceGrid} style={{ marginTop: '1.5rem' }}>
-              <div className={styles.evidenceCard}>
+              <div className={styles.evidenceCard} data-product="chaos">
                 <h3>ChaosEngine 5-Minute Install</h3>
                 <figure className={styles.diagramFigure}>
                   <img
@@ -683,7 +685,7 @@ function HomeMain(): React.JSX.Element {
                   Open ChaosEngine Walkthrough <span className={styles.ctaArrow} aria-hidden="true">→</span>
                 </Link>
               </div>
-              <div className={styles.evidenceCard}>
+              <div className={styles.evidenceCard} data-product="shaft">
                 <h3>SHAFT 3-Line Java 25 to Allure 3</h3>
                 <figure className={styles.diagramFigure}>
                   <img

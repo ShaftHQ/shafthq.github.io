@@ -79,6 +79,10 @@
 .secondaryCta:hover .ctaArrow {
   transform: translateX(3px);
 }
+:global([dir='rtl']) .primaryCta:hover .ctaArrow,
+:global([dir='rtl']) .secondaryCta:hover .ctaArrow {
+  transform: translateX(-3px);
+}
 .primaryCta {
   background: var(--b-accent);
   color: var(--b-on-accent, #FFFFFF);
@@ -99,7 +103,7 @@
 }
 .secondaryCta:hover {
   color: var(--b-accent);
-  background: rgba(var(--site-color-primary-rgb), 0.1);
+  background: var(--b-surf);
   text-decoration: none;
   transform: translateY(-1px);
 }
@@ -233,6 +237,17 @@
 .copyBtnCopied {
   border-color: var(--b-pass);
   color: var(--b-pass);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 .panelCard {
   margin-top: 1rem;

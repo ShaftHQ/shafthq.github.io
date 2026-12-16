@@ -575,7 +575,7 @@ input[aria-label='Search']:focus-visible {
 
 .table-of-contents__link--active {
   font-weight: var(--site-font-weight-medium);
-  box-shadow: inset 2px 0 0 var(--ifm-color-primary);
+  border-inline-start: 2px solid var(--ifm-color-primary);
   padding-inline-start: 0.5rem;
 }
 
