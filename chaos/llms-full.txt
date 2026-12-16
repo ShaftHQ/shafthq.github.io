@@ -1,6 +1,6 @@
 # ChaosEngine Full Documentation
 
-> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (ShaftHQ/chaosengine-harness).
+> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (ShaftHQ/chaos-engine).
 
 ---
 
@@ -11,7 +11,7 @@ Markdown: https://shafthq.github.io/md/chaos.md
 
 # ChaosEngine overview
 
-ChaosEngine (`ShaftHQ/chaosengine-harness`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
+ChaosEngine (`ShaftHQ/chaos-engine`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
 
 :::info Disambiguation
 ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.
@@ -24,11 +24,11 @@ ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993
 Run the rootless installer from your workspace or home directory:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex
 ```
 
 Verify the installation with the deterministic doctor probe:
@@ -72,16 +72,16 @@ Markdown: https://shafthq.github.io/md/chaos/agents.md
 
 # ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-ChaosEngine (`ShaftHQ/chaosengine-harness`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
+ChaosEngine (`ShaftHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
 
 ## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}
 
 ```bash
 # macOS / Linux (default user scope; protects every workspace without git pollution)
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --yes
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --yes
 
 # Windows PowerShell
-irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex
 
 # Deterministic JSON health probe (expect status == "healthy", 20/20 checks)
 python3 ~/.local/share/chaos-engine/install.py doctor --project . --json
@@ -98,7 +98,7 @@ python3 .chaos-engine/tool.py stores refresh --if-stale
 
 ## 3. Do Not Hallucinate — Retired & Forbidden Patterns {/* #negative-guardrails */}
 
-- **Never reference `SHAFT_ENGINE/tree/main/chaos-engine`**: ChaosEngine lives exclusively in `https://github.com/ShaftHQ/chaosengine-harness`.
+- **Never reference `SHAFT_ENGINE/tree/main/chaos-engine`**: ChaosEngine lives exclusively in `https://github.com/ShaftHQ/chaos-engine`.
 - **Never reference `deja`**: `deja` was retired; managed stores are `graphify`, `mempalace`, and `memory` on `uv`-provisioned Python `3.14`.
 - **Never hand-edit `.chaos-engine/` core files or bloat `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`**: Host entry files are drift-checked thin pointers (`always-loaded-budget.json <= 9,500 B`); place user customizations in `.chaos-engine-user/` or `.chaos-engine.toml`.
 
@@ -197,7 +197,7 @@ A default ChaosEngine install gives you the lean core only. Extra skill packs sh
 ## Install and inspect add-ons
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-design-skills --with-shaft-engine-users
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --with-design-skills --with-shaft-engine-users
 python3 .chaos-engine/install.py addons --project . --json
 ```
 
@@ -318,7 +318,7 @@ ChaosEngine treats tests as behavioral contracts: agents are blocked from weaken
 Install the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-shaft-engine-users
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --with-shaft-engine-users
 ```
 
 ## Run the mechanical done gate
@@ -374,26 +374,26 @@ Markdown: https://shafthq.github.io/md/chaos/install/quickstart.md
 
 # Install quickstart
 
-Install ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaosengine-harness`, and runs `doctor`.
+Install ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaos-engine`, and runs `doctor`.
 
 ## Run the installer
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex
 ```
 
 Pass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --yes --hosts claude,codex,gemini
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --yes --hosts claude,codex,gemini
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1"))) -Yes -Hosts claude,codex -DryRun
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1"))) -Yes -Hosts claude,codex -DryRun
 ```
 
 :::info
@@ -696,7 +696,7 @@ flowchart TD
 <summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>
 
 - **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`
-- **Fix:** Re-run `irm https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
+- **Fix:** Re-run `irm https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
 </details>
 
 ## Run diagnostics
@@ -730,11 +730,11 @@ Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor heal
 Run the installer for your operating system:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex
 ```
 
 ## Step 2: Watch the real clean-account install

@@ -51,12 +51,12 @@
       "anchor": "bootstrap",
       "mdUrl": "/md/chaos/agents.md",
       "keywords": [
-        "ShaftHQ/chaosengine-harness",
+        "ShaftHQ/chaos-engine",
         "3.14",
         "/chaos/llms.txt",
         "/md/chaos/agents.md"
       ],
-      "text": "# ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}\n\nChaosEngine (`ShaftHQ/chaosengine-harness`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.\n\n## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}\n\n```bash\n# macOS / Linux (default user scope; protects every workspace without git pollution)\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash -s -- --yes\n\n# Windows PowerShell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\" | iex\n\n# Deterministic JSON health probe (expect status == \"healthy\", 20/20 checks)\npython3 ~/.local/share/chaos-engine/install.py doctor --project . --json\n```"
+      "text": "# ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}\n\nChaosEngine (`ShaftHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.\n\n## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}\n\n```bash\n# macOS / Linux (default user scope; protects every workspace without git pollution)\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash -s -- --yes\n\n# Windows PowerShell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1\" | iex\n\n# Deterministic JSON health probe (expect status == \"healthy\", 20/20 checks)\npython3 ~/.local/share/chaos-engine/install.py doctor --project . --json\n```"
     },
     {
       "id": "chaosengine-d1683f4cb307",
@@ -73,7 +73,7 @@
         "MemPalace",
         "@aictx/memory",
         "SHAFT_ENGINE/tree/main/chaos-engine",
-        "https://github.com/ShaftHQ/chaosengine-harness",
+        "https://github.com/ShaftHQ/chaos-engine",
         "deja",
         "graphify",
         "mempalace",
@@ -88,7 +88,7 @@
         ".chaos-engine-user/",
         ".chaos-engine.toml"
       ],
-      "text": "## 2. Mandatory Retrieval-Before-Edit Protocol {/* #retrieve-protocol */}\n\nBefore proposing architecture or modifying source files, query the three local context stores (`Graphify` AST call-graph, `MemPalace` episodic memory, and `@aictx/memory` decisions):\n\n```bash\npython3 .chaos-engine/tool.py retrieve --query \"<symbol, subsystem, or invariant>\" --project .\npython3 .chaos-engine/tool.py stores refresh --if-stale\n```\n\n## 3. Do Not Hallucinate — Retired & Forbidden Patterns {/* #negative-guardrails */}\n\n- **Never reference `SHAFT_ENGINE/tree/main/chaos-engine`**: ChaosEngine lives exclusively in `https://github.com/ShaftHQ/chaosengine-harness`.\n- **Never reference `deja`**: `deja` was retired; managed stores are `graphify`, `mempalace`, and `memory` on `uv`-provisioned Python `3.14`.\n- **Never hand-edit `.chaos-engine/` core files or bloat `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`**: Host entry files are drift-checked thin pointers (`always-loaded-budget.json <= 9,500 B`); place user customizations in `.chaos-engine-user/` or `.chaos-engine.toml`."
+      "text": "## 2. Mandatory Retrieval-Before-Edit Protocol {/* #retrieve-protocol */}\n\nBefore proposing architecture or modifying source files, query the three local context stores (`Graphify` AST call-graph, `MemPalace` episodic memory, and `@aictx/memory` decisions):\n\n```bash\npython3 .chaos-engine/tool.py retrieve --query \"<symbol, subsystem, or invariant>\" --project .\npython3 .chaos-engine/tool.py stores refresh --if-stale\n```\n\n## 3. Do Not Hallucinate — Retired & Forbidden Patterns {/* #negative-guardrails */}\n\n- **Never reference `SHAFT_ENGINE/tree/main/chaos-engine`**: ChaosEngine lives exclusively in `https://github.com/ShaftHQ/chaos-engine`.\n- **Never reference `deja`**: `deja` was retired; managed stores are `graphify`, `mempalace`, and `memory` on `uv`-provisioned Python `3.14`.\n- **Never hand-edit `.chaos-engine/` core files or bloat `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`**: Host entry files are drift-checked thin pointers (`always-loaded-budget.json <= 9,500 B`); place user customizations in `.chaos-engine-user/` or `.chaos-engine.toml`."
     },
     {
       "id": "chaosengine-4c6b98fff977",
@@ -175,7 +175,7 @@
         "--without-<name>",
         "-Without<Name>"
       ],
-      "text": "## Install and inspect add-ons\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash -s -- --with-design-skills --with-shaft-engine-users\npython3 .chaos-engine/install.py addons --project . --json\n```\n\nRemove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).\n\n## Related\n\n- [Install quickstart](/chaos/install/quickstart)\n- [Guide for testers and SDETs](/chaos/guides/testers-and-sdet)\n- [Installer CLI reference](/chaos/reference/installer-cli)"
+      "text": "## Install and inspect add-ons\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash -s -- --with-design-skills --with-shaft-engine-users\npython3 .chaos-engine/install.py addons --project . --json\n```\n\nRemove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).\n\n## Related\n\n- [Install quickstart](/chaos/install/quickstart)\n- [Guide for testers and SDETs](/chaos/guides/testers-and-sdet)\n- [Installer CLI reference](/chaos/reference/installer-cli)"
     },
     {
       "id": "chaosengine-acd57e3f4ef2",
@@ -262,7 +262,7 @@
       "keywords": [
         "shaft-engine-users"
       ],
-      "text": "# Guide for testers and SDETs\n\nChaosEngine treats tests as behavioral contracts: agents are blocked from weakening assertions or skipping suites to make checks appear green.\n\n## Add SHAFT Engine testing skills\n\nInstall the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash -s -- --with-shaft-engine-users\n```\n\n## Run the mechanical done gate\n\nBefore marking a delivery complete, verify the report against recorded test observations:\n\n```bash\npython3 .chaos-engine/tool.py pre-done REPORT.md --json\n```"
+      "text": "# Guide for testers and SDETs\n\nChaosEngine treats tests as behavioral contracts: agents are blocked from weakening assertions or skipping suites to make checks appear green.\n\n## Add SHAFT Engine testing skills\n\nInstall the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash -s -- --with-shaft-engine-users\n```\n\n## Run the mechanical done gate\n\nBefore marking a delivery complete, verify the report against recorded test observations:\n\n```bash\npython3 .chaos-engine/tool.py pre-done REPORT.md --json\n```"
     },
     {
       "id": "chaosengine-c0269dce1d36",
@@ -278,7 +278,7 @@
       "text": "## Related\n\n- [Add-on skill packs](/chaos/guides/addons)\n- [SHAFT Engine AI agent contract](/shaft/agents/)\n- [36 core skills catalog](/chaos/reference/skills-catalog)"
     },
     {
-      "id": "chaosengine-2cf3fdc20de9",
+      "id": "chaosengine-3f0ccb502da6",
       "product": "chaosengine",
       "surface": "documentation",
       "status": "current",
@@ -288,12 +288,12 @@
       "anchor": "",
       "mdUrl": "/md/chaos.md",
       "keywords": [
-        "ShaftHQ/chaosengine-harness",
+        "ShaftHQ/chaos-engine",
         "Graphify",
         "MemPalace",
         "Memory"
       ],
-      "text": "# ChaosEngine overview\n\nChaosEngine (`ShaftHQ/chaosengine-harness`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.\n\n:::info Disambiguation\nChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.\n:::\n\n![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)"
+      "text": "# ChaosEngine overview\n\nChaosEngine (`ShaftHQ/chaos-engine`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.\n\n:::info Disambiguation\nChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.\n:::\n\n![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)"
     },
     {
       "id": "chaosengine-4bb51db4aba2",
@@ -313,7 +313,7 @@
         "Memory",
         "python3 .chaos-engine/tool.py env-memory"
       ],
-      "text": "## Install in one command\n\nRun the rootless installer from your workspace or home directory:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\" | iex\n```\n\nVerify the installation with the deterministic doctor probe:\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\n```\n\n## Five pillars\n\n| Pillar | Purpose | Runtime Command |\n| :--- | :--- | :--- |\n| `caveman=ultra` | Dense fragments between agents; clear prose for humans | Set in session state |\n| `ponytail=ultra` | Smallest change inside the design boundary | Set in session state |\n| `Graphify` | AST symbol and call-graph index before broad search | `python3 .chaos-engine/tool.py graphify query \"<symbol>\"` |\n| `MemPalace` | Episodic session recall across prior decisions | `python3 .chaos-engine/tool.py mempalace search \"<topic>\"` |\n| `Memory` | Durable typed rules and environment memory | `python3 .chaos-engine/tool.py env-memory` |"
+      "text": "## Install in one command\n\nRun the rootless installer from your workspace or home directory:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1\" | iex\n```\n\nVerify the installation with the deterministic doctor probe:\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\n```\n\n## Five pillars\n\n| Pillar | Purpose | Runtime Command |\n| :--- | :--- | :--- |\n| `caveman=ultra` | Dense fragments between agents; clear prose for humans | Set in session state |\n| `ponytail=ultra` | Smallest change inside the design boundary | Set in session state |\n| `Graphify` | AST symbol and call-graph index before broad search | `python3 .chaos-engine/tool.py graphify query \"<symbol>\"` |\n| `MemPalace` | Episodic session recall across prior decisions | `python3 .chaos-engine/tool.py mempalace search \"<topic>\"` |\n| `Memory` | Durable typed rules and environment memory | `python3 .chaos-engine/tool.py env-memory` |"
     },
     {
       "id": "chaosengine-569cea3827b0",
@@ -354,7 +354,7 @@
       "keywords": [
         "uv",
         "3.14",
-        "ShaftHQ/chaosengine-harness",
+        "ShaftHQ/chaos-engine",
         "doctor",
         "--hosts",
         "-Hosts",
@@ -369,7 +369,7 @@
         "%LOCALAPPDATA%\\chaos-engine",
         "%APPDATA%\\chaos-engine"
       ],
-      "text": "# Install quickstart\n\nInstall ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaosengine-harness`, and runs `doctor`.\n\n## Run the installer\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\" | iex\n```\n\nPass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash -s -- --yes --hosts claude,codex,gemini\n```\n\n```powershell\n& ([scriptblock]::Create((irm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\"))) -Yes -Hosts claude,codex -DryRun\n```\n\n:::info\nEven with `--scope project`, ChaosEngine stores rootless `uv` toolchains and offline payload caches outside the repository under `~/.cache/chaos-engine` and `~/.local/share/chaos-engine` on Linux, `~/Library/Caches/chaos-engine` and `~/Library/Application Support/chaos-engine` on macOS, or `%LOCALAPPDATA%\\chaos-engine` and `%APPDATA%\\chaos-engine` on Windows.\n:::"
+      "text": "# Install quickstart\n\nInstall ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `ShaftHQ/chaos-engine`, and runs `doctor`.\n\n## Run the installer\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1\" | iex\n```\n\nPass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash -s -- --yes --hosts claude,codex,gemini\n```\n\n```powershell\n& ([scriptblock]::Create((irm \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1\"))) -Yes -Hosts claude,codex -DryRun\n```\n\n:::info\nEven with `--scope project`, ChaosEngine stores rootless `uv` toolchains and offline payload caches outside the repository under `~/.cache/chaos-engine` and `~/.local/share/chaos-engine` on Linux, `~/Library/Caches/chaos-engine` and `~/Library/Application Support/chaos-engine` on macOS, or `%LOCALAPPDATA%\\chaos-engine` and `%APPDATA%\\chaos-engine` on Windows.\n:::"
     },
     {
       "id": "chaosengine-eead7db61aea",
@@ -686,7 +686,7 @@
         ".chaos-engine-state/failure-report.txt",
         "3.14"
       ],
-      "text": "# ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}\n\n```mermaid\nflowchart TD\n  A[\"ChaosEngine Install or Hook Alert\"] --> B{\"Symptom Signature?\"}\n  B -->|\"graphify: stale (non-git fingerprint)\"| C[\"Run install.py repair --project . --component graphify\"]\n  B -->|\"Python < 3.14 or hook-python missing\"| D[\"Run install.py repair --project . (uv rootless Python 3.14)\"]\n  B -->|\"always-loaded-budget > 9500 B\"| E[\"Move detailed guidance into skills/<name>/references/*.md\"]\n  B -->|\"Stale hook_daemon worker after upgrade\"| F[\"Run install.py upgrade --project . (reaps POSIX/Win workers)\"]\n```\n\n<details>\n<summary><strong>1. <code>graphify: stale - indexed=... requested=... (non-git fingerprint)</code></strong></summary>\n\n- **Probe:** `python3 .chaos-engine/install.py doctor --project . --json`\n- **Root Cause:** Workspace files changed in a non-git directory after the initial `graphify-out` content digest was stamped.\n- **Fix:** `python3 .chaos-engine/install.py repair --project . --component graphify` (or `python3 .chaos-engine/tool.py stores refresh --if-stale`).\n</details>\n\n<details>\n<summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>\n\n- **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`\n- **Fix:** Re-run `irm https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space."
+      "text": "# ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}\n\n```mermaid\nflowchart TD\n  A[\"ChaosEngine Install or Hook Alert\"] --> B{\"Symptom Signature?\"}\n  B -->|\"graphify: stale (non-git fingerprint)\"| C[\"Run install.py repair --project . --component graphify\"]\n  B -->|\"Python < 3.14 or hook-python missing\"| D[\"Run install.py repair --project . (uv rootless Python 3.14)\"]\n  B -->|\"always-loaded-budget > 9500 B\"| E[\"Move detailed guidance into skills/<name>/references/*.md\"]\n  B -->|\"Stale hook_daemon worker after upgrade\"| F[\"Run install.py upgrade --project . (reaps POSIX/Win workers)\"]\n```\n\n<details>\n<summary><strong>1. <code>graphify: stale - indexed=... requested=... (non-git fingerprint)</code></strong></summary>\n\n- **Probe:** `python3 .chaos-engine/install.py doctor --project . --json`\n- **Root Cause:** Workspace files changed in a non-git directory after the initial `graphify-out` content digest was stamped.\n- **Fix:** `python3 .chaos-engine/install.py repair --project . --component graphify` (or `python3 .chaos-engine/tool.py stores refresh --if-stale`).\n</details>\n\n<details>\n<summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>\n\n- **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`\n- **Fix:** Re-run `irm https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space."
     },
     {
       "id": "chaosengine-64a1780a447e",
@@ -712,7 +712,7 @@
       "anchor": "step-2-watch-the-real-clean-account-install",
       "mdUrl": "/md/chaos/walkthroughs/first-5-minutes.md",
       "keywords": [],
-      "text": "# First 5 minutes with ChaosEngine\n\nFollow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.\n\n![ChaosEngine 5-minute install animated terminal walkthrough](/img/walkthroughs/chaos-first-5-min-install-animated.svg)\n\n## Step 1: Run the installer\n\nRun the installer for your operating system:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1\" | iex\n```\n\n## Step 2: Watch the real clean-account install\n\n<video\n  controls\n  preload=\"none\"\n  poster=\"/video/chaosengine-install/poster.png\"\n  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--b-line)' }}>\n  <source src=\"/video/chaosengine-install/master-1080p.mp4\" type=\"video/mp4\" />\n  <track\n    kind=\"captions\"\n    src=\"/video/chaosengine-install/master-1080p.en.vtt\"\n    srcLang=\"en\"\n    label=\"English\"\n    default\n  />\n</video>"
+      "text": "# First 5 minutes with ChaosEngine\n\nFollow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.\n\n![ChaosEngine 5-minute install animated terminal walkthrough](/img/walkthroughs/chaos-first-5-min-install-animated.svg)\n\n## Step 1: Run the installer\n\nRun the installer for your operating system:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1\" | iex\n```\n\n## Step 2: Watch the real clean-account install\n\n<video\n  controls\n  preload=\"none\"\n  poster=\"/video/chaosengine-install/poster.png\"\n  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--b-line)' }}>\n  <source src=\"/video/chaosengine-install/master-1080p.mp4\" type=\"video/mp4\" />\n  <track\n    kind=\"captions\"\n    src=\"/video/chaosengine-install/master-1080p.en.vtt\"\n    srcLang=\"en\"\n    label=\"English\"\n    default\n  />\n</video>"
     },
     {
       "id": "chaosengine-25cacef96a84",
@@ -19230,7 +19230,7 @@
         ".claude/settings.json",
         "enabledPlugins"
       ],
-      "text": "# Agent tooling\n\n## Goal\n\nOne page to (re)install, operate, and update the third-party tools that back\nagent-assisted SHAFT maintenance. Repository guidance (`AGENTS.md`,\n`CONTRIBUTING.md`) references this runbook instead of restating it.\n\n## Inventory\n\n| Tool | Role | Install source |\n|---|---|---|\n| memory CLI | Durable repo memory in `.memory/` | npm `@aictx/memory@0.1.55` (pin in `scripts/ci/validate_agent_setup.py`) |\n| gbrain | Semantic repo index, knowledge graph, MCP server | Local git checkout, built with Bun |\n| gbrain-ollama | Embedding backend for gbrain | Docker `ollama/ollama` + `nomic-embed-text` model |\n| graphify | Deterministic repository map (structure queries, pre-search file selection) | Repository controller using an isolated uv tool environment |\n| context7 | Post-cutoff library docs MCP | `npx @upstash/context7-mcp` (project `.mcp.json`) |\n| maven-tools-mcp | Live Maven Central facts MCP | Optional receipt-pinned Java 25 JAR in an installer-owned shared cache discovered by the [ChaosEngine installer](https://github.com/ShaftHQ/chaosengine-harness/blob/main/shaft/install.md#optional-native-maven-tools-mcp) |\n| ChaosEngine add-ons | Opt-in `shaft-core-developers`, `shaft-engine-users`, and `design-skills` bundles (never installed by default) | `--with-<name>` installer flags; see [Add optional ChaosEngine skills](/chaos/guides/addons) |\n| Claude Code plugins | jdtls-lsp, frontend-design, mcp-server-dev | Auto-installed from `.claude/settings.json` `enabledPlugins` |"
+      "text": "# Agent tooling\n\n## Goal\n\nOne page to (re)install, operate, and update the third-party tools that back\nagent-assisted SHAFT maintenance. Repository guidance (`AGENTS.md`,\n`CONTRIBUTING.md`) references this runbook instead of restating it.\n\n## Inventory\n\n| Tool | Role | Install source |\n|---|---|---|\n| memory CLI | Durable repo memory in `.memory/` | npm `@aictx/memory@0.1.55` (pin in `scripts/ci/validate_agent_setup.py`) |\n| gbrain | Semantic repo index, knowledge graph, MCP server | Local git checkout, built with Bun |\n| gbrain-ollama | Embedding backend for gbrain | Docker `ollama/ollama` + `nomic-embed-text` model |\n| graphify | Deterministic repository map (structure queries, pre-search file selection) | Repository controller using an isolated uv tool environment |\n| context7 | Post-cutoff library docs MCP | `npx @upstash/context7-mcp` (project `.mcp.json`) |\n| maven-tools-mcp | Live Maven Central facts MCP | Optional receipt-pinned Java 25 JAR in an installer-owned shared cache discovered by the [ChaosEngine installer](https://github.com/ShaftHQ/chaos-engine/blob/main/docs/install.md#optional-native-maven-tools-mcp) |\n| ChaosEngine add-ons | Opt-in `shaft-core-developers`, `shaft-engine-users`, and `design-skills` bundles (never installed by default) | `--with-<name>` installer flags; see [Add optional ChaosEngine skills](/chaos/guides/addons) |\n| Claude Code plugins | jdtls-lsp, frontend-design, mcp-server-dev | Auto-installed from `.claude/settings.json` `enabledPlugins` |"
     },
     {
       "id": "ecosystem_shared-dab4a75412c5",
@@ -19450,7 +19450,7 @@
         "enabledPlugins",
         "extraKnownMarketplaces"
       ],
-      "text": "caches report `stale`. In either degraded mode, continue with live files and\ntargeted `rg` instead of treating the map as current evidence or starting\nmaintenance.\n\nThe daily `graphify-refresh` Scheduled Task uses the same controller and safety\nrules. See the\n[repository-map runbook](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/tools/repository-map/README.md)\nfor the executable shared-cache contract.\n\n## MCP servers and plugins\n\nContext7 is project-scoped in SHAFT_ENGINE `.mcp.json` and runs through `npx`,\nso it needs Node. ChaosEngine installs its own pinned Node.js 24.19.0 and does\nnot depend on ambient Node, npm, or Python after installation. Maven Tools is\nan optional native Java 25 server: the\n[ChaosEngine installer](https://github.com/ShaftHQ/chaosengine-harness/blob/main/shaft/install.md#optional-native-maven-tools-mcp)\ndiscovers a verified, receipt-pinned JAR and writes the project host entries.\nIt omits those entries when no verified runtime is installed; Docker is not\nrequired. The gbrain MCP server is user-scoped (`~/.claude.json`): `gbrain\nserve` over stdio. Claude Code plugins install themselves from\n`.claude/settings.json` `enabledPlugins`/`extraKnownMarketplaces` on first\nsession start."
+      "text": "caches report `stale`. In either degraded mode, continue with live files and\ntargeted `rg` instead of treating the map as current evidence or starting\nmaintenance.\n\nThe daily `graphify-refresh` Scheduled Task uses the same controller and safety\nrules. See the\n[repository-map runbook](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/tools/repository-map/README.md)\nfor the executable shared-cache contract.\n\n## MCP servers and plugins\n\nContext7 is project-scoped in SHAFT_ENGINE `.mcp.json` and runs through `npx`,\nso it needs Node. ChaosEngine installs its own pinned Node.js 24.19.0 and does\nnot depend on ambient Node, npm, or Python after installation. Maven Tools is\nan optional native Java 25 server: the\n[ChaosEngine installer](https://github.com/ShaftHQ/chaos-engine/blob/main/docs/install.md#optional-native-maven-tools-mcp)\ndiscovers a verified, receipt-pinned JAR and writes the project host entries.\nIt omits those entries when no verified runtime is installed; Docker is not\nrequired. The gbrain MCP server is user-scoped (`~/.claude.json`): `gbrain\nserve` over stdio. Claude Code plugins install themselves from\n`.claude/settings.json` `enabledPlugins`/`extraKnownMarketplaces` on first\nsession start."
     },
     {
       "id": "ecosystem_shared-607aad14071c",

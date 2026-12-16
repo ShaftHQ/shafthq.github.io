@@ -16,11 +16,11 @@ Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor heal
 Run the installer for your operating system:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex
 ```
 
 ## Step 2: Watch the real clean-account install

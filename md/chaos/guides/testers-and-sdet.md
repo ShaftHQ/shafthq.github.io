@@ -14,7 +14,7 @@ ChaosEngine treats tests as behavioral contracts: agents are blocked from weaken
 Install the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-shaft-engine-users
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --with-shaft-engine-users
 ```
 
 ## Run the mechanical done gate
