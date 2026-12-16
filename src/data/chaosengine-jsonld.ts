@@ -12,12 +12,12 @@ export const CHAOSENGINE_DISAMBIGUATION_AR =
 export const CHAOSENGINE_DISAMBIGUATION =
   'ChaosEngine is not The Chaos Engine, the 1993 Bitmap Brothers video game, and it is not chaos-engineering or fault-injection tooling.';
 const DESCRIPTION =
-  'An MIT-licensed provider-neutral Python 3.14 AI agent harness (portable working contract for coding agents). Installs canonical skills, host adapters, and verified local tooling for Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode without tying a project to one model or client. Ships in ShaftHQ/chaosengine-harness. ' +
+  'An MIT-licensed provider-neutral Python 3.14 AI agent harness (portable working contract for coding agents). Installs canonical skills, host adapters, and verified local tooling for Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode without tying a project to one model or client. Ships in ShaftHQ/chaos-engine. ' +
   CHAOSENGINE_DISAMBIGUATION +
   ' ' +
   CHAOSENGINE_DISAMBIGUATION_AR;
 const PAGE = 'https://shafthq.github.io/chaos/';
-const SOURCE = 'https://github.com/ShaftHQ/chaosengine-harness';
+const SOURCE = 'https://github.com/ShaftHQ/chaos-engine';
 const ORG_REF = {'@id': SHAFT_ORGANIZATION['@id']};
 const PERSON_REF = {'@id': SHAFT_PERSON['@id']};
 
@@ -30,7 +30,7 @@ const chaosEngineJsonLd = {
       '@type': 'SoftwareApplication',
       '@id': `${PAGE}#software`,
       name: 'ChaosEngine',
-      alternateName: ['chaos-engine'],
+      alternateName: ['chaos-engine', 'chaosengine-harness'],
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Windows, macOS, Linux',
       description: DESCRIPTION,

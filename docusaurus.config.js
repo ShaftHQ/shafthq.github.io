@@ -276,7 +276,7 @@ async function createConfigAsync() {
               target: '_blank',
             },
             {
-              href: 'https://github.com/ShaftHQ/chaosengine-harness',
+              href: 'https://github.com/ShaftHQ/chaos-engine',
               label: 'Chaos Repo',
               position: 'right',
               target: '_blank',
@@ -328,7 +328,7 @@ async function createConfigAsync() {
               title: 'More',
               items: [
                 { label: 'Blog', to: '/blog' },
-                { label: 'ChaosEngine GitHub', href: 'https://github.com/ShaftHQ/chaosengine-harness' },
+                { label: 'ChaosEngine GitHub', href: 'https://github.com/ShaftHQ/chaos-engine' },
                 { label: 'SHAFT GitHub', href: 'https://github.com/ShaftHQ/SHAFT_ENGINE' },
                 { label: 'Releases', href: 'https://github.com/ShaftHQ/SHAFT_ENGINE/releases' },
                 { label: 'llms.txt', href: 'pathname:///llms.txt' },

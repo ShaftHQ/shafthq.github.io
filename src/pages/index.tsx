@@ -31,7 +31,7 @@ const CHAOS_ROLES: TabItem[] = [
     id: 'sdet',
     label: 'Testers & SDETs',
     summary: 'Run deterministic verification suites and enforce zero-relaxation test quality with SHAFT Engine add-on skills.',
-    code: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash -s -- --with-shaft-engine-users\npython3 .chaos-engine/install.py doctor --project . --json',
+    code: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --with-shaft-engine-users\npython3 .chaos-engine/install.py doctor --project . --json',
     guideTo: '/chaos/guides/testers-and-sdet',
     guideLabel: 'Tester & SDET Guide',
   },
@@ -120,7 +120,7 @@ const SHAFT_SURFACES: TabItem[] = [
 const PORTAL_FAQS = [
   {
     question: 'How do ChaosEngine and SHAFT Engine work together?',
-    answer: 'ChaosEngine (ShaftHQ/chaosengine-harness) governs SDLC planning, AST retrieval, and mechanical review gates across 10 AI hosts, while SHAFT Engine (ShaftHQ/SHAFT_ENGINE) provides Java 25 and shaft-mcp / shaft-cli v2 execution across 6 test surfaces.',
+    answer: 'ChaosEngine (ShaftHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across 10 AI hosts, while SHAFT Engine (ShaftHQ/SHAFT_ENGINE) provides Java 25 and shaft-mcp / shaft-cli v2 execution across 6 test surfaces.',
   },
   {
     question: 'What is the current SHAFT Engine BOM coordinate?',
@@ -128,7 +128,7 @@ const PORTAL_FAQS = [
   },
   {
     question: 'How do I install ChaosEngine without polluting git history?',
-    answer: 'Run the rootless user-scope installer from ShaftHQ/chaosengine-harness (install.sh or install.ps1). It provisions uv-managed Python 3.14, Graphify, MemPalace, Memory, and thin host adapters.',
+    answer: 'Run the rootless user-scope installer from ShaftHQ/chaos-engine (install.sh or install.ps1). It provisions uv-managed Python 3.14, Graphify, MemPalace, Memory, and thin host adapters.',
   },
   {
     question: 'Do legacy /docs/* URLs still resolve after the portal split?',
@@ -154,7 +154,7 @@ function buildPortalJsonLd() {
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Linux, macOS, Windows',
         license: 'https://opensource.org/licenses/MIT',
-        codeRepository: 'https://github.com/ShaftHQ/chaosengine-harness',
+        codeRepository: 'https://github.com/ShaftHQ/chaos-engine',
         url: 'https://shafthq.github.io/chaos/',
         description: 'Portable Python 3.14 SDLC agentic engineering harness across 10+ AI CLI and IDE hosts.',
       },
@@ -404,8 +404,8 @@ function HomeMain(): React.JSX.Element {
   const activeDiagram = diagrams.find((d) => d.id === zoomId) ?? null;
 
   const chaosSnippets: Record<'unix' | 'win' | 'doctor', string> = {
-    unix: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.sh" | bash',
-    win: 'irm "https://raw.githubusercontent.com/ShaftHQ/chaosengine-harness/main/install.ps1" | iex',
+    unix: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash',
+    win: 'irm "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.ps1" | iex',
     doctor: 'python3 .chaos-engine/install.py doctor --project .',
   };
   const shaftSnippets: Record<'java' | 'agentic' | 'bom', string> = {
