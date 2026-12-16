@@ -10,13 +10,13 @@ Hub Index: https://shafthq.github.io/llms.txt
 Hard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots.
 
 - **Surface:** Assertions
-- **JavaDoc:** [SHAFT.Validations JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Validations.html)
+- **JavaDoc:** [SHAFT.Validations JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.Validations
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Validations.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html
 ```
 
 ## Related

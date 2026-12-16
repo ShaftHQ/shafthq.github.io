@@ -364,7 +364,7 @@ api.post("serviceName").appendDefaultContentCharsetToContentTypeIfUndefined(fals
 
 See [Response Validations](/shaft/reference/actions/API/Response_Validations)
 for response assertions and the
-[JavaDocs](https://shafthq.github.io/SHAFT_ENGINE/) for API details.
+[JavaDocs](https://automatesthq.github.io/shaft/) for API details.
 
 ## GraphQL API Testing
 

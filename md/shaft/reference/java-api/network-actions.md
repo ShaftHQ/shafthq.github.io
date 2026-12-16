@@ -10,13 +10,13 @@ Hub Index: https://shafthq.github.io/llms.txt
 BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.
 
 - **Surface:** Web BiDi
-- **JavaDoc:** [NetworkActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/NetworkActions.html)
+- **JavaDoc:** [NetworkActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on NetworkActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/NetworkActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html
 ```
 
 ## Related

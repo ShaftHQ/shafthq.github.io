@@ -10,13 +10,13 @@ Hub Index: https://shafthq.github.io/llms.txt
 Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions.
 
 - **Surface:** Web & Mobile
-- **JavaDoc:** [ElementActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/ElementActions.html)
+- **JavaDoc:** [ElementActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on ElementActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/ElementActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html
 ```
 
 ## Related

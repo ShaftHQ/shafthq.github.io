@@ -10,13 +10,13 @@ Hub Index: https://shafthq.github.io/llms.txt
 Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().
 
 - **Surface:** Web & Mobile
-- **JavaDoc:** [SHAFT.GUI.WebDriver JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.WebDriver.html)
+- **JavaDoc:** [SHAFT.GUI.WebDriver JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.WebDriver
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.WebDriver.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html
 ```
 
 ## Related

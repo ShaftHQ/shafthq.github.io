@@ -10,13 +10,13 @@ Hub Index: https://shafthq.github.io/llms.txt
 Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.
 
 - **Surface:** Web
-- **JavaDoc:** [BrowserActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html)
+- **JavaDoc:** [BrowserActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on BrowserActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html
 ```
 
 ## Related

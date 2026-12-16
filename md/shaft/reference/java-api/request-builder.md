@@ -10,13 +10,13 @@ Hub Index: https://shafthq.github.io/llms.txt
 Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence.
 
 - **Surface:** API
-- **JavaDoc:** [RequestBuilder JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/api/RequestBuilder.html)
+- **JavaDoc:** [RequestBuilder JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on RequestBuilder
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/api/RequestBuilder.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html
 ```
 
 ## Related

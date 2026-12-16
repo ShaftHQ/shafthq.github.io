@@ -5882,7 +5882,7 @@
         "SHAFT.API.sendGraphQlRequest()",
         "Content-Type: application/json"
       ],
-      "text": "### Append Default Content Charset To Content Type If Undefined\nTells whether REST Assured should automatically append the content charset to the content-type header if not defined explicitly. Note that this does not affect multipart form data. Default is true.\n```java\nSHAFT.API api = new SHAFT.API(\"serviceURI\");\napi.post(\"serviceName\").appendDefaultContentCharsetToContentTypeIfUndefined(false);\n```\n<br/><br/>\n\nSee [Response Validations](/shaft/reference/actions/API/Response_Validations)\nfor response assertions and the\n[JavaDocs](https://shafthq.github.io/SHAFT_ENGINE/) for API details.\n\n## GraphQL API Testing\n\nSHAFT supports GraphQL requests through `SHAFT.API.sendGraphQlRequest()`. It builds a normal POST request with `Content-Type: application/json`, so headers, status codes, and response assertions use the same fluent chain."
+      "text": "### Append Default Content Charset To Content Type If Undefined\nTells whether REST Assured should automatically append the content charset to the content-type header if not defined explicitly. Note that this does not affect multipart form data. Default is true.\n```java\nSHAFT.API api = new SHAFT.API(\"serviceURI\");\napi.post(\"serviceName\").appendDefaultContentCharsetToContentTypeIfUndefined(false);\n```\n<br/><br/>\n\nSee [Response Validations](/shaft/reference/actions/API/Response_Validations)\nfor response assertions and the\n[JavaDocs](https://automatesthq.github.io/shaft/) for API details.\n\n## GraphQL API Testing\n\nSHAFT supports GraphQL requests through `SHAFT.API.sendGraphQlRequest()`. It builds a normal POST request with `Content-Type: application/json`, so headers, status codes, and response assertions use the same fluent chain."
     },
     {
       "id": "shaft_engine-b0c3c5af53f3",
@@ -12055,7 +12055,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/alert-actions.md",
       "keywords": [],
-      "text": "# AlertActions\n\nNative JavaScript alert, confirm, and prompt inspection and dismissal.\n\n- **Surface:** Web\n- **JavaDoc:** [AlertActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AlertActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on AlertActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AlertActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# AlertActions\n\nNative JavaScript alert, confirm, and prompt inspection and dismissal.\n\n- **Surface:** Web\n- **JavaDoc:** [AlertActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on AlertActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-56edd86e08fd",
@@ -12093,7 +12093,7 @@
         "patch()",
         "post()"
       ],
-      "text": "# SHAFT.API\n\nFluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.\n\n- **Surface:** API\n- **JavaDoc:** [SHAFT.API JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html)\n\n## Public methods\n\n- `addCookie()`\n- `addHeader()`\n- `assertThatResponse()`\n- `delete()`\n- `exportCookiesTo()`\n- `get()`\n- `getCookies()`\n- `getHeaders()`\n- `getInstance()`\n- `getResponse()`\n- `getResponseAs()`\n- `getResponseAsList()`\n- `getResponseBody()`\n- `getResponseJSONValue()`\n- `getResponseJSONValueAsList()`\n- `getResponseStatusCode()`\n- `getResponseTime()`\n- `getResponseXMLValue()`\n- `getResponseXMLValueAsList()`\n- `head()`\n- `importCookiesFrom()`\n- `options()`\n- `patch()`\n- `post()`\n- `put()`\n- `sendGraphQlRequest()`\n- `verifyThatResponse()`"
+      "text": "# SHAFT.API\n\nFluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.\n\n- **Surface:** API\n- **JavaDoc:** [SHAFT.API JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html)\n\n## Public methods\n\n- `addCookie()`\n- `addHeader()`\n- `assertThatResponse()`\n- `delete()`\n- `exportCookiesTo()`\n- `get()`\n- `getCookies()`\n- `getHeaders()`\n- `getInstance()`\n- `getResponse()`\n- `getResponseAs()`\n- `getResponseAsList()`\n- `getResponseBody()`\n- `getResponseJSONValue()`\n- `getResponseJSONValueAsList()`\n- `getResponseStatusCode()`\n- `getResponseTime()`\n- `getResponseXMLValue()`\n- `getResponseXMLValueAsList()`\n- `head()`\n- `importCookiesFrom()`\n- `options()`\n- `patch()`\n- `post()`\n- `put()`\n- `sendGraphQlRequest()`\n- `verifyThatResponse()`"
     },
     {
       "id": "shaft_engine-7983c0e66e6f",
@@ -12106,7 +12106,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/api.md",
       "keywords": [],
-      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.API\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.API\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-fc7ad5c1c447",
@@ -12119,7 +12119,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/async-element-actions.md",
       "keywords": [],
-      "text": "# AsyncElementActions\n\nNon-blocking parallel DOM actions and event-driven synchronization.\n\n- **Surface:** Web\n- **JavaDoc:** [AsyncElementActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AsyncElementActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on AsyncElementActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AsyncElementActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# AsyncElementActions\n\nNon-blocking parallel DOM actions and event-driven synchronization.\n\n- **Surface:** Web\n- **JavaDoc:** [AsyncElementActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on AsyncElementActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-0f167788137e",
@@ -12132,7 +12132,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/browser-actions.md",
       "keywords": [],
-      "text": "# BrowserActions\n\nNavigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.\n\n- **Surface:** Web\n- **JavaDoc:** [BrowserActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on BrowserActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# BrowserActions\n\nNavigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.\n\n- **Surface:** Web\n- **JavaDoc:** [BrowserActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on BrowserActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-41848a4c0a1c",
@@ -12145,7 +12145,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/cli.md",
       "keywords": [],
-      "text": "# SHAFT.CLI\n\nLocal process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification.\n\n- **Surface:** CLI & Files\n- **JavaDoc:** [SHAFT.CLI JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.CLI.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.CLI\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.CLI.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.CLI\n\nLocal process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification.\n\n- **Surface:** CLI & Files\n- **JavaDoc:** [SHAFT.CLI JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.CLI\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-f40ee7a2ca1e",
@@ -12170,7 +12170,7 @@
         "getRow()",
         "getRowCount()"
       ],
-      "text": "# SHAFT.DB\n\nParameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.\n\n- **Surface:** Database\n- **JavaDoc:** [SHAFT.DB JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html)\n\n## Public methods\n\n- `cleanup()`\n- `executeDDLStatement()`\n- `executeDeleteQuery()`\n- `executeInsertQuery()`\n- `executeSelectQuery()`\n- `executeUpdateQuery()`\n- `getColumn()`\n- `getInstance()`\n- `getResult()`\n- `getRow()`\n- `getRowCount()`\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html\n```"
+      "text": "# SHAFT.DB\n\nParameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.\n\n- **Surface:** Database\n- **JavaDoc:** [SHAFT.DB JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html)\n\n## Public methods\n\n- `cleanup()`\n- `executeDDLStatement()`\n- `executeDeleteQuery()`\n- `executeInsertQuery()`\n- `executeSelectQuery()`\n- `executeUpdateQuery()`\n- `getColumn()`\n- `getInstance()`\n- `getResult()`\n- `getRow()`\n- `getRowCount()`\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html\n```"
     },
     {
       "id": "shaft_engine-f6a37bf6cec7",
@@ -12196,7 +12196,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/element-actions.md",
       "keywords": [],
-      "text": "# ElementActions\n\nAuto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions.\n\n- **Surface:** Web & Mobile\n- **JavaDoc:** [ElementActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/ElementActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on ElementActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/ElementActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# ElementActions\n\nAuto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions.\n\n- **Surface:** Web & Mobile\n- **JavaDoc:** [ElementActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on ElementActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-ed617c82e0a7",
@@ -12233,7 +12233,7 @@
         "writeToFile()",
         "zipFiles()"
       ],
-      "text": "# FileActions\n\nCross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs.\n\n- **Surface:** Files\n- **JavaDoc:** [FileActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/FileActions.html)\n\n## Public methods\n\n- `copyFile()`\n- `copyFileFromJar()`\n- `copyFileToLocalMachine()`\n- `copyFolder()`\n- `copyFolderFromJar()`\n- `createFile()`\n- `createFolder()`\n- `deleteFile()`\n- `deleteFolder()`\n- `doesFileExist()`\n- `downloadFile()`\n- `getAbsolutePath()`\n- `getFileChecksum()`\n- `getFileList()`\n- `getInstance()`\n- `listFilesInDirectory()`\n- `readFile()`\n- `readFileAsByteArray()`\n- `readPDF()`\n- `renameFile()`\n- `unpackArchive()`\n- `writeToFile()`\n- `zipFiles()`"
+      "text": "# FileActions\n\nCross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs.\n\n- **Surface:** Files\n- **JavaDoc:** [FileActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html)\n\n## Public methods\n\n- `copyFile()`\n- `copyFileFromJar()`\n- `copyFileToLocalMachine()`\n- `copyFolder()`\n- `copyFolderFromJar()`\n- `createFile()`\n- `createFolder()`\n- `deleteFile()`\n- `deleteFolder()`\n- `doesFileExist()`\n- `downloadFile()`\n- `getAbsolutePath()`\n- `getFileChecksum()`\n- `getFileList()`\n- `getInstance()`\n- `listFilesInDirectory()`\n- `readFile()`\n- `readFileAsByteArray()`\n- `readPDF()`\n- `renameFile()`\n- `unpackArchive()`\n- `writeToFile()`\n- `zipFiles()`"
     },
     {
       "id": "shaft_engine-ff3b6099c0c8",
@@ -12246,7 +12246,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/file-actions.md",
       "keywords": [],
-      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on FileActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/FileActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on FileActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-db4720e56cd8",
@@ -12265,7 +12265,7 @@
         "BrowserActions",
         "ElementActions"
       ],
-      "text": "# Complete SHAFT Fluent Java 25 API Reference\n\n| Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |\n| :--- | :--- | :--- | :--- |\n| [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat(). | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.WebDriver.html) |\n| [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html) |\n| [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/internal/locator/LocatorBuilder.html) |\n| [`BrowserActions`](/shaft/reference/java-api/browser-actions) | Web | Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/BrowserActions.html) |\n| [`ElementActions`](/shaft/reference/java-api/element-actions) | Web & Mobile | Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/ElementActions.html) |"
+      "text": "# Complete SHAFT Fluent Java 25 API Reference\n\n| Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |\n| :--- | :--- | :--- | :--- |\n| [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat(). | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html) |\n| [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html) |\n| [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html) |\n| [`BrowserActions`](/shaft/reference/java-api/browser-actions) | Web | Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html) |\n| [`ElementActions`](/shaft/reference/java-api/element-actions) | Web & Mobile | Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html) |"
     },
     {
       "id": "shaft_engine-53b36b577ee4",
@@ -12285,7 +12285,7 @@
         "SHAFT.API",
         "RequestBuilder"
       ],
-      "text": "| [`TouchActions`](/shaft/reference/java-api/touch-actions) | Mobile & Flutter | Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/TouchActions.html) |\n| [`AlertActions`](/shaft/reference/java-api/alert-actions) | Web | Native JavaScript alert, confirm, and prompt inspection and dismissal. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AlertActions.html) |\n| [`AsyncElementActions`](/shaft/reference/java-api/async-element-actions) | Web | Non-blocking parallel DOM actions and event-driven synchronization. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/AsyncElementActions.html) |\n| [`NetworkActions`](/shaft/reference/java-api/network-actions) | Web BiDi | BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/NetworkActions.html) |\n| [`SHAFT.API`](/shaft/reference/java-api/api) | API | Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html) |\n| [`RequestBuilder`](/shaft/reference/java-api/request-builder) | API | Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/api/RequestBuilder.html) |"
+      "text": "| [`TouchActions`](/shaft/reference/java-api/touch-actions) | Mobile & Flutter | Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html) |\n| [`AlertActions`](/shaft/reference/java-api/alert-actions) | Web | Native JavaScript alert, confirm, and prompt inspection and dismissal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html) |\n| [`AsyncElementActions`](/shaft/reference/java-api/async-element-actions) | Web | Non-blocking parallel DOM actions and event-driven synchronization. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html) |\n| [`NetworkActions`](/shaft/reference/java-api/network-actions) | Web BiDi | BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html) |\n| [`SHAFT.API`](/shaft/reference/java-api/api) | API | Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html) |\n| [`RequestBuilder`](/shaft/reference/java-api/request-builder) | API | Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html) |"
     },
     {
       "id": "shaft_engine-ff3950731303",
@@ -12305,7 +12305,7 @@
         "SHAFT.Validations",
         "SHAFT.Verifications"
       ],
-      "text": "| [`SHAFT.DB`](/shaft/reference/java-api/db) | Database | Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/db/DatabaseActions.html) |\n| [`SHAFT.CLI`](/shaft/reference/java-api/cli) | CLI & Files | Local process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.CLI.html) |\n| [`TerminalActions`](/shaft/reference/java-api/terminal-actions) | CLI & SSH | Local shell and authenticated SSH session runner with exit-code and stream evidence. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/TerminalActions.html) |\n| [`FileActions`](/shaft/reference/java-api/file-actions) | Files | Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/FileActions.html) |\n| [`SHAFT.Validations`](/shaft/reference/java-api/validations) | Assertions | Hard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Validations.html) |\n| [`SHAFT.Verifications`](/shaft/reference/java-api/verifications) | Soft Assertions | Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Verifications.html) |"
+      "text": "| [`SHAFT.DB`](/shaft/reference/java-api/db) | Database | Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html) |\n| [`SHAFT.CLI`](/shaft/reference/java-api/cli) | CLI & Files | Local process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html) |\n| [`TerminalActions`](/shaft/reference/java-api/terminal-actions) | CLI & SSH | Local shell and authenticated SSH session runner with exit-code and stream evidence. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html) |\n| [`FileActions`](/shaft/reference/java-api/file-actions) | Files | Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html) |\n| [`SHAFT.Validations`](/shaft/reference/java-api/validations) | Assertions | Hard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html) |\n| [`SHAFT.Verifications`](/shaft/reference/java-api/verifications) | Soft Assertions | Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html) |"
     },
     {
       "id": "shaft_engine-b928bd5098f5",
@@ -12322,7 +12322,7 @@
         "SHAFT.Properties",
         "SHAFT.Report"
       ],
-      "text": "| [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.TestData.html) |\n| [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/properties/internal/Properties.html) |\n| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Report.html) |"
+      "text": "| [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html) |\n| [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html) |\n| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |"
     },
     {
       "id": "shaft_engine-caeba7222fb6",
@@ -12348,7 +12348,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/locator.md",
       "keywords": [],
-      "text": "# SHAFT.GUI.Locator\n\n3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.\n\n- **Surface:** Locators\n- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/internal/locator/LocatorBuilder.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Locator\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/internal/locator/LocatorBuilder.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.GUI.Locator\n\n3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.\n\n- **Surface:** Locators\n- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Locator\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-b392c40d77e7",
@@ -12361,7 +12361,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/network-actions.md",
       "keywords": [],
-      "text": "# NetworkActions\n\nBiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.\n\n- **Surface:** Web BiDi\n- **JavaDoc:** [NetworkActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/NetworkActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on NetworkActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/browser/NetworkActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# NetworkActions\n\nBiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.\n\n- **Surface:** Web BiDi\n- **JavaDoc:** [NetworkActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on NetworkActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-5801822125bd",
@@ -12374,7 +12374,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/playwright.md",
       "keywords": [],
-      "text": "# SHAFT.GUI.Playwright\n\nPlaywright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.\n\n- **Surface:** Web (Playwright)\n- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.GUI.Playwright\n\nPlaywright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.\n\n- **Surface:** Web (Playwright)\n- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-35062a3a6669",
@@ -12387,7 +12387,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/properties.md",
       "keywords": [],
-      "text": "# SHAFT.Properties\n\nStrongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.\n\n- **Surface:** Configuration\n- **JavaDoc:** [SHAFT.Properties JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/properties/internal/Properties.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Properties\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/properties/internal/Properties.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.Properties\n\nStrongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.\n\n- **Surface:** Configuration\n- **JavaDoc:** [SHAFT.Properties JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Properties\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-af5bbcc85086",
@@ -12400,7 +12400,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/report.md",
       "keywords": [],
-      "text": "# SHAFT.Report\n\nCustom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.\n\n- **Surface:** Reporting\n- **JavaDoc:** [SHAFT.Report JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Report.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Report\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Report.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.Report\n\nCustom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.\n\n- **Surface:** Reporting\n- **JavaDoc:** [SHAFT.Report JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Report\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-d69519165942",
@@ -12413,7 +12413,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/request-builder.md",
       "keywords": [],
-      "text": "# RequestBuilder\n\nChainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence.\n\n- **Surface:** API\n- **JavaDoc:** [RequestBuilder JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/api/RequestBuilder.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on RequestBuilder\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/api/RequestBuilder.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# RequestBuilder\n\nChainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence.\n\n- **Surface:** API\n- **JavaDoc:** [RequestBuilder JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on RequestBuilder\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-9592e2842ca8",
@@ -12451,7 +12451,7 @@
         "showMessage()",
         "uploadFile()"
       ],
-      "text": "# TerminalActions\n\nLocal shell and authenticated SSH session runner with exit-code and stream evidence.\n\n- **Surface:** CLI & SSH\n- **JavaDoc:** [TerminalActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/TerminalActions.html)\n\n## Public methods\n\n- `close()`\n- `downloadFile()`\n- `executeTerminalCommand()`\n- `forwardLocalPort()`\n- `forwardRemotePort()`\n- `getInstance()`\n- `getJschSession()`\n- `getPassphrase()`\n- `getPassword()`\n- `getRemoteInstance()`\n- `isDockerizedTerminal()`\n- `isRemoteTerminal()`\n- `openShell()`\n- `performSshCommand()`\n- `performSshCommands()`\n- `performTerminalCommand()`\n- `performTerminalCommands()`\n- `promptKeyboardInteractive()`\n- `promptPassphrase()`\n- `promptPassword()`\n- `promptYesNo()`\n- `quit()`\n- `showMessage()`\n- `uploadFile()`"
+      "text": "# TerminalActions\n\nLocal shell and authenticated SSH session runner with exit-code and stream evidence.\n\n- **Surface:** CLI & SSH\n- **JavaDoc:** [TerminalActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html)\n\n## Public methods\n\n- `close()`\n- `downloadFile()`\n- `executeTerminalCommand()`\n- `forwardLocalPort()`\n- `forwardRemotePort()`\n- `getInstance()`\n- `getJschSession()`\n- `getPassphrase()`\n- `getPassword()`\n- `getRemoteInstance()`\n- `isDockerizedTerminal()`\n- `isRemoteTerminal()`\n- `openShell()`\n- `performSshCommand()`\n- `performSshCommands()`\n- `performTerminalCommand()`\n- `performTerminalCommands()`\n- `promptKeyboardInteractive()`\n- `promptPassphrase()`\n- `promptPassword()`\n- `promptYesNo()`\n- `quit()`\n- `showMessage()`\n- `uploadFile()`"
     },
     {
       "id": "shaft_engine-d0efd4694a13",
@@ -12464,7 +12464,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/terminal-actions.md",
       "keywords": [],
-      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on TerminalActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/cli/TerminalActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on TerminalActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-75ef40294a44",
@@ -12477,7 +12477,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/test-data.md",
       "keywords": [],
-      "text": "# SHAFT.TestData\n\nTyped readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.\n\n- **Surface:** Test Data\n- **JavaDoc:** [SHAFT.TestData JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.TestData.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.TestData\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.TestData.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.TestData\n\nTyped readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.\n\n- **Surface:** Test Data\n- **JavaDoc:** [SHAFT.TestData JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.TestData\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-2aecb5836e5d",
@@ -12490,7 +12490,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/touch-actions.md",
       "keywords": [],
-      "text": "# TouchActions\n\nAppium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.\n\n- **Surface:** Mobile & Flutter\n- **JavaDoc:** [TouchActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/TouchActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on TouchActions\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/TouchActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# TouchActions\n\nAppium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.\n\n- **Surface:** Mobile & Flutter\n- **JavaDoc:** [TouchActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on TouchActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-04ed53c1a9c6",
@@ -12503,7 +12503,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/validations.md",
       "keywords": [],
-      "text": "# SHAFT.Validations\n\nHard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots.\n\n- **Surface:** Assertions\n- **JavaDoc:** [SHAFT.Validations JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Validations.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Validations\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Validations.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.Validations\n\nHard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots.\n\n- **Surface:** Assertions\n- **JavaDoc:** [SHAFT.Validations JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Validations\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-59b871eab18f",
@@ -12516,7 +12516,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/verifications.md",
       "keywords": [],
-      "text": "# SHAFT.Verifications\n\nSoft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.\n\n- **Surface:** Soft Assertions\n- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Verifications.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Verifications.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.Verifications\n\nSoft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.\n\n- **Surface:** Soft Assertions\n- **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Verifications.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-8d9595e0b613",
@@ -12529,7 +12529,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/web-driver.md",
       "keywords": [],
-      "text": "# SHAFT.GUI.WebDriver\n\nPrimary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().\n\n- **Surface:** Web & Mobile\n- **JavaDoc:** [SHAFT.GUI.WebDriver JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.WebDriver.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.WebDriver\n// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.WebDriver.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.GUI.WebDriver\n\nPrimary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().\n\n- **Surface:** Web & Mobile\n- **JavaDoc:** [SHAFT.GUI.WebDriver JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.WebDriver\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-adae31a19b30",
