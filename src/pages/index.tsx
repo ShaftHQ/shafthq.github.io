@@ -306,7 +306,11 @@ function CopyCodeRow({ code }: { code: string }) {
       <pre className={styles.codePre} tabIndex={0}>
         <code>{code}</code>
       </pre>
-      <button type="button" className={styles.copyBtn} onClick={copy}>
+      <button
+        type="button"
+        className={`${styles.copyBtn} ${copied ? styles.copyBtnCopied : ''}`}
+        onClick={copy}
+        aria-live="polite">
         {copied ? 'Copied' : 'Copy'}
       </button>
     </div>
@@ -438,7 +442,7 @@ function HomeMain(): React.JSX.Element {
                     }}
                     width={2400}
                     height={1024}
-                    style={{ height: '42px', width: 'auto' }}
+                    style={{ height: '42px', width: 'auto', borderRadius: '8px' }}
                   />
                   <span className={styles.cardMeta}>Python 3.14 · 36 Skills · 10 Hosts</span>
                 </div>
@@ -475,8 +479,8 @@ function HomeMain(): React.JSX.Element {
                   </button>
                 </figure>
                 <div className={styles.ctaRow}>
-                  <Link className={styles.primaryCta} to="/chaos/">Explore ChaosEngine Docs -&gt;</Link>
-                  <Link className={styles.secondaryCta} to="/chaos/agents/">For AI Agents -&gt;</Link>
+                  <Link className={styles.primaryCta} to="/chaos/">Explore ChaosEngine Docs <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
+                  <Link className={styles.secondaryCta} to="/chaos/agents/">For AI Agents <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
                 </div>
               </article>
 
@@ -490,7 +494,7 @@ function HomeMain(): React.JSX.Element {
                     }}
                     width={2400}
                     height={1024}
-                    style={{ height: '42px', width: 'auto' }}
+                    style={{ height: '42px', width: 'auto', borderRadius: '8px' }}
                   />
                   <span className={styles.cardMeta}>
                     Java {projectSignals.javaVersion} · v{projectSignals.engineVersion} · {projectSignals.stars.toLocaleString('en-US')} Stars
@@ -531,8 +535,8 @@ function HomeMain(): React.JSX.Element {
                   </button>
                 </figure>
                 <div className={styles.ctaRow}>
-                  <Link className={styles.primaryCta} to="/shaft/">Explore SHAFT Docs -&gt;</Link>
-                  <Link className={styles.secondaryCta} to="/shaft/reference/java-api/">Java API &amp; MCP -&gt;</Link>
+                  <Link className={styles.primaryCta} to="/shaft/">Explore SHAFT Docs <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
+                  <Link className={styles.secondaryCta} to="/shaft/reference/java-api/">Java API &amp; MCP <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
                 </div>
               </article>
             </div>
@@ -584,7 +588,7 @@ function HomeMain(): React.JSX.Element {
               {activeRole.guideTo ? (
                 <div>
                   <Link className={styles.secondaryCta} to={activeRole.guideTo}>
-                    {activeRole.guideLabel} -&gt;
+                    {activeRole.guideLabel} <span className={styles.ctaArrow} aria-hidden="true">→</span>
                   </Link>
                 </div>
               ) : null}
@@ -619,7 +623,7 @@ function HomeMain(): React.JSX.Element {
               {activeSurface.guideTo ? (
                 <div>
                   <Link className={styles.secondaryCta} to={activeSurface.guideTo}>
-                    {activeSurface.guideLabel} -&gt;
+                    {activeSurface.guideLabel} <span className={styles.ctaArrow} aria-hidden="true">→</span>
                   </Link>
                 </div>
               ) : null}
@@ -676,7 +680,7 @@ function HomeMain(): React.JSX.Element {
                   </button>
                 </figure>
                 <Link className={styles.secondaryCta} to="/chaos/walkthroughs/first-5-minutes">
-                  Open ChaosEngine Walkthrough -&gt;
+                  Open ChaosEngine Walkthrough <span className={styles.ctaArrow} aria-hidden="true">→</span>
                 </Link>
               </div>
               <div className={styles.evidenceCard}>
@@ -698,7 +702,7 @@ function HomeMain(): React.JSX.Element {
                   </button>
                 </figure>
                 <Link className={styles.secondaryCta} to="/shaft/walkthroughs/first-test-to-allure-report">
-                  Open SHAFT Walkthrough -&gt;
+                  Open SHAFT Walkthrough <span className={styles.ctaArrow} aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>

@@ -200,10 +200,12 @@ body.dark {
 
 .doc-orientation {
   margin: 0 0 1.25rem;
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.15rem;
   border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: 0.5rem;
+  border-inline-start: 3px solid var(--b-accent, var(--ifm-color-primary));
+  border-radius: 12px;
   background: var(--ifm-background-surface-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .doc-orientation p {
@@ -253,12 +255,15 @@ body.dark {
   color: var(--ifm-font-color-base);
   text-decoration: none;
   font-size: var(--site-font-label);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
 .doc-card:hover {
   border-color: var(--ifm-color-primary);
   color: var(--ifm-font-color-base);
   text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .doc-card strong {
@@ -535,9 +540,14 @@ input[aria-label='Search']:focus-visible {
   text-decoration-thickness: 2px;
 }
 
+.navbar__logo img {
+  border-radius: 6px;
+}
+
 /* Navbar: slightly heavier labels and an unmistakable current-section marker. */
 .navbar__link {
   font-weight: var(--site-font-weight-medium);
+  transition: color 140ms ease, box-shadow 140ms ease;
 }
 
 .navbar__link--active {
@@ -545,6 +555,10 @@ input[aria-label='Search']:focus-visible {
 }
 
 /* Sidebar current page: weight, tint, and an inset bar instead of a 5% tint. */
+.menu__link {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
 .menu__link--active:not(.menu__link--sublist) {
   background: rgba(var(--site-color-primary-rgb), 0.08);
   box-shadow: inset 3px 0 0 var(--ifm-color-primary);
@@ -555,10 +569,29 @@ input[aria-label='Search']:focus-visible {
   background: rgba(var(--site-color-primary-rgb), 0.14);
 }
 
+.table-of-contents__link {
+  transition: color 140ms ease, box-shadow 140ms ease;
+}
+
+.table-of-contents__link--active {
+  font-weight: var(--site-font-weight-medium);
+  box-shadow: inset 2px 0 0 var(--ifm-color-primary);
+  padding-inline-start: 0.5rem;
+}
+
 /* Copy buttons stay discoverable for touch and keyboard users instead of only
    appearing on hover. */
+.theme-code-block {
+  border: 1px solid var(--b-line);
+}
+
 .theme-code-block button[aria-label='Copy code to clipboard'] {
   opacity: 0.75;
+  transition: opacity 140ms ease;
+}
+
+.theme-code-block button[aria-label='Copy code to clipboard']:hover {
+  opacity: 1;
 }
 
 /* 44px touch targets in the mobile/tablet navigation and on coarse pointers
@@ -737,6 +770,7 @@ html.plugin-id-shaft[data-theme='dark'] body,
 
 /* #1128 / #1225 / #1231 / #1233: clear Ask Chaos FAB at all widths, keep drawer above floating UI, compact mobile footer. */
 .footer { padding-bottom: 4.5rem; }
+.footer__logo { border-radius: 14px; }
 
 @media (max-width: 996px) {
   .navbar-sidebar__backdrop { z-index: 1; }

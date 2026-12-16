@@ -78,7 +78,10 @@
     "qs": "^6.17.1",
     "mermaid": "12.3.0",
     "**/sockjs/uuid": "^11.1.1",
-    "tinypool": "2.1.2"
+    "tinypool": "2.1.2",
+    "websocket-driver": "^0.8.3",
+    "**/execa/cross-spawn": "^7.1.2",
+    "css-what": "^8.1.0"
   },
   "overrides": {
     "serialize-javascript": "^7.1.4",
@@ -88,7 +91,12 @@
     "mermaid": "12.3.0",
     "sockjs": {
       "uuid": "^11.1.1"
-    }
+    },
+    "websocket-driver": "^0.8.3",
+    "execa": {
+      "cross-spawn": "^7.1.2"
+    },
+    "css-what": "^8.1.0"
   },
   "browserslist": {
     "production": [
