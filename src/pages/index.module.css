@@ -38,6 +38,7 @@
   background: var(--b-surf);
   color: var(--b-fg);
   border: 1.5px solid var(--b-accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 14px 32px rgba(0, 0, 0, 0.12);
 }
 .cardHeader {
   display: flex;
@@ -68,6 +69,19 @@
   padding: 0.55rem 1rem;
   border-radius: 10px;
   font-weight: 700;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+.ctaArrow {
+  display: inline-block;
+  transition: transform 150ms ease;
+}
+.primaryCta:hover .ctaArrow,
+.secondaryCta:hover .ctaArrow {
+  transform: translateX(3px);
+}
+:global([dir='rtl']) .primaryCta:hover .ctaArrow,
+:global([dir='rtl']) .secondaryCta:hover .ctaArrow {
+  transform: translateX(-3px);
 }
 .primaryCta {
   background: var(--b-accent);
@@ -77,6 +91,8 @@
 .primaryCta:hover {
   color: var(--b-on-accent, #FFFFFF);
   opacity: 0.94;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 .secondaryCta {
   border: 1.5px solid var(--b-accent);
@@ -84,6 +100,16 @@
   color: var(--b-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.secondaryCta:hover {
+  color: var(--b-accent);
+  background: var(--b-surf);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.primaryCta:active,
+.secondaryCta:active {
+  transform: translateY(0);
 }
 .section {
   padding: 3.5rem 1.25rem;
@@ -156,6 +182,11 @@
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.tabButton:not(.tabButtonActive):hover {
+  border-color: var(--b-accent);
+  background: var(--b-surf);
 }
 .tabButtonActive {
   background: var(--b-accent);
@@ -165,7 +196,7 @@
 .codeRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  align-items: center;
   gap: 0.4rem;
   padding-inline-end: 0.45rem;
   border-radius: 10px;
@@ -175,21 +206,21 @@
 .codePre {
   margin: 0;
   min-width: 0;
-  padding: 0.95rem 0.5rem 0.95rem 1rem;
+  padding: 0.9rem 0.5rem 0.9rem 1rem;
   background:
     linear-gradient(to right, var(--b-void) 25%, transparent) left center / 1.5rem 100% no-repeat local,
     linear-gradient(to left, var(--b-void) 25%, transparent) right center / 1.5rem 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, rgba(128, 128, 128, 0.32), transparent) left center / 0.75rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, rgba(128, 128, 128, 0.32), transparent) right center / 0.75rem 100% no-repeat scroll;
   overflow-x: auto;
+  scrollbar-width: thin;
   font-size: 0.85rem;
   color: var(--b-fg);
 }
 .copyBtn {
-  margin-top: 0.45rem;
   min-height: 2.75rem;
   min-width: 2.75rem;
-  padding: 0.25rem 0.65rem;
+  padding: 0.25rem 0.7rem;
   border-radius: 6px;
   border: 1px solid var(--b-line);
   background: var(--b-surf);
@@ -197,6 +228,26 @@
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+.copyBtn:hover {
+  border-color: var(--b-accent);
+  color: var(--b-accent);
+}
+.copyBtnCopied {
+  border-color: var(--b-pass);
+  color: var(--b-pass);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 .panelCard {
   margin-top: 1rem;
@@ -221,6 +272,11 @@
   background: var(--b-surf);
   display: grid;
   gap: 0.25rem;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.hostCard:hover {
+  border-color: var(--b-accent);
+  transform: translateY(-1px);
 }
 .hostName {
   font-weight: 700;
@@ -301,6 +357,11 @@
   font-size: 0.78rem;
   font-weight: 700;
   cursor: zoom-in;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+.diagramZoomBtn:hover {
+  border-color: var(--b-accent);
+  color: var(--b-accent);
 }
 .faqGrid {
   display: grid;
@@ -313,6 +374,11 @@
   border-radius: 12px;
   border: 1px solid var(--b-line);
   background: var(--b-surf);
+  transition: border-color 150ms ease;
+}
+.faqItem:hover,
+.faqItem[open] {
+  border-color: var(--b-accent);
 }
 .faqSummary {
   min-height: 2.75rem;

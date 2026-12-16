@@ -1,0 +1,77 @@
+.root {
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--b-line);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.productGroup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+}
+
+.productBtn {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--b-line);
+  background: var(--b-surf);
+  color: var(--b-fg);
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.productBtn:hover {
+  border-color: var(--b-accent);
+  color: var(--b-accent);
+  text-decoration: none;
+}
+
+.productBtnActive,
+.productBtnActive:hover {
+  border-color: var(--b-accent);
+  background: var(--b-accent);
+  color: var(--b-on-accent, #FFFFFF);
+  text-decoration: none;
+}
+
+.modeGroup {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+}
+
+.modeBtn {
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--b-fg);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.modeBtn:hover {
+  background: var(--b-surf);
+  border-color: var(--b-line);
+  color: var(--b-accent);
+  text-decoration: none;
+}
+
+.modeBtnActive,
+.modeBtnActive:hover {
+  font-weight: 700;
+  color: var(--b-accent);
+  background: var(--b-surf);
+  border-color: var(--b-accent);
+  box-shadow: inset 0 -2px 0 var(--b-accent);
+  text-decoration: none;
+}

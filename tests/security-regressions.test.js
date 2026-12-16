@@ -131,4 +131,58 @@ for (const entry of lockedPackages(lockText, 'postcss-selector-parser')) {
   console.log(`postcss-selector-parser ${entry.version} >= ${floor}`);
 }
 
+const websocketDriverFloor = '0.8.3';
+for (const pin of [
+  packageJson.resolutions['websocket-driver'],
+  packageJson.overrides['websocket-driver'],
+]) {
+  const floor = String(pin).replace(/^[^\d]*/, '');
+  assert.ok(
+    compareSemver(floor, websocketDriverFloor) >= 0,
+    `websocket-driver pin ${pin} must be at least ${websocketDriverFloor}`,
+  );
+}
+for (const entry of lockedPackages(lockText, 'websocket-driver')) {
+  assert.ok(
+    compareSemver(entry.version, websocketDriverFloor) >= 0,
+    `installed websocket-driver ${entry.version} (${entry.requests.join(', ')}) must be >= ${websocketDriverFloor}`,
+  );
+  console.log(`websocket-driver ${entry.version} >= ${websocketDriverFloor}`);
+}
+
+const crossSpawnFloor = '7.1.1';
+for (const pin of [
+  packageJson.resolutions['**/execa/cross-spawn'],
+  packageJson.overrides.execa['cross-spawn'],
+]) {
+  const floor = String(pin).replace(/^[^\d]*/, '');
+  assert.ok(
+    compareSemver(floor, crossSpawnFloor) >= 0,
+    `cross-spawn pin ${pin} must be at least ${crossSpawnFloor}`,
+  );
+}
+for (const entry of lockedPackages(lockText, 'cross-spawn')) {
+  assert.ok(
+    compareSemver(entry.version, crossSpawnFloor) >= 0,
+    `installed cross-spawn ${entry.version} (${entry.requests.join(', ')}) must be >= ${crossSpawnFloor}`,
+  );
+  console.log(`cross-spawn ${entry.version} >= ${crossSpawnFloor}`);
+}
+
+const cssWhatFloor = '8.1.0';
+for (const pin of [packageJson.resolutions['css-what'], packageJson.overrides['css-what']]) {
+  const floor = String(pin).replace(/^[^\d]*/, '');
+  assert.ok(
+    compareSemver(floor, cssWhatFloor) >= 0,
+    `css-what pin ${pin} must be at least ${cssWhatFloor}`,
+  );
+}
+for (const entry of lockedPackages(lockText, 'css-what')) {
+  assert.ok(
+    compareSemver(entry.version, cssWhatFloor) >= 0,
+    `installed css-what ${entry.version} (${entry.requests.join(', ')}) must be >= ${cssWhatFloor}`,
+  );
+  console.log(`css-what ${entry.version} >= ${cssWhatFloor}`);
+}
+
 console.log('Security regression checks passed.');
