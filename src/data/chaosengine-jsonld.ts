@@ -16,7 +16,7 @@ const DESCRIPTION =
   CHAOSENGINE_DISAMBIGUATION +
   ' ' +
   CHAOSENGINE_DISAMBIGUATION_AR;
-const PAGE = 'https://shafthq.github.io/chaos/';
+const PAGE = 'https://docs.automatest.org/chaos/';
 const SOURCE = 'https://github.com/AutomatestHQ/chaos-engine';
 const ORG_REF = {'@id': SHAFT_ORGANIZATION['@id']};
 const PERSON_REF = {'@id': SHAFT_PERSON['@id']};

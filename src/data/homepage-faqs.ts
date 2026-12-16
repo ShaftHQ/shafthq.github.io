@@ -19,7 +19,7 @@ export function getHomepageFaqs(javaVersion: string): HomepageFaq[] {
     {
       question: 'What is SHAFT Engine?',
       answerText:
-        'SHAFT Engine is an open-source Java test automation engine for web, mobile, API, CLI, database, and desktop. It wraps Selenium, Appium, and REST Assured behind one fluent API and writes an Allure report on every run. The user guide is at https://shafthq.github.io/.',
+        'SHAFT Engine is an open-source Java test automation engine for web, mobile, API, CLI, database, and desktop. It wraps Selenium, Appium, and REST Assured behind one fluent API and writes an Allure report on every run. The user guide is at https://docs.automatest.org/.',
     },
     {
       question: 'Is SHAFT free to use?',

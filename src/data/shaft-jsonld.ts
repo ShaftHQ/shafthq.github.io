@@ -3,9 +3,9 @@ import type {HomepageFaq} from './homepage-faqs';
 /** Shared SHAFT @graph nodes (SEO pilot2). FAQPage is optional (homepage only). */
 export const SHAFT_ORGANIZATION = {
   '@type': 'Organization',
-  '@id': 'https://shafthq.github.io/#organization',
+  '@id': 'https://docs.automatest.org/#organization',
   name: 'ShaftHQ',
-  url: 'https://shafthq.github.io/',
+  url: 'https://docs.automatest.org/',
   logo: 'https://shafthq.github.io/img/shaft.svg',
   description:
     'Open-source organization behind SHAFT Engine — an MIT-licensed Java test automation engine for web, mobile, API, CLI, database, and desktop.',
@@ -46,11 +46,11 @@ export const SHAFT_SOFTWARE_APPLICATION = {
   operatingSystem: 'Windows, macOS, Linux',
   description:
     'Open-source Java test automation engine for web, mobile, API, CLI, database, and desktop, with an Allure report on every run.',
-  url: 'https://shafthq.github.io/',
+  url: 'https://docs.automatest.org/',
   codeRepository: 'https://github.com/AutomatestHQ/shaft',
   license: 'https://opensource.org/licenses/MIT',
   downloadUrl: 'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
-  author: {'@id': 'https://shafthq.github.io/#organization'},
+  author: {'@id': 'https://docs.automatest.org/#organization'},
   creator: {'@id': 'https://shafthq.github.io/#person-mohab-mohie'},
   offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
 } as const;
@@ -63,12 +63,12 @@ export const SHAFT_SOFTWARE_SOURCE_CODE = {
   description:
     'Unified test automation engine for web, mobile, API, CLI, database, and desktop testing. Built on Selenium, Appium, and REST Assured.',
   codeRepository: 'https://github.com/AutomatestHQ/shaft',
-  url: 'https://shafthq.github.io/',
+  url: 'https://docs.automatest.org/',
   programmingLanguage: 'Java',
   runtimePlatform: 'JVM',
   license: 'https://opensource.org/licenses/MIT',
   identifier: 'io.github.shafthq:shaft-engine',
-  author: {'@id': 'https://shafthq.github.io/#organization'},
+  author: {'@id': 'https://docs.automatest.org/#organization'},
   creator: {'@id': 'https://shafthq.github.io/#person-mohab-mohie'},
 } as const;
 

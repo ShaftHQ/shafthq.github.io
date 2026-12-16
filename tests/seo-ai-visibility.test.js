@@ -39,7 +39,7 @@ for (const bot of requiredBots) {
   assert(/Disallow:\s*\/assets\//.test(block), `${bot} must Disallow /assets/`);
 }
 assert(robots.includes('llms.txt'), 'robots.txt must point agents at llms.txt');
-assert(robots.includes('Sitemap: https://shafthq.github.io/sitemap.xml'), 'robots.txt must keep the sitemap line');
+assert(robots.includes('Sitemap: https://docs.automatest.org/sitemap.xml'), 'robots.txt must keep the sitemap line');
 assert(!/Disallow:\s*\/\s*$/m.test(robots.split('User-agent: GPTBot')[1].split('User-agent:')[0]), 'Do not Disallow / for GPTBot');
 
 assert(!/type:\s*'application\/ld\+json'/.test(config), 'Config headTags must not emit ld+json (moved to ProductJsonLd)');
