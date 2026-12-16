@@ -1463,7 +1463,7 @@
     "key": "allure.customLogo",
     "targetFile": "custom.properties",
     "type": "text",
-    "defaultValue": "https://github.com/AutomatestHQ/shaft/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true",
+    "defaultValue": "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_report_logo.png",
     "possibleValues": "URL or local file path",
     "description": "URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report."
   },

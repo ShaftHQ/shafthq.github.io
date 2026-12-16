@@ -342,7 +342,7 @@ async function createConfigAsync() {
             srcDark: '/img/brand/shaft-symbol-dark.svg',
             width: 72,
             height: 72,
-            href: 'https://github.com/ShaftHQ',
+            href: 'https://github.com/AutomatestHQ',
           },
           copyright: `Copyright © ${new Date().getFullYear()} ShaftHQ. Built with Docusaurus and GitHub Pages.`,
         },
