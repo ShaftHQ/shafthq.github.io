@@ -10,7 +10,7 @@ keywords: [SHAFT.API, API, Java 25, SHAFT Engine]
 Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.
 
 - **Surface:** API
-- **JavaDoc:** [SHAFT.API JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html)
+- **JavaDoc:** [SHAFT.API JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html)
 
 ## Public methods
 
@@ -46,7 +46,7 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.API
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.API.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html
 ```
 
 ## Related

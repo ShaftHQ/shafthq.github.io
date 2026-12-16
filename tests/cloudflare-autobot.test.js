@@ -207,3 +207,19 @@ try {
 }
 
 console.log('Cloudflare AutoBot route checks passed.');
+
+const docsDomainPreflight = await worker.fetch(
+  new Request(API_URL, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://docs.automatest.org',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type, authorization',
+    },
+  }),
+  {},
+  {},
+);
+if (docsDomainPreflight.status !== 204 || docsDomainPreflight.headers.get('Access-Control-Allow-Origin') !== 'https://docs.automatest.org') {
+  throw new Error('Expected Worker AutoBot preflight to allow https://docs.automatest.org.');
+}

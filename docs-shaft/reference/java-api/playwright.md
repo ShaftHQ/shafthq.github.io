@@ -10,13 +10,13 @@ keywords: [SHAFT.GUI.Playwright, Web (Playwright), Java 25, SHAFT Engine]
 Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
 
 - **Surface:** Web (Playwright)
-- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html)
+- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.GUI.Playwright.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html
 ```
 
 ## Related

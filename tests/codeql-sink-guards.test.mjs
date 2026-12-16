@@ -22,6 +22,8 @@ const localhost = allowlistedDocsBase('http://localhost:3000/docs');
 assert.equal(localhost, 'http://127.0.0.1:3000/');
 const published = allowlistedDocsBase('https://shafthq.github.io/docs/intro');
 assert.equal(published, 'https://shafthq.github.io/');
+const publishedCustom = allowlistedDocsBase('https://docs.automatest.org/shaft/');
+assert.equal(publishedCustom, 'https://docs.automatest.org/');
 assert.throws(() => allowlistedDocsBase('https://example.com/'), /not allowlisted/);
 assert.throws(() => allowlistedDocsBase('http://169.254.169.254/latest'), /not allowlisted/);
 assert.throws(() => allowlistedDocsBase('file:///etc/passwd'), /http or https|not allowlisted|not a URL/);

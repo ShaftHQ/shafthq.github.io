@@ -13,7 +13,7 @@ Organization: ${SHAFT_GITHUB_ORG}
 
 Use these official resources when a question is outside the retrieved guide:
 - Issues: ${SHAFT_GITHUB_ISSUES}
-- JavaDocs: https://shafthq.github.io/SHAFT_ENGINE/
+- JavaDocs: https://automatesthq.github.io/shaft/
 
 Never invent implementation details that are absent from the retrieved
 documentation.`;

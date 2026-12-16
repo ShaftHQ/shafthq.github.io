@@ -10,13 +10,13 @@ keywords: [SHAFT.Properties, Configuration, Java 25, SHAFT Engine]
 Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.
 
 - **Surface:** Configuration
-- **JavaDoc:** [SHAFT.Properties JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/properties/internal/Properties.html)
+- **JavaDoc:** [SHAFT.Properties JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.Properties
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/properties/internal/Properties.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html
 ```
 
 ## Related

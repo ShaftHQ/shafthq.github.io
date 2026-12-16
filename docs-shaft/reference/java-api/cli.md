@@ -10,13 +10,13 @@ keywords: [SHAFT.CLI, CLI & Files, Java 25, SHAFT Engine]
 Local process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification.
 
 - **Surface:** CLI & Files
-- **JavaDoc:** [SHAFT.CLI JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.CLI.html)
+- **JavaDoc:** [SHAFT.CLI JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.CLI
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.CLI.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html
 ```
 
 ## Related

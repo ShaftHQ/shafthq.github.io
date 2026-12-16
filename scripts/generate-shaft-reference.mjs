@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generates zero-drift Markdown reference pages for all 20 SHAFT.* top-level Java facades
- * across 22 public packages, linking 1-to-1 to https://shafthq.github.io/SHAFT_ENGINE/ JavaDocs.
+ * across 22 public packages, linking 1-to-1 to https://automatesthq.github.io/shaft/shaft-engine/ JavaDocs.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +32,7 @@ export const SHAFT_FACADES = [
 
 export function renderJavaApiIndexMarkdown() {
   const rows = SHAFT_FACADES.map(
-    (f) => `| [\`${f.facade}\`](/shaft/reference/java-api/${f.slug}) | ${f.surface} | ${f.summary} | [JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/${f.pkg}) |`,
+    (f) => `| [\`${f.facade}\`](/shaft/reference/java-api/${f.slug}) | ${f.surface} | ${f.summary} | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/${f.pkg}) |`,
   ).join('\n');
   return `---
 id: index
@@ -82,13 +82,13 @@ keywords: [${facadeSpec.facade}, ${facadeSpec.surface}, Java 25, SHAFT Engine]
 ${facadeSpec.summary}
 
 - **Surface:** ${facadeSpec.surface}
-- **JavaDoc:** [${facadeSpec.facade} JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/${facadeSpec.pkg})
+- **JavaDoc:** [${facadeSpec.facade} JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/${facadeSpec.pkg})
 
 ${methodsSection}## Usage example
 
 \`\`\`java
 // Refer to the official JavaDoc for full fluent signatures on ${facadeSpec.facade}
-// https://shafthq.github.io/SHAFT_ENGINE/${facadeSpec.pkg}
+// https://automatesthq.github.io/shaft/shaft-engine/${facadeSpec.pkg}
 \`\`\`
 
 ## Related

@@ -10,13 +10,13 @@ keywords: [TouchActions, Mobile & Flutter, Java 25, SHAFT Engine]
 Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
 
 - **Surface:** Mobile & Flutter
-- **JavaDoc:** [TouchActions JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/TouchActions.html)
+- **JavaDoc:** [TouchActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on TouchActions
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/gui/element/TouchActions.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html
 ```
 
 ## Related

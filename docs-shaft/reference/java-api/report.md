@@ -10,13 +10,13 @@ keywords: [SHAFT.Report, Reporting, Java 25, SHAFT Engine]
 Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.
 
 - **Surface:** Reporting
-- **JavaDoc:** [SHAFT.Report JavaDoc](https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Report.html)
+- **JavaDoc:** [SHAFT.Report JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html)
 
 ## Usage example
 
 ```java
 // Refer to the official JavaDoc for full fluent signatures on SHAFT.Report
-// https://shafthq.github.io/SHAFT_ENGINE/com/shaft/driver/SHAFT.Report.html
+// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html
 ```
 
 ## Related
