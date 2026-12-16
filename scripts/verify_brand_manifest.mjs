@@ -21,7 +21,7 @@ const REQUIRED_CLIENTS = [
   'osi-mit',
 ];
 const PNG_SIG = Buffer.from('89504e470d0a1a0a', 'hex');
-const SIMPLE_ICONS_CDN_RE = /(?:cdn\.)?simpleicons\.org|raw\.githubusercontent\.com\/simple-icons/i;
+const SIMPLE_ICONS_CDN_RE = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/i;
 
 function walkFiles(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -101,6 +101,12 @@ function validateEntry(label, entry, staticDir, errors) {
     errors.push(`${label}: missing asset static/${rel}`);
     return;
   }
+  const realStatic = fs.realpathSync(staticDir);
+  const realFile = fs.realpathSync(filePath);
+  if (!realFile.startsWith(realStatic + path.sep)) {
+    errors.push(`${label}: symlink escapes static/: ${rel}`);
+    return;
+  }
   const raw = fs.readFileSync(filePath);
   const actualSha = crypto.createHash('sha256').update(raw).digest('hex');
   if (actualSha !== entry.sha256) {
@@ -171,6 +177,10 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     path.join(rootDir, 'src'),
     path.join(rootDir, 'docs'),
     path.join(rootDir, 'docs-chaos'),
+    path.join(rootDir, 'docs-shaft'),
+    path.join(rootDir, 'blog'),
+    path.join(rootDir, 'shared'),
+    path.join(rootDir, 'worker'),
     path.join(rootDir, 'static', 'img', 'brand'),
     path.join(rootDir, 'static', 'img', 'mcp-clients'),
   ];
