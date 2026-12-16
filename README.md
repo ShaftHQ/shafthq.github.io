@@ -1,11 +1,11 @@
 # SHAFT User Guide
 
 This repository contains the canonical Docusaurus documentation site for
-[SHAFT Engine](https://github.com/ShaftHQ/SHAFT_ENGINE), published at
+[SHAFT Engine](https://github.com/ShaftHQ/shaft), published at
 [shafthq.github.io](https://shafthq.github.io).
 
 The engine source of truth is
-[ShaftHQ/SHAFT_ENGINE](https://github.com/ShaftHQ/SHAFT_ENGINE). This site owns
+[ShaftHQ/shaft](https://github.com/ShaftHQ/shaft). This site owns
 the public guide, reference material, integration docs, and maintainer runbooks.
 
 ## Local Development

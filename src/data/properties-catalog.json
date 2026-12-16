@@ -203,7 +203,7 @@
     "targetFile": "custom.properties",
     "type": "text",
     "defaultValue": "",
-    "possibleValues": "example: https://github.com/ShaftHQ/SHAFT_ENGINE",
+    "possibleValues": "example: https://github.com/ShaftHQ/shaft",
     "description": "Base URL for the application under test."
   },
   {
@@ -1463,7 +1463,7 @@
     "key": "allure.customLogo",
     "targetFile": "custom.properties",
     "type": "text",
-    "defaultValue": "https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true",
+    "defaultValue": "https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true",
     "possibleValues": "URL or local file path",
     "description": "URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report."
   },
@@ -3248,7 +3248,7 @@
     "key": "watermarkImagePath",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/shaft-engine/src/main/resources/images/shaft_white_bg.png",
+    "defaultValue": "https://raw.githubusercontent.com/ShaftHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png",
     "possibleValues": "URL or file path",
     "description": "Default watermark image used by screenshot processing."
   },

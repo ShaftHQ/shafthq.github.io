@@ -2,7 +2,7 @@
 
 This repository contains the Docusaurus site published at
 [shafthq.github.io](https://shafthq.github.io). The engine source of
-truth is [ShaftHQ/SHAFT_ENGINE](https://github.com/ShaftHQ/SHAFT_ENGINE).
+truth is [ShaftHQ/shaft](https://github.com/ShaftHQ/shaft).
 
 ## 1. Check Out The Code
 

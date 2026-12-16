@@ -45,7 +45,7 @@ Hosted deployments use Streamable HTTP at `/mcp` with
 `SPRING_PROFILES_ACTIVE=http`. The server defaults to port `8081`; platforms
 may override it through `PORT`.
 
-- **Smithery:** connect the `ShaftHQ/SHAFT_ENGINE` repository. The root
+- **Smithery:** connect the `ShaftHQ/shaft` repository. The root
   `smithery.yaml` selects `shaft-mcp/Dockerfile.smithery.build`.
 - **Render:** the root `render.yaml` selects `shaft-mcp/Dockerfile.render`.
   Releases call `RENDER_DEPLOY_HOOK_URL` only when configured.
@@ -58,7 +58,7 @@ flyctl deploy --remote-only --config shaft-mcp/fly.toml
 - **Dockhold:** the root `dockhold.json` selects
   `shaft-mcp/Dockerfile.dockhold`, which starts from the published GHCR image.
   Open the
-  [Dockhold deploy form](https://app.dockhold.eu/new?repo=https://github.com/ShaftHQ/SHAFT_ENGINE&name=shaft-mcp&ref=oss-shaft)
+  [Dockhold deploy form](https://app.dockhold.eu/new?repo=https://github.com/ShaftHQ/shaft&name=shaft-mcp&ref=oss-shaft)
   and pick the 1 GB app size. A browser session does not fit in 512 MB.
   Sizes and prices: [dockhold.eu/pricing](https://dockhold.eu/pricing).
 
