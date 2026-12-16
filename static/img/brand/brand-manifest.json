@@ -1,0 +1,329 @@
+{
+  "schemaVersion": "1.0",
+  "portal": "ShaftHQ Open-Source Engineering Hub",
+  "sources": [
+    "ShaftHQ/shafthq.github.io",
+    "ShaftHQ/chaosengine-harness",
+    "MohabMohie/video-producer"
+  ],
+  "brands": {
+    "shaft-engine": {
+      "id": "shaft-engine",
+      "display_name": "SHAFT Engine",
+      "geometry": "atlantic-evidence-v2",
+      "assets": {
+        "symbol_dark": {
+          "relative_path": "img/brand/shaft-symbol-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "fa748674365a399b288435ea1f6220f44ee22a8234cbf71c1eb6443b4437f543",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#07111F",
+          "min_clear_space": "0.25w",
+          "data_geometry": "atlantic-evidence-v2",
+          "stand_ins_allowed": false
+        },
+        "symbol_light": {
+          "relative_path": "img/brand/shaft-symbol-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "767ecceb355a18fdb8240443d5bee499d2fe5579cb16ef268deb2c06086a8fc2",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#F5FDFF",
+          "min_clear_space": "0.25w",
+          "data_geometry": "atlantic-evidence-v2",
+          "stand_ins_allowed": false
+        },
+        "lockup_dark": {
+          "relative_path": "img/brand/shaft-lockup-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "77367ddc2c2e18d3a2e137a5cce237f21b3d3f2723c3d22ad6463d007f85a0a2",
+          "viewBox": "0 0 2400 1024",
+          "recommended_plate": "#07111F",
+          "min_clear_space": "0.5h",
+          "data_geometry": "atlantic-evidence-v2",
+          "stand_ins_allowed": false
+        },
+        "lockup_light": {
+          "relative_path": "img/brand/shaft-lockup-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "9333e8e20b1b88a89aa07177f84f920d893f7d9e3a51b0d51a6c610485155bef",
+          "viewBox": "0 0 2400 1024",
+          "recommended_plate": "#F5FDFF",
+          "min_clear_space": "0.5h",
+          "data_geometry": "atlantic-evidence-v2",
+          "stand_ins_allowed": false
+        },
+        "mark_adaptive": {
+          "relative_path": "img/brand/shaft-mark-adaptive.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "8a8fa54eede5aa5cb6f5f18b82afd19ac59dfa224bf8e9f87a418c3be4551f37",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "adaptive",
+          "min_clear_space": "0.25w",
+          "data_geometry": "atlantic-evidence-v2",
+          "stand_ins_allowed": false
+        }
+      }
+    },
+    "chaosengine": {
+      "id": "chaosengine",
+      "display_name": "ChaosEngine",
+      "geometry": "quantum-mandate-v4",
+      "assets": {
+        "symbol_primary": {
+          "relative_path": "img/brand/chaosengine-symbol-primary.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "13081f84f23c4138227802de457419677c41c48293820c1acd5004bdd964030e",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "symbol_dark": {
+          "relative_path": "img/brand/chaosengine-symbol-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "78b78756507eba0e91c56a0f62fb58240bd8ed97c915b3cb627424861492cb9e",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "symbol_light": {
+          "relative_path": "img/brand/chaosengine-symbol-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "0d8dc294bf59cb315c7f7a9eb2443ca25268bbc79c9a580364fe86993b011fe9",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#F2F7FF",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "symbol_monochrome_black": {
+          "relative_path": "img/brand/chaosengine-symbol-monochrome-black.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "653d5d524b18da7487ef6afbd252eb3f00a82c13143e3626f586bed050c45812",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#FFFFFF",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "symbol_monochrome_white": {
+          "relative_path": "img/brand/chaosengine-symbol-monochrome-white.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "df45439f44574fe4aebb83968027339206c83ac855572d3ef1144d91ba0eb37d",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.25w",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "lockup_dark": {
+          "relative_path": "img/brand/chaosengine-lockup-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "fe1f4702986f9536354e05c13f7db47ed01ccc0655483a6d4636a75d9c5f141e",
+          "viewBox": "0 0 2400 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0.5h",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "lockup_light": {
+          "relative_path": "img/brand/chaosengine-lockup-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "de42caa72466101d024dae7a7efae240fbff096e36f97d99b848f779ce427a05",
+          "viewBox": "0 0 2400 1024",
+          "recommended_plate": "#F2F7FF",
+          "min_clear_space": "0.5h",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "favicon_dark": {
+          "relative_path": "img/brand/chaosengine-favicon-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "69789204630ff9dae339da1355f8ce54e0e0d363ad480475a783c10da26002b2",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "favicon_light": {
+          "relative_path": "img/brand/chaosengine-favicon-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "cebafc4aae4f988e0ea1e884de7b13cbbc904f171c9a010ff7500cd8a9c63329",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#F2F7FF",
+          "min_clear_space": "0",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        },
+        "favicon_16_dark": {
+          "relative_path": "img/brand/chaosengine-favicon-16-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "fe41ea16aa14add173c1afea056654e963f13fa70e84f867efce6e16bd85df2d",
+          "viewBox": "0 0 16 16",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0",
+          "data_geometry": "quantum-mandate-v3",
+          "stand_ins_allowed": false
+        },
+        "favicon_16_light": {
+          "relative_path": "img/brand/chaosengine-favicon-16-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "176d639b4433eb5a590a8733b174ae47b8f387a0d01f2008e0ef4eff4b4a07bd",
+          "viewBox": "0 0 16 16",
+          "recommended_plate": "#F2F7FF",
+          "min_clear_space": "0",
+          "data_geometry": "quantum-mandate-v3",
+          "stand_ins_allowed": false
+        },
+        "specimen": {
+          "relative_path": "img/brand/chaosengine-specimen.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "901eae183b0ac89abe78cc5ee62accd2bf7ed92048519f9a504ef6214ce1cdbe",
+          "viewBox": "0 0 2048 1024",
+          "recommended_plate": "#06080D",
+          "min_clear_space": "0",
+          "data_geometry": "quantum-mandate-v4",
+          "stand_ins_allowed": false
+        }
+      }
+    },
+    "automatest": {
+      "id": "automatest",
+      "display_name": "Automatest",
+      "required_plate": "#FFFFFF",
+      "min_clear_space": "1h",
+      "raw_on_dark_forbidden": true,
+      "assets": {
+        "wordmark_clean": {
+          "relative_path": "img/brand/automatest-wordmark-clean.png",
+          "mime_type": "image/png",
+          "sha256": "f9b46114745f57f35a772ec4b80ca163a7d24ffcf3179cbf0e09f4d09b01e720",
+          "width": 1537,
+          "height": 210,
+          "required_plate": "#FFFFFF",
+          "recommended_plate": "#FFFFFF",
+          "min_clear_space": "1h",
+          "raw_on_dark_forbidden": true,
+          "stand_ins_allowed": false
+        }
+      }
+    }
+  },
+  "clients": {
+    "claude-code": {
+      "id": "claude-code",
+      "display_name": "Claude Code",
+      "relative_path": "img/mcp-clients/claude.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "11b969fec92d3c081e4bbd258086a7e957ca087cbd4b60cac2a9f376e0cd7b65",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#181412",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "codex": {
+      "id": "codex",
+      "display_name": "Codex",
+      "relative_path": "img/mcp-clients/openai.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "be9375dd04fd15d91f06804dee9fb02bb90dab14d7a6be97c3f7a4b9b7c6263c",
+      "viewBox": "0 0 16 16",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "grok": {
+      "id": "grok",
+      "display_name": "Grok",
+      "relative_path": "img/mcp-clients/grok.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "19db62ae24605137c2d3f69ab5d09d5929e91f3ec6777707314c55294f619a1b",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "copilot-cli": {
+      "id": "copilot-cli",
+      "display_name": "GitHub Copilot CLI",
+      "relative_path": "img/mcp-clients/github-copilot.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "bd6951b73b8f822d0fa873d3141ba8256613380395c38f30de371e12f35ba48d",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "opencode": {
+      "id": "opencode",
+      "display_name": "OpenCode",
+      "relative_path": "img/mcp-clients/opencode.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "502ff18efbef0432d8a702481669767c0738d744d18c45d6c3bd3b776d2d6a8e",
+      "viewBox": "0 0 240 300",
+      "recommended_plate": "#131010",
+      "min_clear_space": "0.25w",
+      "source_url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/services/site/public/brand/files/opencode-logo-transparent-dark.svg",
+      "stand_ins_allowed": false
+    },
+    "antigravity": {
+      "id": "antigravity",
+      "display_name": "Antigravity",
+      "relative_path": "img/mcp-clients/antigravity.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "fb507a2dfb378bb17ed17a3a393785cc1917574d5add28193e76616ea8d1acfb",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "cursor": {
+      "id": "cursor",
+      "display_name": "Cursor",
+      "relative_path": "img/mcp-clients/cursor.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "fb2ecd3bb7da8efa4985f12aa5b6d1d9b156c05cc92abd181b36328dc036ed2c",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "gemini-cli": {
+      "id": "gemini-cli",
+      "display_name": "Gemini CLI",
+      "relative_path": "img/mcp-clients/gemini-cli.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "4a061bb09647662903689709044addb007dea7fdf03374aa284bac47271fc914",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "github": {
+      "id": "github",
+      "display_name": "GitHub",
+      "relative_path": "img/mcp-clients/github.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "70919e5ba0232eaa2701182cb4ff3f0bb65f9db9387fede4559fefcca2caa5bc",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    },
+    "osi-mit": {
+      "id": "osi-mit",
+      "display_name": "Open Source (MIT)",
+      "relative_path": "img/mcp-clients/osi-mit.svg",
+      "mime_type": "image/svg+xml",
+      "sha256": "8b930ed03f9c7edf5b50a7bb27218076b473672b9de7203703866ddc35cc1d75",
+      "viewBox": "0 0 24 24",
+      "recommended_plate": "#FFFFFF",
+      "min_clear_space": "0.25w",
+      "stand_ins_allowed": false
+    }
+  }
+}
