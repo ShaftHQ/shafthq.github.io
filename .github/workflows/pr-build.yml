@@ -32,6 +32,9 @@ jobs:
       - name: Homepage contract
         run: yarn test:homepage
 
+      - name: Brand manifest integrity
+        run: node scripts/verify_brand_manifest.mjs
+
       - name: Type check
         run: yarn typecheck
 
