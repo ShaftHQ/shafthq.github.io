@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 
 export const VERSION_PATTERN = /^\d+\.\d+\.\d{8}$/;
 const MAVEN_METADATA = 'https://repo1.maven.org/maven2/io/github/shafthq/shaft-engine/maven-metadata.xml';
-const GITHUB_REPO = 'https://api.github.com/repos/ShaftHQ/shaft';
+const GITHUB_REPO = 'https://api.github.com/repos/AutomatestHQ/shaft';
 const TIMEOUT_MS = 8000;
 
 export const validVersion = (value) => typeof value === 'string' && VERSION_PATTERN.test(value);

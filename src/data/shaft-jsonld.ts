@@ -11,7 +11,7 @@ export const SHAFT_ORGANIZATION = {
     'Open-source organization behind SHAFT Engine — an MIT-licensed Java test automation engine for web, mobile, API, CLI, database, and desktop.',
   sameAs: [
     'https://github.com/ShaftHQ',
-    'https://github.com/ShaftHQ/shaft',
+    'https://github.com/AutomatestHQ/shaft',
     'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
     'https://www.selenium.dev/ecosystem/#frameworks',
     'https://www.youtube.com/@MohabMohieElDeen',
@@ -33,7 +33,7 @@ export const SHAFT_PERSON = {
     'https://github.com/MohabMohie',
     'https://www.linkedin.com/in/mohabmohie',
     'https://www.youtube.com/@MohabMohieElDeen',
-    'https://github.com/ShaftHQ/shaft',
+    'https://github.com/AutomatestHQ/shaft',
   ],
 } as const;
 
@@ -47,7 +47,7 @@ export const SHAFT_SOFTWARE_APPLICATION = {
   description:
     'Open-source Java test automation engine for web, mobile, API, CLI, database, and desktop, with an Allure report on every run.',
   url: 'https://shafthq.github.io/',
-  codeRepository: 'https://github.com/ShaftHQ/shaft',
+  codeRepository: 'https://github.com/AutomatestHQ/shaft',
   license: 'https://opensource.org/licenses/MIT',
   downloadUrl: 'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
   author: {'@id': 'https://shafthq.github.io/#organization'},
@@ -62,7 +62,7 @@ export const SHAFT_SOFTWARE_SOURCE_CODE = {
   alternateName: ['SHAFT', 'SHAFT Engine', 'shaft-engine'],
   description:
     'Unified test automation engine for web, mobile, API, CLI, database, and desktop testing. Built on Selenium, Appium, and REST Assured.',
-  codeRepository: 'https://github.com/ShaftHQ/shaft',
+  codeRepository: 'https://github.com/AutomatestHQ/shaft',
   url: 'https://shafthq.github.io/',
   programmingLanguage: 'Java',
   runtimePlatform: 'JVM',

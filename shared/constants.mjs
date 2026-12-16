@@ -8,5 +8,5 @@ export const MAX_SYSTEM_INSTRUCTION_LENGTH = 120000;
 
 // GitHub URLs
 export const SHAFT_GITHUB_ORG = 'https://github.com/ShaftHQ';
-export const SHAFT_GITHUB_REPO = 'https://github.com/ShaftHQ/shaft';
-export const SHAFT_GITHUB_ISSUES = 'https://github.com/ShaftHQ/shaft/issues';
+export const SHAFT_GITHUB_REPO = 'https://github.com/AutomatestHQ/shaft';
+export const SHAFT_GITHUB_ISSUES = 'https://github.com/AutomatestHQ/shaft/issues';

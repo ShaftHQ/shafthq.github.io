@@ -183,6 +183,6 @@ Preflight is `scripts/ci/flutter_emulator_preflight.sh`. It must pass before
 - Nightly: `.github/workflows/e2eTests.yml` (`Flutter_Demo_App_Build`, `Android_Flutter_BrowserStack`)
 - Local emulator: `.github/workflows/e2eLocalTests.yml` (`Ubuntu_Flutter_Emulator_Local`)
 - Locator tips: [Locators and Self-Healing](/shaft/reference/actions/GUI/Locators_And_Self_Healing)
-- Issues: https://github.com/ShaftHQ/shaft/issues/5741 https://github.com/ShaftHQ/shaft/issues/5743
+- Issues: https://github.com/AutomatestHQ/shaft/issues/5741 https://github.com/AutomatestHQ/shaft/issues/5743
 
 

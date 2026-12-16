@@ -15,9 +15,9 @@ export type OptionalModule = {
 };
 
 export const examplesApi =
-  'https://api.github.com/repos/ShaftHQ/shaft/contents/shaft-engine/src/main/resources/examples';
+  'https://api.github.com/repos/AutomatestHQ/shaft/contents/shaft-engine/src/main/resources/examples';
 export const rawExamples =
-  'https://raw.githubusercontent.com/ShaftHQ/shaft/refs/heads/main/shaft-engine/src/main/resources/examples';
+  'https://raw.githubusercontent.com/AutomatestHQ/shaft/refs/heads/main/shaft-engine/src/main/resources/examples';
 export const fallbackProjects: ProjectData = {
   TestNG: {web: 'shaft-testng-web', mobile: 'shaft-testng-mobile', api: 'shaft-testng-api'},
   JUnit: {web: 'shaft-junit-web', mobile: 'shaft-junit-mobile', api: 'shaft-junit-api'},

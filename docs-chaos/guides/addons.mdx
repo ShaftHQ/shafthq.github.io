@@ -20,7 +20,7 @@ A default ChaosEngine install gives you the lean core only. Extra skill packs sh
 ## Install and inspect add-ons
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh" | bash -s -- --with-design-skills --with-shaft-engine-users
+curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --with-design-skills --with-shaft-engine-users
 python3 .chaos-engine/install.py addons --project . --json
 ```
 

@@ -9,7 +9,7 @@ const enhancedSystemInstruction = `${documentation}\n\n${githubContext}\n\n---\n
 if (!documentation?.includes('Codex MCP documentation')) {
   throw new Error('Enhanced instruction is missing the requested MCP setup.');
 }
-if (!githubContext.includes('github.com/ShaftHQ/shaft')) {
+if (!githubContext.includes('github.com/AutomatestHQ/shaft')) {
   throw new Error('Enhanced instruction is missing official repository context.');
 }
 if (enhancedSystemInstruction.length > MAX_SYSTEM_INSTRUCTION_LENGTH) {

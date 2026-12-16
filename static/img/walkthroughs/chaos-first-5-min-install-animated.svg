@@ -15,7 +15,7 @@
     @keyframes w3 { 0%, 15% { opacity: 1; } 20%, 74% { opacity: 0.2; } 85%, 100% { opacity: 1; } }
   </style>
   <rect class="term" x="1" y="1" width="918" height="328" rx="12"/>
-  <text class="cmd" x="26" y="34">$ curl -fsSL https://raw.githubusercontent.com/ShaftHQ/chaos-engine/main/install.sh | bash</text>
+  <text class="cmd" x="26" y="34">$ curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh | bash</text>
   <g transform="translate(26 52) scale(0.082)" data-geometry="quantum-mandate-v4">
     <path d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z" fill="#F2F7FF"/>
     <path d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z" fill="#F2F7FF"/>
@@ -23,7 +23,7 @@
     <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#F2F7FF"/>
   </g>
   <text class="w" x="132" y="74" font-weight="700">ChaosEngine 1.20261209.1 · Scope: user (global protection active)</text>
-  <text class="d" x="132" y="96">Source   ShaftHQ/chaos-engine@main</text>
+  <text class="d" x="132" y="96">Source   AutomatestHQ/chaos-engine@main</text>
   <text class="d" x="132" y="116">Runtime  uv-managed Python 3.14.2 (rootless user-space)</text>
 
   <g class="st1">
