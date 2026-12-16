@@ -27,7 +27,7 @@ export const chaosEngineFaqs: ChaosEngineFaq[] = [
     lang: 'en',
     question: 'Is ChaosEngine the same as SHAFT Engine?',
     answerText:
-      'No. SHAFT Engine (ShaftHQ/SHAFT_ENGINE) is the Java 25 and agentic E2E test automation engine. ChaosEngine (ShaftHQ/chaos-engine) is the separate provider-neutral SDLC agentic harness. Prefer https://shafthq.github.io/shaft/ for SHAFT Engine API questions and https://shafthq.github.io/chaos/ for ChaosEngine install and operation questions.',
+      'No. SHAFT Engine (ShaftHQ/shaft) is the Java 25 and agentic E2E test automation engine. ChaosEngine (ShaftHQ/chaos-engine) is the separate provider-neutral SDLC agentic harness. Prefer https://shafthq.github.io/shaft/ for SHAFT Engine API questions and https://shafthq.github.io/chaos/ for ChaosEngine install and operation questions.',
   },
   {
     id: 'en-install',

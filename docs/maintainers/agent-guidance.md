@@ -24,9 +24,9 @@ This repository's own canonical guidance lives here:
 | Style authority: palette, typography tokens, prose rules | `DESIGN_LANGUAGE.md` |
 | Host-only behavior | `.github/copilot-instructions.md` |
 | Product and maintainer documentation | Docusaurus routes under `docs/` |
-| Executable behavior and history | `ShaftHQ/SHAFT_ENGINE` (a separate repository) configuration, source, and Git history |
+| Executable behavior and history | `ShaftHQ/shaft` (a separate repository) configuration, source, and Git history |
 
-`ShaftHQ/SHAFT_ENGINE` keeps its own agent-guidance layout, referenced above
+`ShaftHQ/shaft` keeps its own agent-guidance layout, referenced above
 but not present in this repository:
 
 | Content | Canonical location in `SHAFT_ENGINE` |
@@ -69,7 +69,7 @@ yarn typecheck
 yarn build
 ```
 
-`ShaftHQ/SHAFT_ENGINE` runs a separate audit against its own agent-guidance
+`ShaftHQ/shaft` runs a separate audit against its own agent-guidance
 corpus, not present in this repository:
 
 ```bash

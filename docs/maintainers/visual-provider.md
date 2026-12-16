@@ -8,7 +8,7 @@ tags: [maintainers, visual]
 
 # Visual-processing provider boundary
 
-Issue [#2816](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/2816) introduced the implemented boundary that moved
+Issue [#2816](https://github.com/ShaftHQ/shaft/issues/2816) introduced the implemented boundary that moved
 optional computer-vision behavior out of `shaft-engine` without moving screenshot capture or Healenium integration.
 
 ## Operation inventory

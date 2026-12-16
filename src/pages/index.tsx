@@ -120,7 +120,7 @@ const SHAFT_SURFACES: TabItem[] = [
 const PORTAL_FAQS = [
   {
     question: 'How do ChaosEngine and SHAFT Engine work together?',
-    answer: 'ChaosEngine (ShaftHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across 10 AI hosts, while SHAFT Engine (ShaftHQ/SHAFT_ENGINE) provides Java 25 and shaft-mcp / shaft-cli v2 execution across 6 test surfaces.',
+    answer: 'ChaosEngine (ShaftHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across 10 AI hosts, while SHAFT Engine (ShaftHQ/shaft) provides Java 25 and shaft-mcp / shaft-cli v2 execution across 6 test surfaces.',
   },
   {
     question: 'What is the current SHAFT Engine BOM coordinate?',
@@ -166,7 +166,7 @@ function buildPortalJsonLd() {
         operatingSystem: 'Linux, macOS, Windows, Android, iOS',
         softwareVersion: projectSignals.engineVersion,
         license: 'https://opensource.org/licenses/MIT',
-        codeRepository: 'https://github.com/ShaftHQ/SHAFT_ENGINE',
+        codeRepository: 'https://github.com/ShaftHQ/shaft',
         url: 'https://shafthq.github.io/shaft/',
         description: `Unified Java ${projectSignals.javaVersion} and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop.`,
       },
@@ -410,7 +410,7 @@ function HomeMain(): React.JSX.Element {
   };
   const shaftSnippets: Record<'java' | 'agentic' | 'bom', string> = {
     java: 'var driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL("https://shafthq.github.io/");\ndriver.verifyThat().browser().title().contains("ShaftHQ");',
-    agentic: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh" | bash',
+    agentic: 'curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh" | bash',
     bom: `<dependency>\n  <groupId>io.github.shafthq</groupId>\n  <artifactId>shaft-bom</artifactId>\n  <version>${projectSignals.engineVersion}</version>\n  <type>pom</type>\n  <scope>import</scope>\n</dependency>`,
   };
 

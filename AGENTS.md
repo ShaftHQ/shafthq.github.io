@@ -4,7 +4,7 @@
 
 - Speak less. Do more.
 - This repo is the canonical Docusaurus site for SHAFT Engine at `https://shafthq.github.io`.
-- Engine source of truth: `ShaftHQ/SHAFT_ENGINE` default `main`.
+- Engine source of truth: `ShaftHQ/shaft` default `main`.
 - Keep scope tight, preserve user work, and use source-backed claims only.
 
 ## Content

@@ -91,7 +91,7 @@ touches the browser.
 
 `shaft-mcp` previously exposed this behavior through a `natural_act` tool (and
 a mobile `mobile_natural_act` counterpart). The [SHAFT tool architecture
-sweep](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3866) deleted both tools
+sweep](https://github.com/ShaftHQ/shaft/issues/3866) deleted both tools
 outright, with no deprecation shim: `driver.act(...)` remains a supported Java
 API, but MCP clients can no longer trigger natural-language execution through
 a dedicated tool call. Enable `naturalActions` in test code as shown above and

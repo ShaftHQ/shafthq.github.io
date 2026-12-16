@@ -132,7 +132,7 @@ export function generateHubLlmsTxt() {
 ## Product Indexes for AI Agents
 - [ChaosEngine Agent Index](${SITE_URL}/chaos/llms.txt): Concise task & CLI/skill index for ChaosEngine (ShaftHQ/chaos-engine).
 - [ChaosEngine Full Corpus](${SITE_URL}/chaos/llms-full.txt): Complete single-file Markdown corpus for ChaosEngine.
-- [SHAFT Engine Agent Index](${SITE_URL}/shaft/llms.txt): Concise Java 25 API, Properties, shaft-cli v2 & shaft-mcp v2 index for SHAFT Engine (ShaftHQ/SHAFT_ENGINE).
+- [SHAFT Engine Agent Index](${SITE_URL}/shaft/llms.txt): Concise Java 25 API, Properties, shaft-cli v2 & shaft-mcp v2 index for SHAFT Engine (ShaftHQ/shaft).
 - [SHAFT Engine Full Corpus](${SITE_URL}/shaft/llms-full.txt): Complete single-file Markdown corpus for SHAFT Engine.
 
 ## Canonical Single-Page Agent Contracts
@@ -232,7 +232,7 @@ if (isCli) {
   fs.writeFileSync(path.join(staticDir, 'llms.txt'), generateHubLlmsTxt(), 'utf8');
 
   const chaosSummary = 'Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (ShaftHQ/chaos-engine).';
-  const shaftSummary = 'Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (ShaftHQ/SHAFT_ENGINE).';
+  const shaftSummary = 'Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (ShaftHQ/shaft).';
 
   fs.writeFileSync(path.join(staticDir, 'chaos', 'llms.txt'), renderProductLlmsTxt('ChaosEngine Documentation', chaosSummary, chaosDocs), 'utf8');
   fs.writeFileSync(path.join(staticDir, 'chaos', 'llms-full.txt'), renderLlmsFullTxt('ChaosEngine Full Documentation', chaosSummary, chaosDocs), 'utf8');
