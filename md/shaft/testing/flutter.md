@@ -2,8 +2,8 @@
 
 SHAFT Flutter guide with Locator.flutter factories and tap/type/assert sample.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/flutter
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/flutter
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Flutter testing guide
 

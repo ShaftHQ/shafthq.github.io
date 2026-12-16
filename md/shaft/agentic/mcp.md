@@ -2,8 +2,8 @@
 
 Run SHAFT browser, guide search, Capture, Doctor, and healer tools from Codex, Copilot, and other MCP clients.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/mcp
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/mcp
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Connect shaft-mcp
 

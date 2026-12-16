@@ -2,8 +2,8 @@
 
 Detailed SHAFT actions, properties, validations, and practices.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/overview
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/overview
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Reference
 

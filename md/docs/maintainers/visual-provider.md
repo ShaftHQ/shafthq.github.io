@@ -2,8 +2,8 @@
 
 Maintainer contract between shaft-engine and the optional visual provider.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/visual-provider
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/visual-provider
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Visual-processing provider boundary
 

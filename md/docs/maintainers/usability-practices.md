@@ -2,8 +2,8 @@
 
 The ten human and ten agent practices applied across the SHAFT user guide.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/usability-practices
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/usability-practices
+Hub Index: https://docs.automatest.org/llms.txt
 
 # User guide usability practices
 

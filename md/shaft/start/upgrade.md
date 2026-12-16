@@ -2,8 +2,8 @@
 
 Transactionally migrate legacy or native Maven projects to modular SHAFT.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Upgrade to modular SHAFT
 

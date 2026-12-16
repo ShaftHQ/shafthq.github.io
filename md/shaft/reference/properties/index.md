@@ -2,8 +2,8 @@
 
 Search 400+ SHAFT Engine configuration properties, generate custom.properties files, and inspect typed runtime property groups.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT properties generator and configuration
 

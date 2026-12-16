@@ -2,8 +2,8 @@
 
 Run an existing SHAFT Maven suite headlessly and keep the Allure archive.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/ci
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/ci
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Run the suite in CI
 

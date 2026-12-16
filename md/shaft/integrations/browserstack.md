@@ -2,8 +2,8 @@
 
 Choose direct BrowserStack sessions or the optional SDK orchestration module.
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/browserstack
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/integrations/browserstack
+Hub Index: https://docs.automatest.org/llms.txt
 
 # BrowserStack
 

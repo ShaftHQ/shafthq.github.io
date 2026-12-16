@@ -2,8 +2,8 @@
 
 A minimal SHAFT browser test with lifecycle, actions, and assertions.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/web
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/web
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Web testing
 

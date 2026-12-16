@@ -1,13 +1,13 @@
-# ShaftHQ Open-Source Engineering Hub (https://shafthq.github.io)
+# Automatest Open-Source Engineering Hub (https://docs.automatest.org)
 
 > Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10+ AI hosts) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
 
 ## Product Indexes for AI Agents
-- [ChaosEngine Agent Index](https://shafthq.github.io/chaos/llms.txt): Concise task & CLI/skill index for ChaosEngine (AutomatestHQ/chaos-engine).
-- [ChaosEngine Full Corpus](https://shafthq.github.io/chaos/llms-full.txt): Complete single-file Markdown corpus for ChaosEngine.
-- [SHAFT Engine Agent Index](https://shafthq.github.io/shaft/llms.txt): Concise Java 25 API, Properties, shaft-cli v2 & shaft-mcp v2 index for SHAFT Engine (AutomatestHQ/shaft).
-- [SHAFT Engine Full Corpus](https://shafthq.github.io/shaft/llms-full.txt): Complete single-file Markdown corpus for SHAFT Engine.
+- [ChaosEngine Agent Index](https://docs.automatest.org/chaos/llms.txt): Concise task & CLI/skill index for ChaosEngine (AutomatestHQ/chaos-engine).
+- [ChaosEngine Full Corpus](https://docs.automatest.org/chaos/llms-full.txt): Complete single-file Markdown corpus for ChaosEngine.
+- [SHAFT Engine Agent Index](https://docs.automatest.org/shaft/llms.txt): Concise Java 25 API, Properties, shaft-cli v2 & shaft-mcp v2 index for SHAFT Engine (AutomatestHQ/shaft).
+- [SHAFT Engine Full Corpus](https://docs.automatest.org/shaft/llms-full.txt): Complete single-file Markdown corpus for SHAFT Engine.
 
 ## Canonical Single-Page Agent Contracts
-- [ChaosEngine Operating Contract](https://shafthq.github.io/md/chaos/agents.md): 1-line rootless bootstrap, 5 pillars, tool.py retrieve, and safety guardrails.
-- [SHAFT Engine Operating Contract](https://shafthq.github.io/md/shaft/agents.md): shaft-cli --stateless (<300ms) vs --session vs shaft-mcp v2, 3-tier ARIA locators, and anti-hallucination rules.
+- [ChaosEngine Operating Contract](https://docs.automatest.org/md/chaos/agents.md): 1-line rootless bootstrap, 5 pillars, tool.py retrieve, and safety guardrails.
+- [SHAFT Engine Operating Contract](https://docs.automatest.org/md/shaft/agents.md): shaft-cli --stateless (<300ms) vs --session vs shaft-mcp v2, 3-tier ARIA locators, and anti-hallucination rules.

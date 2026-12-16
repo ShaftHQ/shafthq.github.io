@@ -2,8 +2,8 @@
 
 Connect GitHub Copilot in IntelliJ IDEA (copilot-intellij), shaft-mcp v2, shaft-cli, and SHAFT agentic skills inside your IDE.
 
-Canonical HTML: https://shafthq.github.io/shaft/walkthroughs/intellij-and-agentic-copilot
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/walkthroughs/intellij-and-agentic-copilot
+Hub Index: https://docs.automatest.org/llms.txt
 
 # IntelliJ IDEA Copilot and `shaft-mcp`
 

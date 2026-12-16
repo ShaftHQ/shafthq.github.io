@@ -2,8 +2,8 @@
 
 SHAFT Engine locator tips — ARIA role-based locators, self-healing locators (SHAFT Heal and legacy Healenium), Shadow DOM, the SHAFT Locator Builder, Smart Locators, and iframe handling.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Locators_And_Self_Healing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Locators_And_Self_Healing
+Hub Index: https://docs.automatest.org/llms.txt
 
 Deeper locator tips beyond the [Element Identification](/shaft/reference/actions/GUI/Element_Identification) reference — resilient locator strategies and recovery from broken locators.
 

@@ -2,8 +2,8 @@
 
 Capture, generation, diagnosis, reviewed repairs, and MCP interoperability — plus downloadable credential-free Pilot example assets.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/pilot
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/pilot
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Pilot
 

@@ -2,8 +2,8 @@
 
 Use Allure annotations to generate business-readable BDD-style reports without Cucumber — simpler setup, better maintainability.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/BDD_Style_Reports
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/BDD_Style_Reports
+Hub Index: https://docs.automatest.org/llms.txt
 
 Many teams adopt Cucumber or similar BDD frameworks to produce **business-readable reports**. However, you can achieve the same report output using **Allure annotations** directly in your Java tests — without the overhead of maintaining `.feature` files, step definitions, and glue code.
 

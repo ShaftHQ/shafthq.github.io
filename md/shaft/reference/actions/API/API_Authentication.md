@@ -2,8 +2,8 @@
 
 Configure BASIC, FORM, OAuth2, API Key, cookie, and session authentication for API tests in SHAFT Engine using setAuthentication and addHeader.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/API_Authentication
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/API_Authentication
+Hub Index: https://docs.automatest.org/llms.txt
 
 Use `setAuthentication()` for BASIC or FORM authentication. For bearer tokens, API keys, and cookies, add the relevant header before sending the request.
 

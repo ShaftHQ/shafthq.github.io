@@ -6,8 +6,8 @@
 
 # SHAFT Engine — Unified Java 25 & Agentic E2E Test Automation
 
-Canonical HTML: https://shafthq.github.io/shaft
-Markdown: https://shafthq.github.io/md/shaft.md
+Canonical HTML: https://docs.automatest.org/shaft
+Markdown: https://docs.automatest.org/md/shaft.md
 
 # SHAFT Engine overview
 
@@ -61,8 +61,8 @@ mvn test
 
 # Record tests with Capture
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/capture
-Markdown: https://shafthq.github.io/md/shaft/agentic/capture.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/capture
+Markdown: https://docs.automatest.org/md/shaft/agentic/capture.md
 
 # Record tests with Capture
 
@@ -856,8 +856,8 @@ For device traffic captured outside a browser, the same `capture_api_start`/`cap
 
 # shaft-cli command line
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/cli
-Markdown: https://shafthq.github.io/md/shaft/agentic/cli.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/cli
+Markdown: https://docs.automatest.org/md/shaft/agentic/cli.md
 
 # shaft-cli command line
 
@@ -991,8 +991,8 @@ shaft-cli call test_plan_explore targetUrl=https://example.test goal='checkout h
 
 # Diagnose failures with Doctor
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/doctor
-Markdown: https://shafthq.github.io/md/shaft/agentic/doctor.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/doctor
+Markdown: https://docs.automatest.org/md/shaft/agentic/doctor.md
 
 # Diagnose failures with Doctor
 
@@ -1348,8 +1348,8 @@ mvn -pl shaft-doctor -am javadoc:javadoc
 
 # Recover locators with Heal
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/heal
-Markdown: https://shafthq.github.io/md/shaft/agentic/heal.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/heal
+Markdown: https://docs.automatest.org/md/shaft/agentic/heal.md
 
 # Recover locators with Heal
 
@@ -1586,8 +1586,8 @@ original failure.
 
 # SHAFT IntelliJ IDEA plugin (retired)
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/intellij
-Markdown: https://shafthq.github.io/md/shaft/agentic/intellij.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/intellij
+Markdown: https://docs.automatest.org/md/shaft/agentic/intellij.md
 
 # SHAFT IntelliJ IDEA plugin (retired)
 
@@ -1634,8 +1634,8 @@ shaft-cli --stateless doctor --json
 
 # Connect shaft-mcp
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/mcp
-Markdown: https://shafthq.github.io/md/shaft/agentic/mcp.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/mcp
+Markdown: https://docs.automatest.org/md/shaft/agentic/mcp.md
 
 # Connect shaft-mcp
 
@@ -2599,8 +2599,8 @@ validation and publication.
 
 # Agentic testing
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/overview
-Markdown: https://shafthq.github.io/md/shaft/agentic/overview.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/overview
+Markdown: https://docs.automatest.org/md/shaft/agentic/overview.md
 
 # Agentic testing without hidden automation
 
@@ -2710,8 +2710,8 @@ MCP commands live on /shaft/agentic/mcp#mcp-command-reference
 
 # SHAFT Pilot
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/pilot
-Markdown: https://shafthq.github.io/md/shaft/agentic/pilot.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/pilot
+Markdown: https://docs.automatest.org/md/shaft/agentic/pilot.md
 
 # SHAFT Pilot
 
@@ -2939,8 +2939,8 @@ paths/content before reusing any of them:
 
 # Optional AI providers
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/providers
-Markdown: https://shafthq.github.io/md/shaft/agentic/providers.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/providers
+Markdown: https://docs.automatest.org/md/shaft/agentic/providers.md
 
 # Optional AI providers
 
@@ -3116,8 +3116,8 @@ and [Ollama chat](https://docs.ollama.com/api/chat) contracts.
 
 # Install SHAFT agent skills
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/skills
-Markdown: https://shafthq.github.io/md/shaft/agentic/skills.md
+Canonical HTML: https://docs.automatest.org/shaft/agentic/skills
+Markdown: https://docs.automatest.org/md/shaft/agentic/skills.md
 
 # Install SHAFT agent skills
 
@@ -3233,8 +3233,8 @@ before generating code:
 
 # SHAFT Engine — Single-Page AI Agent Operating Contract
 
-Canonical HTML: https://shafthq.github.io/shaft/agents
-Markdown: https://shafthq.github.io/md/shaft/agents.md
+Canonical HTML: https://docs.automatest.org/shaft/agents
+Markdown: https://docs.automatest.org/md/shaft/agents.md
 
 # SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
@@ -3276,8 +3276,8 @@ shaft-cli tools --json
 
 # MCP and CLI agent playbooks
 
-Canonical HTML: https://shafthq.github.io/shaft/agents/mcp-and-cli-playbooks
-Markdown: https://shafthq.github.io/md/shaft/agents/mcp-and-cli-playbooks.md
+Canonical HTML: https://docs.automatest.org/shaft/agents/mcp-and-cli-playbooks
+Markdown: https://docs.automatest.org/md/shaft/agents/mcp-and-cli-playbooks.md
 
 # MCP and CLI agent playbooks
 
@@ -3317,8 +3317,8 @@ shaft-cli --session checkout close
 
 # SHAFT agent skills and session caching
 
-Canonical HTML: https://shafthq.github.io/shaft/agents/skills-and-caching
-Markdown: https://shafthq.github.io/md/shaft/agents/skills-and-caching.md
+Canonical HTML: https://docs.automatest.org/shaft/agents/skills-and-caching
+Markdown: https://docs.automatest.org/md/shaft/agents/skills-and-caching.md
 
 # SHAFT agent skills and session caching
 
@@ -3360,8 +3360,8 @@ Inspect or customize both values in the [interactive properties generator](/shaf
 
 # Architecture
 
-Canonical HTML: https://shafthq.github.io/shaft/features/architecture
-Markdown: https://shafthq.github.io/md/shaft/features/architecture.md
+Canonical HTML: https://docs.automatest.org/shaft/features/architecture
+Markdown: https://docs.automatest.org/md/shaft/features/architecture.md
 
 # Architecture
 
@@ -3574,8 +3574,8 @@ desktop-image action facade without shadowing `shaft-engine` classes.
 
 # Features and modules
 
-Canonical HTML: https://shafthq.github.io/shaft/features/modules
-Markdown: https://shafthq.github.io/md/shaft/features/modules.md
+Canonical HTML: https://docs.automatest.org/shaft/features/modules
+Markdown: https://docs.automatest.org/md/shaft/features/modules.md
 
 # Features and modules
 
@@ -3777,8 +3777,8 @@ browserStack.browserstackAutomation=true
 
 # Reporting and evidence
 
-Canonical HTML: https://shafthq.github.io/shaft/features/reporting
-Markdown: https://shafthq.github.io/md/shaft/features/reporting.md
+Canonical HTML: https://docs.automatest.org/shaft/features/reporting
+Markdown: https://docs.automatest.org/md/shaft/features/reporting.md
 
 # Reporting and evidence
 
@@ -3958,8 +3958,8 @@ wait-heavy, stale, healed, or failing actions.
 
 # Pillars of successful test automation
 
-Canonical HTML: https://shafthq.github.io/shaft/features/test-automation-pillars
-Markdown: https://shafthq.github.io/md/shaft/features/test-automation-pillars.md
+Canonical HTML: https://docs.automatest.org/shaft/features/test-automation-pillars
+Markdown: https://docs.automatest.org/md/shaft/features/test-automation-pillars.md
 
 # Pillars of successful test automation
 
@@ -4151,8 +4151,8 @@ public class LoginTest {
 
 # What's new since modularization
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new.md
 
 # What's new since modularization
 
@@ -4175,8 +4175,8 @@ GraphQL
 
 # Agentic tool updates
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/agentic
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/agentic.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/agentic
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/agentic.md
 
 # Agentic tool updates
 
@@ -4198,8 +4198,8 @@ MCP, CLI, or agent skills
 
 # Capture and generation updates
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/capture
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/capture.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/capture
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/capture.md
 
 # Capture and generation updates
 
@@ -4225,8 +4225,8 @@ Open the local Capture workflow through its documented client:
 
 # Evidence and report updates
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/evidence
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/evidence.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/evidence
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/evidence.md
 
 # Evidence and report updates
 
@@ -4253,8 +4253,8 @@ shaft.trace.mode=auto
 
 # Features you might have missed
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/missed
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/missed.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/missed
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/missed.md
 
 # Features you might have missed
 
@@ -4276,8 +4276,8 @@ By login = SHAFT.GUI.Locator.hasRole(Role.BUTTON).hasNormalizedText("Log in").bu
 
 # Integrations and modules
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/modules
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/modules.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/modules
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/modules.md
 
 # Integrations and modules
 
@@ -4299,8 +4299,8 @@ Add a selected artifact without repeating its BOM-managed version:
 
 # Platform and setup updates
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/platform
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/platform.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/platform
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/platform.md
 
 # Platform and setup updates
 
@@ -4322,8 +4322,8 @@ mvn test
 
 # Testing API updates
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/testing
-Markdown: https://shafthq.github.io/md/shaft/features/whats-new/testing.md
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/testing
+Markdown: https://docs.automatest.org/md/shaft/features/whats-new/testing.md
 
 # Testing API updates
 
@@ -4345,8 +4345,8 @@ SHAFT.GUI.Playwright driver = new SHAFT.GUI.Playwright();
 
 # API testing (REST, GraphQL, SSE, and gRPC)
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/api-testing
-Markdown: https://shafthq.github.io/md/shaft/guides/api-testing.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/api-testing
+Markdown: https://docs.automatest.org/md/shaft/guides/api-testing.md
 
 # API testing
 
@@ -4378,8 +4378,8 @@ api.verifyThatResponse().extractedJsonValue("userId").isEqualTo("1");
 
 # Architecture and reporting (Allure 3 & ExecutionSummary v2)
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/architecture-and-reporting
-Markdown: https://shafthq.github.io/md/shaft/guides/architecture-and-reporting.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/architecture-and-reporting
+Markdown: https://docs.automatest.org/md/shaft/guides/architecture-and-reporting.md
 
 # Architecture and reporting
 
@@ -4417,8 +4417,8 @@ allure serve target/allure-results
 
 # CLI, SSH, and file verification
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/cli-ssh-and-files
-Markdown: https://shafthq.github.io/md/shaft/guides/cli-ssh-and-files.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/cli-ssh-and-files
+Markdown: https://docs.automatest.org/md/shaft/guides/cli-ssh-and-files.md
 
 # CLI, SSH, and file verification
 
@@ -4451,8 +4451,8 @@ SHAFT.Validations.assertThat().object(jsonText).isNotNull();
 
 # Database testing (JDBC)
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/database-testing
-Markdown: https://shafthq.github.io/md/shaft/guides/database-testing.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/database-testing
+Markdown: https://docs.automatest.org/md/shaft/guides/database-testing.md
 
 # Database testing
 
@@ -4484,8 +4484,8 @@ SHAFT.Validations.assertThat().object(db.getRow(rows, 0)).isNotNull();
 
 # Desktop automation (Windows UIA, SikuliX, and OCR)
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/desktop-automation
-Markdown: https://shafthq.github.io/md/shaft/guides/desktop-automation.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/desktop-automation
+Markdown: https://docs.automatest.org/md/shaft/guides/desktop-automation.md
 
 # Desktop automation
 
@@ -4518,8 +4518,8 @@ driver.quit();
 
 # Mobile and Flutter testing (Appium 11.1.0)
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/mobile-and-flutter
-Markdown: https://shafthq.github.io/md/shaft/guides/mobile-and-flutter.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/mobile-and-flutter
+Markdown: https://docs.automatest.org/md/shaft/guides/mobile-and-flutter.md
 
 # Mobile and Flutter testing
 
@@ -4552,8 +4552,8 @@ driver.quit();
 
 # Web testing (Selenium BiDi, Playwright, and self-healing locators)
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/web-testing
-Markdown: https://shafthq.github.io/md/shaft/guides/web-testing.md
+Canonical HTML: https://docs.automatest.org/shaft/guides/web-testing
+Markdown: https://docs.automatest.org/md/shaft/guides/web-testing.md
 
 # Web testing
 
@@ -4596,8 +4596,8 @@ mvn test '-Dhealing.strategy=shaft-heal'
 
 # Agentic installer (shaft-cli, shaft-mcp, and skills)
 
-Canonical HTML: https://shafthq.github.io/shaft/install/agentic-installer
-Markdown: https://shafthq.github.io/md/shaft/install/agentic-installer.md
+Canonical HTML: https://docs.automatest.org/shaft/install/agentic-installer
+Markdown: https://docs.automatest.org/md/shaft/install/agentic-installer.md
 
 # Agentic installer (`shaft-cli`, `shaft-mcp`, and skills)
 
@@ -4650,8 +4650,8 @@ shaft-cli --stateless doctor --json
 
 # Local and cloud test infrastructure
 
-Canonical HTML: https://shafthq.github.io/shaft/install/local-and-cloud-infra
-Markdown: https://shafthq.github.io/md/shaft/install/local-and-cloud-infra.md
+Canonical HTML: https://docs.automatest.org/shaft/install/local-and-cloud-infra
+Markdown: https://docs.automatest.org/md/shaft/install/local-and-cloud-infra.md
 
 # Local and cloud test infrastructure
 
@@ -4742,8 +4742,8 @@ For remote cloud capabilities and BrowserStack Local tunnels, inspect the [Brows
 
 # Maven and JDK 25 setup
 
-Canonical HTML: https://shafthq.github.io/shaft/install/maven-and-jdk25
-Markdown: https://shafthq.github.io/md/shaft/install/maven-and-jdk25.md
+Canonical HTML: https://docs.automatest.org/shaft/install/maven-and-jdk25
+Markdown: https://docs.automatest.org/md/shaft/install/maven-and-jdk25.md
 
 # Maven and JDK 25 setup
 
@@ -4795,8 +4795,8 @@ Need a pre-wired starter repository? Open the [SHAFT Project Generator](/project
 
 # BrowserStack
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/browserstack
-Markdown: https://shafthq.github.io/md/shaft/integrations/browserstack.md
+Canonical HTML: https://docs.automatest.org/shaft/integrations/browserstack
+Markdown: https://docs.automatest.org/md/shaft/integrations/browserstack.md
 
 # BrowserStack
 
@@ -4909,8 +4909,8 @@ For the SDK's runtime behavior, see
 
 # Desktop and video
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/desktop-and-video
-Markdown: https://shafthq.github.io/md/shaft/integrations/desktop-and-video.md
+Canonical HTML: https://docs.automatest.org/shaft/integrations/desktop-and-video
+Markdown: https://docs.automatest.org/md/shaft/integrations/desktop-and-video.md
 
 Two optional modules extend SHAFT to the local desktop: `shaft-video` records the session, and `shaft-sikulix` drives desktop apps that have no DOM or Appium locators.
 
@@ -5013,8 +5013,8 @@ Use `shaft-engine` alone for Appium-backed Windows desktop sessions. Add `shaft-
 
 # OCR and visible-text automation
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/ocr
-Markdown: https://shafthq.github.io/md/shaft/integrations/ocr.md
+Canonical HTML: https://docs.automatest.org/shaft/integrations/ocr
+Markdown: https://docs.automatest.org/md/shaft/integrations/ocr.md
 
 # OCR and visible-text automation
 
@@ -5300,8 +5300,8 @@ OCR accuracy depends on image resolution, contrast, font rendering, language mod
 
 # Visual testing
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/visual
-Markdown: https://shafthq.github.io/md/shaft/integrations/visual.md
+Canonical HTML: https://docs.automatest.org/shaft/integrations/visual
+Markdown: https://docs.automatest.org/md/shaft/integrations/visual.md
 
 # Visual testing
 
@@ -5512,8 +5512,8 @@ If no per-browser/OS baseline exists yet, SHAFT falls back to a legacy unsuffixe
 
 # Choose a path
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys
-Markdown: https://shafthq.github.io/md/shaft/journeys.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys
+Markdown: https://docs.automatest.org/md/shaft/journeys.md
 
 # Choose a path
 
@@ -5545,8 +5545,8 @@ That command is the check for a generated or upgraded project. Other paths name 
 
 # Add a test surface
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/add-a-surface
-Markdown: https://shafthq.github.io/md/shaft/journeys/add-a-surface.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/add-a-surface
+Markdown: https://docs.automatest.org/md/shaft/journeys/add-a-surface.md
 
 # Add a test surface
 
@@ -5578,8 +5578,8 @@ Why a locator flake happens is background: [How SHAFT reduces flakiness](/shaft/
 
 # Run the suite in CI
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/ci
-Markdown: https://shafthq.github.io/md/shaft/journeys/ci.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/ci
+Markdown: https://docs.automatest.org/md/shaft/journeys/ci.md
 
 # Run the suite in CI
 
@@ -5609,8 +5609,8 @@ Property overrides and Jenkins or GitHub Actions notes stay on [Running tests in
 
 # Use shaft-cli
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/cli
-Markdown: https://shafthq.github.io/md/shaft/journeys/cli.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/cli
+Markdown: https://docs.automatest.org/md/shaft/journeys/cli.md
 
 # Use shaft-cli
 
@@ -5644,8 +5644,8 @@ The check is a help listing, not a browser session. Command names and session mo
 
 # Create a project and run the sample
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/create-a-project
-Markdown: https://shafthq.github.io/md/shaft/journeys/create-a-project.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/create-a-project
+Markdown: https://docs.automatest.org/md/shaft/journeys/create-a-project.md
 
 # Create a project and run the sample
 
@@ -5682,8 +5682,8 @@ How the generator chooses modules is background, not part of this path: [Feature
 
 # SHAFT IntelliJ plugin (retired)
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/intellij
-Markdown: https://shafthq.github.io/md/shaft/journeys/intellij.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/intellij
+Markdown: https://docs.automatest.org/md/shaft/journeys/intellij.md
 
 # SHAFT IntelliJ plugin (retired)
 
@@ -5719,8 +5719,8 @@ shaft-cli --stateless doctor --json
 
 # Connect an MCP client
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/mcp
-Markdown: https://shafthq.github.io/md/shaft/journeys/mcp.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/mcp
+Markdown: https://docs.automatest.org/md/shaft/journeys/mcp.md
 
 # Connect an MCP client
 
@@ -5756,8 +5756,8 @@ The check is a tool result, not a rewritten test. Client flags and the tool list
 
 # Install SHAFT skills in your agent
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/skills
-Markdown: https://shafthq.github.io/md/shaft/journeys/skills.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/skills
+Markdown: https://docs.automatest.org/md/shaft/journeys/skills.md
 
 # Install SHAFT skills in your agent
 
@@ -5794,8 +5794,8 @@ If the agent also needs SHAFT tools, continue to [Connect an MCP client](/shaft/
 
 # Upgrade a Java project
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/upgrade-a-project
-Markdown: https://shafthq.github.io/md/shaft/journeys/upgrade-a-project.md
+Canonical HTML: https://docs.automatest.org/shaft/journeys/upgrade-a-project
+Markdown: https://docs.automatest.org/md/shaft/journeys/upgrade-a-project.md
 
 # Upgrade a Java project
 
@@ -5827,8 +5827,8 @@ What the upgrader guarantees is background: [How the upgrade works](/shaft/start
 
 # API Authentication
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/API_Authentication
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/API/API_Authentication.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/API_Authentication
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/API/API_Authentication.md
 
 Use `setAuthentication()` for BASIC or FORM authentication. For bearer tokens, API keys, and cookies, add the relevant header before sending the request.
 
@@ -5980,8 +5980,8 @@ OAuth2 tokens expire. For CI/CD pipelines, implement a token-refresh step before
 
 # GraphQL API Testing
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/GraphQL_Testing
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/API/GraphQL_Testing.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/GraphQL_Testing
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/API/GraphQL_Testing.md
 
 Use `SHAFT.API.sendGraphQlRequest()` for GraphQL queries and mutations. It returns the normal request builder, so variables, fragments, headers, status checks, and response assertions use the same fluent API as REST requests.
 
@@ -6151,8 +6151,8 @@ GraphQL APIs typically return HTTP 200 even when errors occur — always validat
 
 # gRPC API Testing
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/gRPC_Testing
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/API/gRPC_Testing.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/gRPC_Testing
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/API/gRPC_Testing.md
 
 Use `SHAFT.API.grpc(target)` to make unary gRPC calls without generated stubs. SHAFT resolves message types through server reflection, or through a descriptor set you provide. Requests and responses are JSON, so the usual JSON assertions work on the result.
 
@@ -6190,8 +6190,8 @@ A non-OK status is returned rather than thrown: check `response.statusCode()` (f
 
 # Request Builder
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/Request_Builder
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/API/Request_Builder.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/Request_Builder
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/API/Request_Builder.md
 
 ## SHAFT API
 
@@ -6672,8 +6672,8 @@ public class Test_Api {
 
 # Response Getters
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/Response_Getters
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/API/Response_Getters.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/Response_Getters
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/API/Response_Getters.md
 
 ## SHAFT API Getters
 After the request execution step sends a request, use these getters on the `SHAFT.API` session to read its latest response.
@@ -6809,8 +6809,8 @@ List<Object> value = api.getResponseXMLValueAsList("xmlPath");
 
 # Response Validations
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/Response_Validations
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/API/Response_Validations.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/Response_Validations
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/API/Response_Validations.md
 
 ## SHAFT API Response Validations
 Call `assertThatResponse()` for a hard assertion or `verifyThatResponse()` for a soft verification. Each response condition runs immediately.
@@ -6958,8 +6958,8 @@ api.assertThatResponse().jsonValue("$.name").isEqualTo("SHAFT");
 
 # Docker Container Terminal
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/Docker_Terminal
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/CLI/Docker_Terminal.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/Docker_Terminal
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/CLI/Docker_Terminal.md
 
 Docker-wrapped `TerminalActions` execution is deprecated for removal. Existing tests can still use the Docker-specific constructor while migrating, but new code should execute `docker` commands through `SHAFT.CLI.terminal()` or use the target environment directly.
 
@@ -7147,8 +7147,8 @@ void createUserViaDbAndVerifyThroughApi() {
 
 # File Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/File_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/CLI/File_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/File_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/CLI/File_Actions.md
 
 ## Getting a File Actions Instance
 
@@ -7368,8 +7368,8 @@ For the full file validation API see the [File validations →](../Validations#f
 
 # SSH Remote Terminal
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/SSH_Terminal
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/CLI/SSH_Terminal.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/SSH_Terminal
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/CLI/SSH_Terminal.md
 
 SHAFT's `TerminalActions` class supports **SSH remote execution** natively. Use the `SHAFT.CLI.remoteTerminal(...)` facade for reusable SSH sessions, command execution, port forwarding, and SFTP transfers.
 
@@ -7819,8 +7819,8 @@ SshCommandResult result = remote.performSshCommand("uname -a");
 
 # Terminal Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/Terminal_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/CLI/Terminal_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/Terminal_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/CLI/Terminal_Actions.md
 
 ## Getting a Terminal Instance
 
@@ -8019,8 +8019,8 @@ String output = SHAFT.CLI.terminal().performTerminalCommand(
 
 # Database Connection Strings
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/DB/Connection_Strings
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/DB/Connection_Strings.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/DB/Connection_Strings
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/DB/Connection_Strings.md
 
 ## JDBC Connection Strings
 
@@ -8399,8 +8399,8 @@ SHAFT.DB db = new SHAFT.DB(
 
 # Database Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/DB/DB_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/DB/DB_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/DB/DB_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/DB/DB_Actions.md
 
 ## Connecting to a Database
 
@@ -8731,8 +8731,8 @@ See [Connection Strings →](./Connection_Strings) for common JDBC URL formats f
 
 # Oracle JDBC Setup
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/DB/Oracle_JDBC_Setup
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/DB/Oracle_JDBC_Setup.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/DB/Oracle_JDBC_Setup
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/DB/Oracle_JDBC_Setup.md
 
 ## Oracle JDBC Driver Setup
 
@@ -9093,8 +9093,8 @@ For connection pooling:
 
 # Alert Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Alert_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Alert_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Alert_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Alert_Actions.md
 
 Alerts are dialog boxes that appear in the browser to notify or prompt the user. SHAFT provides the `AlertActions` class to interact with these dialogs.
 
@@ -9209,8 +9209,8 @@ public class AlertDemo {
 
 # Async Element Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Async_Element_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Async_Element_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Async_Element_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Async_Element_Actions.md
 
 ## Overview
 
@@ -9343,8 +9343,8 @@ Async actions are best suited for **write** operations (type, select, click) tha
 
 # Browser Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Browser_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Browser_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Browser_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Browser_Actions.md
 
 ## Getting Started
 
@@ -9893,8 +9893,8 @@ driver.browser().emulation().location().geolocation(30.04, 31.23).timezone("Afri
 
 # Element Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Element_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Element_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Element_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Element_Actions.md
 
 To interact with web elements, use `driver.element()` followed by the desired action. All element actions require a `By` locator to identify the target element.
 
@@ -10345,8 +10345,8 @@ String tree = driver.element().ariaSnapshot(By.id("main-nav"));
 
 # Element Identification
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Element_Identification
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Element_Identification.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Element_Identification
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Element_Identification.md
 
 ## Overview
 
@@ -11178,8 +11178,8 @@ For a cleaner approach, centralize platform-specific locators in a constants fil
 
 # Tips: Infrastructure, Network, and Visual
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual.md
 
 Deeper infrastructure, network, and cross-cutting quality tips for running SHAFT against real execution environments.
 
@@ -11473,8 +11473,8 @@ Visual regression (`matchesReferenceImage()`, `matchesScreenshot()`, OpenCV/Appl
 
 # Tips: Locators and Self-Healing
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Locators_And_Self_Healing
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Locators_And_Self_Healing.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Locators_And_Self_Healing
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Locators_And_Self_Healing.md
 
 Deeper locator tips beyond the [Element Identification](/shaft/reference/actions/GUI/Element_Identification) reference — resilient locator strategies and recovery from broken locators.
 
@@ -11745,8 +11745,8 @@ Full Flutter guide: [Flutter testing](/shaft/testing/flutter).
 
 # Natural Language Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Natural_Language_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Natural_Language_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Natural_Language_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Natural_Language_Actions.md
 
 Natural-language actions let a test express a browser, element, or touch intent
 through `SHAFT.GUI.WebDriver.act(...)`. The engine plans the request, validates
@@ -11853,8 +11853,8 @@ approval guidance.
 
 # Playwright Backend
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Playwright_Backend
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Playwright_Backend.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Playwright_Backend
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Playwright_Backend.md
 
 SHAFT can run GUI tests through Microsoft Playwright while keeping the same
 high-level SHAFT browser, element, alert, and assertion entry points.
@@ -12241,8 +12241,8 @@ leave it `false` to report warnings only.
 
 # Touch Actions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Touch_Actions
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Touch_Actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Touch_Actions
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Touch_Actions.md
 
 SHAFT provides touch action methods for mobile app automation. Access them through `driver.touch()`.
 
@@ -12501,8 +12501,8 @@ driver.touch().tapByCoordinates(200, 640)
 
 # Tips: Waits and Synchronization
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Waits_And_Synchronization
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/GUI/Waits_And_Synchronization.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Waits_And_Synchronization
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/GUI/Waits_And_Synchronization.md
 
 Use these patterns when an application state needs more than SHAFT's automatic element waits.
 
@@ -12594,8 +12594,8 @@ driver.element()
 
 # Test Data Management
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/TestData_Management
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/TestData_Management.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/TestData_Management
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/TestData_Management.md
 
 ## Overview
 
@@ -13550,8 +13550,8 @@ By following these guidelines and examples, you can build a maintainable test da
 
 # Validations
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/Validations
-Markdown: https://shafthq.github.io/md/shaft/reference/actions/Validations.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/Validations
+Markdown: https://docs.automatest.org/md/shaft/reference/actions/Validations.md
 
 Use the `Validations` class or the fluent driver API to assert and verify values. `assertThat()` stops the test on failure; `verifyThat()` records the failure and lets the test continue.
 
@@ -14021,8 +14021,8 @@ driver.verifyThat().element(By.id("email")).text().contains("@");
 
 # shaft-cli v2 command reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/cli-commands
-Markdown: https://shafthq.github.io/md/shaft/reference/cli-commands.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/cli-commands
+Markdown: https://docs.automatest.org/md/shaft/reference/cli-commands.md
 
 # `shaft-cli` v2 command reference
 
@@ -14066,8 +14066,8 @@ curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp
 
 # Basic Configuration for API
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/apiConfig
-Markdown: https://shafthq.github.io/md/shaft/reference/configuration/apiConfig.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/apiConfig
+Markdown: https://docs.automatest.org/md/shaft/reference/configuration/apiConfig.md
 
 The properties below apply to all `SHAFT.API` (REST Assured) test executions. Place them in your `custom.properties` file to adjust connectivity, timeouts, and contract validation.
 
@@ -14170,8 +14170,8 @@ You can learn more about the different **[property types]** and the **[full list
 
 # Basic Configuration for Mobile GUI
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/mobileConfig
-Markdown: https://shafthq.github.io/md/shaft/reference/configuration/mobileConfig.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/mobileConfig
+Markdown: https://docs.automatest.org/md/shaft/reference/configuration/mobileConfig.md
 
 SHAFT uses Appium under the hood for mobile automation. Configure the properties below to target a local Appium server or a cloud device farm.
 
@@ -14310,8 +14310,8 @@ You can learn more about the different **[property types]** and the **[full list
 
 # Parallel Execution Configuration
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/parallelExecution
-Markdown: https://shafthq.github.io/md/shaft/reference/configuration/parallelExecution.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/parallelExecution
+Markdown: https://docs.automatest.org/md/shaft/reference/configuration/parallelExecution.md
 
 SHAFT supports multiple types of parallel execution to help you run tests faster and more efficiently. This guide covers all the different parallel execution options available and how to configure them.
 
@@ -14891,8 +14891,8 @@ the test runner and driver lifecycle require them.
 
 # Basic Configuration for Web GUI
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/webConfig
-Markdown: https://shafthq.github.io/md/shaft/reference/configuration/webConfig.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/webConfig
+Markdown: https://docs.automatest.org/md/shaft/reference/configuration/webConfig.md
 
 SHAFT auto-generates a default `custom.properties` file on your first test run. Use it to tailor browser selection, timeouts, and reporting without touching your test code.
 
@@ -15036,8 +15036,8 @@ com.SHAFT.proxySettings=proxy.corp.example.com:8080
 
 # BDD-Style Reports with Allure Annotations
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/BDD_Style_Reports
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/BDD_Style_Reports.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/BDD_Style_Reports
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/BDD_Style_Reports.md
 
 Many teams adopt Cucumber or similar BDD frameworks to produce **business-readable reports**. However, you can achieve the same report output using **Allure annotations** directly in your Java tests — without the overhead of maintaining `.feature` files, step definitions, and glue code.
 
@@ -15179,8 +15179,8 @@ This approach gives you the best of both worlds: business-readable reports that 
 
 # Running Tests in CI/CD Pipelines
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/CI_CD_Integration
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/CI_CD_Integration.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/CI_CD_Integration
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/CI_CD_Integration.md
 
 Running your SHAFT tests in a CI/CD pipeline is straightforward. SHAFT's
 [property system](/shaft/reference/properties/PropertyTypes) lets you override
@@ -15345,8 +15345,8 @@ This lets you run the same test suite against staging, production, or different 
 
 # Cross-Platform Strategy: Android and iOS
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Cross_Platform_Strategy
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Cross_Platform_Strategy.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Cross_Platform_Strategy
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Cross_Platform_Strategy.md
 
 One of the most common questions in mobile test automation is: **should Android and iOS tests live in the same project or in separate projects?** The answer depends on how similar the apps are.
 
@@ -15489,8 +15489,8 @@ SHAFT Engine's property-based platform switching makes it easy to run the same t
 
 # Built-in Cucumber BDD Step Definitions
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Cucumber_BDD_Steps
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Cucumber_BDD_Steps.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Cucumber_BDD_Steps
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Cucumber_BDD_Steps.md
 
 SHAFT Engine ships with **500+ pre-built Gherkin step definitions** covering browser navigation, element actions, and assertions. You can write feature files and start running BDD tests immediately — without authoring glue code from scratch.
 
@@ -15641,8 +15641,8 @@ Allure reporting for Cucumber is enabled by adding `io.qameta.allure.cucumber7jv
 
 # Fluent Design: Chaining Actions and Validations
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Fluent_Design
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Fluent_Design.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Fluent_Design
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Fluent_Design.md
 
 SHAFT Engine provides a **fluent API** that lets you chain actions and validations in a single, readable statement. Instead of writing one action per line, you can express an entire test step as a flowing sentence.
 
@@ -15748,8 +15748,8 @@ Fluent design is not just syntactic sugar — it encourages you to think about t
 
 # JUnit Integration
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/JUnit_Integration
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/JUnit_Integration.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/JUnit_Integration
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/JUnit_Integration.md
 
 SHAFT Engine supports **JUnit (Jupiter)** as a first-class test runner alongside TestNG. All SHAFT APIs, reporting, and properties configuration work identically regardless of which test framework you choose.
 
@@ -15941,8 +15941,8 @@ ServiceLoader mechanism.
 
 # Sharded Test Execution and Merged Reports
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Sharded_Execution
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Sharded_Execution.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Sharded_Execution
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Sharded_Execution.md
 
 Large suites take too long to run as one Maven invocation. SHAFT's
 `-Dshaft.shard=N/M` property splits a suite into `M` independent shards that
@@ -16138,8 +16138,8 @@ the merge step ever runs.
 
 # Test Automation Solution Design Patterns
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Solution_Design
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Solution_Design.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Solution_Design
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Solution_Design.md
 
 How you design your test automation solution determines its readability, maintainability, and scalability. This page compares the most common patterns and shows how each works with SHAFT Engine.
 
@@ -16364,8 +16364,8 @@ public class CheckoutTest extends BaseTest {
 
 # Test Artifacts and Report Paths
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Test_Artifacts
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Test_Artifacts.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Test_Artifacts
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Test_Artifacts.md
 
 After a test run, SHAFT generates several artifacts that you can use for debugging, reporting, and auditing. This page explains where to find them and how to publish them from your CI/CD pipeline.
 
@@ -16499,8 +16499,8 @@ For the full list of reporting properties, see the
 
 # Test Structure: Cases vs. Scenarios
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Test_Structure
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Test_Structure.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Test_Structure
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Test_Structure.md
 
 How you structure your tests has a major impact on reliability, maintainability, and debugging speed. This page covers the two main approaches — **isolated test cases** and **dependent test scenarios** — and explains why you should avoid using `priority` to control execution order.
 
@@ -16659,8 +16659,8 @@ The `priority` attribute is appropriate **only** for controlling the order of tr
 
 # The Testing Pyramid and Automation Strategy
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Testing_Pyramid
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Testing_Pyramid.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Testing_Pyramid
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Testing_Pyramid.md
 
 The **testing pyramid** is a foundational concept in test automation strategy. It guides how many tests you should have at each level and where your automation investment delivers the most value.
 
@@ -16812,8 +16812,8 @@ By using one engine across all levels, you get a **consistent API, unified repor
 
 # Test Automation Tool Selection Criteria
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Tool_Selection
-Markdown: https://shafthq.github.io/md/shaft/reference/guides/Tool_Selection.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Tool_Selection
+Markdown: https://docs.automatest.org/md/shaft/reference/guides/Tool_Selection.md
 
 Choosing the right test automation tool is a strategic decision that affects your team's productivity, test reliability, and long-term maintenance costs. This page outlines the key criteria to evaluate and how SHAFT Engine addresses each one.
 
@@ -16939,8 +16939,8 @@ driver.quit();
 
 # SHAFT Engine — Complete 20-Facade Fluent Java 25 API Guide
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api.md
 
 # Complete SHAFT Fluent Java 25 API Reference
 
@@ -16986,8 +16986,8 @@ driver.quit();
 
 # AlertActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/alert-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/alert-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/alert-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/alert-actions.md
 
 # AlertActions
 
@@ -17013,8 +17013,8 @@ Native JavaScript alert, confirm, and prompt inspection and dismissal.
 
 # SHAFT.API — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/api
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/api.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/api
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/api.md
 
 # SHAFT.API
 
@@ -17070,8 +17070,8 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 
 # AsyncElementActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/async-element-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/async-element-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/async-element-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/async-element-actions.md
 
 # AsyncElementActions
 
@@ -17097,8 +17097,8 @@ Non-blocking parallel DOM actions and event-driven synchronization.
 
 # BrowserActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/browser-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/browser-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/browser-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/browser-actions.md
 
 # BrowserActions
 
@@ -17124,8 +17124,8 @@ Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console captu
 
 # SHAFT.CLI — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/cli
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/cli.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/cli
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/cli.md
 
 # SHAFT.CLI
 
@@ -17151,8 +17151,8 @@ Local process and remote SSH command execution plus FileActions for PDF, Excel, 
 
 # SHAFT.DB — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/db
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/db.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/db
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/db.md
 
 # SHAFT.DB
 
@@ -17192,8 +17192,8 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 
 # ElementActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/element-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/element-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/element-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/element-actions.md
 
 # ElementActions
 
@@ -17219,8 +17219,8 @@ Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM
 
 # FileActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/file-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/file-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/file-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/file-actions.md
 
 # FileActions
 
@@ -17272,8 +17272,8 @@ Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and 
 
 # SHAFT.GUI.Locator — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/locator
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/locator.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/locator
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/locator.md
 
 # SHAFT.GUI.Locator
 
@@ -17299,8 +17299,8 @@ Markdown: https://shafthq.github.io/md/shaft/reference/java-api/locator.md
 
 # NetworkActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/network-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/network-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/network-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/network-actions.md
 
 # NetworkActions
 
@@ -17326,8 +17326,8 @@ BiDi request/response mocking, header injection, HAR capture, and NetworkTransac
 
 # SHAFT.GUI.Playwright — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/playwright
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/playwright.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/playwright
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/playwright.md
 
 # SHAFT.GUI.Playwright
 
@@ -17353,8 +17353,8 @@ Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3
 
 # SHAFT.Properties — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/properties
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/properties.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/properties
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/properties.md
 
 # SHAFT.Properties
 
@@ -17380,8 +17380,8 @@ Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, AP
 
 # SHAFT.Report — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/report
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/report.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/report
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/report.md
 
 # SHAFT.Report
 
@@ -17407,8 +17407,8 @@ Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annota
 
 # RequestBuilder — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/request-builder
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/request-builder.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/request-builder
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/request-builder.md
 
 # RequestBuilder
 
@@ -17434,8 +17434,8 @@ Chainable HTTP request configurator with RetryPolicy, headers, query/form params
 
 # TerminalActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/terminal-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/terminal-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/terminal-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/terminal-actions.md
 
 # TerminalActions
 
@@ -17488,8 +17488,8 @@ Local shell and authenticated SSH session runner with exit-code and stream evide
 
 # SHAFT.TestData — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/test-data
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/test-data.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/test-data
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/test-data.md
 
 # SHAFT.TestData
 
@@ -17515,8 +17515,8 @@ Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixt
 
 # TouchActions — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/touch-actions
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/touch-actions.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/touch-actions
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/touch-actions.md
 
 # TouchActions
 
@@ -17542,8 +17542,8 @@ Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom g
 
 # SHAFT.Validations — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/validations
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/validations.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/validations
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/validations.md
 
 # SHAFT.Validations
 
@@ -17569,8 +17569,8 @@ Hard fluent assertions (assertThat) for objects, numbers, strings, collections, 
 
 # SHAFT.Verifications — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/verifications
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/verifications.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/verifications
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/verifications.md
 
 # SHAFT.Verifications
 
@@ -17596,8 +17596,8 @@ Soft fluent verifications (verifyThat) aggregating failures cleanly at test tear
 
 # SHAFT.GUI.WebDriver — Java 25 API Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/web-driver
-Markdown: https://shafthq.github.io/md/shaft/reference/java-api/web-driver.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/web-driver
+Markdown: https://docs.automatest.org/md/shaft/reference/java-api/web-driver.md
 
 # SHAFT.GUI.WebDriver
 
@@ -17623,8 +17623,8 @@ Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert
 
 # shaft-mcp v2 tools reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/mcp-tools
-Markdown: https://shafthq.github.io/md/shaft/reference/mcp-tools.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/mcp-tools
+Markdown: https://docs.automatest.org/md/shaft/reference/mcp-tools.md
 
 # `shaft-mcp` v2 tools reference
 
@@ -17676,8 +17676,8 @@ For manual JSON configuration details, see [MCP setup details](/shaft/agentic/mc
 
 # Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/overview
-Markdown: https://shafthq.github.io/md/shaft/reference/overview.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/overview
+Markdown: https://docs.automatest.org/md/shaft/reference/overview.md
 
 # Reference
 
@@ -17729,8 +17729,8 @@ api.assertThatResponse().extractedJsonValue("id").isEqualTo("1");
 
 # SHAFT Properties Generator & Configuration Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties
-Markdown: https://shafthq.github.io/md/shaft/reference/properties.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties
+Markdown: https://docs.automatest.org/md/shaft/reference/properties.md
 
 # SHAFT properties generator and configuration
 
@@ -17761,8 +17761,8 @@ generateExecutionSummaryReport=true
 
 # Common Configuration Examples
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/CommonExamples
-Markdown: https://shafthq.github.io/md/shaft/reference/properties/CommonExamples.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/CommonExamples
+Markdown: https://docs.automatest.org/md/shaft/reference/properties/CommonExamples.md
 
 Here are common scenarios and how to configure SHAFT properties for them. Each example shows three ways to configure properties: **File-based**, **CLI-based**, and **Code-based**.
 
@@ -18274,8 +18274,8 @@ For a complete list of all available properties, their default values, and descr
 
 # Programmatic Properties Configuration
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/Programmatic_Config
-Markdown: https://shafthq.github.io/md/shaft/reference/properties/Programmatic_Config.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/Programmatic_Config
+Markdown: https://docs.automatest.org/md/shaft/reference/properties/Programmatic_Config.md
 
 SHAFT Engine properties can be configured **programmatically in code** instead of (or in addition to) property files. Programmatic configuration is **thread-safe**, takes effect immediately, and overrides any values set in property files or system properties.
 
@@ -18460,8 +18460,8 @@ Avoid setting properties in parallel test methods without careful thread-isolati
 
 # Complete Properties Reference
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/PropertiesList
-Markdown: https://shafthq.github.io/md/shaft/reference/properties/PropertiesList.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/PropertiesList
+Markdown: https://docs.automatest.org/md/shaft/reference/properties/PropertiesList.md
 
 You can use these tab groups to navigate and get information about how to manage your desired properties in all the different ways possible. The **Config Generator** tab is an interactive builder covering every property below — search, click to add, edit the value, then copy or download the resulting `.properties` file.
 
@@ -20301,8 +20301,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 
 # Property Types
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/PropertyTypes
-Markdown: https://shafthq.github.io/md/shaft/reference/properties/PropertyTypes.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/PropertyTypes
+Markdown: https://docs.automatest.org/md/shaft/reference/properties/PropertyTypes.md
 
 ## Priority hierarchy
 
@@ -20414,8 +20414,8 @@ Note that you can refer to [the official Maven Surefire guide](https://maven.apa
 
 # Reporting
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/reporting
-Markdown: https://shafthq.github.io/md/shaft/reference/reporting.md
+Canonical HTML: https://docs.automatest.org/shaft/reference/reporting
+Markdown: https://docs.automatest.org/md/shaft/reference/reporting.md
 
 SHAFT Engine ships with two complementary report formats, each suited to a
 different audience and workflow. You can enable or disable them independently
@@ -21712,8 +21712,8 @@ SHAFT.Report.attach("image/png", "Checkout Page Screenshot", new ByteArrayInputS
 
 # Install SHAFT
 
-Canonical HTML: https://shafthq.github.io/shaft/start/installation
-Markdown: https://shafthq.github.io/md/shaft/start/installation.md
+Canonical HTML: https://docs.automatest.org/shaft/start/installation
+Markdown: https://docs.automatest.org/md/shaft/start/installation.md
 
 # Install SHAFT
 
@@ -21832,8 +21832,8 @@ fails.
 
 # Set up local infrastructure
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure
-Markdown: https://shafthq.github.io/md/shaft/start/local-infrastructure.md
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure
+Markdown: https://docs.automatest.org/md/shaft/start/local-infrastructure.md
 
 # Set up local infrastructure
 
@@ -21933,8 +21933,8 @@ profiles such as `REPORTING` or `LIGHTHOUSE`.
 
 # Install managed mobile infrastructure
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/mobile
-Markdown: https://shafthq.github.io/md/shaft/start/local-infrastructure/mobile.md
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/mobile
+Markdown: https://docs.automatest.org/md/shaft/start/local-infrastructure/mobile.md
 
 # Install managed mobile infrastructure
 
@@ -22210,8 +22210,8 @@ variables do not change `shaft-cli setup start`.
 
 # Preview managed local AI and OCR setup
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/previews
-Markdown: https://shafthq.github.io/md/shaft/start/local-infrastructure/previews.md
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/previews
+Markdown: https://docs.automatest.org/md/shaft/start/local-infrastructure/previews.md
 
 # Preview managed local AI and OCR setup
 
@@ -22448,8 +22448,8 @@ or logs lifecycle.
 
 # Local infrastructure reference
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/reference
-Markdown: https://shafthq.github.io/md/shaft/start/local-infrastructure/reference.md
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/reference
+Markdown: https://docs.automatest.org/md/shaft/start/local-infrastructure/reference.md
 
 # Local infrastructure reference
 
@@ -22620,8 +22620,8 @@ it returns `3` when no owned log exists.
 
 # Install managed services and tools
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/services
-Markdown: https://shafthq.github.io/md/shaft/start/local-infrastructure/services.md
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/services
+Markdown: https://docs.automatest.org/md/shaft/start/local-infrastructure/services.md
 
 # Install managed services and tools
 
@@ -22952,8 +22952,8 @@ cache and data roots, but the Browser Actions runtime currently exposes only
 
 # SHAFT at a glance
 
-Canonical HTML: https://shafthq.github.io/shaft/start/overview
-Markdown: https://shafthq.github.io/md/shaft/start/overview.md
+Canonical HTML: https://docs.automatest.org/shaft/start/overview
+Markdown: https://docs.automatest.org/md/shaft/start/overview.md
 
 # One engine. Every test surface.
 
@@ -23083,8 +23083,8 @@ The guide home is [Choose a path](/shaft/journeys). Use that list. The table bel
 
 # Quick start
 
-Canonical HTML: https://shafthq.github.io/shaft/start/quick-start
-Markdown: https://shafthq.github.io/md/shaft/start/quick-start.md
+Canonical HTML: https://docs.automatest.org/shaft/start/quick-start
+Markdown: https://docs.automatest.org/md/shaft/start/quick-start.md
 
 # Quick start
 
@@ -23605,8 +23605,8 @@ complete method matrix.
 
 # Upgrade to modular SHAFT
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade
-Markdown: https://shafthq.github.io/md/shaft/start/upgrade.md
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade
+Markdown: https://docs.automatest.org/md/shaft/start/upgrade.md
 
 # Upgrade to modular SHAFT
 
@@ -23690,8 +23690,8 @@ unless an allowed repair succeeds inside the same transaction.
 
 # How the modular SHAFT upgrade works
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade/how-it-works
-Markdown: https://shafthq.github.io/md/shaft/start/upgrade/how-it-works.md
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade/how-it-works
+Markdown: https://docs.automatest.org/md/shaft/start/upgrade/how-it-works.md
 
 # How the modular SHAFT upgrade works
 
@@ -24074,8 +24074,8 @@ driver.element().assertThat(By.id("banner")).isVisible();
 
 # Modular SHAFT upgrade reference
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade/reference
-Markdown: https://shafthq.github.io/md/shaft/start/upgrade/reference.md
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade/reference
+Markdown: https://docs.automatest.org/md/shaft/start/upgrade/reference.md
 
 # Modular SHAFT upgrade reference
 
@@ -24434,8 +24434,8 @@ POM: Linux x64 28,201,169 bytes, Linux ARM64 24,204,474 bytes, Windows x64
 
 # Run the modular SHAFT upgrade
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade/run
-Markdown: https://shafthq.github.io/md/shaft/start/upgrade/run.md
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade/run
+Markdown: https://docs.automatest.org/md/shaft/start/upgrade/run.md
 
 # Run the modular SHAFT upgrade
 
@@ -24616,8 +24616,8 @@ missing provider or version mismatch can be diagnosed before the next attempt.
 
 # API testing
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/api
-Markdown: https://shafthq.github.io/md/shaft/testing/api.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/api
+Markdown: https://docs.automatest.org/md/shaft/testing/api.md
 
 # API testing
 
@@ -24706,8 +24706,8 @@ assertion is appropriate for the scenario.
 
 # CLI testing
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/cli
-Markdown: https://shafthq.github.io/md/shaft/testing/cli.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/cli
+Markdown: https://docs.automatest.org/md/shaft/testing/cli.md
 
 # CLI testing
 
@@ -24785,8 +24785,8 @@ evidence flow as the rest of the suite.
 
 # UI and API contract replay
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/contracts
-Markdown: https://shafthq.github.io/md/shaft/testing/contracts.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/contracts
+Markdown: https://docs.automatest.org/md/shaft/testing/contracts.md
 
 # UI and API contract replay
 
@@ -24938,8 +24938,8 @@ captured from environments that do not allow test evidence retention.
 
 # Database testing
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/database
-Markdown: https://shafthq.github.io/md/shaft/testing/database.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/database
+Markdown: https://docs.automatest.org/md/shaft/testing/database.md
 
 # Database testing
 
@@ -25018,8 +25018,8 @@ values.
 
 # How SHAFT reduces flakiness
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/flakiness
-Markdown: https://shafthq.github.io/md/shaft/testing/flakiness.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/flakiness
+Markdown: https://docs.automatest.org/md/shaft/testing/flakiness.md
 
 # How SHAFT reduces flakiness
 
@@ -25275,8 +25275,8 @@ show why a candidate was accepted or rejected.
 
 # Flutter testing guide
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/flutter
-Markdown: https://shafthq.github.io/md/shaft/testing/flutter.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/flutter
+Markdown: https://docs.automatest.org/md/shaft/testing/flutter.md
 
 # Flutter testing guide
 
@@ -25460,8 +25460,8 @@ Preflight is `scripts/ci/flutter_emulator_preflight.sh`. It must pass before
 
 # Mobile and Flutter testing
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/mobile
-Markdown: https://shafthq.github.io/md/shaft/testing/mobile.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/mobile
+Markdown: https://docs.automatest.org/md/shaft/testing/mobile.md
 
 # Mobile and Flutter testing
 
@@ -26325,8 +26325,8 @@ driver.assertThat().mobileValues().deviceLockedValue().isFalse();
 
 # Web testing
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/web
-Markdown: https://shafthq.github.io/md/shaft/testing/web.md
+Canonical HTML: https://docs.automatest.org/shaft/testing/web
+Markdown: https://docs.automatest.org/md/shaft/testing/web.md
 
 # Web testing
 
@@ -26488,8 +26488,8 @@ the defaults. Maintainer detail lives in
 
 # SHAFT Engine Interactive Troubleshooting Decision Tree
 
-Canonical HTML: https://shafthq.github.io/shaft/troubleshooting
-Markdown: https://shafthq.github.io/md/shaft/troubleshooting.md
+Canonical HTML: https://docs.automatest.org/shaft/troubleshooting
+Markdown: https://docs.automatest.org/md/shaft/troubleshooting.md
 
 # SHAFT Engine Troubleshooting & Diagnostics {/* #troubleshooting */}
 
@@ -26534,8 +26534,8 @@ shaft-cli --stateless triage target/allure-results --json
 
 # First test to Allure report
 
-Canonical HTML: https://shafthq.github.io/shaft/walkthroughs/first-test-to-allure-report
-Markdown: https://shafthq.github.io/md/shaft/walkthroughs/first-test-to-allure-report.md
+Canonical HTML: https://docs.automatest.org/shaft/walkthroughs/first-test-to-allure-report
+Markdown: https://docs.automatest.org/md/shaft/walkthroughs/first-test-to-allure-report.md
 
 # First test to Allure report
 
@@ -26595,8 +26595,8 @@ Open `target/ExecutionSummaryReport.html` or run `allure serve target/allure-res
 
 # IntelliJ IDEA Copilot and shaft-mcp
 
-Canonical HTML: https://shafthq.github.io/shaft/walkthroughs/intellij-and-agentic-copilot
-Markdown: https://shafthq.github.io/md/shaft/walkthroughs/intellij-and-agentic-copilot.md
+Canonical HTML: https://docs.automatest.org/shaft/walkthroughs/intellij-and-agentic-copilot
+Markdown: https://docs.automatest.org/md/shaft/walkthroughs/intellij-and-agentic-copilot.md
 
 # IntelliJ IDEA Copilot and `shaft-mcp`
 
@@ -26654,8 +26654,8 @@ shaft-cli --stateless doctor --json
 
 # Upgrade an existing Selenium or SHAFT suite
 
-Canonical HTML: https://shafthq.github.io/shaft/walkthroughs/upgrade-existing-selenium-suite
-Markdown: https://shafthq.github.io/md/shaft/walkthroughs/upgrade-existing-selenium-suite.md
+Canonical HTML: https://docs.automatest.org/shaft/walkthroughs/upgrade-existing-selenium-suite
+Markdown: https://docs.automatest.org/md/shaft/walkthroughs/upgrade-existing-selenium-suite.md
 
 # Upgrade an existing Selenium or SHAFT suite
 

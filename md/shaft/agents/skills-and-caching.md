@@ -2,8 +2,8 @@
 
 Install SHAFT coding-agent skills and configure mobileSessionCacheFolderPath and ariaSnapshotFolderPath for fast agentic runs.
 
-Canonical HTML: https://shafthq.github.io/shaft/agents/skills-and-caching
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agents/skills-and-caching
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT agent skills and session caching
 

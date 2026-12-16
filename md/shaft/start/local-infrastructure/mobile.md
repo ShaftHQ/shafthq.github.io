@@ -2,8 +2,8 @@
 
 Plan, approve, and install SHAFT-owned Android SDK, emulator, and Appium, or iOS and Windows Appium drivers.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/mobile
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/mobile
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Install managed mobile infrastructure
 

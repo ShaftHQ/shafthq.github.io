@@ -2,8 +2,8 @@
 
 Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop with Allure 3 and ExecutionSummary v2 evidence.
 
-Canonical HTML: https://shafthq.github.io/shaft
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Engine overview
 

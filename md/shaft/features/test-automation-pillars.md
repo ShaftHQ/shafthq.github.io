@@ -2,8 +2,8 @@
 
 How SHAFT helps teams build scalable, reliable, and maintainable test automation frameworks.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/test-automation-pillars
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/test-automation-pillars
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Pillars of successful test automation
 

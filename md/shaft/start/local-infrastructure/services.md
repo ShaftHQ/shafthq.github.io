@@ -2,8 +2,8 @@
 
 Plan, approve, and install SHAFT-owned Selenium Grid, Healenium, ReportPortal, BrowserStack Local, Playwright browsers, and Lighthouse, and diagnose agent tools.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/services
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/services
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Install managed services and tools
 

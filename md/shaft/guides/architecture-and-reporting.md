@@ -2,8 +2,8 @@
 
 Understand SHAFT Engine's modular architecture, Allure 3.33.0 evidence pipeline, and standalone dark/light ExecutionSummaryReport v2.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/architecture-and-reporting
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/architecture-and-reporting
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Architecture and reporting
 

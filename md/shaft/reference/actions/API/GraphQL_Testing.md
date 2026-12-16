@@ -2,8 +2,8 @@
 
 Test GraphQL APIs in SHAFT Engine — send queries, mutations, and subscriptions with variables, fragments, and authentication headers using SHAFT.API.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/GraphQL_Testing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/GraphQL_Testing
+Hub Index: https://docs.automatest.org/llms.txt
 
 Use `SHAFT.API.sendGraphQlRequest()` for GraphQL queries and mutations. It returns the normal request builder, so variables, fragments, headers, status checks, and response assertions use the same fluent API as REST requests.
 

@@ -2,8 +2,8 @@
 
 Enable deterministic, explainable WebDriver locator recovery.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/heal
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/heal
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Recover locators with Heal
 

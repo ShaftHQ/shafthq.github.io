@@ -2,8 +2,8 @@
 
 Configure SHAFT Engine properties in code at runtime — thread-safe programmatic configuration for browser, timeouts, visuals, and behaviour flags.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/Programmatic_Config
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/Programmatic_Config
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT Engine properties can be configured **programmatically in code** instead of (or in addition to) property files. Programmatic configuration is **thread-safe**, takes effect immediately, and overrides any values set in property files or system properties.
 

@@ -2,8 +2,8 @@
 
 Diagnose SHAFT CI failures using workflow logs and Allure artifacts.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/ci-failure-investigation
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/ci-failure-investigation
+Hub Index: https://docs.automatest.org/llms.txt
 
 # CI failure and Allure artifact investigation
 

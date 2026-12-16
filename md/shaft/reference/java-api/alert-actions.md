@@ -2,8 +2,8 @@
 
 Native JavaScript alert, confirm, and prompt inspection and dismissal.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/alert-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/alert-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # AlertActions
 

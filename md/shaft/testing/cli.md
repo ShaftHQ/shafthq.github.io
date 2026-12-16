@@ -2,8 +2,8 @@
 
 Execute and validate local, Docker, and SSH commands with SHAFT.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/cli
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/cli
+Hub Index: https://docs.automatest.org/llms.txt
 
 # CLI testing
 

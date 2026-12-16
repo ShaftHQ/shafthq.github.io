@@ -2,8 +2,8 @@
 
 Move a legacy SHAFT, Selenium, Appium, REST Assured, or Cucumber Maven project onto current modular SHAFT and run one test.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/upgrade-a-project
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/upgrade-a-project
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Upgrade a Java project
 

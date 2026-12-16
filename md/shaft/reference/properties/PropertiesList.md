@@ -2,8 +2,8 @@
 
 Full reference of all SHAFT Engine configuration properties — web, mobile, API, timeouts, paths, reporting, and integrations.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/PropertiesList
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/PropertiesList
+Hub Index: https://docs.automatest.org/llms.txt
 
 You can use these tab groups to navigate and get information about how to manage your desired properties in all the different ways possible. The **Config Generator** tab is an interactive builder covering every property below — search, click to add, edit the value, then copy or download the resulting `.properties` file.
 

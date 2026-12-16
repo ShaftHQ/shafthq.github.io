@@ -2,8 +2,8 @@
 
 Complete catalog of ChaosEngine built-in SDLC skills across architecture, intake, implementation, verification, security, and release.
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/skills-catalog
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/reference/skills-catalog
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Core skills catalog
 

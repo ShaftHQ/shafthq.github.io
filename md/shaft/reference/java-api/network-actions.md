@@ -2,8 +2,8 @@
 
 BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/network-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/network-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # NetworkActions
 

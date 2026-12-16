@@ -2,8 +2,8 @@
 
 Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/touch-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/touch-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # TouchActions
 

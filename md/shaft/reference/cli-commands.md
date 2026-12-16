@@ -2,8 +2,8 @@
 
 Drive SHAFT Engine in stateless AppCDS (<300ms) or persistent --session daemon mode for web, API, DB, doctor, setup, triage, and heal.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/cli-commands
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/cli-commands
+Hub Index: https://docs.automatest.org/llms.txt
 
 # `shaft-cli` v2 command reference
 

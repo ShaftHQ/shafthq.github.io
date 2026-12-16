@@ -41,4 +41,4 @@ User-agent: bingbot
 Allow: /
 Disallow: /assets/
 
-Sitemap: https://shafthq.github.io/sitemap.xml
+Sitemap: https://docs.automatest.org/sitemap.xml

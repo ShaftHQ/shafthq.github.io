@@ -2,8 +2,8 @@
 
 SHAFT Engine infrastructure tips — native WebDriver access, custom browser capabilities, mobile emulation, local and Kubernetes Selenium Grid, network mocking, cookies and cached authentication, accessibility testing, Jira integration, and visual testing.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual
+Hub Index: https://docs.automatest.org/llms.txt
 
 Deeper infrastructure, network, and cross-cutting quality tips for running SHAFT against real execution environments.
 

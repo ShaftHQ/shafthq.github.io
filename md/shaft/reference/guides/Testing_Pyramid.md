@@ -2,8 +2,8 @@
 
 Understand the testing pyramid, the role of each testing level, and how to build an effective test automation strategy with SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Testing_Pyramid
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Testing_Pyramid
+Hub Index: https://docs.automatest.org/llms.txt
 
 The **testing pyramid** is a foundational concept in test automation strategy. It guides how many tests you should have at each level and where your automation investment delivers the most value.
 

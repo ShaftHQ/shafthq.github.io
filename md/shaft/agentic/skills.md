@@ -2,8 +2,8 @@
 
 Install the first-party SHAFT testing skill pack for agent-native projects.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/skills
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/skills
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Install SHAFT agent skills
 

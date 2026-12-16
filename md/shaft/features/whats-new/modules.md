@@ -2,8 +2,8 @@
 
 Add focused SHAFT integrations and understand OCR release status.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/modules
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/modules
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Integrations and modules
 

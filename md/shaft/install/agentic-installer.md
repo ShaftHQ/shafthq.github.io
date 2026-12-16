@@ -2,8 +2,8 @@
 
 Install shaft-cli v2, shaft-mcp v2, and SHAFT agent skills across Codex, Claude Code, Copilot (CLI and IntelliJ IDEA), and Grok.
 
-Canonical HTML: https://shafthq.github.io/shaft/install/agentic-installer
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/install/agentic-installer
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Agentic installer (`shaft-cli`, `shaft-mcp`, and skills)
 

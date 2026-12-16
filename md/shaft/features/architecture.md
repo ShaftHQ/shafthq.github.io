@@ -2,8 +2,8 @@
 
 SHAFT runtime, module, facade, and agent integration architecture — plus where SHAFT fits in a general test automation stack and the engine-vs-framework distinction.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/architecture
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/architecture
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Architecture
 

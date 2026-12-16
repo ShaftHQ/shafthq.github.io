@@ -2,8 +2,8 @@
 
 Practical configuration examples for SHAFT Engine — web, mobile, API, parallel execution, cloud platforms, and CI/CD pipeline setup.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/CommonExamples
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/CommonExamples
+Hub Index: https://docs.automatest.org/llms.txt
 
 Here are common scenarios and how to configure SHAFT properties for them. Each example shows three ways to configure properties: **File-based**, **CLI-based**, and **Code-based**.
 

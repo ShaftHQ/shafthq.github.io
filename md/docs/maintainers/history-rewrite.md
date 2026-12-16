@@ -2,8 +2,8 @@
 
 Maintainer-only procedure for approved repository history rewrites.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/history-rewrite
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/history-rewrite
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Repository history rewrite
 

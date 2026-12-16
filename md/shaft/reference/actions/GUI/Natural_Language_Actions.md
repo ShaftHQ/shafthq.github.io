@@ -2,8 +2,8 @@
 
 Use trust-gated natural-language browser, element, and touch actions through SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Natural_Language_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Natural_Language_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 Natural-language actions let a test express a browser, element, or touch intent
 through `SHAFT.GUI.WebDriver.act(...)`. The engine plans the request, validates

@@ -2,8 +2,8 @@
 
 SHAFT Engine synchronization tips — explicit element and browser wait strategies, custom condition waits, and clipboard action sequencing.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Waits_And_Synchronization
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Waits_And_Synchronization
+Hub Index: https://docs.automatest.org/llms.txt
 
 Use these patterns when an application state needs more than SHAFT's automatic element waits.
 

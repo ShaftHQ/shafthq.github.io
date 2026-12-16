@@ -2,8 +2,8 @@
 
 One Java automation engine for Web, Mobile, API, CLI, and Database testing.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/overview
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/overview
+Hub Index: https://docs.automatest.org/llms.txt
 
 # One engine. Every test surface.
 

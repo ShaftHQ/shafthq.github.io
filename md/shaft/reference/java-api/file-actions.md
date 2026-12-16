@@ -2,8 +2,8 @@
 
 Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/file-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/file-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # FileActions
 

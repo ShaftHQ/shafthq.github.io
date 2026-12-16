@@ -2,8 +2,8 @@
 
 Connect, query, and validate databases through SHAFT.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/database
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/database
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Database testing
 

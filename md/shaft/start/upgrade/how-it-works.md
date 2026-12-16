@@ -2,8 +2,8 @@
 
 What the transactional upgrader guarantees: project detection, optional-module evidence, compile-validated rollback, AI repair, and Selenium source rewrites.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade/how-it-works
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade/how-it-works
+Hub Index: https://docs.automatest.org/llms.txt
 
 # How the modular SHAFT upgrade works
 

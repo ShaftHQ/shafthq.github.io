@@ -2,8 +2,8 @@
 
 Practical end-to-end playbooks for coding agents driving SHAFT Engine via shaft-cli v2 and shaft-mcp v2.
 
-Canonical HTML: https://shafthq.github.io/shaft/agents/mcp-and-cli-playbooks
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agents/mcp-and-cli-playbooks
+Hub Index: https://docs.automatest.org/llms.txt
 
 # MCP and CLI agent playbooks
 

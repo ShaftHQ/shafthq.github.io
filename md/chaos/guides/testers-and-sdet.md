@@ -2,8 +2,8 @@
 
 Pair ChaosEngine SDLC gates with SHAFT Engine verification, test-engineering skills, and strict zero-relaxation test policies.
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/testers-and-sdet
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/guides/testers-and-sdet
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for testers and SDETs
 

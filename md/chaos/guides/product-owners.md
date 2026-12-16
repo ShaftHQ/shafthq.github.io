@@ -2,8 +2,8 @@
 
 Convert GitHub issues and vague feature ideas into bounded acceptance specs and verifiable plan checklists with tool.py intake.
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/product-owners
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/guides/product-owners
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for product owners
 

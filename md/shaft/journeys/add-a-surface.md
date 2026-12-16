@@ -2,8 +2,8 @@
 
 Add web, API, mobile, Flutter, database, CLI, or contract checks to a project that already runs SHAFT.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/add-a-surface
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/add-a-surface
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Add a test surface
 

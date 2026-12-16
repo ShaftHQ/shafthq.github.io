@@ -2,8 +2,8 @@
 
 Tour how ChaosEngine activates 10 AI CLI and IDE hosts with thin pointer files and native lifecycle hooks.
 
-Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/ide-and-host-tour
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/ide-and-host-tour
+Hub Index: https://docs.automatest.org/llms.txt
 
 # IDE and CLI host tour
 

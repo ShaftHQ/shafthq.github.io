@@ -2,8 +2,8 @@
 
 Add the SHAFT skill pack to the coding agent you already use, then load shaft-developer.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/skills
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/skills
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Install SHAFT skills in your agent
 

@@ -2,8 +2,8 @@
 
 Find useful locator, localization, and report compatibility features.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/missed
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/missed
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Features you might have missed
 

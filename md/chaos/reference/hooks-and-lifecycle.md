@@ -2,8 +2,8 @@
 
 Reference for ChaosEngine mechanical hooks across SessionStart, PreToolUse, PostToolUse, Stop, and SubagentStop.
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/hooks-and-lifecycle
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/reference/hooks-and-lifecycle
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Hooks and 5-stage lifecycle gates
 

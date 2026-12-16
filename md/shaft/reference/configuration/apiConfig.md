@@ -2,8 +2,8 @@
 
 Configure SHAFT Engine properties for REST API testing — proxy, timeouts, retry settings, and Swagger/OpenAPI schema validation.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/apiConfig
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/apiConfig
+Hub Index: https://docs.automatest.org/llms.txt
 
 The properties below apply to all `SHAFT.API` (REST Assured) test executions. Place them in your `custom.properties` file to adjust connectivity, timeouts, and contract validation.
 

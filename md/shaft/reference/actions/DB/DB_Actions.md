@@ -2,8 +2,8 @@
 
 Execute SQL queries and interact with databases using SHAFT Engine's database automation support.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/DB/DB_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/DB/DB_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Connecting to a Database
 

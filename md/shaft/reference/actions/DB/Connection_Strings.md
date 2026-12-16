@@ -2,8 +2,8 @@
 
 JDBC connection string examples for MySQL, PostgreSQL, SQL Server, Oracle, and other databases with SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/DB/Connection_Strings
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/DB/Connection_Strings
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## JDBC Connection Strings
 

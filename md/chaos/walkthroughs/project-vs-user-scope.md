@@ -2,8 +2,8 @@
 
 Choose between rootless user-scope global protection and project-local ChaosEngine installation without polluting git history.
 
-Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/project-vs-user-scope
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/project-vs-user-scope
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Project scope vs. user scope
 

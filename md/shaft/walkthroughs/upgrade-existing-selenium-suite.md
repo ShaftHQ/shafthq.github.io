@@ -2,8 +2,8 @@
 
 Migrate legacy SHAFT_ENGINE coordinates or raw Selenium suites onto modular shaft-bom with automated upgrade checks.
 
-Canonical HTML: https://shafthq.github.io/shaft/walkthroughs/upgrade-existing-selenium-suite
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/walkthroughs/upgrade-existing-selenium-suite
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Upgrade an existing Selenium or SHAFT suite
 

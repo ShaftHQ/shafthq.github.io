@@ -2,8 +2,8 @@
 
 How SHAFT records actions, screenshots, logs, and Allure results.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/reporting
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/reporting
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Reporting and evidence
 

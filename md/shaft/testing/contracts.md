@@ -2,8 +2,8 @@
 
 Record browser and SHAFT.API traffic, replay captured responses, and validate live traffic against deterministic contracts.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/contracts
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/contracts
+Hub Index: https://docs.automatest.org/llms.txt
 
 # UI and API contract replay
 

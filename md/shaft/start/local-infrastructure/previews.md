@@ -2,8 +2,8 @@
 
 Evaluate the managed LOCAL_AI provider and the unreleased managed OCR setup from a source build.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/previews
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/previews
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Preview managed local AI and OCR setup
 

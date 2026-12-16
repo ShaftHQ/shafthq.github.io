@@ -2,8 +2,8 @@
 
 Generate a new SHAFT project or upgrade an existing automation project.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/installation
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/installation
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Install SHAFT
 

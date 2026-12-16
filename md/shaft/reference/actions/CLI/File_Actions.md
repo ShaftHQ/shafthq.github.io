@@ -2,8 +2,8 @@
 
 Manage files and directories programmatically — read, write, copy, move, and delete files using SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/File_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/File_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Getting a File Actions Instance
 

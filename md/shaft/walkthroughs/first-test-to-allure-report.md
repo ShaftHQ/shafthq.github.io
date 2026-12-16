@@ -2,8 +2,8 @@
 
 Write a 3-line fluent Java 25 SHAFT test, run mvn test, and inspect ExecutionSummaryReport v2 and Allure 3 evidence.
 
-Canonical HTML: https://shafthq.github.io/shaft/walkthroughs/first-test-to-allure-report
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/walkthroughs/first-test-to-allure-report
+Hub Index: https://docs.automatest.org/llms.txt
 
 # First test to Allure report
 

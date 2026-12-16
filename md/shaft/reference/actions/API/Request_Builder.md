@@ -2,8 +2,8 @@
 
 Build and send API requests with SHAFT Engine — GET, POST, PUT, PATCH, DELETE with authentication, headers, parameters, body configuration, and request-level retries.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/Request_Builder
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/Request_Builder
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## SHAFT API
 

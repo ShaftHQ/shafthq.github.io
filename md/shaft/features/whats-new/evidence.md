@@ -2,8 +2,8 @@
 
 Configure portable failure evidence, structured checkpoints, and merged reports.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/evidence
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/evidence
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Evidence and report updates
 

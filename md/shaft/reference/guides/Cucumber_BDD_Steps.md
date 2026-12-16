@@ -2,8 +2,8 @@
 
 Use SHAFT Engine's 500+ pre-built Gherkin step definitions for browser, element, and assertion steps — integrate Cucumber without writing boilerplate glue code.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Cucumber_BDD_Steps
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Cucumber_BDD_Steps
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT Engine ships with **500+ pre-built Gherkin step definitions** covering browser navigation, element actions, and assertions. You can write feature files and start running BDD tests immediately — without authoring glue code from scratch.
 

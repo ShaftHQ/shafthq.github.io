@@ -2,8 +2,8 @@
 
 Upgrader command options, Maven coordinates, the module map, optional-module dependency boundaries, the legacy relocation, and measured download sizes.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade/reference
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade/reference
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Modular SHAFT upgrade reference
 

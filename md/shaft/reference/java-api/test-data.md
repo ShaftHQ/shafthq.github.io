@@ -2,8 +2,8 @@
 
 Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/test-data
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/test-data
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.TestData
 

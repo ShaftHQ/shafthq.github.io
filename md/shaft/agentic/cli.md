@@ -2,8 +2,8 @@
 
 Run all shaft-mcp tools from the command line with one-shot commands or a persistent session.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/cli
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/cli
+Hub Index: https://docs.automatest.org/llms.txt
 
 # shaft-cli command line
 

@@ -2,8 +2,8 @@
 
 Provision managed Android emulators, Playwright browsers, Lighthouse, local AI models, and BrowserStack/Grid cloud execution.
 
-Canonical HTML: https://shafthq.github.io/shaft/install/local-and-cloud-infra
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/install/local-and-cloud-infra
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Local and cloud test infrastructure
 

@@ -2,8 +2,8 @@
 
 Navigate pages, manage windows, handle cookies, capture screenshots, and control the browser using SHAFT Engine's BrowserActions API.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Browser_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Browser_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Getting Started
 

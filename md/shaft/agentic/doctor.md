@@ -2,8 +2,8 @@
 
 Build deterministic, portable diagnoses from explicitly allowlisted test evidence.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/doctor
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/doctor
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Diagnose failures with Doctor
 

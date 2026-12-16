@@ -2,8 +2,8 @@
 
 Query and assert PostgreSQL, MySQL, Oracle, SQL Server, Db2, and H2 databases with SHAFT.DB.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/database-testing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/database-testing
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Database testing
 

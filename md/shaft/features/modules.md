@@ -2,8 +2,8 @@
 
 Select core and optional SHAFT modules by capability, then review the technology stack, project support, and funding.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/modules
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/modules
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Features and modules
 

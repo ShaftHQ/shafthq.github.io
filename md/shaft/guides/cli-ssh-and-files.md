@@ -2,8 +2,8 @@
 
 Run local shell, Docker, and SSH commands plus PDF, Excel, CSV, ZIP, and JSON assertions with SHAFT.CLI.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/cli-ssh-and-files
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/cli-ssh-and-files
+Hub Index: https://docs.automatest.org/llms.txt
 
 # CLI, SSH, and file verification
 

@@ -2,8 +2,8 @@
 
 Automate native Android, iOS, and Flutter apps with TouchActions, Appium 11.1.0 gestures, and managed emulator provisioning.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/mobile-and-flutter
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/mobile-and-flutter
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Mobile and Flutter testing
 

@@ -2,8 +2,8 @@
 
 Configure deterministic local tools, MCP clients, and optional providers.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/agentic
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/agentic
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Agentic tool updates
 

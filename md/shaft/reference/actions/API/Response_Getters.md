@@ -2,8 +2,8 @@
 
 Extract and parse API response data — body, typed JSON objects, status code, response time, JSON values, and XML values using SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/Response_Getters
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/Response_Getters
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## SHAFT API Getters
 After the request execution step sends a request, use these getters on the `SHAFT.API` session to read its latest response.

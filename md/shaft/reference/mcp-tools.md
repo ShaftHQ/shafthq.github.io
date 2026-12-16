@@ -2,8 +2,8 @@
 
 Unified 6-surface MCP tool catalog for shaft-mcp v2 including web, mobile, API, database, capture, doctor, and heal tools.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/mcp-tools
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/mcp-tools
+Hub Index: https://docs.automatest.org/llms.txt
 
 # `shaft-mcp` v2 tools reference
 

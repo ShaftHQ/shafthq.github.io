@@ -2,8 +2,8 @@
 
 Optional local desktop recording and SikuliX image-based desktop automation.
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/desktop-and-video
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/integrations/desktop-and-video
+Hub Index: https://docs.automatest.org/llms.txt
 
 Two optional modules extend SHAFT to the local desktop: `shaft-video` records the session, and `shaft-sikulix` drives desktop apps that have no DOM or Appium locators.
 

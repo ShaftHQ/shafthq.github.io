@@ -2,8 +2,8 @@
 
 Consent, redaction, budgets, and provider controls for optional SHAFT AI advice.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/providers
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/providers
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Optional AI providers
 

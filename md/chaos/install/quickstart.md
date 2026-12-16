@@ -2,8 +2,8 @@
 
 Install ChaosEngine on macOS, Linux, or Windows PowerShell with uv-managed Python 3.14 and inspect status.
 
-Canonical HTML: https://shafthq.github.io/chaos/install/quickstart
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/install/quickstart
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Install quickstart
 

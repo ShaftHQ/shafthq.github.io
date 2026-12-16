@@ -2,8 +2,8 @@
 
 Plan and install policy options, the SHAFT.Infrastructure Java API and properties, and shaft-cli setup exit codes.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure/reference
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure/reference
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Local infrastructure reference
 

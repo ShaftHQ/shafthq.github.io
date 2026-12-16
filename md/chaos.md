@@ -2,8 +2,8 @@
 
 Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10+ AI hosts.
 
-Canonical HTML: https://shafthq.github.io/chaos
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos
+Hub Index: https://docs.automatest.org/llms.txt
 
 # ChaosEngine overview
 

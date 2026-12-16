@@ -2,8 +2,8 @@
 
 Legacy Docker-wrapped terminal execution using SHAFT Engine's deprecated TerminalActions Docker constructor.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/Docker_Terminal
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/Docker_Terminal
+Hub Index: https://docs.automatest.org/llms.txt
 
 Docker-wrapped `TerminalActions` execution is deprecated for removal. Existing tests can still use the Docker-specific constructor while migrating, but new code should execute `docker` commands through `SHAFT.CLI.terminal()` or use the target environment directly.
 

@@ -2,8 +2,8 @@
 
 Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/web-driver
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/web-driver
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.GUI.WebDriver
 

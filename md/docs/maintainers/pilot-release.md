@@ -2,8 +2,8 @@
 
 Release-candidate matrix and publication checks for SHAFT Pilot.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/pilot-release
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/pilot-release
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Pilot release
 

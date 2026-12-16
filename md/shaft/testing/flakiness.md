@@ -2,8 +2,8 @@
 
 How SHAFT reduces common automation flakiness through semantic locators, synchronization, retry evidence, and optional locator recovery.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/flakiness
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/flakiness
+Hub Index: https://docs.automatest.org/llms.txt
 
 # How SHAFT reduces flakiness
 

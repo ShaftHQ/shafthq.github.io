@@ -2,8 +2,8 @@
 
 Understand how ChaosEngine keeps CLAUDE.md, AGENTS.md, GEMINI.md, and IDE rules within the 9,500-byte always-loaded budget.
 
-Canonical HTML: https://shafthq.github.io/chaos/agents/host-configs
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/agents/host-configs
+Hub Index: https://docs.automatest.org/llms.txt
 
 # AI host configurations and thin pointers
 

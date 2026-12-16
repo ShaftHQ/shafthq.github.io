@@ -2,8 +2,8 @@
 
 Automate Windows UIA desktop controls, SikuliX visual targets, and local OCR verification in SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/desktop-automation
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/desktop-automation
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Desktop automation
 

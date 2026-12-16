@@ -2,8 +2,8 @@
 
 SHAFT reactor publication order, verification, and rollback contract.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/publication
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/publication
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Maven Central publication contract
 

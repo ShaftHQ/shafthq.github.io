@@ -2,8 +2,8 @@
 
 Add reference-image assertions and image-based touch operations.
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/visual
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/integrations/visual
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Visual testing
 

@@ -2,8 +2,8 @@
 
 Run SHAFT tests in parallel using TestNG, JUnit, or Maven Surefire — thread-safe driver management with ThreadLocal and configuration examples.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/parallelExecution
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/parallelExecution
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT supports multiple types of parallel execution to help you run tests faster and more efficiently. This guide covers all the different parallel execution options available and how to configure them.
 

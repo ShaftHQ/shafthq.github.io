@@ -2,8 +2,8 @@
 
 Non-blocking parallel DOM actions and event-driven synchronization.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/async-element-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/async-element-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # AsyncElementActions
 

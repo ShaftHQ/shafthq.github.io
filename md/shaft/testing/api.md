@@ -2,8 +2,8 @@
 
 Build, execute, inspect, and assert REST API requests with SHAFT.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/api
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/api
+Hub Index: https://docs.automatest.org/llms.txt
 
 # API testing
 

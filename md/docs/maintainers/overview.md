@@ -2,8 +2,8 @@
 
 Build, release, CI, agent guidance, and repository maintenance procedures.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/overview
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/overview
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Maintainer runbooks
 

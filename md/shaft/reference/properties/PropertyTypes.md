@@ -2,8 +2,8 @@
 
 Understand SHAFT Engine property configuration — file-based, code-based, and CLI-based approaches with priority hierarchy.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/properties/PropertyTypes
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/properties/PropertyTypes
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Priority hierarchy
 

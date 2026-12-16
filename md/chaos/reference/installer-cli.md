@@ -2,8 +2,8 @@
 
 Complete reference for every ChaosEngine install.py subcommand including install, doctor, repair, upgrade, bundle, and rollback.
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/installer-cli
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/reference/installer-cli
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Installer CLI reference (`install.py`)
 

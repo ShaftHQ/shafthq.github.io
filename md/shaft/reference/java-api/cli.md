@@ -2,8 +2,8 @@
 
 Local process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/cli
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/cli
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.CLI
 

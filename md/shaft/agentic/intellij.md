@@ -2,8 +2,8 @@
 
 Retirement notice for the SHAFT IntelliJ IDEA plugin and recommended replacements using SHAFT agentic skills, shaft-cli, shaft-mcp, and GitHub Copilot in IntelliJ IDEA.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/intellij
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/intellij
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT IntelliJ IDEA plugin (retired)
 

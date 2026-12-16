@@ -2,8 +2,8 @@
 
 Automate mobile touch interactions — tap, swipe, pinch to zoom, long press, and app background management using SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Touch_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Touch_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT provides touch action methods for mobile app automation. Access them through `driver.touch()`.
 

@@ -2,8 +2,8 @@
 
 Locate web elements using ID, CSS selectors, XPath, SHAFT Locator Builder, relative locators, shadow DOM, iframes, By objects vs @FindBy, dynamic locators, and cross-platform Android/iOS locators.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Element_Identification
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Element_Identification
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Overview
 

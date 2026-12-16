@@ -2,8 +2,8 @@
 
 Diagnose, plan, approve, and install SHAFT-owned local tools through shaft-cli or Java.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/local-infrastructure
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/local-infrastructure
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Set up local infrastructure
 

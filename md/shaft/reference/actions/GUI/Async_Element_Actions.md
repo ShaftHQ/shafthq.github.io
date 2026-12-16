@@ -2,8 +2,8 @@
 
 Run SHAFT element actions concurrently using Java virtual threads — improve test speed with non-blocking parallel interactions.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Async_Element_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Async_Element_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Overview
 

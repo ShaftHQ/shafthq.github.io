@@ -2,8 +2,8 @@
 
 Run SHAFT Engine tests with JUnit — set up test classes with @BeforeEach, @AfterEach, @Test, and @Order annotations alongside the SHAFT WebDriver.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/JUnit_Integration
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/JUnit_Integration
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT Engine supports **JUnit (Jupiter)** as a first-class test runner alongside TestNG. All SHAFT APIs, reporting, and properties configuration work identically regardless of which test framework you choose.
 

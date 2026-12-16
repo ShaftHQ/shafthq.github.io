@@ -2,8 +2,8 @@
 
 Author project-local skills in .chaos-engine-user/, verify supply-chain hashes, and keep custom rules synchronized across hosts.
 
-Canonical HTML: https://shafthq.github.io/chaos/agents/skill-authoring-and-sync
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/agents/skill-authoring-and-sync
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Skill authoring and sync
 

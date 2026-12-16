@@ -2,8 +2,8 @@
 
 Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/browser-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/browser-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # BrowserActions
 

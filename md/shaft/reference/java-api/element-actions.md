@@ -2,8 +2,8 @@
 
 Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/element-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/element-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # ElementActions
 

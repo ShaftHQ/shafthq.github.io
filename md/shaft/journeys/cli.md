@@ -2,8 +2,8 @@
 
 Install the SHAFT command line without an IDE or MCP client and run one command.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/cli
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/cli
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Use shaft-cli
 

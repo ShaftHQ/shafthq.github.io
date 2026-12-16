@@ -2,8 +2,8 @@
 
 Manage test data from JSON, Excel, CSV, and YAML files using SHAFT Engine's test data management API.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/TestData_Management
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/TestData_Management
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Overview
 

@@ -2,8 +2,8 @@
 
 SHAFT Engine's built-in assertions and verifications — browser, element, file, object, number, and API response validation, JSON schema validation, force fail, and soft vs hard assertion strategy.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/Validations
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/Validations
+Hub Index: https://docs.automatest.org/llms.txt
 
 Use the `Validations` class or the fluent driver API to assert and verify values. `assertThat()` stops the test on failure; `verifyThat()` records the failure and lets the test continue.
 

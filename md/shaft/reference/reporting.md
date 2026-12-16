@@ -2,8 +2,8 @@
 
 Learn about SHAFT Engine's built-in reports — Allure and Execution Summary — how to configure video recording and report behavior via properties, and how to add custom report messages and SHAFT.Report attachments.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/reporting
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/reporting
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT Engine ships with two complementary report formats, each suited to a
 different audience and workflow. You can enable or disable them independently

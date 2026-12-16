@@ -2,8 +2,8 @@
 
 Monitor active plans, durable background jobs, checkpoint handoffs, and fleet doctor health across teams.
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/scrum-masters-and-leads
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/guides/scrum-masters-and-leads
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for scrum masters and engineering leads
 

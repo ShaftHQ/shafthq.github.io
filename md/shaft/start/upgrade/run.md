@@ -2,8 +2,8 @@
 
 Step-by-step: prerequisites, download and run the transactional upgrader, choose an upgrade type, validate, and roll back.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/upgrade/run
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/upgrade/run
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Run the modular SHAFT upgrade
 

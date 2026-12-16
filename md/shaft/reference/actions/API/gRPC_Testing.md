@@ -2,8 +2,8 @@
 
 Call gRPC services from SHAFT Engine without generated stubs, using server reflection or a descriptor set, and assert on JSON responses.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/gRPC_Testing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/gRPC_Testing
+Hub Index: https://docs.automatest.org/llms.txt
 
 Use `SHAFT.API.grpc(target)` to make unary gRPC calls without generated stubs. SHAFT resolves message types through server reflection, or through a descriptor set you provide. Requests and responses are JSON, so the usual JSON assertions work on the result.
 

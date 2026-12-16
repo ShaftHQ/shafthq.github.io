@@ -2,8 +2,8 @@
 
 Use SHAFT GUI actions and assertions through the Microsoft Playwright Java backend.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Playwright_Backend
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Playwright_Backend
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT can run GUI tests through Microsoft Playwright while keeping the same
 high-level SHAFT browser, element, alert, and assertion entry points.

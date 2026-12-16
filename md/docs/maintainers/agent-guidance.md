@@ -2,8 +2,8 @@
 
 Keep repository agent instructions concise, validated, and current.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/agent-guidance
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/agent-guidance
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Agent guidance maintenance
 

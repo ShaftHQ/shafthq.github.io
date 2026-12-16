@@ -2,8 +2,8 @@
 
 Execute terminal commands and shell scripts programmatically using SHAFT Engine's CLI terminal actions.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/Terminal_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/Terminal_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Getting a Terminal Instance
 

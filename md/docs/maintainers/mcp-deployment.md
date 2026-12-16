@@ -2,8 +2,8 @@
 
 Build, publish, and optionally host the SHAFT MCP server.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/mcp-deployment
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/mcp-deployment
+Hub Index: https://docs.automatest.org/llms.txt
 
 # MCP publication and deployment
 

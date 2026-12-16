@@ -2,8 +2,8 @@
 
 Where to find SHAFT Engine test artifacts — Allure reports, execution summaries, and how to publish them from CI/CD pipelines.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Test_Artifacts
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Test_Artifacts
+Hub Index: https://docs.automatest.org/llms.txt
 
 After a test run, SHAFT generates several artifacts that you can use for debugging, reporting, and auditing. This page explains where to find them and how to publish them from your CI/CD pipeline.
 

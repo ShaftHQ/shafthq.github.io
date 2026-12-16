@@ -2,8 +2,8 @@
 
 Configure SHAFT Engine properties for mobile app automation with Appium — Android, iOS, native and web execution settings.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/mobileConfig
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/mobileConfig
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT uses Appium under the hood for mobile automation. Configure the properties below to target a local Appium server or a cloud device farm.
 

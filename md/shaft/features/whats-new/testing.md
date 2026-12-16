@@ -2,8 +2,8 @@
 
 Use newer web, mobile, API, contract, visual, and accessibility capabilities.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/testing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/testing
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Testing API updates
 

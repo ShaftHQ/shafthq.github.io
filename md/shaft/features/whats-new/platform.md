@@ -2,8 +2,8 @@
 
 Configure modular dependencies and local or remote test infrastructure.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new/platform
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new/platform
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Platform and setup updates
 

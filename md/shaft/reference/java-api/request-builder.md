@@ -2,8 +2,8 @@
 
 Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/request-builder
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/request-builder
+Hub Index: https://docs.automatest.org/llms.txt
 
 # RequestBuilder
 

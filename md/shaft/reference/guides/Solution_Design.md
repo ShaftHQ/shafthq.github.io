@@ -2,8 +2,8 @@
 
 Compare test automation design patterns — Page Object Model, fluent design, anonymous classes, inheritance, and base classes — with SHAFT Engine examples.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Solution_Design
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Solution_Design
+Hub Index: https://docs.automatest.org/llms.txt
 
 How you design your test automation solution determines its readability, maintainability, and scalability. This page compares the most common patterns and shows how each works with SHAFT Engine.
 

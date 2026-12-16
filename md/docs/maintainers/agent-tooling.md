@@ -2,8 +2,8 @@
 
 Install, operate, and update the third-party agent stack used for SHAFT maintenance.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/agent-tooling
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/agent-tooling
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Agent tooling
 

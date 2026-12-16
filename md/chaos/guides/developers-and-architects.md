@@ -2,8 +2,8 @@
 
 Use Graphify AST queries, architect replanning, ponytail minimal diffs, and fresh-context adversarial review during daily engineering.
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/developers-and-architects
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/guides/developers-and-architects
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for developers and architects
 

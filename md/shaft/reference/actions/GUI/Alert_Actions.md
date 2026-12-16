@@ -2,8 +2,8 @@
 
 Handle browser alert dialogs — accept, dismiss, read text, and type into prompt alerts using SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Alert_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Alert_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 Alerts are dialog boxes that appear in the browser to notify or prompt the user. SHAFT provides the `AlertActions` class to interact with these dialogs.
 

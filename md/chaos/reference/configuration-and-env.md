@@ -2,8 +2,8 @@
 
 Configure ChaosEngine via .chaos-engine.toml, .chaos-engine-user/, environment variables, and uv-provisioned Python 3.14.
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/configuration-and-env
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/reference/configuration-and-env
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Configuration and environment variables
 

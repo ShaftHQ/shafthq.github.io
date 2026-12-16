@@ -2,8 +2,8 @@
 
 Test REST, GraphQL, Server-Sent Events, gRPC, and JSON Schema contracts with SHAFT.API and RequestBuilder.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/api-testing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/api-testing
+Hub Index: https://docs.automatest.org/llms.txt
 
 # API testing
 

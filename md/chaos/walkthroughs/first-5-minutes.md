@@ -2,8 +2,8 @@
 
 Visual walkthrough from running the ChaosEngine one-line installer to passing the 20/20 doctor check and opening your first coding agent session.
 
-Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/first-5-minutes
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/first-5-minutes
+Hub Index: https://docs.automatest.org/llms.txt
 
 # First 5 minutes with ChaosEngine
 

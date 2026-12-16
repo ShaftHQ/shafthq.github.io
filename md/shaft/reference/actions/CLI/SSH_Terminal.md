@@ -2,8 +2,8 @@
 
 Execute commands on remote servers via SSH using SHAFT Engine's TerminalActions with the SSH constructor.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/CLI/SSH_Terminal
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/CLI/SSH_Terminal
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT's `TerminalActions` class supports **SSH remote execution** natively. Use the `SHAFT.CLI.remoteTerminal(...)` facade for reusable SSH sessions, command execution, port forwarding, and SFTP transfers.
 

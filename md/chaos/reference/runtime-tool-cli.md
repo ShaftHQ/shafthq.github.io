@@ -2,8 +2,8 @@
 
 Complete command reference for .chaos-engine/tool.py including retrieve, graphify, mempalace, plan, job, checkpoint, architect, and pre-done.
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/runtime-tool-cli
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/reference/runtime-tool-cli
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Runtime tool CLI reference (`tool.py`)
 

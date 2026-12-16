@@ -2,8 +2,8 @@
 
 Build deterministic offline ChaosEngine install bundles and verify supply-chain digests in restricted environments.
 
-Canonical HTML: https://shafthq.github.io/chaos/install/airgapped-and-bundles
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/install/airgapped-and-bundles
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Air-gapped installs and offline bundles
 

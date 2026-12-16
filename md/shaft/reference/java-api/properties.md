@@ -2,8 +2,8 @@
 
 Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/properties
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/properties
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.Properties
 

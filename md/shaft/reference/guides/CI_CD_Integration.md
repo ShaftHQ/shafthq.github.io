@@ -2,8 +2,8 @@
 
 How to run SHAFT Engine tests in CI/CD pipelines — configuring properties, headless execution, and pipeline integration tips.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/CI_CD_Integration
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/CI_CD_Integration
+Hub Index: https://docs.automatest.org/llms.txt
 
 Running your SHAFT tests in a CI/CD pipeline is straightforward. SHAFT's
 [property system](/shaft/reference/properties/PropertyTypes) lets you override

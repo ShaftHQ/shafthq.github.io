@@ -2,8 +2,8 @@
 
 
 
-Canonical HTML: https://shafthq.github.io/shaft/agents
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agents
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}
 

@@ -2,8 +2,8 @@
 
 The standalone SHAFT IntelliJ IDEA plugin has been retired; use SHAFT agentic skills, shaft-cli, shaft-mcp, and GitHub Copilot in IntelliJ IDEA instead.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/intellij
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/intellij
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT IntelliJ plugin (retired)
 

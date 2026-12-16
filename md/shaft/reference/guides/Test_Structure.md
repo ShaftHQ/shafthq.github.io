@@ -2,8 +2,8 @@
 
 Understand the difference between isolated test cases and dependent test scenarios, and why you should avoid using priority to order tests.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Test_Structure
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Test_Structure
+Hub Index: https://docs.automatest.org/llms.txt
 
 How you structure your tests has a major impact on reliability, maintainability, and debugging speed. This page covers the two main approaches — **isolated test cases** and **dependent test scenarios** — and explains why you should avoid using `priority` to control execution order.
 

@@ -2,8 +2,8 @@
 
 Key criteria for selecting a test automation tool or framework, and how SHAFT Engine addresses each one.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Tool_Selection
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Tool_Selection
+Hub Index: https://docs.automatest.org/llms.txt
 
 Choosing the right test automation tool is a strategic decision that affects your team's productivity, test reliability, and long-term maintenance costs. This page outlines the key criteria to evaluate and how SHAFT Engine addresses each one.
 

@@ -6,8 +6,8 @@
 
 # ChaosEngine — Autonomous SDLC Agentic Engineering Harness
 
-Canonical HTML: https://shafthq.github.io/chaos
-Markdown: https://shafthq.github.io/md/chaos.md
+Canonical HTML: https://docs.automatest.org/chaos
+Markdown: https://docs.automatest.org/md/chaos.md
 
 # ChaosEngine overview
 
@@ -67,8 +67,8 @@ python3 .chaos-engine/install.py doctor --project . --json
 
 # ChaosEngine — Single-Page AI Agent Operating Contract
 
-Canonical HTML: https://shafthq.github.io/chaos/agents
-Markdown: https://shafthq.github.io/md/chaos/agents.md
+Canonical HTML: https://docs.automatest.org/chaos/agents
+Markdown: https://docs.automatest.org/md/chaos/agents.md
 
 # ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
@@ -112,8 +112,8 @@ python3 .chaos-engine/tool.py stores refresh --if-stale
 
 # AI host configurations and thin pointers
 
-Canonical HTML: https://shafthq.github.io/chaos/agents/host-configs
-Markdown: https://shafthq.github.io/md/chaos/agents/host-configs.md
+Canonical HTML: https://docs.automatest.org/chaos/agents/host-configs
+Markdown: https://docs.automatest.org/md/chaos/agents/host-configs.md
 
 # AI host configurations and thin pointers
 
@@ -141,8 +141,8 @@ The `budget_gate` check enforces `always-loaded-budget <= 9,500` bytes. Store la
 
 # Skill authoring and sync
 
-Canonical HTML: https://shafthq.github.io/chaos/agents/skill-authoring-and-sync
-Markdown: https://shafthq.github.io/md/chaos/agents/skill-authoring-and-sync.md
+Canonical HTML: https://docs.automatest.org/chaos/agents/skill-authoring-and-sync
+Markdown: https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.md
 
 # Skill authoring and sync
 
@@ -179,8 +179,8 @@ python3 .chaos-engine/tool.py supply-chain provenance --name team-release-checks
 
 # Optional ChaosEngine add-on skill packs
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/addons
-Markdown: https://shafthq.github.io/md/chaos/guides/addons.md
+Canonical HTML: https://docs.automatest.org/chaos/guides/addons
+Markdown: https://docs.automatest.org/md/chaos/guides/addons.md
 
 # Optional ChaosEngine add-on skill packs
 
@@ -213,8 +213,8 @@ Remove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).
 
 # Guide for developers and architects
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/developers-and-architects
-Markdown: https://shafthq.github.io/md/chaos/guides/developers-and-architects.md
+Canonical HTML: https://docs.automatest.org/chaos/guides/developers-and-architects
+Markdown: https://docs.automatest.org/md/chaos/guides/developers-and-architects.md
 
 # Guide for developers and architects
 
@@ -245,8 +245,8 @@ python3 .chaos-engine/tool.py architect replan --rca "Schema mismatch between wo
 
 # Guide for product owners
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/product-owners
-Markdown: https://shafthq.github.io/md/chaos/guides/product-owners.md
+Canonical HTML: https://docs.automatest.org/chaos/guides/product-owners
+Markdown: https://docs.automatest.org/md/chaos/guides/product-owners.md
 
 # Guide for product owners
 
@@ -275,8 +275,8 @@ python3 .chaos-engine/tool.py plan approve portal-revamp --comment "1:Verified s
 
 # Guide for scrum masters and engineering leads
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/scrum-masters-and-leads
-Markdown: https://shafthq.github.io/md/chaos/guides/scrum-masters-and-leads.md
+Canonical HTML: https://docs.automatest.org/chaos/guides/scrum-masters-and-leads
+Markdown: https://docs.automatest.org/md/chaos/guides/scrum-masters-and-leads.md
 
 # Guide for scrum masters and engineering leads
 
@@ -306,8 +306,8 @@ python3 .chaos-engine/tool.py resume portal-revamp
 
 # Guide for testers and SDETs
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/testers-and-sdet
-Markdown: https://shafthq.github.io/md/chaos/guides/testers-and-sdet.md
+Canonical HTML: https://docs.automatest.org/chaos/guides/testers-and-sdet
+Markdown: https://docs.automatest.org/md/chaos/guides/testers-and-sdet.md
 
 # Guide for testers and SDETs
 
@@ -339,8 +339,8 @@ python3 .chaos-engine/tool.py pre-done REPORT.md --json
 
 # Air-gapped installs and offline bundles
 
-Canonical HTML: https://shafthq.github.io/chaos/install/airgapped-and-bundles
-Markdown: https://shafthq.github.io/md/chaos/install/airgapped-and-bundles.md
+Canonical HTML: https://docs.automatest.org/chaos/install/airgapped-and-bundles
+Markdown: https://docs.automatest.org/md/chaos/install/airgapped-and-bundles.md
 
 # Air-gapped installs and offline bundles
 
@@ -369,8 +369,8 @@ python3 .chaos-engine/install.py cache --project .
 
 # Install quickstart
 
-Canonical HTML: https://shafthq.github.io/chaos/install/quickstart
-Markdown: https://shafthq.github.io/md/chaos/install/quickstart.md
+Canonical HTML: https://docs.automatest.org/chaos/install/quickstart
+Markdown: https://docs.automatest.org/md/chaos/install/quickstart.md
 
 # Install quickstart
 
@@ -425,8 +425,8 @@ python3 .chaos-engine/install.py rollback --project .
 
 # Upgrade, repair, and uninstall
 
-Canonical HTML: https://shafthq.github.io/chaos/install/upgrade-repair-uninstall
-Markdown: https://shafthq.github.io/md/chaos/install/upgrade-repair-uninstall.md
+Canonical HTML: https://docs.automatest.org/chaos/install/upgrade-repair-uninstall
+Markdown: https://docs.automatest.org/md/chaos/install/upgrade-repair-uninstall.md
 
 # Upgrade, repair, and uninstall
 
@@ -466,8 +466,8 @@ python3 .chaos-engine/install.py uninstall --project .
 
 # Configuration and environment variables
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/configuration-and-env
-Markdown: https://shafthq.github.io/md/chaos/reference/configuration-and-env.md
+Canonical HTML: https://docs.automatest.org/chaos/reference/configuration-and-env
+Markdown: https://docs.automatest.org/md/chaos/reference/configuration-and-env.md
 
 # Configuration and environment variables
 
@@ -503,8 +503,8 @@ python3 .chaos-engine/install.py config --project .
 
 # Hooks and 5-stage lifecycle gates
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/hooks-and-lifecycle
-Markdown: https://shafthq.github.io/md/chaos/reference/hooks-and-lifecycle.md
+Canonical HTML: https://docs.automatest.org/chaos/reference/hooks-and-lifecycle
+Markdown: https://docs.automatest.org/md/chaos/reference/hooks-and-lifecycle.md
 
 # Hooks and 5-stage lifecycle gates
 
@@ -539,8 +539,8 @@ python3 .chaos-engine/install.py explain SessionStart --project . --host claude 
 
 # Installer CLI reference (install.py)
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/installer-cli
-Markdown: https://shafthq.github.io/md/chaos/reference/installer-cli.md
+Canonical HTML: https://docs.automatest.org/chaos/reference/installer-cli
+Markdown: https://docs.automatest.org/md/chaos/reference/installer-cli.md
 
 # Installer CLI reference (`install.py`)
 
@@ -584,8 +584,8 @@ python3 .chaos-engine/install.py doctor --project . --json
 
 # Runtime tool CLI reference (tool.py)
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/runtime-tool-cli
-Markdown: https://shafthq.github.io/md/chaos/reference/runtime-tool-cli.md
+Canonical HTML: https://docs.automatest.org/chaos/reference/runtime-tool-cli
+Markdown: https://docs.automatest.org/md/chaos/reference/runtime-tool-cli.md
 
 # Runtime tool CLI reference (`tool.py`)
 
@@ -635,8 +635,8 @@ python3 .chaos-engine/tool.py stores status
 
 # Core skills catalog (36 skills)
 
-Canonical HTML: https://shafthq.github.io/chaos/reference/skills-catalog
-Markdown: https://shafthq.github.io/md/chaos/reference/skills-catalog.md
+Canonical HTML: https://docs.automatest.org/chaos/reference/skills-catalog
+Markdown: https://docs.automatest.org/md/chaos/reference/skills-catalog.md
 
 # Core skills catalog
 
@@ -670,8 +670,8 @@ python3 .chaos-engine/tool.py retrieve --query "security-audit" --project .
 
 # ChaosEngine Interactive Troubleshooting Decision Tree
 
-Canonical HTML: https://shafthq.github.io/chaos/troubleshooting
-Markdown: https://shafthq.github.io/md/chaos/troubleshooting.md
+Canonical HTML: https://docs.automatest.org/chaos/troubleshooting
+Markdown: https://docs.automatest.org/md/chaos/troubleshooting.md
 
 # ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}
 
@@ -716,8 +716,8 @@ python3 .chaos-engine/tool.py stores status
 
 # First 5 minutes with ChaosEngine
 
-Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/first-5-minutes
-Markdown: https://shafthq.github.io/md/chaos/walkthroughs/first-5-minutes.md
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/first-5-minutes
+Markdown: https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md
 
 # First 5 minutes with ChaosEngine
 
@@ -773,8 +773,8 @@ python3 .chaos-engine/install.py doctor --project . --json
 
 # IDE and CLI host tour
 
-Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/ide-and-host-tour
-Markdown: https://shafthq.github.io/md/chaos/walkthroughs/ide-and-host-tour.md
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/ide-and-host-tour
+Markdown: https://docs.automatest.org/md/chaos/walkthroughs/ide-and-host-tour.md
 
 # IDE and CLI host tour
 
@@ -811,8 +811,8 @@ python3 .chaos-engine/install.py instructions --project .
 
 # Project scope vs. user scope
 
-Canonical HTML: https://shafthq.github.io/chaos/walkthroughs/project-vs-user-scope
-Markdown: https://shafthq.github.io/md/chaos/walkthroughs/project-vs-user-scope.md
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/project-vs-user-scope
+Markdown: https://docs.automatest.org/md/chaos/walkthroughs/project-vs-user-scope.md
 
 # Project scope vs. user scope
 

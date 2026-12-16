@@ -2,8 +2,8 @@
 
 Install JDK 25 LTS and Maven 3.9+, import io.github.shafthq:shaft-bom, and generate a new project.
 
-Canonical HTML: https://shafthq.github.io/shaft/install/maven-and-jdk25
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/install/maven-and-jdk25
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Maven and JDK 25 setup
 

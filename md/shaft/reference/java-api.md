@@ -2,8 +2,8 @@
 
 Complete 20-facade Java 25 API reference for SHAFT Engine linked 1-to-1 to official JavaDocs.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Complete SHAFT Fluent Java 25 API Reference
 

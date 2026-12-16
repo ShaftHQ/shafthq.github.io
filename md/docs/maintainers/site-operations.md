@@ -2,8 +2,8 @@
 
 Develop, validate, and deploy the canonical SHAFT documentation site.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/site-operations
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/site-operations
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Documentation site operations
 

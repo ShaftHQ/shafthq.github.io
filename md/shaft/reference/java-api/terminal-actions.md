@@ -2,8 +2,8 @@
 
 Local shell and authenticated SSH session runner with exit-code and stream evidence.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/terminal-actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/terminal-actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 # TerminalActions
 

@@ -2,8 +2,8 @@
 
 Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/verifications
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/verifications
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.Verifications
 

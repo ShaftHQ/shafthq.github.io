@@ -2,8 +2,8 @@
 
 SHAFT modules, compatibility artifacts, and build boundaries.
 
-Canonical HTML: https://shafthq.github.io/docs/maintainers/reactor
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/docs/maintainers/reactor
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Maven reactor layout
 

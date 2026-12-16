@@ -2,8 +2,8 @@
 
 Find and use user-facing SHAFT capabilities added since the modular release.
 
-Canonical HTML: https://shafthq.github.io/shaft/features/whats-new
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/features/whats-new
+Hub Index: https://docs.automatest.org/llms.txt
 
 # What's new since modularization
 

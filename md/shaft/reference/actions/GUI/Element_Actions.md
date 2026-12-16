@@ -2,8 +2,8 @@
 
 Interact with web elements using SHAFT Engine — click, type, drag and drop, select from dropdowns, handle iframes, and more.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/GUI/Element_Actions
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/GUI/Element_Actions
+Hub Index: https://docs.automatest.org/llms.txt
 
 To interact with web elements, use `driver.element()` followed by the desired action. All element actions require a `By` locator to identify the target element.
 

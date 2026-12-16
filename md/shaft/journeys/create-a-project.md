@@ -2,8 +2,8 @@
 
 Generate a Maven project, run its sample test, and open the report.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/create-a-project
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/create-a-project
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Create a project and run the sample
 

@@ -2,8 +2,8 @@
 
 
 
-Canonical HTML: https://shafthq.github.io/chaos/troubleshooting
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/troubleshooting
+Hub Index: https://docs.automatest.org/llms.txt
 
 # ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}
 

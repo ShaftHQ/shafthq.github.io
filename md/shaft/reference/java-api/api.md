@@ -2,8 +2,8 @@
 
 Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/api
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/api
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.API
 

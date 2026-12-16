@@ -2,8 +2,8 @@
 
 Pick the one job you came to do. Each path ends when that job works.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Choose a path
 

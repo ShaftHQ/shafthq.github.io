@@ -2,8 +2,8 @@
 
 Recognize, assert, and interact with visible text in images, web pages, mobile apps, and desktop applications.
 
-Canonical HTML: https://shafthq.github.io/shaft/integrations/ocr
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/integrations/ocr
+Hub Index: https://docs.automatest.org/llms.txt
 
 # OCR and visible-text automation
 

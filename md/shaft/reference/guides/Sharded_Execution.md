@@ -2,8 +2,8 @@
 
 Split a SHAFT suite across parallel shards with -Dshaft.shard=N/M, then merge every shard's Allure results into one report and speedboard.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Sharded_Execution
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Sharded_Execution
+Hub Index: https://docs.automatest.org/llms.txt
 
 Large suites take too long to run as one Maven invocation. SHAFT's
 `-Dshaft.shard=N/M` property splits a suite into `M` independent shards that

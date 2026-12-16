@@ -2,8 +2,8 @@
 
 
 
-Canonical HTML: https://shafthq.github.io/shaft/troubleshooting
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/troubleshooting
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Engine Troubleshooting & Diagnostics {/* #troubleshooting */}
 

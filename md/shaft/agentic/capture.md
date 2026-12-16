@@ -2,8 +2,8 @@
 
 Record browser activity and generate reviewable deterministic TestNG source.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/capture
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/capture
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Record tests with Capture
 

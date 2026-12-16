@@ -2,8 +2,8 @@
 
 Step-by-step guide to configure Oracle JDBC driver for database testing with SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/DB/Oracle_JDBC_Setup
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/DB/Oracle_JDBC_Setup
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## Oracle JDBC Driver Setup
 

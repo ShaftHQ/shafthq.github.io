@@ -2,8 +2,8 @@
 
 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/locator
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/locator
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.GUI.Locator
 

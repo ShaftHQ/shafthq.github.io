@@ -2,8 +2,8 @@
 
 Automate modern web apps with SHAFT.GUI.WebDriver or SHAFT.GUI.Playwright, 3-tier ARIA locators, BiDi network mocking, and self-healing.
 
-Canonical HTML: https://shafthq.github.io/shaft/guides/web-testing
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/guides/web-testing
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Web testing
 

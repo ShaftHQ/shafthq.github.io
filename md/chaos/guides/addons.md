@@ -2,8 +2,8 @@
 
 Install, inspect, and remove optional ChaosEngine add-ons for design QC, SHAFT Engine users, and SHAFT core contributors.
 
-Canonical HTML: https://shafthq.github.io/chaos/guides/addons
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/guides/addons
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Optional ChaosEngine add-on skill packs
 

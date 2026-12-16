@@ -2,8 +2,8 @@
 
 Configure SHAFT Engine properties for web browser automation — browser type, headless mode, timeouts, proxy, and visual reporting.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/configuration/webConfig
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/configuration/webConfig
+Hub Index: https://docs.automatest.org/llms.txt
 
 SHAFT auto-generates a default `custom.properties` file on your first test run. Use it to tailor browser selection, timeouts, and reporting without touching your test code.
 

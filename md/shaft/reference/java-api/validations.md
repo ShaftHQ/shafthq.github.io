@@ -2,8 +2,8 @@
 
 Hard fluent assertions (assertThat) for objects, numbers, strings, collections, files, responses, browsers, and elements with automatic screenshots.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/validations
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/validations
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.Validations
 

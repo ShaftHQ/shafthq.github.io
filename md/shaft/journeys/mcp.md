@@ -2,8 +2,8 @@
 
 Install shaft-mcp for Codex, Claude, Copilot, Grok, or another client and complete one tool call.
 
-Canonical HTML: https://shafthq.github.io/shaft/journeys/mcp
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/journeys/mcp
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Connect an MCP client
 

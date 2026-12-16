@@ -2,8 +2,8 @@
 
 Understand how MCP, CLI, Pilot, Capture, Doctor, and Heal fit together.
 
-Canonical HTML: https://shafthq.github.io/shaft/agentic/overview
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/agentic/overview
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Agentic testing without hidden automation
 

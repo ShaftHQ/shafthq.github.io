@@ -2,8 +2,8 @@
 
 Choose the right SHAFT setup path, then run a first test.
 
-Canonical HTML: https://shafthq.github.io/shaft/start/quick-start
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/start/quick-start
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Quick start
 

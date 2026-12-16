@@ -2,8 +2,8 @@
 
 Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/playwright
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/playwright
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.GUI.Playwright
 

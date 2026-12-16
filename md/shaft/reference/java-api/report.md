@@ -2,8 +2,8 @@
 
 Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/java-api/report
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/java-api/report
+Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT.Report
 

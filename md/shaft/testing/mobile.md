@@ -2,8 +2,8 @@
 
 Configure Appium and automate Android, iOS, mobile web, and Flutter applications.
 
-Canonical HTML: https://shafthq.github.io/shaft/testing/mobile
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/testing/mobile
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Mobile and Flutter testing
 

@@ -2,8 +2,8 @@
 
 
 
-Canonical HTML: https://shafthq.github.io/chaos/agents
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/agents
+Hub Index: https://docs.automatest.org/llms.txt
 
 # ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
 

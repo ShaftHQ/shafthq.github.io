@@ -2,8 +2,8 @@
 
 Upgrade ChaosEngine to a pinned 40-hex commit, run targeted zero-LLM component repair, or cleanly roll back and uninstall.
 
-Canonical HTML: https://shafthq.github.io/chaos/install/upgrade-repair-uninstall
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/chaos/install/upgrade-repair-uninstall
+Hub Index: https://docs.automatest.org/llms.txt
 
 # Upgrade, repair, and uninstall
 

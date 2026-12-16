@@ -2,8 +2,8 @@
 
 Validate API responses — status codes, JSON values, response body, schema matching, and response time using SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/actions/API/Response_Validations
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/actions/API/Response_Validations
+Hub Index: https://docs.automatest.org/llms.txt
 
 ## SHAFT API Response Validations
 Call `assertThatResponse()` for a hard assertion or `verifyThatResponse()` for a soft verification. Each response condition runs immediately.

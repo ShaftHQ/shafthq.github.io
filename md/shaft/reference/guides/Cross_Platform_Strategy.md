@@ -2,8 +2,8 @@
 
 When to combine Android and iOS tests in one project vs. separate projects, and how to handle platform-specific locators with SHAFT Engine.
 
-Canonical HTML: https://shafthq.github.io/shaft/reference/guides/Cross_Platform_Strategy
-Hub Index: https://shafthq.github.io/llms.txt
+Canonical HTML: https://docs.automatest.org/shaft/reference/guides/Cross_Platform_Strategy
+Hub Index: https://docs.automatest.org/llms.txt
 
 One of the most common questions in mobile test automation is: **should Android and iOS tests live in the same project or in separate projects?** The answer depends on how similar the apps are.
 
