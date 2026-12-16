@@ -858,7 +858,7 @@ Markdown: https://shafthq.github.io/md/shaft.md
 
 # SHAFT Engine overview
 
-SHAFT Engine (`ShaftHQ/SHAFT_ENGINE`) is an MIT-licensed unified Java 25 and agentic E2E test automation engine covering Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
+SHAFT Engine (`ShaftHQ/shaft`) is an MIT-licensed unified Java 25 and agentic E2E test automation engine covering Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
 
 ![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
 
@@ -2465,7 +2465,7 @@ Install `shaft-mcp` and SHAFT agentic skills for GitHub Copilot in IntelliJ IDEA
 (`copilot-intellij`) from your project root, then verify the local CLI:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
 shaft-cli --stateless doctor --json
 ```
 
@@ -2501,7 +2501,7 @@ does not add any dependency to ordinary `shaft-engine` consumers.
 
 :::warning Breaking change: 89-tool surface (was 164)
 The tool architecture sweep
-([ShaftHQ/SHAFT_ENGINE#3866](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3866))
+([ShaftHQ/shaft#3866](https://github.com/ShaftHQ/shaft/issues/3866))
 trimmed `shaft-mcp` from 164 to **89 tools**, with no back-compat shim or
 deprecation warning: calling a deleted tool name now fails immediately.
 
@@ -2591,23 +2591,23 @@ Choose your MCP client and copy its command. The page detects your operating
 system after it loads and hides desktop applications that are unavailable
 there.
 
-- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
-- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
-- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
-- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
-- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
-- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
-- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
-- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
-- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
+- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
+- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
+- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
+- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
+- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
+- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
+- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
 
 The command downloads a repository-hosted bootstrap script. The bootstrapper
 uses Python 3.9+ when available, or installs a checksum-verified portable Python
@@ -3485,21 +3485,21 @@ Change into the target project first. Public one-liners install SHAFT Agentic
 Tools (MCP, CLI, and skills):
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install.ps1" | iex
 ```
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install.sh" | bash
 ```
 
 CLI-only install still uses the inner Agentic Tools script:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-cli')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-cli')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-cli
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-cli
 ```
 
 | Capability | Default behavior | Start here |
@@ -3989,11 +3989,11 @@ permissions of the agent client where you install it.
 Run from the project that should receive the skills.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 When the installer has a client target, it writes to that client's native
@@ -4024,7 +4024,7 @@ selector alone configures MCP but does not install skills, so combine it with
 Claude Code can load the repository's bundled marketplace manifest directly:
 
 ```shell
-claude plugin marketplace add ShaftHQ/SHAFT_ENGINE --scope project
+claude plugin marketplace add ShaftHQ/shaft --scope project
 claude plugin install shaft-skills@shafthq --scope project
 ```
 
@@ -4037,7 +4037,7 @@ manifest is Claude-specific.
 Use the Skills CLI when direct skill-directory installation is preferred:
 
 ```shell
-npx skills add https://github.com/ShaftHQ/SHAFT_ENGINE/tree/main/shaft-skills --skill '*' --agent '*' -y
+npx skills add https://github.com/ShaftHQ/shaft/tree/main/shaft-skills --skill '*' --agent '*' -y
 ```
 
 This route installs each skill but omits the pack's shared generated
@@ -4174,11 +4174,11 @@ Install SHAFT Engine's focused coding-agent skills and keep session caches deter
 ## Install SHAFT skills
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 ## Key caching properties
@@ -4561,7 +4561,7 @@ heavy providers optional:
 | Test runners | [TestNG](https://testng.org/), [JUnit](https://junit.org/), [Cucumber](https://cucumber.io/) |
 | Evidence | [Allure Report](https://allurereport.org/) |
 | Optional visual providers | [OpenCV](https://opencv.org/), [Applitools](https://applitools.com/), Selenium Shutterbug |
-| Distribution | [Maven Central](https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine), [GitHub Container Registry](https://github.com/ShaftHQ/SHAFT_ENGINE/pkgs/container/shaft-engine-mcp) |
+| Distribution | [Maven Central](https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine), [GitHub Container Registry](https://github.com/ShaftHQ/shaft/pkgs/container/shaft-engine-mcp) |
 
 The facade keeps test code on one entry point while the underlying libraries do
 the specialized work:
@@ -5453,32 +5453,32 @@ Provision the native `shaft-cli` v2 runtime, `shaft-mcp` v2 server, and SHAFT co
 ## Install skills only
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 ## Configure MCP for each client
 
-- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
-- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
-- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
-- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
-- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
-- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
-- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
-- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
-- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
+- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
+- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
+- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
+- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
+- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
+- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
+- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
 
 ## Verify installation
 
@@ -6468,11 +6468,11 @@ For a terminal-only workflow. The result is `shaft-cli` on your PATH running one
 1. From any directory, install the CLI and its MCP runtime:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-cli
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-cli
 ```
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-cli')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-cli')"
 ```
 
 2. Open a new terminal and run:
@@ -6550,7 +6550,7 @@ workflows:
 - Run **`shaft-cli`** in the terminal via [Use `shaft-cli`](/shaft/journeys/cli).
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
 shaft-cli --stateless doctor --json
 ```
 
@@ -6579,11 +6579,11 @@ For an MCP client you already run (including GitHub Copilot in IntelliJ IDEA). T
 2. Run the installer for your OS. It configures SHAFT agent tools in the current project:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install.sh" | bash
+curl -fsSL "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install.sh" | bash
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install.ps1" | iex
 ```
 
 3. Restart the agent session so it reloads MCP servers.
@@ -6615,15 +6615,15 @@ For a project that already has an agent (Codex, Claude, Copilot, Grok, or anothe
 1. From the project root, install skills only. On macOS or Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 2. Start a new agent session in that project.
@@ -8229,7 +8229,7 @@ SHAFT's `TerminalActions` class supports **SSH remote execution** natively. Use 
 - The SSH private key file must be accessible to the test execution process.
 - Keep **one JSch artifact** on the classpath. SHAFT ships [`com.github.mwiede:jsch`](https://github.com/mwiede/jsch); do not add the legacy `com.jcraft:jsch` coordinate alongside it.
 
-For strict host-key validation, password auth, and keyboard-interactive flows, see [#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130) and the upcoming `SshConnectionOptions` guide update.
+For strict host-key validation, password auth, and keyboard-interactive flows, see [#3130](https://github.com/ShaftHQ/shaft/issues/3130) and the upcoming `SshConnectionOptions` guide update.
 
 ---
 
@@ -8456,9 +8456,9 @@ SHAFT depends on the actively maintained [`com.github.mwiede:jsch`](https://gith
 
 Common connection issues:
 
-- **Legacy `ssh-rsa` hosts** — older servers may require enabling RSA signatures in JSch config. Pass algorithm flags through `SshConnectionOptions.extraJschConfig(...)` when using the options overload ([#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130)).
+- **Legacy `ssh-rsa` hosts** — older servers may require enabling RSA signatures in JSch config. Pass algorithm flags through `SshConnectionOptions.extraJschConfig(...)` when using the options overload ([#3130](https://github.com/ShaftHQ/shaft/issues/3130)).
 - **Duplicate JSch artifacts** — exclude `com.jcraft:jsch` from transitive dependencies so only the mwiede coordinate remains.
-- **Host key checking** — the string-based `remoteTerminal(...)` overloads currently disable strict host-key checking for backward compatibility. Use `SshConnectionOptions` with `knownHosts` and `strictHostKeyChecking(true)` when you need strict validation ([#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130)).
+- **Host key checking** — the string-based `remoteTerminal(...)` overloads currently disable strict host-key checking for backward compatibility. Use `SshConnectionOptions` with `knownHosts` and `strictHostKeyChecking(true)` when you need strict validation ([#3130](https://github.com/ShaftHQ/shaft/issues/3130)).
 
 ---
 
@@ -8626,7 +8626,7 @@ void ensureSufficientDiskSpace() {
 
 ## Best Practices
 
-- **Use key-based authentication** — avoid embedding passwords in test code; use SSH key files stored securely outside the repository until the auth/options APIs you need are available ([#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130)).
+- **Use key-based authentication** — avoid embedding passwords in test code; use SSH key files stored securely outside the repository until the auth/options APIs you need are available ([#3130](https://github.com/ShaftHQ/shaft/issues/3130)).
 - **Store key paths in properties or env vars** — reference credentials from environment variables in CI rather than hardcoding them:
   ```properties title="src/main/resources/properties/custom.properties"
   sshKeyFolderPath=~/.ssh/
@@ -10184,7 +10184,7 @@ Async actions are best suited for **write** operations (type, select, click) tha
 ## Related
 
 - [Element Actions](./Element_Actions) — standard synchronous element API
-- [SHAFT_ENGINE source: AsyncElementActions](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/main/java/com/shaft/gui/element/AsyncElementActions.java)
+- [SHAFT_ENGINE source: AsyncElementActions](https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/main/java/com/shaft/gui/element/AsyncElementActions.java)
 
 ---
 
@@ -10482,7 +10482,7 @@ Captures and serializes the current page DOM data and attaches it to the Allure 
 
 :::warning[Managed setup is not released]
 The managed flow below depends on
-[SHAFT Engine issue #4884](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/4884).
+[SHAFT Engine issue #4884](https://github.com/ShaftHQ/shaft/issues/4884).
 It is not yet available on `SHAFT_ENGINE` `main` or in a published SHAFT
 release. Keep using the current Lighthouse flow until a release that contains
 the managed `LIGHTHOUSE` provider is available.
@@ -11583,7 +11583,7 @@ public class ShadowDomTest {
 }
 ```
 
-For more examples, visit [ShadowDomTest](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/test/java/testPackage/locator/ShadowDomTest.java) on GitHub.
+For more examples, visit [ShadowDomTest](https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/ShadowDomTest.java) on GitHub.
 
 ## Interacting with IFrames
 
@@ -12016,8 +12016,8 @@ For a cleaner approach, centralize platform-specific locators in a constants fil
 
 - [Web locator strategy](/shaft/testing/web#locator-strategy)
 - [SHAFT Locator Builder guide](/shaft/reference/actions/GUI/Locators_And_Self_Healing#shaft-locator-builder)
-- [SHAFT Locator Builder Examples](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/test/java/testPackage/locator/LocatorBuilderTest.java)
-- [Shadow DOM Examples](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/test/java/testPackage/locator/ShadowDomTest.java)
+- [SHAFT Locator Builder Examples](https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/LocatorBuilderTest.java)
+- [Shadow DOM Examples](https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/ShadowDomTest.java)
 - [Selenium By Methods Documentation](https://www.selenium.dev/selenium/shaft/api/java/org/openqa/selenium/By.html)
 - [W3C WebDriver Specification](https://www.w3.org/TR/webdriver/)
 
@@ -12500,7 +12500,7 @@ By emailInput = SHAFT.GUI.Locator.hasTagName("label")
     .build();
 ```
 
-For more locator strategies, see [LocatorBuilderTest examples on GitHub](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/test/java/testPackage/locator/LocatorBuilderTest.java).
+For more locator strategies, see [LocatorBuilderTest examples on GitHub](https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/LocatorBuilderTest.java).
 
 ## Smart locators {/* #smart-locators */}
 
@@ -12679,7 +12679,7 @@ touches the browser.
 
 `shaft-mcp` previously exposed this behavior through a `natural_act` tool (and
 a mobile `mobile_natural_act` counterpart). The [SHAFT tool architecture
-sweep](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3866) deleted both tools
+sweep](https://github.com/ShaftHQ/shaft/issues/3866) deleted both tools
 outright, with no deprecation shim: `driver.act(...)` remains a supported Java
 API, but MCP clients can no longer trigger natural-language execution through
 a dedicated tool call. Enable `naturalActions` in test code as shown above and
@@ -14896,11 +14896,11 @@ shaft-cli --stateless heal --apply
 ## Install CLI and skills
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 ## Related
@@ -16849,9 +16849,9 @@ mvn test "-Dshaft.shard=2/2" -DheadlessExecution=true
 :::info
 `run_sharded_and_merge.py` and `assemble_shard_blob.py` ship in the
 **SHAFT_ENGINE** repository, not in your project — copy
-[`run_sharded_and_merge.py`](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/scripts/ci/run_sharded_and_merge.py)
+[`run_sharded_and_merge.py`](https://github.com/ShaftHQ/shaft/blob/main/scripts/ci/run_sharded_and_merge.py)
 and
-[`assemble_shard_blob.py`](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/scripts/ci/assemble_shard_blob.py)
+[`assemble_shard_blob.py`](https://github.com/ShaftHQ/shaft/blob/main/scripts/ci/assemble_shard_blob.py)
 into your own `scripts/ci/` before using either command below. Both are
 standalone and use only the Python standard library, so no extra install
 step is required beyond a Python 3 interpreter.
@@ -17732,7 +17732,7 @@ readability.
 - Is there a community for questions and support?
 - Is the source code open for inspection and contribution?
 
-SHAFT is [open-source on GitHub](https://github.com/ShaftHQ/SHAFT_ENGINE) with
+SHAFT is [open-source on GitHub](https://github.com/ShaftHQ/shaft) with
 active development and [community support](/shaft/start/overview).
 
 ### 8. Scalability
@@ -18493,23 +18493,23 @@ shaft-cli tools --json
 
 ## Configure your MCP client
 
-- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
-- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
-- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
-- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
-- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
-- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
-- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
-- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
-- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
+- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
+- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
+- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
+- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
+- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
+- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
+- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
 
 For manual JSON configuration details, see [MCP setup details](/shaft/agentic/mcp).
 
@@ -19487,7 +19487,7 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobileEmulation.height         | ` `           | example: `600`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | • This only works for Chrome and Edge. |
 | mobileEmulation.pixelRatio     | `1.0`         | example: `2.0`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | • This only works for Chrome and Edge. |
 | mobileEmulation.userAgent      | ` `           | example: `Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:35.0) Gecko/20100101 Firefox/35.0`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | • This only works for Chrome and Edge. |
-| baseURL                        | ` `           | example: `https://github.com/ShaftHQ/SHAFT_ENGINE`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | • Base URL for the application under test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| baseURL                        | ` `           | example: `https://github.com/ShaftHQ/shaft`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | • Base URL for the application under test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | browserWindowWidth             | `1920`        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | • Won't work if autoMaximizeBrowserWindow is enabled.
 | browserWindowHeight            | `1080`        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | • Won't work if autoMaximizeBrowserWindow is enabled.
 | pageLoadStrategy               | `eager`       | `none`, `eager`, `normal`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | • Controls when Selenium considers the page loaded. Default `eager` waits until `DOMContentLoaded`.
@@ -19857,7 +19857,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | forceCaptureSupportingEvidenceOnRetry       | `true`        | `true`, `false`                          | • When retrying a failed test, enable GIF/video/log evidence for the retry attempt.                                                                                                                                                                     |
 | autoMaximizeBrowserWindow                   | `true`        | `true`, `false`                          | • Automatically maximize browser window on launch.                                                                                                                                                                                                     |
 | forceCheckForElementVisibility              | `true`        | `true`, `false`                          | • Legacy configuration property with no current runtime consumer.                                                                                                                                                                                       |
-| forceCheckElementLocatorIsUnique            | `true`        | `true`, `false`                          | • Force check that element locator returns only one element.<br/>• This is still enforced on every retry within the identification timeout; only once that timeout is exhausted does SHAFT make one last-resort attempt to auto-resolve to a single displayed-and-enabled match before throwing `MultipleElementsFoundException` ([#4321](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/4321)).                        |
+| forceCheckElementLocatorIsUnique            | `true`        | `true`, `false`                          | • Force check that element locator returns only one element.<br/>• This is still enforced on every retry within the identification timeout; only once that timeout is exhausted does SHAFT make one last-resort attempt to auto-resolve to a single displayed-and-enabled match before throwing `MultipleElementsFoundException` ([#4321](https://github.com/ShaftHQ/shaft/issues/4321)).                        |
 | forceCheckTextWasTypedCorrectly             | `false`       | `true`, `false`                          | • In WebDriver element actions, after `type`, `typeSecure`, or `typeAppend`, compare the final element value/text with the expected typed text.<br/>• SHAFT skips this comparison for special key sequences such as `Keys.ENTER`.                         |
 | clearBeforeTypingMode                       | `native`      | `native`, `backspace`, `off`             | • Replaces both deprecated `attemptClearBeforeTyping` and `attemptClearBeforeTypingUsingBackspace` flags. `native` = clear using native Selenium method, `backspace` = clear by deleting letter by letter, `off` = no clearing before typing.          |
 | scrollingMode                               | `javascript`  | `javascript`, `native`                   | • Mode for scrolling to elements.                                                                                                                                                                                                                      |
@@ -20056,7 +20056,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |
 | allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |
 | allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |
-| allure.customLogo             | `https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |
+| allure.customLogo             | `https://github.com/ShaftHQ/shaft/blob/main/shaft-engine/src/main/resources/images/shaft_report_logo.png?raw=true`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |
 | allure.customTitle            | `SHAFT-powered test report`                                                                                                                       | Any string                                                   | • Custom title displayed in the header of the generated Allure report.                                                                                              |
 | allure.realtimeMonitoring     | `false`                                                                                                                                          | `true`, `false`                                              | • Enables SHAFT-managed Allure 3 native real-time monitoring via `allure watch` while tests run. Ignored for Allure 2 or when the Allure CLI cannot be resolved.    |
 | allure.singleFile             | `true`                                                                                                                                           | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `singleFile` option. When `true`, the report is generated as a self-contained HTML file.                                      |
@@ -20859,7 +20859,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | Property Name                       | Default Value | Possible Values | Description |
 | ----------------------------------- | ------------- | --------------- | ----------- |
 | shaftEngineVersion                  | `10.3.20260801` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
-| watermarkImagePath                  | `https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |
+| watermarkImagePath                  | `https://raw.githubusercontent.com/ShaftHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |
 | allure3Version                      | `3.14.3`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
 | nodeLtsVersion                      | `24.18.1`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
 | appiumServerVersion                 | `3.6.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
@@ -22792,8 +22792,8 @@ Appium drivers for iOS and Windows. Every install follows the shared [review and
 
 :::warning[Not in a published release yet]
 The `MOBILE_ANDROID` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #4913](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/4913) and its
-[readiness follow-up #4917](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/4917).
+[engine PR #4913](https://github.com/ShaftHQ/shaft/pull/4913) and its
+[readiness follow-up #4917](https://github.com/ShaftHQ/shaft/pull/4917).
 Use these commands with a source build until a containing SHAFT release is
 published.
 :::
@@ -23069,9 +23069,9 @@ These workflows are previews: each section states whether it is available on
 
 :::warning[Not in a published release yet]
 The `LOCAL_AI` managed provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #4921](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/4921). The
+[engine PR #4921](https://github.com/ShaftHQ/shaft/pull/4921). The
 delivered merge commit is
-[`a585b41980f78315aa353003ce5b5891f350a6a1`](https://github.com/ShaftHQ/SHAFT_ENGINE/commit/a585b41980f78315aa353003ce5b5891f350a6a1).
+[`a585b41980f78315aa353003ce5b5891f350a6a1`](https://github.com/ShaftHQ/shaft/commit/a585b41980f78315aa353003ce5b5891f350a6a1).
 Use this workflow with a source build until a containing SHAFT release is
 published.
 :::
@@ -23479,7 +23479,7 @@ services SHAFT can own locally. Every install follows the shared [review and app
 
 :::warning[Not in a published release yet]
 The `SELENIUM_GRID` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #5042](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/5042). Use these
+[engine PR #5042](https://github.com/ShaftHQ/shaft/pull/5042). Use these
 commands with a source build until a containing SHAFT release is published.
 :::
 
@@ -23525,7 +23525,7 @@ only.
 
 :::warning[Not in a published release yet]
 The `HEALENIUM` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #5044](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/5044). Use these
+[engine PR #5044](https://github.com/ShaftHQ/shaft/pull/5044). Use these
 commands with a source build until a containing SHAFT release is published.
 :::
 
@@ -23565,7 +23565,7 @@ for the opt-in engine property.
 
 :::warning[Not in a published release yet]
 The `REPORT_PORTAL` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #5046](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/5046). Use these
+[engine PR #5046](https://github.com/ShaftHQ/shaft/pull/5046). Use these
 commands with a source build until a containing SHAFT release is published.
 :::
 
@@ -23602,8 +23602,8 @@ credentials before exposing the UI beyond loopback.
 
 :::warning[Not in a published release yet]
 The `BROWSERSTACK_LOCAL` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #5048](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/5048) and
-[stop-until-dead follow-up #5049](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/5049).
+[engine PR #5048](https://github.com/ShaftHQ/shaft/pull/5048) and
+[stop-until-dead follow-up #5049](https://github.com/ShaftHQ/shaft/pull/5049).
 Use these commands with a source build until a containing SHAFT release is
 published.
 :::
@@ -23648,7 +23648,7 @@ sessions and the optional SDK module.
 
 :::warning[Not in a published release yet]
 The `AGENT_TOOLS` provider is available on `SHAFT_ENGINE` `main` after
-[engine PR #5052](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/5052). Use these
+[engine PR #5052](https://github.com/ShaftHQ/shaft/pull/5052). Use these
 commands with a source build until a containing SHAFT release is published.
 :::
 
@@ -23678,7 +23678,7 @@ Node yourself, then rerun `status` or `verify`.
 
 :::warning[Not in a published release yet]
 The `PLAYWRIGHT` provider is tracked by
-[engine PR #4922](https://github.com/ShaftHQ/SHAFT_ENGINE/pull/4922). Use these
+[engine PR #4922](https://github.com/ShaftHQ/shaft/pull/4922). Use these
 commands with a source build until a containing SHAFT release is published.
 :::
 
@@ -23746,7 +23746,7 @@ browser paths and remote endpoints unchanged.
 
 :::warning[Not released]
 This workflow depends on
-[SHAFT Engine issue #4884](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/4884).
+[SHAFT Engine issue #4884](https://github.com/ShaftHQ/shaft/issues/4884).
 It is not yet available on `SHAFT_ENGINE` `main` or in a published SHAFT
 release. Keep using the current Lighthouse flow until a release that contains
 the managed `LIGHTHOUSE` provider is available.
@@ -23860,7 +23860,7 @@ the video never plays until you start it.
 
 The narration uses a synthetic voice. A 9:16 cut, full-quality masters,
 captions, and a source for every number are on the
-[SHAFT feature video release](https://github.com/ShaftHQ/SHAFT_ENGINE/releases/tag/shaft-feature-video-v2-20261009).
+[SHAFT feature video release](https://github.com/ShaftHQ/shaft/releases/tag/shaft-feature-video-v2-20261009).
 
 ## Start in 90 seconds
 
@@ -24013,7 +24013,7 @@ runs. English captions are on by default.
 - **3:16** Start
 
 The narration uses a synthetic voice. The full-quality master, captions, and
-sources are on the [SHAFT feature video release](https://github.com/ShaftHQ/SHAFT_ENGINE/releases/tag/shaft-feature-video-v2-20261009).
+sources are on the [SHAFT feature video release](https://github.com/ShaftHQ/shaft/releases/tag/shaft-feature-video-v2-20261009).
 
 ## Three-minute useful test
 
@@ -24406,7 +24406,7 @@ configure SHAFT. After upgrading to a new major release, it is sometimes
 recommended to delete `src/main/resources/properties` and allow SHAFT to
 regenerate the defaults by running any test method.
 
-Join our ![GitHub Repo stars](https://img.shields.io/github/stars/shafthq/shaft_engine?logoColor=black&style=social)
+Join our ![GitHub Repo stars](https://img.shields.io/github/stars/shafthq/shaft?logoColor=black&style=social)
 to get notified by email when a new release is pushed out.
 
 ## Optional modular integrations
@@ -24459,7 +24459,7 @@ Markdown: https://shafthq.github.io/md/shaft/start/upgrade.md
 
 The only recommended upgrade route is the transactional
 `shaft-upgrader` module and its
-[`upgrade_to_modular_shaft.py`](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/shaft-upgrader/upgrade_to_modular_shaft.py)
+[`upgrade_to_modular_shaft.py`](https://github.com/ShaftHQ/shaft/blob/main/shaft-upgrader/upgrade_to_modular_shaft.py)
 script. It upgrades:
 
 - Native Selenium, Appium, REST Assured, or Cucumber Maven projects using
@@ -25306,7 +25306,7 @@ Follow these steps to upgrade a Maven project with the transactional
 From the project that should be upgraded:
 
 ```shell
-python -c "import runpy,sys,urllib.request as u;p='upgrade_to_modular_shaft.py';u.urlretrieve('https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/shaft-upgrader/upgrade_to_modular_shaft.py',p);sys.argv=[p,'--project','.'];runpy.run_path(p,run_name='__main__')"
+python -c "import runpy,sys,urllib.request as u;p='upgrade_to_modular_shaft.py';u.urlretrieve('https://raw.githubusercontent.com/ShaftHQ/shaft/main/shaft-upgrader/upgrade_to_modular_shaft.py',p);sys.argv=[p,'--project','.'];runpy.run_path(p,run_name='__main__')"
 ```
 
 The script prints:
@@ -26301,7 +26301,7 @@ Preflight is `scripts/ci/flutter_emulator_preflight.sh`. It must pass before
 - Nightly: `.github/workflows/e2eTests.yml` (`Flutter_Demo_App_Build`, `Android_Flutter_BrowserStack`)
 - Local emulator: `.github/workflows/e2eLocalTests.yml` (`Ubuntu_Flutter_Emulator_Local`)
 - Locator tips: [Locators and Self-Healing](/shaft/reference/actions/GUI/Locators_And_Self_Healing)
-- Issues: https://github.com/ShaftHQ/SHAFT_ENGINE/issues/5741 https://github.com/ShaftHQ/SHAFT_ENGINE/issues/5743
+- Issues: https://github.com/ShaftHQ/shaft/issues/5741 https://github.com/ShaftHQ/shaft/issues/5743
 
 ---
 
@@ -27165,7 +27165,7 @@ driver.assertThat().mobileValues().deviceLockedValue().isFalse();
 - [Appium Flutter Driver documentation](https://github.com/AppiumTestDistribution/appium-flutter-integration-driver)
 - [Flutter testing guide](https://flutter.dev/shaft/testing)
 - [Appium Java client](https://github.com/appium/java-client) for native `AppiumBy.flutter*` locators
-- [SHAFT Engine issues](https://github.com/ShaftHQ/SHAFT_ENGINE/issues)
+- [SHAFT Engine issues](https://github.com/ShaftHQ/shaft/issues)
 - [SHAFT community Slack](https://join.slack.com/t/shaft-engine/shared_invite/zt-oii5i2gg-0ZGnih_Y34NjK7QqDn01Dw)
 
 ---
@@ -27321,7 +27321,7 @@ Flags such as `attemptToClickBeforeTyping`, `clearBeforeTypingMode`, and
 the defaults. Maintainer detail lives in
 `com.shaft.gui.element.internal.interaction` (`ElementClassifier`,
 `ClickStrategies`, `TypeStrategies`) from epic
-[#5732](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/5732).
+[#5732](https://github.com/ShaftHQ/shaft/issues/5732).
 
 ## Related
 
@@ -27464,23 +27464,23 @@ snapshots, and failing Allure bundles directly.
 Select **GitHub Copilot in IntelliJ IDEA** (`--copilot-intellij`) or another
 supported client below to configure `shaft-mcp` and install SHAFT agentic skills:
 
-- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
-- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
-- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
-- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
-- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
-- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
-- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
-- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
-- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
-- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
-- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
-- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Codex CLI / IDE (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client codex --install-shaft-skills"`
+- Codex CLI / IDE (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Codex CLI / IDE (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --codex --install-shaft-skills`
+- Claude Code (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude --install-shaft-skills"`
+- Claude Code (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Code (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude --install-shaft-skills`
+- Claude Desktop (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client claude-desktop --install-shaft-skills"`
+- Claude Desktop (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --claude-desktop --install-shaft-skills`
+- GitHub Copilot CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot --install-shaft-skills"`
+- GitHub Copilot CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client copilot-intellij --install-shaft-skills"`
+- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`
+- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills"`
+- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
+- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`
 
 ## Verify the MCP server and CLI connection
 
@@ -27555,9 +27555,9 @@ This repository's own canonical guidance lives here:
 | Style authority: palette, typography tokens, prose rules | `DESIGN_LANGUAGE.md` |
 | Host-only behavior | `.github/copilot-instructions.md` |
 | Product and maintainer documentation | Docusaurus routes under `docs/` |
-| Executable behavior and history | `ShaftHQ/SHAFT_ENGINE` (a separate repository) configuration, source, and Git history |
+| Executable behavior and history | `ShaftHQ/shaft` (a separate repository) configuration, source, and Git history |
 
-`ShaftHQ/SHAFT_ENGINE` keeps its own agent-guidance layout, referenced above
+`ShaftHQ/shaft` keeps its own agent-guidance layout, referenced above
 but not present in this repository:
 
 | Content | Canonical location in `SHAFT_ENGINE` |
@@ -27600,7 +27600,7 @@ yarn typecheck
 yarn build
 ```
 
-`ShaftHQ/SHAFT_ENGINE` runs a separate audit against its own agent-guidance
+`ShaftHQ/shaft` runs a separate audit against its own agent-guidance
 corpus, not present in this repository:
 
 ```bash
@@ -27785,7 +27785,7 @@ gbrain config set autopilot.conversation_parser_probe.enabled true
 - **This source has opted in to `gbrain sources trust-frontmatter-slug
   shaft-userguide`** (upstream PR:
   [garrytan/gbrain#2899](https://github.com/garrytan/gbrain/pull/2899),
-  tracked as [SHAFT_ENGINE#3618](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3618)).
+  tracked as [SHAFT_ENGINE#3618](https://github.com/ShaftHQ/shaft/issues/3618)).
   Sync now honors the Docusaurus-declared slug for mismatched files instead of
   skipping them — the 83 previously-unindexed blog posts and custom-route docs
   pages import cleanly. Re-run `gbrain sources trust-frontmatter-slug
@@ -27904,7 +27904,7 @@ maintenance.
 
 The daily `graphify-refresh` Scheduled Task uses the same controller and safety
 rules. See the
-[repository-map runbook](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/tools/repository-map/README.md)
+[repository-map runbook](https://github.com/ShaftHQ/shaft/blob/main/tools/repository-map/README.md)
 for the executable shared-cache contract.
 
 ## MCP servers and plugins
@@ -27936,11 +27936,11 @@ closed if its Java 25 probe cannot run.
 Normal installation needs no preinstalled Python or Node:
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.ps1" | iex
 ```
 
 ```sh
-url="https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url"
+url="https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url"
 ```
 
 Client inference and the explicit `--hosts` / `-Hosts` / `CHAOS_ENGINE_HOST`
@@ -27950,13 +27950,13 @@ forms are under
 Install Maven Tools on POSIX:
 
 ```sh
-url="https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url" --with-maven-tools
+url="https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url" --with-maven-tools
 ```
 
 Install Maven Tools from PowerShell:
 
 ```powershell
-$installer = irm "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.ps1"; & ([scriptblock]::Create($installer)) -WithMavenTools
+$installer = irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.ps1"; & ([scriptblock]::Create($installer)) -WithMavenTools
 ```
 
 The capture below is a real `--with-maven-tools` install in a throwaway
@@ -27992,11 +27992,11 @@ because it is an immediate repository-safety condition.
 
 ## Local model runs
 
-Moved from the SHAFT_ENGINE README (ShaftHQ/SHAFT_ENGINE#7095).
+Moved from the SHAFT_ENGINE README (ShaftHQ/shaft#7095).
 
 - FreeToken / llama.cpp on the ROG laptop: resolve it with `chaos-engine/skills/local-agency` (`dispatch.py --prefer freetoken`, or the OpenAI-compatible endpoint on `:8080`).
 - Colibri is optional, and only when `http://127.0.0.1:8000` is READY. It is not the default on 6 GB VRAM laptops.
-- Proof-runner note (ShaftHQ/SHAFT_ENGINE#6045): the preferred dense coder is Qwen2.5-Coder-7B Q4_K_M via llama-server when the FreeToken KV cache is about 8k.
+- Proof-runner note (ShaftHQ/shaft#6045): the preferred dense coder is Qwen2.5-Coder-7B Q4_K_M via llama-server when the FreeToken KV cache is about 8k.
 
 ## Health checklist
 
@@ -28039,12 +28039,12 @@ Collect run, job, failed-step, and artifact metadata before changing code:
 ```bash
 RUN_ID=<run-id>
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh run view "$RUN_ID" \
-  --repo ShaftHQ/SHAFT_ENGINE \
+  --repo ShaftHQ/shaft \
   --json name,workflowName,conclusion,status,createdAt,updatedAt,url,jobs \
   | jq '{name,workflowName,conclusion,status,createdAt,updatedAt,url,jobs:[.jobs[]|{name,conclusion,status,databaseId,failedSteps:[.steps[]|select(.conclusion=="failure")|{name,number,conclusion}]}]}'
 
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api \
-  "repos/ShaftHQ/SHAFT_ENGINE/actions/runs/$RUN_ID/artifacts" \
+  "repos/ShaftHQ/shaft/actions/runs/$RUN_ID/artifacts" \
   --jq '.artifacts[] | [.name,.size_in_bytes,.expired,.archive_download_url] | @tsv'
 ```
 
@@ -28054,7 +28054,7 @@ Download job logs for each failed job and search for post-test summaries, setup 
 JOB_ID=<job-id>
 mkdir -p /tmp/shaft-ci/logs
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api \
-  "repos/ShaftHQ/SHAFT_ENGINE/actions/jobs/$JOB_ID/logs" \
+  "repos/ShaftHQ/shaft/actions/jobs/$JOB_ID/logs" \
   > "/tmp/shaft-ci/logs/$JOB_ID.txt"
 rg -n "(Allure Report Summary|::error::|FAILED|BROKEN|AssertionError|Exception|SessionNotCreated|401|TimeoutException)" \
   "/tmp/shaft-ci/logs/$JOB_ID.txt"
@@ -28068,7 +28068,7 @@ Many SHAFT workflow artifacts named `*_Allure.html` are already self-contained H
 RUN_ID=<run-id>
 mkdir -p /tmp/shaft-ci/allure-html
 GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api \
-  "repos/ShaftHQ/SHAFT_ENGINE/actions/runs/$RUN_ID/artifacts" \
+  "repos/ShaftHQ/shaft/actions/runs/$RUN_ID/artifacts" \
   --jq '.artifacts[] | select(.name | endswith("_Allure.html")) | [.name,.archive_download_url] | @tsv' \
   | while IFS=$'\t' read -r name url; do
       GH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" gh api "$url" > "/tmp/shaft-ci/allure-html/$name"
@@ -28215,7 +28215,7 @@ scripts/maintenance/flatten-history.sh --execute
    ```bash
    git clone --mirror <repo-url> /tmp/repo-backup-mirror.git
    ```
-   Replace `<repo-url>` with the full repository URL, for example: `https://github.com/ShaftHQ/SHAFT_ENGINE.git`.
+   Replace `<repo-url>` with the full repository URL, for example: `https://github.com/ShaftHQ/shaft.git`.
 3. Push rewritten branch to a staging remote for verification.
 4. After approval, force-update protected default branch (maintainer operation only).
 5. Broadcast migration instructions to contributors:
@@ -28276,7 +28276,7 @@ Hosted deployments use Streamable HTTP at `/mcp` with
 `SPRING_PROFILES_ACTIVE=http`. The server defaults to port `8081`; platforms
 may override it through `PORT`.
 
-- **Smithery:** connect the `ShaftHQ/SHAFT_ENGINE` repository. The root
+- **Smithery:** connect the `ShaftHQ/shaft` repository. The root
   `smithery.yaml` selects `shaft-mcp/Dockerfile.smithery.build`.
 - **Render:** the root `render.yaml` selects `shaft-mcp/Dockerfile.render`.
   Releases call `RENDER_DEPLOY_HOOK_URL` only when configured.
@@ -28289,7 +28289,7 @@ flyctl deploy --remote-only --config shaft-mcp/fly.toml
 - **Dockhold:** the root `dockhold.json` selects
   `shaft-mcp/Dockerfile.dockhold`, which starts from the published GHCR image.
   Open the
-  [Dockhold deploy form](https://app.dockhold.eu/new?repo=https://github.com/ShaftHQ/SHAFT_ENGINE&name=shaft-mcp&ref=oss-shaft)
+  [Dockhold deploy form](https://app.dockhold.eu/new?repo=https://github.com/ShaftHQ/shaft&name=shaft-mcp&ref=oss-shaft)
   and pick the 1 GB app size. A browser session does not fit in 512 MB.
   Sizes and prices: [dockhold.eu/pricing](https://dockhold.eu/pricing).
 
@@ -28324,10 +28324,10 @@ SHAFT as a test framework.
 Volatile instructions stay beside the scripts and configuration they govern.
 Use these source files instead of copying their inventories into this guide:
 
-- [Agent skills map](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/.agents/skills/README.md)
-- [GitHub Actions workflow inventory](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/.github/workflows/README.md)
-- [SHAFT skill evaluation contract](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/agent-plugins/shaft-skills/evals/README.md)
-- [Graphify repository-map runbook](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/tools/repository-map/README.md)
+- [Agent skills map](https://github.com/ShaftHQ/shaft/blob/main/.agents/skills/README.md)
+- [GitHub Actions workflow inventory](https://github.com/ShaftHQ/shaft/blob/main/.github/workflows/README.md)
+- [SHAFT skill evaluation contract](https://github.com/ShaftHQ/shaft/blob/main/agent-plugins/shaft-skills/evals/README.md)
+- [Graphify repository-map runbook](https://github.com/ShaftHQ/shaft/blob/main/tools/repository-map/README.md)
 
 ---
 
@@ -28426,7 +28426,7 @@ Then:
 
 1. Replace its README introduction with a prominent notice that development,
    releases, documentation, issues, and source moved to
-   `ShaftHQ/SHAFT_ENGINE`.
+   `ShaftHQ/shaft`.
 2. Link the verified monorepo release, [SHAFT Pilot](/shaft/agentic/pilot), and
    [SHAFT MCP](/shaft/agentic/mcp).
 3. Update the repository description and homepage to the canonical repository.
@@ -28948,7 +28948,7 @@ Markdown: https://shafthq.github.io/md/docs/maintainers/visual-provider.md
 
 # Visual-processing provider boundary
 
-Issue [#2816](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/2816) introduced the implemented boundary that moved
+Issue [#2816](https://github.com/ShaftHQ/shaft/issues/2816) introduced the implemented boundary that moved
 optional computer-vision behavior out of `shaft-engine` without moving screenshot capture or Healenium integration.
 
 ## Operation inventory

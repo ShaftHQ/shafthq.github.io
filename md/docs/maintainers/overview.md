@@ -26,7 +26,7 @@ SHAFT as a test framework.
 Volatile instructions stay beside the scripts and configuration they govern.
 Use these source files instead of copying their inventories into this guide:
 
-- [Agent skills map](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/.agents/skills/README.md)
-- [GitHub Actions workflow inventory](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/.github/workflows/README.md)
-- [SHAFT skill evaluation contract](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/agent-plugins/shaft-skills/evals/README.md)
-- [Graphify repository-map runbook](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/tools/repository-map/README.md)
+- [Agent skills map](https://github.com/ShaftHQ/shaft/blob/main/.agents/skills/README.md)
+- [GitHub Actions workflow inventory](https://github.com/ShaftHQ/shaft/blob/main/.github/workflows/README.md)
+- [SHAFT skill evaluation contract](https://github.com/ShaftHQ/shaft/blob/main/agent-plugins/shaft-skills/evals/README.md)
+- [Graphify repository-map runbook](https://github.com/ShaftHQ/shaft/blob/main/tools/repository-map/README.md)

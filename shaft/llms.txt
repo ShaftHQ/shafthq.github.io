@@ -1,6 +1,6 @@
 # SHAFT Engine Documentation
 
-> Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (ShaftHQ/SHAFT_ENGINE).
+> Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (ShaftHQ/shaft).
 
 ## Pages
 

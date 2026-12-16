@@ -16,7 +16,7 @@ SHAFT's `TerminalActions` class supports **SSH remote execution** natively. Use 
 - The SSH private key file must be accessible to the test execution process.
 - Keep **one JSch artifact** on the classpath. SHAFT ships [`com.github.mwiede:jsch`](https://github.com/mwiede/jsch); do not add the legacy `com.jcraft:jsch` coordinate alongside it.
 
-For strict host-key validation, password auth, and keyboard-interactive flows, see [#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130) and the upcoming `SshConnectionOptions` guide update.
+For strict host-key validation, password auth, and keyboard-interactive flows, see [#3130](https://github.com/ShaftHQ/shaft/issues/3130) and the upcoming `SshConnectionOptions` guide update.
 
 ---
 
@@ -243,9 +243,9 @@ SHAFT depends on the actively maintained [`com.github.mwiede:jsch`](https://gith
 
 Common connection issues:
 
-- **Legacy `ssh-rsa` hosts** — older servers may require enabling RSA signatures in JSch config. Pass algorithm flags through `SshConnectionOptions.extraJschConfig(...)` when using the options overload ([#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130)).
+- **Legacy `ssh-rsa` hosts** — older servers may require enabling RSA signatures in JSch config. Pass algorithm flags through `SshConnectionOptions.extraJschConfig(...)` when using the options overload ([#3130](https://github.com/ShaftHQ/shaft/issues/3130)).
 - **Duplicate JSch artifacts** — exclude `com.jcraft:jsch` from transitive dependencies so only the mwiede coordinate remains.
-- **Host key checking** — the string-based `remoteTerminal(...)` overloads currently disable strict host-key checking for backward compatibility. Use `SshConnectionOptions` with `knownHosts` and `strictHostKeyChecking(true)` when you need strict validation ([#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130)).
+- **Host key checking** — the string-based `remoteTerminal(...)` overloads currently disable strict host-key checking for backward compatibility. Use `SshConnectionOptions` with `knownHosts` and `strictHostKeyChecking(true)` when you need strict validation ([#3130](https://github.com/ShaftHQ/shaft/issues/3130)).
 
 ---
 
@@ -413,7 +413,7 @@ void ensureSufficientDiskSpace() {
 
 ## Best Practices
 
-- **Use key-based authentication** — avoid embedding passwords in test code; use SSH key files stored securely outside the repository until the auth/options APIs you need are available ([#3130](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3130)).
+- **Use key-based authentication** — avoid embedding passwords in test code; use SSH key files stored securely outside the repository until the auth/options APIs you need are available ([#3130](https://github.com/ShaftHQ/shaft/issues/3130)).
 - **Store key paths in properties or env vars** — reference credentials from environment variables in CI rather than hardcoding them:
   ```properties title="src/main/resources/properties/custom.properties"
   sshKeyFolderPath=~/.ssh/

@@ -166,7 +166,7 @@ gbrain config set autopilot.conversation_parser_probe.enabled true
 - **This source has opted in to `gbrain sources trust-frontmatter-slug
   shaft-userguide`** (upstream PR:
   [garrytan/gbrain#2899](https://github.com/garrytan/gbrain/pull/2899),
-  tracked as [SHAFT_ENGINE#3618](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/3618)).
+  tracked as [SHAFT_ENGINE#3618](https://github.com/ShaftHQ/shaft/issues/3618)).
   Sync now honors the Docusaurus-declared slug for mismatched files instead of
   skipping them — the 83 previously-unindexed blog posts and custom-route docs
   pages import cleanly. Re-run `gbrain sources trust-frontmatter-slug
@@ -285,7 +285,7 @@ maintenance.
 
 The daily `graphify-refresh` Scheduled Task uses the same controller and safety
 rules. See the
-[repository-map runbook](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/tools/repository-map/README.md)
+[repository-map runbook](https://github.com/ShaftHQ/shaft/blob/main/tools/repository-map/README.md)
 for the executable shared-cache contract.
 
 ## MCP servers and plugins
@@ -317,11 +317,11 @@ closed if its Java 25 probe cannot run.
 Normal installation needs no preinstalled Python or Node:
 
 ```powershell
-irm "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.ps1" | iex
+irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.ps1" | iex
 ```
 
 ```sh
-url="https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url"
+url="https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url"
 ```
 
 Client inference and the explicit `--hosts` / `-Hosts` / `CHAOS_ENGINE_HOST`
@@ -331,13 +331,13 @@ forms are under
 Install Maven Tools on POSIX:
 
 ```sh
-url="https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url" --with-maven-tools
+url="https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url" --with-maven-tools
 ```
 
 Install Maven Tools from PowerShell:
 
 ```powershell
-$installer = irm "https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/chaos-engine/install.ps1"; & ([scriptblock]::Create($installer)) -WithMavenTools
+$installer = irm "https://raw.githubusercontent.com/ShaftHQ/shaft/main/chaos-engine/install.ps1"; & ([scriptblock]::Create($installer)) -WithMavenTools
 ```
 
 The capture below is a real `--with-maven-tools` install in a throwaway
@@ -373,11 +373,11 @@ because it is an immediate repository-safety condition.
 
 ## Local model runs
 
-Moved from the SHAFT_ENGINE README (ShaftHQ/SHAFT_ENGINE#7095).
+Moved from the SHAFT_ENGINE README (ShaftHQ/shaft#7095).
 
 - FreeToken / llama.cpp on the ROG laptop: resolve it with `chaos-engine/skills/local-agency` (`dispatch.py --prefer freetoken`, or the OpenAI-compatible endpoint on `:8080`).
 - Colibri is optional, and only when `http://127.0.0.1:8000` is READY. It is not the default on 6 GB VRAM laptops.
-- Proof-runner note (ShaftHQ/SHAFT_ENGINE#6045): the preferred dense coder is Qwen2.5-Coder-7B Q4_K_M via llama-server when the FreeToken KV cache is about 8k.
+- Proof-runner note (ShaftHQ/shaft#6045): the preferred dense coder is Qwen2.5-Coder-7B Q4_K_M via llama-server when the FreeToken KV cache is about 8k.
 
 ## Health checklist
 

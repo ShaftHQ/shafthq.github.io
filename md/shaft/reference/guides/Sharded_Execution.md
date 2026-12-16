@@ -63,9 +63,9 @@ mvn test "-Dshaft.shard=2/2" -DheadlessExecution=true
 :::info
 `run_sharded_and_merge.py` and `assemble_shard_blob.py` ship in the
 **SHAFT_ENGINE** repository, not in your project — copy
-[`run_sharded_and_merge.py`](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/scripts/ci/run_sharded_and_merge.py)
+[`run_sharded_and_merge.py`](https://github.com/ShaftHQ/shaft/blob/main/scripts/ci/run_sharded_and_merge.py)
 and
-[`assemble_shard_blob.py`](https://github.com/ShaftHQ/SHAFT_ENGINE/blob/main/scripts/ci/assemble_shard_blob.py)
+[`assemble_shard_blob.py`](https://github.com/ShaftHQ/shaft/blob/main/scripts/ci/assemble_shard_blob.py)
 into your own `scripts/ci/` before using either command below. Both are
 standalone and use only the Python standard library, so no extra install
 step is required beyond a Python 3 interpreter.

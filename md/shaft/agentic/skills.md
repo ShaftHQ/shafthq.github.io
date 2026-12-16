@@ -28,11 +28,11 @@ permissions of the agent client where you install it.
 Run from the project that should receive the skills.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')"
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShaftHQ/SHAFT_ENGINE/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
+curl -fsSL https://raw.githubusercontent.com/ShaftHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills
 ```
 
 When the installer has a client target, it writes to that client's native
@@ -63,7 +63,7 @@ selector alone configures MCP but does not install skills, so combine it with
 Claude Code can load the repository's bundled marketplace manifest directly:
 
 ```shell
-claude plugin marketplace add ShaftHQ/SHAFT_ENGINE --scope project
+claude plugin marketplace add ShaftHQ/shaft --scope project
 claude plugin install shaft-skills@shafthq --scope project
 ```
 
@@ -76,7 +76,7 @@ manifest is Claude-specific.
 Use the Skills CLI when direct skill-directory installation is preferred:
 
 ```shell
-npx skills add https://github.com/ShaftHQ/SHAFT_ENGINE/tree/main/shaft-skills --skill '*' --agent '*' -y
+npx skills add https://github.com/ShaftHQ/shaft/tree/main/shaft-skills --skill '*' --agent '*' -y
 ```
 
 This route installs each skill but omits the pack's shared generated
