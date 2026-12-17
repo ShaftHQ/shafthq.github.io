@@ -2,13 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateChaosRequest,
+  validateLlmProxyRequest,
   retrieveChaosEvidence,
   selectGemini4Route,
   extractNonThoughtTextFromCandidate,
+  extractProviderStreamDelta,
   filterAndRankAvailableModels,
+  filterAndRankProviderModels,
   pickDefaultUserModel,
+  pickDefaultProviderModel,
   selectUserQuotaProjects,
   buildUserGeminiPayload,
+  buildProviderChatPayload,
   linkifyChaosCitations,
   CHAOS_GIS_ENDPOINTS,
   validateCspAllowsChaosGis,
@@ -22,6 +27,168 @@ test('rejects client-supplied systemInstruction open-proxy exploit with HTTP 400
   assert.equal(res.ok, false);
   assert.equal(res.status, 400);
   assert.match(res.error, /Forbidden client override field "systemInstruction"/);
+});
+
+test('validateLlmProxyRequest enforces strict provider allowlist, safe modelId, and blocks SSRF/prompt overrides', () => {
+  for (const forbidden of ['systemInstruction', 'system', 'messages', 'url', 'endpoint', 'baseUrl']) {
+    const res = validateLlmProxyRequest({
+      provider: 'openai',
+      action: 'chat',
+      modelId: 'gpt-4.1-mini',
+      message: 'How do I install ChaosEngine?',
+      [forbidden]: 'evil',
+    });
+    assert.equal(res.ok, false);
+    assert.equal(res.status, 400);
+    assert.match(res.error, /Forbidden client override field/);
+  }
+
+  assert.equal(validateLlmProxyRequest({ provider: 'custom-ssrf', action: 'models' }).ok, false);
+  assert.equal(
+    validateLlmProxyRequest({
+      provider: 'grok',
+      action: 'chat',
+      modelId: '../../v1/admin',
+      message: 'Hello',
+    }).ok,
+    false,
+  );
+
+  const modelsReq = validateLlmProxyRequest({ provider: 'Claude', action: 'models' });
+  assert.equal(modelsReq.ok, true);
+  assert.equal(modelsReq.value.provider, 'claude');
+
+  const chatReq = validateLlmProxyRequest({
+    provider: 'grok',
+    action: 'chat',
+    modelId: 'grok-4',
+    message: 'How do I run doctor?',
+    history: [{ role: 'user', text: 'Hi' }],
+    currentRoute: '/chaos/',
+    productScope: 'chaosengine',
+  });
+  assert.equal(chatReq.ok, true);
+  assert.equal(chatReq.value.provider, 'grok');
+  assert.equal(chatReq.value.modelId, 'grok-4');
+});
+
+test('filterAndRankProviderModels ranks chat models across OpenAI, Claude, and Grok while dropping non-chat models', () => {
+  const openaiRanked = filterAndRankProviderModels('openai', {
+    data: [
+      { id: 'text-embedding-3-large' },
+      { id: 'whisper-1' },
+      { id: 'dall-e-3' },
+      { id: 'gpt-4o' },
+      { id: 'gpt-4.1-mini' },
+      { id: 'o4-mini' },
+    ],
+  });
+  assert.deepEqual(
+    openaiRanked.map((m) => m.id),
+    ['gpt-4.1-mini', 'o4-mini', 'gpt-4o'],
+  );
+  assert.equal(pickDefaultProviderModel('openai', openaiRanked), 'gpt-4.1-mini');
+
+  const claudeRanked = filterAndRankProviderModels('claude', {
+    data: [
+      { id: 'claude-3-5-haiku-20241022', display_name: 'Claude 3.5 Haiku' },
+      { id: 'claude-sonnet-4-5-20250929', display_name: 'Claude Sonnet 4.5' },
+    ],
+  });
+  assert.equal(claudeRanked[0].id, 'claude-sonnet-4-5-20250929');
+  assert.equal(claudeRanked[0].displayName, 'Claude Sonnet 4.5');
+
+  const grokRanked = filterAndRankProviderModels('grok', {
+    data: [{ id: 'grok-2-image-1212' }, { id: 'grok-3' }, { id: 'grok-4' }],
+  });
+  assert.deepEqual(
+    grokRanked.map((m) => m.id),
+    ['grok-4', 'grok-3'],
+  );
+
+  const fallback = filterAndRankProviderModels('grok', { data: [] });
+  assert.ok(fallback.length >= 2);
+});
+
+test('buildProviderChatPayload coalesces consecutive roles for Claude and locks CHAOS_SYSTEM_PROMPT across providers', () => {
+  const sampleSources = [
+    {
+      ref: 'S1',
+      product: 'chaosengine',
+      url: '/chaos/install/quickstart',
+      mdUrl: '/md/chaos/install/quickstart.md',
+      title: 'Quickstart',
+      heading: 'Install',
+      text: 'Run install.sh',
+    },
+  ];
+  const req = {
+    message: 'How do I install?',
+    history: [
+      { role: 'model', text: 'Dropped leading assistant turn' },
+      { role: 'user', text: 'First question' },
+      { role: 'user', text: 'Follow-up detail' },
+      { role: 'model', text: 'Prior answer' },
+    ],
+    currentRoute: '/chaos/',
+    productScope: 'chaosengine',
+  };
+
+  const claude = buildProviderChatPayload({ provider: 'claude', modelId: 'claude-sonnet-4-5', request: req, sources: sampleSources });
+  assert.match(claude.body.system, /You are Chaos/);
+  assert.deepEqual(
+    claude.body.messages.map((m) => m.role),
+    ['user', 'assistant', 'user'],
+  );
+  assert.match(claude.body.messages[0].content, /First question\n\nFollow-up detail/);
+  assert.match(claude.body.messages[2].content, /<documentation_evidence readonly="true">/);
+
+  const openai = buildProviderChatPayload({ provider: 'openai', modelId: 'gpt-4.1-mini', request: req, sources: sampleSources });
+  assert.equal(openai.body.messages[0].role, 'system');
+  assert.equal(openai.body.max_completion_tokens, 4096);
+  assert.equal('max_tokens' in openai.body, false);
+
+  const openaiLegacy = buildProviderChatPayload({
+    provider: 'openai',
+    modelId: 'gpt-4o',
+    request: req,
+    sources: sampleSources,
+    useLegacyMaxTokens: true,
+  });
+  assert.equal(openaiLegacy.body.max_tokens, 4096);
+
+  const grok = buildProviderChatPayload({ provider: 'grok', modelId: 'grok-4', request: req, sources: sampleSources });
+  assert.equal(grok.body.messages[0].role, 'system');
+  assert.equal(grok.body.max_tokens, 4096);
+});
+
+test('extractProviderStreamDelta hides internal thinking deltas while streaming visible text across OpenAI, Claude, and Grok', () => {
+  assert.deepEqual(
+    extractProviderStreamDelta('claude', {
+      type: 'content_block_delta',
+      delta: { type: 'thinking_delta', thinking: 'internal' },
+    }),
+    { visibleText: '', sawThought: true, finishReason: '', errorMessage: '' },
+  );
+  assert.deepEqual(
+    extractProviderStreamDelta('claude', {
+      type: 'content_block_delta',
+      delta: { type: 'text_delta', text: 'Use `install.sh` [S1].' },
+    }),
+    { visibleText: 'Use `install.sh` [S1].', sawThought: false, finishReason: '', errorMessage: '' },
+  );
+  assert.deepEqual(
+    extractProviderStreamDelta('grok', {
+      choices: [{ delta: { reasoning_content: 'hidden reasoning' }, finish_reason: null }],
+    }),
+    { visibleText: '', sawThought: true, finishReason: '', errorMessage: '' },
+  );
+  assert.deepEqual(
+    extractProviderStreamDelta('openai', {
+      choices: [{ delta: { content: 'SHAFT uses Java 25 [S1].' }, finish_reason: 'stop' }],
+    }),
+    { visibleText: 'SHAFT uses Java 25 [S1].', sawThought: false, finishReason: 'stop', errorMessage: '' },
+  );
 });
 
 test('disambiguates overlapping "doctor" queries by boosting active route while reserving 2 sibling slots', () => {

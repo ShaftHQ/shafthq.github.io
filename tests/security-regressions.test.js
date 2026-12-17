@@ -225,14 +225,19 @@ assert.doesNotMatch(
   'Public GIS client IDs must never use secrets and client_secret must never be wired (#1247).',
 );
 assert.doesNotMatch(
-  chaosSessionText + chaosDockText,
+  chaosSessionText + chaosDockText + workerText,
   /\bconsole\.(?:log|info|warn|error|debug)\(/,
-  'ChaosDock session code must never log OAuth tokens or API keys to console (#1247).',
+  'ChaosDock session and Worker proxy code must never log OAuth tokens or BYOK API keys to console (#1247).',
 );
 assert.doesNotMatch(
   chaosSessionText,
   /localStorage\s*,\s*STORE_(?:OAUTH|APIKEY)|\/api\/(?:gemini-proxy|chaos-chat)/,
-  'ChaosDock OAuth tokens and API keys must stay strictly in sessionStorage and never hit /api/gemini-proxy (#1247).',
+  'ChaosDock OAuth tokens must stay strictly in sessionStorage and never hit /api/gemini-proxy (#1247).',
+);
+assert.doesNotMatch(
+  chaosSessionText.replace(/writeStore\(window\.sessionStorage,\s*STORE_APIKEY,\s*''\)/g, ''),
+  /writeStore\([^)]*(?:STORE_APIKEY|volatileKeys)|(?:localStorage|sessionStorage)\.setItem\([^)]*(?:apikey|volatile)/i,
+  'Multi-provider BYOK API keys must stay strictly in volatile JavaScript heap memory and never be persisted to Web Storage.',
 );
 
 const cspSourcesToCheck = [

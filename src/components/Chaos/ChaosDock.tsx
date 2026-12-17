@@ -7,7 +7,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { linkifyChaosCitations } from '@site/shared/chaos-core.mjs';
 import {
+  PROVIDER_KEY_META,
+  PROVIDER_LABELS,
   useChaosGoogleSession,
+  type ChaosProvider,
   type ChatTurn,
 } from './useChaosGoogleSession';
 import styles from './ChaosDock.module.css';
@@ -18,12 +21,17 @@ const STARTERS = [
   'Difference between ChaosEngine doctor and shaft-cli doctor?',
 ];
 
+const PROVIDERS: readonly ChaosProvider[] = ['gemini', 'openai', 'claude', 'grok'];
+
 export default function ChaosDock(): React.JSX.Element {
   const location = useLocation();
   const { siteConfig } = useDocusaurusContext();
   const chaosIndexUrl = useBaseUrl('/chaos-index.json');
   const configuredClientId = String(siteConfig.customFields?.googleOAuthClientId || '').trim();
   const configuredQuotaMode = String(siteConfig.customFields?.googleOAuthQuotaMode || 'user-project').trim();
+  const llmProxyUrl = String(
+    siteConfig.customFields?.chaosLlmProxyUrl || 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy',
+  ).trim();
 
   const [open, setOpen] = useState(false);
   const [isMobileSheet, setIsMobileSheet] = useState(false);
@@ -46,9 +54,13 @@ export default function ChaosDock(): React.JSX.Element {
     configuredClientId,
     configuredQuotaMode,
     chaosIndexUrl,
+    llmProxyUrl,
     pathname: location.pathname,
     scope,
   });
+
+  const providerLabel = PROVIDER_LABELS[session.provider];
+  const keyMeta = PROVIDER_KEY_META[session.provider];
 
   const canChatRef = useRef(session.canChat);
   canChatRef.current = session.canChat;
@@ -57,9 +69,12 @@ export default function ChaosDock(): React.JSX.Element {
     if (!editingProject) setProjectDraft(session.quotaProject);
   }, [editingProject, session.quotaProject]);
 
-  useEffect(() => () => {
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
 
   const closeDock = useCallback(() => {
     setOpen(false);
@@ -201,7 +216,7 @@ export default function ChaosDock(): React.JSX.Element {
   const apiKeyForm = (
     <form className={styles.authForm} onSubmit={(e) => void session.handleApiKeyConnect(e)}>
       <label className={styles.fieldLabel}>
-        <span>Personal Google AI Studio Key (kept in this tab only)</span>
+        <span>{keyMeta.label}</span>
         <div className={styles.inlineRow}>
           <input
             type="password"
@@ -209,15 +224,23 @@ export default function ChaosDock(): React.JSX.Element {
             className={styles.textInput}
             value={session.apiKeyDraft}
             onChange={(e) => session.setApiKeyDraft(e.target.value)}
-            placeholder="AIza..."
+            placeholder={keyMeta.placeholder}
           />
           <button type="submit" className={styles.pillActive} disabled={!session.apiKeyDraft.trim() || session.authBusy}>
-            Connect
+            {session.authBusy ? 'Connecting...' : 'Connect'}
           </button>
         </div>
       </label>
     </form>
   );
+
+  const needsGeminiAuthCard =
+    session.provider === 'gemini' &&
+    (!session.isAuthenticated ||
+      session.needsQuotaProject ||
+      (session.authMode === 'oauth' &&
+        session.quotaMode === 'user-project' &&
+        (editingProject || (session.availableModels.length === 0 && !session.modelsLoading))));
 
   return (
     <>
@@ -280,6 +303,21 @@ export default function ChaosDock(): React.JSX.Element {
             </header>
 
             <div className={styles.toolbar}>
+              <div className={styles.scopeGroup} role="group" aria-label="AI provider">
+                {PROVIDERS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={session.provider === p}
+                    className={session.provider === p ? styles.pillActive : styles.pill}
+                    onClick={() => {
+                      setEditingProject(false);
+                      session.setProvider(p);
+                    }}>
+                    {PROVIDER_LABELS[p]}
+                  </button>
+                ))}
+              </div>
               <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
                 {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
                   <button key={s} type="button" className={scope === s ? styles.pillActive : styles.pill} onClick={() => setScope(s)}>
@@ -290,7 +328,7 @@ export default function ChaosDock(): React.JSX.Element {
               {session.isAuthenticated ? (
                 <div className={styles.modelRow}>
                   <select
-                    aria-label="Available Gemini models"
+                    aria-label={`Available ${providerLabel} models`}
                     className={styles.modelSelect}
                     value={session.selectedModel}
                     disabled={session.modelsLoading || session.availableModels.length === 0}
@@ -298,7 +336,11 @@ export default function ChaosDock(): React.JSX.Element {
                       session.setSelectedModel(e.target.value);
                     }}>
                     {session.availableModels.length === 0 ? (
-                      <option value="">{session.modelsLoading ? 'Loading your Gemini models...' : 'Select quota project to load models'}</option>
+                      <option value="">
+                        {session.modelsLoading
+                          ? `Loading your ${providerLabel} models...`
+                          : 'Select quota project to load models'}
+                      </option>
                     ) : (
                       session.availableModels.map((m) => (
                         <option key={m.id} value={m.id}>{m.displayName !== m.id ? `${m.displayName} (${m.id})` : m.id}</option>
@@ -310,8 +352,8 @@ export default function ChaosDock(): React.JSX.Element {
                     className={styles.pill}
                     disabled={session.modelsLoading || session.needsQuotaProject}
                     onClick={() => void session.discoverAvailableModels()}
-                    aria-label="Refresh available Gemini models"
-                    title="Refresh available Gemini models">
+                    aria-label={`Refresh available ${providerLabel} models`}
+                    title={`Refresh available ${providerLabel} models`}>
                     {session.modelsLoading ? '...' : '↻'}
                   </button>
                 </div>
@@ -322,22 +364,24 @@ export default function ChaosDock(): React.JSX.Element {
               <div className={styles.accountBar}>
                 <span className={styles.accountMeta} title={session.userEmail}>
                   {session.userEmail}
-                  {session.authMode === 'oauth' && session.quotaProject ? ` · ${session.quotaProject}` : ' · Own quota'}
+                  {session.provider === 'gemini' && session.authMode === 'oauth' && session.quotaProject
+                    ? ` · ${session.quotaProject}`
+                    : ' · Own quota'}
                 </span>
-                {session.authMode === 'oauth' && session.quotaProjects.length > 1 ? (
+                {session.provider === 'gemini' && session.authMode === 'oauth' && session.quotaProjects.length > 1 ? (
                   <select
                     aria-label="Google quota project"
                     className={styles.projectSelect}
                     value={session.quotaProject}
                     onChange={(e) => {
                       session.setQuotaProject(e.target.value);
-                      void session.discoverAvailableModels({ project: e.target.value, mode: 'oauth' });
+                      void session.discoverAvailableModels({ targetProvider: 'gemini', project: e.target.value, mode: 'oauth' });
                     }}>
                     {session.quotaProjects.map((p) => (
                       <option key={p.projectId} value={p.projectId}>{p.name} ({p.projectId})</option>
                     ))}
                   </select>
-                ) : session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
+                ) : session.provider === 'gemini' && session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
                   <button
                     type="button"
                     className={styles.pill}
@@ -365,11 +409,7 @@ export default function ChaosDock(): React.JSX.Element {
 
             <div className={styles.messages}>
               {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
-              {!session.isAuthenticated ||
-              session.needsQuotaProject ||
-              (session.authMode === 'oauth' &&
-                session.quotaMode === 'user-project' &&
-                (editingProject || (session.availableModels.length === 0 && !session.modelsLoading))) ? (
+              {needsGeminiAuthCard ? (
                 <section className={styles.authCard} aria-label="Google authentication required">
                   <h2 className={styles.authTitle}>
                     {session.isAuthenticated ? 'Select your Google quota project' : 'Sign in with Google to use your Gemini quota'}
@@ -407,7 +447,7 @@ export default function ChaosDock(): React.JSX.Element {
                         if (!trimmed) return;
                         session.setQuotaProject(trimmed);
                         setEditingProject(false);
-                        void session.discoverAvailableModels({ project: trimmed, mode: 'oauth' });
+                        void session.discoverAvailableModels({ targetProvider: 'gemini', project: trimmed, mode: 'oauth' });
                       }}>
                       <label className={styles.fieldLabel}>
                         <span>Your Google Cloud / AI Studio Project ID (x-goog-user-project)</span>
@@ -459,10 +499,20 @@ export default function ChaosDock(): React.JSX.Element {
                     </div>
                   </details>
                 </section>
+              ) : session.provider !== 'gemini' && !session.isAuthenticated ? (
+                <section className={styles.authCard} aria-label={`${providerLabel} authentication required`}>
+                  <h2 className={styles.authTitle}>{`Connect your ${providerLabel} session key`}</h2>
+                  <p className={styles.authLead}>
+                    Your {providerLabel} API key is held strictly in volatile memory for this tab (never written to
+                    localStorage or sessionStorage) and streams grounded documentation answers through the stateless
+                    Cloudflare Worker proxy without logging or storing keys.
+                  </p>
+                  {apiKeyForm}
+                </section>
               ) : session.turns.length === 0 && session.availableModels.length > 0 ? (
                 <section className={styles.emptyCard} aria-label="Starter questions">
                   <p className={styles.authLead}>
-                    Connected to <strong>{session.selectedModel}</strong> ({session.availableModels.length} models available on your quota).
+                    Connected to <strong>{session.selectedModel}</strong> ({session.availableModels.length} {providerLabel} models available on your quota).
                     Ask anything about ChaosEngine or SHAFT Engine:
                   </p>
                   <div className={styles.starterGrid}>
@@ -475,8 +525,8 @@ export default function ChaosDock(): React.JSX.Element {
                 <section className={styles.emptyCard} aria-label="Model discovery status">
                   <p className={styles.authLead}>
                     {session.modelsLoading
-                      ? 'Loading available Gemini and Gemma models on your Google quota...'
-                      : 'No models loaded yet. Refresh models above or check your Google quota settings.'}
+                      ? `Loading available ${providerLabel} models on your quota...`
+                      : `No ${providerLabel} models loaded yet. Refresh models above or check your key permissions.`}
                   </p>
                 </section>
               ) : null}
@@ -561,7 +611,9 @@ export default function ChaosDock(): React.JSX.Element {
                 placeholder={
                   session.canChat
                     ? `Ask ${session.selectedModel} about ChaosEngine or SHAFT...`
-                    : 'Sign in with Google above to start chatting...'
+                    : session.provider === 'gemini'
+                      ? 'Sign in with Google above to start chatting...'
+                      : `Connect your ${providerLabel} key above to start chatting...`
                 }
                 className={styles.textarea}
               />
