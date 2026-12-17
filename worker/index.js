@@ -1,8 +1,12 @@
 import {
   validateChaosRequest,
+  validateLlmProxyRequest,
   retrieveChaosEvidence,
   buildGemini4Payload,
+  buildProviderChatPayload,
+  filterAndRankProviderModels,
   extractNonThoughtTextFromCandidate,
+  extractProviderStreamDelta,
 } from '../shared/chaos-core.mjs';
 
 const ALLOWED_PROD_ORIGIN = 'https://docs.automatest.org';
@@ -63,6 +67,52 @@ function jsonApiResponse(body, status, headers) {
   });
 }
 
+function scrubSecret(text, secret) {
+  const raw = String(text || '');
+  if (!secret || secret.length < 4) return raw;
+  return raw.split(secret).join('[REDACTED]');
+}
+
+function buildStatelessProviderHeaders(provider, userKey, withJsonContentType = false) {
+  const h = withJsonContentType ? { 'Content-Type': 'application/json' } : {};
+  if (provider === 'claude') {
+    h['x-api-key'] = userKey;
+    h['anthropic-version'] = '2023-06-01';
+  } else {
+    h.Authorization = `Bearer ${userKey}`;
+  }
+  return h;
+}
+
+function fetchProviderModels(provider, userKey) {
+  const headers = buildStatelessProviderHeaders(provider, userKey, false);
+  switch (provider) {
+    case 'openai':
+      return fetch('https://api.openai.com/v1/models', { method: 'GET', headers });
+    case 'claude':
+      return fetch('https://api.anthropic.com/v1/models?limit=100', { method: 'GET', headers });
+    case 'grok':
+      return fetch('https://api.x.ai/v1/models', { method: 'GET', headers });
+    default:
+      throw new Error(`Unsupported provider: ${provider}`);
+  }
+}
+
+function fetchProviderChatStream(provider, userKey, bodyObj) {
+  const headers = buildStatelessProviderHeaders(provider, userKey, true);
+  const body = JSON.stringify(bodyObj);
+  switch (provider) {
+    case 'openai':
+      return fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers, body });
+    case 'claude':
+      return fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers, body });
+    case 'grok':
+      return fetch('https://api.x.ai/v1/chat/completions', { method: 'POST', headers, body });
+    default:
+      throw new Error(`Unsupported provider: ${provider}`);
+  }
+}
+
 async function verifyTurnstile(token, ip, secret) {
   if (!secret) return true;
   if (!token) return false;
@@ -81,7 +131,9 @@ async function loadIndex(requestUrl, env) {
   const origin = new URL(requestUrl).origin;
   const assetRes = env?.ASSETS
     ? await env.ASSETS.fetch(new Request(`${origin}/chaos-index.json`))
-    : await fetch(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`).then((r) => (r.ok ? r : fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`))).catch(() => fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`));
+    : await fetch(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`)
+        .then((r) => (r.ok ? r : fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`)))
+        .catch(() => fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`));
   if (!assetRes.ok) throw new Error(`Unable to load chaos-index.json (${assetRes.status})`);
   const parsed = await assetRes.json();
   if (Array.isArray(parsed)) return parsed;
@@ -98,6 +150,163 @@ export default {
     if (url.pathname === '/autobot-index.json') {
       if (env?.ASSETS) return env.ASSETS.fetch(request);
       return Response.redirect(`${url.origin}/chaos-index.json`, 301);
+    }
+
+    if (url.pathname === '/api/llm-proxy') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers });
+      }
+      if (request.method !== 'POST') {
+        return jsonApiResponse({ error: 'Method Not Allowed' }, 405, headers);
+      }
+      if (!isOriginAllowed(origin, env)) {
+        return jsonApiResponse({ error: 'Forbidden Origin' }, 403, headers);
+      }
+
+      const clientIp = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
+      if (!checkRateLimit(clientIp)) {
+        return jsonApiResponse({ error: 'Rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
+      }
+
+      const bearerMatch = (request.headers.get('Authorization') || '').trim().match(/^Bearer\s+(\S+)$/i);
+      const userKey = bearerMatch ? bearerMatch[1].trim() : '';
+      if (!userKey) {
+        return jsonApiResponse({ error: 'Missing user session API key in Authorization Bearer header.' }, 401, headers);
+      }
+
+      let rawBody;
+      try {
+        rawBody = await request.json();
+      } catch {
+        return jsonApiResponse({ error: 'Malformed JSON body.' }, 400, headers);
+      }
+
+      const validated = validateLlmProxyRequest(rawBody);
+      if (!validated.ok) {
+        return jsonApiResponse({ error: validated.error }, validated.status, headers);
+      }
+
+      const turnstileOk = await verifyTurnstile(validated.value.turnstileToken, clientIp, env?.TURNSTILE_SECRET_KEY);
+      if (!turnstileOk) {
+        return jsonApiResponse({ error: 'Turnstile verification failed.' }, 403, headers);
+      }
+
+      const { provider, action } = validated.value;
+
+      if (action === 'models') {
+        const upstream = await fetchProviderModels(provider, userKey);
+        if (!upstream.ok) {
+          const errJson = await upstream.json().catch(() => null);
+          const rawMsg = errJson?.error?.message || `Upstream ${provider} HTTP ${upstream.status}`;
+          const status =
+            upstream.status === 401 || upstream.status === 403 || upstream.status === 429 ? upstream.status : 502;
+          return jsonApiResponse({ error: scrubSecret(rawMsg, userKey) }, status, headers);
+        }
+        const models = filterAndRankProviderModels(provider, await upstream.json());
+        return jsonApiResponse({ provider, models }, 200, headers);
+      }
+
+      const indexData = await loadIndex(request.url, env);
+      const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
+      const sources = retrieveChaosEvidence(chunks, validated.value);
+      const { model, body } = buildProviderChatPayload({
+        provider,
+        modelId: validated.value.modelId,
+        request: validated.value,
+        sources,
+      });
+
+      let upstream = await fetchProviderChatStream(provider, userKey, body);
+      if (provider === 'openai' && upstream.status === 400) {
+        const errText = await upstream.clone().text().catch(() => '');
+        if (/max_completion_tokens/i.test(errText)) {
+          await upstream.body?.cancel();
+          const legacy = buildProviderChatPayload({
+            provider,
+            modelId: validated.value.modelId,
+            request: validated.value,
+            sources,
+            useLegacyMaxTokens: true,
+          });
+          upstream = await fetchProviderChatStream(provider, userKey, legacy.body);
+        }
+      }
+
+      if (!upstream.ok || !upstream.body) {
+        const errJson = await upstream.json().catch(() => null);
+        const rawMsg = errJson?.error?.message || `Upstream ${provider} HTTP ${upstream.status}`;
+        const status =
+          upstream.status === 400 || upstream.status === 401 || upstream.status === 403 || upstream.status === 429
+            ? upstream.status
+            : 502;
+        return jsonApiResponse({ error: scrubSecret(rawMsg, userKey) }, status, headers);
+      }
+
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+      let fullAnswer = '';
+      let sseBuffer = '';
+
+      const processLine = (line, controller) => {
+        if (!line.startsWith('data:')) return;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === '[DONE]') return;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const { visibleText, sawThought, errorMessage } = extractProviderStreamDelta(provider, parsed);
+          if (errorMessage) {
+            controller.enqueue(
+              encoder.encode(`event: error\ndata: ${JSON.stringify({ error: scrubSecret(errorMessage, userKey) })}\n\n`),
+            );
+            return;
+          }
+          if (sawThought && !visibleText) {
+            controller.enqueue(encoder.encode('event: status\ndata: {"phase":"reasoning"}\n\n'));
+          }
+          if (visibleText) {
+            fullAnswer += visibleText;
+            controller.enqueue(encoder.encode(`event: delta\ndata: ${JSON.stringify({ text: visibleText })}\n\n`));
+          }
+        } catch {
+          // Ignore keepalive comments and non-JSON SSE control frames
+        }
+      };
+
+      const stream = new TransformStream({
+        start(controller) {
+          const publicSources = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
+          controller.enqueue(
+            encoder.encode(`event: sources\ndata: ${JSON.stringify({ provider, model, sources: publicSources })}\n\n`),
+          );
+        },
+        transform(chunk, controller) {
+          sseBuffer += decoder.decode(chunk, { stream: true });
+          const lines = sseBuffer.split('\n');
+          sseBuffer = lines.pop() || '';
+          for (const line of lines) processLine(line.trim(), controller);
+        },
+        flush(controller) {
+          sseBuffer += decoder.decode();
+          if (sseBuffer.trim()) processLine(sseBuffer.trim(), controller);
+          const validRefs = new Set(sources.map((s) => s.ref));
+          const citedRefs = Array.from(new Set(fullAnswer.match(/S\d+/g) || [])).filter((r) => validRefs.has(r));
+          controller.enqueue(
+            encoder.encode(
+              `event: done\ndata: ${JSON.stringify({ provider, model, citedRefs, grounded: sources.length > 0 })}\n\n`,
+            ),
+          );
+        },
+      });
+
+      upstream.body.pipeTo(stream.writable);
+      return new Response(stream.readable, {
+        status: 200,
+        headers: {
+          ...headers,
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+        },
+      });
     }
 
     if (url.pathname === '/api/chaos-chat' || url.pathname === '/api/gemini-proxy') {

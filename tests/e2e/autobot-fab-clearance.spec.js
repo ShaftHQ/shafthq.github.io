@@ -1,4 +1,4 @@
-// assert-justified: AutoBot and communityLogos were retired in #1225/#1229 and replaced by the ChaosDock floating AI chat launcher, mobile circular icon FAB, and user-authenticated Google OAuth / own-quota Gemini model picker.
+// assert-justified: AutoBot and communityLogos were retired in #1225/#1229 and replaced by the ChaosDock floating AI chat launcher, mobile circular icon FAB, and user-authenticated Google OAuth / multi-provider volatile BYOK picker.
 const {expect, test, devices} = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const fs = require('node:fs');
@@ -339,10 +339,111 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await dialog.getByRole('button', {name: 'Connect'}).click();
     await expect(dialog.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
 
+    const storedLeak = await page.evaluate((k) => {
+      const localDump = JSON.stringify(Object.entries(window.localStorage));
+      const sessionDump = JSON.stringify(Object.entries(window.sessionStorage));
+      return localDump.includes(k) || sessionDump.includes(k);
+    }, testKey);
+    expect(storedLeak).toBe(false);
+
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(launcher).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  });
+
+  test('multi-provider selector connects OpenAI, Claude, and Grok via stateless /api/llm-proxy with volatile memory-only keys', async ({page}) => {
+    const volatileGrokKey = 'xai-volatile-memory-only-secret-777';
+    const proxyCalls = [];
+
+    await page.route('**/api/llm-proxy', async (route) => {
+      const req = route.request();
+      const body = JSON.parse(req.postData() || '{}');
+      proxyCalls.push({
+        auth: req.headers().authorization,
+        body,
+      });
+      if (body.action === 'models') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            provider: body.provider,
+            models: [
+              {id: 'grok-4', displayName: 'Grok 4', outputTokenLimit: 8192, thinking: true, family: 'grok'},
+              {id: 'grok-3', displayName: 'Grok 3', outputTokenLimit: 8192, thinking: false, family: 'grok'},
+            ],
+          }),
+        });
+        return;
+      }
+      const sse = [
+        'event: status',
+        'data: {"phase":"reasoning"}',
+        '',
+        'event: delta',
+        'data: ' + JSON.stringify({text: 'Run `python3 .chaos-engine/install.py doctor` [S1].'}),
+        '',
+        'event: done',
+        'data: ' + JSON.stringify({provider: 'grok', model: body.modelId, citedRefs: ['S1'], grounded: true}),
+        '',
+      ].join('\n');
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream; charset=utf-8',
+        body: sse,
+      });
+    });
+
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+
+    const providerGroup = dialog.getByRole('group', {name: 'AI provider'});
+    await providerGroup.getByRole('button', {name: 'OpenAI'}).click();
+    await expect(dialog.getByPlaceholder('sk-proj-...')).toBeVisible();
+
+    await providerGroup.getByRole('button', {name: 'Claude'}).click();
+    await expect(dialog.getByPlaceholder('sk-ant-...')).toBeVisible();
+
+    await providerGroup.getByRole('button', {name: 'Grok'}).click();
+    const grokInput = dialog.getByPlaceholder('xai-...');
+    await expect(grokInput).toBeVisible();
+    await grokInput.fill(volatileGrokKey);
+    await dialog.getByRole('button', {name: 'Connect'}).click();
+
+    await expect(dialog.getByText(/xAI Grok \(Volatile Session Key\)/)).toBeVisible();
+    const modelSelect = dialog.getByLabel('Available Grok models', {exact: true});
+    await expect(modelSelect).toHaveValue('grok-4');
+
+    const {violations} = await new AxeBuilder({page})
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+      .analyze();
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+
+    await dialog.getByPlaceholder(/Ask grok-4/).fill('How do I run doctor?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+
+    await expect(dialog.locator('code', {hasText: 'python3 .chaos-engine/install.py doctor'})).toBeVisible();
+    await expect(dialog.getByRole('link', {name: '[S1]', exact: true})).toBeVisible();
+
+    expect(proxyCalls.length).toBe(2);
+    expect(proxyCalls[0].auth).toBe(`Bearer ${volatileGrokKey}`);
+    expect(proxyCalls[0].body).toEqual({provider: 'grok', action: 'models'});
+    expect(proxyCalls[1].auth).toBe(`Bearer ${volatileGrokKey}`);
+    expect(proxyCalls[1].body.provider).toBe('grok');
+    expect(proxyCalls[1].body.modelId).toBe('grok-4');
+
+    const storageLeak = await page.evaluate((secret) => {
+      const localDump = JSON.stringify(Object.entries(window.localStorage));
+      const sessionDump = JSON.stringify(Object.entries(window.sessionStorage));
+      return localDump.includes(secret) || sessionDump.includes(secret);
+    }, volatileGrokKey);
+    expect(storageLeak).toBe(false);
+
+    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    await expect(dialog.getByPlaceholder('xai-...')).toBeVisible();
   });
 
   test('ensureGisScript() surfaces graceful fallback when accounts.google.com/gsi/client is blocked and recovers on retry (#1247)', async ({page}) => {

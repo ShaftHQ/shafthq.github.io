@@ -1,9 +1,12 @@
 import {onRequest} from '../functions/api/gemini-proxy.js';
+import {onRequest as onLlmProxyRequest} from '../functions/api/llm-proxy.js';
 import worker from '../worker/index.js';
 
 const GUIDE_ORIGIN = 'https://shafthq.github.io';
+const DOCS_ORIGIN = 'https://docs.automatest.org';
 const WORKER_ORIGIN = 'https://shaft-engine.mohab-mohieeldeen.workers.dev';
 const API_URL = `${WORKER_ORIGIN}/api/gemini-proxy`;
+const LLM_PROXY_URL = `${WORKER_ORIGIN}/api/llm-proxy`;
 
 const response = await onRequest({
   request: new Request(API_URL, {
@@ -14,6 +17,14 @@ const response = await onRequest({
 
 if (response.status !== 405) {
   throw new Error(`Expected Cloudflare AutoBot route to reject GET with 405, got ${response.status}.`);
+}
+
+const llmFnGetRes = await onLlmProxyRequest({
+  request: new Request(LLM_PROXY_URL, { method: 'GET' }),
+  env: {},
+});
+if (llmFnGetRes.status !== 405) {
+  throw new Error(`Expected /api/llm-proxy Pages Function to reject GET with 405, got ${llmFnGetRes.status}.`);
 }
 
 const workerApiResponse = await worker.fetch(
@@ -138,7 +149,7 @@ const originalFetch = globalThis.fetch;
 try {
   const calls = [];
   globalThis.fetch = async (url, init) => {
-    calls.push({ url: String(url), headers: init?.headers || {} });
+    calls.push({ url: String(url), headers: init?.headers || {}, body: init?.body || '' });
     if (calls.length === 1) {
       return new Response('not found', { status: 404 });
     }
@@ -205,11 +216,197 @@ try {
   if (rateLimitedRes.status !== 429) {
     throw new Error(`Expected Worker to preserve upstream 429 status, got ${rateLimitedRes.status}.`);
   }
+
+  // Stateless /api/llm-proxy security & multi-provider contract checks
+  const llmPreflight = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type, authorization',
+      },
+    }),
+    {},
+    {},
+  );
+  if (llmPreflight.status !== 204 || llmPreflight.headers.get('Access-Control-Allow-Origin') !== DOCS_ORIGIN) {
+    throw new Error('Expected /api/llm-proxy OPTIONS preflight to return 204 for https://docs.automatest.org.');
+  }
+
+  const missingBearerLlm = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: { Origin: DOCS_ORIGIN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'openai', action: 'models' }),
+    }),
+    { OPENAI_API_KEY: 'server-secret-must-never-be-used', GEMINI_API_KEY: 'server-secret-2' },
+    {},
+  );
+  if (missingBearerLlm.status !== 401) {
+    throw new Error(`Expected /api/llm-proxy without user Bearer key to return 401 (never server env fallback), got ${missingBearerLlm.status}.`);
+  }
+
+  const secretKey = 'sk-proj-volatile-secret-12345';
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ error: { message: `Incorrect API key provided: ${secretKey}.` } }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  const redactedErrRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${secretKey}`,
+      },
+      body: JSON.stringify({ provider: 'openai', action: 'models' }),
+    }),
+    {},
+    {},
+  );
+  const redactedJson = await redactedErrRes.json();
+  if (redactedErrRes.status !== 401 || String(redactedJson.error).includes(secretKey) || !String(redactedJson.error).includes('[REDACTED]')) {
+    throw new Error(`Expected /api/llm-proxy 401 response to redact echoed user secret, got: ${JSON.stringify(redactedJson)}`);
+  }
+
+  // Claude models + streaming chat
+  const claudeCalls = [];
+  globalThis.fetch = async (url, init) => {
+    claudeCalls.push({ url: String(url), headers: init?.headers || {}, body: init?.body || '' });
+    if (String(url).includes('/v1/models')) {
+      return Response.json({
+        data: [{ id: 'claude-sonnet-4-5', display_name: 'Claude Sonnet 4.5' }],
+      });
+    }
+    const sse = [
+      'event: content_block_delta',
+      'data: ' + JSON.stringify({ type: 'content_block_delta', delta: { type: 'thinking_delta', thinking: 'secret thought' } }),
+      '',
+      'event: content_block_delta',
+      'data: ' + JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text: 'Run `install.sh` [S1].' } }),
+      '',
+      'event: message_delta',
+      'data: ' + JSON.stringify({ type: 'message_delta', delta: { stop_reason: 'end_turn' } }),
+      '',
+    ].join('\n');
+    return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+
+  const claudeModelsRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-ant-test-key',
+      },
+      body: JSON.stringify({ provider: 'claude', action: 'models' }),
+    }),
+    {},
+    {},
+  );
+  const claudeModelsJson = await claudeModelsRes.json();
+  if (claudeModelsRes.status !== 200 || claudeModelsJson.models?.[0]?.id !== 'claude-sonnet-4-5') {
+    throw new Error('Expected /api/llm-proxy Claude models discovery to return ranked Claude models.');
+  }
+  if (claudeCalls[0].headers['x-api-key'] !== 'sk-ant-test-key' || claudeCalls[0].headers['anthropic-version'] !== '2023-06-01') {
+    throw new Error('Expected /api/llm-proxy Claude adapter to translate Bearer header into x-api-key + anthropic-version.');
+  }
+
+  const claudeChatRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-ant-test-key',
+      },
+      body: JSON.stringify({
+        provider: 'claude',
+        action: 'chat',
+        modelId: 'claude-sonnet-4-5',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    {
+      ASSETS: {
+        fetch: async () =>
+          Response.json([
+            {
+              id: 'ce-1',
+              product: 'chaosengine',
+              surface: 'cli',
+              status: 'current',
+              title: 'Quickstart',
+              heading: 'Install',
+              route: '/chaos/install/quickstart',
+              anchor: 'unix',
+              mdUrl: '/md/chaos/install/quickstart.md',
+              keywords: ['install'],
+              text: 'Run install.sh',
+            },
+          ]),
+      },
+    },
+    {},
+  );
+  const claudeSse = await claudeChatRes.text();
+  if (!claudeSse.includes('event: sources') || !claudeSse.includes('Run `install.sh` [S1].') || claudeSse.includes('secret thought')) {
+    throw new Error(`Expected Claude SSE stream to include sources + text delta and strip thinking_delta, got: ${claudeSse}`);
+  }
+
+  // Grok streaming chat via api.x.ai
+  const grokCalls = [];
+  globalThis.fetch = async (url, init) => {
+    grokCalls.push({ url: String(url), headers: init?.headers || {} });
+    const sse =
+      'data: ' +
+      JSON.stringify({ choices: [{ delta: { reasoning_content: 'grok thought' } }] }) +
+      '\n\ndata: ' +
+      JSON.stringify({ choices: [{ delta: { content: 'Grok verified [S1].' }, finish_reason: 'stop' }] }) +
+      '\n\ndata: [DONE]\n\n';
+    return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const grokChatRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer xai-test-key',
+      },
+      body: JSON.stringify({
+        provider: 'grok',
+        action: 'chat',
+        modelId: 'grok-4',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    {
+      ASSETS: {
+        fetch: async () => Response.json([]),
+      },
+    },
+    {},
+  );
+  const grokSse = await grokChatRes.text();
+  if (
+    grokCalls[0].url !== 'https://api.x.ai/v1/chat/completions' ||
+    grokCalls[0].headers.Authorization !== 'Bearer xai-test-key' ||
+    !grokSse.includes('Grok verified [S1].') ||
+    grokSse.includes('grok thought')
+  ) {
+    throw new Error('Expected /api/llm-proxy Grok route to target api.x.ai/v1/chat/completions and stream clean deltas.');
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }
 
-console.log('Cloudflare AutoBot route checks passed.');
+console.log('Cloudflare AutoBot and multi-provider /api/llm-proxy route checks passed.');
 
 const docsDomainPreflight = await worker.fetch(
   new Request(API_URL, {

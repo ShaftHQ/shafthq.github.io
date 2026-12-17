@@ -54,6 +54,9 @@ async function createConfigAsync() {
         (process.env.GOOGLE_OAUTH_QUOTA_MODE || '').trim() === 'peruserquota'
           ? 'peruserquota'
           : 'user-project',
+      chaosLlmProxyUrl: (
+        process.env.CHAOS_LLM_PROXY_URL || 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy'
+      ).trim(),
     },
     onBrokenLinks: 'throw',
     onBrokenAnchors: 'throw',

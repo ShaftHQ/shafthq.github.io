@@ -3,6 +3,7 @@
  * - Closes shared/autobot-core.mjs:52 open-proxy flaw (rejects client systemInstruction/model/generationConfig)
  * - Faceted BM25F + RRF multi-product retrieval across ChaosEngine + SHAFT Engine
  * - Per-user Google OAuth / AI Studio model discovery, quota-project selection, and model-family-safe Gemini/Gemma SSE payload builder
+ * - Multi-provider BYOK model discovery, grounded chat payload builder, and SSE delta parser across OpenAI, Anthropic Claude, and xAI Grok
  */
 
 export const FORBIDDEN_CLIENT_KEYS = new Set([
@@ -23,6 +24,52 @@ const ALLOWED_CLIENT_KEYS = new Set([
   'mode',
   'turnstileToken',
 ]);
+
+export const CHAOS_PROVIDERS = Object.freeze(['gemini', 'openai', 'claude', 'grok']);
+export const CHAOS_PROXY_PROVIDERS = new Set(['openai', 'claude', 'grok']);
+
+export const FORBIDDEN_LLM_PROXY_KEYS = new Set([
+  ...FORBIDDEN_CLIENT_KEYS,
+  'system',
+  'messages',
+  'url',
+  'baseUrl',
+  'endpoint',
+]);
+
+const ALLOWED_LLM_PROXY_KEYS = new Set([
+  'provider',
+  'action',
+  'modelId',
+  'message',
+  'history',
+  'currentRoute',
+  'productScope',
+  'turnstileToken',
+]);
+
+const SAFE_MODEL_ID_PATTERN = /^[A-Za-z0-9._:-]{1,120}$/;
+const NON_CHAT_EXTERNAL_MODEL_PATTERN =
+  /(?:^|[-_])(?:embedding|embeddings|whisper|tts|dall-e|image|imagine|aurora|moderation|realtime|audio|transcribe|babbage|davinci|instruct|rerank|search-api)(?:$|[-_])/i;
+
+export const DEFAULT_PROVIDER_MODELS = Object.freeze({
+  openai: Object.freeze([
+    Object.freeze({ id: 'gpt-4.1-mini', displayName: 'GPT-4.1 Mini', outputTokenLimit: 16384, thinking: false, family: 'openai' }),
+    Object.freeze({ id: 'gpt-4.1', displayName: 'GPT-4.1', outputTokenLimit: 16384, thinking: false, family: 'openai' }),
+    Object.freeze({ id: 'gpt-4o', displayName: 'GPT-4o', outputTokenLimit: 16384, thinking: false, family: 'openai' }),
+    Object.freeze({ id: 'o4-mini', displayName: 'o4-mini', outputTokenLimit: 16384, thinking: true, family: 'openai-reasoning' }),
+  ]),
+  claude: Object.freeze([
+    Object.freeze({ id: 'claude-sonnet-4-5', displayName: 'Claude Sonnet 4.5', outputTokenLimit: 8192, thinking: true, family: 'claude' }),
+    Object.freeze({ id: 'claude-3-7-sonnet-latest', displayName: 'Claude 3.7 Sonnet', outputTokenLimit: 8192, thinking: true, family: 'claude' }),
+    Object.freeze({ id: 'claude-3-5-haiku-latest', displayName: 'Claude 3.5 Haiku', outputTokenLimit: 8192, thinking: false, family: 'claude' }),
+  ]),
+  grok: Object.freeze([
+    Object.freeze({ id: 'grok-4', displayName: 'Grok 4', outputTokenLimit: 8192, thinking: true, family: 'grok' }),
+    Object.freeze({ id: 'grok-3', displayName: 'Grok 3', outputTokenLimit: 8192, thinking: false, family: 'grok' }),
+    Object.freeze({ id: 'grok-3-mini', displayName: 'Grok 3 Mini', outputTokenLimit: 8192, thinking: true, family: 'grok' }),
+  ]),
+});
 
 export const CHAOS_SYSTEM_PROMPT = `You are Chaos — ShaftHQ's official Engineering & QA Architect serving two distinct sibling open-source products:
 
@@ -94,6 +141,63 @@ export function validateChaosRequest(payload) {
   return {
     ok: true,
     value: { message, history: normalizedHistory, currentRoute, productScope, mode, turnstileToken },
+  };
+}
+
+export function validateLlmProxyRequest(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return { ok: false, status: 400, error: 'Request body must be a JSON object.' };
+  }
+  for (const key of Object.keys(payload)) {
+    if (FORBIDDEN_LLM_PROXY_KEYS.has(key)) {
+      return {
+        ok: false,
+        status: 400,
+        error: `Forbidden client override field "${key}": system prompt and upstream endpoints are locked server-side.`,
+      };
+    }
+    if (!ALLOWED_LLM_PROXY_KEYS.has(key)) {
+      return { ok: false, status: 400, error: `Unexpected field "${key}" in request payload.` };
+    }
+  }
+
+  const provider = typeof payload.provider === 'string' ? payload.provider.trim().toLowerCase() : '';
+  if (!CHAOS_PROXY_PROVIDERS.has(provider)) {
+    return { ok: false, status: 400, error: 'Field "provider" must be one of "openai", "claude", or "grok".' };
+  }
+
+  const action = typeof payload.action === 'string' ? payload.action.trim().toLowerCase() : '';
+  if (action !== 'models' && action !== 'chat') {
+    return { ok: false, status: 400, error: 'Field "action" must be "models" or "chat".' };
+  }
+
+  const turnstileToken = typeof payload.turnstileToken === 'string' ? payload.turnstileToken : '';
+  if (action === 'models') {
+    return { ok: true, value: { provider, action: 'models', turnstileToken } };
+  }
+
+  const modelId = typeof payload.modelId === 'string' ? payload.modelId.trim() : '';
+  if (!SAFE_MODEL_ID_PATTERN.test(modelId) || modelId.includes('..')) {
+    return { ok: false, status: 400, error: 'Field "modelId" must be a valid model identifier.' };
+  }
+
+  const base = validateChaosRequest({
+    message: payload.message,
+    history: payload.history,
+    currentRoute: payload.currentRoute,
+    productScope: payload.productScope,
+    turnstileToken,
+  });
+  if (!base.ok) return base;
+
+  return {
+    ok: true,
+    value: {
+      ...base.value,
+      provider,
+      action: 'chat',
+      modelId,
+    },
   };
 }
 
@@ -270,6 +374,90 @@ export function filterAndRankAvailableModels(modelsResponse) {
   return normalized.sort((a, b) => scoreAvailableModel(b) - scoreAvailableModel(a) || a.id.localeCompare(b.id));
 }
 
+function scoreExternalProviderModel(provider, id) {
+  const low = id.toLowerCase();
+  let score = 100;
+  if (provider === 'openai') {
+    if (low.startsWith('gpt-5')) score = 600;
+    else if (low.startsWith('gpt-4.1-mini')) score = 540;
+    else if (low.startsWith('gpt-4.1')) score = 520;
+    else if (low.startsWith('o4-mini')) score = 500;
+    else if (low.startsWith('o3')) score = 480;
+    else if (low.startsWith('gpt-4o-mini')) score = 460;
+    else if (low.startsWith('gpt-4o')) score = 450;
+    else if (low.startsWith('o1')) score = 380;
+    else if (low.startsWith('gpt-4')) score = 300;
+    if (/-\d{4}-\d{2}-\d{2}$/.test(low)) score -= 12;
+  } else if (provider === 'claude') {
+    if (low.includes('sonnet-4-6') || low.includes('4-6-sonnet')) score = 620;
+    else if (low.includes('sonnet-4-5') || low.includes('4-5-sonnet')) score = 600;
+    else if (low.includes('opus-4')) score = 560;
+    else if (low.includes('sonnet-4') || low.includes('4-sonnet')) score = 550;
+    else if (low.includes('haiku-4')) score = 520;
+    else if (low.includes('3-7-sonnet')) score = 480;
+    else if (low.includes('3-5-sonnet')) score = 440;
+    else if (low.includes('3-5-haiku')) score = 400;
+  } else if (provider === 'grok') {
+    if (low.startsWith('grok-4')) score = 600;
+    else if (low.startsWith('grok-code')) score = 560;
+    else if (low.startsWith('grok-3-mini')) score = 530;
+    else if (low.startsWith('grok-3')) score = 520;
+    else if (low.startsWith('grok-2')) score = 400;
+    if (low.includes('fast')) score += 10;
+  }
+  if (low.includes('preview') || low.includes('beta')) score -= 6;
+  return score;
+}
+
+export function filterAndRankProviderModels(provider, modelsResponse) {
+  const p = String(provider || '').toLowerCase();
+  const rawList = Array.isArray(modelsResponse)
+    ? modelsResponse
+    : Array.isArray(modelsResponse?.data)
+      ? modelsResponse.data
+      : Array.isArray(modelsResponse?.models)
+        ? modelsResponse.models
+        : [];
+
+  const seen = new Set();
+  const normalized = [];
+
+  for (const entry of rawList) {
+    const rawId = typeof entry === 'string' ? entry : entry?.id || entry?.name || '';
+    const id = String(rawId || '').replace(/^models\//, '').trim();
+    if (!id || seen.has(id) || !SAFE_MODEL_ID_PATTERN.test(id) || id.includes('..')) continue;
+    if (NON_CHAT_EXTERNAL_MODEL_PATTERN.test(id)) continue;
+
+    if (p === 'openai' && !/^(?:gpt-(?:5|4)|chatgpt-4o|o[134](?:-|$))/i.test(id)) continue;
+    if (p === 'claude' && !/^claude-/i.test(id)) continue;
+    if (p === 'grok' && !/^grok-/i.test(id)) continue;
+
+    seen.add(id);
+    const display =
+      typeof entry?.display_name === 'string' && entry.display_name.trim()
+        ? entry.display_name.trim()
+        : typeof entry?.displayName === 'string' && entry.displayName.trim()
+          ? entry.displayName.trim()
+          : id;
+
+    normalized.push({
+      id,
+      displayName: display,
+      outputTokenLimit: Number(entry?.outputTokenLimit) || (p === 'openai' ? 16384 : 8192),
+      thinking: /^o[134]/i.test(id) || /grok-(?:3-mini|4)|claude-(?:3-7|.*-4)/i.test(id),
+      family: p,
+    });
+  }
+
+  if (normalized.length === 0) {
+    return (DEFAULT_PROVIDER_MODELS[p] || []).map((m) => ({ ...m }));
+  }
+
+  return normalized.sort(
+    (a, b) => scoreExternalProviderModel(p, b.id) - scoreExternalProviderModel(p, a.id) || a.id.localeCompare(b.id),
+  );
+}
+
 export function pickDefaultUserModel(models, preferredId = '') {
   if (!Array.isArray(models) || models.length === 0) return '';
   if (preferredId && models.some((m) => m.id === preferredId)) return preferredId;
@@ -280,6 +468,13 @@ export function pickDefaultUserModel(models, preferredId = '') {
       !/lite/i.test(m.id),
   );
   return (fastFlash || models[0]).id;
+}
+
+export function pickDefaultProviderModel(provider, models, preferredId = '') {
+  if (provider === 'gemini') return pickDefaultUserModel(models, preferredId);
+  if (!Array.isArray(models) || models.length === 0) return '';
+  if (preferredId && models.some((m) => m.id === preferredId)) return preferredId;
+  return models[0].id;
 }
 
 export function selectUserQuotaProjects(projectsResponse) {
@@ -345,6 +540,45 @@ export function extractNonThoughtTextFromCandidate(candidate) {
     }
   }
   return { visibleText, sawThought };
+}
+
+export function extractProviderStreamDelta(provider, parsed) {
+  if (!parsed || typeof parsed !== 'object') {
+    return { visibleText: '', sawThought: false, finishReason: '', errorMessage: '' };
+  }
+  if (provider === 'claude') {
+    if (parsed.type === 'error') {
+      return {
+        visibleText: '',
+        sawThought: false,
+        finishReason: 'error',
+        errorMessage: typeof parsed.error?.message === 'string' ? parsed.error.message : 'Claude stream error.',
+      };
+    }
+    if (parsed.type === 'content_block_delta') {
+      const delta = parsed.delta;
+      if (delta?.type === 'thinking_delta') {
+        return { visibleText: '', sawThought: true, finishReason: '', errorMessage: '' };
+      }
+      if (delta?.type === 'text_delta' && typeof delta.text === 'string') {
+        return { visibleText: delta.text, sawThought: false, finishReason: '', errorMessage: '' };
+      }
+    }
+    if (parsed.type === 'message_delta' && typeof parsed.delta?.stop_reason === 'string') {
+      return { visibleText: '', sawThought: false, finishReason: parsed.delta.stop_reason, errorMessage: '' };
+    }
+    return { visibleText: '', sawThought: false, finishReason: '', errorMessage: '' };
+  }
+
+  if (typeof parsed.error?.message === 'string' && parsed.error.message) {
+    return { visibleText: '', sawThought: false, finishReason: 'error', errorMessage: parsed.error.message };
+  }
+  const choice = parsed.choices?.[0];
+  const delta = choice?.delta;
+  const sawThought = typeof delta?.reasoning_content === 'string' && delta.reasoning_content.length > 0;
+  const visibleText = typeof delta?.content === 'string' ? delta.content : '';
+  const finishReason = typeof choice?.finish_reason === 'string' ? choice.finish_reason : '';
+  return { visibleText, sawThought, finishReason, errorMessage: '' };
 }
 
 function formatEvidenceXml(sources) {
@@ -469,6 +703,56 @@ export function buildUserGeminiPayload({
   return {
     model: cleanModel,
     body,
+  };
+}
+
+export function buildProviderChatPayload({ provider, modelId, request, sources, useLegacyMaxTokens = false }) {
+  const p = String(provider || '').toLowerCase();
+  const cleanModel = String(modelId || '').trim();
+  const evidenceXml = formatEvidenceXml(sources);
+  const userContextBlock = `<documentation_evidence readonly="true">\n${evidenceXml}\n</documentation_evidence>\n\nActive page: ${request.currentRoute || '/'}\nProduct scope: ${request.productScope || 'auto'}\nQuestion: ${request.message}`;
+
+  const rawTurns = [
+    ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
+      role: h.role === 'model' ? 'assistant' : 'user',
+      content: String(h.text || '').trim(),
+    })),
+    { role: 'user', content: userContextBlock },
+  ].filter((t) => t.content.length > 0);
+
+  const alternating = [];
+  for (const turn of rawTurns) {
+    if (alternating.length === 0 && turn.role === 'assistant') continue;
+    const prev = alternating[alternating.length - 1];
+    if (prev && prev.role === turn.role) {
+      prev.content = `${prev.content}\n\n${turn.content}`;
+    } else {
+      alternating.push({ role: turn.role, content: turn.content });
+    }
+  }
+
+  if (p === 'claude') {
+    return {
+      model: cleanModel,
+      body: {
+        model: cleanModel,
+        system: CHAOS_SYSTEM_PROMPT,
+        messages: alternating,
+        max_tokens: 4096,
+        stream: true,
+      },
+    };
+  }
+
+  const tokenLimitField = p === 'openai' && !useLegacyMaxTokens ? { max_completion_tokens: 4096 } : { max_tokens: 4096 };
+  return {
+    model: cleanModel,
+    body: {
+      model: cleanModel,
+      messages: [{ role: 'system', content: CHAOS_SYSTEM_PROMPT }, ...alternating],
+      ...tokenLimitField,
+      stream: true,
+    },
   };
 }
 

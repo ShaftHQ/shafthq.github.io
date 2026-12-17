@@ -4,10 +4,47 @@ import {
   buildUserGeminiPayload,
   extractNonThoughtTextFromCandidate,
   filterAndRankAvailableModels,
+  filterAndRankProviderModels,
+  pickDefaultProviderModel,
   pickDefaultUserModel,
   retrieveChaosEvidence,
   selectUserQuotaProjects,
 } from '@site/shared/chaos-core.mjs';
+
+export type ChaosProvider = 'gemini' | 'openai' | 'claude' | 'grok';
+
+export const PROVIDER_LABELS: Record<ChaosProvider, string> = {
+  gemini: 'Gemini',
+  openai: 'OpenAI',
+  claude: 'Claude',
+  grok: 'Grok',
+};
+
+export const PROVIDER_KEY_META: Record<
+  ChaosProvider,
+  { badge: string; label: string; placeholder: string }
+> = {
+  gemini: {
+    badge: 'Google AI Studio (Personal Quota)',
+    label: 'Personal Google AI Studio Key (volatile — memory only)',
+    placeholder: 'AIza...',
+  },
+  openai: {
+    badge: 'OpenAI (Volatile Session Key)',
+    label: 'OpenAI API Key (volatile — memory only)',
+    placeholder: 'sk-proj-...',
+  },
+  claude: {
+    badge: 'Anthropic Claude (Volatile Session Key)',
+    label: 'Anthropic Claude API Key (volatile — memory only)',
+    placeholder: 'sk-ant-...',
+  },
+  grok: {
+    badge: 'xAI Grok (Volatile Session Key)',
+    label: 'xAI Grok API Key (volatile — memory only)',
+    placeholder: 'xai-...',
+  },
+};
 
 export interface SourceItem {
   ref: string;
@@ -24,6 +61,7 @@ export interface ChatTurn {
   text: string;
   sources?: SourceItem[];
   model?: string;
+  provider?: ChaosProvider;
   isError?: boolean;
 }
 
@@ -70,6 +108,7 @@ const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect[0];
 const GOOGLE_PROJECTS_URL = `${CHAOS_GIS_ENDPOINTS.connect[1]}?filter=lifecycleState%3AACTIVE`;
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
+const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';
 
 export const STORE_OAUTH = 'shafthq.chaos.google_oauth_v1';
 export const STORE_APIKEY = 'shafthq.chaos.google_apikey_v1';
@@ -77,6 +116,9 @@ export const STORE_CLIENT_ID = 'shafthq.chaos.google_client_id_v1';
 export const STORE_PROJECT = 'shafthq.chaos.google_project_v1';
 export const STORE_MODEL = 'shafthq.chaos.selected_model_v1';
 export const STORE_QUOTA_MODE = 'shafthq.chaos.google_quota_mode_v1';
+
+const modelStorageKey = (p: ChaosProvider): string =>
+  p === 'gemini' ? STORE_MODEL : `shafthq.chaos.selected_model_${p}_v1`;
 
 let cachedChunks: unknown[] | null = null;
 let gisPromise: Promise<void> | null = null;
@@ -103,17 +145,21 @@ function ensureGisScript(): Promise<void> {
       s.remove();
       reject(new Error('Unable to load Google Identity Services (check network or content blocker).'));
     };
-    s.addEventListener('load', () => {
-      if (settled) return;
-      if (!window.google?.accounts?.oauth2?.initTokenClient) {
-        fail();
-        return;
-      }
-      settled = true;
-      cleanup();
-      s.dataset.loaded = '1';
-      resolve();
-    }, { once: true });
+    s.addEventListener(
+      'load',
+      () => {
+        if (settled) return;
+        if (!window.google?.accounts?.oauth2?.initTokenClient) {
+          fail();
+          return;
+        }
+        settled = true;
+        cleanup();
+        s.dataset.loaded = '1';
+        resolve();
+      },
+      { once: true },
+    );
     s.addEventListener('error', fail, { once: true });
     s.src = GIS_SCRIPT_SRC;
     s.async = true;
@@ -144,25 +190,44 @@ export function useChaosGoogleSession(opts: {
   configuredClientId: string;
   configuredQuotaMode: string;
   chaosIndexUrl: string;
+  llmProxyUrl?: string;
   pathname: string;
   scope: 'auto' | 'chaosengine' | 'shaft_engine' | 'both';
 }) {
   const { configuredClientId, configuredQuotaMode, chaosIndexUrl, pathname, scope } = opts;
+  const effectiveProxyUrl = (opts.llmProxyUrl || DEFAULT_LLM_PROXY_URL).trim();
 
-  const [authMode, setAuthMode] = useState<'none' | 'oauth' | 'apikey'>('none');
+  const [provider, setProviderState] = useState<ChaosProvider>('gemini');
+  const [geminiAuthMode, setGeminiAuthMode] = useState<'none' | 'oauth' | 'apikey'>('none');
+  // Volatile in-memory session keys ONLY: never written to localStorage or sessionStorage.
+  const [volatileKeys, setVolatileKeys] = useState<Record<ChaosProvider, string>>({
+    gemini: '',
+    openai: '',
+    claude: '',
+    grok: '',
+  });
   const [accessToken, setAccessToken] = useState('');
   const [tokenExpiresAt, setTokenExpiresAt] = useState(0);
-  const [apiKey, setApiKey] = useState('');
   const [apiKeyDraft, setApiKeyDraft] = useState('');
-  const [userEmail, setUserEmail] = useState('');
+  const [oauthEmail, setOauthEmail] = useState('');
   const [customClientId, setCustomClientId] = useState('');
   const [quotaProjects, setQuotaProjects] = useState<QuotaProject[]>([]);
   const [quotaProject, setQuotaProject] = useState('');
   const [quotaMode, setQuotaMode] = useState<'user-project' | 'peruserquota'>(
     configuredQuotaMode === 'peruserquota' ? 'peruserquota' : 'user-project',
   );
-  const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
-  const [selectedModel, setSelectedModel] = useState('');
+  const [modelsByProvider, setModelsByProvider] = useState<Record<ChaosProvider, AvailableModel[]>>({
+    gemini: [],
+    openai: [],
+    claude: [],
+    grok: [],
+  });
+  const [selectedModelByProvider, setSelectedModelByProvider] = useState<Record<ChaosProvider, string>>({
+    gemini: '',
+    openai: '',
+    claude: '',
+    grok: '',
+  });
   const [authBusy, setAuthBusy] = useState(false);
   const [modelsLoading, setModelsLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -175,37 +240,64 @@ export function useChaosGoogleSession(opts: {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const effectiveClientId = (customClientId || configuredClientId).trim();
+  const activeVolatileKey = volatileKeys[provider];
+
+  const authMode: 'none' | 'oauth' | 'apikey' =
+    provider === 'gemini' ? geminiAuthMode : activeVolatileKey.trim() ? 'apikey' : 'none';
 
   const isAuthenticated = useMemo(() => {
-    if (authMode === 'apikey') return Boolean(apiKey.trim());
-    if (authMode === 'oauth') return Boolean(accessToken) && (tokenExpiresAt === 0 || Date.now() < tokenExpiresAt);
-    return false;
-  }, [authMode, apiKey, accessToken, tokenExpiresAt]);
+    if (provider === 'gemini') {
+      if (geminiAuthMode === 'apikey') return Boolean(volatileKeys.gemini.trim());
+      if (geminiAuthMode === 'oauth') return Boolean(accessToken) && (tokenExpiresAt === 0 || Date.now() < tokenExpiresAt);
+      return false;
+    }
+    return Boolean(activeVolatileKey.trim());
+  }, [provider, geminiAuthMode, volatileKeys, accessToken, tokenExpiresAt, activeVolatileKey]);
 
-  const needsQuotaProject = authMode === 'oauth' && quotaMode === 'user-project' && !quotaProject.trim();
+  const userEmail = useMemo(() => {
+    if (!isAuthenticated) return '';
+    if (provider === 'gemini') {
+      return geminiAuthMode === 'oauth' ? oauthEmail || 'Google Account' : PROVIDER_KEY_META.gemini.badge;
+    }
+    return PROVIDER_KEY_META[provider].badge;
+  }, [isAuthenticated, provider, geminiAuthMode, oauthEmail]);
+
+  const availableModels = modelsByProvider[provider];
+  const selectedModel = selectedModelByProvider[provider];
+  const needsQuotaProject = provider === 'gemini' && authMode === 'oauth' && quotaMode === 'user-project' && !quotaProject.trim();
   const canChat = isAuthenticated && !needsQuotaProject && Boolean(selectedModel) && !sending;
+
+  const setProvider = useCallback((nextProvider: ChaosProvider) => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSending(false);
+    setStatus('');
+    setAuthError('');
+    setApiKeyDraft('');
+    setProviderState(nextProvider);
+  }, []);
 
   const resetOAuthSession = useCallback((message: string) => {
     abortRef.current?.abort();
     abortRef.current = null;
     setSending(false);
-    setAuthMode('none');
+    setGeminiAuthMode('none');
     setAccessToken('');
     setTokenExpiresAt(0);
-    setUserEmail('');
+    setOauthEmail('');
     setQuotaProjects([]);
-    setAvailableModels([]);
-    setSelectedModel('');
+    setModelsByProvider((prev) => ({ ...prev, gemini: [] }));
+    setSelectedModelByProvider((prev) => ({ ...prev, gemini: '' }));
     setAuthError(message);
     if (typeof window !== 'undefined') writeStore(window.sessionStorage, STORE_OAUTH, '');
   }, []);
 
   const buildAuthHeaders = useCallback(
     (tok?: string, key?: string, proj?: string, mode?: 'oauth' | 'apikey', qMode?: 'user-project' | 'peruserquota') => {
-      const m = mode || authMode;
+      const m = mode || geminiAuthMode;
       const effectiveQuotaMode = qMode || quotaMode;
       const h: Record<string, string> = {};
-      if (m === 'apikey' && (key ?? apiKey).trim()) h['x-goog-api-key'] = (key ?? apiKey).trim();
+      if (m === 'apikey' && (key ?? volatileKeys.gemini).trim()) h['x-goog-api-key'] = (key ?? volatileKeys.gemini).trim();
       if (m === 'oauth' && (tok ?? accessToken).trim()) {
         h.Authorization = `Bearer ${(tok ?? accessToken).trim()}`;
         const p = (proj ?? quotaProject).trim();
@@ -213,12 +305,70 @@ export function useChaosGoogleSession(opts: {
       }
       return h;
     },
-    [authMode, apiKey, accessToken, quotaProject, quotaMode],
+    [geminiAuthMode, volatileKeys.gemini, accessToken, quotaProject, quotaMode],
   );
 
   const discoverAvailableModels = useCallback(
-    async (o?: { token?: string; key?: string; project?: string; mode?: 'oauth' | 'apikey'; quotaMode?: 'user-project' | 'peruserquota' }) => {
-      const m = o?.mode || authMode;
+    async (o?: {
+      targetProvider?: ChaosProvider;
+      token?: string;
+      key?: string;
+      project?: string;
+      mode?: 'oauth' | 'apikey';
+      quotaMode?: 'user-project' | 'peruserquota';
+    }) => {
+      const targetProv = o?.targetProvider || provider;
+
+      if (targetProv !== 'gemini') {
+        const keyToUse = (o?.key ?? volatileKeys[targetProv]).trim();
+        if (!keyToUse) {
+          setModelsByProvider((prev) => ({ ...prev, [targetProv]: [] }));
+          setSelectedModelByProvider((prev) => ({ ...prev, [targetProv]: '' }));
+          return [];
+        }
+        setModelsLoading(true);
+        setAuthError('');
+        try {
+          const res = await fetch(effectiveProxyUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${keyToUse}`,
+            },
+            body: JSON.stringify({ provider: targetProv, action: 'models' }),
+          });
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => null);
+            const detail = errJson?.error || `HTTP ${res.status}`;
+            throw new Error(detail);
+          }
+          const payload = await res.json();
+          const ranked = filterAndRankProviderModels(targetProv, payload?.models || payload) as AvailableModel[];
+          if (ranked.length === 0) {
+            throw new Error(`No chat-capable ${PROVIDER_LABELS[targetProv]} models returned.`);
+          }
+          const chosen = pickDefaultProviderModel(
+            targetProv,
+            ranked,
+            typeof window !== 'undefined' ? readStore(window.localStorage, modelStorageKey(targetProv)) : '',
+          );
+          setModelsByProvider((prev) => ({ ...prev, [targetProv]: ranked }));
+          setSelectedModelByProvider((prev) => ({ ...prev, [targetProv]: chosen }));
+          if (typeof window !== 'undefined') writeStore(window.localStorage, modelStorageKey(targetProv), chosen);
+          return ranked;
+        } catch (err) {
+          setModelsByProvider((prev) => ({ ...prev, [targetProv]: [] }));
+          setSelectedModelByProvider((prev) => ({ ...prev, [targetProv]: '' }));
+          setAuthError(
+            `Could not load your ${PROVIDER_LABELS[targetProv]} models: ${err instanceof Error ? err.message : 'network error'}`,
+          );
+          return [];
+        } finally {
+          setModelsLoading(false);
+        }
+      }
+
+      const m = o?.mode || geminiAuthMode;
       const effectiveQuotaMode = o?.quotaMode || quotaMode;
       const proj = (o?.project ?? quotaProject).trim();
       if (m === 'oauth' && !o?.token && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
@@ -226,8 +376,8 @@ export function useChaosGoogleSession(opts: {
         return [];
       }
       if (m === 'oauth' && effectiveQuotaMode === 'user-project' && !proj) {
-        setAvailableModels([]);
-        setSelectedModel('');
+        setModelsByProvider((prev) => ({ ...prev, gemini: [] }));
+        setSelectedModelByProvider((prev) => ({ ...prev, gemini: '' }));
         return [];
       }
       setModelsLoading(true);
@@ -247,24 +397,37 @@ export function useChaosGoogleSession(opts: {
         const ranked = filterAndRankAvailableModels(await res.json()) as AvailableModel[];
         if (ranked.length === 0) throw new Error('No generateContent-capable Gemini models returned for this account.');
         const chosen = pickDefaultUserModel(ranked, readStore(window.localStorage, STORE_MODEL));
-        setAvailableModels(ranked);
-        setSelectedModel(chosen);
+        setModelsByProvider((prev) => ({ ...prev, gemini: ranked }));
+        setSelectedModelByProvider((prev) => ({ ...prev, gemini: chosen }));
         writeStore(window.localStorage, STORE_MODEL, chosen);
         return ranked;
       } catch (err) {
-        setAvailableModels([]);
-        setSelectedModel('');
+        setModelsByProvider((prev) => ({ ...prev, gemini: [] }));
+        setSelectedModelByProvider((prev) => ({ ...prev, gemini: '' }));
         setAuthError(`Could not load your Gemini models: ${err instanceof Error ? err.message : 'network error'}`);
         return [];
       } finally {
         setModelsLoading(false);
       }
     },
-    [authMode, quotaMode, quotaProject, tokenExpiresAt, buildAuthHeaders, resetOAuthSession],
+    [
+      provider,
+      volatileKeys,
+      effectiveProxyUrl,
+      geminiAuthMode,
+      quotaMode,
+      quotaProject,
+      tokenExpiresAt,
+      buildAuthHeaders,
+      resetOAuthSession,
+    ],
   );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // Proactively purge any legacy persisted raw API key from sessionStorage.
+    writeStore(window.sessionStorage, STORE_APIKEY, '');
+
     const savedClient = readStore(window.localStorage, STORE_CLIENT_ID);
     const savedProj = readStore(window.localStorage, STORE_PROJECT);
     const savedQuotaMode = readStore(window.localStorage, STORE_QUOTA_MODE);
@@ -284,16 +447,23 @@ export function useChaosGoogleSession(opts: {
         const p = JSON.parse(rawOAuth);
         if (p.accessToken && p.expiresAt > Date.now() + 15_000) {
           const proj = savedProj || p.project || '';
-          const qMode: 'user-project' | 'peruserquota' = p.quotaMode === 'peruserquota' ? 'peruserquota' : p.quotaMode === 'user-project' ? 'user-project' : defaultQuotaMode;
-          setAuthMode('oauth');
+          const qMode: 'user-project' | 'peruserquota' =
+            p.quotaMode === 'peruserquota' ? 'peruserquota' : p.quotaMode === 'user-project' ? 'user-project' : defaultQuotaMode;
+          setGeminiAuthMode('oauth');
           setAccessToken(p.accessToken);
           setTokenExpiresAt(p.expiresAt);
-          setUserEmail(p.email || 'Google Account');
+          setOauthEmail(p.email || 'Google Account');
           if (Array.isArray(p.projects)) setQuotaProjects(p.projects);
           if (proj) setQuotaProject(proj);
           setQuotaMode(qMode);
           if (qMode === 'peruserquota' || proj) {
-            void discoverAvailableModels({ token: p.accessToken, project: proj, mode: 'oauth', quotaMode: qMode });
+            void discoverAvailableModels({
+              targetProvider: 'gemini',
+              token: p.accessToken,
+              project: proj,
+              mode: 'oauth',
+              quotaMode: qMode,
+            });
           }
           return;
         }
@@ -301,13 +471,6 @@ export function useChaosGoogleSession(opts: {
         /* reset */
       }
       writeStore(window.sessionStorage, STORE_OAUTH, '');
-    }
-    const savedKey = readStore(window.sessionStorage, STORE_APIKEY);
-    if (savedKey) {
-      setAuthMode('apikey');
-      setApiKey(savedKey);
-      setUserEmail('Google AI Studio (Personal Quota)');
-      void discoverAvailableModels({ key: savedKey, mode: 'apikey' });
     }
   }, [configuredQuotaMode]);
 
@@ -364,20 +527,28 @@ export function useChaosGoogleSession(opts: {
                 /* manual entry */
               }
             }
-            setAuthMode('oauth');
+            setGeminiAuthMode('oauth');
             setAccessToken(token);
             setTokenExpiresAt(expiresAt);
-            setApiKey('');
-            setUserEmail(email);
+            setVolatileKeys((prev) => ({ ...prev, gemini: '' }));
+            setOauthEmail(email);
             setQuotaProjects(projects);
             if (activeProj) {
               setQuotaProject(activeProj);
               writeStore(window.localStorage, STORE_PROJECT, activeProj);
             }
-            writeStore(window.sessionStorage, STORE_APIKEY, '');
             writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ accessToken: token, expiresAt, email, project: activeProj, projects, quotaMode }));
-            if (quotaMode === 'peruserquota' || activeProj) await discoverAvailableModels({ token, project: activeProj, mode: 'oauth', quotaMode });
-            else setAuthError('Signed in with Google. Enter your Google AI Studio / Cloud project ID below to use your quota.');
+            if (quotaMode === 'peruserquota' || activeProj) {
+              await discoverAvailableModels({
+                targetProvider: 'gemini',
+                token,
+                project: activeProj,
+                mode: 'oauth',
+                quotaMode,
+              });
+            } else {
+              setAuthError('Signed in with Google. Enter your Google AI Studio / Cloud project ID below to use your quota.');
+            }
             setAuthBusy(false);
           },
         })
@@ -393,22 +564,24 @@ export function useChaosGoogleSession(opts: {
       e.preventDefault();
       const trimmed = apiKeyDraft.trim();
       if (!trimmed) return;
+      const targetProv = provider;
       setAuthBusy(true);
-      const models = await discoverAvailableModels({ key: trimmed, mode: 'apikey' });
+      const models = await discoverAvailableModels({ targetProvider: targetProv, key: trimmed, mode: 'apikey' });
       setAuthBusy(false);
       if (models.length > 0) {
-        setAuthMode('apikey');
-        setAccessToken('');
-        setTokenExpiresAt(0);
-        setQuotaProjects([]);
-        setApiKey(trimmed);
+        setVolatileKeys((prev) => ({ ...prev, [targetProv]: trimmed }));
         setApiKeyDraft('');
-        setUserEmail('Google AI Studio (Personal Quota)');
-        writeStore(window.sessionStorage, STORE_OAUTH, '');
-        writeStore(window.sessionStorage, STORE_APIKEY, trimmed);
+        if (targetProv === 'gemini') {
+          setGeminiAuthMode('apikey');
+          setAccessToken('');
+          setTokenExpiresAt(0);
+          setQuotaProjects([]);
+          setOauthEmail('');
+          if (typeof window !== 'undefined') writeStore(window.sessionStorage, STORE_OAUTH, '');
+        }
       }
     },
-    [apiKeyDraft, discoverAvailableModels],
+    [apiKeyDraft, provider, discoverAvailableModels],
   );
 
   const updateCustomClientId = useCallback((value: string) => {
@@ -422,7 +595,7 @@ export function useChaosGoogleSession(opts: {
       if (typeof window === 'undefined') return;
       const trimmed = value.trim();
       writeStore(window.localStorage, STORE_PROJECT, trimmed);
-      if (authMode === 'oauth') {
+      if (geminiAuthMode === 'oauth') {
         const raw = readStore(window.sessionStorage, STORE_OAUTH);
         if (raw) {
           try {
@@ -434,7 +607,7 @@ export function useChaosGoogleSession(opts: {
         }
       }
     },
-    [authMode],
+    [geminiAuthMode],
   );
 
   const updateQuotaMode = useCallback(
@@ -442,7 +615,7 @@ export function useChaosGoogleSession(opts: {
       setQuotaMode(mode);
       if (typeof window === 'undefined') return;
       writeStore(window.localStorage, STORE_QUOTA_MODE, mode);
-      if (authMode === 'oauth') {
+      if (geminiAuthMode === 'oauth') {
         const raw = readStore(window.sessionStorage, STORE_OAUTH);
         if (raw) {
           try {
@@ -454,13 +627,16 @@ export function useChaosGoogleSession(opts: {
         }
       }
     },
-    [authMode],
+    [geminiAuthMode],
   );
 
-  const updateSelectedModel = useCallback((model: string) => {
-    setSelectedModel(model);
-    if (typeof window !== 'undefined') writeStore(window.localStorage, STORE_MODEL, model);
-  }, []);
+  const updateSelectedModel = useCallback(
+    (model: string) => {
+      setSelectedModelByProvider((prev) => ({ ...prev, [provider]: model }));
+      if (typeof window !== 'undefined') writeStore(window.localStorage, modelStorageKey(provider), model);
+    },
+    [provider],
+  );
 
   const clearConversation = useCallback(() => {
     abortRef.current?.abort();
@@ -475,27 +651,34 @@ export function useChaosGoogleSession(opts: {
     abortRef.current = null;
     setSending(false);
     setStatus('');
-    if (authMode === 'oauth' && accessToken) window.google?.accounts?.oauth2?.revoke?.(accessToken);
-    setAuthMode('none');
+    setAuthError('');
+    setApiKeyDraft('');
+    if (provider !== 'gemini') {
+      setVolatileKeys((prev) => ({ ...prev, [provider]: '' }));
+      setModelsByProvider((prev) => ({ ...prev, [provider]: [] }));
+      setSelectedModelByProvider((prev) => ({ ...prev, [provider]: '' }));
+      return;
+    }
+    if (geminiAuthMode === 'oauth' && accessToken) window.google?.accounts?.oauth2?.revoke?.(accessToken);
+    setGeminiAuthMode('none');
     setAccessToken('');
     setTokenExpiresAt(0);
-    setApiKey('');
-    setUserEmail('');
+    setVolatileKeys((prev) => ({ ...prev, gemini: '' }));
+    setOauthEmail('');
     setQuotaProjects([]);
     setQuotaProject('');
-    setAvailableModels([]);
-    setSelectedModel('');
-    setAuthError('');
+    setModelsByProvider((prev) => ({ ...prev, gemini: [] }));
+    setSelectedModelByProvider((prev) => ({ ...prev, gemini: '' }));
     writeStore(window.localStorage, STORE_PROJECT, '');
     writeStore(window.sessionStorage, STORE_OAUTH, '');
     writeStore(window.sessionStorage, STORE_APIKEY, '');
-  }, [authMode, accessToken]);
+  }, [provider, geminiAuthMode, accessToken]);
 
   const sendPrompt = useCallback(
     async (rawPrompt: string) => {
       const trimmed = rawPrompt.trim();
       if (!trimmed || !canChat || !selectedModel) return false;
-      if (authMode === 'oauth' && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+      if (provider === 'gemini' && authMode === 'oauth' && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
         resetOAuthSession('Google session expired. Sign in again.');
         return false;
       }
@@ -509,8 +692,13 @@ export function useChaosGoogleSession(opts: {
         .slice(-8)
         .map(({ role, text }) => ({ role, text }));
       const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
+      const activeProvider = provider;
 
-      setTurns((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'model', text: '', sources: [], model: selectedModel }]);
+      setTurns((prev) => [
+        ...prev,
+        { role: 'user', text: trimmed },
+        { role: 'model', text: '', sources: [], model: selectedModel, provider: activeProvider },
+      ]);
       setSending(true);
       setStatus('Retrieving verified docs...');
 
@@ -529,9 +717,114 @@ export function useChaosGoogleSession(opts: {
         const publicSources: SourceItem[] = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
 
         setTurns((prev) =>
-          prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: publicSources, model: selectedModel } : turn)),
+          prev.map((turn, idx) =>
+            idx === prev.length - 1 ? { ...turn, sources: publicSources, model: selectedModel, provider: activeProvider } : turn,
+          ),
         );
         setStatus(`Synthesizing with ${activeMeta?.displayName || selectedModel}...`);
+
+        if (activeProvider !== 'gemini') {
+          const proxyRes = await fetch(effectiveProxyUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${activeVolatileKey.trim()}`,
+            },
+            body: JSON.stringify({
+              provider: activeProvider,
+              action: 'chat',
+              modelId: selectedModel,
+              message: trimmed,
+              history: priorHistory,
+              currentRoute: pathname,
+              productScope: scope,
+            }),
+            signal: controller.signal,
+          });
+
+          if (!proxyRes.ok || !proxyRes.body) {
+            const errJson = await proxyRes.json().catch(() => null);
+            const detail = errJson?.error || `HTTP ${proxyRes.status}`;
+            if (proxyRes.status === 429) {
+              throw new Error(`Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`);
+            }
+            throw new Error(detail);
+          }
+
+          const reader = proxyRes.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let currentEvent = '';
+          let emittedText = false;
+          let streamErr = '';
+
+          const processProxyLine = (rawLine: string) => {
+            const line = rawLine.trim();
+            if (!line) {
+              currentEvent = '';
+              return;
+            }
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim();
+              return;
+            }
+            if (!line.startsWith('data:')) return;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') return;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              if (currentEvent === 'sources' && Array.isArray(parsed?.sources) && parsed.sources.length > 0) {
+                setTurns((prev) =>
+                  prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: parsed.sources } : turn)),
+                );
+              } else if (currentEvent === 'status' && parsed?.phase === 'reasoning') {
+                setStatus(`Reasoning (${selectedModel})...`);
+              } else if (currentEvent === 'error' && parsed?.error) {
+                streamErr = String(parsed.error);
+              } else if ((currentEvent === 'delta' || !currentEvent) && typeof parsed?.text === 'string' && parsed.text) {
+                emittedText = true;
+                setStatus(`Streaming (${selectedModel})...`);
+                setTurns((prev) =>
+                  prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + parsed.text } : turn)),
+                );
+              }
+            } catch {
+              /* ignore keepalive */
+            }
+          };
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            for (const line of lines) processProxyLine(line);
+          }
+          buffer += decoder.decode();
+          if (buffer.trim()) {
+            for (const line of buffer.split('\n')) processProxyLine(line);
+          }
+
+          if (streamErr && !emittedText) {
+            throw new Error(streamErr);
+          }
+          if (!emittedText) {
+            setTurns((prev) =>
+              prev.map((turn, idx) =>
+                idx === prev.length - 1 && !turn.text
+                  ? {
+                      ...turn,
+                      isError: true,
+                      text: 'No answer text returned (empty response). Try rephrasing or selecting another model.',
+                    }
+                  : turn,
+              ),
+            );
+          }
+          setStatus('');
+          return true;
+        }
 
         const requestSpec = { message: trimmed, history: priorHistory, currentRoute: pathname, productScope: scope };
         const headers = { 'Content-Type': 'application/json', ...buildAuthHeaders() };
@@ -626,10 +919,11 @@ export function useChaosGoogleSession(opts: {
       } catch (err) {
         if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return false;
         setStatus('');
+        const label = PROVIDER_LABELS[activeProvider];
         setTurns((prev) =>
           prev.map((turn, idx) =>
             idx === prev.length - 1
-              ? { ...turn, isError: true, text: `Gemini request failed: ${err instanceof Error ? err.message : 'network error'}` }
+              ? { ...turn, isError: true, text: `${label} request failed: ${err instanceof Error ? err.message : 'network error'}` }
               : turn,
           ),
         );
@@ -641,10 +935,27 @@ export function useChaosGoogleSession(opts: {
         }
       }
     },
-    [authMode, tokenExpiresAt, canChat, selectedModel, turns, availableModels, chaosIndexUrl, pathname, scope, buildAuthHeaders, resetOAuthSession],
+    [
+      provider,
+      authMode,
+      tokenExpiresAt,
+      canChat,
+      selectedModel,
+      turns,
+      availableModels,
+      chaosIndexUrl,
+      effectiveProxyUrl,
+      activeVolatileKey,
+      pathname,
+      scope,
+      buildAuthHeaders,
+      resetOAuthSession,
+    ],
   );
 
   return {
+    provider,
+    setProvider,
     authMode,
     apiKeyDraft,
     setApiKeyDraft,
