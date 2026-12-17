@@ -9,6 +9,9 @@ const root = path.resolve(import.meta.dirname ?? path.dirname(new URL(import.met
 const repoRoot = path.resolve(root, '..');
 
 const {allowlistedDocsBase} = await import(pathToFileURL(path.join(repoRoot, 'scripts/run-shaft-tests.mjs')).href);
+const {parseVerifyLiveOAuthArgs} = await import(
+  pathToFileURL(path.join(repoRoot, 'scripts/verify-live-chaos-oauth.mjs')).href
+);
 const {resolveInsideRoot} = await import(pathToFileURL(path.join(repoRoot, 'scripts/generate-homepage-social-card.mjs')).href);
 const {resolveEnginePropertiesDir, resolveJavaPropertyFile} = await import(
   pathToFileURL(path.join(repoRoot, 'scripts/generate-properties-catalog.mjs')).href
@@ -27,6 +30,16 @@ assert.equal(publishedCustom, 'https://docs.automatest.org/');
 assert.throws(() => allowlistedDocsBase('https://example.com/'), /not allowlisted/);
 assert.throws(() => allowlistedDocsBase('http://169.254.169.254/latest'), /not allowlisted/);
 assert.throws(() => allowlistedDocsBase('file:///etc/passwd'), /http or https|not allowlisted|not a URL/);
+
+const defaultLiveArgs = parseVerifyLiveOAuthArgs([], {});
+assert.deepEqual(defaultLiveArgs.targets, ['https://docs.automatest.org/', 'https://shafthq.github.io/']);
+assert.equal(defaultLiveArgs.mockGis, false);
+const customLiveArgs = parseVerifyLiveOAuthArgs(['--base', 'http://localhost:3000/chaos', '--mock-gis'], {});
+assert.deepEqual(customLiveArgs.targets, ['http://127.0.0.1:3000/']);
+assert.equal(customLiveArgs.mockGis, true);
+assert.throws(() => parseVerifyLiveOAuthArgs(['--base', 'https://evil.example/'], {}), /not allowlisted/);
+assert.throws(() => parseVerifyLiveOAuthArgs(['--base=http://169.254.169.254/latest'], {}), /not allowlisted/);
+assert.throws(() => parseVerifyLiveOAuthArgs(['--unknown'], {}), /Unknown flag/);
 
 const inside = resolveInsideRoot(repoRoot, 'static/img/shaft-social-card.png');
 assert.equal(inside, path.join(repoRoot, 'static', 'img', 'shaft-social-card.png'));

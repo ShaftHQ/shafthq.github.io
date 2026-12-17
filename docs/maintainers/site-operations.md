@@ -32,8 +32,12 @@ yarn start
 
 Cloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,
 uploads `build/` through `[assets]`, and routes `/api/gemini-proxy` and
-`/api/llm-proxy` through `worker/index.js`. Set `YARN_VERSION=1.22.22` and
-`GEMINI_API_KEY` in Cloudflare environment variables; do not commit secrets.
+`/api/llm-proxy` through `worker/index.js`. Set `YARN_VERSION=1.22.22`,
+`GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, and
+`GOOGLE_OAUTH_QUOTA_MODE=user-project` in Cloudflare Workers Builds environment
+variables so the `shaft-engine` operational mirror builds with Google Sign-In
+enabled alongside GitHub Pages (never hardcode OAuth Client IDs in
+`wrangler.toml` or tracked source, and do not commit secrets).
 
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.
@@ -91,9 +95,13 @@ gh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body 
 - `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to
   `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`.
 
-Until `GOOGLE_OAUTH_CLIENT_ID` is set on the repository, the Gemini tab disables
-the **Sign in with Google** button and promotes the personal Google AI Studio
-key flow.
+If `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an
+unconfigured fork or local preview), the Gemini tab disables the **Sign in with
+Google** button and promotes the personal Google AI Studio key flow. All four
+GitHub Actions `yarn build` workflows (`deploy.yml`, `pr-build.yml`,
+`a11y-nightly.yml`, and `update-sitemap.yml`) forward
+`vars.GOOGLE_OAUTH_CLIENT_ID` and `vars.GOOGLE_OAUTH_QUOTA_MODE` so production
+deploys, PR gates, and nightly `axe-core` scans audit the enabled OAuth DOM.
 
 #### ChaosDock CSP & token isolation contract
 
@@ -126,13 +134,16 @@ After setting the repository variables, trigger and verify deployment:
 gh variable list --repo ShaftHQ/shafthq.github.io
 gh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io
 yarn test && yarn typecheck && yarn build && yarn test:playwright
+yarn verify:live-oauth
 ```
 
-Then verify on the live site (`https://docs.automatest.org/` and
-`https://shafthq.github.io/`) that opening ChaosDock (`Ctrl/Cmd+I`) shows
-**Sign in with Google** enabled on the **Gemini** tab, displays the **Gemini**,
-**OpenAI**, **Claude**, and **Grok** provider pills, and loads
-`https://accounts.google.com/gsi/client` with zero CSP or console errors.
+`yarn verify:live-oauth` runs headless Playwright Chromium against both
+`https://docs.automatest.org/` and `https://shafthq.github.io/`, opening
+ChaosDock and asserting that **Sign in with Google** is visible and enabled on
+the **Gemini** tab, `"Site Google OAuth Client ID is not configured yet."` is
+absent, all four provider pills (**Gemini**, **OpenAI**, **Claude**, **Grok**)
+render, and `https://accounts.google.com/gsi/client` loads with zero CSP or
+console errors.
 
 ## Scheduled checks
 
@@ -231,4 +242,3 @@ After a deploy that changes SEO, schema, `robots.txt`, or `llms.txt`:
 5. Spot-check homepage LD+JSON for `FAQPage`, `SoftwareApplication`, `Organization` (with Maven Central in `sameAs`), and `SoftwareSourceCode`.
 6. Spot-check one docs page for `BreadcrumbList`.
 7. Re-run AI-style queries (ChatGPT / Gemini / Perplexity / Claude / Grok) for "What is SHAFT_ENGINE test automation?" and note whether the user guide is cited.
-
