@@ -11,7 +11,7 @@ Markdown: https://docs.automatest.org/md/shaft.md
 
 # SHAFT Engine overview
 
-SHAFT Engine (`AutomatestHQ/shaft`) is an MIT-licensed unified Java 25 and agentic E2E test automation engine covering Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
+SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
 
 ![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
 
@@ -41,8 +41,8 @@ Run your test suite or verify in 3 lines of Java 25:
 
 ```java
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://shafthq.github.io/");
-driver.verifyThat().browser().title().contains("ShaftHQ");
+driver.browser().navigateToURL("https://docs.automatest.org/shaft/");
+driver.verifyThat().browser().title().contains("SHAFT Engine");
 ```
 
 ```bash
@@ -3301,7 +3301,7 @@ mvn test
 ## Playbook 2: Capture and generate a new Java 25 test
 
 ```bash
-shaft-cli --session checkout web navigate "https://shafthq.github.io/" --headless
+shaft-cli --session checkout web navigate "https://docs.automatest.org/" --headless
 shaft-cli --session checkout web snapshot
 shaft-cli --session checkout close
 ```
@@ -4563,7 +4563,7 @@ SHAFT unifies Selenium 4.54 WebDriver BiDi and Playwright 1.65.2 behind one flue
 
 ```java
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://shafthq.github.io/");
+driver.browser().navigateToURL("https://docs.automatest.org/");
 var cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName("Explore SHAFT Docs ->").build();
 driver.element().click(cta);
 driver.verifyThat().browser().url().contains("/shaft");
@@ -16971,8 +16971,8 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api.md
 
 ```java
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://shafthq.github.io/");
-driver.verifyThat().browser().title().contains("ShaftHQ");
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.verifyThat().browser().title().contains("Automatest");
 driver.quit();
 ```
 
@@ -26569,8 +26569,8 @@ public class QuickStartTest {
   @Test
   public void verifyPortalTitle() {
     var driver = new SHAFT.GUI.WebDriver();
-    driver.browser().navigateToURL("https://shafthq.github.io/");
-    driver.verifyThat().browser().title().contains("ShaftHQ");
+    driver.browser().navigateToURL("https://docs.automatest.org/");
+    driver.verifyThat().browser().title().contains("Automatest");
     driver.quit();
   }
 }

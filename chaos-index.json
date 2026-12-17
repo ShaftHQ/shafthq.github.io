@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1139,
+  "totalChunks": 1143,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -278,7 +278,7 @@
       "text": "## Related\n\n- [Add-on skill packs](/chaos/guides/addons)\n- [SHAFT Engine AI agent contract](/shaft/agents/)\n- [36 core skills catalog](/chaos/reference/skills-catalog)"
     },
     {
-      "id": "chaosengine-6ebe59382c9b",
+      "id": "chaosengine-23b393e201d9",
       "product": "chaosengine",
       "surface": "documentation",
       "status": "current",
@@ -289,11 +289,13 @@
       "mdUrl": "/md/chaos.md",
       "keywords": [
         "AutomatestHQ/chaos-engine",
+        "AutomatestHQ/shaft",
+        "AutomatestHQ/chaos-terminal",
         "Graphify",
         "MemPalace",
         "Memory"
       ],
-      "text": "# ChaosEngine overview\n\nChaosEngine (`AutomatestHQ/chaos-engine`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.\n\n:::info Disambiguation\nChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.\n:::\n\n![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)"
+      "text": "# ChaosEngine overview\n\nChaosEngine ([`AutomatestHQ/chaos-engine`](https://github.com/AutomatestHQ/chaos-engine)) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents built by [Automatest](https://www.automatest.org/) alongside [SHAFT Engine](/shaft/) (`AutomatestHQ/shaft`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.\n\n:::info Disambiguation\nChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.\n:::\n\n![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)"
     },
     {
       "id": "chaosengine-4bb51db4aba2",
@@ -3702,7 +3704,7 @@
         "< 300 ms",
         "target/ExecutionSummaryReport.html"
       ],
-      "text": "# MCP and CLI agent playbooks\n\nChoose the fastest deterministic workflow when automating or debugging a SHAFT Engine repository as an AI agent.\n\n## Playbook 1: Triage a failing CI run\n\n1. Run offline bundle analysis in stateless mode (`< 300 ms`):\n\n```bash\nshaft-cli --stateless triage target/allure-results --json\n```\n\n2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or apply verified ARIA locator fixes:\n\n```bash\nshaft-cli --stateless heal --apply\nmvn test\n```\n\n## Playbook 2: Capture and generate a new Java 25 test\n\n```bash\nshaft-cli --session checkout web navigate \"https://shafthq.github.io/\" --headless\nshaft-cli --session checkout web snapshot\nshaft-cli --session checkout close\n```"
+      "text": "# MCP and CLI agent playbooks\n\nChoose the fastest deterministic workflow when automating or debugging a SHAFT Engine repository as an AI agent.\n\n## Playbook 1: Triage a failing CI run\n\n1. Run offline bundle analysis in stateless mode (`< 300 ms`):\n\n```bash\nshaft-cli --stateless triage target/allure-results --json\n```\n\n2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or apply verified ARIA locator fixes:\n\n```bash\nshaft-cli --stateless heal --apply\nmvn test\n```\n\n## Playbook 2: Capture and generate a new Java 25 test\n\n```bash\nshaft-cli --session checkout web navigate \"https://docs.automatest.org/\" --headless\nshaft-cli --session checkout web snapshot\nshaft-cli --session checkout close\n```"
     },
     {
       "id": "shaft_engine-c4531bd656d5",
@@ -4532,7 +4534,7 @@
       "anchor": "self-healing-locators",
       "mdUrl": "/md/shaft/guides/web-testing.md",
       "keywords": [],
-      "text": "# Web testing\n\nSHAFT unifies Selenium 4.54 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.\n\n## Fluent browser and element actions\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://shafthq.github.io/\");\nvar cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName(\"Explore SHAFT Docs ->\").build();\ndriver.element().click(cta);\ndriver.verifyThat().browser().url().contains(\"/shaft\");\ndriver.quit();\n```\n\n## Self-healing locators\n\nEnable explainable locator recovery when UI markup shifts:\n\n```bash\nmvn test '-Dhealing.strategy=shaft-heal'\n```"
+      "text": "# Web testing\n\nSHAFT unifies Selenium 4.54 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.\n\n## Fluent browser and element actions\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/\");\nvar cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName(\"Explore SHAFT Docs ->\").build();\ndriver.element().click(cta);\ndriver.verifyThat().browser().url().contains(\"/shaft\");\ndriver.quit();\n```\n\n## Self-healing locators\n\nEnable explainable locator recovery when UI markup shifts:\n\n```bash\nmvn test '-Dhealing.strategy=shaft-heal'\n```"
     },
     {
       "id": "shaft_engine-de73ec7c3250",
@@ -4548,17 +4550,19 @@
       "text": "## Deep-dive references\n\n- [BrowserActions Java API](/shaft/reference/java-api/browser-actions)\n- [ElementActions Java API](/shaft/reference/java-api/element-actions)\n- [NetworkActions BiDi API](/shaft/reference/java-api/network-actions)\n- [Playwright backend guide](/shaft/reference/actions/GUI/Playwright_Backend)\n- [Locators and self-healing reference](/shaft/reference/actions/GUI/Locators_And_Self_Healing)\n\n## Related\n\n- [First test to Allure report](/shaft/walkthroughs/first-test-to-allure-report)\n- [Mobile and Flutter testing](/shaft/guides/mobile-and-flutter)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
-      "id": "shaft_engine-43375703de1f",
+      "id": "shaft_engine-1254feb9c7d0",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
       "title": "SHAFT Engine — Unified Java 25 & Agentic E2E Test Automation",
-      "heading": "Current baseline",
+      "heading": "SHAFT Engine overview",
       "route": "/shaft",
-      "anchor": "current-baseline",
+      "anchor": "",
       "mdUrl": "/md/shaft.md",
       "keywords": [
         "AutomatestHQ/shaft",
+        "AutomatestHQ/chaos-engine",
+        "AutomatestHQ/chaos-terminal",
         "Selenium 4.54 BiDi",
         "Playwright 1.65.2",
         "Appium 11.1.0",
@@ -4571,15 +4575,29 @@
         "SikuliX",
         "OCR",
         "3.33.0",
-        "ExecutionSummaryReport",
+        "ExecutionSummaryReport"
+      ],
+      "text": "# SHAFT Engine overview\n\nSHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.\n\n![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)"
+    },
+    {
+      "id": "shaft_engine-26b5b456a348",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "SHAFT Engine — Unified Java 25 & Agentic E2E Test Automation",
+      "heading": "Add SHAFT BOM to Maven",
+      "route": "/shaft",
+      "anchor": "add-shaft-bom-to-maven",
+      "mdUrl": "/md/shaft.md",
+      "keywords": [
         "10.4.20261127",
         "25",
         "3.9+"
       ],
-      "text": "# SHAFT Engine overview\n\nSHAFT Engine (`AutomatestHQ/shaft`) is an MIT-licensed unified Java 25 and agentic E2E test automation engine covering Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.\n\n![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)\n\n## Current baseline\n\n- SHAFT Engine: `10.4.20261127`\n- Java: `25`\n- Maven: `3.9+`"
+      "text": "## Current baseline\n\n- SHAFT Engine: `10.4.20261127`\n- Java: `25`\n- Maven: `3.9+`\n\n## Add SHAFT BOM to Maven\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261127</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```\n\nRun your test suite or verify in 3 lines of Java 25:\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/shaft/\");\ndriver.verifyThat().browser().title().contains(\"SHAFT Engine\");\n```\n\n```bash\nmvn test\n```"
     },
     {
-      "id": "shaft_engine-330168f80146",
+      "id": "shaft_engine-9269b94e5ddb",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -4589,7 +4607,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft.md",
       "keywords": [],
-      "text": "## Add SHAFT BOM to Maven\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261127</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```\n\nRun your test suite or verify in 3 lines of Java 25:\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://shafthq.github.io/\");\ndriver.verifyThat().browser().title().contains(\"ShaftHQ\");\n```\n\n```bash\nmvn test\n```\n\n## Related\n\n- [First test to Allure report walkthrough](/shaft/walkthroughs/first-test-to-allure-report)\n- [Upgrade an existing suite](/shaft/start/quick-start#existing-project-upgrade)\n- [20-facade Java 25 API reference](/shaft/reference/java-api/)\n- [Interactive properties generator](/shaft/reference/properties/)\n- [Single-page AI agent contract](/shaft/agents/)"
+      "text": "## Related\n\n- [First test to Allure report walkthrough](/shaft/walkthroughs/first-test-to-allure-report)\n- [Upgrade an existing suite](/shaft/start/quick-start#existing-project-upgrade)\n- [20-facade Java 25 API reference](/shaft/reference/java-api/)\n- [Interactive properties generator](/shaft/reference/properties/)\n- [Single-page AI agent contract](/shaft/agents/)"
     },
     {
       "id": "shaft_engine-e9c74bf63cda",
@@ -12335,7 +12353,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api.md",
       "keywords": [],
-      "text": "## Quick usage example\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://shafthq.github.io/\");\ndriver.verifyThat().browser().title().contains(\"ShaftHQ\");\ndriver.quit();\n```\n\n## Related\n\n- [Properties reference and generator](/shaft/reference/properties/)\n- [MCP tools reference](/shaft/reference/mcp-tools)\n- [SHAFT CLI reference](/shaft/reference/cli-commands)"
+      "text": "## Quick usage example\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/\");\ndriver.verifyThat().browser().title().contains(\"Automatest\");\ndriver.quit();\n```\n\n## Related\n\n- [Properties reference and generator](/shaft/reference/properties/)\n- [MCP tools reference](/shaft/reference/mcp-tools)\n- [SHAFT CLI reference](/shaft/reference/cli-commands)"
     },
     {
       "id": "shaft_engine-f5e462044d59",
@@ -19023,7 +19041,7 @@
         "target/ExecutionSummaryReport.html",
         "allure serve target/allure-results"
       ],
-      "text": "## Step 2: Write a 3-line test\n\n```java\nimport com.shaft.driver.SHAFT;\nimport org.testng.annotations.Test;\n\npublic class QuickStartTest {\n  @Test\n  public void verifyPortalTitle() {\n    var driver = new SHAFT.GUI.WebDriver();\n    driver.browser().navigateToURL(\"https://shafthq.github.io/\");\n    driver.verifyThat().browser().title().contains(\"ShaftHQ\");\n    driver.quit();\n  }\n}\n```\n\n## Step 3: Run and inspect evidence\n\n```bash\nmvn test\n```\n\nOpen `target/ExecutionSummaryReport.html` or run `allure serve target/allure-results` to review step screenshots, video, and network traces.\n\n## Related\n\n- [Upgrade an existing Selenium suite](/shaft/walkthroughs/upgrade-existing-selenium-suite)\n- [Maven and JDK 25 installation](/shaft/install/maven-and-jdk25)\n- [Web testing guide](/shaft/guides/web-testing)\n- [20-facade Java 25 API reference](/shaft/reference/java-api/)"
+      "text": "## Step 2: Write a 3-line test\n\n```java\nimport com.shaft.driver.SHAFT;\nimport org.testng.annotations.Test;\n\npublic class QuickStartTest {\n  @Test\n  public void verifyPortalTitle() {\n    var driver = new SHAFT.GUI.WebDriver();\n    driver.browser().navigateToURL(\"https://docs.automatest.org/\");\n    driver.verifyThat().browser().title().contains(\"Automatest\");\n    driver.quit();\n  }\n}\n```\n\n## Step 3: Run and inspect evidence\n\n```bash\nmvn test\n```\n\nOpen `target/ExecutionSummaryReport.html` or run `allure serve target/allure-results` to review step screenshots, video, and network traces.\n\n## Related\n\n- [Upgrade an existing Selenium suite](/shaft/walkthroughs/upgrade-existing-selenium-suite)\n- [Maven and JDK 25 installation](/shaft/install/maven-and-jdk25)\n- [Web testing guide](/shaft/guides/web-testing)\n- [20-facade Java 25 API reference](/shaft/reference/java-api/)"
     },
     {
       "id": "shaft_engine-90df58901d7c",
@@ -20211,6 +20229,7 @@
       "anchor": "local-development",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
+        "shafthq.github.io",
         "/api/gemini-proxy",
         "wrangler.toml",
         "yarn build",
@@ -20220,9 +20239,9 @@
         "YARN_VERSION=1.22.22",
         "GEMINI_API_KEY",
         ".github/workflows/deploy.yml",
-        "https://shafthq.github.io/"
+        "https://docs.automatest.org/"
       ],
-      "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[shafthq.github.io](https://shafthq.github.io).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` backend API that AutoBot calls from the browser and can also\nserve the same static build as an operational mirror. Do not change Squarespace\nDNS for this GitHub Pages recovery path.\n\n## Local development\n\nUse Node.js 20 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` through\n`worker/index.js`. Set `YARN_VERSION=1.22.22` and `GEMINI_API_KEY` in\nCloudflare environment variables; do not commit secrets.\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://shafthq.github.io/`."
+      "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` preserved under Option A).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` backend API that AutoBot calls from the browser and can also\nserve the same static build as an operational mirror. Do not change Squarespace\nDNS for this GitHub Pages recovery path.\n\n## Local development\n\nUse Node.js 20 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` through\n`worker/index.js`. Set `YARN_VERSION=1.22.22` and `GEMINI_API_KEY` in\nCloudflare environment variables; do not commit secrets.\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://docs.automatest.org/`."
     },
     {
       "id": "ecosystem_shared-7a75f0210a7d",
@@ -20236,18 +20255,96 @@
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
         "ChaosDock",
+        "client_secret",
         "GOOGLE_OAUTH_CLIENT_ID",
         "*.apps.googleusercontent.com",
+        "generativelanguage.googleapis.com",
+        "cloudresourcemanager.googleapis.com",
+        "https://docs.automatest.org/",
+        "Automatest / ChaosDock",
+        "Testing",
+        "https://docs.automatest.org",
         "https://shafthq.github.io",
         "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "yarn serve",
+        "initTokenClient"
+      ],
+      "text": "### ChaosDock OAuth configuration\n\n`ChaosDock` connects directly from the visitor's browser to Google's Gemini\nAPI using per-user Google Identity Services (GIS) OAuth 2.0 or a personal\nGoogle AI Studio key. Configure the public OAuth Web Client ID via GitHub\nActions **repository variables** (never repository secrets, and never store a\n`client_secret` — GIS browser token clients do not use one):\n\n```bash\ngh variable set GOOGLE_OAUTH_CLIENT_ID --repo ShaftHQ/shafthq.github.io --body \"<client-id>.apps.googleusercontent.com\"\ngh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body \"user-project\"\n```\n\n- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application\n  Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated\n  ChaosDock GCP project with:\n  - **Enabled Google Cloud APIs**: **Generative Language API**\n    (`generativelanguage.googleapis.com`) and **Cloud Resource Manager API**\n    (`cloudresourcemanager.googleapis.com`).\n  - **OAuth Consent Screen**: **External** user type, verified homepage\n    (`https://docs.automatest.org/`), privacy/support links, app branding\n    (`Automatest / ChaosDock`), and **Production** publishing status (so\n    public visitors are not capped by the 100-test-user `Testing` limit).\n  - **Authorized JavaScript Origins**: `https://docs.automatest.org`,\n    `https://shafthq.github.io`, `http://localhost:3000`, and\n    `http://127.0.0.1:3000` (for Playwright/local `yarn serve`).\n  - **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`"
+    },
+    {
+      "id": "ecosystem_shared-1a70925c74b1",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "ChaosDock OAuth configuration",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "chaosdock-oauth-configuration",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
         "GOOGLE_OAUTH_QUOTA_MODE",
         "user-project",
         "generative-language.retriever",
+        "cloudplatformprojects.readonly",
+        "openid email profile",
+        "gen-lang-client-*",
         "x-goog-user-project",
         "peruserquota",
-        "generative-language.peruserquota"
+        "generative-language.peruserquota",
+        "GOOGLE_OAUTH_CLIENT_ID"
       ],
-      "text": "### ChaosDock OAuth configuration\n\n`ChaosDock` connects directly from the visitor's browser to Google's Gemini\nAPI using per-user Google Identity Services OAuth 2.0 or a personal Google AI\nStudio key. Configure the public OAuth Web Client ID via GitHub Actions\nrepository variables (never secrets, since OAuth Client IDs are embedded in\nclient JS):\n\n- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Client ID\n  (`*.apps.googleusercontent.com`) with Authorized JavaScript Origins\n  `https://shafthq.github.io` and `http://localhost:3000`, and **Generative\n  Language API** + **Cloud Resource Manager API** enabled.\n- `GOOGLE_OAUTH_QUOTA_MODE`: Set to `user-project` (default; uses\n  `generative-language.retriever` + `x-goog-user-project`) or `peruserquota`\n  (allowlisted `generative-language.peruserquota` scope).\n\nUntil `GOOGLE_OAUTH_CLIENT_ID` is set on the repository, the site disables the\n**Sign in with Google** button and promotes the personal Google AI Studio key\nflow."
+      "text": "popup flow unless a PKCE redirect flow is added later.\n- `GOOGLE_OAUTH_QUOTA_MODE`:\n  - `user-project` *(recommended initial default)*: Requests\n    `generative-language.retriever`, `cloudplatformprojects.readonly`, and\n    `openid email profile`, auto-selecting an active `gen-lang-client-*` project\n    via `x-goog-user-project`. Works immediately for any visitor without\n    Google allowlisting.\n  - `peruserquota` *(upgrade path)*: Requests `generative-language.peruserquota`\n    plus `openid email profile` once the GCP project is explicitly allowlisted\n    by Google.\n\nUntil `GOOGLE_OAUTH_CLIENT_ID` is set on the repository, the site disables the\n**Sign in with Google** button and promotes the personal Google AI Studio key\nflow."
+    },
+    {
+      "id": "ecosystem_shared-22a254436831",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "ChaosDock CSP & token isolation contract",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "chaosdock-csp-token-isolation-contract",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
+        "<meta http-equiv=\"Content-Security-Policy\">",
+        "src/components/Chaos/useChaosGoogleSession.ts",
+        "script-src",
+        "script-src-elem",
+        "https://accounts.google.com/gsi/client",
+        "connect-src",
+        "https://openidconnect.googleapis.com/v1/userinfo",
+        "https://generativelanguage.googleapis.com/v1beta",
+        "https://accounts.google.com",
+        "frame-src",
+        "shafthq.chaos.google_oauth_v1",
+        "shafthq.chaos.google_apikey_v1",
+        "sessionStorage",
+        "localStorage",
+        "/api/gemini-proxy",
+        "/api/chaos-chat",
+        "gsi/client",
+        "ensureGisScript()"
+      ],
+      "text": "#### ChaosDock CSP & token isolation contract\n\nAny CSP header, `<meta http-equiv=\"Content-Security-Policy\">`, or Cloudflare\nrule deployed in front of the site must permit the exact GIS and Gemini\nendpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:\n\n- `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`\n- `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,\n  `https://cloudresourcemanager.googleapis.com/v1/projects`,\n  `https://generativelanguage.googleapis.com/v1beta`, and\n  `https://accounts.google.com`\n- `frame-src`: `https://accounts.google.com`\n\nOAuth access tokens (`shafthq.chaos.google_oauth_v1`) and personal AI Studio\nkeys (`shafthq.chaos.google_apikey_v1`) stay strictly in browser\n`sessionStorage`, are never logged or written to `localStorage`, and are never\nforwarded to `/api/gemini-proxy` or `/api/chaos-chat` during browser-direct\nsessions. If a content blocker blocks `gsi/client`, `ensureGisScript()` resets\nand surfaces a graceful fallback alert promoting the AI Studio key flow."
+    },
+    {
+      "id": "ecosystem_shared-0588ebfaaa8a",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "Post-provisioning verification",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "post-provisioning-verification",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
+        "https://docs.automatest.org/",
+        "https://shafthq.github.io/",
+        "Ctrl/Cmd+I",
+        "https://accounts.google.com/gsi/client"
+      ],
+      "text": "#### Post-provisioning verification\n\nAfter setting the repository variables, trigger and verify deployment:\n\n```bash\ngh variable list --repo ShaftHQ/shafthq.github.io\ngh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io\nyarn test && yarn typecheck && yarn build && yarn test:playwright\n```\n\nThen verify on the live site (`https://docs.automatest.org/` and\n`https://shafthq.github.io/`) that opening ChaosDock (`Ctrl/Cmd+I`) shows\n**Sign in with Google** enabled, `\"Site Google OAuth Client ID is not configured yet.\"`\nis absent, and `https://accounts.google.com/gsi/client` loads with zero CSP or\nconsole errors."
     },
     {
       "id": "ecosystem_shared-8d0927adf605",
@@ -20281,9 +20378,9 @@
       "anchor": "egypt-accessibility",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "https://shafthq.github.io/"
+        "https://docs.automatest.org/"
       ],
-      "text": "## Egypt accessibility\n\nIf Egyptian users cannot open the guide, test both providers before changing\nsite code:\n\n```bash\ncurl -4 -I https://shafthq.github.io/\ncurl -4 -I https://shaft-engine.mohab-mohieeldeen.workers.dev/autobot-index.json\ncurl -4 -i -X OPTIONS https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy \\\n  -H \"Origin: https://shafthq.github.io\" \\\n  -H \"Access-Control-Request-Method: POST\" \\\n  -H \"Access-Control-Request-Headers: content-type\"\n```\n\nOn 2026-06-23, Cairo probes on Link Egypt timed out against Netlify while\nCloudflare and GitHub Pages returned HTTP 200. The recovery path is to keep\nusers on `https://shafthq.github.io/` and let AutoBot call the Cloudflare Worker\nAPI with CORS enabled for that origin."
+      "text": "## Egypt accessibility\n\nIf Egyptian users cannot open the guide, test both providers before changing\nsite code:\n\n```bash\ncurl -4 -I https://docs.automatest.org/\ncurl -4 -I https://shaft-engine.mohab-mohieeldeen.workers.dev/autobot-index.json\ncurl -4 -i -X OPTIONS https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy \\\n  -H \"Origin: https://docs.automatest.org\" \\\n  -H \"Access-Control-Request-Method: POST\" \\\n  -H \"Access-Control-Request-Headers: content-type\"\n```\n\nOn 2026-06-23, Cairo probes on Link Egypt timed out against Netlify while\nCloudflare and GitHub Pages returned HTTP 200. The recovery path is to keep\nusers on `https://docs.automatest.org/` and let AutoBot call the Cloudflare Worker\nAPI with CORS enabled for that origin."
     },
     {
       "id": "ecosystem_shared-a67ce9d70c5a",
@@ -20350,9 +20447,9 @@
         "llms.txt",
         "<head>",
         "msvalidate.01",
-        "https://shafthq.github.io/robots.txt",
+        "https://docs.automatest.org/robots.txt",
         "/assets/",
-        "https://shafthq.github.io/llms.txt",
+        "https://docs.automatest.org/llms.txt",
         "llms-full.txt",
         "/search",
         "noindex",
@@ -20364,7 +20461,7 @@
         "SoftwareSourceCode",
         "BreadcrumbList"
       ],
-      "text": "## AI / search visibility\n\nAfter a deploy that changes SEO, schema, `robots.txt`, or `llms.txt`:\n\n1. Confirm homepage `<head>` still has `msvalidate.01` (Bing Webmaster) and `https://shafthq.github.io/robots.txt` still Allows GPTBot, OAI-SearchBot, ChatGPT-User, Google-Extended, PerplexityBot, ClaudeBot, Claude-SearchBot, Applebot-Extended, and bingbot (and still Disallows `/assets/`).\n2. Confirm `https://shafthq.github.io/llms.txt` and `llms-full.txt` return HTTP 200.\n3. Confirm `/search` HTML has `noindex` and is absent from `sitemap.xml`.\n4. Confirm an unknown path returns HTTP 404 with `noindex`.\n5. Spot-check homepage LD+JSON for `FAQPage`, `SoftwareApplication`, `Organization` (with Maven Central in `sameAs`), and `SoftwareSourceCode`.\n6. Spot-check one docs page for `BreadcrumbList`.\n7. Re-run AI-style queries (ChatGPT / Gemini / Perplexity / Claude / Grok) for \"What is SHAFT_ENGINE test automation?\" and note whether the user guide is cited."
+      "text": "## AI / search visibility\n\nAfter a deploy that changes SEO, schema, `robots.txt`, or `llms.txt`:\n\n1. Confirm homepage `<head>` still has `msvalidate.01` (Bing Webmaster) and `https://docs.automatest.org/robots.txt` still Allows GPTBot, OAI-SearchBot, ChatGPT-User, Google-Extended, PerplexityBot, ClaudeBot, Claude-SearchBot, Applebot-Extended, and bingbot (and still Disallows `/assets/`).\n2. Confirm `https://docs.automatest.org/llms.txt` and `llms-full.txt` return HTTP 200.\n3. Confirm `/search` HTML has `noindex` and is absent from `sitemap.xml`.\n4. Confirm an unknown path returns HTTP 404 with `noindex`.\n5. Spot-check homepage LD+JSON for `FAQPage`, `SoftwareApplication`, `Organization` (with Maven Central in `sameAs`), and `SoftwareSourceCode`.\n6. Spot-check one docs page for `BreadcrumbList`.\n7. Re-run AI-style queries (ChatGPT / Gemini / Perplexity / Claude / Grok) for \"What is SHAFT_ENGINE test automation?\" and note whether the user guide is cited."
     },
     {
       "id": "ecosystem_shared-51f854df8079",

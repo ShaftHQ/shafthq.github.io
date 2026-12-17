@@ -27,7 +27,7 @@ mvn test
 ## Playbook 2: Capture and generate a new Java 25 test
 
 ```bash
-shaft-cli --session checkout web navigate "https://shafthq.github.io/" --headless
+shaft-cli --session checkout web navigate "https://docs.automatest.org/" --headless
 shaft-cli --session checkout web snapshot
 shaft-cli --session checkout close
 ```

@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Engine overview
 
-SHAFT Engine (`AutomatestHQ/shaft`) is an MIT-licensed unified Java 25 and agentic E2E test automation engine covering Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
+SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
 
 ![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
 
@@ -37,8 +37,8 @@ Run your test suite or verify in 3 lines of Java 25:
 
 ```java
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://shafthq.github.io/");
-driver.verifyThat().browser().title().contains("ShaftHQ");
+driver.browser().navigateToURL("https://docs.automatest.org/shaft/");
+driver.verifyThat().browser().title().contains("SHAFT Engine");
 ```
 
 ```bash

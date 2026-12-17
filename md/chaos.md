@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # ChaosEngine overview
 
-ChaosEngine (`AutomatestHQ/chaos-engine`) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
+ChaosEngine ([`AutomatestHQ/chaos-engine`](https://github.com/AutomatestHQ/chaos-engine)) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents built by [Automatest](https://www.automatest.org/) alongside [SHAFT Engine](/shaft/) (`AutomatestHQ/shaft`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.
 
 :::info Disambiguation
 ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.
