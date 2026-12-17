@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CHAOS_GIS_ENDPOINTS,
   buildUserGeminiPayload,
   extractNonThoughtTextFromCandidate,
   filterAndRankAvailableModels,
@@ -64,10 +65,11 @@ declare global {
   }
 }
 
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const GOOGLE_USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
-const GOOGLE_PROJECTS_URL = 'https://cloudresourcemanager.googleapis.com/v1/projects?filter=lifecycleState%3AACTIVE';
-const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
+const GEMINI_API_BASE = CHAOS_GIS_ENDPOINTS.connect[2];
+const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect[0];
+const GOOGLE_PROJECTS_URL = `${CHAOS_GIS_ENDPOINTS.connect[1]}?filter=lifecycleState%3AACTIVE`;
+const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
+const GIS_LOAD_TIMEOUT_MS = 15_000;
 
 export const STORE_OAUTH = 'shafthq.chaos.google_oauth_v1';
 export const STORE_APIKEY = 'shafthq.chaos.google_apikey_v1';
@@ -90,12 +92,25 @@ function ensureGisScript(): Promise<void> {
     }
     if (existing) existing.remove();
     const s = document.createElement('script');
+    let settled = false;
+    const timer = window.setTimeout(() => fail(), GIS_LOAD_TIMEOUT_MS);
+    const cleanup = () => window.clearTimeout(timer);
     const fail = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
       gisPromise = null;
       s.remove();
       reject(new Error('Unable to load Google Identity Services (check network or content blocker).'));
     };
     s.addEventListener('load', () => {
+      if (settled) return;
+      if (!window.google?.accounts?.oauth2?.initTokenClient) {
+        fail();
+        return;
+      }
+      settled = true;
+      cleanup();
       s.dataset.loaded = '1';
       resolve();
     }, { once: true });
@@ -103,6 +118,7 @@ function ensureGisScript(): Promise<void> {
     s.src = GIS_SCRIPT_SRC;
     s.async = true;
     s.defer = true;
+    s.referrerPolicy = 'strict-origin-when-cross-origin';
     document.head.appendChild(s);
   });
   return gisPromise;
@@ -170,6 +186,9 @@ export function useChaosGoogleSession(opts: {
   const canChat = isAuthenticated && !needsQuotaProject && Boolean(selectedModel) && !sending;
 
   const resetOAuthSession = useCallback((message: string) => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSending(false);
     setAuthMode('none');
     setAccessToken('');
     setTokenExpiresAt(0);
@@ -294,9 +313,9 @@ export function useChaosGoogleSession(opts: {
 
   const handleGoogleSignIn = useCallback(async () => {
     setAuthError('');
-    if (!effectiveClientId) {
+    if (!effectiveClientId || /\s/.test(effectiveClientId)) {
       setShowAdvancedAuth(true);
-      setAuthError('Configure a Google OAuth Web Client ID below (or connect with your Google AI Studio key).');
+      setAuthError('Configure a valid Google OAuth Web Client ID below (or connect with your Google AI Studio key).');
       return;
     }
     setAuthBusy(true);

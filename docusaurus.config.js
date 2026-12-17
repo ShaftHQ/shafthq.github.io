@@ -49,8 +49,11 @@ async function createConfigAsync() {
     deploymentBranch: 'gh-pages',
     baseUrlIssueBanner: false,
     customFields: {
-      googleOAuthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
-      googleOAuthQuotaMode: process.env.GOOGLE_OAUTH_QUOTA_MODE || 'user-project',
+      googleOAuthClientId: (process.env.GOOGLE_OAUTH_CLIENT_ID || '').trim(),
+      googleOAuthQuotaMode:
+        (process.env.GOOGLE_OAUTH_QUOTA_MODE || '').trim() === 'peruserquota'
+          ? 'peruserquota'
+          : 'user-project',
     },
     onBrokenLinks: 'throw',
     onBrokenAnchors: 'throw',

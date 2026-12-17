@@ -41,22 +41,80 @@ canonical public guide at `https://docs.automatest.org/`.
 ### ChaosDock OAuth configuration
 
 `ChaosDock` connects directly from the visitor's browser to Google's Gemini
-API using per-user Google Identity Services OAuth 2.0 or a personal Google AI
-Studio key. Configure the public OAuth Web Client ID via GitHub Actions
-repository variables (never secrets, since OAuth Client IDs are embedded in
-client JS):
+API using per-user Google Identity Services (GIS) OAuth 2.0 or a personal
+Google AI Studio key. Configure the public OAuth Web Client ID via GitHub
+Actions **repository variables** (never repository secrets, and never store a
+`client_secret` — GIS browser token clients do not use one):
 
-- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Client ID
-  (`*.apps.googleusercontent.com`) with Authorized JavaScript Origins
-  `https://docs.automatest.org`, `https://shafthq.github.io`, and `http://localhost:3000`, and **Generative
-  Language API** + **Cloud Resource Manager API** enabled.
-- `GOOGLE_OAUTH_QUOTA_MODE`: Set to `user-project` (default; uses
-  `generative-language.retriever` + `x-goog-user-project`) or `peruserquota`
-  (allowlisted `generative-language.peruserquota` scope).
+```bash
+gh variable set GOOGLE_OAUTH_CLIENT_ID --repo ShaftHQ/shafthq.github.io --body "<client-id>.apps.googleusercontent.com"
+gh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body "user-project"
+```
+
+- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application
+  Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated
+  ChaosDock GCP project with:
+  - **Enabled Google Cloud APIs**: **Generative Language API**
+    (`generativelanguage.googleapis.com`) and **Cloud Resource Manager API**
+    (`cloudresourcemanager.googleapis.com`).
+  - **OAuth Consent Screen**: **External** user type, verified homepage
+    (`https://docs.automatest.org/`), privacy/support links, app branding
+    (`Automatest / ChaosDock`), and **Production** publishing status (so
+    public visitors are not capped by the 100-test-user `Testing` limit).
+  - **Authorized JavaScript Origins**: `https://docs.automatest.org`,
+    `https://shafthq.github.io`, `http://localhost:3000`, and
+    `http://127.0.0.1:3000` (for Playwright/local `yarn serve`).
+  - **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`
+    popup flow unless a PKCE redirect flow is added later.
+- `GOOGLE_OAUTH_QUOTA_MODE`:
+  - `user-project` *(recommended initial default)*: Requests
+    `generative-language.retriever`, `cloudplatformprojects.readonly`, and
+    `openid email profile`, auto-selecting an active `gen-lang-client-*` project
+    via `x-goog-user-project`. Works immediately for any visitor without
+    Google allowlisting.
+  - `peruserquota` *(upgrade path)*: Requests `generative-language.peruserquota`
+    plus `openid email profile` once the GCP project is explicitly allowlisted
+    by Google.
 
 Until `GOOGLE_OAUTH_CLIENT_ID` is set on the repository, the site disables the
 **Sign in with Google** button and promotes the personal Google AI Studio key
 flow.
+
+#### ChaosDock CSP & token isolation contract
+
+Any CSP header, `<meta http-equiv="Content-Security-Policy">`, or Cloudflare
+rule deployed in front of the site must permit the exact GIS and Gemini
+endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:
+
+- `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`
+- `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,
+  `https://cloudresourcemanager.googleapis.com/v1/projects`,
+  `https://generativelanguage.googleapis.com/v1beta`, and
+  `https://accounts.google.com`
+- `frame-src`: `https://accounts.google.com`
+
+OAuth access tokens (`shafthq.chaos.google_oauth_v1`) and personal AI Studio
+keys (`shafthq.chaos.google_apikey_v1`) stay strictly in browser
+`sessionStorage`, are never logged or written to `localStorage`, and are never
+forwarded to `/api/gemini-proxy` or `/api/chaos-chat` during browser-direct
+sessions. If a content blocker blocks `gsi/client`, `ensureGisScript()` resets
+and surfaces a graceful fallback alert promoting the AI Studio key flow.
+
+#### Post-provisioning verification
+
+After setting the repository variables, trigger and verify deployment:
+
+```bash
+gh variable list --repo ShaftHQ/shafthq.github.io
+gh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io
+yarn test && yarn typecheck && yarn build && yarn test:playwright
+```
+
+Then verify on the live site (`https://docs.automatest.org/` and
+`https://shafthq.github.io/`) that opening ChaosDock (`Ctrl/Cmd+I`) shows
+**Sign in with Google** enabled, `"Site Google OAuth Client ID is not configured yet."`
+is absent, and `https://accounts.google.com/gsi/client` loads with zero CSP or
+console errors.
 
 ## Scheduled checks
 

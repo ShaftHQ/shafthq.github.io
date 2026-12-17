@@ -86,8 +86,12 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
           await expect(dialog).toBeVisible();
           const googleBtn = dialog.getByRole('button', {name: /Sign in with Google/});
           await expect(googleBtn).toBeVisible();
-          await expect(googleBtn).toBeDisabled();
-          await expect(dialog.getByPlaceholder('AIza...')).toBeVisible();
+          if (await googleBtn.isDisabled()) {
+            await expect(dialog.getByText(/Site Google OAuth Client ID is not configured yet\./)).toBeVisible();
+            await expect(dialog.getByPlaceholder('AIza...')).toBeVisible();
+          } else {
+            await expect(dialog.getByText(/Site Google OAuth Client ID is not configured yet\./)).toBeHidden();
+          }
           const dialogBox = await dialog.boundingBox();
           expect(dialogBox).not.toBeNull();
           expect(dialogBox.x).toBeGreaterThanOrEqual(0);
@@ -327,7 +331,11 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await page.keyboard.press('Shift+Tab');
     expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
 
-    await dialog.getByLabel(/Personal Google AI Studio Key/).fill(testKey);
+    const apiKeyInput = dialog.getByLabel(/Personal Google AI Studio Key/);
+    if (!(await apiKeyInput.isVisible())) {
+      await dialog.locator('summary', {hasText: /Use Google AI Studio key/}).click();
+    }
+    await apiKeyInput.fill(testKey);
     await dialog.getByRole('button', {name: 'Connect'}).click();
     await expect(dialog.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
 
@@ -335,6 +343,146 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog).toBeHidden();
     await expect(launcher).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  });
+
+  test('ensureGisScript() surfaces graceful fallback when accounts.google.com/gsi/client is blocked and recovers on retry (#1247)', async ({page}) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'shafthq.chaos.google_client_id_v1',
+        '1234567890-mockclient.apps.googleusercontent.com',
+      );
+    });
+
+    let gisMode = 'abort';
+    await page.route('https://accounts.google.com/gsi/client', async (route) => {
+      if (gisMode === 'abort') {
+        await route.abort('blockedbyclient');
+        return;
+      }
+      if (gisMode === 'empty') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: '/* content-blocker empty stub */',
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: `window.google = { accounts: { oauth2: { initTokenClient(cfg) { return { requestAccessToken() { cfg.callback({ access_token: 'ya29.recovered_token', expires_in: 3600 }); } }; } } } };`,
+      });
+    });
+
+    await page.route('https://openidconnect.googleapis.com/v1/userinfo', async (route) => {
+      await route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({email: 'recovered@example.com'})});
+    });
+    await page.route('https://cloudresourcemanager.googleapis.com/v1/projects**', async (route) => {
+      await route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({projects: [{projectId: 'gen-lang-client-100', name: 'AI Studio', lifecycleState: 'ACTIVE'}]})});
+    });
+    await page.route('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({models: [{name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536}]}),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    const signInBtn = dialog.getByRole('button', {name: 'Sign in with Google'});
+    await expect(signInBtn).toBeEnabled();
+
+    await signInBtn.click();
+    await expect(dialog.getByRole('alert')).toContainText('Unable to load Google Identity Services (check network or content blocker).');
+    await expect(signInBtn).toBeEnabled();
+
+    gisMode = 'empty';
+    await signInBtn.click();
+    await expect(dialog.getByRole('alert')).toContainText('Unable to load Google Identity Services (check network or content blocker).');
+    await expect(signInBtn).toBeEnabled();
+
+    gisMode = 'ok';
+    await signInBtn.click();
+    await expect(dialog.getByText(/recovered@example\.com/)).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('ChaosDock keeps OAuth tokens strictly in sessionStorage, emits zero CSP/console errors, and never calls /api/gemini-proxy (#1247)', async ({page}) => {
+    const proxyRequests = [];
+    const consoleErrors = [];
+    const pageErrors = [];
+    const secretToken = 'ya29.strictly_session_scoped_token';
+
+    page.on('request', (req) => {
+      const url = req.url();
+      if (url.includes('/api/gemini-proxy') || url.includes('/api/chaos-chat')) {
+        proxyRequests.push(url);
+      }
+    });
+    page.on('console', (msg) => {
+      const text = msg.text();
+      if (text.includes(secretToken) || msg.type() === 'error' || /Content Security Policy|CSP/i.test(text)) {
+        consoleErrors.push(`[${msg.type()}] ${text}`);
+      }
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.addInitScript((tok) => {
+      window.localStorage.setItem(
+        'shafthq.chaos.google_client_id_v1',
+        '1234567890-mockclient.apps.googleusercontent.com',
+      );
+      window.__mockOAuthToken = tok;
+    }, secretToken);
+
+    await page.route('https://accounts.google.com/gsi/client', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: `window.google = { accounts: { oauth2: { initTokenClient(cfg) { return { requestAccessToken() { cfg.callback({ access_token: window.__mockOAuthToken, expires_in: 3600 }); } }; }, revoke(_t, cb) { if (cb) cb(); } } } };`,
+      });
+    });
+    await page.route('https://openidconnect.googleapis.com/v1/userinfo', async (route) => {
+      await route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({email: 'csp@example.com'})});
+    });
+    await page.route('https://cloudresourcemanager.googleapis.com/v1/projects**', async (route) => {
+      await route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({projects: [{projectId: 'gen-lang-client-777', name: 'CSP Test', lifecycleState: 'ACTIVE'}]})});
+    });
+    await page.route('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({models: [{name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent'], outputTokenLimit: 65536}]}),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    await dialog.getByRole('button', {name: 'Sign in with Google'}).click();
+    await expect(dialog.getByText(/csp@example\.com/)).toBeVisible();
+
+    const storageAudit = await page.evaluate((tok) => {
+      const localEntries = Object.entries(window.localStorage);
+      const localHasToken = localEntries.some(([k, v]) => k.includes('google_oauth') || k.includes('google_apikey') || String(v).includes(tok));
+      const sessionOAuth = window.sessionStorage.getItem('shafthq.chaos.google_oauth_v1') || '';
+      return {localHasToken, sessionHasToken: sessionOAuth.includes(tok)};
+    }, secretToken);
+
+    expect(storageAudit.localHasToken).toBe(false);
+    expect(storageAudit.sessionHasToken).toBe(true);
+    expect(proxyRequests).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+
+    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    const afterSignOut = await page.evaluate(() => window.sessionStorage.getItem('shafthq.chaos.google_oauth_v1'));
+    expect(afterSignOut).toBeNull();
   });
 
   for (const theme of THEMES) {

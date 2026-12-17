@@ -41,6 +41,7 @@ function corsHeaders(origin, env) {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, X-Goog-User-Project',
     'Access-Control-Max-Age': '86400',
+    'X-Content-Type-Options': 'nosniff',
     Vary: 'Origin',
   };
   if (isOriginAllowed(origin, env)) {
@@ -50,6 +51,16 @@ function corsHeaders(origin, env) {
     };
   }
   return base;
+}
+
+function jsonApiResponse(body, status, headers) {
+  return Response.json(body, {
+    status,
+    headers: {
+      ...headers,
+      'Cache-Control': 'no-store',
+    },
+  });
 }
 
 async function verifyTurnstile(token, ip, secret) {
@@ -94,33 +105,33 @@ export default {
         return new Response(null, { status: 204, headers });
       }
       if (request.method !== 'POST') {
-        return Response.json({ error: 'Method Not Allowed' }, { status: 405, headers });
+        return jsonApiResponse({ error: 'Method Not Allowed' }, 405, headers);
       }
 
       if (!isOriginAllowed(origin, env)) {
-        return Response.json({ error: 'Forbidden Origin' }, { status: 403, headers });
+        return jsonApiResponse({ error: 'Forbidden Origin' }, 403, headers);
       }
 
       const clientIp = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
       if (!checkRateLimit(clientIp)) {
-        return Response.json({ error: 'Rate limit exceeded. Try again in 60 seconds.' }, { status: 429, headers });
+        return jsonApiResponse({ error: 'Rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
       }
 
       let rawBody;
       try {
         rawBody = await request.json();
       } catch {
-        return Response.json({ error: 'Malformed JSON body.' }, { status: 400, headers });
+        return jsonApiResponse({ error: 'Malformed JSON body.' }, 400, headers);
       }
 
       const validated = validateChaosRequest(rawBody);
       if (!validated.ok) {
-        return Response.json({ error: validated.error }, { status: validated.status, headers });
+        return jsonApiResponse({ error: validated.error }, validated.status, headers);
       }
 
       const turnstileOk = await verifyTurnstile(validated.value.turnstileToken, clientIp, env?.TURNSTILE_SECRET_KEY);
       if (!turnstileOk) {
-        return Response.json({ error: 'Turnstile verification failed.' }, { status: 403, headers });
+        return jsonApiResponse({ error: 'Turnstile verification failed.' }, 403, headers);
       }
 
       const bearerAuth = (request.headers.get('Authorization') || '').trim();
@@ -128,7 +139,7 @@ export default {
       const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
 
       if (!hasBearer && !env?.GEMINI_API_KEY) {
-        return Response.json({ error: 'GEMINI_API_KEY is not configured.' }, { status: 503, headers });
+        return jsonApiResponse({ error: 'GEMINI_API_KEY is not configured.' }, 503, headers);
       }
 
       const indexData = await loadIndex(request.url, env);
@@ -171,7 +182,7 @@ export default {
 
       if (!upstream.ok || !upstream.body) {
         const status = upstream.status === 401 || upstream.status === 403 || upstream.status === 429 ? upstream.status : 502;
-        return Response.json({ error: `Upstream model HTTP ${upstream.status}` }, { status, headers });
+        return jsonApiResponse({ error: `Upstream model HTTP ${upstream.status}` }, status, headers);
       }
 
       const encoder = new TextEncoder();

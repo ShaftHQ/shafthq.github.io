@@ -45,6 +45,8 @@ jobs:
         run: yarn build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
 
       - name: Web performance budgets
         run: yarn test:web-budgets
@@ -68,6 +70,9 @@ jobs:
 
       - name: What's new capability atlas and prose reflow browser tests
         run: yarn playwright test tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js --project=chromium
+
+      - name: ChaosDock OAuth, CSP, and FAB clearance tests
+        run: yarn playwright test tests/e2e/autobot-fab-clearance.spec.js --project=chromium
 
       - name: Project generator cross-browser smoke test
         run: yarn test:project-generator:cross-browser
