@@ -270,12 +270,6 @@ async function createConfigAsync() {
             { to: '/chaos/agents/', label: 'AI Agents', position: 'left' },
             { to: '/blog', label: 'Blog', position: 'left' },
             {
-              href: 'https://www.automatest.org/',
-              label: 'Automatest.org',
-              position: 'right',
-              target: '_blank',
-            },
-            {
               href: 'https://automatesthq.github.io/shaft/',
               label: 'JavaDocs',
               position: 'right',
