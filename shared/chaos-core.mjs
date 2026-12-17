@@ -505,3 +505,81 @@ export function linkifyChaosCitations(text, sources = []) {
     })
     .join('');
 }
+
+export const CHAOS_GIS_ENDPOINTS = Object.freeze({
+  script: ['https://accounts.google.com/gsi/client'],
+  connect: [
+    'https://openidconnect.googleapis.com/v1/userinfo',
+    'https://cloudresourcemanager.googleapis.com/v1/projects',
+    'https://generativelanguage.googleapis.com/v1beta',
+    'https://accounts.google.com',
+  ],
+  frame: ['https://accounts.google.com'],
+});
+
+function cspSourceAllowsUrl(sources, targetUrl) {
+  if (!Array.isArray(sources) || sources.length === 0) return false;
+  if (sources.includes("'none'")) return false;
+  const parsed = new URL(targetUrl);
+  const targetOrigin = parsed.origin.toLowerCase();
+  const targetHref = `${targetOrigin}${parsed.pathname}`.toLowerCase();
+
+  for (const rawToken of sources) {
+    const token = rawToken.trim().toLowerCase();
+    if (!token || token.startsWith("'")) continue;
+    if (token === '*' || token === 'https:' || token === targetOrigin || token === `${targetOrigin}/`) {
+      return true;
+    }
+    if (targetHref.startsWith(token) && (token.endsWith('/') || targetHref.length === token.length || targetHref[token.length] === '/')) {
+      return true;
+    }
+    const wildcard = token.match(/^(?:https:\/\/)?\*\.([a-z0-9.-]+)$/);
+    if (wildcard) {
+      const domain = wildcard[1];
+      if (parsed.hostname.toLowerCase().endsWith(`.${domain}`)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Validate that an optional Content-Security-Policy string permits all
+ * Google Identity Services & direct Gemini API browser origins used by ChaosDock.
+ * @param {string} policyText
+ * @returns {{ ok: boolean, enforced: boolean, missing: Array<{ directive: string, url: string }> }}
+ */
+export function validateCspAllowsChaosGis(policyText) {
+  const raw = String(policyText || '').trim();
+  if (!raw) return { ok: true, enforced: false, missing: [] };
+
+  const directives = new Map();
+  for (const segment of raw.split(';')) {
+    const parts = segment.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) continue;
+    const name = parts[0].toLowerCase();
+    if (!directives.has(name)) directives.set(name, parts.slice(1));
+  }
+
+  const defaultSrc = directives.get('default-src');
+  const scriptSrc = directives.get('script-src-elem') || directives.get('script-src') || defaultSrc;
+  const connectSrc = directives.get('connect-src') || defaultSrc;
+  const frameSrc = directives.get('frame-src') || directives.get('child-src') || defaultSrc;
+
+  const missing = [];
+  const checks = [
+    ['script-src', scriptSrc, CHAOS_GIS_ENDPOINTS.script],
+    ['connect-src', connectSrc, CHAOS_GIS_ENDPOINTS.connect],
+    ['frame-src', frameSrc, CHAOS_GIS_ENDPOINTS.frame],
+  ];
+
+  for (const [directive, sources, urls] of checks) {
+    if (!sources) continue;
+    for (const url of urls) {
+      if (!cspSourceAllowsUrl(sources, url)) {
+        missing.push({ directive, url });
+      }
+    }
+  }
+
+  return { ok: missing.length === 0, enforced: true, missing };
+}

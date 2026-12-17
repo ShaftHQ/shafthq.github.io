@@ -25,6 +25,9 @@ const workerApiResponse = await worker.fetch(
 if (workerApiResponse.status !== 405) {
   throw new Error(`Expected Worker AutoBot route to reject GET with 405, got ${workerApiResponse.status}.`);
 }
+if (workerApiResponse.headers.get('X-Content-Type-Options') !== 'nosniff' || workerApiResponse.headers.get('Cache-Control') !== 'no-store') {
+  throw new Error('Expected Worker JSON API responses to include X-Content-Type-Options: nosniff and Cache-Control: no-store.');
+}
 
 const preflightResponse = await worker.fetch(
   new Request(API_URL, {

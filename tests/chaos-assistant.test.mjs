@@ -10,6 +10,8 @@ import {
   selectUserQuotaProjects,
   buildUserGeminiPayload,
   linkifyChaosCitations,
+  CHAOS_GIS_ENDPOINTS,
+  validateCspAllowsChaosGis,
 } from '../shared/chaos-core.mjs';
 
 test('rejects client-supplied systemInstruction open-proxy exploit with HTTP 400 (F-09)', () => {
@@ -171,5 +173,46 @@ test('linkifies valid [S1] citations outside code while ignoring existing links,
   assert.equal(
     linked,
     'Install with `install.sh` (`~~~`) [[S1]](/chaos/install/quickstart#unix). Keep [S1](/chaos/install/quickstart#unix), [S1][ref], `[S1]`, ~~~\n[S1]\n~~~, unknown [S9], unsafe [S2] [S3] [S4], and trailing ```\n[S1]',
+  );
+});
+
+test('validateCspAllowsChaosGis verifies GIS script, connect, and frame origins when CSP is present (#1247)', () => {
+  assert.deepEqual(validateCspAllowsChaosGis(''), { ok: true, enforced: false, missing: [] });
+
+  const compliant = [
+    "default-src 'self'",
+    "script-src 'self' https://accounts.google.com/gsi/client",
+    "connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo https://cloudresourcemanager.googleapis.com/v1/projects https://generativelanguage.googleapis.com/v1beta https://accounts.google.com",
+    "frame-src 'self' https://accounts.google.com",
+  ].join('; ');
+  assert.deepEqual(validateCspAllowsChaosGis(compliant), { ok: true, enforced: true, missing: [] });
+
+  const wildcardCompliant = [
+    "default-src 'self'",
+    'script-src https://accounts.google.com',
+    'connect-src https://*.googleapis.com https://accounts.google.com',
+    'frame-src https://accounts.google.com',
+  ].join('; ');
+  assert.deepEqual(validateCspAllowsChaosGis(wildcardCompliant), { ok: true, enforced: true, missing: [] });
+
+  const blocked = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "script-src-elem 'self'",
+    "connect-src 'self' https://generativelanguage.googleapis.com",
+    "frame-src 'none'",
+  ].join('; ');
+  const res = validateCspAllowsChaosGis(blocked);
+  assert.equal(res.ok, false);
+  assert.equal(res.enforced, true);
+  assert.deepEqual(
+    res.missing.map((m) => `${m.directive}:${m.url}`),
+    [
+      `script-src:${CHAOS_GIS_ENDPOINTS.script[0]}`,
+      `connect-src:${CHAOS_GIS_ENDPOINTS.connect[0]}`,
+      `connect-src:${CHAOS_GIS_ENDPOINTS.connect[1]}`,
+      `connect-src:${CHAOS_GIS_ENDPOINTS.connect[3]}`,
+      `frame-src:${CHAOS_GIS_ENDPOINTS.frame[0]}`,
+    ],
   );
 });

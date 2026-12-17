@@ -185,4 +185,81 @@ for (const entry of lockedPackages(lockText, 'css-what')) {
   console.log(`css-what ${entry.version} >= ${cssWhatFloor}`);
 }
 
-console.log('Security regression checks passed.');
+const docusaurusConfigText = fs.readFileSync(path.join(repoRoot, 'docusaurus.config.js'), 'utf8');
+const chaosSessionText = fs.readFileSync(
+  path.join(repoRoot, 'src', 'components', 'Chaos', 'useChaosGoogleSession.ts'),
+  'utf8',
+);
+const chaosDockText = fs.readFileSync(
+  path.join(repoRoot, 'src', 'components', 'Chaos', 'ChaosDock.tsx'),
+  'utf8',
+);
+const deployWorkflowText = fs.readFileSync(
+  path.join(repoRoot, '.github', 'workflows', 'deploy.yml'),
+  'utf8',
+);
+const workerText = fs.readFileSync(path.join(repoRoot, 'worker', 'index.js'), 'utf8');
+
+const nonPlaceholderOAuthSources = (docusaurusConfigText + chaosSessionText + chaosDockText).replace(
+  /1234567890-abc\.apps\.googleusercontent\.com/g,
+  '',
+);
+assert.doesNotMatch(
+  nonPlaceholderOAuthSources,
+  /\b\d{6,}-[a-z0-9_-]+\.apps\.googleusercontent\.com|GOCSPX-/i,
+  'Site config and ChaosDock source must never hardcode Google OAuth client IDs or client secrets (#1247).',
+);
+assert.match(
+  deployWorkflowText,
+  /GOOGLE_OAUTH_CLIENT_ID:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_CLIENT_ID\s*\}\}/,
+  'deploy.yml must wire GOOGLE_OAUTH_CLIENT_ID via GitHub Actions vars, never secrets (#1247).',
+);
+assert.match(
+  prBuild,
+  /GOOGLE_OAUTH_CLIENT_ID:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_CLIENT_ID\s*\}\}/,
+  'pr-build.yml must wire GOOGLE_OAUTH_CLIENT_ID via GitHub Actions vars (#1247).',
+);
+assert.doesNotMatch(
+  deployWorkflowText + prBuild,
+  /secrets\.GOOGLE_OAUTH_CLIENT_ID|GOOGLE_OAUTH_CLIENT_SECRET/,
+  'Public GIS client IDs must never use secrets and client_secret must never be wired (#1247).',
+);
+assert.doesNotMatch(
+  chaosSessionText + chaosDockText,
+  /\bconsole\.(?:log|info|warn|error|debug)\(/,
+  'ChaosDock session code must never log OAuth tokens or API keys to console (#1247).',
+);
+assert.doesNotMatch(
+  chaosSessionText,
+  /localStorage\s*,\s*STORE_(?:OAUTH|APIKEY)|\/api\/(?:gemini-proxy|chaos-chat)/,
+  'ChaosDock OAuth tokens and API keys must stay strictly in sessionStorage and never hit /api/gemini-proxy (#1247).',
+);
+
+const cspSourcesToCheck = [
+  ['docusaurus.config.js', docusaurusConfigText],
+  ['src/theme/Root.tsx', fs.readFileSync(path.join(repoRoot, 'src', 'theme', 'Root.tsx'), 'utf8')],
+  ['worker/index.js', workerText],
+];
+const headersFile = path.join(repoRoot, 'static', '_headers');
+if (fs.existsSync(headersFile)) {
+  cspSourcesToCheck.push(['static/_headers', fs.readFileSync(headersFile, 'utf8')]);
+}
+
+(async () => {
+  const { validateCspAllowsChaosGis } = await import('../shared/chaos-core.mjs');
+  for (const [label, source] of cspSourcesToCheck) {
+    const matches = source.matchAll(/Content-Security-Policy[^"'`\n]*["'`]([^"'`]+)["'`]|Content-Security-Policy\s*:\s*([^\r\n]+)/gi);
+    for (const match of matches) {
+      const policy = (match[1] || match[2] || '').trim();
+      const validation = validateCspAllowsChaosGis(policy);
+      assert.ok(
+        validation.ok,
+        `${label} Content-Security-Policy blocks ChaosDock GIS origins: ${JSON.stringify(validation.missing)}`,
+      );
+    }
+  }
+  console.log('Security regression checks passed.');
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
