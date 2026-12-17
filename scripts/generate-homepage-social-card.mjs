@@ -78,95 +78,100 @@ function decodePng(buffer) {
   for (let index = 0; index < width * height; index += 1) {
     const target = index * 4;
     if (colorType === 2) {
-      pixels[target] = raw[index * 3];
-      pixels[target + 1] = raw[index * 3 + 1];
-      pixels[target + 2] = raw[index * 3 + 2];
+      const source = index * 3;
+      pixels[target] = raw[source];
+      pixels[target + 1] = raw[source + 1];
+      pixels[target + 2] = raw[source + 2];
       pixels[target + 3] = 255;
     } else if (colorType === 6) {
-      raw.copy(pixels, target, index * 4, index * 4 + 4);
+      const source = index * 4;
+      pixels[target] = raw[source];
+      pixels[target + 1] = raw[source + 1];
+      pixels[target + 2] = raw[source + 2];
+      pixels[target + 3] = raw[source + 3];
     } else {
-      const paletteIndex = raw[index];
-      pixels[target] = palette[paletteIndex * 3];
-      pixels[target + 1] = palette[paletteIndex * 3 + 1];
-      pixels[target + 2] = palette[paletteIndex * 3 + 2];
-      pixels[target + 3] = transparency?.[paletteIndex] ?? 255;
+      const paletteIndex = raw[index] * 3;
+      pixels[target] = palette[paletteIndex];
+      pixels[target + 1] = palette[paletteIndex + 1];
+      pixels[target + 2] = palette[paletteIndex + 2];
+      pixels[target + 3] = transparency && raw[index] < transparency.length ? transparency[raw[index]] : 255;
     }
   }
   return {width, height, bitDepth, colorType, pixels};
 }
 
+const crcTable = new Uint32Array(256).map((_, index) => {
+  let value = index;
+  for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  return value >>> 0;
+});
+
 function crc32(buffer) {
   let crc = 0xffffffff;
-  for (const byte of buffer) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-  }
+  for (const byte of buffer) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
 }
 
 function pngChunk(type, data) {
-  const name = Buffer.from(type, 'ascii');
-  const chunk = Buffer.alloc(data.length + 12);
-  chunk.writeUInt32BE(data.length, 0);
-  name.copy(chunk, 4);
-  data.copy(chunk, 8);
-  chunk.writeUInt32BE(crc32(Buffer.concat([name, data])), data.length + 8);
-  return chunk;
+  const typeBytes = Buffer.from(type, 'ascii');
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBytes, data])), 0);
+  return Buffer.concat([length, typeBytes, data, crc]);
 }
 
-function encodePng(width, height, pixels, compressionLevel = 9) {
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = 8;
-  header[9] = 6;
-  const scanlines = Buffer.alloc(height * (width * 4 + 1));
-  for (let y = 0; y < height; y += 1) pixels.copy(scanlines, y * (width * 4 + 1) + 1, y * width * 4, (y + 1) * width * 4);
-  return Buffer.concat([
-    PNG_SIGNATURE,
-    pngChunk('IHDR', header),
-    pngChunk('IDAT', deflateSync(scanlines, {level: compressionLevel})),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
+function encodePng(width, height, pixels, level = 9) {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const rowLength = width * 4;
+  const raw = Buffer.alloc((rowLength + 1) * height);
+  for (let y = 0; y < height; y += 1) {
+    const targetRow = y * (rowLength + 1);
+    raw[targetRow] = 0;
+    pixels.copy(raw, targetRow + 1, y * rowLength, (y + 1) * rowLength);
+  }
+  const idat = deflateSync(raw, {level});
+  return Buffer.concat([PNG_SIGNATURE, pngChunk('IHDR', ihdr), pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))]);
 }
 
 const canvas = Buffer.alloc(WIDTH * HEIGHT * 4);
 
 function setPixel(x, y, red, green, blue, alpha = 255) {
-  if (x < 0 || y < 0 || x >= WIDTH || y >= HEIGHT) return;
-  const offset = (y * WIDTH + x) * 4;
-  const sourceAlpha = alpha / 255;
-  const targetAlpha = canvas[offset + 3] / 255;
-  const outputAlpha = sourceAlpha + targetAlpha * (1 - sourceAlpha);
-  canvas[offset] = Math.round((red * sourceAlpha + canvas[offset] * targetAlpha * (1 - sourceAlpha)) / outputAlpha);
-  canvas[offset + 1] = Math.round((green * sourceAlpha + canvas[offset + 1] * targetAlpha * (1 - sourceAlpha)) / outputAlpha);
-  canvas[offset + 2] = Math.round((blue * sourceAlpha + canvas[offset + 2] * targetAlpha * (1 - sourceAlpha)) / outputAlpha);
-  canvas[offset + 3] = Math.round(outputAlpha * 255);
+  if (x < 0 || y < 0 || x >= WIDTH || y >= HEIGHT || alpha <= 0) return;
+  const index = (y * WIDTH + x) * 4;
+  if (alpha >= 255) {
+    canvas[index] = red;
+    canvas[index + 1] = green;
+    canvas[index + 2] = blue;
+    canvas[index + 3] = 255;
+    return;
+  }
+  const srcA = alpha / 255;
+  const invA = 1 - srcA;
+  canvas[index] = Math.round(red * srcA + canvas[index] * invA);
+  canvas[index + 1] = Math.round(green * srcA + canvas[index + 1] * invA);
+  canvas[index + 2] = Math.round(blue * srcA + canvas[index + 2] * invA);
+  canvas[index + 3] = 255;
 }
 
 function fillRect(x, y, width, height, color) {
-  for (let row = y; row < y + height; row += 1) {
-    for (let column = x; column < x + width; column += 1) setPixel(column, row, ...color);
+  for (let row = 0; row < height; row += 1) {
+    for (let column = 0; column < width; column += 1) {
+      setPixel(x + column, y + row, ...color);
+    }
   }
 }
 
 function roundedRect(x, y, width, height, radius, color) {
   for (let row = 0; row < height; row += 1) {
     for (let column = 0; column < width; column += 1) {
-      const dx = Math.max(radius - column, 0, column - (width - radius - 1));
-      const dy = Math.max(radius - row, 0, row - (height - radius - 1));
+      const dx = column < radius ? radius - column : column >= width - radius ? column - (width - radius - 1) : 0;
+      const dy = row < radius ? radius - row : row >= height - radius ? row - (height - radius - 1) : 0;
       if (dx * dx + dy * dy <= radius * radius) setPixel(x + column, y + row, ...color);
-    }
-  }
-}
-
-function drawScaled(image, x, y, width, height) {
-  for (let row = 0; row < height; row += 1) {
-    const sourceY = Math.min(image.height - 1, Math.floor(row * image.height / height));
-    for (let column = 0; column < width; column += 1) {
-      const sourceX = Math.min(image.width - 1, Math.floor(column * image.width / width));
-      const offset = (sourceY * image.width + sourceX) * 4;
-      setPixel(x + column, y + row, image.pixels[offset], image.pixels[offset + 1], image.pixels[offset + 2], image.pixels[offset + 3]);
     }
   }
 }
@@ -209,9 +214,9 @@ function drawScaledContain(image, x, y, width, height, background) {
   );
 }
 
-// #1128 layout: README headline and the real passing Allure result from the hero clip.
-// Headline and URL are pre-rendered bitmaps in design/social-card/, so these bytes
-// never depend on the fonts of the machine that runs this script.
+// LP-09 layout: Dual-brand Automatest Open-Source Hub (ChaosEngine + SHAFT Engine)
+// using pre-rendered bitmaps in design/social-card/ and official automatest-wordmark-clean.png
+// on a #FFFFFF plate with >= 1h clear space so output bytes stay 100% OS-deterministic.
 async function generateCard(output) {
   const resolvedRoot = path.resolve(repoRoot);
   const cardPath = path.resolve(resolvedRoot, output);
@@ -219,26 +224,33 @@ async function generateCard(output) {
     throw new Error(`path escapes ${resolvedRoot}`);
   }
   const sources = path.join(repoRoot, 'design', 'social-card');
-  const logoSvg = await readFile(path.join(repoRoot, 'static', 'img', 'shaft.svg'), 'utf8');
-  const embeddedLogo = logoSvg.match(/base64,([^"']+)/)?.[1];
-  if (!embeddedLogo) throw new Error('SHAFT identity SVG does not contain its embedded PNG source.');
-  const logo = decodePng(Buffer.from(embeddedLogo, 'base64'));
+  const wordmark = decodePng(await readFile(path.join(repoRoot, 'static', 'img', 'brand', 'automatest-wordmark-clean.png')));
   const headline = decodePng(await readFile(path.join(sources, 'headline.png')));
   const siteUrl = decodePng(await readFile(path.join(sources, 'url.png')));
+  const chaosCard = decodePng(await readFile(path.join(sources, 'chaos-tui-card.png')));
   const reportDashboard = decodePng(await readFile(path.join(sources, 'allure-passed-card.png')));
 
-  fillRect(0, 0, WIDTH, HEIGHT, [16, 42, 49, 255]);
-  fillRect(0, 0, 18, HEIGHT, [0, 110, 192, 255]);
-  fillRect(18, 0, 5, HEIGHT, [76, 194, 255, 180]);
-  roundedRect(66, 58, 120, 120, 16, [245, 253, 255, 255]);
-  drawResampled(logo, 76, 68, 100, 100);
-  drawResampled(headline, 214, 50, headline.width, headline.height);
-  drawResampled(siteUrl, WIDTH - 66 - siteUrl.width, 62, siteUrl.width, siteUrl.height);
-  const cardWidth = WIDTH - 132;
-  const cardHeight = Math.round(reportDashboard.height * cardWidth / reportDashboard.width);
-  const cardY = HEIGHT - 30 - cardHeight;
-  roundedRect(74, cardY + 10, cardWidth, cardHeight, 12, [7, 17, 31, 150]);
-  drawScaledContain(reportDashboard, 66, cardY, cardWidth, cardHeight, [16, 42, 49, 255]);
+  fillRect(0, 0, WIDTH, HEIGHT, [7, 17, 31, 255]);
+  fillRect(0, 0, 14, 315, [255, 59, 77, 255]);
+  fillRect(0, 315, 14, 315, [76, 194, 255, 255]);
+  fillRect(14, 0, 4, 315, [200, 25, 46, 180]);
+  fillRect(14, 315, 4, 315, [0, 110, 192, 180]);
+
+  // Automatest Brand v1.1 #FFFFFF plate with >= 1h (26px) clear space on all sides
+  roundedRect(52, 42, 242, 78, 14, [255, 255, 255, 255]);
+  drawResampled(wordmark, 78, 68, 190, 26);
+
+  drawResampled(headline, 314, 32, headline.width, headline.height);
+  drawResampled(siteUrl, WIDTH - 52 - siteUrl.width, 52, siteUrl.width, siteUrl.height);
+
+  // Left: ChaosEngine Live Plan TUI & 5-Stage Hook Gates
+  roundedRect(58, 184, 534, 404, 14, [3, 6, 12, 170]);
+  drawScaledContain(chaosCard, 52, 178, 534, 404, [16, 20, 28, 255]);
+
+  // Right: SHAFT Allure 3 & ExecutionSummary v2 Evidence
+  roundedRect(620, 184, 534, 404, 14, [3, 6, 12, 170]);
+  drawScaledContain(reportDashboard, 614, 178, 534, 404, [16, 42, 49, 255]);
+
   await writeFile(cardPath, encodePng(WIDTH, HEIGHT, canvas));
 }
 

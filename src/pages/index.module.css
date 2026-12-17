@@ -14,7 +14,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--b-telem, #0B6BCB);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 .heroHeadline {
   font-size: clamp(1.75rem, 3.6vw, 3rem);
@@ -22,9 +22,38 @@
   margin: 0 0 1.75rem;
   max-width: 28ch;
 }
+.quickBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+.quickBtn {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--b-accent);
+  background: var(--b-surf);
+  color: var(--b-fg);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+.quickBtn:hover {
+  color: var(--b-accent);
+  background: var(--b-void);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
 .heroSplit {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   align-items: stretch;
 }
@@ -112,13 +141,13 @@
   transform: translateY(0);
 }
 .section {
-  padding: 3.5rem 1.25rem;
+  padding: 3.25rem 1.25rem;
   border-top: 1px solid var(--b-line);
 }
 .sectionLead {
   max-width: 72ch;
   color: var(--b-muted);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.4rem;
 }
 .tabListWrap {
   position: relative;
@@ -206,7 +235,7 @@
 .codePre {
   margin: 0;
   min-width: 0;
-  padding: 0.9rem 0.5rem 0.9rem 1rem;
+  padding: 0.85rem 0.5rem 0.85rem 1rem;
   background:
     linear-gradient(to right, var(--b-void) 25%, transparent) left center / 1.5rem 100% no-repeat local,
     linear-gradient(to left, var(--b-void) 25%, transparent) right center / 1.5rem 100% no-repeat local,
@@ -214,7 +243,7 @@
     radial-gradient(farthest-side at 100% 50%, rgba(128, 128, 128, 0.32), transparent) right center / 0.75rem 100% no-repeat scroll;
   overflow-x: auto;
   scrollbar-width: thin;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--b-fg);
 }
 .copyBtn {
@@ -258,6 +287,15 @@
   display: grid;
   gap: 0.9rem;
 }
+.companionCard {
+  margin-top: 1.35rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--b-accent);
+  background: var(--b-surf);
+  display: grid;
+  gap: 0.8rem;
+}
 .hostGrid {
   margin-top: 1.5rem;
   display: grid;
@@ -287,6 +325,73 @@
   font-size: 0.78rem;
   color: var(--b-muted);
   word-break: break-word;
+}
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.statCard {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--b-line);
+  background: var(--b-surf);
+  display: grid;
+  gap: 0.2rem;
+}
+.statValue {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--b-accent);
+}
+.statLabel {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.subHeading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 1.6rem 0 0.65rem;
+}
+.supporterGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.adopterGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.logoTile {
+  min-height: 3.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--b-line);
+  background: var(--site-color-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logoImg {
+  max-height: 1.9rem;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.footnote {
+  font-size: 0.8rem;
+  color: var(--b-muted);
+  margin: 0.65rem 0 0;
+}
+.promptGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
 }
 .videoFrame {
   border-radius: 14px;
@@ -338,6 +443,18 @@
   width: 100%;
   height: auto;
   border-radius: 10px;
+}
+.diagramMedia {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+:global(html[data-theme='dark']) .onlyLight {
+  display: none;
+}
+:global(html:not([data-theme='dark'])) .onlyDark {
+  display: none;
 }
 .diagramFigure {
   margin: 0;
@@ -416,8 +533,13 @@
   .heroSplit {
     grid-template-columns: 1fr;
   }
-  .hostGrid {
+  .hostGrid,
+  .statsGrid,
+  .supporterGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adopterGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .evidenceGrid {
     grid-template-columns: 1fr;
@@ -444,8 +566,13 @@
   .productCard {
     padding: 1rem;
   }
-  .hostGrid {
+  .hostGrid,
+  .statsGrid,
+  .supporterGrid {
     grid-template-columns: 1fr;
+  }
+  .adopterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ctaRow > * {
     width: 100%;
@@ -460,6 +587,7 @@
   }
   .productCard,
   .panelCard,
+  .companionCard,
   .evidenceCard {
     padding: 0.75rem;
   }

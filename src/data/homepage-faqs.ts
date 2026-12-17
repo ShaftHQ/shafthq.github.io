@@ -4,47 +4,59 @@ export type HomepageFaq = {
   answerText: string;
 };
 
+export interface PortalSignalFaqInput {
+  engineVersion: string;
+  javaVersion: string;
+  chaosSkills?: number;
+  chaosHosts?: number;
+  terminalVersion?: string;
+}
+
 /**
- * Homepage Common questions, English only.
- * RULE: render `answerText` as the visible FAQ body text (links may wrap
- * substrings but must not add/remove characters outside answerText).
- * FAQPage JSON-LD must use the same `answerText` string.
- * Arabic copies of these answers were duplicates and are not listed here.
+ * Unified dual-product portal FAQs (English only; visible <details> text and
+ * FAQPage JSON-LD stay byte-for-byte identical).
  */
-export function getHomepageFaqs(javaVersion: string): HomepageFaq[] {
-  const javaAnswer = javaVersion
-    ? `Java ${javaVersion}. Installation lists the rest.`
-    : 'Installation lists the supported Java version.';
+export function getPortalFaqs(signals: PortalSignalFaqInput): HomepageFaq[] {
+  const skills = signals.chaosSkills ?? 36;
+  const hosts = signals.chaosHosts ?? 10;
+  const terminalVer = signals.terminalVersion ? ` (v${signals.terminalVersion})` : '';
   return [
     {
-      question: 'What is SHAFT Engine?',
+      question: 'How do ChaosEngine, SHAFT Engine, and ChaosTerminal work together?',
+      answerText: `ChaosEngine (AutomatestHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across ${hosts} AI hosts with ${skills} core skills, SHAFT Engine (AutomatestHQ/shaft) executes deterministic Java ${signals.javaVersion} and MCP/CLI verification across 6 test surfaces, and ChaosTerminal${terminalVer} pairs mobile devices over hardware-bound mTLS 1.3 to steer live agent runs remotely.`,
+    },
+    {
+      question: 'What is ChaosEngine, and how do I install it without polluting git history?',
       answerText:
-        'SHAFT Engine is an open-source Java test automation engine for web, mobile, API, CLI, database, and desktop. It wraps Selenium, Appium, and REST Assured behind one fluent API and writes an Allure report on every run. The user guide is at https://docs.automatest.org/.',
+        'ChaosEngine is an MIT-licensed Python 3.14 SDLC agentic engineering harness (not the 1993 Bitmap Brothers video game and not fault-injection chaos engineering). Run the rootless user-scope installer from AutomatestHQ/chaos-engine (install.sh or install.ps1) to provision uv-managed Python 3.14, Graphify, MemPalace, Memory, and thin host adapters outside your git commits.',
+    },
+    {
+      question: 'What is the current SHAFT Engine Maven BOM coordinate?',
+      answerText: `Import io.github.shafthq:shaft-bom:${signals.engineVersion} inside Maven dependencyManagement with Java ${signals.javaVersion} LTS, or generate a ready-to-run pom.xml in one click using the SHAFT Project Generator at https://docs.automatest.org/project-generator.`,
+    },
+    {
+      question: 'Can AI coding agents drive SHAFT Engine directly via MCP or CLI?',
+      answerText:
+        'Yes. Install shaft-mcp and shaft-cli v2 to let Claude Code, Codex, Gemini CLI, Cursor, Copilot, or OpenCode inspect live web, mobile, API, database, CLI, and desktop targets, run self-healing diagnostics, and collect Allure 3 evidence without manual boilerplate.',
     },
     {
       question: 'Is SHAFT free to use?',
-      answerText: 'Yes. SHAFT is open source under the MIT license.',
-    },
-    {
-      question: 'Do I have to rewrite my Selenium tests?',
       answerText:
-        'No. Move an existing Maven suite onto current SHAFT and run one test first. See Upgrade a project in the user guide.',
+        'Yes. ChaosEngine, SHAFT Engine, and ChaosTerminal are 100% free and open source under the MIT license.',
     },
     {
-      question: 'Which Java version do I need?',
-      answerText: javaAnswer,
-    },
-    {
-      question: 'What Maven coordinate do I use?',
+      question: 'Do legacy /docs/* URLs still resolve after the portal split?',
       answerText:
-        'Use io.github.shafthq:shaft-engine with the version from Maven Central (or shaft-bom). The legacy SHAFT_ENGINE coordinate is a relocation only.',
-    },
-    {
-      question: 'Who created SHAFT_ENGINE?',
-      answerText:
-        'Mohab Mohie created SHAFT_ENGINE and maintains it with the ShaftHQ community. See the Welcome blog post on the user guide.',
+        'Yes. Every legacy /docs/* path redirects cleanly to its canonical /shaft/* or /chaos/* destination, while /docs/maintainers/* and https://automatesthq.github.io/shaft/ JavaDocs remain permanently accessible.',
     },
   ];
+}
+
+/**
+ * Backward-compatible SHAFT FAQ helper preserved for callers and SEO contract tests.
+ */
+export function getHomepageFaqs(javaVersion: string): HomepageFaq[] {
+  return getPortalFaqs({engineVersion: '10.4.20261213', javaVersion: javaVersion || '25'});
 }
 
 export function homepageFaqPageJsonLd(faqs: HomepageFaq[]) {

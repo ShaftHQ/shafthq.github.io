@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ceHeroLightTitle ceHeroLightDesc">
+  <title id="ceHeroLightTitle">ChaosEngine Live Plan TUI, 5 Pillars &amp; Mechanical SDLC Guardrails (Light Theme)</title>
+  <desc id="ceHeroLightDesc">Light-theme animated preview of ChaosEngine orchestrating Research, Plan, Implement, Verify, and Fresh-Context Adversarial Review across 10 AI hosts on Python 3.14.</desc>
+  <defs>
+    <style>
+      .bg { fill: #F2F7FF; stroke: #CBD5E1; stroke-width: 1.5; }
+      .hdr { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; }
+      .panel { fill: #FFFFFF; stroke: #0B6BCB; stroke-width: 1.3; }
+      .panel-red { fill: #FFFFFF; stroke: #C8192E; stroke-width: 1.4; }
+      .title { fill: #10141C; font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .badge { fill: #C8192E; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sub { fill: #0B6BCB; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .txt { fill: #10141C; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .muted { fill: #3A4556; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .ok { fill: #14804A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .accent { fill: #C8192E; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .bar-bg { fill: #E2E8F0; }
+      .bar-fill { fill: #C8192E; transform-origin: 42px 98px; }
+      @media (prefers-reduced-motion: no-preference) {
+        .bar-fill { animation: barScale 7s ease-in-out infinite; }
+        .s2 { animation: stepReveal2 7s infinite; }
+        .s3 { animation: stepReveal3 7s infinite; }
+        .s4 { animation: stepReveal4 7s infinite; }
+        .pulse-core { animation: coreBlink 2s ease-in-out infinite; }
+      }
+      @keyframes barScale {
+        0%, 15% { transform: scaleX(1); }
+        22% { transform: scaleX(0.25); }
+        45% { transform: scaleX(0.55); }
+        70% { transform: scaleX(0.84); }
+        88%, 100% { transform: scaleX(1); }
+      }
+      @keyframes stepReveal2 { 0%, 15% { opacity: 1; } 20%, 36% { opacity: 0.35; } 44%, 100% { opacity: 1; } }
+      @keyframes stepReveal3 { 0%, 15% { opacity: 1; } 20%, 58% { opacity: 0.35; } 68%, 100% { opacity: 1; } }
+      @keyframes stepReveal4 { 0%, 15% { opacity: 1; } 20%, 78% { opacity: 0.35; } 88%, 100% { opacity: 1; } }
+      @keyframes coreBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+    </style>
+  </defs>
+  <rect class="bg" x="1" y="1" width="958" height="358" rx="14"/>
+  <rect class="hdr" x="14" y="9" width="932" height="34" rx="9"/>
+  <circle cx="30" cy="26" r="5.5" fill="#C8192E"/>
+  <circle cx="48" cy="26" r="5.5" fill="#D97706"/>
+  <circle cx="66" cy="26" r="5.5" fill="#14804A"/>
+  <g transform="translate(86 11) scale(0.028)" data-geometry="quantum-mandate-v4">
+    <path d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z" fill="#10141C"/>
+    <path d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z" fill="#10141C"/>
+    <path class="pulse-core" d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z" fill="#C8192E"/>
+    <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#10141C"/>
+  </g>
+  <text class="title" x="122" y="31">ChaosEngine · SDLC Agentic Harness &amp; Live Plan TUI</text>
+  <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 36 Core Skills · 10 Hosts</text>
+
+  <rect class="panel-red" x="22" y="52" width="492" height="284" rx="10"/>
+  <text class="sub" x="42" y="80">ACTIVE WAVE · single-mode · feat/automatest-hub</text>
+  <rect class="bar-bg" x="42" y="92" width="450" height="10" rx="5"/>
+  <rect class="bar-fill" x="42" y="92" width="450" height="10" rx="5"/>
+
+  <g class="s1">
+    <text class="ok" x="42" y="132">[✓]</text>
+    <text class="txt" x="76" y="132">1. Intake &amp; Graphify AST + MemPalace recall</text>
+  </g>
+  <g class="s2">
+    <text class="ok" x="42" y="166">[✓]</text>
+    <text class="txt" x="76" y="166">2. Slice implementation + SHAFT MCP/CLI verify</text>
+  </g>
+  <g class="s3">
+    <text class="ok" x="42" y="200">[✓]</text>
+    <text class="txt" x="76" y="200">3. Offline hygiene, budgets &amp; shard matrix green</text>
+  </g>
+  <g class="s4">
+    <text class="accent" x="42" y="234">[★]</text>
+    <text class="txt" x="76" y="234">4. Fresh-context adversarial review -&gt; Ready PR</text>
+  </g>
+  <text class="muted" x="42" y="278">5 Pillars: caveman · ponytail · Graphify · MemPalace · Memory</text>
+  <text class="muted" x="42" y="304">Roles: Architect · Dev · QA/SDET · Product Owner · Scrum Master</text>
+
+  <rect class="panel" x="530" y="52" width="408" height="284" rx="10"/>
+  <text class="sub" x="548" y="80">5-STAGE MECHANICAL HOOKS &amp; DOCTOR (20/20)</text>
+  <text class="ok" x="548" y="118">PASS</text><text class="txt" x="598" y="118">entry_gate · thin pointer + session ack</text>
+  <text class="ok" x="548" y="150">PASS</text><text class="txt" x="598" y="150">delete_guard · blocks destructive rm/reset</text>
+  <text class="ok" x="548" y="182">PASS</text><text class="txt" x="598" y="182">secret_guard · blocks credential leaks</text>
+  <text class="ok" x="548" y="214">PASS</text><text class="txt" x="598" y="214">budget_gate · always-loaded &lt;= 9,500 B</text>
+  <text class="ok" x="548" y="246">PASS</text><text class="txt" x="598" y="246">review_gate · isolated diff sign-off</text>
+  <text class="muted" x="548" y="284">Hosts: Claude · Codex · Gemini · Grok · Copilot</text>
+  <text class="muted" x="548" y="306">Cursor · Antigravity · OpenCode · Grok-Bot · OpenBot</text>
+</svg>

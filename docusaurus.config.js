@@ -312,6 +312,7 @@ async function createConfigAsync() {
               items: [
                 { label: 'ChaosEngine', to: '/chaos/' },
                 { label: 'SHAFT Engine', to: '/shaft/' },
+                { label: 'Project Generator', to: '/project-generator' },
                 { label: 'For AI Agents', to: '/chaos/agents/' },
                 { label: 'Connect MCP', to: '/shaft/reference/mcp-tools' },
                 { label: 'SHAFT JavaDocs', href: 'https://automatesthq.github.io/shaft/' },
