@@ -34,6 +34,7 @@
     "test:playwright:stability": "playwright test tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js --project=chromium --workers=1 --grep \"hero headline|auto-correction stops\" && playwright test tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js --project=chromium --workers=4 --repeat-each=5 --grep \"hero headline|auto-correction stops\"",
     "test:shaft": "node scripts/run-shaft-tests.mjs",
     "verify-models": "node scripts/verify-models.js",
+    "verify:live-oauth": "node scripts/verify-live-chaos-oauth.mjs",
     "build:llms": "node scripts/build-dual-llms-txt.mjs",
     "generate:homepage-social-card": "node scripts/generate-homepage-social-card.mjs",
     "generate:properties-catalog": "node scripts/generate-properties-catalog.mjs",

@@ -586,6 +586,27 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     expect(afterSignOut).toBeNull();
   });
 
+  test('verifyChaosOAuthTarget validates configured ChaosDock Google OAuth, provider pills, and GIS script load (#1247)', async ({browser, baseURL}) => {
+    const {pathToFileURL} = require('node:url');
+    const verifierUrl = pathToFileURL(path.join(__dirname, '../../scripts/verify-live-chaos-oauth.mjs')).href;
+    const {verifyChaosOAuthTarget} = await import(verifierUrl);
+
+    const receipt = await verifyChaosOAuthTarget(browser, baseURL, {
+      mockGis: true,
+      seedClientId: '1234567890-abc.apps.googleusercontent.com',
+    });
+    expect(receipt.ok).toBe(true);
+    expect(receipt.signInVisible).toBe(true);
+    expect(receipt.signInEnabled).toBe(true);
+    expect(receipt.unconfiguredAlertCount).toBe(0);
+    expect(receipt.gsiLoaded).toBe(true);
+    expect(receipt.gsiStatuses).toContain(200);
+    expect(receipt.providersVerified).toEqual(['Gemini', 'OpenAI', 'Claude', 'Grok']);
+    expect(receipt.cspViolations).toEqual([]);
+    expect(receipt.consoleErrors).toEqual([]);
+    expect(receipt.pageErrors).toEqual([]);
+  });
+
   for (const theme of THEMES) {
     test(`Pixel 5 (${theme}): launcher & open ChaosDock stay inside viewport on landing and walkthrough docs`, async ({browser}) => {
       const context = await browser.newContext({

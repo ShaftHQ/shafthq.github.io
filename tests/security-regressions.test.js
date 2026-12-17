@@ -194,36 +194,57 @@ const chaosDockText = fs.readFileSync(
   path.join(repoRoot, 'src', 'components', 'Chaos', 'ChaosDock.tsx'),
   'utf8',
 );
+const liveOauthVerifierText = fs.readFileSync(
+  path.join(repoRoot, 'scripts', 'verify-live-chaos-oauth.mjs'),
+  'utf8',
+);
 const deployWorkflowText = fs.readFileSync(
   path.join(repoRoot, '.github', 'workflows', 'deploy.yml'),
   'utf8',
 );
+const a11yNightlyWorkflowText = fs.readFileSync(
+  path.join(repoRoot, '.github', 'workflows', 'a11y-nightly.yml'),
+  'utf8',
+);
+const updateSitemapWorkflowText = fs.readFileSync(
+  path.join(repoRoot, '.github', 'workflows', 'update-sitemap.yml'),
+  'utf8',
+);
 const workerText = fs.readFileSync(path.join(repoRoot, 'worker', 'index.js'), 'utf8');
 
-const nonPlaceholderOAuthSources = (docusaurusConfigText + chaosSessionText + chaosDockText).replace(
-  /1234567890-abc\.apps\.googleusercontent\.com/g,
-  '',
-);
+const nonPlaceholderOAuthSources = (
+  docusaurusConfigText +
+  chaosSessionText +
+  chaosDockText +
+  liveOauthVerifierText
+).replace(/1234567890-abc\.apps\.googleusercontent\.com/g, '');
 assert.doesNotMatch(
   nonPlaceholderOAuthSources,
   /\b\d{6,}-[a-z0-9_-]+\.apps\.googleusercontent\.com|GOCSPX-/i,
-  'Site config and ChaosDock source must never hardcode Google OAuth client IDs or client secrets (#1247).',
+  'Site config, ChaosDock source, and live verifier must never hardcode Google OAuth client IDs or client secrets (#1247).',
 );
-assert.match(
-  deployWorkflowText,
-  /GOOGLE_OAUTH_CLIENT_ID:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_CLIENT_ID\s*\}\}/,
-  'deploy.yml must wire GOOGLE_OAUTH_CLIENT_ID via GitHub Actions vars, never secrets (#1247).',
-);
-assert.match(
-  prBuild,
-  /GOOGLE_OAUTH_CLIENT_ID:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_CLIENT_ID\s*\}\}/,
-  'pr-build.yml must wire GOOGLE_OAUTH_CLIENT_ID via GitHub Actions vars (#1247).',
-);
-assert.doesNotMatch(
-  deployWorkflowText + prBuild,
-  /secrets\.GOOGLE_OAUTH_CLIENT_ID|GOOGLE_OAUTH_CLIENT_SECRET/,
-  'Public GIS client IDs must never use secrets and client_secret must never be wired (#1247).',
-);
+for (const [workflowName, workflowText] of [
+  ['deploy.yml', deployWorkflowText],
+  ['pr-build.yml', prBuild],
+  ['a11y-nightly.yml', a11yNightlyWorkflowText],
+  ['update-sitemap.yml', updateSitemapWorkflowText],
+]) {
+  assert.match(
+    workflowText,
+    /GOOGLE_OAUTH_CLIENT_ID:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_CLIENT_ID\s*\}\}/,
+    `${workflowName} must wire GOOGLE_OAUTH_CLIENT_ID via GitHub Actions vars, never secrets (#1247).`,
+  );
+  assert.match(
+    workflowText,
+    /GOOGLE_OAUTH_QUOTA_MODE:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_QUOTA_MODE\s*\}\}/,
+    `${workflowName} must wire GOOGLE_OAUTH_QUOTA_MODE via GitHub Actions vars (#1247).`,
+  );
+  assert.doesNotMatch(
+    workflowText,
+    /secrets\.GOOGLE_OAUTH_CLIENT_ID|GOOGLE_OAUTH_CLIENT_SECRET/,
+    `${workflowName} must never wire public GIS client IDs via secrets or expose client_secret (#1247).`,
+  );
+}
 assert.doesNotMatch(
   chaosSessionText + chaosDockText + workerText,
   /\bconsole\.(?:log|info|warn|error|debug)\(/,

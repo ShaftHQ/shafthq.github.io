@@ -74,7 +74,11 @@ for (const workflow of ['pr-build.yml', 'deploy.yml', 'a11y-nightly.yml', 'updat
   const text = fs.readFileSync(path.join(root, '.github', 'workflows', workflow), 'utf8');
   const steps = text.split(/\n(?=\s*- (?:name|uses):)/).filter((step) => /run:\s*yarn build\s*$/m.test(step));
   assert(steps.length > 0, `${workflow} must have a yarn build step.`);
-  for (const step of steps) assert(/env:\s*\n\s*GITHUB_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}/.test(step), `${workflow} build step must pass GITHUB_TOKEN.`);
+  for (const step of steps) {
+    assert(/env:\s*\n\s*GITHUB_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}/.test(step), `${workflow} build step must pass GITHUB_TOKEN.`);
+    assert(/GOOGLE_OAUTH_CLIENT_ID:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_CLIENT_ID\s*\}\}/.test(step), `${workflow} build step must pass vars.GOOGLE_OAUTH_CLIENT_ID (#1247).`);
+    assert(/GOOGLE_OAUTH_QUOTA_MODE:\s*\$\{\{\s*vars\.GOOGLE_OAUTH_QUOTA_MODE\s*\}\}/.test(step), `${workflow} build step must pass vars.GOOGLE_OAUTH_QUOTA_MODE (#1247).`);
+  }
 }
 assert(packageJson.scripts['test:homepage'].includes('tests/project-signals.test.mjs'), 'test:homepage must run the project-signals validation tests.');
 assert(packageJson.scripts['test:docs'].includes('tests/faicon-props.test.mjs'), 'test:docs must reject string FAIcon icon props.');
