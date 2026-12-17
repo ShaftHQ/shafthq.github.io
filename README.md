@@ -1,49 +1,52 @@
-# SHAFT User Guide
+# Automatest Open-Source Documentation Hub (`docs.automatest.org`)
 
-This repository contains the canonical Docusaurus documentation site for
-[SHAFT Engine](https://github.com/AutomatestHQ/shaft), published at
-[shafthq.github.io](https://shafthq.github.io).
+This repository (`ShaftHQ/shafthq.github.io`, published live at
+[docs.automatest.org](https://docs.automatest.org/)) is the canonical Docusaurus
+documentation portal for the **Automatest** open-source engineering ecosystem:
 
-The engine source of truth is
-[AutomatestHQ/shaft](https://github.com/AutomatestHQ/shaft). This site owns
-the public guide, reference material, integration docs, and maintainer runbooks.
+- **[ChaosEngine](https://github.com/AutomatestHQ/chaos-engine)** (`/chaos/`) —
+  provider-neutral Python 3.14 SDLC agentic harness across 10+ AI CLI and IDE hosts.
+- **[SHAFT Engine](https://github.com/AutomatestHQ/shaft)** (`/shaft/`) —
+  unified Java 25, `shaft-cli`, and `shaft-mcp` v2 E2E test automation engine across
+  Web, Mobile, API, Database, CLI, and Desktop ([JavaDocs](https://automatesthq.github.io/shaft/)).
+- **[ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal)** —
+  zero-trust mTLS 1.3 mobile and workstation terminal companion for live agentic sessions.
+- **[Automatest](https://www.automatest.org/)** —
+  hands-on SDET & agentic engineering masterclasses, workshops, and enterprise advisory.
 
 ## Local Development
 
 Requirements:
 
-- Node.js 20.
-- Yarn.
+- Node.js 22.
+- Yarn (`1.22.22`).
 
 ```bash
 yarn install
 yarn start
 ```
 
-The local Docusaurus server prints the browser URL after startup.
-
-## Validate A Change
-
-Run the full documentation contract before opening a pull request:
+## Verification
 
 ```bash
 yarn test
-yarn typecheck
 yarn build
 yarn test:playwright
 ```
 
-Broken Markdown links, duplicate content, retrieval tests, release template
-checks, search exclusions, and rendering checks are release requirements.
+Broken Markdown links, duplicate content, retrieval tests, brand manifest
+verification, search exclusions, and rendering checks are release requirements.
 
 ## Contribute
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the checkout, local setup,
 validation, content, and pull request checklist.
 
-Public SHAFT behavior changes should update this repository in the same delivery
-as the engine change and link the engine pull request.
+Public ChaosEngine and SHAFT Engine behavior changes should update this
+repository in the same delivery as the upstream repository change and link the
+corresponding pull request.
 
-GitHub Pages publishes the public guide at `https://shafthq.github.io/`.
-Cloudflare Workers hosts the AutoBot backend API and can serve the same static
-build as a mirror.
+GitHub Pages publishes the canonical public guide at `https://docs.automatest.org/`
+(with legacy `shafthq.github.io` routes preserved under Option A). Cloudflare
+Workers hosts the `/api/gemini-proxy` backend API and can serve the static build
+as an operational mirror.

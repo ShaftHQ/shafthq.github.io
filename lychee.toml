@@ -29,6 +29,7 @@ exclude = [
   '^https://(www\.)?reddit\.com/',
   # The site itself (including relative links resolved against base_url):
   # internal links and anchors are checked by the Docusaurus build.
+  '^https://docs\.automatest\.org(/|$)',
   '^https://shafthq\.github\.io(/|$)',
   # Template placeholders and GitHub UI actions that need auth.
   '\{\{',

@@ -34,8 +34,8 @@ keywords: [SHAFT.GUI.WebDriver, SHAFT.GUI.Playwright, SHAFT.GUI.Locator, SHAFT.A
 
 ```java
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://shafthq.github.io/");
-driver.verifyThat().browser().title().contains("ShaftHQ");
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.verifyThat().browser().title().contains("Automatest");
 driver.quit();
 ```
 

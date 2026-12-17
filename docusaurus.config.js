@@ -39,12 +39,12 @@ async function createConfigAsync() {
 
   /** @type {import('@docusaurus/types').Config} */
   return {
-    title: 'ShaftHQ — ChaosEngine & SHAFT Engine',
-    tagline: 'Autonomous SDLC engineering harness and unified Java & agentic E2E test automation engine.',
+    title: 'Automatest — ChaosEngine & SHAFT Engine',
+    tagline: 'Automatest open-source engineering hub for ChaosEngine, SHAFT Engine, and ChaosTerminal.',
     favicon: 'img/brand/chaos-favicon-16-dark.svg',
     url: SITE_URL,
     baseUrl: '/',
-    organizationName: 'ShaftHQ',
+    organizationName: 'AutomatestHQ',
     projectName: 'shafthq.github.io',
     deploymentBranch: 'gh-pages',
     baseUrlIssueBanner: false,
@@ -76,7 +76,7 @@ async function createConfigAsync() {
         attributes: {
           name: 'keywords',
           content:
-            'ChaosEngine, SHAFT Engine, agentic SDLC harness, test automation framework, selenium test framework, java 25 test automation, web testing, mobile testing, api testing, appium, playwright, mcp',
+            'Automatest, AutomatestHQ, ChaosEngine, SHAFT Engine, ChaosTerminal, agentic SDLC harness, test automation framework, selenium test framework, java 25 test automation, web testing, mobile testing, api testing, appium, playwright, mcp',
         },
       },
       {
@@ -85,7 +85,7 @@ async function createConfigAsync() {
       },
       {
         tagName: 'meta',
-        attributes: { property: 'og:site_name', content: 'ShaftHQ — ChaosEngine & SHAFT Engine' },
+        attributes: { property: 'og:site_name', content: 'Automatest — ChaosEngine & SHAFT Engine' },
       },
       {
         tagName: 'meta',
@@ -103,7 +103,7 @@ async function createConfigAsync() {
         tagName: 'meta',
         attributes: {
           property: 'og:image:alt',
-          content: 'ShaftHQ — ChaosEngine SDLC agentic harness and SHAFT Engine test automation.',
+          content: 'Automatest — ChaosEngine SDLC agentic harness and SHAFT Engine test automation.',
         },
       },
       {
@@ -249,7 +249,7 @@ async function createConfigAsync() {
           {
             name: 'description',
             content:
-              'ShaftHQ dual-product portal for ChaosEngine (portable Python 3.14 SDLC agentic harness) and SHAFT Engine (unified Java 25 & agentic E2E test automation engine).',
+              'Automatest open-source engineering hub for ChaosEngine (portable Python 3.14 SDLC agentic harness), SHAFT Engine (unified Java 25 & agentic E2E test automation engine), and ChaosTerminal.',
           },
           { name: 'robots', content: 'index, follow' },
           { name: 'msvalidate.01', content: 'B2E359CCB779DC0FD19AA7831E0B82BD' },
@@ -258,9 +258,9 @@ async function createConfigAsync() {
           theme: { light: 'neutral', dark: 'dark' },
         },
         navbar: {
-          title: 'ShaftHQ',
+          title: 'Automatest',
           logo: {
-            alt: 'ShaftHQ',
+            alt: 'Automatest',
             src: 'img/brand/chaos-favicon-16-light.svg',
             srcDark: 'img/brand/chaos-favicon-16-dark.svg',
           },
@@ -308,16 +308,17 @@ async function createConfigAsync() {
                 { label: 'SHAFT Engine', to: '/shaft/' },
                 { label: 'For AI Agents', to: '/chaos/agents/' },
                 { label: 'Connect MCP', to: '/shaft/reference/mcp-tools' },
+                { label: 'SHAFT JavaDocs', href: 'https://automatesthq.github.io/shaft/' },
               ],
             },
             {
-              title: 'Support',
+              title: 'Automatest & Support',
               items: [
                 {
                   label: 'Slack',
                   href: 'https://join.slack.com/t/shaft-engine/shared_invite/zt-oii5i2gg-0ZGnih_Y34NjK7QqDn01Dw',
                 },
-                { label: 'Training', href: 'https://www.automatest.org' },
+                { label: 'Automatest.org', href: 'https://www.automatest.org/' },
                 {
                   label: 'Security policy',
                   href: 'https://github.com/AutomatestHQ/shaft/security/policy',
@@ -325,11 +326,13 @@ async function createConfigAsync() {
               ],
             },
             {
-              title: 'More',
+              title: 'Open Source',
               items: [
                 { label: 'Blog', to: '/blog' },
+                { label: 'AutomatestHQ GitHub', href: 'https://github.com/AutomatestHQ' },
                 { label: 'ChaosEngine GitHub', href: 'https://github.com/AutomatestHQ/chaos-engine' },
-                { label: 'SHAFT GitHub', href: 'https://github.com/AutomatestHQ/shaft' },
+                { label: 'SHAFT Engine GitHub', href: 'https://github.com/AutomatestHQ/shaft' },
+                { label: 'ChaosTerminal GitHub', href: 'https://github.com/AutomatestHQ/chaos-terminal' },
                 { label: 'Releases', href: 'https://github.com/AutomatestHQ/shaft/releases' },
                 { label: 'llms.txt', href: 'pathname:///llms.txt' },
               ],
@@ -337,14 +340,14 @@ async function createConfigAsync() {
           ],
           logo: {
             style: { height: '72px' },
-            alt: 'ShaftHQ Logo',
+            alt: 'Automatest Open-Source Hub',
             src: '/img/brand/shaft-symbol-light.svg',
             srcDark: '/img/brand/shaft-symbol-dark.svg',
             width: 72,
             height: 72,
             href: 'https://github.com/AutomatestHQ',
           },
-          copyright: `Copyright © ${new Date().getFullYear()} ShaftHQ. Built with Docusaurus and GitHub Pages.`,
+          copyright: `Copyright © ${new Date().getFullYear()} Automatest (AutomatestHQ). Built with Docusaurus and GitHub Pages.`,
         },
         prism: {
           theme: lightTheme,
