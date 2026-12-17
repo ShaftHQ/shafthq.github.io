@@ -1,8 +1,8 @@
 # Contributing To The SHAFT User Guide
 
-This repository contains the Docusaurus site published at
-[shafthq.github.io](https://shafthq.github.io). The engine source of
-truth is [AutomatestHQ/shaft](https://github.com/AutomatestHQ/shaft).
+This repository (`ShaftHQ/shafthq.github.io`) contains the Automatest Docusaurus documentation hub published at
+[docs.automatest.org](https://docs.automatest.org/). Upstream sources of truth live in
+[AutomatestHQ/chaos-engine](https://github.com/AutomatestHQ/chaos-engine) and [AutomatestHQ/shaft](https://github.com/AutomatestHQ/shaft).
 
 ## 1. Check Out The Code
 

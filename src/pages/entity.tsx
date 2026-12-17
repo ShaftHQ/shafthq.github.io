@@ -43,7 +43,7 @@ export default function EntityPage(): JSX.Element {
               <td>Organization</td>
               <td>ShaftHQ</td>
               <td>
-                <a href="https://github.com/ShaftHQ" target="_blank" rel="noreferrer">
+                <a href="https://github.com/AutomatestHQ" target="_blank" rel="noreferrer">
                   https://github.com/ShaftHQ
                 </a>
               </td>
@@ -51,7 +51,7 @@ export default function EntityPage(): JSX.Element {
             <tr>
               <td>User guide</td>
               <td>
-                <a href="https://shafthq.github.io/">https://shafthq.github.io/</a>
+                <a href="https://docs.automatest.org/">https://docs.automatest.org/</a>
               </td>
               <td>live canonical</td>
             </tr>

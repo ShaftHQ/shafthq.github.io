@@ -15,7 +15,7 @@ SHAFT unifies Selenium 4.54 WebDriver BiDi and Playwright 1.65.2 behind one flue
 
 ```java
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://shafthq.github.io/");
+driver.browser().navigateToURL("https://docs.automatest.org/");
 var cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName("Explore SHAFT Docs ->").build();
 driver.element().click(cta);
 driver.verifyThat().browser().url().contains("/shaft");

@@ -12,7 +12,7 @@ tags: [maintainers, docusaurus, cloudflare-workers, github-pages]
 The Docusaurus repository is the canonical source for SHAFT product,
 architecture, usage, migration, and maintainer documentation. The canonical
 public URL is
-[shafthq.github.io](https://shafthq.github.io).
+[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` preserved under Option A).
 
 GitHub Pages publishes the public guide for users. Cloudflare Workers hosts the
 `/api/gemini-proxy` backend API that AutoBot calls from the browser and can also
@@ -36,7 +36,7 @@ uploads `build/` through `[assets]`, and routes `/api/gemini-proxy` through
 Cloudflare environment variables; do not commit secrets.
 
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
-canonical public guide at `https://shafthq.github.io/`.
+canonical public guide at `https://docs.automatest.org/`.
 
 ### ChaosDock OAuth configuration
 
@@ -48,7 +48,7 @@ client JS):
 
 - `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Client ID
   (`*.apps.googleusercontent.com`) with Authorized JavaScript Origins
-  `https://shafthq.github.io` and `http://localhost:3000`, and **Generative
+  `https://docs.automatest.org`, `https://shafthq.github.io`, and `http://localhost:3000`, and **Generative
   Language API** + **Cloud Resource Manager API** enabled.
 - `GOOGLE_OAUTH_QUOTA_MODE`: Set to `user-project` (default; uses
   `generative-language.retriever` + `x-goog-user-project`) or `peruserquota`
@@ -77,17 +77,17 @@ If Egyptian users cannot open the guide, test both providers before changing
 site code:
 
 ```bash
-curl -4 -I https://shafthq.github.io/
+curl -4 -I https://docs.automatest.org/
 curl -4 -I https://shaft-engine.mohab-mohieeldeen.workers.dev/autobot-index.json
 curl -4 -i -X OPTIONS https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy \
-  -H "Origin: https://shafthq.github.io" \
+  -H "Origin: https://docs.automatest.org" \
   -H "Access-Control-Request-Method: POST" \
   -H "Access-Control-Request-Headers: content-type"
 ```
 
 On 2026-06-23, Cairo probes on Link Egypt timed out against Netlify while
 Cloudflare and GitHub Pages returned HTTP 200. The recovery path is to keep
-users on `https://shafthq.github.io/` and let AutoBot call the Cloudflare Worker
+users on `https://docs.automatest.org/` and let AutoBot call the Cloudflare Worker
 API with CORS enabled for that origin.
 
 ## Validation
@@ -144,8 +144,8 @@ unchanged.
 
 After a deploy that changes SEO, schema, `robots.txt`, or `llms.txt`:
 
-1. Confirm homepage `<head>` still has `msvalidate.01` (Bing Webmaster) and `https://shafthq.github.io/robots.txt` still Allows GPTBot, OAI-SearchBot, ChatGPT-User, Google-Extended, PerplexityBot, ClaudeBot, Claude-SearchBot, Applebot-Extended, and bingbot (and still Disallows `/assets/`).
-2. Confirm `https://shafthq.github.io/llms.txt` and `llms-full.txt` return HTTP 200.
+1. Confirm homepage `<head>` still has `msvalidate.01` (Bing Webmaster) and `https://docs.automatest.org/robots.txt` still Allows GPTBot, OAI-SearchBot, ChatGPT-User, Google-Extended, PerplexityBot, ClaudeBot, Claude-SearchBot, Applebot-Extended, and bingbot (and still Disallows `/assets/`).
+2. Confirm `https://docs.automatest.org/llms.txt` and `llms-full.txt` return HTTP 200.
 3. Confirm `/search` HTML has `noindex` and is absent from `sitemap.xml`.
 4. Confirm an unknown path returns HTTP 404 with `noindex`.
 5. Spot-check homepage LD+JSON for `FAQPage`, `SoftwareApplication`, `Organization` (with Maven Central in `sameAs`), and `SoftwareSourceCode`.

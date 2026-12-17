@@ -6,11 +6,11 @@ export const SHAFT_ORGANIZATION = {
   '@id': 'https://docs.automatest.org/#organization',
   name: 'ShaftHQ',
   url: 'https://docs.automatest.org/',
-  logo: 'https://shafthq.github.io/img/shaft.svg',
+  logo: 'https://docs.automatest.org/img/shaft.svg',
   description:
     'Open-source organization behind SHAFT Engine — an MIT-licensed Java test automation engine for web, mobile, API, CLI, database, and desktop.',
   sameAs: [
-    'https://github.com/ShaftHQ',
+    'https://github.com/AutomatestHQ',
     'https://github.com/AutomatestHQ/shaft',
     'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
     'https://www.selenium.dev/ecosystem/#frameworks',
@@ -21,12 +21,12 @@ export const SHAFT_ORGANIZATION = {
 
 export const SHAFT_PERSON = {
   '@type': 'Person',
-  '@id': 'https://shafthq.github.io/#person-mohab-mohie',
+  '@id': 'https://docs.automatest.org/#person-mohab-mohie',
   name: 'Mohab Mohie',
-  url: 'https://shafthq.github.io/entity',
+  url: 'https://docs.automatest.org/entity',
   jobTitle: 'Founder and CEO',
   description:
-    'Founder and CEO of Automatest. Created and maintains SHAFT_ENGINE, the open-source Java test automation engine documented at shafthq.github.io, and ChaosEngine, the provider-neutral AI agent harness that ships inside it.',
+    'Founder and CEO of Automatest. Created and maintains SHAFT_ENGINE, the open-source Java test automation engine documented at docs.automatest.org, and ChaosEngine, the provider-neutral AI agent harness that ships inside it.',
   worksFor: {'@type': 'Organization', name: 'Automatest', url: 'https://www.automatest.org/'},
   sameAs: [
     'https://www.automatest.org/#person-mohab-mohie',
@@ -39,7 +39,7 @@ export const SHAFT_PERSON = {
 
 export const SHAFT_SOFTWARE_APPLICATION = {
   '@type': 'SoftwareApplication',
-  '@id': 'https://shafthq.github.io/#software',
+  '@id': 'https://docs.automatest.org/#software',
   name: 'SHAFT Engine',
   alternateName: ['SHAFT', 'SHAFT_ENGINE', 'shaft-engine', 'shaft'],
   applicationCategory: 'DeveloperApplication',
@@ -51,13 +51,13 @@ export const SHAFT_SOFTWARE_APPLICATION = {
   license: 'https://opensource.org/licenses/MIT',
   downloadUrl: 'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
   author: {'@id': 'https://docs.automatest.org/#organization'},
-  creator: {'@id': 'https://shafthq.github.io/#person-mohab-mohie'},
+  creator: {'@id': 'https://docs.automatest.org/#person-mohab-mohie'},
   offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
 } as const;
 
 export const SHAFT_SOFTWARE_SOURCE_CODE = {
   '@type': 'SoftwareSourceCode',
-  '@id': 'https://shafthq.github.io/#source',
+  '@id': 'https://docs.automatest.org/#source',
   name: 'SHAFT_ENGINE',
   alternateName: ['SHAFT', 'SHAFT Engine', 'shaft-engine'],
   description:
@@ -69,7 +69,7 @@ export const SHAFT_SOFTWARE_SOURCE_CODE = {
   license: 'https://opensource.org/licenses/MIT',
   identifier: 'io.github.shafthq:shaft-engine',
   author: {'@id': 'https://docs.automatest.org/#organization'},
-  creator: {'@id': 'https://shafthq.github.io/#person-mohab-mohie'},
+  creator: {'@id': 'https://docs.automatest.org/#person-mohab-mohie'},
 } as const;
 
 export function buildShaftJsonLd(faqs?: HomepageFaq[]) {
@@ -82,7 +82,7 @@ export function buildShaftJsonLd(faqs?: HomepageFaq[]) {
   if (faqs) {
     graph.push({
       '@type': 'FAQPage',
-      '@id': 'https://shafthq.github.io/#faq',
+      '@id': 'https://docs.automatest.org/#faq',
       mainEntity: faqs.map((faq) => ({
         '@type': 'Question',
         name: faq.question,

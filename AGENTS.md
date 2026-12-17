@@ -3,7 +3,7 @@
 ## Defaults
 
 - Speak less. Do more.
-- This repo is the canonical Docusaurus site for SHAFT Engine at `https://shafthq.github.io`.
+- This repo (`ShaftHQ/shafthq.github.io`) is the canonical Automatest open-source documentation hub at `https://docs.automatest.org/` covering ChaosEngine (`AutomatestHQ/chaos-engine`) and SHAFT Engine (`AutomatestHQ/shaft`).
 - Engine source of truth: `AutomatestHQ/shaft` default `main`.
 - Keep scope tight, preserve user work, and use source-backed claims only.
 
