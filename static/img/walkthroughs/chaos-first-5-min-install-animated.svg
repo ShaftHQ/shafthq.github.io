@@ -22,9 +22,9 @@
     <path d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z" fill="#FF3B4D"/>
     <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#F2F7FF"/>
   </g>
-  <text class="w" x="132" y="74" font-weight="700">ChaosEngine 1.20261209.1 · Scope: user (global protection active)</text>
+  <text class="w" x="132" y="74" font-weight="700">ChaosEngine · Scope: user (global protection active)</text>
   <text class="d" x="132" y="96">Source   AutomatestHQ/chaos-engine@main</text>
-  <text class="d" x="132" y="116">Runtime  uv-managed Python 3.14.2 (rootless user-space)</text>
+  <text class="d" x="132" y="116">Runtime  uv-managed Python 3.14 (rootless user-space)</text>
 
   <g class="st1">
     <text class="g" x="30" y="164">[✓]</text><text class="w" x="64" y="164">Resolve &amp; download verified release payload           00:03</text>

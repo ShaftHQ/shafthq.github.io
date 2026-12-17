@@ -1,13 +1,14 @@
-// assert-justified: Homepage was redesigned in #1225/#1229 as the dual ChaosEngine + SHAFT Engine portal with ChaosDock replacing AutoBot and two-column product hero cards replacing the legacy single-product hero.
+// assert-justified: Landing Page v2 (LP-01..LP-10) unifies Automatest identity, symmetric dual-product hero, ChaosTerminal companion card, 6-item dual-product FAQPage, telemetry/supporters, WAI-ARIA 1.2 tab linkage, and chaosdock:open prompt chips.
 const {expect, test} = require('@playwright/test');
 
-test('dual-product hero displays ChaosEngine and SHAFT Engine cards with docs links and JSON-LD (#1225)', async ({page}) => {
+test('dual-product hero displays Automatest ecosystem, ChaosEngine & SHAFT Engine cards, ChaosTerminal companion, and unified JSON-LD', async ({page}) => {
   await page.goto('/');
   await expect(
     page.getByRole('heading', {level: 1, name: 'Autonomous SDLC Governance Meets Evidence-Backed Test Automation.'}),
   ).toBeVisible();
 
   const main = page.getByTestId('landing-main');
+  await expect(main).toContainText('Automatest Open-Source Engineering Ecosystem');
   const chaosCard = main.locator('article[data-product="chaos"]');
   const shaftCard = main.locator('article[data-product="shaft"]');
   await expect(chaosCard).toBeVisible();
@@ -17,12 +18,20 @@ test('dual-product hero displays ChaosEngine and SHAFT Engine cards with docs li
   await expect(chaosCard.getByRole('link', {name: /For AI Agents/})).toHaveAttribute('href', '/chaos/agents/');
   await expect(shaftCard.getByRole('link', {name: /Explore SHAFT Docs/})).toHaveAttribute('href', '/shaft/');
   await expect(shaftCard.getByRole('link', {name: /Java API & MCP/})).toHaveAttribute('href', '/shaft/reference/java-api/');
+  await expect(main.locator('a[href="/project-generator"]').first()).toBeVisible();
+
+  const companion = main.getByTestId('chaosterminal-companion');
+  await expect(companion).toBeVisible();
+  await expect(companion).toContainText('mTLS 1.3');
 
   const jsonLd = await page.locator('head script[type="application/ld+json"]').first().textContent();
   const parsed = JSON.parse(jsonLd);
-  expect(JSON.stringify(parsed)).toContain('ChaosEngine');
-  expect(JSON.stringify(parsed)).toContain('SHAFT Engine');
-  expect(JSON.stringify(parsed)).toContain('FAQPage');
+  const rawGraph = JSON.stringify(parsed);
+  expect(rawGraph).toContain('ChaosEngine');
+  expect(rawGraph).toContain('SHAFT Engine');
+  expect(rawGraph).toContain('ChaosTerminal');
+  expect(rawGraph).toContain('VideoObject');
+  expect(rawGraph).toContain('FAQPage');
 });
 
 for (const [width, height] of [[1280, 800], [1440, 900], [390, 844]]) {
@@ -41,6 +50,11 @@ for (const [width, height] of [[1280, 800], [1440, 900], [390, 844]]) {
         expect(box, href).not.toBeNull();
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+      }
+      for (const product of ['chaos', 'shaft']) {
+        const figBox = await page.getByTestId('landing-main').locator(`article[data-product="${product}"] figure`).boundingBox();
+        expect(figBox, `${product} hero figure in ${theme}`).not.toBeNull();
+        expect(figBox.height).toBeGreaterThan(120);
       }
     });
   }
@@ -114,6 +128,9 @@ async function assertTabs(page, tablistName, first, second, last = second) {
   const secondTab = tablist.getByRole('tab', {name: second});
   const lastTab = tablist.getByRole('tab', {name: last});
   await expect(firstTab).toHaveAttribute('aria-selected', 'true');
+  const controlsId = await firstTab.getAttribute('aria-controls');
+  expect(controlsId).toBeTruthy();
+  await expect(page.locator(`#${controlsId}`)).toHaveAttribute('role', 'tabpanel');
   await firstTab.focus();
   await page.keyboard.press('ArrowRight');
   await expect(secondTab).toHaveAttribute('aria-selected', 'true');
@@ -127,7 +144,7 @@ async function assertTabs(page, tablistName, first, second, last = second) {
   await expect(lastTab).toHaveAttribute('aria-selected', 'true');
 }
 
-test('quickstart, SDLC role, and testing surface tabs support shared keyboard behavior (#1225)', async ({page}) => {
+test('quickstart, SDLC role, and testing surface tabs support WAI-ARIA 1.2 linkage and keyboard behavior (#1225, LP-10)', async ({page}) => {
   await page.goto('/');
   await assertTabs(page, 'ChaosEngine Quickstart', 'macOS / Linux', 'Windows PowerShell', 'Verify Doctor');
   await assertTabs(page, 'SHAFT Engine Quickstart', '3-Line Java 25', 'Agentic Tools', 'Maven BOM');
@@ -139,17 +156,25 @@ test('quickstart, SDLC role, and testing surface tabs support shared keyboard be
   await expect(page.getByRole('tabpanel', {name: 'CLI & SSH'})).toContainText('performTerminalCommand');
 });
 
-test('walkthrough cards and FAQ accordion render and toggle cleanly', async ({page}) => {
+test('walkthrough cards, telemetry/supporters, FAQ accordion, and starter ChaosDock prompt chips work cleanly', async ({page}) => {
   await page.goto('/');
   const main = page.getByTestId('landing-main');
   await expect(main.locator('a[href="/chaos/walkthroughs/first-5-minutes"]')).toBeVisible();
   await expect(main.locator('a[href="/shaft/walkthroughs/first-test-to-allure-report"]')).toBeVisible();
+  await expect(main.getByRole('region', {name: 'Ecosystem usage metrics'}).or(main.locator('[aria-label="Ecosystem usage metrics"]'))).toContainText('4.89M+');
+  await expect(main.locator('[aria-label="Official open-source supporters"] img')).toHaveCount(4);
 
   const faqs = main.locator('details');
-  await expect(faqs).toHaveCount(4);
+  await expect(faqs).toHaveCount(6);
   const firstSummary = faqs.first().locator('summary');
   await firstSummary.click();
   await expect(faqs.first()).toHaveAttribute('open', '');
+
+  const starterChip = main.getByRole('button', {name: /Prompt AI: Configure ChaosEngine/});
+  await starterChip.click();
+  const dialog = page.getByRole('dialog', {name: /Chaos/});
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('textarea')).toHaveValue(/install ChaosEngine in user scope/);
 });
 
 test('landing remains visible, motion-free, and contained at narrow widths', async ({page}) => {

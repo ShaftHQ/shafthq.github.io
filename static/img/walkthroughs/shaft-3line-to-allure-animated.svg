@@ -21,8 +21,8 @@
 
   <rect class="card" x="24" y="56" width="872" height="106" rx="8"/>
   <text class="code" x="42" y="84">var driver = new SHAFT.GUI.WebDriver();</text>
-  <text class="code" x="42" y="112">driver.browser().navigateToURL("https://shafthq.github.io/").and().element().click(getStarted);</text>
-  <text class="code" x="42" y="140">driver.verifyThat().browser().title().contains("ShaftHQ").perform();</text>
+  <text class="code" x="42" y="112">driver.browser().navigateToURL("https://docs.automatest.org/").and().element().click(getStarted);</text>
+  <text class="code" x="42" y="140">driver.verifyThat().browser().title().contains("Automatest").perform();</text>
 
   <g class="run">
     <rect class="card" x="24" y="176" width="424" height="112" rx="8"/>

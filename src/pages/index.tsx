@@ -5,18 +5,58 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import { useColorMode } from '@docusaurus/theme-common';
+import { Highlight, themes, type PrismTheme } from 'prism-react-renderer';
 import { SharedImageViewer, type ProductImage } from '../components/ImageViewer';
+import { CHAOSENGINE_DISAMBIGUATION } from '../data/chaosengine-jsonld';
+import { getPortalFaqs } from '../data/homepage-faqs';
 import projectSignals from '../data/project-signals.json';
+import {
+  SHAFT_ORGANIZATION,
+  SHAFT_PERSON,
+  SHAFT_SOFTWARE_APPLICATION,
+  SHAFT_SOFTWARE_SOURCE_CODE,
+} from '../data/shaft-jsonld';
+import usageMetrics from '../data/usage-metrics.json';
 import styles from './index.module.css';
+
+type CodeLang = 'bash' | 'clike' | 'markup';
 
 interface TabItem {
   id: string;
   label: string;
   summary?: string;
   code: string;
+  lang: CodeLang;
   guideTo?: string;
   guideLabel?: string;
 }
+
+function tunePrismTheme(base: PrismTheme, replacements: Record<string, string>): PrismTheme {
+  return {
+    ...base,
+    styles: base.styles.map((entry) => {
+      const color = entry.style.color ? replacements[entry.style.color] : undefined;
+      return color ? { ...entry, style: { ...entry.style, color } } : entry;
+    }),
+  };
+}
+
+// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#F2F7FF / #F5FDFF light, #06080D / #07111F dark).
+const LIGHT_CODE_THEME = tunePrismTheme(themes.github, {
+  '#999988': '#525860',
+  '#e3116c': '#b50d55',
+  '#36acaa': '#186866',
+  '#00a4db': '#006182',
+  '#d73a49': '#ad2936',
+  '#6f42c1': '#5a32a3',
+  '#005cc5': '#004da8',
+  '#22863a': '#17692b',
+});
+
+const DARK_CODE_THEME = tunePrismTheme(themes.dracula, {
+  'rgb(98, 114, 164)': '#9aa8cf',
+  '#6272a4': '#9aa8cf',
+});
 
 const CHAOS_ROLES: TabItem[] = [
   {
@@ -24,6 +64,7 @@ const CHAOS_ROLES: TabItem[] = [
     label: 'Developers & Architects',
     summary: 'Query Graphify AST call-graphs and MemPalace history before writing code, with mechanical scope and review gates.',
     code: 'python3 .chaos-engine/tool.py retrieve "handleCheckout"\npython3 .chaos-engine/tool.py plan new feat-checkout --from-md checklist.md',
+    lang: 'bash',
     guideTo: '/chaos/guides/developers-and-architects',
     guideLabel: 'Architect & Dev Guide',
   },
@@ -32,6 +73,7 @@ const CHAOS_ROLES: TabItem[] = [
     label: 'Testers & SDETs',
     summary: 'Run deterministic verification suites and enforce zero-relaxation test quality with SHAFT Engine add-on skills.',
     code: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --with-shaft-engine-users\npython3 .chaos-engine/install.py doctor --project . --json',
+    lang: 'bash',
     guideTo: '/chaos/guides/testers-and-sdet',
     guideLabel: 'Tester & SDET Guide',
   },
@@ -40,6 +82,7 @@ const CHAOS_ROLES: TabItem[] = [
     label: 'Product Owners',
     summary: 'Turn vague feature requests into structured acceptance specs and requirement intake plans before implementation starts.',
     code: 'python3 .chaos-engine/tool.py intake 1225 --seed-plan --plan-task portal-revamp',
+    lang: 'bash',
     guideTo: '/chaos/guides/product-owners',
     guideLabel: 'Product Owner Guide',
   },
@@ -48,6 +91,7 @@ const CHAOS_ROLES: TabItem[] = [
     label: 'Scrum Masters & Leads',
     summary: 'Track live plan checklists, audit fleet doctor status, and enforce branch/PR hygiene across teams.',
     code: 'python3 .chaos-engine/tool.py plan show portal-revamp --format md --pr-section\npython3 .chaos-engine/install.py status --project . --json',
+    lang: 'bash',
     guideTo: '/chaos/guides/scrum-masters-and-leads',
     guideLabel: 'Scrum Master Guide',
   },
@@ -70,16 +114,18 @@ const SHAFT_SURFACES: TabItem[] = [
   {
     id: 'web',
     label: 'Web',
-    summary: 'Selenium 4.54 BiDi & Playwright 1.65.2 backends with automatic waits, self-healing ARIA locators, and Allure screenshots.',
+    summary: `Selenium ${projectSignals.seleniumVersion} BiDi & Playwright ${projectSignals.playwrightVersion} backends with automatic waits, self-healing ARIA locators, and Allure screenshots.`,
     code: 'var driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL("https://docs.automatest.org/");\ndriver.element().click(SHAFT.GUI.Locator.hasRole(Role.BUTTON).and().hasAccessibleName("Get started").build());',
+    lang: 'clike',
     guideTo: '/shaft/guides/web-testing',
     guideLabel: 'Web Testing Guide',
   },
   {
     id: 'mobile',
     label: 'Mobile & Flutter',
-    summary: 'Appium 11.1.0 Android/iOS touch gestures, managed emulator provisioning, and Flutter finder integration.',
+    summary: `Appium ${projectSignals.appiumVersion} Android/iOS touch gestures, managed emulator provisioning, and Flutter finder integration.`,
     code: 'var driver = new SHAFT.GUI.WebDriver();\ndriver.touch().tap(SHAFT.GUI.Locator.accessibilityId("Views"));\ndriver.verifyThat().element(By.id("screen")).exists();',
+    lang: 'clike',
     guideTo: '/shaft/guides/mobile-and-flutter',
     guideLabel: 'Mobile & Flutter Guide',
   },
@@ -88,6 +134,7 @@ const SHAFT_SURFACES: TabItem[] = [
     label: 'API',
     summary: 'Fluent REST, GraphQL, SSE, gRPC, OAuth2, and JSON Schema contract assertions with full cURL evidence.',
     code: 'var api = new SHAFT.API("https://api.example.com");\napi.get("/users").setTargetStatusCode(200).perform();\napi.verifyThatResponse().matchesSchema("schemas/users.json");',
+    lang: 'clike',
     guideTo: '/shaft/guides/api-testing',
     guideLabel: 'API Testing Guide',
   },
@@ -96,6 +143,7 @@ const SHAFT_SURFACES: TabItem[] = [
     label: 'Database',
     summary: 'Parameterized JDBC queries, transactions, snapshots, and ResultSet assertions across PostgreSQL, MySQL, Oracle, SQL Server, and H2.',
     code: 'var db = new SHAFT.DB("jdbc:h2:mem:test");\nvar rows = db.executeSelectQuery("SELECT id, status FROM orders WHERE id = 1");\nSHAFT.Validations.assertThat().object(rows).isNotNull();',
+    lang: 'clike',
     guideTo: '/shaft/guides/database-testing',
     guideLabel: 'Database Testing Guide',
   },
@@ -104,6 +152,7 @@ const SHAFT_SURFACES: TabItem[] = [
     label: 'CLI & SSH',
     summary: 'Local shell and authenticated SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON checks.',
     code: 'String out = SHAFT.CLI.terminal().performTerminalCommand("mvn -version");\nSHAFT.Validations.assertThat().object(out).contains("Apache Maven");',
+    lang: 'clike',
     guideTo: '/shaft/guides/cli-ssh-and-files',
     guideLabel: 'CLI, SSH & Files Guide',
   },
@@ -112,63 +161,192 @@ const SHAFT_SURFACES: TabItem[] = [
     label: 'Desktop',
     summary: 'Appium Windows UIA driver, SikuliX visual targets, and local OCR text verification in the same fluent API.',
     code: 'SHAFT.Properties.platform.set().targetPlatform("Windows").executionAddress("http://127.0.0.1:4723");\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.element().type(By.name("Search"), "SHAFT");',
+    lang: 'clike',
     guideTo: '/shaft/guides/desktop-automation',
     guideLabel: 'Desktop Automation Guide',
   },
 ];
 
-const PORTAL_FAQS = [
+const OSS_SUPPORTERS: Array<{ name: string; file: string; width: number; height: number }> = [
+  { name: 'BrowserStack', file: '/img/supporters/browserstack.svg', width: 179, height: 31 },
+  { name: 'LambdaTest (TestMu)', file: '/img/supporters/testmu.svg', width: 133, height: 42 },
+  { name: 'Applitools', file: '/img/supporters/applitools.svg', width: 180, height: 34 },
+  { name: 'JetBrains', file: '/img/supporters/jetbrains.svg', width: 32, height: 32 },
+];
+
+const COMMUNITY_ADOPTERS: Array<{ name: string; file: string }> = [
+  { name: '_VOIS / Vodafone', file: '/img/community/vois.png' },
+  { name: 'Vodafone Egypt', file: '/img/community/vodafone-egypt.svg' },
+  { name: 'DXC Technology', file: '/img/community/dxc.png' },
+  { name: 'STC', file: '/img/community/stc.svg' },
+  { name: 'Solutions by STC', file: '/img/community/solutions-by-stc.svg' },
+  { name: 'IDEMIA', file: '/img/community/idemia.png' },
+  { name: 'Euronet', file: '/img/community/euronet.png' },
+  { name: 'EFG Holding', file: '/img/community/efg-holding.png' },
+  { name: 'Paymob', file: '/img/community/paymob.png' },
+  { name: 'Jahez', file: '/img/community/jahez.png' },
+  { name: 'GIZA Systems', file: '/img/community/giza-systems.png' },
+  { name: 'Salt Bank', file: '/img/community/salt-bank.svg' },
+];
+
+const STARTER_AI_PROMPTS: Array<{ label: string; prompt: string }> = [
   {
-    question: 'How do ChaosEngine and SHAFT Engine work together?',
-    answer: 'ChaosEngine (AutomatestHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across 10 AI hosts, while SHAFT Engine (AutomatestHQ/shaft) provides Java 25 and shaft-mcp / shaft-cli v2 execution across 6 test surfaces.',
+    label: 'Configure ChaosEngine in Claude Code & Cursor',
+    prompt: 'How do I install ChaosEngine in user scope and enable its 5-stage hooks across Claude Code and Cursor?',
   },
   {
-    question: 'What is the current SHAFT Engine BOM coordinate?',
-    answer: `Import io.github.shafthq:shaft-bom:${projectSignals.engineVersion} in Maven dependencyManagement with Java ${projectSignals.javaVersion} LTS, or run shaft-cli --stateless doctor to verify your environment.`,
+    label: 'Migrate a Selenium Maven suite to SHAFT Java 25',
+    prompt: 'Show me the minimal pom.xml BOM setup and 3-line Java 25 WebDriver migration path onto SHAFT Engine.',
   },
   {
-    question: 'How do I install ChaosEngine without polluting git history?',
-    answer: 'Run the rootless user-scope installer from AutomatestHQ/chaos-engine (install.sh or install.ps1). It provisions uv-managed Python 3.14, Graphify, MemPalace, Memory, and thin host adapters.',
-  },
-  {
-    question: 'Do legacy /docs/* URLs still resolve after the portal split?',
-    answer: 'Yes. Every legacy /docs/* path redirects cleanly to its canonical /shaft/* or /chaos/* destination, while /docs/maintainers/* and /SHAFT_ENGINE/* JavaDocs remain at their permanent paths.',
+    label: 'Connect shaft-mcp to an AI coding agent',
+    prompt: 'How do I install shaft-mcp and shaft-cli v2 so an AI agent can run web and API verifications directly?',
   },
 ];
 
+const PORTAL_FAQS = getPortalFaqs(projectSignals);
+
+function openChaosDock(prompt?: string) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('chaosdock:open', { detail: { prompt } }));
+}
+
+function formatCompactMetric(value: number): string {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M+`;
+  if (value >= 1_000) return `${Math.floor(value / 1_000)}K+`;
+  return String(value);
+}
+
+/**
+ * Pure-CSS light/dark diagram pair that keeps SSR and hydrated DOM trees
+ * identical (avoiding Docusaurus ThemedImage's useIsBrowser() hydration unmount
+ * that triggers Chromium layout-shift entries on ?docusaurus-theme=dark).
+ */
+function ThemeDiagram({
+  lightSrc,
+  darkSrc,
+  alt,
+  width,
+  height,
+  lazy = false,
+  className,
+}: {
+  lightSrc: string;
+  darkSrc: string;
+  alt: string;
+  width: number;
+  height: number;
+  lazy?: boolean;
+  className?: string;
+}) {
+  const baseClass = className || styles.diagramMedia;
+  const aspectStyle: React.CSSProperties = { aspectRatio: `${width} / ${height}` };
+  return (
+    <>
+      <img
+        src={lightSrc}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={lazy ? 'lazy' : undefined}
+        decoding={lazy ? 'async' : undefined}
+        className={`${baseClass} ${styles.onlyLight}`}
+        style={aspectStyle}
+      />
+      <img
+        src={darkSrc}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={lazy ? 'lazy' : undefined}
+        decoding={lazy ? 'async' : undefined}
+        className={`${baseClass} ${styles.onlyDark}`}
+        style={aspectStyle}
+      />
+    </>
+  );
+}
+
 function buildPortalJsonLd() {
+  const orgRef = { '@id': SHAFT_ORGANIZATION['@id'] };
+  const personRef = { '@id': SHAFT_PERSON['@id'] };
+  const chaosDescription =
+    `Portable Python 3.14 SDLC agentic engineering harness (${projectSignals.chaosSkills} core skills across ${projectSignals.chaosHosts} AI CLI and IDE hosts). ` +
+    CHAOSENGINE_DISAMBIGUATION;
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      SHAFT_ORGANIZATION,
+      SHAFT_PERSON,
       {
-        '@type': 'Organization',
-        '@id': 'https://docs.automatest.org/#organization',
-        name: 'Automatest',
+        '@type': 'WebSite',
+        '@id': 'https://docs.automatest.org/#website',
+        name: 'Automatest Open-Source Engineering Hub',
         url: 'https://docs.automatest.org/',
-        sameAs: ['https://github.com/AutomatestHQ'],
+        publisher: orgRef,
       },
       {
         '@type': 'SoftwareApplication',
         '@id': 'https://docs.automatest.org/#chaosengine',
         name: 'ChaosEngine',
+        alternateName: ['chaos-engine', 'chaosengine-harness'],
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Linux, macOS, Windows',
+        softwareVersion: projectSignals.chaosVersion,
         license: 'https://opensource.org/licenses/MIT',
         codeRepository: 'https://github.com/AutomatestHQ/chaos-engine',
         url: 'https://docs.automatest.org/chaos/',
-        description: 'Portable Python 3.14 SDLC agentic engineering harness across 10+ AI CLI and IDE hosts.',
+        description: chaosDescription,
+        author: orgRef,
+        creator: personRef,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
       {
-        '@type': 'SoftwareApplication',
-        '@id': 'https://docs.automatest.org/#shaft-engine',
-        name: 'SHAFT Engine',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Linux, macOS, Windows, Android, iOS',
-        softwareVersion: projectSignals.engineVersion,
+        '@type': 'SoftwareSourceCode',
+        '@id': 'https://docs.automatest.org/#chaosengine-source',
+        name: 'chaos-engine',
+        description: chaosDescription,
+        codeRepository: 'https://github.com/AutomatestHQ/chaos-engine',
+        url: 'https://docs.automatest.org/chaos/',
+        programmingLanguage: 'Python',
         license: 'https://opensource.org/licenses/MIT',
-        codeRepository: 'https://github.com/AutomatestHQ/shaft',
-        url: 'https://docs.automatest.org/shaft/',
-        description: `Unified Java ${projectSignals.javaVersion} and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop.`,
+        author: orgRef,
+        creator: personRef,
+      },
+      {
+        ...SHAFT_SOFTWARE_APPLICATION,
+        softwareVersion: projectSignals.engineVersion,
+      },
+      SHAFT_SOFTWARE_SOURCE_CODE,
+      {
+        '@type': 'SoftwareApplication',
+        '@id': 'https://docs.automatest.org/#chaosterminal',
+        name: 'ChaosTerminal',
+        alternateName: ['chaos-terminal'],
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Android, Linux, macOS, Windows',
+        softwareVersion: projectSignals.terminalVersion,
+        license: 'https://opensource.org/licenses/MIT',
+        codeRepository: 'https://github.com/AutomatestHQ/chaos-terminal',
+        url: 'https://github.com/AutomatestHQ/chaos-terminal',
+        description:
+          'Hardware-bound mTLS 1.3 and SPKI-pinned Android mobile terminal companion and workstation daemon for steering remote AI coding agents.',
+        author: orgRef,
+        creator: personRef,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+      {
+        '@type': 'VideoObject',
+        '@id': 'https://docs.automatest.org/#install-video',
+        name: 'ChaosEngine Clean-Account Zero-Root Install Walkthrough',
+        description:
+          'Real Linux clean-account terminal recording showing ChaosEngine user-scope installation, uv-managed Python 3.14 provisioning, and 20/20 doctor verification.',
+        thumbnailUrl: 'https://docs.automatest.org/video/chaosengine-install/poster.png',
+        contentUrl: 'https://docs.automatest.org/video/chaosengine-install/master-1080p.mp4',
+        uploadDate: '2026-12-01',
+        inLanguage: 'en',
+        publisher: orgRef,
       },
       {
         '@type': 'FAQPage',
@@ -176,7 +354,7 @@ function buildPortalJsonLd() {
         mainEntity: PORTAL_FAQS.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
-          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          acceptedAnswer: { '@type': 'Answer', text: faq.answerText },
         })),
       },
     ],
@@ -184,11 +362,13 @@ function buildPortalJsonLd() {
 }
 
 function OverflowTabList({
+  idPrefix,
   label,
   tabs,
   activeId,
   onSelect,
 }: {
+  idPrefix: string;
   label: string;
   tabs: Array<{ id: string; label: string }>;
   activeId: string;
@@ -232,7 +412,9 @@ function OverflowTabList({
     else return;
     e.preventDefault();
     onSelect(tabs[next].id);
-    tabRefs.current[next]?.focus();
+    const target = tabRefs.current[next];
+    target?.focus();
+    target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   };
 
   const fadeClass = scrollState.left && scrollState.right
@@ -266,12 +448,14 @@ function OverflowTabList({
           return (
             <button
               key={tab.id}
+              id={`${idPrefix}-tab-${tab.id}`}
               ref={(el) => {
                 tabRefs.current[idx] = el;
               }}
               type="button"
               role="tab"
               aria-selected={selected}
+              aria-controls={`${idPrefix}-panel`}
               tabIndex={selected ? 0 : -1}
               className={`${styles.tabButton} ${selected ? styles.tabButtonActive : ''}`}
               onClick={() => onSelect(tab.id)}
@@ -294,18 +478,54 @@ function OverflowTabList({
   );
 }
 
-function CopyCodeRow({ code }: { code: string }) {
+function CopyCodeRow({
+  code,
+  lang = 'bash',
+  panelId,
+  labelledById,
+}: {
+  code: string;
+  lang?: CodeLang;
+  panelId?: string;
+  labelledById?: string;
+}) {
+  const { colorMode } = useColorMode();
   const [copied, setCopied] = useState(false);
   const copy = () => {
     void navigator.clipboard?.writeText(code);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   };
+  const prismTheme = colorMode === 'dark' ? DARK_CODE_THEME : LIGHT_CODE_THEME;
+
   return (
-    <div className={styles.codeRow}>
-      <pre className={styles.codePre} tabIndex={0}>
-        <code>{code}</code>
-      </pre>
+    <div
+      id={panelId}
+      role={panelId ? 'tabpanel' : undefined}
+      aria-labelledby={panelId ? labelledById : undefined}
+      className={styles.codeRow}>
+      <Highlight theme={prismTheme} code={code} language={lang}>
+        {({ tokens, getLineProps, getTokenProps }) => (
+          <pre className={styles.codePre} tabIndex={0}>
+            <code>
+              {tokens.map((line, lineIdx) => {
+                const lineProps = getLineProps({ line });
+                return (
+                  <React.Fragment key={lineIdx}>
+                    <span {...lineProps} style={undefined}>
+                      {line.map((token, tokenIdx) => {
+                        const tokenProps = getTokenProps({ token });
+                        return <span key={tokenIdx} {...tokenProps} />;
+                      })}
+                    </span>
+                    {lineIdx < tokens.length - 1 ? '\n' : null}
+                  </React.Fragment>
+                );
+              })}
+            </code>
+          </pre>
+        )}
+      </Highlight>
       <button
         type="button"
         className={`${styles.copyBtn} ${copied ? styles.copyBtnCopied : ''}`}
@@ -321,7 +541,9 @@ function CopyCodeRow({ code }: { code: string }) {
 
 export default function HomePage(): React.JSX.Element {
   return (
-    <Layout title="ChaosEngine & SHAFT Engine" description="ShaftHQ Open-Source Engineering Ecosystem">
+    <Layout
+      title="ChaosEngine & SHAFT Engine"
+      description="Automatest Open-Source Engineering Ecosystem — ChaosEngine, SHAFT Engine, and ChaosTerminal">
       <Head>
         <script type="application/ld+json">{JSON.stringify(buildPortalJsonLd())}</script>
       </Head>
@@ -338,20 +560,25 @@ function HomeMain(): React.JSX.Element {
   const [surfaceTab, setSurfaceTab] = useState<string>('web');
   const [zoomId, setZoomId] = useState<string | null>(null);
 
-  const chaosHeroSvg = useBaseUrl('/img/animations/chaosengine-sdlc-hero-animated.svg');
+  const chaosHeroDarkSvg = useBaseUrl('/img/animations/chaosengine-sdlc-hero-animated.svg');
+  const chaosHeroLightSvg = useBaseUrl('/img/animations/chaosengine-sdlc-hero-light.svg');
   const shaftEvidenceLightSvg = useBaseUrl('/img/animations/shaft-allure-evidence-light.svg');
   const shaftEvidenceDarkSvg = useBaseUrl('/img/animations/shaft-allure-evidence-dark.svg');
-  const betterTogetherSvg = useBaseUrl('/img/animations/better-together-closed-loop-animated.svg');
-  const chaosWalkthroughSvg = useBaseUrl('/img/walkthroughs/chaos-first-5-min-install-animated.svg');
-  const shaftWalkthroughSvg = useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-animated.svg');
+  const betterTogetherDarkSvg = useBaseUrl('/img/animations/better-together-closed-loop-animated.svg');
+  const betterTogetherLightSvg = useBaseUrl('/img/animations/better-together-closed-loop-light.svg');
+  const chaosWalkthroughDarkSvg = useBaseUrl('/img/walkthroughs/chaos-first-5-min-install-animated.svg');
+  const chaosWalkthroughLightSvg = useBaseUrl('/img/walkthroughs/chaos-first-5-min-install-light.svg');
+  const shaftWalkthroughDarkSvg = useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-animated.svg');
+  const shaftWalkthroughLightSvg = useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-light.svg');
 
+  const isDark = colorMode === 'dark';
   const diagrams: ProductImage[] = [
     {
       id: 'chaos-sdlc',
       title: 'ChaosEngine Live Plan TUI and 5-Stage Hook Gates',
       body: 'Live SDLC plan orchestration and determinism gates.',
-      image: chaosHeroSvg,
-      preview: chaosHeroSvg,
+      image: isDark ? chaosHeroDarkSvg : chaosHeroLightSvg,
+      preview: isDark ? chaosHeroDarkSvg : chaosHeroLightSvg,
       previewSrcSet: '',
       previewSizes: '',
       alt: 'ChaosEngine Live Plan TUI and 5-Stage Hook Gates',
@@ -362,8 +589,8 @@ function HomeMain(): React.JSX.Element {
       id: 'shaft-evidence',
       title: 'SHAFT ExecutionSummary v2 and Healer Patch Card',
       body: 'Self-healing locator diagnostics and failure forensics.',
-      image: colorMode === 'dark' ? shaftEvidenceDarkSvg : shaftEvidenceLightSvg,
-      preview: colorMode === 'dark' ? shaftEvidenceDarkSvg : shaftEvidenceLightSvg,
+      image: isDark ? shaftEvidenceDarkSvg : shaftEvidenceLightSvg,
+      preview: isDark ? shaftEvidenceDarkSvg : shaftEvidenceLightSvg,
       previewSrcSet: '',
       previewSizes: '',
       alt: 'SHAFT ExecutionSummary v2 and Healer Patch Card',
@@ -374,8 +601,8 @@ function HomeMain(): React.JSX.Element {
       id: 'better-together',
       title: 'ChaosEngine and SHAFT Engine closed-loop SDLC diagram',
       body: 'Closed-loop orchestration across 6 verification surfaces.',
-      image: betterTogetherSvg,
-      preview: betterTogetherSvg,
+      image: isDark ? betterTogetherDarkSvg : betterTogetherLightSvg,
+      preview: isDark ? betterTogetherDarkSvg : betterTogetherLightSvg,
       previewSrcSet: '',
       previewSizes: '',
       alt: 'ChaosEngine and SHAFT Engine closed-loop SDLC diagram',
@@ -386,8 +613,8 @@ function HomeMain(): React.JSX.Element {
       id: 'chaos-walkthrough',
       title: 'ChaosEngine 5-Minute Install',
       body: 'Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check.',
-      image: chaosWalkthroughSvg,
-      preview: chaosWalkthroughSvg,
+      image: isDark ? chaosWalkthroughDarkSvg : chaosWalkthroughLightSvg,
+      preview: isDark ? chaosWalkthroughDarkSvg : chaosWalkthroughLightSvg,
       previewSrcSet: '',
       previewSizes: '',
       alt: 'Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check',
@@ -398,8 +625,8 @@ function HomeMain(): React.JSX.Element {
       id: 'shaft-walkthrough',
       title: 'SHAFT 3-Line Java 25 to Allure 3',
       body: 'Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report.',
-      image: shaftWalkthroughSvg,
-      preview: shaftWalkthroughSvg,
+      image: isDark ? shaftWalkthroughDarkSvg : shaftWalkthroughLightSvg,
+      preview: isDark ? shaftWalkthroughDarkSvg : shaftWalkthroughLightSvg,
       previewSrcSet: '',
       previewSizes: '',
       alt: 'Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report',
@@ -409,15 +636,33 @@ function HomeMain(): React.JSX.Element {
   ];
   const activeDiagram = diagrams.find((d) => d.id === zoomId) ?? null;
 
-  const chaosSnippets: Record<'unix' | 'win' | 'doctor', string> = {
-    unix: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash',
-    win: 'irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex',
-    doctor: 'python3 .chaos-engine/install.py doctor --project .',
+  const chaosSnippets: Record<'unix' | 'win' | 'doctor', { code: string; lang: CodeLang }> = {
+    unix: {
+      code: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash',
+      lang: 'bash',
+    },
+    win: {
+      code: 'irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex',
+      lang: 'bash',
+    },
+    doctor: {
+      code: 'python3 .chaos-engine/install.py doctor --project .',
+      lang: 'bash',
+    },
   };
-  const shaftSnippets: Record<'java' | 'agentic' | 'bom', string> = {
-    java: 'var driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL("https://docs.automatest.org/");\ndriver.verifyThat().browser().title().contains("Automatest");',
-    agentic: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh" | bash',
-    bom: `<dependency>\n  <groupId>io.github.shafthq</groupId>\n  <artifactId>shaft-bom</artifactId>\n  <version>${projectSignals.engineVersion}</version>\n  <type>pom</type>\n  <scope>import</scope>\n</dependency>`,
+  const shaftSnippets: Record<'java' | 'agentic' | 'bom', { code: string; lang: CodeLang }> = {
+    java: {
+      code: 'var driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL("https://docs.automatest.org/");\ndriver.verifyThat().browser().title().contains("Automatest");',
+      lang: 'clike',
+    },
+    agentic: {
+      code: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh" | bash',
+      lang: 'bash',
+    },
+    bom: {
+      code: `<dependency>\n  <groupId>io.github.shafthq</groupId>\n  <artifactId>shaft-bom</artifactId>\n  <version>${projectSignals.engineVersion}</version>\n  <type>pom</type>\n  <scope>import</scope>\n</dependency>`,
+      lang: 'markup',
+    },
   };
 
   const activeRole = CHAOS_ROLES.find((r) => r.id === roleTab) || CHAOS_ROLES[0];
@@ -428,11 +673,10 @@ function HomeMain(): React.JSX.Element {
       <main data-testid="landing-main">
         <section className={styles.hero}>
           <div className={styles.heroInner}>
-            <div className={styles.eyebrow}>ShaftHQ Open-Source Engineering Ecosystem</div>
+            <div className={styles.eyebrow}>Automatest Open-Source Engineering Ecosystem</div>
             <h1 className={styles.heroHeadline}>
               Autonomous SDLC Governance Meets Evidence-Backed Test Automation.
             </h1>
-
             <div className={styles.heroSplit}>
               <article className={styles.productCard} data-product="chaos">
                 <div className={styles.cardHeader}>
@@ -444,9 +688,11 @@ function HomeMain(): React.JSX.Element {
                     }}
                     width={2400}
                     height={1024}
-                    style={{ height: '42px', width: 'auto', borderRadius: '8px' }}
+                    style={{ height: '42px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
                   />
-                  <span className={styles.cardMeta}>Python 3.14 · 36 Skills · 10 Hosts</span>
+                  <span className={styles.cardMeta}>
+                    Python 3.14 · v{projectSignals.chaosVersion} · {projectSignals.chaosSkills} Skills · {projectSignals.chaosHosts} Hosts
+                  </span>
                 </div>
                 <p>
                   The provider-neutral software engineering agentic harness turning Claude Code, Codex, Gemini CLI,
@@ -454,6 +700,7 @@ function HomeMain(): React.JSX.Element {
                   product owners, and scrum masters across any repository.
                 </p>
                 <OverflowTabList
+                  idPrefix="chaos-qs"
                   label="ChaosEngine Quickstart"
                   tabs={[
                     { id: 'unix', label: 'macOS / Linux' },
@@ -463,14 +710,19 @@ function HomeMain(): React.JSX.Element {
                   activeId={chaosTab}
                   onSelect={(id) => setChaosTab(id as 'unix' | 'win' | 'doctor')}
                 />
-                <CopyCodeRow code={chaosSnippets[chaosTab]} />
+                <CopyCodeRow
+                  panelId="chaos-qs-panel"
+                  labelledById={`chaos-qs-tab-${chaosTab}`}
+                  code={chaosSnippets[chaosTab].code}
+                  lang={chaosSnippets[chaosTab].lang}
+                />
                 <figure className={styles.diagramFigure}>
-                  <img
-                    src={chaosHeroSvg}
+                  <ThemeDiagram
                     alt="ChaosEngine Live Plan TUI and 5-Stage Hook Gates"
+                    lightSrc={chaosHeroLightSvg}
+                    darkSrc={chaosHeroDarkSvg}
                     width={960}
                     height={360}
-                    style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px' }}
                   />
                   <button
                     type="button"
@@ -481,8 +733,12 @@ function HomeMain(): React.JSX.Element {
                   </button>
                 </figure>
                 <div className={styles.ctaRow}>
-                  <Link className={styles.primaryCta} to="/chaos/">Explore ChaosEngine Docs <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
-                  <Link className={styles.secondaryCta} to="/chaos/agents/">For AI Agents <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
+                  <Link className={styles.primaryCta} to="/chaos/">
+                    Explore ChaosEngine Docs <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                  </Link>
+                  <Link className={styles.secondaryCta} to="/chaos/agents/">
+                    For AI Agents <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </article>
 
@@ -496,7 +752,7 @@ function HomeMain(): React.JSX.Element {
                     }}
                     width={2400}
                     height={1024}
-                    style={{ height: '42px', width: 'auto', borderRadius: '8px' }}
+                    style={{ height: '42px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
                   />
                   <span className={styles.cardMeta}>
                     Java {projectSignals.javaVersion} · v{projectSignals.engineVersion} · {projectSignals.stars.toLocaleString('en-US')} Stars
@@ -507,6 +763,7 @@ function HomeMain(): React.JSX.Element {
                   across Web (BiDi &amp; Playwright), Mobile (Appium), API (REST/GraphQL/SSE), Database, CLI, and Desktop.
                 </p>
                 <OverflowTabList
+                  idPrefix="shaft-qs"
                   label="SHAFT Engine Quickstart"
                   tabs={[
                     { id: 'java', label: '3-Line Java 25' },
@@ -516,17 +773,19 @@ function HomeMain(): React.JSX.Element {
                   activeId={shaftTab}
                   onSelect={(id) => setShaftTab(id as 'java' | 'agentic' | 'bom')}
                 />
-                <CopyCodeRow code={shaftSnippets[shaftTab]} />
+                <CopyCodeRow
+                  panelId="shaft-qs-panel"
+                  labelledById={`shaft-qs-tab-${shaftTab}`}
+                  code={shaftSnippets[shaftTab].code}
+                  lang={shaftSnippets[shaftTab].lang}
+                />
                 <figure className={styles.diagramFigure}>
-                  <ThemedImage
+                  <ThemeDiagram
                     alt="SHAFT ExecutionSummary v2 and Healer Patch Card"
-                    sources={{
-                      light: shaftEvidenceLightSvg,
-                      dark: shaftEvidenceDarkSvg,
-                    }}
+                    lightSrc={shaftEvidenceLightSvg}
+                    darkSrc={shaftEvidenceDarkSvg}
                     width={880}
                     height={320}
-                    style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px' }}
                   />
                   <button
                     type="button"
@@ -537,8 +796,12 @@ function HomeMain(): React.JSX.Element {
                   </button>
                 </figure>
                 <div className={styles.ctaRow}>
-                  <Link className={styles.primaryCta} to="/shaft/">Explore SHAFT Docs <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
-                  <Link className={styles.secondaryCta} to="/shaft/reference/java-api/">Java API &amp; MCP <span className={styles.ctaArrow} aria-hidden="true">→</span></Link>
+                  <Link className={styles.primaryCta} to="/shaft/">
+                    Explore SHAFT Docs <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                  </Link>
+                  <Link className={styles.secondaryCta} to="/shaft/reference/java-api/">
+                    Java API &amp; MCP <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </article>
             </div>
@@ -547,18 +810,33 @@ function HomeMain(): React.JSX.Element {
 
         <section className={styles.section}>
           <div className={styles.sectionInner}>
-            <h2>Better Together — Closed-Loop Engineering &amp; Real-Runtime Verification</h2>
+            <h2>Better Together — Closed-Loop Engineering, Verification &amp; Mobile Control</h2>
             <p className={styles.sectionLead}>
               ChaosEngine plans waves, retrieves AST call-graphs, and governs code quality while delegating real
               6-surface execution and failure forensics to SHAFT Engine.
             </p>
+            <div className={styles.quickBar} role="group" aria-label="Quick actions">
+              <button
+                type="button"
+                className={styles.quickBtn}
+                onClick={() => openChaosDock()}>
+                Open AI Architect <span className={styles.ctaArrow} aria-hidden="true">→</span>
+              </button>
+              <Link className={styles.quickBtn} to="/project-generator">
+                SHAFT Project Generator <span className={styles.ctaArrow} aria-hidden="true">→</span>
+              </Link>
+              <Link className={styles.quickBtn} to="/shaft/features/whats-new">
+                What&apos;s New Atlas <span className={styles.ctaArrow} aria-hidden="true">→</span>
+              </Link>
+            </div>
             <figure className={styles.diagramFigure}>
-              <img
-                src={betterTogetherSvg}
+              <ThemeDiagram
                 alt="ChaosEngine and SHAFT Engine closed-loop SDLC diagram"
+                lightSrc={betterTogetherLightSvg}
+                darkSrc={betterTogetherDarkSvg}
                 width={960}
                 height={310}
-                style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '14px' }}
+                lazy
               />
               <button
                 type="button"
@@ -568,25 +846,63 @@ function HomeMain(): React.JSX.Element {
                 Tap to zoom
               </button>
             </figure>
+
+            <div className={styles.companionCard} data-product="chaos" data-testid="chaosterminal-companion">
+              <div className={styles.cardHeader}>
+                <ThemedImage
+                  alt="ChaosTerminal"
+                  sources={{
+                    light: useBaseUrl('/img/brand/chaosterminal-lockup-light.svg'),
+                    dark: useBaseUrl('/img/brand/chaosterminal-lockup-dark.svg'),
+                  }}
+                  width={2400}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ height: '38px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
+                />
+                <span className={styles.cardMeta}>
+                  Android &amp; Workstation Daemon · v{projectSignals.terminalVersion} · mTLS 1.3 + SPKI Pinning
+                </span>
+              </div>
+              <p style={{ margin: 0 }}>
+                Monitor and steer live <strong>ChaosEngine</strong> and <strong>SHAFT Engine</strong> terminal sessions
+                from your phone over hardware-bound mTLS 1.3 with zero cloud relay, zero SIGWINCH layout thrash, and
+                instant prompt notifications.
+              </p>
+              <div className={styles.ctaRow}>
+                <Link className={styles.secondaryCta} href="https://github.com/AutomatestHQ/chaos-terminal">
+                  ChaosTerminal Repository <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+                <Link className={styles.secondaryCta} href="https://github.com/AutomatestHQ/chaos-terminal/releases">
+                  Download Sealed APK &amp; Daemon <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
         <section className={styles.section} data-product="chaos">
           <div className={styles.sectionInner}>
-            <h2>ChaosEngine Across 4 SDLC Roles &amp; 10 AI Hosts</h2>
+            <h2>ChaosEngine Across 4 SDLC Roles &amp; {projectSignals.chaosHosts} AI Hosts</h2>
             <p className={styles.sectionLead}>
               One portable Python 3.14 stdlib harness enforces retrieval-before-edit, budget caps, and fresh-context
               adversarial review across every team role and coding agent.
             </p>
             <OverflowTabList
+              idPrefix="chaos-roles"
               label="ChaosEngine SDLC Roles"
               tabs={CHAOS_ROLES}
               activeId={roleTab}
               onSelect={setRoleTab}
             />
-            <div className={styles.panelCard} role="tabpanel" aria-label={activeRole.label}>
+            <div
+              id="chaos-roles-panel"
+              className={styles.panelCard}
+              role="tabpanel"
+              aria-labelledby={`chaos-roles-tab-${activeRole.id}`}>
               <p>{activeRole.summary}</p>
-              <CopyCodeRow code={activeRole.code} />
+              <CopyCodeRow code={activeRole.code} lang={activeRole.lang} />
               {activeRole.guideTo ? (
                 <div>
                   <Link className={styles.secondaryCta} to={activeRole.guideTo}>
@@ -610,26 +926,103 @@ function HomeMain(): React.JSX.Element {
           <div className={styles.sectionInner}>
             <h2>SHAFT Engine Across Six Test Surfaces</h2>
             <p className={styles.sectionLead}>
-              Write one fluent Java 25 test or drive the same 6 surfaces from <code>shaft-cli</code> and{' '}
-              <code>shaft-mcp</code> v2 with unified Allure 3 and ExecutionSummaryReport v2 evidence.
+              Write one fluent Java {projectSignals.javaVersion} test or drive the same 6 surfaces from{' '}
+              <code>shaft-cli</code> and <code>shaft-mcp</code> v2 with unified Allure 3 and ExecutionSummaryReport v2
+              evidence.
             </p>
             <OverflowTabList
+              idPrefix="shaft-surfaces"
               label="SHAFT Test Surfaces"
               tabs={SHAFT_SURFACES}
               activeId={surfaceTab}
               onSelect={setSurfaceTab}
             />
-            <div className={styles.panelCard} role="tabpanel" aria-label={activeSurface.label}>
+            <div
+              id="shaft-surfaces-panel"
+              className={styles.panelCard}
+              role="tabpanel"
+              aria-labelledby={`shaft-surfaces-tab-${activeSurface.id}`}>
               <p>{activeSurface.summary}</p>
-              <CopyCodeRow code={activeSurface.code} />
-              {activeSurface.guideTo ? (
-                <div>
+              <CopyCodeRow code={activeSurface.code} lang={activeSurface.lang} />
+              <div className={styles.ctaRow}>
+                {activeSurface.guideTo ? (
                   <Link className={styles.secondaryCta} to={activeSurface.guideTo}>
                     {activeSurface.guideLabel} <span className={styles.ctaArrow} aria-hidden="true">→</span>
                   </Link>
-                </div>
-              ) : null}
+                ) : null}
+                <Link className={styles.secondaryCta} to="/project-generator">
+                  Generate Maven Project <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
+          </div>
+        </section>
+
+        <section className={styles.section} data-product="shaft">
+          <div className={styles.sectionInner}>
+            <h2>Verified Ecosystem Scale &amp; Open-Source Supporters</h2>
+            <p className={styles.sectionLead}>
+              Production telemetry, open-source infrastructure partners, and engineering teams running the Automatest
+              stack across enterprise CI pipelines.
+            </p>
+            <div className={styles.statsGrid} aria-label="Ecosystem usage metrics">
+              <div className={styles.statCard}>
+                <span className={styles.statValue}>{formatCompactMetric(usageMetrics.testsRun30d)}</span>
+                <span className={styles.statLabel}>Tests Executed (30 Days)</span>
+              </div>
+              <div className={styles.statCard}>
+                <span className={styles.statValue}>{formatCompactMetric(usageMetrics.activeUsers12m)}</span>
+                <span className={styles.statLabel}>Active Engineers (12 Months)</span>
+              </div>
+              <div className={styles.statCard}>
+                <span className={styles.statValue}>{usageMetrics.countries}</span>
+                <span className={styles.statLabel}>Active Countries</span>
+              </div>
+              <div className={styles.statCard}>
+                <span className={styles.statValue}>{usageMetrics.releases}+</span>
+                <span className={styles.statLabel}>Maven Central Releases</span>
+              </div>
+            </div>
+            <p className={styles.footnote}>
+              Telemetry window: {usageMetrics.activeUsers12mRange} ({usageMetrics.source}, as of {usageMetrics.asOf}).
+            </p>
+
+            <h3 className={styles.subHeading}>Official Open-Source Infrastructure Supporters</h3>
+            <div className={styles.supporterGrid} aria-label="Official open-source supporters">
+              {OSS_SUPPORTERS.map((item) => (
+                <div key={item.name} className={styles.logoTile}>
+                  <img
+                    className={styles.logoImg}
+                    src={useBaseUrl(item.file)}
+                    alt={item.name}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <h3 className={styles.subHeading}>Adopted by Engineering Teams At</h3>
+            <div className={styles.adopterGrid} aria-label="Community survey organizations">
+              {COMMUNITY_ADOPTERS.map((org) => (
+                <div key={org.name} className={styles.logoTile}>
+                  <img
+                    className={styles.logoImg}
+                    src={useBaseUrl(org.file)}
+                    alt={org.name}
+                    width={140}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              ))}
+            </div>
+            <p className={styles.footnote}>
+              Reported by anonymous community surveys; nominative identification only, no endorsement implied.
+            </p>
           </div>
         </section>
 
@@ -666,11 +1059,13 @@ function HomeMain(): React.JSX.Element {
               <div className={styles.evidenceCard} data-product="chaos">
                 <h3>ChaosEngine 5-Minute Install</h3>
                 <figure className={styles.diagramFigure}>
-                  <img
+                  <ThemeDiagram
                     className={styles.evidenceMedia}
-                    src={chaosWalkthroughSvg}
+                    lightSrc={chaosWalkthroughLightSvg}
+                    darkSrc={chaosWalkthroughDarkSvg}
                     width={920}
                     height={330}
+                    lazy
                     alt="Animated terminal walkthrough of ChaosEngine 5-minute install and doctor check"
                   />
                   <button
@@ -688,11 +1083,13 @@ function HomeMain(): React.JSX.Element {
               <div className={styles.evidenceCard} data-product="shaft">
                 <h3>SHAFT 3-Line Java 25 to Allure 3</h3>
                 <figure className={styles.diagramFigure}>
-                  <img
+                  <ThemeDiagram
                     className={styles.evidenceMedia}
-                    src={shaftWalkthroughSvg}
+                    lightSrc={shaftWalkthroughLightSvg}
+                    darkSrc={shaftWalkthroughDarkSvg}
                     width={920}
                     height={310}
+                    lazy
                     alt="Animated walkthrough from 3-line Java 25 SHAFT test to Allure 3 and ExecutionSummary report"
                   />
                   <button
@@ -713,13 +1110,28 @@ function HomeMain(): React.JSX.Element {
 
         <section className={styles.section}>
           <div className={styles.sectionInner}>
-            <h2>Common Questions</h2>
+            <h2>Common Questions &amp; Grounded AI Assistant</h2>
+            <p className={styles.sectionLead}>
+              Browse key architecture answers or launch <strong>ChaosDock</strong> with a prefilled prompt grounded on
+              the live portal index.
+            </p>
             <div className={styles.faqGrid}>
               {PORTAL_FAQS.map((faq) => (
                 <details key={faq.question} className={styles.faqItem}>
                   <summary className={styles.faqSummary}>{faq.question}</summary>
-                  <p className={styles.faqAnswer}>{faq.answer}</p>
+                  <p className={styles.faqAnswer}>{faq.answerText}</p>
                 </details>
+              ))}
+            </div>
+            <div className={styles.promptGrid} role="group" aria-label="ChaosDock starter prompts">
+              {STARTER_AI_PROMPTS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  className={styles.quickBtn}
+                  onClick={() => openChaosDock(item.prompt)}>
+                  Prompt AI: {item.label} <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </button>
               ))}
             </div>
           </div>

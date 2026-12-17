@@ -1,12 +1,13 @@
 import {chaosEngineFaqs} from './chaosengine-faqs';
+import projectSignals from './project-signals.json';
 import {SHAFT_ORGANIZATION, SHAFT_PERSON} from './shaft-jsonld';
 
 /**
- * ChaosEngine page @graph. Organization + Person are the shared SHAFT nodes
+ * ChaosEngine page @graph. Organization + Person are the shared Automatest nodes
  * (same @id and body as the homepage graph). FAQPage text comes from the same
  * source as the visible <details>, so it matches byte-for-byte.
  */
-export const CHAOSENGINE_VERSION = '1.20261209';
+export const CHAOSENGINE_VERSION = projectSignals.chaosVersion;
 export const CHAOSENGINE_DISAMBIGUATION_AR =
   'ChaosEngine مش لعبة The Chaos Engine بتاعت Bitmap Brothers سنة 1993، ومش أداة chaos engineering أو fault injection.';
 export const CHAOSENGINE_DISAMBIGUATION =

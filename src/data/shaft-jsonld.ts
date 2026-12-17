@@ -1,17 +1,21 @@
 import type {HomepageFaq} from './homepage-faqs';
 
-/** Shared SHAFT @graph nodes (SEO pilot2). FAQPage is optional (homepage only). */
+/** Shared Automatest / SHAFT @graph nodes. FAQPage is optional (homepage only). */
 export const SHAFT_ORGANIZATION = {
   '@type': 'Organization',
   '@id': 'https://docs.automatest.org/#organization',
-  name: 'ShaftHQ',
+  name: 'Automatest',
+  alternateName: ['AutomatestHQ', 'ShaftHQ'],
   url: 'https://docs.automatest.org/',
-  logo: 'https://docs.automatest.org/img/shaft.svg',
+  logo: 'https://docs.automatest.org/img/brand/automatest-wordmark-clean.png',
   description:
-    'Open-source organization behind SHAFT Engine — an MIT-licensed Java test automation engine for web, mobile, API, CLI, database, and desktop.',
+    'Open-source engineering organization behind ChaosEngine, SHAFT Engine, and ChaosTerminal — MIT-licensed agentic SDLC governance and multi-surface test automation.',
   sameAs: [
+    'https://www.automatest.org/',
     'https://github.com/AutomatestHQ',
+    'https://github.com/AutomatestHQ/chaos-engine',
     'https://github.com/AutomatestHQ/shaft',
+    'https://github.com/AutomatestHQ/chaos-terminal',
     'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
     'https://www.selenium.dev/ecosystem/#frameworks',
     'https://www.youtube.com/@MohabMohieElDeen',
@@ -26,7 +30,7 @@ export const SHAFT_PERSON = {
   url: 'https://docs.automatest.org/entity',
   jobTitle: 'Founder and CEO',
   description:
-    'Founder and CEO of Automatest. Created and maintains SHAFT_ENGINE, the open-source Java test automation engine documented at docs.automatest.org, and ChaosEngine, the provider-neutral AI agent harness that ships inside it.',
+    'Founder and CEO of Automatest. Created and maintains ChaosEngine, the provider-neutral AI agent SDLC harness, SHAFT Engine, the open-source Java and MCP test automation engine documented at docs.automatest.org, and ChaosTerminal.',
   worksFor: {'@type': 'Organization', name: 'Automatest', url: 'https://www.automatest.org/'},
   sameAs: [
     'https://www.automatest.org/#person-mohab-mohie',
@@ -43,10 +47,10 @@ export const SHAFT_SOFTWARE_APPLICATION = {
   name: 'SHAFT Engine',
   alternateName: ['SHAFT', 'SHAFT_ENGINE', 'shaft-engine', 'shaft'],
   applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Windows, macOS, Linux',
+  operatingSystem: 'Windows, macOS, Linux, Android, iOS',
   description:
-    'Open-source Java test automation engine for web, mobile, API, CLI, database, and desktop, with an Allure report on every run.',
-  url: 'https://docs.automatest.org/',
+    'Open-source Java 25 and MCP/CLI test automation engine for web, mobile, API, CLI, database, and desktop, with Allure 3 and ExecutionSummary v2 evidence on every run.',
+  url: 'https://docs.automatest.org/shaft/',
   codeRepository: 'https://github.com/AutomatestHQ/shaft',
   license: 'https://opensource.org/licenses/MIT',
   downloadUrl: 'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',
@@ -61,9 +65,9 @@ export const SHAFT_SOFTWARE_SOURCE_CODE = {
   name: 'SHAFT_ENGINE',
   alternateName: ['SHAFT', 'SHAFT Engine', 'shaft-engine'],
   description:
-    'Unified test automation engine for web, mobile, API, CLI, database, and desktop testing. Built on Selenium, Appium, and REST Assured.',
+    'Unified test automation engine for web, mobile, API, CLI, database, and desktop testing. Built on Selenium BiDi, Playwright, Appium, and REST Assured.',
   codeRepository: 'https://github.com/AutomatestHQ/shaft',
-  url: 'https://docs.automatest.org/',
+  url: 'https://docs.automatest.org/shaft/',
   programmingLanguage: 'Java',
   runtimePlatform: 'JVM',
   license: 'https://opensource.org/licenses/MIT',

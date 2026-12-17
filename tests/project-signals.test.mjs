@@ -1,7 +1,14 @@
-// #1130 review: the build-time project signals are validated inside the
-// fetch script. A bad reply keeps the committed value; it never reaches the page.
+// #1130 review + LP-02: build-time project signals are validated inside the
+// fetch script across SHAFT, ChaosEngine, ChaosTerminal, and POM drivers.
 import assert from 'node:assert/strict';
-import {resolveSignals, shouldWrite, VERSION_PATTERN, assertFreshInCi} from '../scripts/fetch-project-signals.mjs';
+import {
+  resolveSignals,
+  shouldWrite,
+  VERSION_PATTERN,
+  CHAOS_VERSION_PATTERN,
+  SEMVER_PATTERN,
+  assertFreshInCi,
+} from '../scripts/fetch-project-signals.mjs';
 
 const current = {engineVersion: '10.4.20261013', javaVersion: '25', stars: 414};
 const metadata = (release) => `<metadata><versioning><release>${release}</release></versioning></metadata>`;
@@ -98,14 +105,81 @@ for (const javaVersion of [undefined, '', 'twenty-five', null]) {
   assert.equal(signals.javaVersion, '25', `javaVersion ${String(javaVersion)} must fall back`);
 }
 
+// Multi-repo ecosystem signals resolve and validate ChaosEngine, ChaosTerminal, and POM driver versions (LP-02).
+{
+  const ecoCurrent = {
+    engineVersion: '10.4.20261201',
+    javaVersion: '25',
+    stars: 425,
+    chaosVersion: '1.20261209',
+    chaosSkills: 36,
+    chaosHosts: 10,
+    terminalVersion: '4.2.2',
+    seleniumVersion: '4.54.0',
+    playwrightVersion: '1.65.0',
+    appiumVersion: '11.0.0',
+  };
+  const ecoImpl = async (url) => {
+    if (url.includes('repo1.maven.org')) return reply(200, metadata('10.4.20261213'));
+    if (url.endsWith('/repos/AutomatestHQ/shaft')) return reply(200, {stargazers_count: 428});
+    if (url.includes('/chaos-engine/releases/latest')) return reply(200, {tag_name: '1.20261217.0'});
+    if (url.includes('/chaos-terminal/releases/latest')) return reply(200, {tag_name: 'v4.2.3'});
+    if (url.includes('/AutomatestHQ/shaft/main/pom.xml')) {
+      return reply(200, '<project><properties><selenium.version>4.55.0</selenium.version><playwright.version>1.65.2</playwright.version><appium.version>11.1.0</appium.version></properties></project>');
+    }
+    throw new Error(`unexpected ${url}`);
+  };
+  const {signals} = await resolveSignals({
+    fetchImpl: ecoImpl,
+    current: ecoCurrent,
+    javaVersion: '25',
+    chaosSkills: 36,
+    chaosHosts: 10,
+    log: () => {},
+  });
+  assert.deepEqual(signals, {
+    engineVersion: '10.4.20261213',
+    javaVersion: '25',
+    stars: 428,
+    chaosVersion: '1.20261217.0',
+    chaosSkills: 36,
+    chaosHosts: 10,
+    terminalVersion: '4.2.3',
+    seleniumVersion: '4.55.0',
+    playwrightVersion: '1.65.2',
+    appiumVersion: '11.1.0',
+  });
+  assert.equal(CHAOS_VERSION_PATTERN.test('1.20261217.0'), true);
+  assert.equal(SEMVER_PATTERN.test('4.55.0'), true);
+
+  // Malformed upstream tags or POM properties fall back safely to committed values.
+  const badEcoImpl = async (url) => {
+    if (url.includes('repo1.maven.org')) return reply(200, metadata('10.4.20261213'));
+    if (url.endsWith('/repos/AutomatestHQ/shaft')) return reply(200, {stargazers_count: 428});
+    if (url.includes('/chaos-engine/releases/latest')) return reply(200, {tag_name: 'nightly-beta'});
+    if (url.includes('/chaos-terminal/releases/latest')) return reply(503, 'unavailable');
+    if (url.includes('/AutomatestHQ/shaft/main/pom.xml')) return reply(200, '<project></project>');
+    throw new Error(`unexpected ${url}`);
+  };
+  const fallback = await resolveSignals({
+    fetchImpl: badEcoImpl,
+    current: ecoCurrent,
+    javaVersion: '25',
+    chaosSkills: 0,
+    log: () => {},
+  });
+  assert.equal(fallback.signals.chaosVersion, '1.20261209');
+  assert.equal(fallback.signals.chaosSkills, 36);
+  assert.equal(fallback.signals.terminalVersion, '4.2.2');
+  assert.equal(fallback.signals.seleniumVersion, '4.54.0');
+}
+
 // A local build never dirties the tracked file; CI writes only valid, changed values.
 const next = {...current, stars: 420};
 assert.equal(shouldWrite({env: {}, current, next}), false, 'local build must not write');
 assert.equal(shouldWrite({env: {CI: 'true'}, current, next: {...current}}), false, 'unchanged values are not written');
 assert.equal(shouldWrite({env: {CI: 'true'}, current, next}), true);
 assert.equal(shouldWrite({env: {CI: 'true'}, current, next: {...next, stars: 0}}), false, 'invalid values are never written');
-
-console.log('project-signals tests passed');
 
 // CI freshness assert fails when Maven release differs from resolved signals.
 {
@@ -127,3 +201,5 @@ console.log('project-signals tests passed');
   const result = await assertFreshInCi({signals: current, env: {CI: 'false'}});
   assert.equal(result.skipped, true);
 }
+
+console.log('project-signals tests passed');
