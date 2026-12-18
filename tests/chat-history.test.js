@@ -4,7 +4,12 @@
 const assert = require('node:assert/strict');
 
 async function testChatHistoryFiltering() {
-  const { buildChaosHistory, validateChaosRequest } = await import('../shared/chaos-core.mjs');
+  const {
+    buildChaosHistory,
+    buildSharedGeminiCandidatePayload,
+    buildUserGeminiPayload,
+    validateChaosRequest,
+  } = await import('../shared/chaos-core.mjs');
   console.log('Testing shared buildChaosHistory filtering logic...\n');
 
   // 1. Leading model welcome turn dropped; normal conversation preserved
@@ -111,31 +116,74 @@ async function testChatHistoryFiltering() {
   ]);
   console.log('Test Case 6 (interleaved error coalesces consecutive same-role turns): PASS');
 
-  // 7. Long replies (>4000 per turn, >16000 total) stay within validateChaosRequest limits
+  // 7. Long replies (>4000 per turn, >16000 inside final 8) trigger pruning + re-anchor to user
   const longText = 'x'.repeat(5500);
   const h7 = buildChaosHistory([
     { role: 'user', text: 'q1' },
     { role: 'model', text: longText },
-    { role: 'user', text: 'q2' },
+    { role: 'user', text: longText },
     { role: 'model', text: longText },
-    { role: 'user', text: 'q3' },
+    { role: 'user', text: longText },
     { role: 'model', text: longText },
-    { role: 'user', text: 'q4' },
-    { role: 'model', text: longText },
-    { role: 'user', text: 'q5' },
+    { role: 'user', text: longText },
     { role: 'model', text: 'short' },
   ]);
-  assert.ok(h7.length > 0 && h7[0].role === 'user');
-  assert.ok(h7.every((t) => t.text.length <= 4000));
+  assert.equal(h7.length, 4);
+  assert.equal(h7[0].role, 'user');
+  assert.equal(h7[0].text.length, 4000);
+  assert.equal(h7[h7.length - 1].text, 'short');
   assert.ok(h7.reduce((s, t) => s + t.text.length, 0) <= 16000);
-  console.log('Test Case 7 (char budget clamped <= 4000/turn and <= 16000 total): PASS');
+  console.log('Test Case 7 (char budget pruning loop + re-anchor to user): PASS');
 
-  // 8. Produced histories accepted by validateChaosRequest
-  for (const history of [h1, h2, h3, h4, h5, h6, h7]) {
+  // 8. maxTurns > 8 clamped, surrogate pairs preserved, whitespace-padded coalescing safe
+  const h8Cap = buildChaosHistory(tenValid, 10);
+  assert.equal(h8Cap.length, 8);
+  assert.deepEqual(h8Cap, tenValid.slice(2));
+
+  const h8Pad = buildChaosHistory([
+    { role: 'user', text: 'first' },
+    { role: 'user', text: 'x' + ' '.repeat(4500) },
+  ]);
+  assert.equal(h8Pad.length, 1);
+  assert.ok(h8Pad[0].text.includes('first') && h8Pad[0].text.endsWith('x'));
+
+  const h8Surrogate = buildChaosHistory([
+    { role: 'user', text: 'a'.repeat(3999) + '🚀' },
+    { role: 'model', text: 'ok' },
+    { role: 'user', text: 'b'.repeat(2000) },
+    { role: 'user', text: '🚀' + 'c'.repeat(3999) },
+  ]);
+  const hasLoneSurrogate = (s) => /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s);
+  assert.ok(h8Surrogate.every((t) => !hasLoneSurrogate(t.text) && t.text.length <= 4000));
+  console.log('Test Case 8 (maxTurns > 8 clamped, trim-before-coalesce, surrogate safety): PASS');
+
+  // 9. Gemini payload builders coalesce trailing user turn (no consecutive same-role turns)
+  const trailingUserHistory = buildChaosHistory([
+    { role: 'user', text: 'earlier question' },
+    { role: 'model', text: 'failed attempt', isError: true },
+  ]);
+  const sharedPayload = buildSharedGeminiCandidatePayload({
+    request: { message: 'follow-up', history: trailingUserHistory, currentRoute: '/', productScope: 'auto' },
+    sources: [],
+  });
+  const userPayload = buildUserGeminiPayload({
+    modelId: 'gemini-2.5-flash',
+    request: { message: 'follow-up', history: trailingUserHistory, currentRoute: '/', productScope: 'auto' },
+    sources: [],
+  });
+  for (const contents of [sharedPayload.body.contents, userPayload.body.contents]) {
+    assert.equal(contents.length, 1, 'Trailing user history turn must coalesce with current prompt');
+    assert.equal(contents[0].role, 'user');
+    assert.ok(contents[0].parts[0].text.includes('earlier question') && contents[0].parts[0].text.includes('follow-up'));
+  }
+  console.log('Test Case 9 (Gemini payload builders enforce alternating roles): PASS');
+
+  // 10. Produced histories accepted by validateChaosRequest
+  for (const history of [h1, h2, h3, h4, h5, h6, h7, h8Cap, h8Pad, h8Surrogate, trailingUserHistory]) {
     const res = validateChaosRequest({ message: 'hi', history });
     assert.equal(res.ok, true, res.error || 'Expected validateChaosRequest to accept history');
   }
-  console.log('Test Case 8 (validateChaosRequest accepts produced histories): PASS');
+  console.log('Test Case 10 (validateChaosRequest accepts produced histories): PASS');
 
   console.log('\n' + '='.repeat(50));
   console.log('Overall Result: ALL TESTS PASSED');

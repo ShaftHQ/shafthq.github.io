@@ -44,7 +44,7 @@ git switch -c <short-topic-branch>
 
 Required:
 
-- Node.js 20.
+- Node.js >=22.13.0.
 - Yarn 1.22.22.
 - Git.
 

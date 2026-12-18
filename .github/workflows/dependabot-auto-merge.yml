@@ -34,13 +34,16 @@ jobs:
   enable-auto-merge:
     name: Enable Dependabot auto-merge
     # Not a required status check on master (only Docs Build is required), so
-    # skip fork, non-PR, or failed workflow_run completions to avoid pointless runs.
+    # skip fork, non-PR, non-dependabot, or failed workflow_run completions.
+    # Note: merges authenticated with secrets.GITHUB_TOKEN do not trigger
+    # downstream on:push workflows (deploy.yml / update-sitemap.yml).
     if: >-
       github.event_name != 'workflow_run'
       || (
         github.event.workflow_run.event == 'pull_request'
         && github.event.workflow_run.conclusion == 'success'
         && github.event.workflow_run.head_repository.full_name == github.repository
+        && startsWith(github.event.workflow_run.head_branch, 'dependabot/')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -57,7 +60,8 @@ jobs:
               --jq '.[]
                 | select(.autoMergeRequest == null)
                 | select(.isDraft == false)
-                | select(.mergeable != "CONFLICTING")
+                | select(.mergeable != "CONFLICTING" and .mergeable != "UNKNOWN")
+                | select((.headRefOid // "") != "")
                 | [.url, .headRefOid] | @tsv'
           )"
           if [ -z "$raw" ]; then
@@ -68,21 +72,18 @@ jobs:
           while IFS=$'\t' read -r url head_oid; do
             [ -n "$url" ] || continue
             echo "Re-arming $url (${head_oid})"
-            if ! gh pr merge --auto --merge --match-head-commit "$head_oid" "$url"; then
+            if ! gh pr merge --repo "$GH_REPO" --auto --merge --match-head-commit "$head_oid" "$url" </dev/null; then
               echo "::warning::gh pr merge --auto failed for $url (left unarmed)"
               warned=$((warned + 1))
               continue
             fi
-            if ! state="$(gh pr view "$url" --json state,autoMergeRequest,mergeStateStatus)"; then
+            if ! armed="$(gh pr view "$url" --repo "$GH_REPO" --json state,autoMergeRequest --jq '.autoMergeRequest != null or .state != "OPEN"' </dev/null)"; then
               echo "::warning::gh pr view failed for $url (could not confirm auto-merge)"
               warned=$((warned + 1))
               continue
             fi
-            echo "post-arm: $state"
-            if ! echo "$state" | jq -e '
-              .autoMergeRequest != null
-              or .state != "OPEN"
-            ' >/dev/null; then
+            echo "post-arm armed=${armed} (${url})"
+            if [ "$armed" != "true" ]; then
               echo "::warning::auto-merge not armed for $url"
               warned=$((warned + 1))
             fi
