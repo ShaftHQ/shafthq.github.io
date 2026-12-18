@@ -203,6 +203,7 @@ try {
         Origin: GUIDE_ORIGIN,
         'Content-Type': 'application/json',
         Authorization: 'Bearer ya29.test_user_token',
+        'X-Goog-User-Project': 'gen-lang-client-999',
       },
       body: JSON.stringify({ message: 'What is SHAFT?', history: [] }),
     }),
