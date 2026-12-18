@@ -172,6 +172,9 @@ export function validateChaosRequest(payload) {
   const mode = payload.mode === 'architect' ? 'architect' : 'fast';
   const currentRoute = typeof payload.currentRoute === 'string' ? payload.currentRoute.slice(0, 240) : '/';
   const turnstileToken = typeof payload.turnstileToken === 'string' ? payload.turnstileToken : '';
+  if (turnstileToken.length > 4096) {
+    return { ok: false, status: 400, error: 'Field "turnstileToken" cannot exceed 4096 characters.' };
+  }
 
   return {
     ok: true,
@@ -279,7 +282,7 @@ function tokenizeQuery(query) {
   return (String(query || '').toLowerCase().match(/[a-z0-9_.:/-]{2,}/g) || []).slice(0, 32);
 }
 
-// Shallow-identity cache (title, heading, text, keywords ref + length) to avoid per-query lowercasing.
+// Shallow-identity cache (title, heading, text, keywords ref + snapshot) to avoid per-query lowercasing.
 const chunkPrepCache = new WeakMap();
 
 function getPreparedChunk(chunk) {
@@ -291,7 +294,8 @@ function getPreparedChunk(chunk) {
     cached.heading === chunk.heading &&
     cached.text === chunk.text &&
     cached.keywords === chunk.keywords &&
-    cached.keywordsLen === kw.length
+    kw.length === cached.kwSnapshot.length &&
+    kw.every((k, i) => k === cached.kwSnapshot[i])
   ) {
     return cached;
   }
@@ -300,7 +304,7 @@ function getPreparedChunk(chunk) {
     heading: chunk.heading,
     text: chunk.text,
     keywords: chunk.keywords,
-    keywordsLen: kw.length,
+    kwSnapshot: [...kw],
     titleLow: String(chunk.title || '').toLowerCase(),
     headLow: String(chunk.heading || '').toLowerCase(),
     textLow: String(chunk.text || '').toLowerCase(),
@@ -311,11 +315,14 @@ function getPreparedChunk(chunk) {
 }
 
 export function retrieveChaosEvidence(chunks, { message, currentRoute = '/', productScope = 'auto', topK = 8 }) {
-  const activeChunks = (Array.isArray(chunks) ? chunks : []).filter((c) => c && c.status !== 'deprecated');
+  const activeChunks = (Array.isArray(chunks) ? chunks : []).filter(
+    (c) => c && typeof c === 'object' && c.status !== 'deprecated',
+  );
   const tokens = tokenizeQuery(message);
-  const routeProduct = currentRoute.startsWith('/chaos')
+  const routeStr = typeof currentRoute === 'string' ? currentRoute : '/';
+  const routeProduct = routeStr.startsWith('/chaos')
     ? 'chaosengine'
-    : currentRoute.startsWith('/shaft') || currentRoute.startsWith('/docs')
+    : routeStr.startsWith('/shaft') || routeStr.startsWith('/docs')
       ? 'shaft_engine'
       : null;
 

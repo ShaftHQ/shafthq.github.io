@@ -194,14 +194,9 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
     },
   };
 
-  const runLine = (line, controller) => {
-    const res = processLine(line, controller, helpers);
-    if (res?.sentError) sentErrorEvent = true;
-  };
-
   const stream = new TransformStream({
     start(controller) {
-      const publicSources = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
+      const publicSources = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: String(text || '').slice(0, 220) }));
       controller.enqueue(
         encoder.encode(`event: sources\ndata: ${JSON.stringify({ ...startPayload, sources: publicSources })}\n\n`),
       );
@@ -210,20 +205,20 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       sseBuffer += decoder.decode(chunk, { stream: true });
       const lines = sseBuffer.split('\n');
       sseBuffer = lines.pop() || '';
-      for (const line of lines) runLine(line.trim(), controller);
+      for (const line of lines) processLine(line.trim(), controller, helpers);
     },
     flush(controller) {
       sseBuffer += decoder.decode();
       if (sseBuffer.trim()) {
-        for (const line of sseBuffer.split('\n')) runLine(line.trim(), controller);
+        for (const line of sseBuffer.split('\n')) processLine(line.trim(), controller, helpers);
       }
+      if (sentErrorEvent) return;
       if (streamErrored) {
         controller.enqueue(
           encoder.encode('event: error\ndata: {"error":"Upstream stream interrupted. Please retry."}\n\n'),
         );
         return;
       }
-      if (sentErrorEvent) return;
       const validRefs = new Set(sources.map((s) => s.ref));
       const citedRefs = Array.from(new Set(Array.from(fullAnswer.matchAll(/\[S(\d+)\]/g), (m) => `S${m[1]}`))).filter(
         (r) => validRefs.has(r),
@@ -253,7 +248,7 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       streamErrored = true;
     } finally {
       if (!readerDone) {
-        await reader.cancel().catch(() => {});
+        void reader.cancel().catch(() => {});
       }
       try {
         await writer.close();
@@ -372,11 +367,22 @@ async function fetchIndexJson(requestUrl, env) {
   const origin = new URL(requestUrl).origin;
   const assetRes = env?.ASSETS
     ? await env.ASSETS.fetch(new Request(`${origin}/chaos-index.json`))
-    : await fetch(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`)
-        .then((r) => (r.ok ? r : fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`)))
-        .catch(() => fetch(`${LEGACY_PROD_ORIGIN}/chaos-index.json`));
-  if (!assetRes.ok) throw new Error(`Unable to load chaos-index.json (${assetRes.status})`);
-  return assetRes.json();
+    : await fetchWithTimeout(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`, {}, GEMINI_ATTEMPT_TIMEOUT_MS)
+        .then((r) => {
+          if (r.ok) return r;
+          void r.body?.cancel().catch(() => {});
+          return fetchWithTimeout(`${LEGACY_PROD_ORIGIN}/chaos-index.json`, {}, GEMINI_ATTEMPT_TIMEOUT_MS);
+        })
+        .catch(() => fetchWithTimeout(`${LEGACY_PROD_ORIGIN}/chaos-index.json`, {}, GEMINI_ATTEMPT_TIMEOUT_MS));
+  if (!assetRes.ok) {
+    await assetRes.body?.cancel().catch(() => {});
+    throw new Error(`Unable to load chaos-index.json (${assetRes.status})`);
+  }
+  const parsed = await assetRes.json();
+  if (!Array.isArray(parsed) && !Array.isArray(parsed?.chunks)) {
+    throw new Error('Invalid chaos-index.json payload');
+  }
+  return parsed;
 }
 
 async function loadIndex(requestUrl, env) {
@@ -469,7 +475,12 @@ export default {
         return jsonApiResponse({ provider, models }, 200, headers);
       }
 
-      const indexData = await loadIndex(request.url, env);
+      let indexData;
+      try {
+        indexData = await loadIndex(request.url, env);
+      } catch {
+        return jsonApiResponse({ error: 'Documentation index unavailable.' }, 503, headers);
+      }
       const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
       const sources = retrieveChaosEvidence(chunks, reqValue);
       const { model, body } = buildProviderChatPayload({
@@ -556,7 +567,7 @@ export default {
       const bearerAuth = (request.headers.get('Authorization') || '').trim();
       const userProject = (request.headers.get('X-Goog-User-Project') || '').trim();
       const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
-      const useUserProjectBearer = hasBearer && Boolean(userProject);
+      const useUserProjectBearer = hasBearer && /^[a-z0-9-]{4,64}$/i.test(userProject);
 
       if (!hasBearer) {
         return jsonApiResponse({ error: 'Sign in with Google or supply a Google OAuth Bearer token.' }, 401, headers);
@@ -576,7 +587,12 @@ export default {
         return jsonApiResponse({ error: 'GEMINI_API_KEY is not configured.' }, 503, headers);
       }
 
-      const indexData = await loadIndex(request.url, env);
+      let indexData;
+      try {
+        indexData = await loadIndex(request.url, env);
+      } catch {
+        return jsonApiResponse({ error: 'Documentation index unavailable.' }, 503, headers);
+      }
       const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
       const sources = retrieveChaosEvidence(chunks, reqValue);
 
@@ -608,7 +624,7 @@ export default {
 
       let upstream = null;
       let model = SHARED_FREE_TIER_GEMINI_MODELS[0];
-      let saw429 = false;
+      let all429 = true;
       let lastStatus = 502;
       let lastErrDetail = '';
       const failedAttempts = [];
@@ -625,6 +641,7 @@ export default {
           res = await callUpstream(candidate.model, candidate.body);
         } catch (err) {
           lastStatus = 504;
+          all429 = false;
           lastErrDetail = scrubAllSecrets(err instanceof Error ? err.message : 'Upstream timeout').slice(0, 120);
           failedAttempts.push(`${candidate.model}:timeout`);
           continue;
@@ -644,6 +661,7 @@ export default {
               res = await callUpstream(candidate.model, candidate.body);
             } catch (err) {
               lastStatus = 504;
+              all429 = false;
               lastErrDetail = scrubAllSecrets(err instanceof Error ? err.message : 'Upstream timeout').slice(0, 120);
               failedAttempts.push(`${candidate.model}:timeout`);
               continue;
@@ -658,7 +676,7 @@ export default {
         }
 
         lastStatus = res.status || 502;
-        if (res.status === 429) saw429 = true;
+        if (lastStatus !== 429) all429 = false;
         const snippet = await readUpstreamErrorDetail(res, scrubAllSecrets);
         if (snippet) lastErrDetail = snippet;
         failedAttempts.push(`${candidate.model}:${lastStatus}`);
@@ -670,7 +688,14 @@ export default {
       }
 
       if (!upstream || !upstream.body) {
-        const status = lastStatus === 401 ? 401 : saw429 ? 429 : lastStatus === 403 ? 403 : 502;
+        const status =
+          lastStatus === 401
+            ? 401
+            : (!useUserProjectBearer && all429) || lastStatus === 429
+              ? 429
+              : lastStatus === 403 || lastStatus === 504 || lastStatus === 400
+                ? lastStatus
+                : 502;
         const msg =
           status === 429 && !useUserProjectBearer
             ? SHARED_GEMINI_ALL_LIMITED_MSG

@@ -885,6 +885,204 @@ try {
   if (assetsFetchCount !== 1) {
     throw new Error(`Expected loadIndex to cache array index per env.ASSETS instance (1 fetch), got ${assetsFetchCount}`);
   }
+
+  // 7. Upstream SSE error JSON followed by stream throw preserves original error without overwrite
+  globalThis.fetch = async () => {
+    const failingAfterError = new ReadableStream({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(`data: ${JSON.stringify({ error: { message: 'Original upstream boom' } })}\n\n`),
+        );
+      },
+      pull() {
+        throw new Error('ECONNRESET');
+      },
+    });
+    return new Response(failingAfterError, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const errThenThrowRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-err-then-throw',
+        'CF-Connecting-IP': '198.51.100.10',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const errThenThrowText = await errThenThrowRes.text();
+  if (
+    !errThenThrowText.includes('Original upstream boom') ||
+    errThenThrowText.includes('Upstream stream interrupted') ||
+    errThenThrowText.includes('event: done')
+  ) {
+    throw new Error(`Expected original upstream error without overwrite, got: ${errThenThrowText}`);
+  }
+
+  // 8. loadIndex null payload or HTTP 500 returns 503 with CORS and does not poison cache
+  for (const [label, ip, badResponse] of [
+    ['null', '198.51.100.11', () => new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } })],
+    ['500', '198.51.100.12', () => new Response('boom', { status: 500 })],
+  ]) {
+    let calls = 0;
+    const flakyAssets = {
+      fetch: async () => {
+        calls += 1;
+        return calls === 1 ? badResponse() : Response.json([]);
+      },
+    };
+    globalThis.fetch = async () =>
+      new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Recovered.' } }] })}\n\ndata: [DONE]\n\n`, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    const first = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: {
+          Origin: DOCS_ORIGIN,
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer sk-llm-index-retry',
+          'CF-Connecting-IP': ip,
+        },
+        body: JSON.stringify({
+          provider: 'openai',
+          action: 'chat',
+          modelId: 'gpt-4o-mini',
+          message: 'Hi',
+          history: [],
+        }),
+      }),
+      { ASSETS: flakyAssets },
+      {},
+    );
+    if (first.status !== 503 || first.headers.get('Access-Control-Allow-Origin') !== DOCS_ORIGIN) {
+      throw new Error(`Expected ${label} index failure to return 503 with CORS, got ${first.status}`);
+    }
+    const second = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: {
+          Origin: DOCS_ORIGIN,
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer sk-llm-index-retry',
+          'CF-Connecting-IP': ip,
+        },
+        body: JSON.stringify({
+          provider: 'openai',
+          action: 'chat',
+          modelId: 'gpt-4o-mini',
+          message: 'Hi',
+          history: [],
+        }),
+      }),
+      { ASSETS: flakyAssets },
+      {},
+    );
+    const secondText = await second.text();
+    if (second.status !== 200 || !secondText.includes('Recovered.') || calls !== 2) {
+      throw new Error(`Expected ${label} index failure not to poison cache, got status=${second.status}, calls=${calls}`);
+    }
+  }
+
+  // 9. /api/gemini-proxy 429 -> 403 returns 403 (not 429), and all-504 returns 504 (not 502)
+  let hop403 = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'status-403-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    hop403 += 1;
+    if (hop403 === 1) return new Response(JSON.stringify({ error: { message: 'rate limited' } }), { status: 429 });
+    return new Response(JSON.stringify({ error: { message: 'forbidden' } }), { status: 403 });
+  };
+  const res429to403 = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.13',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  if (res429to403.status !== 403) {
+    throw new Error(`Expected 429 -> 403 to return 403, got ${res429to403.status}`);
+  }
+
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'status-504-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    throw new Error('Upstream connect timeout');
+  };
+  const resAll504 = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.14',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  if (resAll504.status !== 504) {
+    throw new Error(`Expected all-504 timeouts to return 504, got ${resAll504.status}`);
+  }
+
+  // 10. Invalid X-Goog-User-Project does not bypass verifyGoogleIdentity (returns 401 when userinfo fails)
+  let userinfoChecked = false;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      userinfoChecked = true;
+      return new Response('unauthorized', { status: 401 });
+    }
+    throw new Error(`Unexpected upstream call with invalid X-Goog-User-Project: ${url}`);
+  };
+  const badProjectRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer forged-token',
+        'X-Goog-User-Project': 'bad project!',
+        'CF-Connecting-IP': '198.51.100.15',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  if (!userinfoChecked || badProjectRes.status !== 401) {
+    throw new Error(`Expected invalid X-Goog-User-Project to enforce verifyGoogleIdentity and return 401, got checked=${userinfoChecked}, status=${badProjectRes.status}`);
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }

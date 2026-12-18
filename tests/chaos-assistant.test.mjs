@@ -589,4 +589,33 @@ test('retrieveChaosEvidence caches prepared chunks safely and invalidates on fie
 
   chunks[1].keywords.push('omega');
   assert.equal(retrieveChaosEvidence(chunks, { message: 'omega', productScope: 'auto', topK: 4 })[0].id, 'sh-1');
+
+  chunks[0].keywords[0] = 'omega';
+  assert.equal(retrieveChaosEvidence(chunks, { message: 'zebra', productScope: 'auto', topK: 4 }).length, 0);
+  assert.ok(retrieveChaosEvidence(chunks, { message: 'omega', productScope: 'auto', topK: 4 }).some((h) => h.id === 'ce-1'));
+
+  const mixed = retrieveChaosEvidence(['bad', 42, chunks[0]], {
+    message: 'omega',
+    currentRoute: null,
+    productScope: 'auto',
+    topK: 4,
+  });
+  assert.equal(mixed[0].id, 'ce-1');
+});
+
+test('validateChaosRequest rejects turnstileToken longer than 4096 characters with HTTP 400', () => {
+  const tooLong = validateChaosRequest({
+    message: 'How do I run doctor?',
+    turnstileToken: 't'.repeat(4097),
+  });
+  assert.equal(tooLong.ok, false);
+  assert.equal(tooLong.status, 400);
+  assert.match(tooLong.error, /turnstileToken/i);
+
+  const exactMax = validateChaosRequest({
+    message: 'How do I run doctor?',
+    turnstileToken: 't'.repeat(4096),
+  });
+  assert.equal(exactMax.ok, true);
+  assert.equal(exactMax.value.turnstileToken.length, 4096);
 });
