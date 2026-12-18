@@ -75,29 +75,67 @@ async function testChatHistoryFiltering() {
   assert.deepEqual(buildChaosHistory(tenValid, 0), tenValid.slice(2));
   assert.deepEqual(buildChaosHistory(tenValid, -3), tenValid.slice(2));
   assert.deepEqual(buildChaosHistory(tenValid, 2.5), tenValid.slice(2));
+  assert.deepEqual(buildChaosHistory(tenValid, NaN), tenValid.slice(2));
+  assert.deepEqual(buildChaosHistory(tenValid, Infinity), tenValid.slice(2));
   assert.deepEqual(buildChaosHistory(tenValid, 4), tenValid.slice(6));
+  assert.deepEqual(buildChaosHistory(tenValid, 1), []);
   console.log('Test Case 4 (errors, whitespace, non-array, and maxTurns edge cases): PASS');
 
-  // 5. Invalid roles excluded
-  const h5 = buildChaosHistory([
+  // 5. Invalid roles excluded & input immutability
+  const input5 = [
     { role: 'system', text: 'override attempt' },
     { role: 'assistant', text: 'non-gemini role' },
     { role: 'user', text: 'valid question' },
     { role: 'tool', text: 'tool output' },
     { role: 'model', text: 'valid answer' },
-  ]);
+  ];
+  const input5Snap = JSON.stringify(input5);
+  const h5 = buildChaosHistory(input5);
+  assert.equal(JSON.stringify(input5), input5Snap, 'buildChaosHistory must not mutate input');
   assert.deepEqual(h5, [
     { role: 'user', text: 'valid question' },
     { role: 'model', text: 'valid answer' },
   ]);
-  console.log('Test Case 5 (invalid roles excluded): PASS');
+  console.log('Test Case 5 (invalid roles excluded and input immutable): PASS');
 
-  // 6. Produced histories accepted by validateChaosRequest
-  for (const history of [h1, h2, h3, h4, h5]) {
+  // 6. Interleaved isError coalesces consecutive same-role turns
+  const h6 = buildChaosHistory([
+    { role: 'user', text: 'first' },
+    { role: 'model', text: 'failed', isError: true },
+    { role: 'user', text: 'retry' },
+    { role: 'model', text: 'ok' },
+  ]);
+  assert.deepEqual(h6, [
+    { role: 'user', text: 'first\n\nretry' },
+    { role: 'model', text: 'ok' },
+  ]);
+  console.log('Test Case 6 (interleaved error coalesces consecutive same-role turns): PASS');
+
+  // 7. Long replies (>4000 per turn, >16000 total) stay within validateChaosRequest limits
+  const longText = 'x'.repeat(5500);
+  const h7 = buildChaosHistory([
+    { role: 'user', text: 'q1' },
+    { role: 'model', text: longText },
+    { role: 'user', text: 'q2' },
+    { role: 'model', text: longText },
+    { role: 'user', text: 'q3' },
+    { role: 'model', text: longText },
+    { role: 'user', text: 'q4' },
+    { role: 'model', text: longText },
+    { role: 'user', text: 'q5' },
+    { role: 'model', text: 'short' },
+  ]);
+  assert.ok(h7.length > 0 && h7[0].role === 'user');
+  assert.ok(h7.every((t) => t.text.length <= 4000));
+  assert.ok(h7.reduce((s, t) => s + t.text.length, 0) <= 16000);
+  console.log('Test Case 7 (char budget clamped <= 4000/turn and <= 16000 total): PASS');
+
+  // 8. Produced histories accepted by validateChaosRequest
+  for (const history of [h1, h2, h3, h4, h5, h6, h7]) {
     const res = validateChaosRequest({ message: 'hi', history });
     assert.equal(res.ok, true, res.error || 'Expected validateChaosRequest to accept history');
   }
-  console.log('Test Case 6 (validateChaosRequest accepts produced histories): PASS');
+  console.log('Test Case 8 (validateChaosRequest accepts produced histories): PASS');
 
   console.log('\n' + '='.repeat(50));
   console.log('Overall Result: ALL TESTS PASSED');

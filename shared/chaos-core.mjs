@@ -145,7 +145,8 @@ export function validateChaosRequest(payload) {
 }
 
 /**
- * Filter, cap, and user-anchor conversation history for Gemini/provider payloads.
+ * Filter, coalesce, cap (turn count + char budget), and user-anchor conversation
+ * history so it satisfies validateChaosRequest and Gemini role-alternation rules.
  * @param {Array<{ role?: string, text?: string, isError?: boolean }>} turns
  * @param {number} [maxTurns=8]
  * @returns {Array<{ role: 'user' | 'model', text: string }>}
@@ -153,19 +154,37 @@ export function validateChaosRequest(payload) {
 export function buildChaosHistory(turns, maxTurns = 8) {
   if (!Array.isArray(turns)) return [];
   const cap = Number.isInteger(maxTurns) && maxTurns > 0 ? maxTurns : 8;
-  const recent = turns
-    .filter(
-      (t) =>
-        t &&
-        !t.isError &&
-        (t.role === 'user' || t.role === 'model') &&
-        typeof t.text === 'string' &&
-        t.text.trim().length > 0,
-    )
-    .slice(-cap);
-  const firstUserIndex = recent.findIndex((t) => t.role === 'user');
-  if (firstUserIndex < 0) return [];
-  return recent.slice(firstUserIndex).map((t) => ({ role: t.role, text: t.text }));
+  const maxTurnChars = 4000;
+  const maxTotalChars = 16000;
+  const coalesced = [];
+  for (const t of turns) {
+    if (
+      !t ||
+      t.isError ||
+      (t.role !== 'user' && t.role !== 'model') ||
+      typeof t.text !== 'string' ||
+      t.text.trim().length === 0
+    ) {
+      continue;
+    }
+    const prev = coalesced[coalesced.length - 1];
+    if (prev && prev.role === t.role) {
+      prev.text = `${prev.text}\n\n${t.text}`.slice(-maxTurnChars);
+    } else {
+      coalesced.push({ role: t.role, text: t.text.slice(0, maxTurnChars) });
+    }
+  }
+  const anchorToUser = (list) => {
+    const firstUserIndex = list.findIndex((t) => t.role === 'user');
+    return firstUserIndex < 0 ? [] : list.slice(firstUserIndex);
+  };
+  let result = anchorToUser(coalesced.slice(-cap));
+  let totalChars = result.reduce((sum, t) => sum + t.text.length, 0);
+  while (result.length > 0 && totalChars > maxTotalChars) {
+    totalChars -= result[0].text.length;
+    result = result.slice(1);
+  }
+  return anchorToUser(result);
 }
 
 export function validateLlmProxyRequest(payload) {

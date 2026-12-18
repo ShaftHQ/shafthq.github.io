@@ -27,50 +27,57 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: dependabot-auto-merge-${{ github.event.workflow_run.id || 'rearm' }}
+  group: dependabot-auto-merge
   cancel-in-progress: false
 
 jobs:
   enable-auto-merge:
     name: Enable Dependabot auto-merge
     # Not a required status check on master (only Docs Build is required), so
-    # skip non-PR or failed workflow_run completions to avoid pointless runs.
+    # skip fork, non-PR, or failed workflow_run completions to avoid pointless runs.
     if: >-
       github.event_name != 'workflow_run'
       || (
         github.event.workflow_run.event == 'pull_request'
         && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_repository.full_name == github.repository
       )
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Re-arm open Dependabot PRs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          mapfile -t urls < <(
-            gh pr list --author 'app/dependabot' --state open --limit 50 \
-              --json url,autoMergeRequest,isDraft,mergeable \
+          raw="$(
+            gh pr list --repo "$GH_REPO" --base master --author 'app/dependabot' --state open --limit 50 \
+              --json url,headRefOid,autoMergeRequest,isDraft,mergeable \
               --jq '.[]
                 | select(.autoMergeRequest == null)
                 | select(.isDraft == false)
                 | select(.mergeable != "CONFLICTING")
-                | .url'
-          )
-          if [ "${#urls[@]}" -eq 0 ]; then
+                | [.url, .headRefOid] | @tsv'
+          )"
+          if [ -z "$raw" ]; then
             echo "No open Dependabot PRs need re-arming."
             exit 0
           fi
           warned=0
-          for url in "${urls[@]}"; do
-            echo "Re-arming $url"
-            if ! gh pr merge --auto --merge "$url"; then
+          while IFS=$'\t' read -r url head_oid; do
+            [ -n "$url" ] || continue
+            echo "Re-arming $url (${head_oid})"
+            if ! gh pr merge --auto --merge --match-head-commit "$head_oid" "$url"; then
               echo "::warning::gh pr merge --auto failed for $url (left unarmed)"
               warned=$((warned + 1))
               continue
             fi
-            state="$(gh pr view "$url" --json state,autoMergeRequest,mergeStateStatus)"
+            if ! state="$(gh pr view "$url" --json state,autoMergeRequest,mergeStateStatus)"; then
+              echo "::warning::gh pr view failed for $url (could not confirm auto-merge)"
+              warned=$((warned + 1))
+              continue
+            fi
             echo "post-arm: $state"
             if ! echo "$state" | jq -e '
               .autoMergeRequest != null
@@ -79,8 +86,8 @@ jobs:
               echo "::warning::auto-merge not armed for $url"
               warned=$((warned + 1))
             fi
-          done
+          done <<< "$raw"
           if [ "$warned" -gt 0 ]; then
-            echo "::warning::Could not arm $warned Dependabot PR(s); schedule soft-fail (exit 0)."
+            echo "::warning::Could not arm $warned Dependabot PR(s); soft-fail (exit 0)."
           fi
           exit 0

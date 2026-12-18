@@ -92,9 +92,13 @@ if (requireBuild || fs.existsSync(buildDir)) {
   const searchHtml = fs.readFileSync(searchHtmlPath, 'utf8');
   assert(/name=["']?robots["']?[^>]*content=["'][^"']*noindex/i.test(searchHtml) || /content=["'][^"']*noindex[^"']*["'][^>]*name=["']?robots["']?/i.test(searchHtml), 'Built /search must contain robots noindex');
   const homeHtml = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
-  assert(homeHtml.includes('FAQPage') && homeHtml.includes('ChaosEngine') && homeHtml.includes('SHAFT Engine'), 'Built homepage must include FAQPage and both SoftwareApplication nodes');
-  const homeLd = (homeHtml.match(/ld\+json/g) || []).length;
-  assert(homeLd === 1, `Built homepage must have exactly 1 ld+json script, got ${homeLd}`);
+  const homeLdScripts = [...homeHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert(homeLdScripts.length === 1, `Built homepage must have exactly 1 ld+json script, got ${homeLdScripts.length}`);
+  const homeLdParsed = JSON.parse(homeLdScripts[0][1]);
+  const homeNodes = homeLdParsed['@graph'] || [homeLdParsed];
+  const homeApps = homeNodes.filter((n) => n['@type'] === 'SoftwareApplication').map((n) => n.name);
+  assert(homeNodes.some((n) => n['@type'] === 'FAQPage'), 'Built homepage must include FAQPage JSON-LD node');
+  assert(homeApps.includes('ChaosEngine') && homeApps.includes('SHAFT Engine'), 'Built homepage must include both ChaosEngine and SHAFT Engine SoftwareApplication nodes');
   const cePath = resolveBuiltPage('chaos');
   if (requireBuild) assert(cePath, 'Built /chaos page must exist');
   if (cePath) {
