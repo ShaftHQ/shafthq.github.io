@@ -1,6 +1,5 @@
 import React from 'react';
 import type {LightboxProps, Slide} from 'yet-another-react-lightbox';
-import 'yet-another-react-lightbox/styles.css';
 import styles from './ImageViewer.module.css';
 
 export type ProductImage = {id: string; title: string; body: string; image: string; preview: string; previewSrcSet: string; previewSizes: string; alt: string; width: number; height: number};
@@ -10,6 +9,7 @@ const LazyLightbox = React.lazy(async () => {
   const [{default: Lightbox}, {default: Zoom}] = await Promise.all([
     import('yet-another-react-lightbox'),
     import('yet-another-react-lightbox/plugins/zoom'),
+    import('yet-another-react-lightbox/styles.css'),
   ]);
   return {default: (props: ViewerProps): JSX.Element => <Lightbox {...props} plugins={[Zoom]} zoom={{maxZoomPixelRatio: 64, scrollToZoom: true}} />};
 });

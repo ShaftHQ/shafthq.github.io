@@ -202,6 +202,32 @@ async function createConfigAsync() {
       ],
     ],
     plugins: [
+      function splitAsyncStylesPlugin() {
+        return {
+          name: 'split-async-styles',
+          configureWebpack(config, isServer) {
+            if (isServer) return {};
+            const stylesGroup = config.optimization?.splitChunks?.cacheGroups?.styles;
+            if (!stylesGroup) return {};
+            return {
+              optimization: {
+                splitChunks: {
+                  cacheGroups: {
+                    asyncStyles: {
+                      name: 'async-styles',
+                      type: 'css/mini-extract',
+                      test: /[\\/]ChaosDock\.module\.css|[\\/]yet-another-react-lightbox[\\/]/,
+                      chunks: 'async',
+                      enforce: true,
+                      priority: 60,
+                    },
+                  },
+                },
+              },
+            };
+          },
+        };
+      },
       [
         '@docusaurus/plugin-content-docs',
         {

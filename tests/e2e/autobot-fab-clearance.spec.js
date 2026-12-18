@@ -841,4 +841,197 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
   });
+
+  test('BYOK Gemini 429 quota error displays friendly modelLabel and settings guidance (#1284)', async ({page}) => {
+    const testKey = 'synthetic-studio-token-429';
+    await page.route('**/v1beta/models?pageSize=100', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          models: [
+            {
+              name: 'models/gemini-2.5-flash',
+              displayName: 'Gemini 2.5 Flash',
+              supportedGenerationMethods: ['generateContent'],
+              outputTokenLimit: 65536,
+              thinking: true,
+            },
+          ],
+        }),
+      });
+    });
+    await page.route('**/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse', async (route) => {
+      await route.fulfill({
+        status: 429,
+        contentType: 'application/json',
+        body: JSON.stringify({error: {message: 'Resource has been exhausted (e.g. check quota).'}}),
+      });
+    });
+
+    await page.setViewportSize({width: 1280, height: 800});
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+
+    const apiKeyInput = dialog.getByLabel(/Personal Google AI Studio Key/);
+    if (!(await apiKeyInput.isVisible())) {
+      await dialog.locator('summary', {hasText: /Use Google AI Studio key/}).click();
+    }
+    await apiKeyInput.fill(testKey);
+    await dialog.getByRole('button', {name: 'Connect'}).click();
+
+    const textarea = dialog.getByPlaceholder('Ask Chaos anything...');
+    await expect(textarea).toBeEnabled();
+    await textarea.fill('How does ChaosEngine handle budgets?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+
+    const expectedCopy = 'Quota limit reached on Gemini 2.5 Flash (Resource has been exhausted (e.g. check quota).). Open Chaos settings (gear icon) to switch models or connect your own key.';
+    await expect(dialog.getByText(expectedCopy)).toBeVisible();
+    await expect(dialog.getByText(/Pick another model above\./)).toHaveCount(0);
+    await expect(dialog.getByText(/gemini-2\.5-flash/)).toHaveCount(0);
+  });
+
+  for (const vp of [
+    {label: 'mobile', width: 390, height: 844},
+    {label: 'desktop', width: 1280, height: 800},
+  ]) {
+    test(`#chaos-settings-panel precedes Close Chaos in tab order when open and returns focus on Escape (${vp.label}) (#1285)`, async ({page}) => {
+      await page.addInitScript(() => {
+        window.sessionStorage.setItem(
+          'shafthq.chaos.google_oauth_v1',
+          JSON.stringify({
+            accessToken: 'ya29.tab_order_token',
+            expiresAt: Date.now() + 3600_000,
+            email: 'a11y@example.com',
+            quotaMode: 'user-project',
+          }),
+        );
+      });
+
+      await page.setViewportSize({width: vp.width, height: vp.height});
+      await page.goto('/');
+      await page.getByRole('button', {name: /Ask Chaos/}).click();
+      const dialog = page.getByRole('dialog', {name: /Chaos/});
+      const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+      await settingsBtn.click();
+
+      const panel = dialog.locator('#chaos-settings-panel');
+      await expect(panel).toBeVisible();
+
+      const panelPrecedesClose = await page.evaluate(() => {
+        const p = document.getElementById('chaos-settings-panel');
+        const c = document.querySelector('aside[role="dialog"][data-product="chaos"] button[aria-label="Close Chaos"]');
+        return Boolean(p && c && (p.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING));
+      });
+      expect(panelPrecedesClose).toBe(true);
+
+      await settingsBtn.focus();
+      await page.keyboard.press('Tab');
+      const firstControl = panel.getByRole('group', {name: 'AI provider'}).getByRole('button', {name: 'Gemini'});
+      await expect(firstControl).toBeFocused();
+
+      const {violations} = await new AxeBuilder({page})
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+        .analyze();
+      expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+      await expect(settingsBtn).toBeFocused();
+    });
+  }
+
+  for (const vp of [
+    {width: 390, height: 844, shrunkHeight: 420},
+    {width: 360, height: 780, shrunkHeight: 380},
+  ]) {
+    test(`mobile visualViewport shrink updates --kb-offset, constrains scrollable settingsPanel, and resets on restore (${vp.width}x${vp.height}) (#1286)`, async ({page}) => {
+      await page.addInitScript(({initWidth, initHeight}) => {
+        window.sessionStorage.setItem(
+          'shafthq.chaos.google_oauth_v1',
+          JSON.stringify({
+            accessToken: 'ya29.vv_test_token',
+            expiresAt: Date.now() + 3600_000,
+            email: 'mobile-kb@example.com',
+            quotaMode: 'user-project',
+          }),
+        );
+        const listeners = new Map();
+        const mockVv = {
+          width: initWidth,
+          height: initHeight,
+          offsetTop: 0,
+          offsetLeft: 0,
+          scale: 1,
+          addEventListener(type, fn) {
+            if (!listeners.has(type)) listeners.set(type, new Set());
+            listeners.get(type).add(fn);
+          },
+          removeEventListener(type, fn) {
+            listeners.get(type)?.delete(fn);
+          },
+          dispatchEvent(ev) {
+            for (const fn of listeners.get(ev.type) || []) fn.call(mockVv, ev);
+            return true;
+          },
+        };
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          get: () => mockVv,
+        });
+        window.__setMockVisualViewportHeight = (nextHeight) => {
+          mockVv.height = nextHeight;
+          mockVv.dispatchEvent(new Event('resize'));
+        };
+      }, {initWidth: vp.width, initHeight: vp.height});
+
+      await page.setViewportSize({width: vp.width, height: vp.height});
+      await page.goto('/');
+      await page.getByRole('button', {name: /Ask Chaos/}).click();
+      const dialog = page.getByRole('dialog', {name: /Chaos/});
+      await dialog.getByRole('button', {name: 'Chaos settings'}).click();
+      const panel = dialog.locator('#chaos-settings-panel');
+      await expect(panel).toBeVisible();
+
+      const initialKb = await dialog.evaluate((el) => el.style.getPropertyValue('--kb-offset'));
+      expect(initialKb).toBe('');
+
+      const expectedKb = vp.height - vp.shrunkHeight;
+      await page.evaluate((h) => window.__setMockVisualViewportHeight(h), vp.shrunkHeight);
+
+      await expect.poll(async () => dialog.evaluate((el) => el.style.getPropertyValue('--kb-offset'))).toBe(`${expectedKb}px`);
+
+      const metrics = await page.evaluate((shrunkH) => {
+        const aside = document.querySelector('aside[role="dialog"][data-product="chaos"]');
+        const settingsEl = document.getElementById('chaos-settings-panel');
+        const asideStyle = window.getComputedStyle(aside);
+        const panelStyle = window.getComputedStyle(settingsEl);
+        const panelRect = settingsEl.getBoundingClientRect();
+        const asideRect = aside.getBoundingClientRect();
+        return {
+          asidePaddingBottom: parseFloat(asideStyle.paddingBottom),
+          panelOverflowY: panelStyle.overflowY,
+          panelTop: panelRect.top,
+          panelBottom: panelRect.bottom,
+          asideBottom: asideRect.bottom,
+          panelHeight: panelRect.height,
+          panelScrollHeight: settingsEl.scrollHeight,
+          panelClientHeight: settingsEl.clientHeight,
+          docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          shrunkH,
+        };
+      }, vp.shrunkHeight);
+
+      expect(metrics.asidePaddingBottom).toBeGreaterThanOrEqual(expectedKb);
+      expect(metrics.panelOverflowY).toBe('auto');
+      expect(metrics.panelTop).toBeGreaterThanOrEqual(0);
+      expect(metrics.panelBottom).toBeLessThanOrEqual(vp.shrunkHeight + 1);
+      expect(metrics.panelScrollHeight).toBeGreaterThan(metrics.panelClientHeight);
+      expect(metrics.docOverflow).toBeLessThanOrEqual(0);
+
+      await page.evaluate((h) => window.__setMockVisualViewportHeight(h), vp.height);
+      await expect.poll(async () => dialog.evaluate((el) => el.style.getPropertyValue('--kb-offset'))).toBe('');
+    });
+  }
 });
