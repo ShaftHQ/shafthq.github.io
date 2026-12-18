@@ -27,6 +27,7 @@ concurrency:
 jobs:
   validate-sitemap:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -61,10 +62,14 @@ jobs:
           locs = []
           for elem in root:
               if elem.tag.split('}')[-1] != 'url':
-                  continue
-              for child in elem:
-                  if child.tag.split('}')[-1] == 'loc' and child.text and child.text.strip():
-                      locs.append(child.text.strip())
+                  raise SystemExit(f'Unexpected root child <{elem.tag}> in build/sitemap.xml')
+              loc_children = [child for child in elem if child.tag.split('}')[-1] == 'loc']
+              if len(loc_children) != 1:
+                  raise SystemExit(f'Expected exactly 1 <loc> per <url>, got {len(loc_children)}')
+              text = (loc_children[0].text or '').strip()
+              if not text:
+                  raise SystemExit('Encountered empty <loc> in build/sitemap.xml')
+              locs.append(text)
 
           if len(locs) < 50:
               raise SystemExit(f'Expected at least 50 <loc> URLs, found {len(locs)}')
@@ -78,6 +83,8 @@ jobs:
           for loc in locs:
               parsed = urlparse(loc)
               if parsed.scheme != 'https' or parsed.netloc != 'docs.automatest.org':
+                  invalid.append(loc)
+              elif parsed.params or parsed.query or parsed.fragment:
                   invalid.append(loc)
           if invalid:
               raise SystemExit(f'Invalid <loc> URL(s) in sitemap: {invalid[:10]}')

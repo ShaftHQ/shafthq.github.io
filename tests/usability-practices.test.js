@@ -54,7 +54,7 @@ assert(troubleshootingStart >= 0, 'missing troubleshooting section');
 const troubleshootingRest = runDoc.slice(troubleshootingStart + troubleshootingHeading.length);
 const nextHeading = troubleshootingRest.search(/\n#{2,3} /);
 const troubleshootingBody = nextHeading === -1 ? troubleshootingRest : troubleshootingRest.slice(0, nextHeading);
-assert(!troubleshootingBody.trimStart().startsWith('|'), 'troubleshooting table was restructured');
+assert(!/^\|/m.test(troubleshootingBody), 'troubleshooting section must not contain a pipe table');
 assert(troubleshootingBody.includes('className="fact-list"'), 'troubleshooting uses a definition list');
 
 console.log('usability-practices.test.js passed');

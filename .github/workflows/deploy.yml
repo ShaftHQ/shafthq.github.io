@@ -49,7 +49,7 @@ jobs:
           GH_PAGES_DIR="${RUNNER_TEMP}/gh-pages"
           push_log=""
           cleanup() {
-            rm -f "${push_log:-}"
+            [ -n "${push_log:-}" ] && rm -f "$push_log"
             git worktree remove --force "$GH_PAGES_DIR" 2>/dev/null || rm -rf "$GH_PAGES_DIR"
             git worktree prune 2>/dev/null || true
           }
@@ -128,7 +128,7 @@ jobs:
               push_log=""
               break
             fi
-            if [ "$push_status" -eq 124 ] || grep -Eiq 'Internal Server Error|HTTP(/[0-9.]+)? 5[0-9]{2}|returned error: 5[0-9]{2}|Could not resolve host|Connection reset|Failed to connect|timed out|RPC failed|remote( end)? hung up|unexpected disconnect|Empty reply from server|early EOF|SSL_ERROR_SYSCALL|Recv failure|Send failure' "$push_log"; then
+            if [ "$push_status" -eq 124 ] || [ "$push_status" -eq 137 ] || grep -Eiq 'Internal Server Error|HTTP(/[0-9.]+)? 5[0-9]{2}|returned error: 5[0-9]{2}|Could not resolve host|Connection reset|Failed to connect|timed out|RPC failed|remote( end)? hung up|unexpected disconnect|Empty reply from server|early EOF|SSL_ERROR_SYSCALL|Recv failure|Send failure' "$push_log"; then
               rm -f "$push_log"
               push_log=""
               if [ "$attempt" -ge "$max_attempts" ]; then
