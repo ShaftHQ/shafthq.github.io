@@ -9,7 +9,6 @@ import {
   pickDefaultProviderModel,
   pickDefaultUserModel,
   retrieveChaosEvidence,
-  selectUserQuotaProjects,
 } from '@site/shared/chaos-core.mjs';
 
 export type ChaosProvider = 'gemini' | 'openai' | 'claude' | 'grok';
@@ -245,8 +244,15 @@ export function useChaosGoogleSession(opts: {
   const [status, setStatus] = useState('');
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef(false);
+  const discoverySeqRef = useRef(0);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => {
+    discoverySeqRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    inFlightRef.current = false;
+  }, []);
 
   const effectiveClientId = (customClientId || configuredClientId).trim();
   const activeVolatileKey = volatileKeys[provider];
@@ -277,8 +283,12 @@ export function useChaosGoogleSession(opts: {
   const canChat = isAuthenticated && Boolean(selectedModel) && !sending;
 
   const setProvider = useCallback((nextProvider: ChaosProvider) => {
+    discoverySeqRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
+    setModelsLoading(false);
+    setAuthBusy(false);
     setSending(false);
     setStatus('');
     setAuthError('');
@@ -287,9 +297,14 @@ export function useChaosGoogleSession(opts: {
   }, []);
 
   const resetOAuthSession = useCallback((message: string) => {
+    discoverySeqRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
+    setModelsLoading(false);
+    setAuthBusy(false);
     setSending(false);
+    setStatus('');
     setGeminiAuthMode('none');
     setAccessToken('');
     setTokenExpiresAt(0);
@@ -325,12 +340,16 @@ export function useChaosGoogleSession(opts: {
       project?: string;
       mode?: 'oauth' | 'apikey';
       quotaMode?: 'user-project' | 'peruserquota';
+      expectedSeq?: number;
     }) => {
       const targetProv = o?.targetProvider || provider;
+      const seq = o?.expectedSeq ?? ++discoverySeqRef.current;
+      const isStale = () => discoverySeqRef.current !== seq;
 
       if (targetProv !== 'gemini') {
         const keyToUse = (o?.key ?? volatileKeys[targetProv]).trim();
         if (!keyToUse) {
+          setModelsLoading(false);
           setModelsByProvider((prev) => ({ ...prev, [targetProv]: [] }));
           setSelectedModelByProvider((prev) => ({ ...prev, [targetProv]: '' }));
           return [];
@@ -346,12 +365,15 @@ export function useChaosGoogleSession(opts: {
             },
             body: JSON.stringify({ provider: targetProv, action: 'models' }),
           });
+          if (isStale()) return [];
           if (!res.ok) {
             const errJson = await res.json().catch(() => null);
+            if (isStale()) return [];
             const detail = errJson?.error || `HTTP ${res.status}`;
             throw new Error(detail);
           }
           const payload = await res.json();
+          if (isStale()) return [];
           const ranked = filterAndRankProviderModels(targetProv, payload?.models || payload) as AvailableModel[];
           if (ranked.length === 0) {
             throw new Error(`No chat-capable ${PROVIDER_LABELS[targetProv]} models returned.`);
@@ -366,6 +388,7 @@ export function useChaosGoogleSession(opts: {
           if (typeof window !== 'undefined') writeStore(window.localStorage, modelStorageKey(targetProv), chosen);
           return ranked;
         } catch (err) {
+          if (isStale()) return [];
           setModelsByProvider((prev) => ({ ...prev, [targetProv]: [] }));
           setSelectedModelByProvider((prev) => ({ ...prev, [targetProv]: '' }));
           setAuthError(
@@ -373,7 +396,7 @@ export function useChaosGoogleSession(opts: {
           );
           return [];
         } finally {
-          setModelsLoading(false);
+          if (!isStale()) setModelsLoading(false);
         }
       }
 
@@ -385,6 +408,7 @@ export function useChaosGoogleSession(opts: {
           resetOAuthSession('Google session expired. Sign in again.');
           return [];
         }
+        setModelsLoading(false);
         setModelsByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS }));
         setSelectedModelByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS[0].id }));
         return SHARED_GEMINI_MODELS;
@@ -394,12 +418,16 @@ export function useChaosGoogleSession(opts: {
       try {
         const headers = buildAuthHeaders(o?.token, o?.key, proj, m === 'none' ? undefined : m, effectiveQuotaMode);
         const res = await fetch(`${GEMINI_API_BASE}/models?pageSize=100`, { method: 'GET', headers });
+        if (isStale()) return [];
         if (!res.ok) {
           const errJson = await res.json().catch(() => null);
+          if (isStale()) return [];
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
           throw new Error(detail);
         }
-        const ranked = filterAndRankAvailableModels(await res.json()) as AvailableModel[];
+        const payload = await res.json();
+        if (isStale()) return [];
+        const ranked = filterAndRankAvailableModels(payload) as AvailableModel[];
         if (ranked.length === 0) throw new Error('No generateContent-capable Gemini models returned for this account.');
         const chosen = pickDefaultUserModel(ranked, readStore(window.localStorage, STORE_MODEL));
         setModelsByProvider((prev) => ({ ...prev, gemini: ranked }));
@@ -407,12 +435,13 @@ export function useChaosGoogleSession(opts: {
         writeStore(window.localStorage, STORE_MODEL, chosen);
         return ranked;
       } catch (err) {
+        if (isStale()) return [];
         setModelsByProvider((prev) => ({ ...prev, gemini: [] }));
         setSelectedModelByProvider((prev) => ({ ...prev, gemini: '' }));
         setAuthError(`Could not load your Gemini models: ${err instanceof Error ? err.message : 'network error'}`);
         return [];
       } finally {
-        setModelsLoading(false);
+        if (!isStale()) setModelsLoading(false);
       }
     },
     [
@@ -500,6 +529,7 @@ export function useChaosGoogleSession(opts: {
             }
             const token = resp.access_token;
             const expiresAt = Date.now() + Math.max(60, Number(resp.expires_in) || 3600) * 1000;
+            const seq = ++discoverySeqRef.current;
             let email = 'Google Account';
             try {
               const uRes = await fetch(GOOGLE_USERINFO_URL, { headers: { Authorization: `Bearer ${token}` } });
@@ -507,6 +537,13 @@ export function useChaosGoogleSession(opts: {
             } catch {
               /* optional */
             }
+            if (discoverySeqRef.current !== seq) return;
+            abortRef.current?.abort();
+            abortRef.current = null;
+            inFlightRef.current = false;
+            setSending(false);
+            setStatus('');
+            setModelsLoading(false);
             setGeminiAuthMode('oauth');
             setAccessToken(token);
             setTokenExpiresAt(expiresAt);
@@ -532,8 +569,15 @@ export function useChaosGoogleSession(opts: {
       const trimmed = apiKeyDraft.trim();
       if (!trimmed) return;
       const targetProv = provider;
+      const seq = ++discoverySeqRef.current;
       setAuthBusy(true);
-      const models = await discoverAvailableModels({ targetProvider: targetProv, key: trimmed, mode: 'apikey' });
+      const models = await discoverAvailableModels({
+        targetProvider: targetProv,
+        key: trimmed,
+        mode: 'apikey',
+        expectedSeq: seq,
+      });
+      if (discoverySeqRef.current !== seq) return;
       setAuthBusy(false);
       if (models.length > 0) {
         setVolatileKeys((prev) => ({ ...prev, [targetProv]: trimmed }));
@@ -608,14 +652,19 @@ export function useChaosGoogleSession(opts: {
   const clearConversation = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
     setSending(false);
     setStatus('');
     setTurns([]);
   }, []);
 
   const handleSignOut = useCallback(() => {
+    discoverySeqRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
+    setModelsLoading(false);
+    setAuthBusy(false);
     setSending(false);
     setStatus('');
     setAuthError('');
@@ -642,17 +691,23 @@ export function useChaosGoogleSession(opts: {
   }, [provider, geminiAuthMode, accessToken]);
 
   const sendPrompt = useCallback(
-    async (rawPrompt: string) => {
+    async (rawPrompt: string, opts?: { onAccepted?: () => void }) => {
       const trimmed = rawPrompt.trim();
-      if (!trimmed || !canChat || !selectedModel) return false;
+      if (!trimmed || !canChat || !selectedModel || inFlightRef.current) return false;
       if (provider === 'gemini' && authMode === 'oauth' && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
         resetOAuthSession('Google session expired. Sign in again.');
         return false;
       }
+      if (trimmed.length > 2000) {
+        setStatus('Message is too long (maximum 2,000 characters).');
+        return false;
+      }
+      opts?.onAccepted?.();
 
-      abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      const isCurrent = () => abortRef.current === controller;
+      inFlightRef.current = true;
       let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
       let timedOut = false;
       const clearWatchdog = () => {
@@ -673,27 +728,39 @@ export function useChaosGoogleSession(opts: {
       const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
       const activeProvider = provider;
 
-      setTurns((prev) => [
-        ...prev,
-        { role: 'user', text: trimmed },
-        { role: 'model', text: '', sources: [], model: selectedModel, provider: activeProvider },
-      ]);
-      setSending(true);
-      setStatus('Retrieving verified docs...');
-
       try {
+        setTurns((prev) => [
+          ...prev,
+          { role: 'user', text: trimmed },
+          { role: 'model', text: '', sources: [], model: selectedModel, provider: activeProvider },
+        ]);
+        setSending(true);
+        setStatus('Retrieving verified docs...');
+        resetWatchdog();
+
         if (!cachedChunks) {
           const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
+          if (!isCurrent()) return false;
           if (!idxRes.ok) throw new Error(`Unable to load docs index (HTTP ${idxRes.status}).`);
           const parsed = await idxRes.json();
-          cachedChunks = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.chunks) ? parsed.chunks : [];
+          if (!isCurrent()) return false;
+          const chunks = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed?.chunks)
+              ? parsed.chunks
+              : null;
+          if (!chunks) throw new Error('Invalid docs index payload.');
+          cachedChunks = chunks;
         }
         const sources = retrieveChaosEvidence(cachedChunks, {
           message: trimmed,
           currentRoute: pathname,
           productScope: scope,
         }) as Array<SourceItem & { text: string }>;
-        let activeSources: SourceItem[] = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
+        let activeSources: SourceItem[] = sources.map(({ text, ...meta }) => ({
+          ...meta,
+          excerpt: String(text || '').slice(0, 220),
+        }));
 
         const modelLabel = activeMeta?.displayName || selectedModel;
         setStatus(`Synthesizing with ${modelLabel}...`);
@@ -728,14 +795,23 @@ export function useChaosGoogleSession(opts: {
             ),
             signal: controller.signal,
           });
+          if (!isCurrent()) return false;
 
           if (!proxyRes.ok || !proxyRes.body) {
             clearWatchdog();
             const errJson = await proxyRes.json().catch(() => null);
+            if (!isCurrent()) return false;
             const detail = errJson?.error || `HTTP ${proxyRes.status}`;
             if (proxyRes.status === 401 && activeProvider === 'gemini' && authMode === 'oauth') {
-              resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
-              throw new Error(`Google session expired (${detail}). Sign in again.`);
+              const msg = `Google session expired (${detail}). Sign in again.`;
+              setTurns((prev) =>
+                prev.map((turn, idx) =>
+                  idx === prev.length - 1 ? { ...turn, isError: true, sources: [], text: msg } : turn,
+                ),
+              );
+              setStatus('');
+              resetOAuthSession(msg);
+              return false;
             }
             if (proxyRes.status === 429) {
               throw new Error(
@@ -755,6 +831,7 @@ export function useChaosGoogleSession(opts: {
           let streamErr = '';
 
           const processProxyLine = (rawLine: string) => {
+            if (!isCurrent()) return;
             const line = rawLine.trim();
             if (!line) {
               currentEvent = '';
@@ -787,20 +864,42 @@ export function useChaosGoogleSession(opts: {
             }
           };
 
-          while (true) {
-            resetWatchdog();
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-            for (const line of lines) processProxyLine(line);
+          let streamDone = false;
+          try {
+            while (true) {
+              resetWatchdog();
+              const { value, done } = await reader.read();
+              if (!isCurrent()) return false;
+              if (done) {
+                streamDone = true;
+                break;
+              }
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+              for (const line of lines) processProxyLine(line);
+            }
+          } finally {
+            if (streamDone) reader.releaseLock();
+            else {
+              void reader
+                .cancel()
+                .catch(() => {})
+                .finally(() => {
+                  try {
+                    reader.releaseLock();
+                  } catch {
+                    /* already released */
+                  }
+                });
+            }
           }
           clearWatchdog();
           buffer += decoder.decode();
           if (buffer.trim()) {
             for (const line of buffer.split('\n')) processProxyLine(line);
           }
+          if (!isCurrent()) return false;
 
           if (streamErr) {
             throw new Error(streamErr);
@@ -834,11 +933,14 @@ export function useChaosGoogleSession(opts: {
         let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
         resetWatchdog();
         let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
+        if (!isCurrent()) return false;
 
         if (res.status === 400) {
-          const errText = await res.clone().text();
+          const errText = await res.clone().text().catch(() => '');
+          if (!isCurrent()) return false;
           if (/thinking|systemInstruction|Developer instruction/i.test(errText)) {
             await res.body?.cancel().catch(() => {});
+            if (!isCurrent()) return false;
             payload = buildUserGeminiPayload({
               request: requestSpec,
               sources,
@@ -849,12 +951,14 @@ export function useChaosGoogleSession(opts: {
             });
             resetWatchdog();
             res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
+            if (!isCurrent()) return false;
           }
         }
 
         if (!res.ok || !res.body) {
           clearWatchdog();
           const errJson = await res.json().catch(() => null);
+          if (!isCurrent()) return false;
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
           if (res.status === 401) {
             throw new Error(`API key rejected (${detail}). Check your Google AI Studio key and reconnect.`);
@@ -874,6 +978,7 @@ export function useChaosGoogleSession(opts: {
         let finishReason = '';
 
         const processSseLine = (line: string) => {
+          if (!isCurrent()) return;
           if (!line.startsWith('data:')) return;
           const jsonStr = line.slice(5).trim();
           if (!jsonStr || jsonStr === '[DONE]') return;
@@ -898,18 +1003,40 @@ export function useChaosGoogleSession(opts: {
           }
         };
 
-        while (true) {
-          resetWatchdog();
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const line of lines) processSseLine(line);
+        let streamDone = false;
+        try {
+          while (true) {
+            resetWatchdog();
+            const { value, done } = await reader.read();
+            if (!isCurrent()) return false;
+            if (done) {
+              streamDone = true;
+              break;
+            }
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            for (const line of lines) processSseLine(line);
+          }
+        } finally {
+          if (streamDone) reader.releaseLock();
+          else {
+            void reader
+              .cancel()
+              .catch(() => {})
+              .finally(() => {
+                try {
+                  reader.releaseLock();
+                } catch {
+                  /* already released */
+                }
+              });
+          }
         }
         clearWatchdog();
         buffer += decoder.decode();
         if (buffer.trim()) processSseLine(buffer.trim());
+        if (!isCurrent()) return false;
 
         if (!emittedText) {
           setTurns((prev) =>
@@ -933,6 +1060,7 @@ export function useChaosGoogleSession(opts: {
         return true;
       } catch (err) {
         clearWatchdog();
+        if (!isCurrent()) return false;
         if (!timedOut && (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError'))) {
           return false;
         }
@@ -955,6 +1083,7 @@ export function useChaosGoogleSession(opts: {
         clearWatchdog();
         if (abortRef.current === controller) {
           abortRef.current = null;
+          inFlightRef.current = false;
           setSending(false);
         }
       }

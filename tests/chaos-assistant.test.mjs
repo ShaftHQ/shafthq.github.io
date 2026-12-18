@@ -524,3 +524,109 @@ test('worker /api/gemini-proxy verifies identity-only Google tokens and never fo
     globalThis.fetch = origFetch;
   }
 });
+
+test('validateChaosRequest rejects non-array history while accepting omitted, null, or []', () => {
+  for (const invalidHistory of ['bad', {}]) {
+    const res = validateChaosRequest({ message: 'How do I run doctor?', history: invalidHistory });
+    assert.equal(res.ok, false);
+    assert.equal(res.status, 400);
+    assert.equal(res.error, 'Field "history" must be an array.');
+  }
+
+  for (const validPayload of [
+    { message: 'How do I run doctor?' },
+    { message: 'How do I run doctor?', history: null },
+    { message: 'How do I run doctor?', history: [] },
+  ]) {
+    const res = validateChaosRequest(validPayload);
+    assert.equal(res.ok, true);
+    assert.deepEqual(res.value.history, []);
+  }
+});
+
+test('retrieveChaosEvidence caches prepared chunks safely and invalidates on field mutation', () => {
+  const chunks = [
+    {
+      id: 'ce-1',
+      product: 'chaosengine',
+      surface: 'cli',
+      status: 'current',
+      title: 'Alpha Guide',
+      heading: 'Setup',
+      route: '/chaos/alpha',
+      anchor: 'setup',
+      mdUrl: '/md/chaos/alpha.md',
+      keywords: ['alpha', 'doctor'],
+      text: 'Alpha workflow instructions.',
+    },
+    {
+      id: 'sh-1',
+      product: 'shaft_engine',
+      surface: 'cli',
+      status: 'current',
+      title: 'Beta Guide',
+      heading: 'Verify',
+      route: '/shaft/beta',
+      anchor: 'verify',
+      mdUrl: '/md/shaft/beta.md',
+      keywords: ['beta'],
+      text: 'Beta verification instructions.',
+    },
+  ];
+
+  const first = retrieveChaosEvidence(chunks, { message: 'alpha setup', productScope: 'auto', topK: 4 });
+  const second = retrieveChaosEvidence(chunks, { message: 'alpha setup', productScope: 'auto', topK: 4 });
+  assert.deepEqual(second, first);
+  assert.equal(first[0].id, 'ce-1');
+
+  chunks[0].title = 'Zephyr Guide';
+  chunks[0].text = 'Quartz workflow instructions.';
+  chunks[0].keywords = ['zebra'];
+
+  assert.equal(retrieveChaosEvidence(chunks, { message: 'alpha', productScope: 'auto', topK: 4 }).length, 0);
+  assert.equal(retrieveChaosEvidence(chunks, { message: 'zephyr', productScope: 'auto', topK: 4 })[0].id, 'ce-1');
+  assert.equal(retrieveChaosEvidence(chunks, { message: 'quartz', productScope: 'auto', topK: 4 })[0].id, 'ce-1');
+
+  chunks[1].keywords.push('omega');
+  assert.equal(retrieveChaosEvidence(chunks, { message: 'omega', productScope: 'auto', topK: 4 })[0].id, 'sh-1');
+
+  chunks[0].keywords[0] = 'omega';
+  assert.equal(retrieveChaosEvidence(chunks, { message: 'zebra', productScope: 'auto', topK: 4 }).length, 0);
+  assert.ok(retrieveChaosEvidence(chunks, { message: 'omega', productScope: 'auto', topK: 4 }).some((h) => h.id === 'ce-1'));
+
+  const mixed = retrieveChaosEvidence(['bad', 42, chunks[0]], {
+    message: 'omega',
+    currentRoute: null,
+    productScope: 'auto',
+    topK: 4,
+  });
+  assert.equal(mixed[0].id, 'ce-1');
+});
+
+test('validateChaosRequest rejects turnstileToken longer than 4096 characters with HTTP 400', () => {
+  const tooLong = validateChaosRequest({
+    message: 'How do I run doctor?',
+    turnstileToken: 't'.repeat(4097),
+  });
+  assert.equal(tooLong.ok, false);
+  assert.equal(tooLong.status, 400);
+  assert.match(tooLong.error, /turnstileToken/i);
+
+  const exactMax = validateChaosRequest({
+    message: 'How do I run doctor?',
+    turnstileToken: 't'.repeat(4096),
+  });
+  assert.equal(exactMax.ok, true);
+  assert.equal(exactMax.value.turnstileToken.length, 4096);
+});
+
+test('validateLlmProxyRequest rejects turnstileToken longer than 4096 characters on action=models with HTTP 400', () => {
+  const res = validateLlmProxyRequest({
+    provider: 'openai',
+    action: 'models',
+    turnstileToken: 'a'.repeat(4097),
+  });
+  assert.equal(res.ok, false);
+  assert.equal(res.status, 400);
+  assert.match(res.error, /turnstileToken/i);
+});

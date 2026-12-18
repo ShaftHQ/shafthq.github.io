@@ -234,9 +234,8 @@ export default function ChaosDock(): React.JSX.Element {
 
   const submitInput = useCallback(async () => {
     const text = input.trim();
-    if (!text) return;
-    setInput('');
-    await session.sendPrompt(text);
+    if (!text || !session.canChat || session.sending) return;
+    await session.sendPrompt(text, { onAccepted: () => setInput('') });
   }, [input, session]);
 
   const copyAsAgentPrompt = useCallback(async (turnIdx: number, question: string, turn: ChatTurn) => {
@@ -339,7 +338,12 @@ export default function ChaosDock(): React.JSX.Element {
   const scopeSwitcher = (
     <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
       {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
-        <button key={s} type="button" className={scope === s ? styles.pillActive : styles.pill} onClick={() => setScope(s)}>
+        <button
+          key={s}
+          type="button"
+          aria-pressed={scope === s}
+          className={scope === s ? styles.pillActive : styles.pill}
+          onClick={() => setScope(s)}>
           {s === 'auto' ? 'Auto' : s === 'chaosengine' ? 'ChaosEngine' : s === 'shaft_engine' ? 'SHAFT' : 'Both'}
         </button>
       ))}
@@ -738,9 +742,16 @@ export default function ChaosDock(): React.JSX.Element {
                 rows={2}
                 value={input}
                 disabled={!session.canChat}
+                aria-label="Ask Chaos a question"
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey && !window.matchMedia('(pointer: coarse)').matches) {
+                  if (
+                    e.key === 'Enter' &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing &&
+                    e.keyCode !== 229 &&
+                    !window.matchMedia('(pointer: coarse)').matches
+                  ) {
                     e.preventDefault();
                     void submitInput();
                   }

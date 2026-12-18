@@ -633,6 +633,584 @@ try {
   ) {
     throw new Error('Expected /api/llm-proxy Grok route to target api.x.ai/v1/chat/completions and stream clean deltas.');
   }
+
+  // 1. /api/llm-proxy mid-stream disconnect emits event: error and does NOT emit event: done
+  globalThis.fetch = async () => {
+    const failingStream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Partial' } }] })}\n\n`),
+        );
+      },
+      pull() {
+        throw new Error('ECONNRESET');
+      },
+    });
+    return new Response(failingStream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const llmMidStreamRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-midstream',
+        'CF-Connecting-IP': '198.51.100.1',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const llmMidStreamText = await llmMidStreamRes.text();
+  if (
+    !llmMidStreamText.includes('event: error') ||
+    !llmMidStreamText.includes('Upstream stream interrupted. Please retry.') ||
+    llmMidStreamText.includes('event: done')
+  ) {
+    throw new Error(`Expected /api/llm-proxy mid-stream disconnect to emit error without done, got: ${llmMidStreamText}`);
+  }
+
+  // 2. /api/llm-proxy upstream fetch rejection/timeout returns clean JSON 502/504 with userKey redacted
+  const leakedKey = 'sk-proj-upstream-reject-99999';
+  globalThis.fetch = async () => {
+    throw new Error(`connect ECONNREFUSED using ${leakedKey}`);
+  };
+  const llmNetFailRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${leakedKey}`,
+        'CF-Connecting-IP': '198.51.100.2',
+      },
+      body: JSON.stringify({ provider: 'openai', action: 'models' }),
+    }),
+    {},
+    {},
+  );
+  const llmNetFailJson = await llmNetFailRes.json();
+  if (
+    llmNetFailRes.status !== 502 ||
+    JSON.stringify(llmNetFailJson).includes(leakedKey) ||
+    !String(llmNetFailJson.error).includes('[REDACTED]')
+  ) {
+    throw new Error(`Expected /api/llm-proxy network failure to return redacted 502 JSON, got ${llmNetFailRes.status}: ${JSON.stringify(llmNetFailJson)}`);
+  }
+
+  globalThis.fetch = async () => {
+    const timeoutErr = new Error(`Timed out authenticating ${leakedKey}`);
+    timeoutErr.name = 'AbortError';
+    throw timeoutErr;
+  };
+  const llmTimeoutRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${leakedKey}`,
+        'CF-Connecting-IP': '198.51.100.3',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const llmTimeoutJson = await llmTimeoutRes.json();
+  if (
+    llmTimeoutRes.status !== 504 ||
+    JSON.stringify(llmTimeoutJson).includes(leakedKey) ||
+    !String(llmTimeoutJson.error).includes('[REDACTED]')
+  ) {
+    throw new Error(`Expected /api/llm-proxy timeout to return redacted 504 JSON, got ${llmTimeoutRes.status}: ${JSON.stringify(llmTimeoutJson)}`);
+  }
+
+  // 3. /api/llm-proxy trailing multi-line SSE without final newline flushes all deltas cleanly
+  globalThis.fetch = async () => {
+    const trailingMultiLine = [
+      `data: ${JSON.stringify({ choices: [{ delta: { content: 'Line1 ' } }] })}`,
+      `data: ${JSON.stringify({ choices: [{ delta: { content: 'Line2' } }] })}`,
+      'data: [DONE]',
+    ].join('\n');
+    return new Response(trailingMultiLine, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const trailingRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-trailing',
+        'CF-Connecting-IP': '198.51.100.4',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const trailingSse = await trailingRes.text();
+  if (!trailingSse.includes('Line1 ') || !trailingSse.includes('Line2') || !trailingSse.includes('event: done')) {
+    throw new Error(`Expected trailing multi-line SSE flush to emit all deltas and done, got: ${trailingSse}`);
+  }
+
+  // 4. citedRefs extracts [S1] and ignores CSS3 / ES2024 false positives (S3 exists in sources)
+  const threeSourceChunks = [1, 2, 3].map((n) => ({
+    id: `ce-cite-${n}`,
+    product: 'chaosengine',
+    surface: 'cli',
+    status: 'current',
+    title: `Install guide ${n}`,
+    heading: 'Install',
+    route: `/chaos/install/guide-${n}`,
+    anchor: `sec-${n}`,
+    mdUrl: `/md/chaos/install/guide-${n}.md`,
+    keywords: ['install'],
+    text: `Install step ${n}`,
+  }));
+  globalThis.fetch = async () => {
+    const sse =
+      `data: ${JSON.stringify({ choices: [{ delta: { content: 'Use CSS3, ES2024, and HTTPS443 [S1].' } }] })}\n\ndata: [DONE]\n\n`;
+    return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const citedRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-cite',
+        'CF-Connecting-IP': '198.51.100.5',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json(threeSourceChunks) } },
+    {},
+  );
+  const citedSse = await citedRes.text();
+  const doneMatch = citedSse.match(/event: done\ndata: (.+)\n\n/);
+  const donePayload = doneMatch ? JSON.parse(doneMatch[1]) : null;
+  if (!donePayload || JSON.stringify(donePayload.citedRefs) !== '["S1"]') {
+    throw new Error(`Expected citedRefs to be ["S1"] without CSS3/ES2024 false positives, got: ${citedSse}`);
+  }
+
+  // 5. verifyTurnstile upstream network error fails closed with 403 (never throws)
+  globalThis.fetch = async () => {
+    throw new Error('turnstile unreachable');
+  };
+  const turnstileErrRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-turnstile',
+        'CF-Connecting-IP': '198.51.100.6',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'models',
+        turnstileToken: 'test-token',
+      }),
+    }),
+    { TURNSTILE_SECRET_KEY: 'ts-secret' },
+    {},
+  );
+  const turnstileErrJson = await turnstileErrRes.json();
+  if (turnstileErrRes.status !== 403 || !String(turnstileErrJson.error).includes('Turnstile')) {
+    throw new Error(`Expected Turnstile network error to fail closed with 403, got ${turnstileErrRes.status}: ${JSON.stringify(turnstileErrJson)}`);
+  }
+
+  // 6. loadIndex caches array index per env.ASSETS instance (2 calls invoke ASSETS.fetch once)
+  let assetsFetchCount = 0;
+  const sharedAssets = {
+    fetch: async () => {
+      assetsFetchCount += 1;
+      return Response.json(threeSourceChunks);
+    },
+  };
+  globalThis.fetch = async () =>
+    new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'OK [S1].' } }] })}\n\ndata: [DONE]\n\n`, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  for (let i = 0; i < 2; i += 1) {
+    const cacheRes = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: {
+          Origin: DOCS_ORIGIN,
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer sk-llm-cache',
+          'CF-Connecting-IP': '198.51.100.7',
+        },
+        body: JSON.stringify({
+          provider: 'openai',
+          action: 'chat',
+          modelId: 'gpt-4o-mini',
+          message: 'How do I install ChaosEngine?',
+          history: [],
+        }),
+      }),
+      { ASSETS: sharedAssets },
+      {},
+    );
+    await cacheRes.text();
+  }
+  if (assetsFetchCount !== 1) {
+    throw new Error(`Expected loadIndex to cache array index per env.ASSETS instance (1 fetch), got ${assetsFetchCount}`);
+  }
+
+  // 7. Upstream SSE error JSON followed by stream throw preserves original error without overwrite
+  globalThis.fetch = async () => {
+    const failingAfterError = new ReadableStream({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(`data: ${JSON.stringify({ error: { message: 'Original upstream boom' } })}\n\n`),
+        );
+      },
+      pull() {
+        throw new Error('ECONNRESET');
+      },
+    });
+    return new Response(failingAfterError, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const errThenThrowRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-err-then-throw',
+        'CF-Connecting-IP': '198.51.100.10',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const errThenThrowText = await errThenThrowRes.text();
+  if (
+    !errThenThrowText.includes('Original upstream boom') ||
+    errThenThrowText.includes('Upstream stream interrupted') ||
+    errThenThrowText.includes('event: done')
+  ) {
+    throw new Error(`Expected original upstream error without overwrite, got: ${errThenThrowText}`);
+  }
+
+  // 8. loadIndex null payload or HTTP 500 returns 503 with CORS and does not poison cache
+  for (const [label, ip, badResponse] of [
+    ['null', '198.51.100.11', () => new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } })],
+    ['500', '198.51.100.12', () => new Response('boom', { status: 500 })],
+  ]) {
+    let calls = 0;
+    const flakyAssets = {
+      fetch: async () => {
+        calls += 1;
+        return calls === 1 ? badResponse() : Response.json([]);
+      },
+    };
+    globalThis.fetch = async () =>
+      new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Recovered.' } }] })}\n\ndata: [DONE]\n\n`, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    const first = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: {
+          Origin: DOCS_ORIGIN,
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer sk-llm-index-retry',
+          'CF-Connecting-IP': ip,
+        },
+        body: JSON.stringify({
+          provider: 'openai',
+          action: 'chat',
+          modelId: 'gpt-4o-mini',
+          message: 'Hi',
+          history: [],
+        }),
+      }),
+      { ASSETS: flakyAssets },
+      {},
+    );
+    if (first.status !== 503 || first.headers.get('Access-Control-Allow-Origin') !== DOCS_ORIGIN) {
+      throw new Error(`Expected ${label} index failure to return 503 with CORS, got ${first.status}`);
+    }
+    const second = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: {
+          Origin: DOCS_ORIGIN,
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer sk-llm-index-retry',
+          'CF-Connecting-IP': ip,
+        },
+        body: JSON.stringify({
+          provider: 'openai',
+          action: 'chat',
+          modelId: 'gpt-4o-mini',
+          message: 'Hi',
+          history: [],
+        }),
+      }),
+      { ASSETS: flakyAssets },
+      {},
+    );
+    const secondText = await second.text();
+    if (second.status !== 200 || !secondText.includes('Recovered.') || calls !== 2) {
+      throw new Error(`Expected ${label} index failure not to poison cache, got status=${second.status}, calls=${calls}`);
+    }
+  }
+
+  // 9. /api/gemini-proxy 429 -> 403 returns 403 (not 429), and all-504 returns 504 (not 502)
+  let hop403 = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'status-403-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    hop403 += 1;
+    if (hop403 === 1) return new Response(JSON.stringify({ error: { message: 'rate limited' } }), { status: 429 });
+    return new Response(JSON.stringify({ error: { message: 'forbidden' } }), { status: 403 });
+  };
+  const res429to403 = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.13',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  if (res429to403.status !== 403) {
+    throw new Error(`Expected 429 -> 403 to return 403, got ${res429to403.status}`);
+  }
+
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'status-504-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    throw new Error('Upstream connect timeout');
+  };
+  const resAll504 = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.14',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  if (resAll504.status !== 504) {
+    throw new Error(`Expected all-504 timeouts to return 504, got ${resAll504.status}`);
+  }
+
+  // 10. Invalid X-Goog-User-Project does not bypass verifyGoogleIdentity (returns 401 when userinfo fails)
+  let userinfoChecked = false;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      userinfoChecked = true;
+      return new Response('unauthorized', { status: 401 });
+    }
+    throw new Error(`Unexpected upstream call with invalid X-Goog-User-Project: ${url}`);
+  };
+  const badProjectRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer forged-token',
+        'X-Goog-User-Project': 'bad project!',
+        'CF-Connecting-IP': '198.51.100.15',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  if (!userinfoChecked || badProjectRes.status !== 401) {
+    throw new Error(`Expected invalid X-Goog-User-Project to enforce verifyGoogleIdentity and return 401, got checked=${userinfoChecked}, status=${badProjectRes.status}`);
+  }
+
+  // 11. Mixed 403 -> 429 on shared tier does NOT claim all models are rate-limited (returns 502 with 403 & 429 detail)
+  let mixedHop = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'mixed-403-429-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    mixedHop += 1;
+    if (mixedHop === 1) return new Response(JSON.stringify({ error: { message: 'forbidden' } }), { status: 403 });
+    return new Response(JSON.stringify({ error: { message: 'rate limited' } }), { status: 429 });
+  };
+  const mixedRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.16',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  const mixedJson = await mixedRes.json();
+  if (
+    mixedRes.status !== 502 ||
+    mixedJson.error ===
+      'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.' ||
+    !String(mixedJson.error).includes('Upstream model HTTP 429') ||
+    !String(mixedJson.detail).includes(':403') ||
+    !String(mixedJson.detail).includes(':429')
+  ) {
+    throw new Error(`Expected mixed 403 -> 429 on shared tier to return 502 with 403/429 detail, got status=${mixedRes.status}, body=${JSON.stringify(mixedJson)}`);
+  }
+
+  // 12. Non-timeout ECONNREFUSED on /api/gemini-proxy returns 502 with :network (not 504 / :timeout)
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'network-err-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    throw new Error('connect ECONNREFUSED');
+  };
+  const netErrRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.17',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  const netErrJson = await netErrRes.json();
+  if (
+    netErrRes.status !== 502 ||
+    !String(netErrJson.detail).includes(':network') ||
+    String(netErrJson.detail).includes(':timeout')
+  ) {
+    throw new Error(`Expected ECONNREFUSED on /api/gemini-proxy to return 502 with :network, got status=${netErrRes.status}, body=${JSON.stringify(netErrJson)}`);
+  }
+
+  // 13. Upstream SSE event: error followed by a delta chunk suppresses the trailing delta
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'sse-suppress-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    const enc = new TextEncoder();
+    const chunks = [
+      'data: ' +
+        JSON.stringify({ error: { message: 'Stream exploded' } }) +
+        '\n\ndata: ' +
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: 'MUST_NOT_APPEAR_SAME_CHUNK' }] } }] }) +
+        '\n\n',
+      'data: ' +
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: 'MUST_NOT_APPEAR_NEXT_CHUNK' }] } }] }) +
+        '\n\n',
+    ];
+    let idx = 0;
+    const stream = new ReadableStream({
+      pull(controller) {
+        if (idx < chunks.length) {
+          controller.enqueue(enc.encode(chunks[idx]));
+          idx += 1;
+        } else {
+          controller.close();
+        }
+      },
+    });
+    return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const suppressRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.18',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  const suppressText = await suppressRes.text();
+  if (
+    !suppressText.includes('event: error') ||
+    !suppressText.includes('Stream exploded') ||
+    suppressText.includes('MUST_NOT_APPEAR') ||
+    suppressText.includes('event: done')
+  ) {
+    throw new Error(`Expected trailing deltas after event: error to be suppressed, got: ${suppressText}`);
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }
