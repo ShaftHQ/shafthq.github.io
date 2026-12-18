@@ -109,6 +109,11 @@ const GOOGLE_PROJECTS_URL = `${CHAOS_GIS_ENDPOINTS.connect[1]}?filter=lifecycleS
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
 const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';
+const DEFAULT_GEMINI_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy';
+const IDENTITY_ONLY_SCOPES = 'openid email profile';
+const SHARED_GEMINI_MODELS: AvailableModel[] = [
+  { id: 'shared-gemini', displayName: 'Chaos Shared (Free Tier)', outputTokenLimit: 8192, thinking: true, family: 'shared' },
+];
 
 export const STORE_OAUTH = 'shafthq.chaos.google_oauth_v1';
 export const STORE_APIKEY = 'shafthq.chaos.google_apikey_v1';
@@ -196,6 +201,9 @@ export function useChaosGoogleSession(opts: {
 }) {
   const { configuredClientId, configuredQuotaMode, chaosIndexUrl, pathname, scope } = opts;
   const effectiveProxyUrl = (opts.llmProxyUrl || DEFAULT_LLM_PROXY_URL).trim();
+  const effectiveGeminiProxyUrl = effectiveProxyUrl.includes('/api/llm-proxy')
+    ? effectiveProxyUrl.replace('/api/llm-proxy', '/api/gemini-proxy')
+    : DEFAULT_GEMINI_PROXY_URL;
 
   const [provider, setProviderState] = useState<ChaosProvider>('gemini');
   const [geminiAuthMode, setGeminiAuthMode] = useState<'none' | 'oauth' | 'apikey'>('none');
@@ -264,8 +272,8 @@ export function useChaosGoogleSession(opts: {
 
   const availableModels = modelsByProvider[provider];
   const selectedModel = selectedModelByProvider[provider];
-  const needsQuotaProject = provider === 'gemini' && authMode === 'oauth' && quotaMode === 'user-project' && !quotaProject.trim();
-  const canChat = isAuthenticated && !needsQuotaProject && Boolean(selectedModel) && !sending;
+  const needsQuotaProject = false;
+  const canChat = isAuthenticated && Boolean(selectedModel) && !sending;
 
   const setProvider = useCallback((nextProvider: ChaosProvider) => {
     abortRef.current?.abort();
@@ -371,14 +379,14 @@ export function useChaosGoogleSession(opts: {
       const m = o?.mode || geminiAuthMode;
       const effectiveQuotaMode = o?.quotaMode || quotaMode;
       const proj = (o?.project ?? quotaProject).trim();
-      if (m === 'oauth' && !o?.token && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
-        resetOAuthSession('Google session expired. Sign in again.');
-        return [];
-      }
-      if (m === 'oauth' && effectiveQuotaMode === 'user-project' && !proj) {
-        setModelsByProvider((prev) => ({ ...prev, gemini: [] }));
-        setSelectedModelByProvider((prev) => ({ ...prev, gemini: '' }));
-        return [];
+      if (m === 'oauth') {
+        if (!o?.token && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
+          resetOAuthSession('Google session expired. Sign in again.');
+          return [];
+        }
+        setModelsByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS }));
+        setSelectedModelByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS[0].id }));
+        return SHARED_GEMINI_MODELS;
       }
       setModelsLoading(true);
       setAuthError('');
@@ -388,10 +396,6 @@ export function useChaosGoogleSession(opts: {
         if (!res.ok) {
           const errJson = await res.json().catch(() => null);
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
-          if (res.status === 401 && m === 'oauth') {
-            resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
-            return [];
-          }
           throw new Error(detail);
         }
         const ranked = filterAndRankAvailableModels(await res.json()) as AvailableModel[];
@@ -456,15 +460,8 @@ export function useChaosGoogleSession(opts: {
           if (Array.isArray(p.projects)) setQuotaProjects(p.projects);
           if (proj) setQuotaProject(proj);
           setQuotaMode(qMode);
-          if (qMode === 'peruserquota' || proj) {
-            void discoverAvailableModels({
-              targetProvider: 'gemini',
-              token: p.accessToken,
-              project: proj,
-              mode: 'oauth',
-              quotaMode: qMode,
-            });
-          }
+          setModelsByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS }));
+          setSelectedModelByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS[0].id }));
           return;
         }
       } catch {
@@ -486,15 +483,10 @@ export function useChaosGoogleSession(opts: {
       await ensureGisScript();
       const oauth2 = window.google?.accounts?.oauth2;
       if (!oauth2?.initTokenClient) throw new Error('Google Identity Services OAuth client is unavailable.');
-      const scopeList =
-        quotaMode === 'peruserquota'
-          ? 'https://www.googleapis.com/auth/generative-language.peruserquota openid email profile'
-          : 'https://www.googleapis.com/auth/generative-language.retriever https://www.googleapis.com/auth/cloudplatformprojects.readonly openid email profile';
-
       oauth2
         .initTokenClient({
           client_id: effectiveClientId,
-          scope: scopeList,
+          scope: IDENTITY_ONLY_SCOPES,
           error_callback: (err) => {
             setAuthBusy(false);
             setAuthError(`Google Sign-In cancelled or blocked (${err?.type || err?.message || 'popup_closed'}).`);
@@ -514,45 +506,19 @@ export function useChaosGoogleSession(opts: {
             } catch {
               /* optional */
             }
-            let projects: QuotaProject[] = [];
-            let activeProj = quotaProject.trim();
-            if (quotaMode === 'user-project') {
-              try {
-                const pRes = await fetch(GOOGLE_PROJECTS_URL, { headers: { Authorization: `Bearer ${token}` } });
-                if (pRes.ok) {
-                  projects = selectUserQuotaProjects(await pRes.json()) as QuotaProject[];
-                  if (!activeProj || !projects.some((p) => p.projectId === activeProj)) activeProj = projects[0]?.projectId || activeProj;
-                }
-              } catch {
-                /* manual entry */
-              }
-            }
             setGeminiAuthMode('oauth');
             setAccessToken(token);
             setTokenExpiresAt(expiresAt);
             setVolatileKeys((prev) => ({ ...prev, gemini: '' }));
             setOauthEmail(email);
-            setQuotaProjects(projects);
-            if (activeProj) {
-              setQuotaProject(activeProj);
-              writeStore(window.localStorage, STORE_PROJECT, activeProj);
-            }
-            writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ accessToken: token, expiresAt, email, project: activeProj, projects, quotaMode }));
-            if (quotaMode === 'peruserquota' || activeProj) {
-              await discoverAvailableModels({
-                targetProvider: 'gemini',
-                token,
-                project: activeProj,
-                mode: 'oauth',
-                quotaMode,
-              });
-            } else {
-              setAuthError('Signed in with Google. Enter your Google AI Studio / Cloud project ID below to use your quota.');
-            }
+            setQuotaProjects([]);
+            setModelsByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS }));
+            setSelectedModelByProvider((prev) => ({ ...prev, gemini: SHARED_GEMINI_MODELS[0].id }));
+            writeStore(window.sessionStorage, STORE_OAUTH, JSON.stringify({ accessToken: token, expiresAt, email, quotaMode }));
             setAuthBusy(false);
           },
         })
-        .requestAccessToken({ prompt: 'consent' });
+        .requestAccessToken({ prompt: 'select_account' });
     } catch (err) {
       setAuthBusy(false);
       setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
@@ -723,30 +689,49 @@ export function useChaosGoogleSession(opts: {
         );
         setStatus(`Synthesizing with ${activeMeta?.displayName || selectedModel}...`);
 
-        if (activeProvider !== 'gemini') {
-          const proxyRes = await fetch(effectiveProxyUrl, {
+        if (activeProvider !== 'gemini' || authMode === 'oauth') {
+          const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
+          const proxyRes = await fetch(useSharedGemini ? effectiveGeminiProxyUrl : effectiveProxyUrl, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: `Bearer ${activeVolatileKey.trim()}`,
+              Authorization: `Bearer ${useSharedGemini ? accessToken.trim() : activeVolatileKey.trim()}`,
             },
-            body: JSON.stringify({
-              provider: activeProvider,
-              action: 'chat',
-              modelId: selectedModel,
-              message: trimmed,
-              history: priorHistory,
-              currentRoute: pathname,
-              productScope: scope,
-            }),
+            body: JSON.stringify(
+              useSharedGemini
+                ? {
+                    message: trimmed,
+                    history: priorHistory,
+                    currentRoute: pathname,
+                    productScope: scope,
+                    mode: 'fast',
+                  }
+                : {
+                    provider: activeProvider,
+                    action: 'chat',
+                    modelId: selectedModel,
+                    message: trimmed,
+                    history: priorHistory,
+                    currentRoute: pathname,
+                    productScope: scope,
+                  },
+            ),
             signal: controller.signal,
           });
 
           if (!proxyRes.ok || !proxyRes.body) {
             const errJson = await proxyRes.json().catch(() => null);
             const detail = errJson?.error || `HTTP ${proxyRes.status}`;
+            if (proxyRes.status === 401 && activeProvider === 'gemini' && authMode === 'oauth') {
+              resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
+              throw new Error(`Google session expired (${detail}). Sign in again.`);
+            }
             if (proxyRes.status === 429) {
-              throw new Error(`Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`);
+              throw new Error(
+                activeProvider === 'gemini' && authMode === 'oauth'
+                  ? detail
+                  : `Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`,
+              );
             }
             throw new Error(detail);
           }
@@ -852,8 +837,7 @@ export function useChaosGoogleSession(opts: {
           const errJson = await res.json().catch(() => null);
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
           if (res.status === 401) {
-            if (authMode === 'oauth') resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
-            throw new Error(`Google session expired (${detail}). Sign in again.`);
+            throw new Error(`API key rejected (${detail}). Check your Google AI Studio key and reconnect.`);
           }
           if (res.status === 429) throw new Error(`Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`);
           throw new Error(detail);
@@ -945,6 +929,8 @@ export function useChaosGoogleSession(opts: {
       availableModels,
       chaosIndexUrl,
       effectiveProxyUrl,
+      effectiveGeminiProxyUrl,
+      accessToken,
       activeVolatileKey,
       pathname,
       scope,
