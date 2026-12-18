@@ -103,9 +103,8 @@ declare global {
   }
 }
 
-const GEMINI_API_BASE = CHAOS_GIS_ENDPOINTS.connect[2];
-const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect[0];
-const GOOGLE_PROJECTS_URL = `${CHAOS_GIS_ENDPOINTS.connect[1]}?filter=lifecycleState%3AACTIVE`;
+const GEMINI_API_BASE = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith('https://generativelanguage.googleapis.com')) || 'https://generativelanguage.googleapis.com/v1beta';
+const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith('https://openidconnect.googleapis.com')) || 'https://openidconnect.googleapis.com/v1/userinfo';
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
 const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';

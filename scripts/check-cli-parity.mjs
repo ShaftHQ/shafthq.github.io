@@ -133,7 +133,7 @@ export function validateCliSnippet(rawCmd) {
     }
   }
   if (first === 'call') {
-    const toolName = rest[0] || '';
+    const toolName = rest.find((t) => !t.startsWith('-') && !t.includes('=')) || '';
     if (/^(?:playwright_|natural_act$)/.test(toolName)) {
       return {
         ok: false,
@@ -171,7 +171,8 @@ function extractCliInvocations(content, ext) {
       const trimmed = inline[1].trim();
       if (trimmed.startsWith('shaft-cli ')) {
         const second = trimmed.split(/\s+/)[1] || '';
-        if (second && !['v2', 'setup', 'triage', 'doctor'].includes(second) || trimmed.split(/\s+/).length > 2) {
+        const secondClean = second.replace(/[?.,:)]+$/, '');
+        if ((secondClean && !PROSE_AFTER_CLI.has(secondClean)) || trimmed.includes('--')) {
           candidates.push(trimmed);
         }
       }
@@ -195,7 +196,7 @@ function extractCliInvocations(content, ext) {
 }
 
 function collectFiles(rootDir) {
-  const roots = ['docs-shaft', 'docs-chaos', 'docs', 'src', 'shared', 'static/img'];
+  const roots = ['docs-shaft', 'docs-chaos', 'docs', 'blog', 'src', 'shared', 'static/img'];
   const exts = new Set(['.md', '.mdx', '.ts', '.tsx', '.js', '.mjs', '.svg']);
   const files = [];
 

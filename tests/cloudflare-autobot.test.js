@@ -117,6 +117,7 @@ const workerPostResponse = await worker.fetch(
     }),
   }),
   {
+    GEMINI_API_KEY: 'server-test-key',
     ASSETS: {
       fetch: async () => new Response(JSON.stringify([]), {
         headers: { 'Content-Type': 'application/json' },
@@ -126,12 +127,49 @@ const workerPostResponse = await worker.fetch(
   {},
 );
 
-if (workerPostResponse.status !== 503) {
-  throw new Error(`Expected Worker AutoBot POST without GEMINI_API_KEY or user Bearer token to return 503, got ${workerPostResponse.status}.`);
+if (workerPostResponse.status !== 401) {
+  throw new Error(`Expected Worker AutoBot POST without Authorization Bearer token to fail closed with 401, got ${workerPostResponse.status}.`);
 }
 
 if (workerPostResponse.headers.get('Access-Control-Allow-Origin') !== GUIDE_ORIGIN) {
   throw new Error('Expected Worker AutoBot POST responses to allow the GitHub Pages origin.');
+}
+
+const origIdentityFetch = globalThis.fetch;
+try {
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'user-503-check', email: 'dev@example.com' }), { status: 200 });
+    }
+    throw new Error(`Unexpected upstream fetch when GEMINI_API_KEY is unset: ${url}`);
+  };
+  const missingServerKeyRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-id-token',
+      },
+      body: JSON.stringify({
+        message: 'What is SHAFT?',
+        history: [],
+      }),
+    }),
+    {
+      ASSETS: {
+        fetch: async () => new Response(JSON.stringify([]), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      },
+    },
+    {},
+  );
+  if (missingServerKeyRes.status !== 503) {
+    throw new Error(`Expected authenticated Worker AutoBot POST without GEMINI_API_KEY to return 503, got ${missingServerKeyRes.status}.`);
+  }
+} finally {
+  globalThis.fetch = origIdentityFetch;
 }
 
 const workerAssetResponse = await worker.fetch(

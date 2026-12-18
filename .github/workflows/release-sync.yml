@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- src/data/releases.json src/data/project-signals.json; then
+          if git diff --quiet -- src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs; then
             echo "Already up to date."
             exit 0
           fi
@@ -42,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add src/data/releases.json src/data/project-signals.json
+          git add src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs
           git commit -m "chore(release): sync SHAFT metadata"
           git push -f origin "$branch"
           existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')

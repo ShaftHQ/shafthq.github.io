@@ -12,6 +12,7 @@ import {resolveSignals, validJava} from './fetch-project-signals.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RELEASES_PATH = path.join(ROOT, 'src', 'data', 'releases.json');
 const SIGNALS_PATH = path.join(ROOT, 'src', 'data', 'project-signals.json');
+const GENERATOR_CORE_PATH = path.join(ROOT, 'shared', 'project-generator-core.mjs');
 const SHAFT_POM_URL = 'https://raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml';
 
 async function fetchJavaVersionFromPom(fetchImpl, fallback) {
@@ -33,6 +34,7 @@ async function fetchJavaVersionFromPom(fetchImpl, fallback) {
 export async function planReleaseSync({
   currentReleases,
   currentSignals,
+  currentGeneratorCore,
   fetchImpl = fetch,
   token = process.env.GITHUB_TOKEN,
   chaosSkills,
@@ -69,6 +71,21 @@ export async function planReleaseSync({
     changedFiles.push({path: 'src/data/project-signals.json', content: afterSignals});
   }
 
+  if (typeof currentGeneratorCore === 'string') {
+    const afterGeneratorCore = currentGeneratorCore
+      .replace(
+        /export const DEFAULT_SHAFT_VERSION = '[^']+';/,
+        `export const DEFAULT_SHAFT_VERSION = '${signals.engineVersion}';`,
+      )
+      .replace(
+        /export const DEFAULT_JAVA_VERSION = '[^']+';/,
+        `export const DEFAULT_JAVA_VERSION = '${resolvedJava}';`,
+      );
+    if (afterGeneratorCore !== currentGeneratorCore) {
+      changedFiles.push({path: 'shared/project-generator-core.mjs', content: afterGeneratorCore});
+    }
+  }
+
   return {
     changed: changedFiles.length > 0,
     nextReleases,
@@ -84,8 +101,9 @@ async function main() {
 
   const currentReleases = JSON.parse(await readFile(RELEASES_PATH, 'utf8'));
   const currentSignals = JSON.parse(await readFile(SIGNALS_PATH, 'utf8'));
+  const currentGeneratorCore = await readFile(GENERATOR_CORE_PATH, 'utf8');
 
-  const plan = await planReleaseSync({currentReleases, currentSignals});
+  const plan = await planReleaseSync({currentReleases, currentSignals, currentGeneratorCore});
 
   if (!plan.changed) {
     console.log(`release-sync: up to date (SHAFT ${plan.nextReleases.engineVersion}, Java ${plan.nextReleases.javaVersion}).`);

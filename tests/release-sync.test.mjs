@@ -7,6 +7,7 @@ import {planReleaseSync} from '../scripts/sync-shaft-release.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const currentReleases = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/releases.json'), 'utf8'));
 const currentSignals = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/project-signals.json'), 'utf8'));
+const currentGeneratorCore = fs.readFileSync(path.join(ROOT, 'shared/project-generator-core.mjs'), 'utf8');
 
 function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, terminalVersion, seleniumVersion, playwrightVersion, appiumVersion}) {
   return async (url) => {
@@ -38,6 +39,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   const plan = await planReleaseSync({
     currentReleases,
     currentSignals,
+    currentGeneratorCore,
     fetchImpl: mockUpstreamFetch(currentSignals),
     log: () => {},
   });
@@ -50,6 +52,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   const plan = await planReleaseSync({
     currentReleases,
     currentSignals,
+    currentGeneratorCore,
     fetchImpl: mockUpstreamFetch({
       ...currentSignals,
       engineVersion: '10.4.20261224',
@@ -62,8 +65,10 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.equal(plan.nextSignals.seleniumVersion, '4.56.0');
   assert.deepEqual(
     plan.changedFiles.map((f) => f.path),
-    ['src/data/releases.json', 'src/data/project-signals.json'],
+    ['src/data/releases.json', 'src/data/project-signals.json', 'shared/project-generator-core.mjs'],
   );
+  const coreFile = plan.changedFiles.find((f) => f.path === 'shared/project-generator-core.mjs');
+  assert.ok(coreFile.content.includes("export const DEFAULT_SHAFT_VERSION = '10.4.20261224';"));
 }
 
 console.log('Release sync contract tests passed.');

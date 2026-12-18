@@ -118,7 +118,7 @@ assert.notEqual(validateVersion(''), null);
   assert.ok(loaded.file(`${cfg.artifactId}/pom.xml`));
 }
 
-// 5. XML/YAML/Kotlin escaping safety
+// 5. XML/YAML/Kotlin/Java/Gherkin escaping safety
 {
   const cfg = {
     ...createDefaultConfig(),
@@ -127,15 +127,21 @@ assert.notEqual(validateVersion(''), null);
     basePackage: 'com.acme.tests',
     properties: {
       ...createDefaultConfig().properties,
-      baseUrl: 'https://example.com/?a=1&b="2"',
+      baseUrl: 'https://example.com/?a=1&b="2"&c=$price',
     },
   };
   const files = generateProjectFiles(cfg);
-  assert.ok(!files['src/test/java/com/acme/tests/WebSmokeTest.java'].includes('?a=1&b="2"'));
-  assert.ok(files['src/test/java/com/acme/tests/WebSmokeTest.java'].includes('?a=1&b=\\"2\\"'));
+  const javaTest = files['src/test/java/com/acme/tests/WebSmokeTest.java'];
+  assert.ok(!javaTest.includes('?a=1&b="2"'));
+  assert.ok(javaTest.includes('?a=1&b=\\"2\\"&c=$price'), 'Java URL literal must escape quotes without escaping $');
+  assert.ok(!javaTest.includes('\\$price'), 'Java string literal must not emit invalid \\$ escape');
+
+  const bddFiles = generateProjectFiles({...cfg, runner: 'cucumber'});
+  const feature = bddFiles['src/test/resources/features/Smoke.feature'];
+  assert.ok(feature.includes('https://example.com/?a=1&b=\\"2\\"&c=$price'), 'Gherkin step string must escape quotes');
 }
 
-// 6. URL query-string round-trip
+// 6. URL query-string round-trip (including cleared modules/ciProviders)
 {
   const cfg = {
     ...createDefaultConfig(),
@@ -156,6 +162,14 @@ assert.notEqual(validateVersion(''), null);
   assert.deepEqual(parsed.ciProviders, ['github', 'gitlab']);
   assert.equal(parsed.includeDockerGrid, true);
   assert.equal(parsed.includeDependabot, false);
+
+  const emptyCleared = parseConfigFromQuery(serializeConfigToQuery({
+    ...cfg,
+    modules: [],
+    ciProviders: [],
+  }));
+  assert.deepEqual(emptyCleared.modules, []);
+  assert.deepEqual(emptyCleared.ciProviders, []);
 }
 
 console.log('Project generator unit tests passed.');

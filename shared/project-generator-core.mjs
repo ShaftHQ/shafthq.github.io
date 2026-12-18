@@ -23,6 +23,23 @@ export function escapeKotlinString(value) {
     .replaceAll('$', '\\$');
 }
 
+export function escapeJavaString(value) {
+  return String(value)
+    .replaceAll('\\', '\\\\')
+    .replaceAll('"', '\\"')
+    .replaceAll('\r', '\\r')
+    .replaceAll('\n', '\\n')
+    .replaceAll('\t', '\\t');
+}
+
+export function escapeGherkinString(value) {
+  return String(value)
+    .replace(/\r?\n/g, ' ')
+    .trim()
+    .replaceAll('\\', '\\\\')
+    .replaceAll('"', '\\"');
+}
+
 export function escapePropertiesValue(value) {
   return String(value).replace(/\r?\n/g, ' ').trim();
 }
@@ -457,7 +474,7 @@ function renderTestngXml(config) {
 
 function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
   const ann = runner === 'testng' ? '@org.testng.annotations.Test' : '@org.junit.jupiter.api.Test';
-  const safeUrl = escapeKotlinString(baseUrl || 'https://docs.automatest.org/');
+  const safeUrl = escapeJavaString(baseUrl || 'https://docs.automatest.org/');
 
   switch (surface) {
     case 'web':
@@ -576,7 +593,7 @@ function renderStarterTests(config) {
     files['src/test/resources/features/Smoke.feature'] = `Feature: SHAFT Starter Smoke Suite
 
   Scenario: Verify portal navigation
-    Given I open "${escapePropertiesValue(config.properties.baseUrl || 'https://docs.automatest.org/')}"
+    Given I open "${escapeGherkinString(config.properties.baseUrl || 'https://docs.automatest.org/')}"
     Then the page title should contain "Automatest"
 `;
     files[`src/test/java/${pkgPath}/steps/SmokeSteps.java`] = `package ${pkg}.steps;
@@ -977,8 +994,8 @@ export function serializeConfigToQuery(config) {
   params.set('artifactId', config.artifactId.trim());
   params.set('version', config.version.trim());
   params.set('package', config.basePackage.trim());
-  if (config.modules.length) params.set('modules', config.modules.join(','));
-  if (config.ciProviders.length) params.set('ci', config.ciProviders.join(','));
+  params.set('modules', config.modules.join(','));
+  params.set('ci', config.ciProviders.join(','));
   params.set('browser', config.properties.targetBrowser);
   params.set('headless', config.properties.headless ? '1' : '0');
   if (config.includeDockerGrid) params.set('grid', '1');
@@ -998,12 +1015,16 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
   const surfaces = surfacesParam
     ? surfacesParam.split(',').filter((s) => VALID_SURFACES.has(s))
     : fallback.surfaces;
-  const modules = modulesParam
-    ? modulesParam.split(',').filter((m) => VALID_MODULES.has(m))
+  const modules = modulesParam !== null
+    ? (modulesParam ? modulesParam.split(',').filter((m) => VALID_MODULES.has(m)) : [])
     : fallback.modules;
-  const ciProviders = ciParam
-    ? ciParam.split(',').filter((c) => VALID_CI.has(c))
+  const ciProviders = ciParam !== null
+    ? (ciParam ? ciParam.split(',').filter((c) => VALID_CI.has(c)) : [])
     : fallback.ciProviders;
+  const groupIdParam = params.get('groupId')?.trim();
+  const artifactIdParam = params.get('artifactId')?.trim();
+  const versionParam = params.get('version')?.trim();
+  const packageParam = params.get('package')?.trim();
 
   return {
     ...fallback,
@@ -1016,17 +1037,17 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
     shaftVersion: SUPPORTED_SHAFT_VERSIONS.includes(params.get('shaft') || '')
       ? params.get('shaft')
       : fallback.shaftVersion,
-    groupId: params.get('groupId') && !validateGroupId(params.get('groupId'))
-      ? params.get('groupId')
+    groupId: groupIdParam && !validateGroupId(groupIdParam)
+      ? groupIdParam
       : fallback.groupId,
-    artifactId: params.get('artifactId') && !validateArtifactId(params.get('artifactId'))
-      ? params.get('artifactId')
+    artifactId: artifactIdParam && !validateArtifactId(artifactIdParam)
+      ? artifactIdParam
       : fallback.artifactId,
-    version: params.get('version') && !validateVersion(params.get('version'))
-      ? params.get('version')
+    version: versionParam && !validateVersion(versionParam)
+      ? versionParam
       : fallback.version,
-    basePackage: params.get('package') && !validatePackageName(params.get('package'))
-      ? params.get('package')
+    basePackage: packageParam && !validatePackageName(packageParam)
+      ? packageParam
       : fallback.basePackage,
     modules,
     ciProviders,

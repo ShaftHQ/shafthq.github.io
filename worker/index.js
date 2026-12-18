@@ -26,6 +26,13 @@ let cachedIndex = null;
 
 function checkRateLimit(ip) {
   const now = Date.now();
+  if (ipWindows.size > 1000) {
+    for (const [key, list] of ipWindows.entries()) {
+      const active = list.filter((t) => now - t < RATE_WINDOW_MS);
+      if (active.length === 0) ipWindows.delete(key);
+      else ipWindows.set(key, active);
+    }
+  }
   const timestamps = (ipWindows.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
   if (timestamps.length >= RATE_MAX_REQUESTS) {
     ipWindows.set(ip, timestamps);
@@ -314,7 +321,7 @@ export default {
         },
       });
 
-      upstream.body.pipeTo(stream.writable);
+      upstream.body.pipeTo(stream.writable).catch(() => {});
       return new Response(stream.readable, {
         status: 200,
         headers: {
@@ -364,7 +371,11 @@ export default {
       const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
       const useUserProjectBearer = hasBearer && Boolean(userProject);
 
-      if (hasBearer && !useUserProjectBearer) {
+      if (!hasBearer) {
+        return jsonApiResponse({ error: 'Sign in with Google or supply a Google OAuth Bearer token.' }, 401, headers);
+      }
+
+      if (!useUserProjectBearer) {
         const identity = await verifyGoogleIdentity(bearerAuth);
         if (!identity) {
           return jsonApiResponse({ error: 'Invalid or expired Google sign-in token. Sign in again.' }, 401, headers);
@@ -472,7 +483,7 @@ export default {
         },
       });
 
-      upstream.body.pipeTo(stream.writable);
+      upstream.body.pipeTo(stream.writable).catch(() => {});
       return new Response(stream.readable, {
         status: 200,
         headers: {

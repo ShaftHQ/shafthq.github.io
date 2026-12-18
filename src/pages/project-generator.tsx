@@ -57,7 +57,7 @@ const BUILD_OPTIONS: {id: BuildSystem; label: string}[] = [
 
 export default function ProjectGenerator(): React.JSX.Element {
   const [config, setConfig] = useState<ProjectConfig>(() => createDefaultConfig());
-  const [activePresetId, setActivePresetId] = useState<string>('web-api-testng');
+  const [activePresetId, setActivePresetId] = useState<string>('');
   const [selectedFile, setSelectedFile] = useState<string>('pom.xml');
   const [artifactTouched, setArtifactTouched] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -219,7 +219,8 @@ export default function ProjectGenerator(): React.JSX.Element {
 
       for (const [relPath, content] of Object.entries(generatedFiles)) {
         const fullPath = `${rootName}/${relPath}`;
-        zip.file(fullPath, content);
+        const isExec = relPath === 'mvnw' || relPath === 'gradlew' || relPath.endsWith('.sh');
+        zip.file(fullPath, content, isExec ? {unixPermissions: '0755'} : undefined);
         recorded[fullPath] = content;
       }
 

@@ -48,7 +48,7 @@ const total = Object.values(surface).reduce((sum, list) => sum + list.length, 0)
 console.log(`User-guide parity passed (${total} public methods, ${Object.keys(exclusions).length} exclusions).`);
 
 // The generator must not read files outside the engine checkout (CodeQL js/path-injection).
-import('../scripts/generate-user-guide-surface.mjs').then(({engineSourcePath, publicMethods}) => {
+import('../scripts/generate-user-guide-surface.mjs').then(({classBody, engineSourcePath, publicMethods}) => {
   const root = path.resolve('/tmp/engine');
   assert.strictEqual(engineSourcePath(root, 'shaft-engine/A.java'), path.join(root, 'shaft-engine', 'A.java'));
   assert.throws(() => engineSourcePath(root, '../../etc/passwd'), /escapes the engine checkout/);
@@ -88,5 +88,23 @@ import('../scripts/generate-user-guide-surface.mjs').then(({engineSourcePath, pu
     `),
     ['currentContext', 'listContexts'],
     'publicMethods must parse annotated and multi-line interface methods',
+  );
+  const nestedWithBracesInLiterals = `
+    public class Outer {
+      public static class Inner {
+        // stray } comment brace
+        public String describe() {
+          String tricky = "unbalanced } } { brace";
+          return tricky;
+        }
+        public void nextMethod() {}
+      }
+      public void outerOnly() {}
+    }
+  `;
+  assert.deepStrictEqual(
+    publicMethods(classBody(nestedWithBracesInLiterals, 'Inner')),
+    ['describe', 'nextMethod'],
+    'classBody must ignore braces inside Java comments and string literals',
   );
 }).catch((error) => { console.error(error); process.exitCode = 1; });

@@ -98,9 +98,9 @@ proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:
 
 - `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`
 - `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,
-  `https://cloudresourcemanager.googleapis.com/v1/projects`,
   `https://generativelanguage.googleapis.com/v1beta`,
-  `https://accounts.google.com`, and
+  `https://accounts.google.com`,
+  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and
   `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`
 - `frame-src`: `https://accounts.google.com`
 

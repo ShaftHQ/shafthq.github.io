@@ -70,14 +70,15 @@ export const SURFACE = {
 
 /** Returns the source of `class <name>` (its braces included), or the whole file when name is null. */
 export function classBody(source, name) {
-  if (!name) return source;
-  const match = new RegExp(`\\bclass\\s+${name}\\b`).exec(source);
+  const sanitized = stripJavaCommentsAndStrings(source);
+  if (!name) return sanitized;
+  const match = new RegExp(`\\bclass\\s+${name}\\b`).exec(sanitized);
   if (!match) throw new Error(`class ${name} not found`);
-  const open = source.indexOf('{', match.index);
+  const open = sanitized.indexOf('{', match.index);
   let depth = 0;
-  for (let i = open; i < source.length; i += 1) {
-    if (source[i] === '{') depth += 1;
-    else if (source[i] === '}' && (depth -= 1) === 0) return source.slice(open, i + 1);
+  for (let i = open; i < sanitized.length; i += 1) {
+    if (sanitized[i] === '{') depth += 1;
+    else if (sanitized[i] === '}' && (depth -= 1) === 0) return sanitized.slice(open, i + 1);
   }
   throw new Error(`unbalanced braces in class ${name}`);
 }

@@ -25,6 +25,7 @@ const invalidSnippets = [
   'shaft-cli heal --apply',
   'shaft-cli doctor --json',
   'shaft-cli call playwright_click',
+  'shaft-cli call --json playwright_click',
   'shaft-cli boguscmd --json',
 ];
 
