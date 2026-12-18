@@ -1,10 +1,11 @@
 import {readFileSync} from 'node:fs';
+import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const note = readFileSync(new URL('../docs/maintainers/usability-practices.md', import.meta.url), 'utf8');
-const generator = readFileSync(new URL('../scripts/build-llms-txt.mjs', import.meta.url), 'utf8');
-const orientation = readFileSync(new URL('../src/theme/DocItem/Content/index.tsx', import.meta.url), 'utf8');
+const note = readFileSync(path.join(root, 'docs', 'maintainers', 'usability-practices.md'), 'utf8');
+const generator = readFileSync(path.join(root, 'scripts', 'build-dual-llms-txt.mjs'), 'utf8');
+const orientation = readFileSync(path.join(root, 'src', 'theme', 'DocItem', 'Content', 'index.tsx'), 'utf8');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -22,15 +23,38 @@ for (const heading of ['## Human practices', '## Agent practices']) {
   const body = section(heading);
   const items = [...body.matchAll(/^\d+\. \*\*[^*]+\*\*/gm)];
   assert(items.length === 10, `${heading} has ${items.length} practices`);
-  const links = [...body.matchAll(/https?:\/\/[^\s)]+/g)].map((match) => match[0]);
+  const links = [...body.matchAll(/Source: \[[^\]]+\]\((https?:\/\/[^\s)]+)\)/g)].map((match) => match[1]);
+  const uniqueLinks = new Set(links);
   assert(links.length >= 10, `${heading} has ${links.length} source URLs`);
+  const minUnique = heading === '## Human practices' ? 10 : 5;
+  assert(uniqueLinks.size >= minUnique, `${heading} has ${uniqueLinks.size} unique source URLs`);
 }
 
-assert(generator.includes('static/llms.txt'), 'generator writes llms.txt');
-assert(generator.includes('markdownUrl'), 'generator links Markdown pages');
-assert(orientation.includes('/llms.txt'), 'pages point at llms.txt');
-assert(orientation.includes('doc-orientation'), 'pages state who the guide is for');
-assert(readFileSync(`${root}/docs/reference/reporting.mdx`, 'utf8').includes('className="fact-list"'), 'reporting properties are a definition list');
-assert(!readFileSync(`${root}/docs/start/upgrade/run.mdx`, 'utf8').includes('### Missing-provider troubleshooting\n\n|'), 'troubleshooting table was restructured');
+assert(generator.includes("path.join(staticDir, 'llms.txt')"), 'generator writes llms.txt');
+assert(generator.includes("path.join(staticDir, 'chaos', 'llms.txt')") && generator.includes('/chaos/llms.txt'), 'generator writes and links /chaos/llms.txt');
+assert(generator.includes("path.join(staticDir, 'shaft', 'llms.txt')") && generator.includes('/shaft/llms.txt'), 'generator writes and links /shaft/llms.txt');
+assert(generator.includes('doc.mdUrl') && generator.includes('/md/'), 'generator links Markdown pages');
+assert(generator.includes('Canonical HTML:') && generator.includes('Hub Index:'), 'generator emits Canonical HTML and Hub Index headers');
+assert(
+  orientation.includes("'/chaos/llms.txt'")
+    && orientation.includes("'/shaft/llms.txt'")
+    && orientation.includes("'/llms.txt'"),
+  'pages point at product and hub llms.txt indexes',
+);
+assert(orientation.includes('doc-orientation') && orientation.includes('audienceLine'), 'pages state who the guide is for');
+assert(
+  readFileSync(path.join(root, 'docs-shaft', 'reference', 'reporting.mdx'), 'utf8').includes('className="fact-list"'),
+  'reporting properties are a definition list',
+);
+
+const runDoc = readFileSync(path.join(root, 'docs-shaft', 'start', 'upgrade', 'run.mdx'), 'utf8').replace(/\r\n/g, '\n');
+const troubleshootingHeading = '### Missing-provider troubleshooting';
+const troubleshootingStart = runDoc.indexOf(troubleshootingHeading);
+assert(troubleshootingStart >= 0, 'missing troubleshooting section');
+const troubleshootingRest = runDoc.slice(troubleshootingStart + troubleshootingHeading.length);
+const nextHeading = troubleshootingRest.search(/\n#{2,3} /);
+const troubleshootingBody = nextHeading === -1 ? troubleshootingRest : troubleshootingRest.slice(0, nextHeading);
+assert(!/^\|/m.test(troubleshootingBody), 'troubleshooting section must not contain a pipe table');
+assert(troubleshootingBody.includes('className="fact-list"'), 'troubleshooting uses a definition list');
 
 console.log('usability-practices.test.js passed');

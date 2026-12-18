@@ -1,25 +1,33 @@
-name: Update sitemap.xml
+name: Validate sitemap.xml
 
 on:
   push:
     branches:
       - master
     paths:
-      - '**/*.md'
-      - '**/*.mdx'
+      - 'docs-chaos/**'
+      - 'docs-shaft/**'
+      - 'docs/maintainers/**'
+      - 'blog/**'
+      - 'src/pages/**'
+      - 'docusaurus.config.js'
+      - 'scripts/generate-shaft-reference.mjs'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/update-sitemap.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: update-sitemap
-  cancel-in-progress: false
+  group: validate-sitemap
+  cancel-in-progress: true
 
 jobs:
-  update-sitemap:
-    if: github.actor != 'github-actions[bot]'
+  validate-sitemap:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -41,21 +49,49 @@ jobs:
           GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
 
-      - name: Update static sitemap file
-        run: cp build/sitemap.xml static/sitemap.xml
-
-      - name: Validate sitemap XML
-        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('static/sitemap.xml')"
-
-      - name: Commit and push sitemap update
+      - name: Validate build/sitemap.xml
         run: |
-          git add static/sitemap.xml
-          if git diff --cached --quiet -- static/sitemap.xml; then
-            echo "No sitemap changes detected."
-            exit 0
-          fi
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlparse
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update sitemap.xml [skip ci]"
-          git push
+          root = ET.parse('build/sitemap.xml').getroot()
+          if root.tag.split('}')[-1] != 'urlset':
+              raise SystemExit(f'Expected root tag urlset, got {root.tag!r}')
+
+          locs = []
+          for elem in root:
+              if elem.tag.split('}')[-1] != 'url':
+                  raise SystemExit(f'Unexpected root child <{elem.tag}> in build/sitemap.xml')
+              loc_children = [child for child in elem if child.tag.split('}')[-1] == 'loc']
+              if len(loc_children) != 1:
+                  raise SystemExit(f'Expected exactly 1 <loc> per <url>, got {len(loc_children)}')
+              text = (loc_children[0].text or '').strip()
+              if not text:
+                  raise SystemExit('Encountered empty <loc> in build/sitemap.xml')
+              locs.append(text)
+
+          if len(locs) < 50:
+              raise SystemExit(f'Expected at least 50 <loc> URLs, found {len(locs)}')
+
+          if len(set(locs)) != len(locs):
+              seen = set()
+              dups = sorted({loc for loc in locs if loc in seen or seen.add(loc)})
+              raise SystemExit(f'Duplicate <loc> URL(s) in sitemap: {dups[:10]}')
+
+          invalid = []
+          for loc in locs:
+              parsed = urlparse(loc)
+              if parsed.scheme != 'https' or parsed.netloc != 'docs.automatest.org':
+                  invalid.append(loc)
+              elif parsed.params or parsed.query or parsed.fragment:
+                  invalid.append(loc)
+          if invalid:
+              raise SystemExit(f'Invalid <loc> URL(s) in sitemap: {invalid[:10]}')
+
+          bad = [loc for loc in locs if urlparse(loc).path.lower() in ('/search', '/search/')]
+          if bad:
+              raise SystemExit(f'Unexpected /search URL(s) in sitemap: {bad}')
+
+          print(f'Validated build/sitemap.xml: {len(locs)} URLs, 0 duplicates, 0 /search entries.')
+          PY
