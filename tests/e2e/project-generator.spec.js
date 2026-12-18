@@ -1,87 +1,91 @@
 const {expect, test} = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
 
-async function useBundledOptions(page, delay = 0) {
-  await page.route('https://api.github.com/**', async route => {
-    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
-    await route.fulfill({status: 503, body: 'Unavailable'});
+test('studio loads 100% offline, restores URL params, updates live preview, and generates ZIP with zero external calls', async ({page}) => {
+  const externalRequests = [];
+  page.on('request', (req) => {
+    const url = req.url();
+    if (/api\.github\.com|raw\.githubusercontent\.com|cdnjs\.cloudflare\.com/i.test(url)) {
+      externalRequests.push(url);
+    }
   });
-}
 
-async function chooseWebProject(page) {
-  await page.getByLabel('TestNG').click();
-  await page.getByRole('button', {name: 'Next'}).click();
-  await page.getByLabel('Web').click();
-  await page.getByRole('button', {name: 'Next'}).click();
-}
+  await page.goto('/project-generator?runner=junit&build=gradle&surfaces=web,api&modules=shaft-heal,shaft-mcp');
 
-test('generator announces progress, moves focus, and reflows at 320 CSS pixels', async ({page}) => {
+  await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
+  await expect(page.getByRole('radio', {name: 'JUnit 5'})).toBeChecked();
+  await expect(page.getByRole('radio', {name: /Gradle/})).toBeChecked();
+
+  const fileTree = page.getByRole('navigation', {name: 'Generated project files'});
+  await expect(fileTree.getByRole('button', {name: 'build.gradle.kts'})).toBeVisible();
+  await expect(fileTree.getByRole('button', {name: 'mcp.json'})).toBeVisible();
+
+  await page.getByRole('button', {name: /Agentic AI Self-Healing/}).click();
+  await expect(fileTree.getByRole('button', {name: 'pom.xml'})).toBeVisible();
+  await expect(fileTree.getByRole('button', {name: '.env.example'})).toBeVisible();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', {name: 'Download ZIP'}).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('shaft-web-testng.zip');
+
+  const generatedFiles = await page.evaluate(() => window.__generatedFiles || {});
+  expect(generatedFiles['shaft-web-testng/pom.xml']).toContain('<artifactId>shaft-mcp</artifactId>');
+  expect(generatedFiles['shaft-web-testng/src/main/resources/properties/custom.properties']).toContain('targetBrowserName=chrome');
+
+  expect(externalRequests).toEqual([]);
+});
+
+test('studio reflows cleanly at 320px, stays within CLS <= 0.1, and passes axe WCAG 2.2 AA', async ({page, browserName}) => {
+  if (browserName === 'chromium') {
+    await page.addInitScript(() => {
+      const score = {current: 0, max: 0, startedAt: 0, lastAt: 0};
+      window.__layoutShiftScore = score;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          if (!score.startedAt || entry.startTime - score.lastAt > 1000 || entry.startTime - score.startedAt > 5000) {
+            score.current = 0;
+            score.startedAt = entry.startTime;
+          }
+          score.current += entry.value;
+          score.max = Math.max(score.max, score.current);
+          score.lastAt = entry.startTime;
+        }
+      }).observe({type: 'layout-shift', buffered: true});
+    });
+  }
+
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.setViewportSize({width: 320, height: 800});
-  await useBundledOptions(page);
   await page.goto('/project-generator');
 
-  await expect(page.getByRole('heading', {name: 'Which test runner do you want to use?'})).not.toBeFocused();
-  const progress = page.getByRole('progressbar', {name: 'Project setup progress'});
-  await expect(progress).toHaveAttribute('aria-valuenow', '1');
-  await expect(progress).toContainText('Step 1 of 6');
-  await chooseWebProject(page);
-  await expect(progress).toHaveAttribute('aria-valuenow', '3');
-  await expect(page.getByRole('heading', {name: 'What would you like to name your new project?'})).toBeFocused();
+  await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+
+  if (browserName === 'chromium') {
+    expect(await page.evaluate(() => window.__layoutShiftScore.max)).toBeLessThanOrEqual(0.1);
+  }
+
+  const {violations} = await new AxeBuilder({page})
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+    .analyze();
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 });
 
-test('generator exposes a layout-matched loading status', async ({page}) => {
-  await useBundledOptions(page, 500);
+test('generation failure renders an inline alert with retry action', async ({page}) => {
   await page.goto('/project-generator');
-
-  await expect(page.getByRole('status', {name: 'Loading project options'})).toBeVisible();
-  await expect(page.getByTestId('project-options-skeleton').locator('span')).toHaveCount(3);
-  await expect(page.getByLabel('TestNG')).toBeVisible();
-});
-
-test('generator loading stays within the CLS good threshold', async ({page, browserName}) => {
-  test.skip(browserName !== 'chromium', 'Layout Instability API proof runs in Chromium.');
-  await page.addInitScript(() => {
-    const score = {current: 0, max: 0, startedAt: 0, lastAt: 0};
-    window.__layoutShiftScore = score;
-    new PerformanceObserver(list => {
-      for (const entry of list.getEntries()) {
-        if (entry.hadRecentInput) continue;
-        if (!score.startedAt || entry.startTime - score.lastAt > 1000 || entry.startTime - score.startedAt > 5000) {
-          score.current = 0;
-          score.startedAt = entry.startTime;
-        }
-        score.current += entry.value;
-        score.max = Math.max(score.max, score.current);
-        score.lastAt = entry.startTime;
-      }
-    }).observe({type: 'layout-shift', buffered: true});
-  });
-  await useBundledOptions(page, 500);
-  await page.goto('/project-generator');
-  await expect(page.getByLabel('TestNG')).toBeVisible();
-
-  expect(await page.evaluate(() => window.__layoutShiftScore.max)).toBeLessThanOrEqual(0.1);
-});
-
-test('generation failure renders an inline alert with retry and back actions', async ({page}) => {
-  await useBundledOptions(page);
-  await page.goto('/project-generator');
-  await chooseWebProject(page);
-  await page.getByRole('button', {name: 'Next'}).click();
-  await page.getByRole('button', {name: 'Next'}).click();
-  await page.getByRole('button', {name: 'Next'}).click();
   await page.evaluate(() => {
     window.JSZip = class {
-      file() { throw new Error('test failure'); }
+      file() {
+        throw new Error('Synthetic ZIP packaging error');
+      }
     };
   });
-  await page.getByRole('button', {name: 'Generate Project'}).click();
+  await page.getByRole('button', {name: 'Download ZIP'}).click();
 
   const alert = page.getByRole('alert');
   await expect(alert).toContainText('We could not generate your project');
   await expect(alert).toBeFocused();
   await expect(alert.getByRole('button', {name: 'Retry'})).toBeVisible();
-  await alert.getByRole('button', {name: 'Back'}).click();
-  await expect(page.getByRole('heading', {name: /GitHub Actions workflow/})).toBeFocused();
 });

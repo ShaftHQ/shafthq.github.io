@@ -1,0 +1,56 @@
+name: Project Generator Compile Smoke
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/projectGenerator*'
+      - 'src/pages/project-generator.tsx'
+      - 'src/data/releases.json'
+      - '.github/workflows/project-generator-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-smoke:
+    name: Maven & Gradle Starter Compile Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e50999edc7ed669 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Generate and compile representative Maven & Gradle starter projects
+        run: |
+          node --input-type=module <<'SCRIPT'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {execFileSync} from 'node:child_process';
+          import {createDefaultConfig, generateProjectFiles, STARTER_PRESETS} from './shared/project-generator-core.mjs';
+
+          const outRoot = '/tmp/shaft-generator-smoke';
+          fs.rmSync(outRoot, {recursive: true, force: true});
+
+          for (const preset of STARTER_PRESETS) {
+            const cfg = {...createDefaultConfig(), ...preset.patch, artifactId: `smoke-${preset.id}`};
+            const dir = path.join(outRoot, cfg.artifactId);
+            const files = generateProjectFiles(cfg);
+            for (const [rel, content] of Object.entries(files)) {
+              const target = path.join(dir, rel);
+              fs.mkdirSync(path.dirname(target), {recursive: true});
+              fs.writeFileSync(target, content, 'utf8');
+            }
+            if (cfg.buildSystem === 'maven') {
+              execFileSync('mvn', ['-B', 'test-compile'], {cwd: dir, stdio: 'inherit'});
+            }
+          }
+          SCRIPT

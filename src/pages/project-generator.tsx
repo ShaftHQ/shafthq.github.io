@@ -1,444 +1,767 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import Head from '@docusaurus/Head';
+import Layout from '@theme/Layout';
+import JSZip from 'jszip';
 import {
-  addOptionalDependencies,
+  buildQuickstartCliSnippet,
   checkedModules as selectedProjectModules,
+  createDefaultConfig,
   defaultArtifactId,
-  escapeXml,
-  examplesApi,
-  fallbackProjects,
-  fetchJson,
-  fetchText,
-  labelForPlatform,
-  loadProjectData,
+  generateProjectFiles,
   optionalModules,
-  rawExamples,
-  type ProjectData,
+  parseConfigFromQuery,
+  serializeConfigToQuery,
+  STARTER_PRESETS,
+  SUPPORTED_JAVA_VERSIONS,
+  SUPPORTED_SHAFT_VERSIONS,
+  SURFACE_OPTIONS,
+  validateArtifactId,
+  validateGroupId,
+  validatePackageName,
+  validateVersion,
+  type BuildSystem,
+  type CiProvider,
+  type ExampleLevel,
+  type ProjectConfig,
+  type RuntimePropertiesConfig,
+  type StarterPreset,
+  type TestRunner,
+  type TestSurface,
 } from '../lib/projectGenerator';
 import styles from './project-generator.module.css';
 
-type ZipFile = {
-  async(type: 'string'): Promise<string>;
-};
-type Zip = {
-  file(path: string): ZipFile;
-  file(path: string, content: string): Zip;
-  generateAsync(options: {type: 'blob'}): Promise<Blob>;
-};
-
 declare global {
   interface Window {
-    JSZip?: new () => Zip;
+    JSZip?: typeof JSZip;
     __generatedFiles?: Record<string, string>;
   }
 }
 
-const totalSteps = 6;
+const CI_OPTIONS: {id: CiProvider; label: string}[] = [
+  {id: 'github', label: 'GitHub Actions'},
+  {id: 'gitlab', label: 'GitLab CI'},
+  {id: 'azure', label: 'Azure Pipelines'},
+  {id: 'jenkins', label: 'Jenkins'},
+];
 
-function ensureJsZip(): Promise<void> {
-  if (window.JSZip) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Could not load JSZip.'));
-    document.head.appendChild(script);
-  });
-}
+const RUNNER_OPTIONS: {id: TestRunner; label: string}[] = [
+  {id: 'testng', label: 'TestNG'},
+  {id: 'junit', label: 'JUnit 5'},
+  {id: 'cucumber', label: 'Cucumber BDD'},
+];
 
-async function fetchDirectoryContents(zip: Zip, projectName: string, url: string, path: string): Promise<void> {
-  const items = await fetchJson(url);
-  for (const item of items) {
-    const itemPath = path ? `${path}/${item.name}` : item.name;
-    if (item.type === 'file' && item.download_url) {
-      zip.file(`${projectName}/${itemPath}`, await fetchText(item.download_url));
-    } else if (item.type === 'dir' && item.url) {
-      await fetchDirectoryContents(zip, projectName, item.url, itemPath);
-    }
-  }
-}
+const BUILD_OPTIONS: {id: BuildSystem; label: string}[] = [
+  {id: 'maven', label: 'Maven'},
+  {id: 'gradle', label: 'Gradle (Kotlin DSL)'},
+];
 
-export default function ProjectGenerator(): JSX.Element {
-  const [projectData, setProjectData] = useState<ProjectData>(fallbackProjects);
-  const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState(1);
-  const [selectedRunner, setSelectedRunner] = useState('');
-  const [selectedPlatform, setSelectedPlatform] = useState('');
-  const [groupId, setGroupId] = useState('io.github.yourUsername');
-  const [artifactId, setArtifactId] = useState('');
-  const [version, setVersion] = useState('1.0.0');
-  const [selectedModules, setSelectedModules] = useState<string[]>([]);
-  const [includeGithubActions, setIncludeGithubActions] = useState(true);
-  const [includeDependabot, setIncludeDependabot] = useState(true);
+export default function ProjectGenerator(): React.JSX.Element {
+  const [config, setConfig] = useState<ProjectConfig>(() => createDefaultConfig());
+  const [activePresetId, setActivePresetId] = useState<string>('web-api-testng');
+  const [selectedFile, setSelectedFile] = useState<string>('pom.xml');
+  const [artifactTouched, setArtifactTouched] = useState(false);
   const [generating, setGenerating] = useState(false);
-  const [generated, setGenerated] = useState(false);
-  const [generationError, setGenerationError] = useState(false);
-  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const [generatedCount, setGeneratedCount] = useState<number | null>(null);
+  const [generationError, setGenerationError] = useState('');
+  const [actionStatus, setActionStatus] = useState('');
+  const [hydratedQuery, setHydratedQuery] = useState(false);
   const feedbackRef = useRef<HTMLElement>(null);
-  const previousStepRef = useRef(step);
 
   useEffect(() => {
-    let active = true;
-    loadProjectData().then(data => {
-      if (!active) return;
-      setProjectData(data);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
+    if (typeof window !== 'undefined') {
+      if (window.location.search) {
+        const restored = parseConfigFromQuery(window.location.search, createDefaultConfig());
+        setConfig(restored);
+        setSelectedFile(restored.buildSystem === 'maven' ? 'pom.xml' : 'build.gradle.kts');
+      }
+      setHydratedQuery(true);
+    }
   }, []);
 
   useEffect(() => {
-    if (previousStepRef.current !== step) stepHeadingRef.current?.focus();
-    previousStepRef.current = step;
-  }, [step]);
+    if (!hydratedQuery || typeof window === 'undefined') return;
+    const nextQuery = serializeConfigToQuery(config);
+    const nextUrl = `${window.location.pathname}${nextQuery}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [config, hydratedQuery]);
+
+  const errors = useMemo(
+    () => ({
+      groupId: validateGroupId(config.groupId),
+      artifactId: validateArtifactId(config.artifactId),
+      version: validateVersion(config.version),
+      basePackage: validatePackageName(config.basePackage),
+    }),
+    [config.groupId, config.artifactId, config.version, config.basePackage],
+  );
+
+  const hasValidationErrors = Boolean(
+    errors.groupId || errors.artifactId || errors.version || errors.basePackage,
+  );
+
+  const generatedFiles = useMemo(() => generateProjectFiles(config), [config]);
+  const fileNames = useMemo(() => Object.keys(generatedFiles), [generatedFiles]);
+  const effectiveSelectedFile = generatedFiles[selectedFile] !== undefined
+    ? selectedFile
+    : fileNames[0] || '';
+  const effectiveModules = useMemo(
+    () => selectedProjectModules(config.modules, config.surfaces),
+    [config.modules, config.surfaces],
+  );
 
   useEffect(() => {
-    if (generated || generationError) feedbackRef.current?.focus();
-  }, [generated, generationError]);
-
-  function selectRunner(runner: string): void {
-    setSelectedRunner(runner);
-    setSelectedPlatform('');
-    setArtifactId('');
-  }
-
-  function selectPlatform(platform: string): void {
-    setSelectedPlatform(platform);
-    setArtifactId(defaultArtifactId(selectedRunner, platform));
-  }
-
-  function nextStep(): void {
-    if (step === 1 && !selectedRunner) return;
-    if (step === 2 && !selectedPlatform) return;
-    const next = step + 1;
-    if (next === 5 && selectedPlatform === 'mobile') {
-      setIncludeGithubActions(false);
-      setStep(6);
-      return;
+    if (generationError || generatedCount !== null) {
+      feedbackRef.current?.focus();
     }
-    setStep(next);
+  }, [generationError, generatedCount]);
+
+  function applyPreset(preset: StarterPreset): void {
+    const base = createDefaultConfig();
+    const surfaces = preset.patch.surfaces ?? base.surfaces;
+    const runner = preset.patch.runner ?? base.runner;
+    const next: ProjectConfig = {
+      ...base,
+      ...preset.patch,
+      surfaces,
+      runner,
+      artifactId: defaultArtifactId(runner, surfaces[0] || 'web'),
+      properties: {
+        ...base.properties,
+        ...(preset.patch.properties || {}),
+      },
+    };
+    setActivePresetId(preset.id);
+    setArtifactTouched(false);
+    setConfig(next);
+    setSelectedFile(next.buildSystem === 'maven' ? 'pom.xml' : 'build.gradle.kts');
+    setGeneratedCount(null);
+    setGenerationError('');
+    setActionStatus(`Applied preset: ${preset.title}`);
   }
 
-  function prevStep(): void {
-    const previous = step - 1;
-    if (previous === 5 && selectedPlatform === 'mobile') {
-      setStep(4);
-      return;
-    }
-    setStep(previous);
+  function updateRunner(runner: TestRunner): void {
+    setActivePresetId('');
+    setConfig((prev) => ({
+      ...prev,
+      runner,
+      artifactId: artifactTouched
+        ? prev.artifactId
+        : defaultArtifactId(runner, prev.surfaces[0] || 'web'),
+    }));
   }
 
-  function toggleModule(module: string, checked: boolean): void {
-    setSelectedModules(current => checked
-      ? Array.from(new Set([...current, module]))
-      : current.filter(item => item !== module));
+  function updateBuildSystem(buildSystem: BuildSystem): void {
+    setActivePresetId('');
+    setConfig((prev) => ({...prev, buildSystem}));
+    setSelectedFile(buildSystem === 'maven' ? 'pom.xml' : 'build.gradle.kts');
   }
 
-  function checkedModules(): string[] {
-    return selectedProjectModules(selectedModules, selectedPlatform);
+  function toggleSurface(surface: TestSurface, checked: boolean): void {
+    setActivePresetId('');
+    setConfig((prev) => {
+      const nextSurfaces = checked
+        ? Array.from(new Set([...prev.surfaces, surface]))
+        : prev.surfaces.filter((s) => s !== surface);
+      const safeSurfaces = nextSurfaces.length ? nextSurfaces : [surface];
+      return {
+        ...prev,
+        surfaces: safeSurfaces,
+        artifactId: artifactTouched
+          ? prev.artifactId
+          : defaultArtifactId(prev.runner, safeSurfaces[0]),
+      };
+    });
+  }
+
+  function toggleModule(artifactId: string, checked: boolean): void {
+    setActivePresetId('');
+    setConfig((prev) => ({
+      ...prev,
+      modules: checked
+        ? Array.from(new Set([...prev.modules, artifactId]))
+        : prev.modules.filter((m) => m !== artifactId),
+    }));
+  }
+
+  function toggleCiProvider(provider: CiProvider, checked: boolean): void {
+    setActivePresetId('');
+    setConfig((prev) => ({
+      ...prev,
+      ciProviders: checked
+        ? Array.from(new Set([...prev.ciProviders, provider]))
+        : prev.ciProviders.filter((p) => p !== provider),
+    }));
+  }
+
+  function updateProps<K extends keyof RuntimePropertiesConfig>(
+    key: K,
+    value: RuntimePropertiesConfig[K],
+  ): void {
+    setConfig((prev) => ({
+      ...prev,
+      properties: {
+        ...prev.properties,
+        [key]: value,
+      },
+    }));
   }
 
   async function generateProject(): Promise<void> {
-    setGenerationError(false);
+    if (hasValidationErrors) return;
+    setGenerationError('');
+    setGeneratedCount(null);
     setGenerating(true);
     try {
-      await ensureJsZip();
-      if (!window.JSZip) throw new Error('JSZip is unavailable.');
-      const zip = new window.JSZip();
-      const templateProject = projectData[selectedRunner][selectedPlatform];
-      await fetchDirectoryContents(zip, artifactId, `${examplesApi}/${selectedRunner}/${templateProject}`, '');
+      const ZipCtor = (typeof window !== 'undefined' && window.JSZip) || JSZip;
+      const zip = new ZipCtor();
+      const rootName = config.artifactId.trim();
+      const recorded: Record<string, string> = {};
 
-      const pomPath = `${artifactId}/pom.xml`;
-      const pomContent = await zip.file(pomPath).async('string');
-      const updatedPom = addOptionalDependencies(
-        pomContent
-          .replace(/<groupId>io\.github\.shafthq<\/groupId>/, `<groupId>${escapeXml(groupId.trim())}</groupId>`)
-          .replace(/<artifactId>.*?<\/artifactId>/, `<artifactId>${escapeXml(artifactId.trim())}</artifactId>`)
-          .replace(/<version>1\.0-SNAPSHOT<\/version>/, `<version>${escapeXml(version.trim())}</version>`),
-        checkedModules(),
-      );
-      zip.file(pomPath, updatedPom);
-
-      if (includeGithubActions && selectedPlatform !== 'mobile') {
-        const workflowName = selectedPlatform === 'web' ? 'web.yml' : 'api.yml';
-        zip.file(
-          `${artifactId}/.github/workflows/${workflowName}`,
-          await fetchText(`${rawExamples}/.github/workflows/${workflowName}`),
-        );
+      for (const [relPath, content] of Object.entries(generatedFiles)) {
+        const fullPath = `${rootName}/${relPath}`;
+        zip.file(fullPath, content);
+        recorded[fullPath] = content;
       }
 
-      if (includeDependabot) {
-        zip.file(`${artifactId}/.github/dependabot.yml`, await fetchText(`${rawExamples}/.github/dependabot.yml`));
+      if (typeof window !== 'undefined') {
+        window.__generatedFiles = recorded;
       }
 
       const blob = await zip.generateAsync({type: 'blob'});
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${artifactId}.zip`;
+      link.download = `${rootName}.zip`;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
-      setGenerated(true);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setGeneratedCount(Object.keys(generatedFiles).length);
+      setActionStatus(`Generated ${rootName}.zip (${Object.keys(generatedFiles).length} files).`);
     } catch (error) {
-      console.error('Error generating project:', error);
-      setGenerationError(true);
+      setGenerationError(
+        error instanceof Error ? error.message : 'Could not build ZIP archive.',
+      );
     } finally {
       setGenerating(false);
     }
   }
 
-  function resetGenerator(): void {
-    setStep(1);
-    setSelectedRunner('');
-    setSelectedPlatform('');
-    setGroupId('io.github.yourUsername');
-    setArtifactId('');
-    setVersion('1.0.0');
-    setSelectedModules([]);
-    setIncludeGithubActions(true);
-    setIncludeDependabot(true);
-    setGenerated(false);
-    setGenerationError(false);
+  async function copyText(label: string, text: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+      setActionStatus(`${label} copied to clipboard.`);
+    } catch {
+      setActionStatus(`Clipboard unavailable — copy ${label} manually.`);
+    }
   }
 
-  const runners = Object.keys(projectData)
-    .filter(runner => Object.keys(projectData[runner]).length)
-    .sort();
-  const platforms = Object.keys(projectData[selectedRunner] || {}).sort();
+  function resetGenerator(): void {
+    const fresh = createDefaultConfig();
+    setConfig(fresh);
+    setActivePresetId('web-api-testng');
+    setArtifactTouched(false);
+    setSelectedFile('pom.xml');
+    setGeneratedCount(null);
+    setGenerationError('');
+    setActionStatus('Reset configuration to defaults.');
+  }
 
   return (
-    <>
+    <Layout
+      title="SHAFT Project Generator"
+      description="Offline-resilient multi-surface SHAFT Engine starter studio for Maven, Gradle Kotlin DSL, TestNG, JUnit 5, Cucumber, and Agentic AI."
+    >
       <Head>
-        <title>SHAFT Project Generator</title>
+        <title>SHAFT Project Generator | Automatest</title>
       </Head>
       <main className={styles.page}>
-        <section className={styles.container} aria-busy={loading || generating} inert={generating}>
+        <div className={styles.studioShell} inert={generating}>
           <header className={styles.header}>
-            <img className={styles.logo} src="/img/shaft.svg" alt="SHAFT logo" />
-            <h1>SHAFT Project Generator</h1>
-            <p>Create your test automation project in seconds</p>
+            <img className={styles.logo} src="/img/shaft.svg" alt="SHAFT logo" width={56} height={56} />
+            <div>
+              <h1>SHAFT Project Generator Studio</h1>
+              <p>
+                Configure a zero-drift Java {config.javaVersion} + SHAFT {config.shaftVersion} starter project, inspect every generated file live, and download 100% offline.
+              </p>
+            </div>
           </header>
 
-          <div
-            className={styles.progress}
-            role="progressbar"
-            aria-label="Project setup progress"
-            aria-valuemin={1}
-            aria-valuemax={totalSteps}
-            aria-valuenow={step}
-          >
-            <span>Step {step} of {totalSteps}</span>
-            <div className={styles.progressBar} aria-hidden="true">
-              <div className={styles.progressFill} style={{transform: `scaleX(${step / totalSteps})`}} />
+          <section className={styles.presetStrip} aria-label="Starter presets">
+            <h2 className={styles.sectionTitle}>Quickstart Presets</h2>
+            <div className={styles.presetGrid}>
+              {STARTER_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`${styles.presetCard} ${activePresetId === preset.id ? styles.selected : ''}`}
+                  onClick={() => applyPreset(preset)}
+                >
+                  <strong>{preset.title}</strong>
+                  <span>{preset.description}</span>
+                </button>
+              ))}
             </div>
-          </div>
+          </section>
 
-          {!generated && step === 1 && (
-            <section>
-              <h2 className={styles.stepTitle} ref={stepHeadingRef} tabIndex={-1}>Which test runner do you want to use?</h2>
-              <div className={styles.optionGrid}>
-                {loading && (
-                  <div role="status" aria-label="Loading project options" className={styles.loadingState}>
-                    <span className={styles.muted}>Loading available options...</span>
-                    <div className={styles.optionSkeleton} data-testid="project-options-skeleton" aria-hidden="true">
-                      <span /><span /><span />
+          <div className={styles.splitLayout}>
+            <section className={styles.configPane} aria-label="Project configuration">
+              <fieldset className={styles.card}>
+                <legend>1. Stack, Build System &amp; Toolchain</legend>
+                <div className={styles.fieldRow}>
+                  <div className={styles.radioGroup} role="radiogroup" aria-label="Test runner">
+                    <span className={styles.fieldLabel}>Test Runner</span>
+                    <div className={styles.pillRow}>
+                      {RUNNER_OPTIONS.map((opt) => (
+                        <label
+                          key={opt.id}
+                          className={`${styles.pillOption} ${config.runner === opt.id ? styles.selected : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name="runner"
+                            value={opt.id}
+                            checked={config.runner === opt.id}
+                            onChange={() => updateRunner(opt.id)}
+                          />
+                          <span>{opt.label}</span>
+                        </label>
+                      ))}
                     </div>
                   </div>
-                )}
-                {!loading && runners.map(runner => (
-                  <label
-                    className={`${styles.option} ${selectedRunner === runner ? styles.selected : ''}`}
-                    key={runner}
-                  >
-                    <input
-                      type="radio"
-                      name="runner"
-                      value={runner}
-                      checked={selectedRunner === runner}
-                      onChange={() => selectRunner(runner)}
-                    />
-                    <span>{runner}</span>
+
+                  <div className={styles.radioGroup} role="radiogroup" aria-label="Build system">
+                    <span className={styles.fieldLabel}>Build System</span>
+                    <div className={styles.pillRow}>
+                      {BUILD_OPTIONS.map((opt) => (
+                        <label
+                          key={opt.id}
+                          className={`${styles.pillOption} ${config.buildSystem === opt.id ? styles.selected : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name="buildSystem"
+                            value={opt.id}
+                            checked={config.buildSystem === opt.id}
+                            onChange={() => updateBuildSystem(opt.id)}
+                          />
+                          <span>{opt.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className={styles.threeCol}>
+                  <label className={styles.inputGroup}>
+                    <span>SHAFT Release</span>
+                    <select
+                      value={config.shaftVersion}
+                      onChange={(e) => setConfig((p) => ({...p, shaftVersion: e.target.value}))}
+                    >
+                      {SUPPORTED_SHAFT_VERSIONS.map((ver) => (
+                        <option key={ver} value={ver}>
+                          {ver}
+                        </option>
+                      ))}
+                    </select>
                   </label>
-                ))}
-              </div>
-              <div className={styles.buttonGroup}>
-                <button className={styles.primaryButton} type="button" onClick={nextStep} disabled={!selectedRunner}>
-                  Next
-                </button>
-              </div>
-            </section>
-          )}
 
-          {!generated && step === 2 && (
-            <section>
-              <h2 className={styles.stepTitle} ref={stepHeadingRef} tabIndex={-1}>Which platform would you like to start testing first?</h2>
-              <div className={styles.optionGrid}>
-                {platforms.map(platform => (
-                  <label
-                    className={`${styles.option} ${selectedPlatform === platform ? styles.selected : ''}`}
-                    key={platform}
-                  >
-                    <input
-                      type="radio"
-                      name="platform"
-                      value={platform}
-                      checked={selectedPlatform === platform}
-                      onChange={() => selectPlatform(platform)}
-                    />
-                    <span>{labelForPlatform(platform)}</span>
+                  <label className={styles.inputGroup}>
+                    <span>Java Toolchain</span>
+                    <select
+                      value={config.javaVersion}
+                      onChange={(e) => setConfig((p) => ({...p, javaVersion: e.target.value}))}
+                    >
+                      {SUPPORTED_JAVA_VERSIONS.map((ver) => (
+                        <option key={ver} value={ver}>
+                          JDK {ver}
+                        </option>
+                      ))}
+                    </select>
                   </label>
-                ))}
-              </div>
-              <div className={styles.buttonGroup}>
-                <button className={styles.secondaryButton} type="button" onClick={prevStep}>Back</button>
-                <button className={styles.primaryButton} type="button" onClick={nextStep} disabled={!selectedPlatform}>
-                  Next
-                </button>
-              </div>
-            </section>
-          )}
 
-          {!generated && step === 3 && (
-            <section>
-              <h2 className={styles.stepTitle} ref={stepHeadingRef} tabIndex={-1}>What would you like to name your new project?</h2>
-              <label className={styles.inputGroup}>
-                <span>Group ID</span>
-                <input value={groupId} onChange={event => setGroupId(event.target.value)} />
-                <small>The group ID for your Maven project</small>
-              </label>
-              <label className={styles.inputGroup}>
-                <span>Artifact ID</span>
-                <input value={artifactId} readOnly />
-                <small>Auto-generated based on your selections</small>
-              </label>
-              <label className={styles.inputGroup}>
-                <span>Version</span>
-                <input value={version} onChange={event => setVersion(event.target.value)} />
-                <small>The initial version of your project</small>
-              </label>
-              <div className={styles.buttonGroup}>
-                <button className={styles.secondaryButton} type="button" onClick={prevStep}>Back</button>
-                <button className={styles.primaryButton} type="button" onClick={nextStep}>Next</button>
-              </div>
-            </section>
-          )}
+                  <label className={styles.inputGroup}>
+                    <span>Starter Examples</span>
+                    <select
+                      value={config.exampleLevel}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, exampleLevel: e.target.value as ExampleLevel}))
+                      }
+                    >
+                      <option value="rich">Rich assertions</option>
+                      <option value="minimal">Minimal skeleton</option>
+                    </select>
+                  </label>
+                </div>
 
-          {!generated && step === 4 && (
-            <section>
-              <h2 className={styles.stepTitle} ref={stepHeadingRef} tabIndex={-1}>Optional SHAFT modules</h2>
-              <p className={styles.muted}>Add only the modules your sample project should resolve.</p>
-              <div className={styles.moduleGrid}>
-                {optionalModules.map(module => {
-                  const requiredVisual = module.artifactId === 'shaft-visual' && selectedPlatform === 'web';
-                  const checked = requiredVisual || selectedModules.includes(module.artifactId);
-                  return (
-                    <div className={`${styles.moduleOption} ${checked ? styles.selected : ''}`} key={module.artifactId}>
-                      <input
-                        id={`module-${module.artifactId}`}
-                        type="checkbox"
-                        checked={checked}
-                        disabled={requiredVisual}
-                        onChange={event => toggleModule(module.artifactId, event.target.checked)}
-                      />
-                      <div>
-                        <label htmlFor={`module-${module.artifactId}`}>{module.title}</label>
-                        <p>
-                          {module.description}
-                          {requiredVisual ? ' Required by the bundled web sample. ' : ' '}
-                          <a href={module.href} target="_blank" rel="noopener noreferrer" aria-label={`Learn more about ${module.title}`}>
-                            Learn more
-                          </a>
-                        </p>
+                <label className={styles.checkboxLine}>
+                  <input
+                    type="checkbox"
+                    checked={config.includeWrapper}
+                    onChange={(e) => setConfig((p) => ({...p, includeWrapper: e.target.checked}))}
+                  />
+                  <span>
+                    Include {config.buildSystem === 'maven' ? 'Maven Wrapper (mvnw)' : 'Gradle Wrapper (gradlew)'}
+                  </span>
+                </label>
+              </fieldset>
+
+              <fieldset className={styles.card}>
+                <legend>2. Test Surfaces (Multi-Select)</legend>
+                <div className={styles.surfaceGrid}>
+                  {SURFACE_OPTIONS.map((surface) => {
+                    const checked = config.surfaces.includes(surface.id);
+                    const onlySelected = checked && config.surfaces.length === 1;
+                    return (
+                      <label
+                        key={surface.id}
+                        className={`${styles.checkCard} ${checked ? styles.selected : ''}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={onlySelected}
+                          onChange={(e) => toggleSurface(surface.id, e.target.checked)}
+                        />
+                        <div>
+                          <strong>{surface.label}</strong>
+                          <small>{surface.summary}</small>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <fieldset className={styles.card}>
+                <legend>3. Project Coordinates &amp; Package</legend>
+                <div className={styles.twoCol}>
+                  <label className={styles.inputGroup}>
+                    <span>Group ID</span>
+                    <input
+                      value={config.groupId}
+                      aria-invalid={Boolean(errors.groupId)}
+                      onChange={(e) => setConfig((p) => ({...p, groupId: e.target.value}))}
+                    />
+                    {errors.groupId ? <small className={styles.fieldError}>{errors.groupId}</small> : null}
+                  </label>
+
+                  <label className={styles.inputGroup}>
+                    <span>Artifact ID</span>
+                    <input
+                      value={config.artifactId}
+                      aria-invalid={Boolean(errors.artifactId)}
+                      onChange={(e) => {
+                        setArtifactTouched(true);
+                        setConfig((p) => ({...p, artifactId: e.target.value}));
+                      }}
+                    />
+                    {errors.artifactId ? <small className={styles.fieldError}>{errors.artifactId}</small> : null}
+                  </label>
+
+                  <label className={styles.inputGroup}>
+                    <span>Project Version</span>
+                    <input
+                      value={config.version}
+                      aria-invalid={Boolean(errors.version)}
+                      onChange={(e) => setConfig((p) => ({...p, version: e.target.value}))}
+                    />
+                    {errors.version ? <small className={styles.fieldError}>{errors.version}</small> : null}
+                  </label>
+
+                  <label className={styles.inputGroup}>
+                    <span>Base Java Package</span>
+                    <input
+                      value={config.basePackage}
+                      aria-invalid={Boolean(errors.basePackage)}
+                      onChange={(e) => setConfig((p) => ({...p, basePackage: e.target.value}))}
+                    />
+                    {errors.basePackage ? <small className={styles.fieldError}>{errors.basePackage}</small> : null}
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset className={styles.card}>
+                <legend>4. Modular SHAFT Capabilities</legend>
+                <div className={styles.moduleGrid}>
+                  {optionalModules.map((mod) => {
+                    const requiredBySurface =
+                      (mod.artifactId === 'shaft-visual' &&
+                        (config.surfaces.includes('web') || config.surfaces.includes('visual'))) ||
+                      (mod.artifactId === 'shaft-sikulix' && config.surfaces.includes('desktop'));
+                    const checked = requiredBySurface || effectiveModules.includes(mod.artifactId);
+                    return (
+                      <div
+                        key={mod.artifactId}
+                        className={`${styles.moduleOption} ${checked ? styles.selected : ''}`}
+                      >
+                        <input
+                          id={`module-${mod.artifactId}`}
+                          type="checkbox"
+                          checked={checked}
+                          disabled={requiredBySurface}
+                          onChange={(e) => toggleModule(mod.artifactId, e.target.checked)}
+                        />
+                        <div>
+                          <label htmlFor={`module-${mod.artifactId}`}>{mod.title}</label>
+                          <p>
+                            {mod.description}{' '}
+                            <a href={mod.href} target="_blank" rel="noopener noreferrer">
+                              Docs
+                            </a>
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className={styles.buttonGroup}>
-                <button className={styles.secondaryButton} type="button" onClick={prevStep}>Back</button>
-                <button className={styles.primaryButton} type="button" onClick={nextStep}>Next</button>
-              </div>
-            </section>
-          )}
+                    );
+                  })}
+                </div>
+              </fieldset>
 
-          {!generated && step === 5 && (
-            <section>
-              <h2 className={styles.stepTitle} ref={stepHeadingRef} tabIndex={-1}>Would you like to create a sample GitHub Actions workflow to execute your tests?</h2>
-              <label className={styles.option}>
-                <input
-                  type="checkbox"
-                  checked={includeGithubActions}
-                  onChange={event => setIncludeGithubActions(event.target.checked)}
-                />
-                <span>Yes, include GitHub Actions workflow</span>
-              </label>
-              <div className={styles.buttonGroup}>
-                <button className={styles.secondaryButton} type="button" onClick={prevStep}>Back</button>
-                <button className={styles.primaryButton} type="button" onClick={nextStep}>Next</button>
-              </div>
-            </section>
-          )}
+              <fieldset className={styles.card}>
+                <legend>5. Runtime Properties &amp; Reporting</legend>
+                <div className={styles.threeCol}>
+                  <label className={styles.inputGroup}>
+                    <span>Target Browser</span>
+                    <select
+                      value={config.properties.targetBrowser}
+                      onChange={(e) =>
+                        updateProps(
+                          'targetBrowser',
+                          e.target.value as RuntimePropertiesConfig['targetBrowser'],
+                        )
+                      }
+                    >
+                      <option value="chrome">Chrome</option>
+                      <option value="firefox">Firefox</option>
+                      <option value="edge">Edge</option>
+                      <option value="safari">Safari</option>
+                    </select>
+                  </label>
 
-          {!generated && step === 6 && (
-            <section>
-              <h2 className={styles.stepTitle} ref={stepHeadingRef} tabIndex={-1}>Would you like GitHub to open a PR automatically when a new SHAFT version is released?</h2>
-              <label className={styles.option}>
-                <input
-                  type="checkbox"
-                  checked={includeDependabot}
-                  onChange={event => setIncludeDependabot(event.target.checked)}
-                />
-                <span>Yes, include Dependabot configuration</span>
-              </label>
-              <div className={styles.buttonGroup}>
-                <button className={styles.secondaryButton} type="button" onClick={prevStep}>Back</button>
-                <button className={styles.primaryButton} type="button" onClick={generateProject} disabled={generating}>Generate Project</button>
-              </div>
-              {generationError && (
-                <section className={styles.errorMessage} role="alert" ref={feedbackRef} tabIndex={-1}>
-                  <h3>We could not generate your project</h3>
-                  <p>Check your connection, then retry. Your selections are preserved.</p>
-                  <div className={styles.buttonGroup}>
-                    <button className={styles.primaryButton} type="button" onClick={generateProject}>Retry</button>
-                    <button className={styles.secondaryButton} type="button" onClick={() => {setGenerationError(false); prevStep();}}>Back</button>
+                  <label className={styles.inputGroup}>
+                    <span>Parallel Mode</span>
+                    <select
+                      value={config.properties.parallelMode}
+                      disabled={config.runner !== 'testng'}
+                      onChange={(e) =>
+                        updateProps(
+                          'parallelMode',
+                          e.target.value as RuntimePropertiesConfig['parallelMode'],
+                        )
+                      }
+                    >
+                      <option value="NONE">NONE</option>
+                      <option value="METHODS">METHODS</option>
+                      <option value="CLASSES">CLASSES</option>
+                      <option value="TESTS">TESTS</option>
+                    </select>
+                  </label>
+
+                  <label className={styles.inputGroup}>
+                    <span>Retry Attempts</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={5}
+                      value={config.properties.retryCount}
+                      onChange={(e) => updateProps('retryCount', Number(e.target.value) || 0)}
+                    />
+                  </label>
+                </div>
+
+                <label className={styles.inputGroup}>
+                  <span>Base URL</span>
+                  <input
+                    value={config.properties.baseUrl}
+                    onChange={(e) => updateProps('baseUrl', e.target.value)}
+                  />
+                </label>
+
+                <div className={styles.pillRow}>
+                  <label className={styles.checkboxLine}>
+                    <input
+                      type="checkbox"
+                      checked={config.properties.headless}
+                      onChange={(e) => updateProps('headless', e.target.checked)}
+                    />
+                    <span>Headless</span>
+                  </label>
+                  <label className={styles.checkboxLine}>
+                    <input
+                      type="checkbox"
+                      checked={config.properties.allureReport}
+                      onChange={(e) => updateProps('allureReport', e.target.checked)}
+                    />
+                    <span>Allure 3 report</span>
+                  </label>
+                  <label className={styles.checkboxLine}>
+                    <input
+                      type="checkbox"
+                      checked={config.properties.shaftDashboard}
+                      onChange={(e) => updateProps('shaftDashboard', e.target.checked)}
+                    />
+                    <span>SHAFT Dashboard</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset className={styles.card}>
+                <legend>6. CI/CD, Container Grid &amp; Hygiene</legend>
+                <div className={styles.pillRow}>
+                  {CI_OPTIONS.map((ci) => (
+                    <label key={ci.id} className={styles.checkboxLine}>
+                      <input
+                        type="checkbox"
+                        checked={config.ciProviders.includes(ci.id)}
+                        onChange={(e) => toggleCiProvider(ci.id, e.target.checked)}
+                      />
+                      <span>{ci.label}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className={styles.pillRow}>
+                  <label className={styles.checkboxLine}>
+                    <input
+                      type="checkbox"
+                      checked={config.includeDockerGrid}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, includeDockerGrid: e.target.checked}))
+                      }
+                    />
+                    <span>Docker Selenium Grid 4 (docker-compose.yml)</span>
+                  </label>
+                  <label className={styles.checkboxLine}>
+                    <input
+                      type="checkbox"
+                      checked={config.includeDependabot}
+                      onChange={(e) =>
+                        setConfig((p) => ({...p, includeDependabot: e.target.checked}))
+                      }
+                    />
+                    <span>Grouped weekly Dependabot</span>
+                  </label>
+                </div>
+              </fieldset>
+            </section>
+
+            <aside className={styles.previewPane} aria-label="Live project preview and download">
+              <div className={styles.previewCard}>
+                <div className={styles.previewHeader}>
+                  <div>
+                    <h2 className={styles.sectionTitle}>Live File Preview</h2>
+                    <span className={styles.muted}>
+                      {fileNames.length} files · {config.buildSystem === 'maven' ? 'Maven' : 'Gradle'} · JDK {config.javaVersion}
+                    </span>
                   </div>
-                </section>
-              )}
-            </section>
-          )}
+                  <div className={styles.previewActions}>
+                    <button
+                      type="button"
+                      className={styles.primaryButton}
+                      onClick={generateProject}
+                      disabled={generating || hasValidationErrors}
+                    >
+                      {generating ? 'Generating...' : 'Download ZIP'}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() =>
+                        copyText(
+                          'Shareable URL',
+                          typeof window !== 'undefined' ? window.location.href : '',
+                        )
+                      }
+                    >
+                      Share Link
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() => copyText('CLI quickstart', buildQuickstartCliSnippet(config))}
+                    >
+                      Copy CLI
+                    </button>
+                    <button type="button" className={styles.secondaryButton} onClick={resetGenerator}>
+                      Reset
+                    </button>
+                  </div>
+                </div>
 
-          {generated && (
-            <section className={styles.successMessage} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
-              <div className={styles.successIcon}>✓</div>
-              <h2>Project Generated Successfully</h2>
-              <p>Your SHAFT project has been generated and the download should start automatically.</p>
-              <div className={styles.infoBox}>
-                Learn more at <a href="/" target="_blank" rel="noopener noreferrer">docs.automatest.org</a>.
-                For advanced settings, use the{' '}
-                <a href="/shaft/reference/properties/PropertiesList" target="_blank" rel="noopener noreferrer">properties guide</a>.
+                {actionStatus ? (
+                  <p className={styles.statusBanner} role="status" aria-live="polite">
+                    {actionStatus}
+                  </p>
+                ) : null}
+
+                {generationError ? (
+                  <section className={styles.errorMessage} role="alert" ref={feedbackRef} tabIndex={-1}>
+                    <h3>We could not generate your project</h3>
+                    <p>{generationError}</p>
+                    <button type="button" className={styles.primaryButton} onClick={generateProject}>
+                      Retry
+                    </button>
+                  </section>
+                ) : null}
+
+                {generatedCount !== null ? (
+                  <section className={styles.successBanner} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
+                    <strong>Project Generated Successfully</strong> ({generatedCount} files in{' '}
+                    <code>{config.artifactId}.zip</code>)
+                  </section>
+                ) : null}
+
+                <div className={styles.previewSplit}>
+                  <nav className={styles.fileTree} aria-label="Generated project files">
+                    {fileNames.map((filePath) => (
+                      <button
+                        key={filePath}
+                        type="button"
+                        className={`${styles.fileTreeItem} ${effectiveSelectedFile === filePath ? styles.fileTreeActive : ''}`}
+                        onClick={() => setSelectedFile(filePath)}
+                      >
+                        {filePath}
+                      </button>
+                    ))}
+                  </nav>
+
+                  <div className={styles.codePreviewBox}>
+                    <div className={styles.codePreviewBar}>
+                      <code>{effectiveSelectedFile}</code>
+                      <button
+                        type="button"
+                        className={styles.copyFileBtn}
+                        onClick={() =>
+                          copyText(effectiveSelectedFile, generatedFiles[effectiveSelectedFile] || '')
+                        }
+                      >
+                        Copy file
+                      </button>
+                    </div>
+                    <pre
+                      className={styles.codePre}
+                      tabIndex={0}
+                      role="region"
+                      aria-label={`Code preview for ${effectiveSelectedFile}`}
+                    >
+                      <code>{generatedFiles[effectiveSelectedFile] || ''}</code>
+                    </pre>
+                  </div>
+                </div>
               </div>
-              <div className={styles.buttonGroup}>
-                <button className={styles.primaryButton} type="button" onClick={resetGenerator}>
-                  Generate Another Project
-                </button>
-              </div>
-            </section>
-          )}
-        </section>
+            </aside>
+          </div>
+        </div>
       </main>
 
       {generating && (
         <div className={styles.generationOverlay} role="status" aria-live="polite" aria-label="Generating project">
           <div className={styles.generationContent}>
             <strong>Generating your project</strong>
-            <span>Please wait while we prepare your files.</span>
+            <span>Bundling offline ZIP archive...</span>
           </div>
         </div>
       )}
-    </>
+    </Layout>
   );
 }
