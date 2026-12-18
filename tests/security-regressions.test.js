@@ -252,8 +252,13 @@ assert.doesNotMatch(
 );
 assert.doesNotMatch(
   chaosSessionText,
-  /localStorage\s*,\s*STORE_(?:OAUTH|APIKEY)|\/api\/(?:gemini-proxy|chaos-chat)/,
-  'ChaosDock OAuth tokens must stay strictly in sessionStorage and never hit /api/gemini-proxy (#1247).',
+  /localStorage\s*,\s*STORE_(?:OAUTH|APIKEY)/,
+  'ChaosDock OAuth tokens must stay strictly in sessionStorage (#1247).',
+);
+assert.doesNotMatch(
+  chaosSessionText,
+  /generative-language\.(?:retriever|peruserquota)|cloudplatformprojects\.readonly/,
+  'ChaosDock Sign in with Google must request only non-sensitive identity scopes (openid email profile).',
 );
 assert.doesNotMatch(
   chaosSessionText.replace(/writeStore\(window\.sessionStorage,\s*STORE_APIKEY,\s*''\)/g, ''),

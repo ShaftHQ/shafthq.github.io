@@ -15,6 +15,7 @@ const ALLOWED_PROD_ORIGINS = new Set([
   'https://docs.automatest.org',
   'https://shaft.automatest.org',
   'https://chaos-engine.automatest.org',
+  'https://shaft-engine.mohab-mohieeldeen.workers.dev',
   'https://shafthq.github.io',
 ]);
 const FALLBACK_UPSTREAM_MODEL = 'gemini-2.5-flash';
@@ -111,6 +112,16 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
     default:
       throw new Error(`Unsupported provider: ${provider}`);
   }
+}
+
+async function verifyGoogleIdentity(bearerAuth) {
+  const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+    method: 'GET',
+    headers: { Authorization: bearerAuth },
+  });
+  if (!res.ok) return null;
+  const info = await res.json().catch(() => null);
+  return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
 }
 
 async function verifyTurnstile(token, ip, secret) {
@@ -346,8 +357,19 @@ export default {
       const bearerAuth = (request.headers.get('Authorization') || '').trim();
       const userProject = (request.headers.get('X-Goog-User-Project') || '').trim();
       const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
+      const useUserProjectBearer = hasBearer && Boolean(userProject);
 
-      if (!hasBearer && !env?.GEMINI_API_KEY) {
+      if (hasBearer && !useUserProjectBearer) {
+        const identity = await verifyGoogleIdentity(bearerAuth);
+        if (!identity) {
+          return jsonApiResponse({ error: 'Invalid or expired Google sign-in token. Sign in again.' }, 401, headers);
+        }
+        if (!checkRateLimit(`user:${identity.sub}`)) {
+          return jsonApiResponse({ error: 'User rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
+        }
+      }
+
+      if (!useUserProjectBearer && !env?.GEMINI_API_KEY) {
         return jsonApiResponse({ error: 'GEMINI_API_KEY is not configured.' }, 503, headers);
       }
 
@@ -358,15 +380,15 @@ export default {
 
       const buildUpstreamHeaders = () => {
         const h = { 'Content-Type': 'application/json' };
-        if (hasBearer) {
+        if (useUserProjectBearer) {
           h.Authorization = bearerAuth;
-          if (userProject) h['x-goog-user-project'] = userProject;
+          h['x-goog-user-project'] = userProject;
         }
         return h;
       };
 
       const callUpstream = (targetModel, targetBody) => {
-        const keyParam = hasBearer ? '' : `&key=${env.GEMINI_API_KEY}`;
+        const keyParam = useUserProjectBearer ? '' : `&key=${env.GEMINI_API_KEY}`;
         return fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse${keyParam}`,
           {
@@ -391,7 +413,11 @@ export default {
 
       if (!upstream.ok || !upstream.body) {
         const status = upstream.status === 401 || upstream.status === 403 || upstream.status === 429 ? upstream.status : 502;
-        return jsonApiResponse({ error: `Upstream model HTTP ${upstream.status}` }, status, headers);
+        const msg =
+          upstream.status === 429 && !useUserProjectBearer
+            ? 'Shared free daily Gemini quota reached. Add your own free Google AI Studio key in Advanced settings to continue.'
+            : `Upstream model HTTP ${upstream.status}`;
+        return jsonApiResponse({ error: msg }, status, headers);
       }
 
       const encoder = new TextEncoder();
