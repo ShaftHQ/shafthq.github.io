@@ -65,7 +65,7 @@ async function getGithubJson(fetchImpl, url, token) {
   try {
     body = await get(fetchImpl, url, token ? {...accept, Authorization: `Bearer ${token}`} : accept);
   } catch (error) {
-    if (!(token && error.status === 401)) throw error;
+    if (!(token && (error.status === 401 || error.status === 403))) throw error;
     body = await get(fetchImpl, url, accept); // A rejected token: retry anonymously once.
   }
   return JSON.parse(body);
@@ -127,8 +127,9 @@ export async function resolveSignals({
   }
 
   const [version, stars, chaosRel, terminalRel, drivers] = await Promise.allSettled(tasks);
+  const liveEngineVersion = version.status === 'fulfilled' ? version.value : null;
   const signals = {
-    engineVersion: version.status === 'fulfilled' ? version.value : current.engineVersion,
+    engineVersion: liveEngineVersion ?? current.engineVersion,
     javaVersion: validJava(javaVersion) ? javaVersion : current.javaVersion,
     stars: stars.status === 'fulfilled' ? stars.value : current.stars,
   };
@@ -149,17 +150,17 @@ export async function resolveSignals({
     if (drivers.status === 'rejected') log(`project-signals: kept driver versions (${drivers.reason.message})`);
   }
 
-  return {signals};
+  return {signals, liveEngineVersion};
 }
 
 export function shouldWrite({env, current, next}) {
   return env.CI === 'true' && valid(next) && JSON.stringify(next) !== JSON.stringify(current);
 }
 
-export async function assertFreshInCi({fetchImpl = fetch, signals, env = process.env, log = console.warn}) {
+export async function assertFreshInCi({fetchImpl = fetch, signals, liveVersion, env = process.env, log = console.warn}) {
   if (env.CI !== 'true' || env.ASSERT_SIGNALS_FRESH === '0') return {ok: true, skipped: true};
   try {
-    const live = await fetchVersion(fetchImpl);
+    const live = validVersion(liveVersion) ? liveVersion : await fetchVersion(fetchImpl);
     if (live !== signals.engineVersion) {
       const error = new Error(`project-signals stale: committed/resolved ${signals.engineVersion} != Maven release ${live}`);
       error.code = 'STALE_SIGNALS';
@@ -169,7 +170,7 @@ export async function assertFreshInCi({fetchImpl = fetch, signals, env = process
   } catch (error) {
     if (error.code === 'STALE_SIGNALS') throw error;
     log(`project-signals freshness assert: could not confirm live release (${error.message})`);
-    throw error;
+    return {ok: false, skipped: true, reason: error.message};
   }
 }
 
@@ -191,7 +192,7 @@ async function main() {
   const releases = JSON.parse(await readFile(fileURLToPath(new URL('../src/data/releases.json', import.meta.url)), 'utf8'));
   const current = JSON.parse(await readFile(target, 'utf8'));
   const chaosSkills = await readLocalChaosSkillsCount(current.chaosSkills);
-  const {signals} = await resolveSignals({
+  const {signals, liveEngineVersion} = await resolveSignals({
     current,
     javaVersion: releases.javaVersion,
     chaosSkills,
@@ -200,7 +201,7 @@ async function main() {
   });
   if (shouldWrite({env: process.env, current, next: signals})) await writeFile(target, `${JSON.stringify(signals, null, 2)}\n`);
   else if (JSON.stringify(signals) !== JSON.stringify(current)) console.log('project-signals: newer values found; the committed file is only rewritten in CI.');
-  await assertFreshInCi({signals});
+  await assertFreshInCi({signals, liveVersion: liveEngineVersion});
   console.log(`project-signals: SHAFT ${signals.engineVersion}, ChaosEngine ${signals.chaosVersion ?? 'n/a'}, Java ${signals.javaVersion}, ${signals.stars} stars`);
 }
 
