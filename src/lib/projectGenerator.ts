@@ -1,11 +1,43 @@
-export type ProjectData = Record<string, Record<string, string>>;
+import releases from '../data/releases.json';
+import {
+  buildQuickstartCliSnippet as coreBuildCliSnippet,
+  checkedModules as coreCheckedModules,
+  createDefaultConfig as coreCreateDefaultConfig,
+  DEFAULT_JAVA_VERSION,
+  DEFAULT_SHAFT_VERSION,
+  defaultArtifactId,
+  escapeKotlinString,
+  escapePropertiesValue,
+  escapeXml,
+  escapeYaml,
+  generateProjectFiles as coreGenerateProjectFiles,
+  optionalModules as coreOptionalModules,
+  parseConfigFromQuery as coreParseConfigFromQuery,
+  serializeConfigToQuery as coreSerializeConfigToQuery,
+  STARTER_PRESETS as coreStarterPresets,
+  SUPPORTED_JAVA_VERSIONS,
+  SUPPORTED_SHAFT_VERSIONS as coreSupportedShaftVersions,
+  SURFACE_OPTIONS as coreSurfaceOptions,
+  validateArtifactId,
+  validateGroupId,
+  validatePackageName,
+  validateVersion,
+} from '../../shared/project-generator-core.mjs';
 
-export type GitHubItem = {
-  type: 'dir' | 'file';
-  name: string;
-  url?: string;
-  download_url?: string;
-};
+export type TestRunner = 'testng' | 'junit' | 'cucumber';
+export type BuildSystem = 'maven' | 'gradle';
+export type TestSurface =
+  | 'web'
+  | 'api'
+  | 'mobile-android'
+  | 'mobile-ios'
+  | 'desktop'
+  | 'database'
+  | 'accessibility'
+  | 'performance'
+  | 'visual';
+export type CiProvider = 'github' | 'gitlab' | 'azure' | 'jenkins';
+export type ExampleLevel = 'rich' | 'minimal';
 
 export type OptionalModule = {
   artifactId: string;
@@ -14,138 +46,92 @@ export type OptionalModule = {
   href: string;
 };
 
-export const examplesApi =
-  'https://api.github.com/repos/AutomatestHQ/shaft/contents/shaft-engine/src/main/resources/examples';
-export const rawExamples =
-  'https://raw.githubusercontent.com/AutomatestHQ/shaft/refs/heads/main/shaft-engine/src/main/resources/examples';
-export const fallbackProjects: ProjectData = {
-  TestNG: {web: 'shaft-testng-web', mobile: 'shaft-testng-mobile', api: 'shaft-testng-api'},
-  JUnit: {web: 'shaft-junit-web', mobile: 'shaft-junit-mobile', api: 'shaft-junit-api'},
-  Cucumber: {web: 'shaft-cucumber-web'},
+export type SurfaceOption = {
+  id: TestSurface;
+  label: string;
+  summary: string;
 };
-export const optionalModules: OptionalModule[] = [
-  {
-    artifactId: 'shaft-capture',
-    title: 'SHAFT Capture',
-    description: 'Managed browser recording and deterministic test generation.',
-    href: '/shaft/agentic/capture',
-  },
-  {
-    artifactId: 'shaft-doctor',
-    title: 'SHAFT Doctor',
-    description: 'Offline evidence collection, diagnosis, and reviewed repair inputs.',
-    href: '/shaft/agentic/doctor',
-  },
-  {
-    artifactId: 'shaft-ai',
-    title: 'SHAFT AI',
-    description: 'Direct OpenAI, Anthropic, Gemini, GitHub Models, and Ollama provider adapters.',
-    href: '/shaft/agentic/providers',
-  },
-  {
-    artifactId: 'shaft-heal',
-    title: 'SHAFT Heal',
-    description: 'Deterministic web locator recovery with local history and reports.',
-    href: '/shaft/agentic/heal',
-  },
-  {
-    artifactId: 'shaft-browserstack',
-    title: 'BrowserStack SDK',
-    description: 'BrowserStack Java SDK interception and YAML orchestration.',
-    href: '/shaft/integrations/browserstack',
-  },
-  {
-    artifactId: 'shaft-video',
-    title: 'Desktop video',
-    description: 'Local non-headless desktop recording provider.',
-    href: '/shaft/integrations/desktop-and-video#video-recording',
-  },
-  {
-    artifactId: 'shaft-visual',
-    title: 'Visual testing',
-    description: 'Reference-image assertions and image-based touch lookup.',
-    href: '/shaft/integrations/visual',
-  },
-  {
-    artifactId: 'shaft-sikulix',
-    title: 'SikuliX desktop',
-    description: 'Image-based Windows desktop automation through SikuliX.',
-    href: '/shaft/integrations/desktop-and-video#sikulix',
-  },
-  {
-    artifactId: 'shaft-mcp',
-    title: 'SHAFT MCP',
-    description: 'Executable MCP server plus Capture and Doctor CLI.',
-    href: '/shaft/agentic/mcp',
-  },
-];
 
-export async function fetchJson(url: string): Promise<GitHubItem[]> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${response.status} ${url}`);
-  return response.json();
+export type RuntimePropertiesConfig = {
+  targetBrowser: 'chrome' | 'firefox' | 'edge' | 'safari';
+  headless: boolean;
+  executionAddress: 'local' | 'dockerized' | 'browserstack';
+  baseUrl: string;
+  parallelMode: 'NONE' | 'METHODS' | 'CLASSES' | 'TESTS';
+  threadCount: number;
+  retryCount: number;
+  allureReport: boolean;
+  shaftDashboard: boolean;
+};
+
+export type ProjectConfig = {
+  runner: TestRunner;
+  buildSystem: BuildSystem;
+  includeWrapper: boolean;
+  surfaces: TestSurface[];
+  javaVersion: string;
+  shaftVersion: string;
+  groupId: string;
+  artifactId: string;
+  version: string;
+  basePackage: string;
+  exampleLevel: ExampleLevel;
+  modules: string[];
+  ciProviders: CiProvider[];
+  includeDockerGrid: boolean;
+  includeDependabot: boolean;
+  properties: RuntimePropertiesConfig;
+};
+
+export type StarterPreset = {
+  id: string;
+  title: string;
+  description: string;
+  patch: Partial<ProjectConfig> & {properties?: Partial<RuntimePropertiesConfig>};
+};
+
+export {
+  DEFAULT_JAVA_VERSION,
+  DEFAULT_SHAFT_VERSION,
+  defaultArtifactId,
+  escapeKotlinString,
+  escapePropertiesValue,
+  escapeXml,
+  escapeYaml,
+  SUPPORTED_JAVA_VERSIONS,
+  validateArtifactId,
+  validateGroupId,
+  validatePackageName,
+  validateVersion,
+};
+
+export const SUPPORTED_SHAFT_VERSIONS: string[] = Array.from(
+  new Set([releases.engineVersion || DEFAULT_SHAFT_VERSION, ...coreSupportedShaftVersions]),
+);
+export const SURFACE_OPTIONS = coreSurfaceOptions as SurfaceOption[];
+export const optionalModules = coreOptionalModules as OptionalModule[];
+export const STARTER_PRESETS = coreStarterPresets as StarterPreset[];
+
+export function createDefaultConfig(): ProjectConfig {
+  return coreCreateDefaultConfig(releases) as ProjectConfig;
 }
 
-export async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${response.status} ${url}`);
-  return response.text();
+export function checkedModules(selectedModules: string[], surfaces: TestSurface[] | string): string[] {
+  return coreCheckedModules(selectedModules, surfaces);
 }
 
-export async function loadProjectData(): Promise<ProjectData> {
-  try {
-    const runners = await fetchJson(examplesApi);
-    const loaded: ProjectData = {};
-    for (const runner of runners) {
-      if (runner.type !== 'dir' || runner.name.startsWith('.') || !runner.url) continue;
-      loaded[runner.name] = {};
-      const projects = await fetchJson(runner.url);
-      for (const project of projects) {
-        if (project.type !== 'dir') continue;
-        loaded[runner.name][project.name.split('-').pop() as string] = project.name;
-      }
-    }
-    return Object.keys(loaded).length ? loaded : fallbackProjects;
-  } catch (error) {
-    console.warn('Using bundled generator options.', error);
-    return fallbackProjects;
-  }
+export function generateProjectFiles(rawConfig: ProjectConfig): Record<string, string> {
+  return coreGenerateProjectFiles(rawConfig);
 }
 
-export function addOptionalDependencies(pom: string, modules: string[]): string {
-  const missing = modules.filter(module => !pom.includes(`<artifactId>${module}</artifactId>`));
-  if (!missing.length) return pom;
-  const block = missing.map(module => [
-    '        <dependency>',
-    '            <groupId>io.github.shafthq</groupId>',
-    `            <artifactId>${module}</artifactId>`,
-    '        </dependency>',
-  ].join('\n')).join('\n');
-  const marker = '\n    </dependencies>\n    <build>';
-  if (!pom.includes(marker)) throw new Error('Could not locate project dependency section in pom.xml');
-  return pom.replace(marker, `\n${block}${marker}`);
+export function serializeConfigToQuery(config: ProjectConfig): string {
+  return coreSerializeConfigToQuery(config);
 }
 
-export function escapeXml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;');
+export function parseConfigFromQuery(search: string, fallback = createDefaultConfig()): ProjectConfig {
+  return coreParseConfigFromQuery(search, fallback) as ProjectConfig;
 }
 
-export function labelForPlatform(platform: string): string {
-  return platform.charAt(0).toUpperCase() + platform.slice(1);
-}
-
-export function defaultArtifactId(runner: string, platform: string): string {
-  return `shaft-${platform.toLowerCase()}-${runner.toLowerCase()}`;
-}
-
-export function checkedModules(selectedModules: string[], platform: string): string[] {
-  return Array.from(new Set([
-    ...selectedModules,
-    ...(platform === 'web' ? ['shaft-visual'] : []),
-  ]));
+export function buildQuickstartCliSnippet(config: ProjectConfig): string {
+  return coreBuildCliSnippet(config);
 }

@@ -41,6 +41,9 @@ jobs:
       - name: Docs contracts
         run: yarn test:docs
 
+      - name: CLI & archived-repo parity
+        run: yarn test:cli-parity
+
       - name: Build
         run: yarn build
         env:

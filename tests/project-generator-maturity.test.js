@@ -16,9 +16,10 @@ assert.equal(
   'node scripts/check-web-budgets.mjs',
   'The production build must have a repeatable gzip budget check.',
 );
+assert.ok(packageJson.dependencies.jszip, 'JSZip must be bundled in package.json dependencies.');
 assert.doesNotMatch(generatorCss, /animation:\s*spin/, 'Loading feedback must not use perpetual motion.');
 assert.match(generatorCss, /\.moduleOption label[\s\S]*min-height:\s*44px/, 'Module labels must provide a 44px target.');
-assert.match(generatorPage, /inert=\{generating/, 'Generation must suspend the underlying wizard.');
+assert.match(generatorPage, /inert=\{generating/, 'Generation must suspend the underlying studio.');
 assert.equal(packageJson.scripts['test:playwright'], 'npx playwright test --project=chromium');
 
 console.log('Project generator maturity contract passed.');

@@ -70,27 +70,251 @@ export const SURFACE = {
 
 /** Returns the source of `class <name>` (its braces included), or the whole file when name is null. */
 export function classBody(source, name) {
-  if (!name) return source;
-  const match = new RegExp(`\\bclass\\s+${name}\\b`).exec(source);
+  const sanitized = stripJavaCommentsAndStrings(source);
+  if (!name) return sanitized;
+  const match = new RegExp(`\\bclass\\s+${name}\\b`).exec(sanitized);
   if (!match) throw new Error(`class ${name} not found`);
-  const open = source.indexOf('{', match.index);
+  const open = sanitized.indexOf('{', match.index);
   let depth = 0;
-  for (let i = open; i < source.length; i += 1) {
-    if (source[i] === '{') depth += 1;
-    else if (source[i] === '}' && (depth -= 1) === 0) return source.slice(open, i + 1);
+  for (let i = open; i < sanitized.length; i += 1) {
+    if (sanitized[i] === '{') depth += 1;
+    else if (sanitized[i] === '}' && (depth -= 1) === 0) return sanitized.slice(open, i + 1);
   }
   throw new Error(`unbalanced braces in class ${name}`);
+}
+
+function stripJavaCommentsAndStrings(source) {
+  let out = '';
+  let i = 0;
+  const n = source.length;
+  while (i < n) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < n && source[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < n && !(source[i] === '*' && source[i + 1] === '/')) {
+        if (source[i] === '\n') out += '\n';
+        i += 1;
+      }
+      i += 2;
+      out += ' ';
+      continue;
+    }
+    if (source.startsWith('"""', i)) {
+      i += 3;
+      while (i < n && !source.startsWith('"""', i)) {
+        if (source[i] === '\\') i += 2;
+        else {
+          if (source[i] === '\n') out += '\n';
+          i += 1;
+        }
+      }
+      i += 3;
+      out += '""';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i += 1;
+      while (i < n && source[i] !== quote) {
+        if (source[i] === '\\') i += 2;
+        else i += 1;
+      }
+      i += 1;
+      out += `${quote}${quote}`;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+function stripJavaAnnotations(header) {
+  let out = '';
+  let i = 0;
+  const n = header.length;
+  while (i < n) {
+    if (header[i] === '@' && /[A-Za-z_$]/.test(header[i + 1] || '')) {
+      // Check @interface declaration vs @Annotation usage
+      if (/^@interface\b/.test(header.slice(i))) {
+        out += '@interface';
+        i += '@interface'.length;
+        continue;
+      }
+      i += 1;
+      while (i < n && /[A-Za-z0-9_$.]/.test(header[i])) i += 1;
+      let j = i;
+      while (j < n && /\s/.test(header[j])) j += 1;
+      if (header[j] === '(') {
+        let depth = 0;
+        while (j < n) {
+          if (header[j] === '(') depth += 1;
+          else if (header[j] === ')' && (depth -= 1) === 0) {
+            j += 1;
+            break;
+          }
+          j += 1;
+        }
+        i = j;
+      }
+      out += ' ';
+      continue;
+    }
+    out += header[i];
+    i += 1;
+  }
+  return out;
+}
+
+function stripAngleGroups(text) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '<') {
+      depth += 1;
+      continue;
+    }
+    if (ch === '>' && depth > 0) {
+      depth -= 1;
+      continue;
+    }
+    if (depth === 0) out += ch;
+  }
+  return out;
+}
+
+function extractMethodFromHeader(rawHeader, inInterface) {
+  const withoutAnns = stripJavaAnnotations(rawHeader).replace(/\s+/g, ' ').trim();
+  if (!withoutAnns) return null;
+  if (/^(?:package|import)\b/.test(withoutAnns)) return null;
+
+  // Locate parameter list (...) outside angle brackets, ensuring no top-level '=' precedes it.
+  let angle = 0;
+  let parenOpen = -1;
+  let parenClose = -1;
+  let eqBeforeParen = false;
+  for (let i = 0; i < withoutAnns.length; i += 1) {
+    const ch = withoutAnns[i];
+    if (ch === '<') angle += 1;
+    else if (ch === '>' && angle > 0) angle -= 1;
+    else if (angle === 0) {
+      if (ch === '=' && parenOpen === -1) {
+        eqBeforeParen = true;
+        break;
+      }
+      if (ch === '(') {
+        parenOpen = i;
+        let pDepth = 1;
+        for (let j = i + 1; j < withoutAnns.length; j += 1) {
+          if (withoutAnns[j] === '(') pDepth += 1;
+          else if (withoutAnns[j] === ')' && (pDepth -= 1) === 0) {
+            parenClose = j;
+            break;
+          }
+        }
+        break;
+      }
+    }
+  }
+  if (eqBeforeParen || parenOpen === -1 || parenClose === -1) return null;
+
+  const prefix = withoutAnns.slice(0, parenOpen).trim();
+  const prefixNoGenerics = stripAngleGroups(prefix).replace(/\s+/g, ' ').trim();
+  if (/\b(?:class|interface|enum|record)\b/.test(prefixNoGenerics)) return null;
+
+  const tokens = prefixNoGenerics.split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return null;
+  const methodName = tokens[tokens.length - 1];
+  if (!/^[a-z]\w*$/.test(methodName) || /^(?:return|new|throw|if|for|while|switch|catch|synchronized)$/.test(methodName)) {
+    return null;
+  }
+
+  const modifiersAndType = tokens.slice(0, -1);
+  if (modifiersAndType.includes('private') || modifiersAndType.includes('protected')) return null;
+  const isPublic = modifiersAndType.includes('public');
+  if (!isPublic && !inInterface) return null;
+
+  const modifierKeywords = new Set(['public', 'static', 'final', 'abstract', 'default', 'synchronized', 'native', 'strictfp']);
+  const nonModifier = modifiersAndType.filter((tok) => !modifierKeywords.has(tok));
+  if (nonModifier.length === 0) return null;
+
+  return methodName;
+}
+
+function scanJavaMembers(source, startIdx, inInterface, names) {
+  let i = startIdx;
+  const n = source.length;
+  let headerStart = startIdx;
+  let parenDepth = 0;
+
+  while (i < n) {
+    const ch = source[i];
+    if (ch === '(') {
+      parenDepth += 1;
+      i += 1;
+      continue;
+    }
+    if (ch === ')' && parenDepth > 0) {
+      parenDepth -= 1;
+      i += 1;
+      continue;
+    }
+    if (parenDepth === 0 && ch === ';') {
+      const header = source.slice(headerStart, i);
+      const name = extractMethodFromHeader(header, inInterface);
+      if (name) names.add(name);
+      headerStart = i + 1;
+      i += 1;
+      continue;
+    }
+    if (parenDepth === 0 && ch === '{') {
+      const header = source.slice(headerStart, i);
+      const headerClean = stripAngleGroups(stripJavaAnnotations(header)).replace(/\s+/g, ' ').trim();
+      const isTypeDecl = /\b(?:class|interface|enum|record)\b/.test(headerClean);
+      if (isTypeDecl) {
+        const nestedIsInterface = /\binterface\b/.test(headerClean) && !/@interface\b/.test(headerClean);
+        i = scanJavaMembers(source, i + 1, nestedIsInterface, names);
+      } else {
+        const name = extractMethodFromHeader(header, inInterface);
+        if (name) names.add(name);
+        // Skip method / initializer / block body
+        let depth = 1;
+        i += 1;
+        while (i < n && depth > 0) {
+          if (source[i] === '{') depth += 1;
+          else if (source[i] === '}') depth -= 1;
+          i += 1;
+        }
+      }
+      headerStart = i;
+      continue;
+    }
+    if (parenDepth === 0 && ch === '}') {
+      return i + 1;
+    }
+    i += 1;
+  }
+  return i;
 }
 
 /** Public method names in a class body, including public members of its nested fluent helpers. */
 export function publicMethods(body) {
   const names = new Set();
-  const re = /^\s*public\s+(?!class\b|static\s+class\b|enum\b|interface\b|record\b)(?:static\s+)?(?:final\s+)?(?:<[^>]+>\s+)?(?:@\w+(?:\([^)]*\))?\s+)*[\w.<>[\], ?]+\s+([a-z]\w*)\s*\(/gm;
-  for (const match of body.matchAll(re)) names.add(match[1]);
-  if (/^public\s+(?:sealed\s+)?interface\s+\w+/m.test(body)) {
-    // Interface members are implicitly public: `Type name(args);` or `default Type name(args) {`.
-    const member = /^\s+(?:default\s+)?(?:<[^>]+>\s+)?(?!return\b|new\b)[\w.<>[\], ?]+\s+([a-z]\w*)\s*\([^;{]*\)\s*(?:throws [\w., ]+)?\s*[;{]/gm;
-    for (const match of body.matchAll(member)) names.add(match[1]);
+  const cleaned = stripJavaCommentsAndStrings(body);
+  const trimmed = cleaned.trimStart();
+  const offset = cleaned.length - trimmed.length;
+  // classBody() returns `{ ... }` for a named nested class; start inside its opening brace.
+  if (trimmed.startsWith('{')) {
+    scanJavaMembers(cleaned, offset + 1, false, names);
+  } else {
+    scanJavaMembers(cleaned, 0, false, names);
   }
   return [...names].sort();
 }

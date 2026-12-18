@@ -794,7 +794,6 @@ export const CHAOS_GIS_ENDPOINTS = Object.freeze({
   script: ['https://accounts.google.com/gsi/client'],
   connect: [
     'https://openidconnect.googleapis.com/v1/userinfo',
-    'https://cloudresourcemanager.googleapis.com/v1/projects',
     'https://generativelanguage.googleapis.com/v1beta',
     'https://accounts.google.com',
   ],

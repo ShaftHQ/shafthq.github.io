@@ -165,6 +165,7 @@ async function createConfigAsync() {
           docs: false,
           blog: {
             showReadingTime: true,
+            onUntruncatedBlogPosts: 'throw',
             routeBasePath: 'blog',
             rehypePlugins: [rehypeTableRegion],
             editUrl: 'https://github.com/ShaftHQ/shafthq.github.io/blob/master',

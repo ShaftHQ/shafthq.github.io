@@ -24,14 +24,30 @@ const RATE_MAX_REQUESTS = 20;
 const ipWindows = new Map();
 let cachedIndex = null;
 
+const MAX_IP_WINDOWS = 2000;
+
 function checkRateLimit(ip) {
   const now = Date.now();
+  if (ipWindows.size >= MAX_IP_WINDOWS) {
+    for (const [key, list] of ipWindows.entries()) {
+      const active = list.filter((t) => now - t < RATE_WINDOW_MS);
+      if (active.length === 0) ipWindows.delete(key);
+      else ipWindows.set(key, active);
+    }
+    while (ipWindows.size >= MAX_IP_WINDOWS - 500) {
+      const oldestKey = ipWindows.keys().next().value;
+      if (oldestKey === undefined) break;
+      ipWindows.delete(oldestKey);
+    }
+  }
   const timestamps = (ipWindows.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
   if (timestamps.length >= RATE_MAX_REQUESTS) {
+    ipWindows.delete(ip);
     ipWindows.set(ip, timestamps);
     return false;
   }
   timestamps.push(now);
+  ipWindows.delete(ip);
   ipWindows.set(ip, timestamps);
   return true;
 }
@@ -115,13 +131,18 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
 }
 
 async function verifyGoogleIdentity(bearerAuth) {
-  const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-    method: 'GET',
-    headers: { Authorization: bearerAuth },
-  });
-  if (!res.ok) return null;
-  const info = await res.json().catch(() => null);
-  return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
+  try {
+    const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      method: 'GET',
+      headers: { Authorization: bearerAuth },
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
+    });
+    if (!res.ok) return null;
+    const info = await res.json().catch(() => null);
+    return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
+  } catch {
+    return null;
+  }
 }
 
 async function verifyTurnstile(token, ip, secret) {
@@ -309,7 +330,7 @@ export default {
         },
       });
 
-      upstream.body.pipeTo(stream.writable);
+      upstream.body.pipeTo(stream.writable).catch(() => {});
       return new Response(stream.readable, {
         status: 200,
         headers: {
@@ -359,7 +380,11 @@ export default {
       const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
       const useUserProjectBearer = hasBearer && Boolean(userProject);
 
-      if (hasBearer && !useUserProjectBearer) {
+      if (!hasBearer) {
+        return jsonApiResponse({ error: 'Sign in with Google or supply a Google OAuth Bearer token.' }, 401, headers);
+      }
+
+      if (!useUserProjectBearer) {
         const identity = await verifyGoogleIdentity(bearerAuth);
         if (!identity) {
           return jsonApiResponse({ error: 'Invalid or expired Google sign-in token. Sign in again.' }, 401, headers);
@@ -467,7 +492,7 @@ export default {
         },
       });
 
-      upstream.body.pipeTo(stream.writable);
+      upstream.body.pipeTo(stream.writable).catch(() => {});
       return new Response(stream.readable, {
         status: 200,
         headers: {

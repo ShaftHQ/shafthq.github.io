@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/**
+ * Reproducible SHAFT release metadata sync (#1278).
+ * Updates src/data/releases.json and src/data/project-signals.json from Maven Central
+ * and AutomatestHQ/shaft without rewriting unchanged files (idempotent --dry-run / --check).
+ */
+import {readFile, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {resolveSignals, validJava} from './fetch-project-signals.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const RELEASES_PATH = path.join(ROOT, 'src', 'data', 'releases.json');
+const SIGNALS_PATH = path.join(ROOT, 'src', 'data', 'project-signals.json');
+const GENERATOR_CORE_PATH = path.join(ROOT, 'shared', 'project-generator-core.mjs');
+const SHAFT_POM_URL = 'https://raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml';
+
+async function fetchJavaVersionFromPom(fetchImpl, fallback) {
+  try {
+    const res = await fetchImpl(SHAFT_POM_URL, {
+      headers: {'User-Agent': 'shafthq.github.io-release-sync'},
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
+    });
+    if (!res.ok) return fallback;
+    const pom = await res.text();
+    const raw = pom.match(/<java\.version>([^<]+)<\/java\.version>/)?.[1]?.trim()
+      || pom.match(/<maven\.compiler\.release>([^<]+)<\/maven\.compiler\.release>/)?.[1]?.trim();
+    return validJava(raw) ? raw : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function planReleaseSync({
+  currentReleases,
+  currentSignals,
+  currentGeneratorCore,
+  fetchImpl = fetch,
+  token = process.env.GITHUB_TOKEN,
+  chaosSkills,
+  chaosHosts,
+  log = console.warn,
+}) {
+  const resolvedJava = await fetchJavaVersionFromPom(fetchImpl, currentReleases.javaVersion);
+  const {signals} = await resolveSignals({
+    fetchImpl,
+    current: currentSignals,
+    javaVersion: resolvedJava,
+    chaosSkills: chaosSkills ?? currentSignals.chaosSkills,
+    chaosHosts: chaosHosts ?? currentSignals.chaosHosts,
+    token,
+    log,
+  });
+
+  const nextReleases = {
+    ...currentReleases,
+    engineVersion: signals.engineVersion,
+    javaVersion: resolvedJava,
+  };
+
+  const changedFiles = [];
+  const beforeReleases = `${JSON.stringify(currentReleases, null, 2)}\n`;
+  const afterReleases = `${JSON.stringify(nextReleases, null, 2)}\n`;
+  if (beforeReleases !== afterReleases) {
+    changedFiles.push({path: 'src/data/releases.json', content: afterReleases});
+  }
+
+  const beforeSignals = `${JSON.stringify(currentSignals, null, 2)}\n`;
+  const afterSignals = `${JSON.stringify(signals, null, 2)}\n`;
+  if (beforeSignals !== afterSignals) {
+    changedFiles.push({path: 'src/data/project-signals.json', content: afterSignals});
+  }
+
+  if (typeof currentGeneratorCore === 'string') {
+    const afterGeneratorCore = currentGeneratorCore
+      .replace(
+        /export const DEFAULT_SHAFT_VERSION = '[^']+';/,
+        `export const DEFAULT_SHAFT_VERSION = '${signals.engineVersion}';`,
+      )
+      .replace(
+        /export const DEFAULT_JAVA_VERSION = '[^']+';/,
+        `export const DEFAULT_JAVA_VERSION = '${resolvedJava}';`,
+      );
+    if (afterGeneratorCore !== currentGeneratorCore) {
+      changedFiles.push({path: 'shared/project-generator-core.mjs', content: afterGeneratorCore});
+    }
+  }
+
+  return {
+    changed: changedFiles.length > 0,
+    nextReleases,
+    nextSignals: signals,
+    changedFiles,
+  };
+}
+
+async function main() {
+  const args = new Set(process.argv.slice(2));
+  const dryRun = args.has('--dry-run');
+  const check = args.has('--check');
+
+  const currentReleases = JSON.parse(await readFile(RELEASES_PATH, 'utf8'));
+  const currentSignals = JSON.parse(await readFile(SIGNALS_PATH, 'utf8'));
+  const currentGeneratorCore = await readFile(GENERATOR_CORE_PATH, 'utf8');
+
+  const plan = await planReleaseSync({currentReleases, currentSignals, currentGeneratorCore});
+
+  if (!plan.changed) {
+    console.log(`release-sync: up to date (SHAFT ${plan.nextReleases.engineVersion}, Java ${plan.nextReleases.javaVersion}).`);
+    return;
+  }
+
+  if (dryRun || check) {
+    console.log(`release-sync: ${plan.changedFiles.length} file(s) would change: ${plan.changedFiles.map((f) => f.path).join(', ')}`);
+    if (check) process.exitCode = 1;
+    return;
+  }
+
+  for (const file of plan.changedFiles) {
+    await writeFile(path.join(ROOT, file.path), file.content, 'utf8');
+  }
+  console.log(`release-sync: updated ${plan.changedFiles.map((f) => f.path).join(', ')}.`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

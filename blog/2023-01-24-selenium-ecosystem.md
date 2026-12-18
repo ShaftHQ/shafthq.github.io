@@ -11,6 +11,8 @@ We're starting off 2023 with a huge announcement!
 
 <a href="https://github.com/ShaftHQ/SHAFT_ENGINE" target="_blank"><img src="/img/shaft.svg" alt="SHAFT_Engine" height="50px" /></a>    🤝   <a href="https://www.selenium.dev/" target="_blank"><img src="https://www.selenium.dev/images/selenium_4_logo.png" alt="Selenium WebDriver" height="50px" /></a>
 
+<!-- truncate -->
+
 ## What is the Selenium Ecosystem?
 
 - Over the last decade, a large ecosystem of Open Source projects have sprouted up around Selenium.

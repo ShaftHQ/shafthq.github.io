@@ -7,6 +7,8 @@ tags: [shaft_engine, community, users, survey, ecosystem]
 
 SHAFT is undergoing some major changes in its steering committee and we want to ensure that we align our strategies to what you guys really need!
 
+<!-- truncate -->
+
 <b>SHAFT_Engine</b> has always been (and will continue to be) a community driven project, made by Testers for Testers, and our mission was always to add value, remove redundancy, and help Software Engineers in Test focus on the exciting and non-repetitive parts of their work.
 For that we need your support to pinpoint and prioritize the features that you're using, and the features that you'd like to see in the near future.
 
