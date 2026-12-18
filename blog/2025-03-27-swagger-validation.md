@@ -13,6 +13,8 @@ tags: [shaft_engine, swagger, openapi, contract_testing]
 
 ### Say goodbye to manual schema checks—contract testing is now automated and built right into SHAFT!
 
+<!-- truncate -->
+
 ---
 
 ## 🛡️ What is Contract Validation?

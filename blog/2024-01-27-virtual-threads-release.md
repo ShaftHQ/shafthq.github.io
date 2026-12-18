@@ -18,6 +18,8 @@ We're starting off 2024 with a huge announcement!
 ### - The future of automation frameworks is here, and it's all about working smarter, not harder. 
 ### - SHAFT_ENGINE, your trusty automation solution, just got a major upgrade with virtual threads, a clever trick that makes it more efficient and helpful than ever.
 
+<!-- truncate -->
+
 ## - What is a Virtual Thread?
 
  - [Virtual-Threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html), introduced with Java 21 are a new way to handle multiple tasks concurrently within a single program or application. They're the new java way for asynchronous operations.
