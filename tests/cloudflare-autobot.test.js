@@ -419,6 +419,35 @@ try {
     throw new Error(`Expected mid-stream disconnect to emit event: error, got: ${midStreamText}`);
   }
 
+  // Raw Bearer token echoed by upstream is scrubbed and 401 takes precedence after prior 429
+  const rawToken = 'ya29.secret_user_bearer_token';
+  let seqCalls = 0;
+  globalThis.fetch = async () => {
+    seqCalls += 1;
+    if (seqCalls === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Rate limited' } }), { status: 429 });
+    }
+    return new Response(JSON.stringify({ error: { message: `Invalid token ${rawToken}` } }), { status: 401 });
+  };
+  const authBreakRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${rawToken}`,
+        'X-Goog-User-Project': 'gen-lang-client-999',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    { ASSETS: { fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }) } },
+    {},
+  );
+  const authBreakJson = await authBreakRes.json();
+  if (authBreakRes.status !== 401 || seqCalls !== 2 || JSON.stringify(authBreakJson).includes(rawToken)) {
+    throw new Error(`Expected immediate 401 break and scrubbed raw Bearer token, got status=${authBreakRes.status}, calls=${seqCalls}, body=${JSON.stringify(authBreakJson)}`);
+  }
+
   // Stateless /api/llm-proxy security & multi-provider contract checks
   const llmPreflight = await worker.fetch(
     new Request(LLM_PROXY_URL, {

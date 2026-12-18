@@ -397,15 +397,16 @@ test('linkifies valid [S1] citations outside code while ignoring existing links,
   );
 });
 
-test('dedupeTurnSources extracts cited [S#] refs, falls back when uncited, and deduplicates by canonical path (#1291)', () => {
+test('dedupeTurnSources extracts cited [S#] refs, falls back when uncited, filters unsafe URLs, and deduplicates by canonical path (#1291)', () => {
   const sources = [
     { ref: 'S1', product: 'chaosengine', title: 'Quickstart', url: '/chaos/install/quickstart#unix' },
     { ref: 'S2', product: 'chaosengine', title: 'Quickstart', url: '/chaos/install/quickstart#windows' },
     { ref: 'S3', product: 'shaft_engine', title: 'Doctor CLI', url: '/shaft/guides/doctor#cli' },
     { ref: 'S4', product: 'shaft_engine', title: 'Web Locators', url: '/shaft/guides/web#locators' },
+    { ref: 'S5', product: 'shaft_engine', title: 'Evil', url: 'javascript:alert(1)' },
   ];
 
-  const cited = dedupeTurnSources('Run [S1] and [S2], then verify with [S3].', sources);
+  const cited = dedupeTurnSources('Run [S1], [S2], [S3], and [S5].', sources);
   assert.deepEqual(
     cited.map((s) => s.ref),
     ['S1', 'S3'],

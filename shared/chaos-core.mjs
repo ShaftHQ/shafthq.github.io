@@ -847,6 +847,9 @@ export function dedupeTurnSources(text, sources = []) {
   const unique = [];
   for (const source of candidates) {
     const url = typeof source?.url === 'string' ? source.url.trim() : '';
+    const isSafeRelative = url.startsWith('/') && !/^[/\\]{2}/.test(url);
+    const isSafeHttps = url.startsWith('https://');
+    if (!isSafeRelative && !isSafeHttps) continue;
     const canonicalPath = url.split('#')[0];
     if (!canonicalPath || seenPaths.has(canonicalPath)) continue;
     seenPaths.add(canonicalPath);

@@ -406,6 +406,10 @@ export default {
       const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
       const sources = retrieveChaosEvidence(chunks, validated.value);
 
+      const rawBearerToken = bearerAuth.replace(/^Bearer\s+/i, '').trim();
+      const scrubAllSecrets = (value) =>
+        scrubSecret(scrubSecret(scrubSecret(value, env?.GEMINI_API_KEY), rawBearerToken), bearerAuth);
+
       const buildUpstreamHeaders = () => {
         const h = { 'Content-Type': 'application/json' };
         if (useUserProjectBearer) {
@@ -417,16 +421,23 @@ export default {
         return h;
       };
 
-      const callUpstream = (targetModel, targetBody) =>
-        fetch(`https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse`, {
-          method: 'POST',
-          headers: buildUpstreamHeaders(),
-          body: JSON.stringify(targetBody),
-          signal:
-            typeof AbortSignal !== 'undefined' && AbortSignal.timeout
-              ? AbortSignal.timeout(GEMINI_ATTEMPT_TIMEOUT_MS)
-              : undefined,
-        });
+      const callUpstream = async (targetModel, targetBody) => {
+        const attemptController = new AbortController();
+        const attemptTimer = setTimeout(() => attemptController.abort(new Error('Upstream connect timeout')), GEMINI_ATTEMPT_TIMEOUT_MS);
+        try {
+          return await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse`,
+            {
+              method: 'POST',
+              headers: buildUpstreamHeaders(),
+              body: JSON.stringify(targetBody),
+              signal: attemptController.signal,
+            },
+          );
+        } finally {
+          clearTimeout(attemptTimer);
+        }
+      };
 
       const extractScrubbedUpstreamError = async (res) => {
         const rawText = await res.clone().text().catch(() => '');
@@ -439,8 +450,7 @@ export default {
         } catch {
           /* plain text or empty */
         }
-        const clean = scrubSecret(scrubSecret(detail, env?.GEMINI_API_KEY), bearerAuth).trim();
-        return clean.slice(0, 200);
+        return scrubAllSecrets(detail).trim().slice(0, 200);
       };
 
       let upstream = null;
@@ -462,10 +472,7 @@ export default {
           res = await callUpstream(candidate.model, candidate.body);
         } catch (err) {
           lastStatus = 504;
-          lastErrDetail = scrubSecret(
-            scrubSecret(err instanceof Error ? err.message : 'Upstream timeout', env?.GEMINI_API_KEY),
-            bearerAuth,
-          ).slice(0, 120);
+          lastErrDetail = scrubAllSecrets(err instanceof Error ? err.message : 'Upstream timeout').slice(0, 120);
           failedAttempts.push(`${candidate.model}:timeout`);
           continue;
         }
@@ -484,10 +491,7 @@ export default {
               res = await callUpstream(candidate.model, candidate.body);
             } catch (err) {
               lastStatus = 504;
-              lastErrDetail = scrubSecret(
-                scrubSecret(err instanceof Error ? err.message : 'Upstream timeout', env?.GEMINI_API_KEY),
-                bearerAuth,
-              ).slice(0, 120);
+              lastErrDetail = scrubAllSecrets(err instanceof Error ? err.message : 'Upstream timeout').slice(0, 120);
               failedAttempts.push(`${candidate.model}:timeout`);
               continue;
             }
@@ -513,7 +517,7 @@ export default {
       }
 
       if (!upstream || !upstream.body) {
-        const status = saw429 ? 429 : lastStatus === 401 || lastStatus === 403 ? lastStatus : 502;
+        const status = lastStatus === 401 ? 401 : saw429 ? 429 : lastStatus === 403 ? 403 : 502;
         const msg =
           status === 429 && !useUserProjectBearer
             ? SHARED_GEMINI_ALL_LIMITED_MSG
@@ -532,6 +536,7 @@ export default {
       const decoder = new TextDecoder();
       let fullAnswer = '';
       let sseBuffer = '';
+      let sentErrorEvent = false;
 
       const processGeminiSseLine = (line, controller) => {
         if (!line.startsWith('data:')) return;
@@ -540,7 +545,8 @@ export default {
         try {
           const parsed = JSON.parse(jsonStr);
           if (typeof parsed?.error?.message === 'string' && parsed.error.message) {
-            const safeErr = scrubSecret(scrubSecret(parsed.error.message, env?.GEMINI_API_KEY), bearerAuth);
+            sentErrorEvent = true;
+            const safeErr = scrubAllSecrets(parsed.error.message);
             controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: safeErr })}\n\n`));
             return;
           }
@@ -583,6 +589,7 @@ export default {
             );
             return;
           }
+          if (sentErrorEvent) return;
           const validRefs = new Set(sources.map((s) => s.ref));
           const citedRefs = Array.from(new Set(fullAnswer.match(/S\d+/g) || [])).filter((r) => validRefs.has(r));
           controller.enqueue(

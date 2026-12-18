@@ -840,6 +840,7 @@ export function useChaosGoogleSession(opts: {
         if (res.status === 400) {
           const errText = await res.clone().text();
           if (/thinking|systemInstruction|Developer instruction/i.test(errText)) {
+            await res.body?.cancel().catch(() => {});
             payload = buildUserGeminiPayload({
               request: requestSpec,
               sources,
