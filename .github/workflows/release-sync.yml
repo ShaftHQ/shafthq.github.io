@@ -1,0 +1,53 @@
+name: Release Sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1' # Mondays 05:23 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Sync SHAFT release metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Sync metadata from AutomatestHQ/shaft
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-shaft-release.mjs
+
+      - name: Open PR when metadata changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- src/data/releases.json src/data/project-signals.json; then
+            echo "Already up to date."
+            exit 0
+          fi
+          branch="chore/release-sync-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add src/data/releases.json src/data/project-signals.json
+          git commit -m "chore(release): sync SHAFT metadata"
+          git push -f origin "$branch"
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$existing" ]; then
+            gh pr create --base master --head "$branch" \
+              --title "chore(release): sync SHAFT release metadata" \
+              --body "Automated metadata sync from Maven Central and AutomatestHQ/shaft."
+          fi

@@ -56,4 +56,37 @@ import('../scripts/generate-user-guide-surface.mjs').then(({engineSourcePath, pu
     publicMethods('  public @Nullable URL downloadFile(String url, String dest) { return null; }').includes('downloadFile'),
     'publicMethods must preserve methods whose return type carries a type-use annotation such as @Nullable',
   );
+  assert.deepStrictEqual(
+    publicMethods(`
+      public class SampleApi {
+        public @Nullable List<@Nullable String> nestedGenericReturn(
+            @NotNull Map<String, @Nullable List<String>> payload,
+            String... flags
+        ) throws IllegalArgumentException {
+          if (payload.isEmpty()) { return List.of(); }
+          return List.of();
+        }
+        public static <T extends Comparable<@Nullable T>> @Nullable T genericStatic(T input) {
+          return input;
+        }
+        private void helperMethod() {}
+      }
+    `),
+    ['genericStatic', 'nestedGenericReturn'],
+    'publicMethods must parse nested generic type-use annotations, multi-line signatures, varargs, and generic static methods',
+  );
+  assert.deepStrictEqual(
+    publicMethods(`
+      public interface MobileContract {
+        @Nullable String currentContext();
+        default List<@Nullable String> listContexts(
+            boolean includeNative
+        ) {
+          return List.of();
+        }
+      }
+    `),
+    ['currentContext', 'listContexts'],
+    'publicMethods must parse annotated and multi-line interface methods',
+  );
 }).catch((error) => { console.error(error); process.exitCode = 1; });

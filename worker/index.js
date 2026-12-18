@@ -115,13 +115,18 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
 }
 
 async function verifyGoogleIdentity(bearerAuth) {
-  const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-    method: 'GET',
-    headers: { Authorization: bearerAuth },
-  });
-  if (!res.ok) return null;
-  const info = await res.json().catch(() => null);
-  return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
+  try {
+    const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      method: 'GET',
+      headers: { Authorization: bearerAuth },
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
+    });
+    if (!res.ok) return null;
+    const info = await res.json().catch(() => null);
+    return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
+  } catch {
+    return null;
+  }
 }
 
 async function verifyTurnstile(token, ip, secret) {
