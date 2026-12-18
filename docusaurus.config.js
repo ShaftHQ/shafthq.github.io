@@ -207,6 +207,22 @@ async function createConfigAsync() {
           name: 'split-async-styles',
           configureWebpack(config, isServer) {
             if (isServer) return {};
+            // Leave static /img/ URLs as runtime paths instead of base64-inlining them into styles.css.
+            for (const rule of config.module?.rules ?? []) {
+              if (!rule || typeof rule !== 'object' || !Array.isArray(rule.use)) continue;
+              for (const use of rule.use) {
+                if (
+                  use &&
+                  typeof use === 'object' &&
+                  typeof use.loader === 'string' &&
+                  use.loader.includes('css-loader') &&
+                  use.options &&
+                  typeof use.options === 'object'
+                ) {
+                  use.options.url = { filter: (url) => !url.startsWith('/img/') };
+                }
+              }
+            }
             const stylesGroup = config.optimization?.splitChunks?.cacheGroups?.styles;
             if (!stylesGroup) return {};
             return {
@@ -220,6 +236,14 @@ async function createConfigAsync() {
                       chunks: 'async',
                       enforce: true,
                       priority: 60,
+                    },
+                    tagJsonChunks: {
+                      name: 'tags-data',
+                      type: 'json',
+                      test: /[\\/]p[\\/].*tags.*\.json$/,
+                      chunks: 'async',
+                      enforce: true,
+                      priority: 40,
                     },
                   },
                 },

@@ -303,7 +303,10 @@ body.dark {
   display: flex;
   flex-shrink: 0;
   background-color: var(--ifm-navbar-link-color);
-  mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/%3E%3C/svg%3E");
+  mask-image: url('/img/mcp-clients/github.svg');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
   transition: background-color var(--ifm-transition-fast)
   var(--ifm-transition-timing-default);
 }
@@ -336,8 +339,7 @@ body.dark {
 .sponsorship-link {
   &:before {
     align-self: center;
-    /* Percent-encoded, not base64. Base64 survives minification and fills the site CSS gzip budget (#1176). */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23c96198' fill-rule='evenodd' d='M6.736 4C4.657 4 2.5 5.88 2.5 8.514c0 3.107 2.324 5.96 4.861 8.12a29.66 29.66 0 004.566 3.175l.073.041.073-.04c.271-.153.661-.38 1.13-.674.94-.588 2.19-1.441 3.436-2.502 2.537-2.16 4.861-5.013 4.861-8.12C21.5 5.88 19.343 4 17.264 4c-2.106 0-3.801 1.389-4.553 3.643a.75.75 0 01-1.422 0C10.537 5.389 8.841 4 6.736 4zM12 20.703l.343.667a.75.75 0 01-.686 0l.343-.667zM1 8.513C1 5.053 3.829 2.5 6.736 2.5 9.03 2.5 10.881 3.726 12 5.605 13.12 3.726 14.97 2.5 17.264 2.5 20.17 2.5 23 5.052 23 8.514c0 3.818-2.801 7.06-5.389 9.262a31.146 31.146 0 01-5.233 3.576l-.025.013-.007.003-.002.001-.344-.666-.343.667-.003-.002-.007-.003-.025-.013A29.308 29.308 0 0110 20.408a31.147 31.147 0 01-3.611-2.632C3.8 15.573 1 12.332 1 8.514z'/%3E%3C/svg%3E") 0 0/contain;
+    background: url('/img/sponsor-heart.svg') 0 0 / contain no-repeat;
     content: '';
     display: inline-flex;
     height: 24px;
@@ -680,13 +682,6 @@ input[aria-label='Search']:focus-visible {
   }
 }
 
-/* Respect reduced motion for the decorative sponsor heartbeat. */
-@media (prefers-reduced-motion: reduce) {
-  .sponsorship-link:hover::before {
-    animation: none;
-  }
-}
-
 /* #1128: reduced motion turns off every transition and animation site-wide.
    0.01ms, not 0s: Docusaurus collapsibles (<details>, sidebar categories) finish
    closing on transitionend, which a zero duration never fires (#1130 review). */
@@ -699,17 +694,6 @@ input[aria-label='Search']:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
-
-/* #1128: "Get started" leads the mobile drawer; the desktop hero already carries it. */
-.navbar__items .navbar__item.navbar-get-started { display: none; }
-.navbar-sidebar .menu__link.navbar-get-started {
-  justify-content: center;
-  margin-bottom: 0.5rem;
-  color: var(--site-color-on-dark);
-  background: var(--ifm-color-primary);
-  font-weight: var(--site-font-weight-bold);
-}
-[data-theme='dark'] .navbar-sidebar .menu__link.navbar-get-started { color: var(--site-color-deep); }
 
 html.plugin-id-chaos,
 html.plugin-id-chaos body,
