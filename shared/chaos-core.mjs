@@ -504,23 +504,27 @@ export function selectUserQuotaProjects(projectsResponse) {
   });
 }
 
-export function selectGemini4Route({ message, mode = 'fast' }) {
-  const isStackTraceOrLong = message.length > 400 || /\b(?:Exception|Traceback|at com\.shaft|Caused by:|migration|migrate|architecture)\b/i.test(message);
-  if (mode === 'architect' || isStackTraceOrLong) {
-    return {
-      model: 'gemini-4-neon',
-      generationConfig: {
-        thinkingConfig: { thinkingLevel: 'medium' },
-        maxOutputTokens: 16384,
-      },
-    };
-  }
-  const isCodeQuery = /\b(?:code|example|snippet|java|python|pom\.xml|locator|write|implement|hook|skill)\b/i.test(message);
+export const SHARED_FREE_TIER_GEMINI_MODELS = Object.freeze([
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+]);
+
+export function selectGemini4Route({ message = '', mode = 'fast' } = {}) {
+  const text = String(message || '');
+  const isComplexOrCode =
+    mode === 'architect' ||
+    text.length > 400 ||
+    /\b(?:Exception|Traceback|at com\.shaft|Caused by:|migration|migrate|architecture|code|example|snippet|java|python|pom\.xml|locator|write|implement|hook|skill)\b/i.test(
+      text,
+    );
   return {
-    model: 'gemini-4-hydrogen',
+    model: SHARED_FREE_TIER_GEMINI_MODELS[0],
     generationConfig: {
-      thinkingConfig: { thinkingLevel: isCodeQuery ? 'medium' : 'low' },
-      maxOutputTokens: 8192,
+      thinkingConfig: { thinkingLevel: isComplexOrCode ? 'medium' : 'low' },
+      maxOutputTokens: 65536,
     },
   };
 }
@@ -590,12 +594,29 @@ function formatEvidenceXml(sources) {
     .join('\n\n');
 }
 
-export function buildGemini4Payload({ request, sources }) {
-  const route = selectGemini4Route(request);
+/**
+ * Build a model-family-safe shared Gemini API payload for a given failover candidate.
+ * Gemini 4 Hydrogen retains thinkingConfig + 65536 maxOutputTokens; fallback hops omit
+ * Gemini-4-only fields and use maxOutputTokens: 16384.
+ * @param {{
+ *   modelId?: string,
+ *   request: { message: string, history?: Array<{ role: string, text: string }>, currentRoute?: string, productScope?: string, mode?: string },
+ *   sources: Array<Record<string, any>>,
+ *   stripThinking?: boolean,
+ * }} options
+ */
+export function buildSharedGeminiCandidatePayload({
+  modelId = SHARED_FREE_TIER_GEMINI_MODELS[0],
+  request,
+  sources,
+  stripThinking = false,
+}) {
+  const cleanModel = String(modelId || SHARED_FREE_TIER_GEMINI_MODELS[0]).replace(/^models\//, '').trim();
+  const isGemini4 = detectGeminiModelFamily(cleanModel) === 'gemini-4';
   const evidenceXml = formatEvidenceXml(sources);
 
   const contents = [
-    ...request.history.map((h) => ({
+    ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
       role: h.role,
       parts: [{ text: h.text }],
     })),
@@ -609,14 +630,32 @@ export function buildGemini4Payload({ request, sources }) {
     },
   ];
 
+  let generationConfig;
+  if (isGemini4) {
+    const route = selectGemini4Route(request);
+    generationConfig = stripThinking
+      ? { maxOutputTokens: route.generationConfig.maxOutputTokens }
+      : route.generationConfig;
+  } else {
+    generationConfig = { maxOutputTokens: 16384 };
+  }
+
   return {
-    model: route.model,
+    model: cleanModel,
     body: {
       systemInstruction: { parts: [{ text: CHAOS_SYSTEM_PROMPT }] },
       contents,
-      generationConfig: route.generationConfig,
+      generationConfig,
     },
   };
+}
+
+export function buildGemini4Payload({ request, sources }) {
+  return buildSharedGeminiCandidatePayload({
+    modelId: SHARED_FREE_TIER_GEMINI_MODELS[0],
+    request,
+    sources,
+  });
 }
 
 /**
@@ -788,6 +827,35 @@ export function linkifyChaosCitations(text, sources = []) {
       });
     })
     .join('');
+}
+
+/**
+ * Extract cited [S#] references from completed assistant text (falling back to
+ * retrieved sources when no inline [S#] tag appears) and deduplicate by
+ * canonical document path (URL without #fragment), keeping the first ref per page.
+ * @template {{ ref?: string, url?: string }} T
+ * @param {string} text
+ * @param {readonly T[]} [sources]
+ * @returns {T[]}
+ */
+export function dedupeTurnSources(text, sources = []) {
+  if (!Array.isArray(sources) || sources.length === 0) return [];
+  const citedSet = new Set(Array.from(String(text || '').matchAll(/\[(S\d+)\]/g), (m) => m[1]));
+  const matched = citedSet.size > 0 ? sources.filter((s) => citedSet.has(s?.ref)) : [];
+  const candidates = matched.length > 0 ? matched : sources;
+  const seenPaths = new Set();
+  const unique = [];
+  for (const source of candidates) {
+    const url = typeof source?.url === 'string' ? source.url.trim() : '';
+    const isSafeRelative = url.startsWith('/') && !/^[/\\]{2}/.test(url);
+    const isSafeHttps = url.startsWith('https://');
+    if (!isSafeRelative && !isSafeHttps) continue;
+    const canonicalPath = url.split('#')[0];
+    if (!canonicalPath || seenPaths.has(canonicalPath)) continue;
+    seenPaths.add(canonicalPath);
+    unique.push(source);
+  }
+  return unique;
 }
 
 export const CHAOS_GIS_ENDPOINTS = Object.freeze({

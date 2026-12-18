@@ -229,8 +229,8 @@ try {
   if (calls[1].headers.Authorization !== 'Bearer ya29.test_user_token' || calls[1].headers['x-goog-user-project'] !== 'gen-lang-client-999') {
     throw new Error('Expected Worker to forward Authorization and x-goog-user-project headers on fallback.');
   }
-  if (!calls[1].url.includes('/models/gemini-2.5-flash:streamGenerateContent')) {
-    throw new Error(`Expected 404 fallback to target gemini-2.5-flash, got ${calls[1].url}.`);
+  if (!calls[1].url.includes('/models/gemini-3.8-flash:streamGenerateContent')) {
+    throw new Error(`Expected 404 fallback to target gemini-3.8-flash, got ${calls[1].url}.`);
   }
 
   globalThis.fetch = async () => new Response('quota exceeded', { status: 429 });
@@ -254,6 +254,198 @@ try {
   );
   if (rateLimitedRes.status !== 429) {
     throw new Error(`Expected Worker to preserve upstream 429 status, got ${rateLimitedRes.status}.`);
+  }
+
+  // Shared free-tier 5-model failover: x-goog-api-key header (zero ?key=), 429 -> 503 -> 200, and trailing SSE flush (#1291)
+  const sharedCalls = [];
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'shared-failover-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    sharedCalls.push({ url: u, headers: init?.headers || {}, body: JSON.parse(init?.body || '{}') });
+    if (sharedCalls.length === 1) {
+      return new Response('rate limited', { status: 429 });
+    }
+    if (sharedCalls.length === 2) {
+      return new Response('service unavailable', { status: 503 });
+    }
+    // Trailing SSE line without trailing newline to verify TransformStream.flush() drains sseBuffer
+    const trailingSse =
+      'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Flushed via gemini-3.6-flash [S1].' }] } }] });
+    return new Response(trailingSse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const sharedFailoverRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+      },
+      body: JSON.stringify({ message: 'How do I install ChaosEngine?', history: [], mode: 'architect' }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: {
+        fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }),
+      },
+    },
+    {},
+  );
+  if (sharedFailoverRes.status !== 200) {
+    throw new Error(`Expected shared 429 -> 503 -> 200 failover to succeed with 200, got ${sharedFailoverRes.status}.`);
+  }
+  const failoverSse = await sharedFailoverRes.text();
+  if (!failoverSse.includes('Flushed via gemini-3.6-flash [S1].') || !failoverSse.includes('event: done')) {
+    throw new Error(`Expected flushed trailing SSE delta and done event, got: ${failoverSse}`);
+  }
+  if (sharedCalls.length !== 3) {
+    throw new Error(`Expected 3 upstream model hops (429 -> 503 -> 200), got ${sharedCalls.length}.`);
+  }
+  if (
+    !sharedCalls[0].url.includes('/models/gemini-4-hydrogen:streamGenerateContent') ||
+    !sharedCalls[1].url.includes('/models/gemini-3.8-flash:streamGenerateContent') ||
+    !sharedCalls[2].url.includes('/models/gemini-3.6-flash:streamGenerateContent')
+  ) {
+    throw new Error(`Unexpected failover model order: ${sharedCalls.map((c) => c.url).join(' -> ')}`);
+  }
+  for (const call of sharedCalls) {
+    if (call.url.includes('key=') || call.headers['x-goog-api-key'] !== 'shared-secret-key-xyz') {
+      throw new Error('Expected Worker to pass GEMINI_API_KEY via x-goog-api-key header and omit ?key= query param.');
+    }
+  }
+  if (sharedCalls[2].body.generationConfig?.thinkingConfig !== undefined || sharedCalls[2].body.generationConfig?.maxOutputTokens !== 16384) {
+    throw new Error('Expected fallback hop to omit Gemini-4 thinkingConfig and use maxOutputTokens 16384.');
+  }
+
+  // HTTP 400 mentioning thinkingConfig on primary retries stripped payload cleanly
+  let thinkingRetryCalls = 0;
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    if (u.startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'thinking-retry-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    thinkingRetryCalls += 1;
+    const body = JSON.parse(init?.body || '{}');
+    if (thinkingRetryCalls === 1 && body.generationConfig?.thinkingConfig) {
+      return new Response(JSON.stringify({ error: { message: 'Unknown field thinkingLevel in thinkingConfig' } }), { status: 400 });
+    }
+    return new Response('data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Stripped OK.' }] } }] }) + '\n\n', {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  };
+  const thinkingRetryRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: { Origin: GUIDE_ORIGIN, 'Content-Type': 'application/json', Authorization: 'Bearer valid-shared-token' },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }) },
+    },
+    {},
+  );
+  if (thinkingRetryRes.status !== 200 || thinkingRetryCalls !== 2) {
+    throw new Error(`Expected 400 thinkingConfig retry to recover on hop 1, got status=${thinkingRetryRes.status}, calls=${thinkingRetryCalls}`);
+  }
+
+  // All 5 shared models return 429 -> returns 429 with updated gear-icon settings guidance
+  let all429Calls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'all-429-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    all429Calls += 1;
+    return new Response(JSON.stringify({ error: { message: 'Quota exceeded for shared-secret-key-xyz' } }), { status: 429 });
+  };
+  const all429Res = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: { Origin: GUIDE_ORIGIN, 'Content-Type': 'application/json', Authorization: 'Bearer valid-shared-token' },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }) },
+    },
+    {},
+  );
+  const all429Json = await all429Res.json();
+  if (all429Res.status !== 429 || all429Calls !== 5) {
+    throw new Error(`Expected 5 model attempts and final 429, got status=${all429Res.status}, calls=${all429Calls}`);
+  }
+  if (
+    all429Json.error !==
+    'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.'
+  ) {
+    throw new Error(`Unexpected all-5-429 error copy: ${all429Json.error}`);
+  }
+  if (JSON.stringify(all429Json).includes('shared-secret-key-xyz')) {
+    throw new Error('Expected error response to scrub GEMINI_API_KEY from diagnostic context.');
+  }
+
+  // Mid-stream upstream disconnect emits event: error instead of hanging/truncating
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'midstream-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    const failingStream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: {"candidates":[{"content":{"parts":[{"text":"Partial"}]}}]}\n\n'));
+      },
+      pull() {
+        throw new Error('ECONNRESET');
+      },
+    });
+    return new Response(failingStream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const midStreamRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: { Origin: GUIDE_ORIGIN, 'Content-Type': 'application/json', Authorization: 'Bearer valid-shared-token' },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }) },
+    },
+    {},
+  );
+  const midStreamText = await midStreamRes.text();
+  if (!midStreamText.includes('event: error') || !midStreamText.includes('Upstream stream interrupted. Please retry.')) {
+    throw new Error(`Expected mid-stream disconnect to emit event: error, got: ${midStreamText}`);
+  }
+
+  // Raw Bearer token echoed by upstream is scrubbed and 401 takes precedence after prior 429
+  const rawToken = 'ya29.secret_user_bearer_token';
+  let seqCalls = 0;
+  globalThis.fetch = async () => {
+    seqCalls += 1;
+    if (seqCalls === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Rate limited' } }), { status: 429 });
+    }
+    return new Response(JSON.stringify({ error: { message: `Invalid token ${rawToken}` } }), { status: 401 });
+  };
+  const authBreakRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${rawToken}`,
+        'X-Goog-User-Project': 'gen-lang-client-999',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    { ASSETS: { fetch: async () => new Response(JSON.stringify([]), { headers: { 'Content-Type': 'application/json' } }) } },
+    {},
+  );
+  const authBreakJson = await authBreakRes.json();
+  if (authBreakRes.status !== 401 || seqCalls !== 2 || JSON.stringify(authBreakJson).includes(rawToken)) {
+    throw new Error(`Expected immediate 401 break and scrubbed raw Bearer token, got status=${authBreakRes.status}, calls=${seqCalls}, body=${JSON.stringify(authBreakJson)}`);
   }
 
   // Stateless /api/llm-proxy security & multi-provider contract checks

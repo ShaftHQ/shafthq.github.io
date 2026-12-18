@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  SHARED_FREE_TIER_GEMINI_MODELS,
   validateChaosRequest,
   validateLlmProxyRequest,
   retrieveChaosEvidence,
   selectGemini4Route,
+  buildSharedGeminiCandidatePayload,
   extractNonThoughtTextFromCandidate,
   extractProviderStreamDelta,
   filterAndRankAvailableModels,
@@ -15,6 +17,7 @@ import {
   buildUserGeminiPayload,
   buildProviderChatPayload,
   linkifyChaosCitations,
+  dedupeTurnSources,
   CHAOS_GIS_ENDPOINTS,
   validateCspAllowsChaosGis,
 } from '../shared/chaos-core.mjs';
@@ -213,19 +216,70 @@ test('disambiguates overlapping "doctor" queries by boosting active route while 
   assert.ok(!hits.some((h) => h.id === 'sh-old'), 'Excluded deprecated chunks');
 });
 
-test('routes fast vs code vs architect queries to Gemini 4 Hydrogen/Neon with explicit thinkingLevel', () => {
+test('SHARED_FREE_TIER_GEMINI_MODELS defaults to gemini-4-hydrogen and excludes paid/deprecated models (#1291)', () => {
+  assert.equal(SHARED_FREE_TIER_GEMINI_MODELS[0], 'gemini-4-hydrogen');
+  assert.deepEqual(SHARED_FREE_TIER_GEMINI_MODELS, [
+    'gemini-4-hydrogen',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+  ]);
+  for (const forbidden of ['gemini-4-neon', 'gemini-4-carbon', 'gemini-2.5-flash']) {
+    assert.equal(SHARED_FREE_TIER_GEMINI_MODELS.includes(forbidden), false);
+  }
+
   const fast = selectGemini4Route({ message: 'What is the shaft-bom Maven version?', mode: 'fast' });
   assert.equal(fast.model, 'gemini-4-hydrogen');
   assert.equal(fast.generationConfig.thinkingConfig.thinkingLevel, 'low');
+  assert.equal(fast.generationConfig.maxOutputTokens, 65536);
   assert.equal('thinkingBudget' in fast.generationConfig.thinkingConfig, false);
 
   const code = selectGemini4Route({ message: 'Write a Java snippet using SHAFT.GUI.Locator', mode: 'fast' });
   assert.equal(code.model, 'gemini-4-hydrogen');
   assert.equal(code.generationConfig.thinkingConfig.thinkingLevel, 'medium');
+  assert.equal(code.generationConfig.maxOutputTokens, 65536);
 
   const arch = selectGemini4Route({ message: 'Design a multi-repo Selenium to SHAFT migration architecture', mode: 'architect' });
-  assert.equal(arch.model, 'gemini-4-neon');
+  assert.equal(arch.model, 'gemini-4-hydrogen');
   assert.equal(arch.generationConfig.thinkingConfig.thinkingLevel, 'medium');
+  assert.equal(arch.generationConfig.maxOutputTokens, 65536);
+});
+
+test('buildSharedGeminiCandidatePayload adapts thinkingConfig and maxOutputTokens across primary and fallback hops (#1291)', () => {
+  const req = {
+    message: 'How do I install ChaosEngine?',
+    history: [],
+    currentRoute: '/chaos/',
+    productScope: 'chaosengine',
+    mode: 'architect',
+  };
+  const primary = buildSharedGeminiCandidatePayload({
+    modelId: 'gemini-4-hydrogen',
+    request: req,
+    sources: [],
+  });
+  assert.equal(primary.model, 'gemini-4-hydrogen');
+  assert.equal(primary.body.generationConfig.maxOutputTokens, 65536);
+  assert.deepEqual(primary.body.generationConfig.thinkingConfig, { thinkingLevel: 'medium' });
+
+  const stripped = buildSharedGeminiCandidatePayload({
+    modelId: 'gemini-4-hydrogen',
+    request: req,
+    sources: [],
+    stripThinking: true,
+  });
+  assert.equal(stripped.body.generationConfig.thinkingConfig, undefined);
+  assert.equal(stripped.body.generationConfig.maxOutputTokens, 65536);
+
+  const fallback = buildSharedGeminiCandidatePayload({
+    modelId: 'gemini-3.8-flash',
+    request: req,
+    sources: [],
+  });
+  assert.equal(fallback.model, 'gemini-3.8-flash');
+  assert.equal(fallback.body.generationConfig.thinkingConfig, undefined);
+  assert.equal(fallback.body.generationConfig.maxOutputTokens, 16384);
 });
 
 test('strips Gemini 4 part.thought === true from forwarded SSE answer deltas', () => {
@@ -343,6 +397,30 @@ test('linkifies valid [S1] citations outside code while ignoring existing links,
   );
 });
 
+test('dedupeTurnSources extracts cited [S#] refs, falls back when uncited, filters unsafe URLs, and deduplicates by canonical path (#1291)', () => {
+  const sources = [
+    { ref: 'S1', product: 'chaosengine', title: 'Quickstart', url: '/chaos/install/quickstart#unix' },
+    { ref: 'S2', product: 'chaosengine', title: 'Quickstart', url: '/chaos/install/quickstart#windows' },
+    { ref: 'S3', product: 'shaft_engine', title: 'Doctor CLI', url: '/shaft/guides/doctor#cli' },
+    { ref: 'S4', product: 'shaft_engine', title: 'Web Locators', url: '/shaft/guides/web#locators' },
+    { ref: 'S5', product: 'shaft_engine', title: 'Evil', url: 'javascript:alert(1)' },
+  ];
+
+  const cited = dedupeTurnSources('Run [S1], [S2], [S3], and [S5].', sources);
+  assert.deepEqual(
+    cited.map((s) => s.ref),
+    ['S1', 'S3'],
+  );
+
+  const fallback = dedupeTurnSources('No inline reference tags in this answer.', sources);
+  assert.deepEqual(
+    fallback.map((s) => s.ref),
+    ['S1', 'S3', 'S4'],
+  );
+
+  assert.deepEqual(dedupeTurnSources('', []), []);
+});
+
 test('validateCspAllowsChaosGis verifies GIS script, connect, and frame origins when CSP is present (#1247)', () => {
   assert.deepEqual(validateCspAllowsChaosGis(''), { ok: true, enforced: false, missing: [] });
 
@@ -439,7 +517,8 @@ test('worker /api/gemini-proxy verifies identity-only Google tokens and never fo
     assert.equal(okRes.status, 200);
     const geminiCall = calls.find((c) => c.url.includes('generativelanguage.googleapis.com'));
     assert.ok(geminiCall, 'Expected upstream Gemini call');
-    assert.ok(geminiCall.url.includes('key=server-test-key'), 'Expected Worker GEMINI_API_KEY');
+    assert.equal(geminiCall.headers['x-goog-api-key'], 'server-test-key', 'Expected Worker GEMINI_API_KEY in x-goog-api-key header');
+    assert.equal(geminiCall.url.includes('key='), false, 'Must not place GEMINI_API_KEY in upstream URL query string');
     assert.equal(geminiCall.headers.Authorization, undefined, 'Must not forward identity-only Bearer token to Gemini API');
   } finally {
     globalThis.fetch = origFetch;

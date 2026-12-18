@@ -5,7 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { linkifyChaosCitations } from '@site/shared/chaos-core.mjs';
+import { dedupeTurnSources, linkifyChaosCitations } from '@site/shared/chaos-core.mjs';
 import {
   PROVIDER_KEY_META,
   PROVIDER_LABELS,
@@ -629,61 +629,100 @@ export default function ChaosDock(): React.JSX.Element {
                 </section>
               ) : null}
 
-              {session.turns.map((turn, idx) => (
-                <div key={idx} className={turn.role === 'user' ? styles.userTurn : styles.modelTurn}>
-                  {turn.role === 'model' && turn.model ? <div className={styles.turnHeader}><span>Chaos · {resolveModelLabel(turn.model)}</span></div> : null}
-                  {turn.role === 'model' ? (
-                    <div className={styles.turnBodyMarkdown}>
-                      {turn.text ? (
-                        <ReactMarkdown
-                          remarkPlugins={[remarkGfm]}
-                          components={{
-                            pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
-                            table: ({ children }) => (
-                              <div
-                                className={styles.tableScroll}
-                                role="region"
-                                aria-label="Scrollable table"
-                                tabIndex={0}>
-                                <table>{children}</table>
-                              </div>
-                            ),
-                            a: ({ href, children }) => {
-                              const target = typeof href === 'string' ? href : '';
-                              if (target.startsWith('/') && !/^[/\\]{2}/.test(target)) {
-                                return <Link to={target}>{children}</Link>;
-                              }
-                              if (target.startsWith('https://') || target.startsWith('http://')) {
-                                return (
-                                  <a href={target} target="_blank" rel="noopener noreferrer">
-                                    {children}
-                                  </a>
-                                );
-                              }
-                              return <span>{children}</span>;
-                            },
-                          }}>
-                          {linkifyChaosCitations(turn.text, turn.sources)}
-                        </ReactMarkdown>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <div className={styles.turnBody}>{turn.text}</div>
-                  )}
-                  {turn.role === 'model' && turn.sources && turn.sources.length > 0 ? (
-                    <div className={styles.sourceList}>
-                      {turn.sources.map((s) => (
-                        <Link key={s.ref} to={s.url} className={styles.sourceChip} data-src-product={s.product}>
-                          [{s.ref}] {s.product === 'chaosengine' ? 'ChaosEngine' : 'SHAFT'} · {s.title}
-                        </Link>
-                      ))}
-                      <button type="button" className={styles.handoffBtn} onClick={() => void copyAsAgentPrompt(idx, session.turns[idx - 1]?.text || '', turn)}>
-                        {copiedTurnIdx === idx ? 'Copied' : 'Copy as Agent Prompt'}
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              ))}
+              {session.turns.map((turn, idx) => {
+                const isActiveStreamingTurn = session.sending && idx === session.turns.length - 1;
+                const uniqueSources =
+                  turn.role === 'model' && !isActiveStreamingTurn && !turn.isError && Boolean(turn.text.trim())
+                    ? dedupeTurnSources(turn.text, turn.sources)
+                    : [];
+                const showFooter =
+                  turn.role === 'model' &&
+                  !isActiveStreamingTurn &&
+                  !turn.isError &&
+                  Boolean(turn.text.trim()) &&
+                  uniqueSources.length > 0;
+
+                return (
+                  <div key={idx} className={turn.role === 'user' ? styles.userTurn : styles.modelTurn}>
+                    {turn.role === 'model' && turn.model ? (
+                      <div className={styles.turnHeader}><span>Chaos · {resolveModelLabel(turn.model)}</span></div>
+                    ) : null}
+                    {turn.role === 'model' ? (
+                      <div className={styles.turnBodyMarkdown}>
+                        {turn.text ? (
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
+                              table: ({ children }) => (
+                                <div
+                                  className={styles.tableScroll}
+                                  role="region"
+                                  aria-label="Scrollable table"
+                                  tabIndex={0}>
+                                  <table>{children}</table>
+                                </div>
+                              ),
+                              a: ({ href, children }) => {
+                                const target = typeof href === 'string' ? href : '';
+                                if (target.startsWith('/') && !/^[/\\]{2}/.test(target)) {
+                                  return <Link to={target}>{children}</Link>;
+                                }
+                                if (target.startsWith('https://') || target.startsWith('http://')) {
+                                  return (
+                                    <a href={target} target="_blank" rel="noopener noreferrer">
+                                      {children}
+                                    </a>
+                                  );
+                                }
+                                return <span>{children}</span>;
+                              },
+                            }}>
+                            {linkifyChaosCitations(turn.text, turn.sources)}
+                          </ReactMarkdown>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className={styles.turnBody}>{turn.text}</div>
+                    )}
+                    {showFooter ? (
+                      <div className={styles.turnFooter}>
+                        <details className={styles.refsDropdown}>
+                          <summary className={styles.refsSummary}>References ({uniqueSources.length})</summary>
+                          <ul className={styles.refsList}>
+                            {uniqueSources.map((s) => {
+                              const productLabel =
+                                s.product === 'chaosengine'
+                                  ? 'ChaosEngine'
+                                  : s.product === 'shaft_engine'
+                                    ? 'SHAFT'
+                                    : 'Shared';
+                              return (
+                                <li key={s.ref} className={styles.refsItem}>
+                                  <Link to={s.url} className={styles.refsLink} data-src-product={s.product}>
+                                    [{s.ref}] {productLabel} · {s.title}
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </details>
+                        <button
+                          type="button"
+                          className={styles.handoffBtn}
+                          onClick={() =>
+                            void copyAsAgentPrompt(idx, session.turns[idx - 1]?.text || '', {
+                              ...turn,
+                              sources: uniqueSources,
+                            })
+                          }>
+                          {copiedTurnIdx === idx ? 'Copied' : 'Copy as Agent Prompt'}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
               {session.status ? <div className={styles.statusLine} role="status" aria-live="polite">{session.status}</div> : null}
               <span className={styles.srOnly} role="status" aria-live="polite">{copyAnnouncement}</span>
             </div>

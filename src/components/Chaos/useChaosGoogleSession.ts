@@ -107,6 +107,7 @@ const GEMINI_API_BASE = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith('ht
 const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith('https://openidconnect.googleapis.com')) || 'https://openidconnect.googleapis.com/v1/userinfo';
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
+const STREAM_INACTIVITY_TIMEOUT_MS = 45_000;
 const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';
 const DEFAULT_GEMINI_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy';
 const IDENTITY_ONLY_SCOPES = 'openid email profile';
@@ -651,6 +652,21 @@ export function useChaosGoogleSession(opts: {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+      let timedOut = false;
+      const clearWatchdog = () => {
+        if (watchdogTimer !== null) {
+          clearTimeout(watchdogTimer);
+          watchdogTimer = null;
+        }
+      };
+      const resetWatchdog = () => {
+        clearWatchdog();
+        watchdogTimer = setTimeout(() => {
+          timedOut = true;
+          controller.abort(new Error('Request timed out waiting for model stream. Please retry.'));
+        }, STREAM_INACTIVITY_TIMEOUT_MS);
+      };
 
       const priorHistory = turns
         .filter((t) => !t.isError && t.text.trim().length > 0)
@@ -679,18 +695,14 @@ export function useChaosGoogleSession(opts: {
           currentRoute: pathname,
           productScope: scope,
         }) as Array<SourceItem & { text: string }>;
-        const publicSources: SourceItem[] = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
+        let activeSources: SourceItem[] = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
 
-        setTurns((prev) =>
-          prev.map((turn, idx) =>
-            idx === prev.length - 1 ? { ...turn, sources: publicSources, model: selectedModel, provider: activeProvider } : turn,
-          ),
-        );
         const modelLabel = activeMeta?.displayName || selectedModel;
         setStatus(`Synthesizing with ${modelLabel}...`);
 
         if (activeProvider !== 'gemini' || authMode === 'oauth') {
           const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
+          resetWatchdog();
           const proxyRes = await fetch(useSharedGemini ? effectiveGeminiProxyUrl : effectiveProxyUrl, {
             method: 'POST',
             headers: {
@@ -720,6 +732,7 @@ export function useChaosGoogleSession(opts: {
           });
 
           if (!proxyRes.ok || !proxyRes.body) {
+            clearWatchdog();
             const errJson = await proxyRes.json().catch(() => null);
             const detail = errJson?.error || `HTTP ${proxyRes.status}`;
             if (proxyRes.status === 401 && activeProvider === 'gemini' && authMode === 'oauth') {
@@ -759,9 +772,7 @@ export function useChaosGoogleSession(opts: {
             try {
               const parsed = JSON.parse(jsonStr);
               if (currentEvent === 'sources' && Array.isArray(parsed?.sources) && parsed.sources.length > 0) {
-                setTurns((prev) =>
-                  prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: parsed.sources } : turn)),
-                );
+                activeSources = parsed.sources;
               } else if (currentEvent === 'status' && parsed?.phase === 'reasoning') {
                 setStatus(`Reasoning (${modelLabel})...`);
               } else if (currentEvent === 'error' && parsed?.error) {
@@ -779,6 +790,7 @@ export function useChaosGoogleSession(opts: {
           };
 
           while (true) {
+            resetWatchdog();
             const { value, done } = await reader.read();
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
@@ -786,12 +798,13 @@ export function useChaosGoogleSession(opts: {
             buffer = lines.pop() || '';
             for (const line of lines) processProxyLine(line);
           }
+          clearWatchdog();
           buffer += decoder.decode();
           if (buffer.trim()) {
             for (const line of buffer.split('\n')) processProxyLine(line);
           }
 
-          if (streamErr && !emittedText) {
+          if (streamErr) {
             throw new Error(streamErr);
           }
           if (!emittedText) {
@@ -801,10 +814,15 @@ export function useChaosGoogleSession(opts: {
                   ? {
                       ...turn,
                       isError: true,
+                      sources: [],
                       text: 'No answer text returned (empty response). Try rephrasing or selecting another model.',
                     }
                   : turn,
               ),
+            );
+          } else {
+            setTurns((prev) =>
+              prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: activeSources } : turn)),
             );
           }
           setStatus('');
@@ -816,11 +834,13 @@ export function useChaosGoogleSession(opts: {
         const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`;
 
         let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
+        resetWatchdog();
         let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
 
         if (res.status === 400) {
           const errText = await res.clone().text();
           if (/thinking|systemInstruction|Developer instruction/i.test(errText)) {
+            await res.body?.cancel().catch(() => {});
             payload = buildUserGeminiPayload({
               request: requestSpec,
               sources,
@@ -829,11 +849,13 @@ export function useChaosGoogleSession(opts: {
               stripThinking: true,
               inlineSystemPrompt: /systemInstruction|Developer instruction/i.test(errText),
             });
+            resetWatchdog();
             res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
           }
         }
 
         if (!res.ok || !res.body) {
+          clearWatchdog();
           const errJson = await res.json().catch(() => null);
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
           if (res.status === 401) {
@@ -879,6 +901,7 @@ export function useChaosGoogleSession(opts: {
         };
 
         while (true) {
+          resetWatchdog();
           const { value, done } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
@@ -886,6 +909,7 @@ export function useChaosGoogleSession(opts: {
           buffer = lines.pop() || '';
           for (const line of lines) processSseLine(line);
         }
+        clearWatchdog();
         buffer += decoder.decode();
         if (buffer.trim()) processSseLine(buffer.trim());
 
@@ -896,27 +920,41 @@ export function useChaosGoogleSession(opts: {
                 ? {
                     ...turn,
                     isError: true,
+                    sources: [],
                     text: `No answer text returned (${finishReason || 'empty response'}). Try rephrasing or selecting another model.`,
                   }
                 : turn,
             ),
           );
+        } else {
+          setTurns((prev) =>
+            prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: activeSources } : turn)),
+          );
         }
         setStatus('');
         return true;
       } catch (err) {
-        if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return false;
+        clearWatchdog();
+        if (!timedOut && (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError'))) {
+          return false;
+        }
         setStatus('');
         const label = PROVIDER_LABELS[activeProvider];
+        const errMsg = timedOut
+          ? 'Request timed out waiting for model stream. Please retry.'
+          : err instanceof Error
+            ? err.message
+            : 'network error';
         setTurns((prev) =>
           prev.map((turn, idx) =>
             idx === prev.length - 1
-              ? { ...turn, isError: true, text: `${label} request failed: ${err instanceof Error ? err.message : 'network error'}` }
+              ? { ...turn, isError: true, sources: [], text: `${label} request failed: ${errMsg}` }
               : turn,
           ),
         );
         return true;
       } finally {
+        clearWatchdog();
         if (abortRef.current === controller) {
           abortRef.current = null;
           setSending(false);
