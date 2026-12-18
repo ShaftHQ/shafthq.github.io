@@ -686,7 +686,8 @@ export function useChaosGoogleSession(opts: {
             idx === prev.length - 1 ? { ...turn, sources: publicSources, model: selectedModel, provider: activeProvider } : turn,
           ),
         );
-        setStatus(`Synthesizing with ${activeMeta?.displayName || selectedModel}...`);
+        const modelLabel = activeMeta?.displayName || selectedModel;
+        setStatus(`Synthesizing with ${modelLabel}...`);
 
         if (activeProvider !== 'gemini' || authMode === 'oauth') {
           const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
@@ -729,7 +730,7 @@ export function useChaosGoogleSession(opts: {
               throw new Error(
                 activeProvider === 'gemini' && authMode === 'oauth'
                   ? detail
-                  : `Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`,
+                  : `Quota limit reached on ${modelLabel} (${detail}). Pick another model in settings.`,
               );
             }
             throw new Error(detail);
@@ -762,12 +763,12 @@ export function useChaosGoogleSession(opts: {
                   prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, sources: parsed.sources } : turn)),
                 );
               } else if (currentEvent === 'status' && parsed?.phase === 'reasoning') {
-                setStatus(`Reasoning (${selectedModel})...`);
+                setStatus(`Reasoning (${modelLabel})...`);
               } else if (currentEvent === 'error' && parsed?.error) {
                 streamErr = String(parsed.error);
               } else if ((currentEvent === 'delta' || !currentEvent) && typeof parsed?.text === 'string' && parsed.text) {
                 emittedText = true;
-                setStatus(`Streaming (${selectedModel})...`);
+                setStatus(`Streaming (${modelLabel})...`);
                 setTurns((prev) =>
                   prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + parsed.text } : turn)),
                 );
@@ -860,10 +861,10 @@ export function useChaosGoogleSession(opts: {
               finishReason = parsed.promptFeedback.blockReason;
             }
             const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
-            if (sawThought && !visibleText) setStatus(`Reasoning (${selectedModel})...`);
+            if (sawThought && !visibleText) setStatus(`Reasoning (${modelLabel})...`);
             if (visibleText) {
               emittedText = true;
-              setStatus(`Streaming (${selectedModel})...`);
+              setStatus(`Streaming (${modelLabel})...`);
               setTurns((prev) =>
                 prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + visibleText } : turn)),
               );

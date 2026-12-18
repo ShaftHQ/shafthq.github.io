@@ -215,19 +215,36 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog.getByPlaceholder(/Sign in with Google above/)).toBeDisabled();
 
     await dialog.getByRole('button', {name: 'Sign in with Google'}).click();
-    await expect(dialog.getByText(/engineer@example\.com/)).toBeVisible();
-    await expect(dialog.getByText(/Shared free tier/)).toBeVisible();
+    const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+    await expect(settingsBtn).toBeVisible();
+    await expect(settingsBtn).toHaveAttribute('aria-expanded', 'false');
+    await expect(settingsBtn).toHaveAttribute('aria-controls', 'chaos-settings-panel');
+    await expect(dialog.locator('#chaos-settings-panel')).toBeHidden();
+    await expect(dialog.getByText('shared-gemini')).toHaveCount(0);
+
+    await settingsBtn.click();
+    await expect(settingsBtn).toHaveAttribute('aria-expanded', 'true');
+    const settingsPanel = dialog.locator('#chaos-settings-panel');
+    await expect(settingsPanel).toBeVisible();
+    await expect(settingsPanel.getByText(/engineer@example\.com/)).toBeVisible();
+    await expect(settingsPanel.getByText(/Shared free tier/)).toBeVisible();
 
     expect(await page.evaluate(() => window.__capturedOAuthScope)).toBe('openid email profile');
 
-    const modelSelect = dialog.getByLabel('Available Gemini models', {exact: true});
+    const modelSelect = settingsPanel.getByLabel('Available Gemini models', {exact: true});
     await expect(modelSelect).toHaveValue('shared-gemini');
+    await expect(modelSelect.locator('option[value="shared-gemini"]')).toHaveText('Chaos Shared (Free Tier)');
 
-    await dialog.getByPlaceholder(/Ask shared-gemini/).fill('How do I install ChaosEngine?');
+    await page.keyboard.press('Escape');
+    await expect(settingsPanel).toBeHidden();
+    await expect(settingsBtn).toBeFocused();
+
+    await dialog.getByPlaceholder('Ask Chaos anything...').fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
 
     await expect(dialog.locator('code', {hasText: 'install.sh'})).toBeVisible();
     await expect(dialog.getByRole('link', {name: '[S1]', exact: true})).toBeVisible();
+    await expect(dialog.getByText('Chaos · Chaos Shared (Free Tier)')).toBeVisible();
     expect(await page.evaluate(() => window.__xss)).toBeUndefined();
     expect(await dialog.locator('script').count()).toBe(0);
 
@@ -249,7 +266,8 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await dialog.getByRole('button', {name: 'Clear conversation'}).click();
     await expect(dialog.locator('code', {hasText: 'install.sh'})).toBeHidden();
 
-    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    await settingsBtn.click();
+    await settingsPanel.getByRole('button', {name: 'Sign out'}).click();
     await expect(dialog.getByRole('button', {name: 'Sign in with Google'})).toBeVisible();
   });
 
@@ -291,7 +309,34 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     }
     await apiKeyInput.fill(testKey);
     await dialog.getByRole('button', {name: 'Connect'}).click();
-    await expect(dialog.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
+    const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+    await expect(settingsBtn).toBeVisible();
+    await expect(dialog.locator('#chaos-settings-panel')).toBeHidden();
+    await expect(dialog.getByPlaceholder('Ask Chaos anything...')).toBeVisible();
+
+    // Collapsed authenticated mobile focus trap: Shift+Tab from first focusable wraps to last, Tab from last wraps to first
+    await settingsBtn.focus();
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+    await expect(dialog.locator('textarea')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(settingsBtn).toBeFocused();
+
+    await settingsBtn.click();
+    const settingsPanel = dialog.locator('#chaos-settings-panel');
+    await expect(settingsPanel).toBeVisible();
+    await expect(settingsPanel.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
+
+    // Expanded authenticated mobile focus trap: Tab moves from panel summary into dialog content, and wraps cleanly at boundaries
+    const summaryEl = settingsPanel.locator('summary');
+    await summaryEl.focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+    await dialog.locator('textarea').focus();
+    await page.keyboard.press('Tab');
+    await expect(settingsBtn).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.locator('textarea')).toBeFocused();
 
     const storedLeak = await page.evaluate((k) => {
       const localDump = JSON.stringify(Object.entries(window.localStorage));
@@ -299,6 +344,11 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       return localDump.includes(k) || sessionDump.includes(k);
     }, testKey);
     expect(storedLeak).toBe(false);
+
+    await page.keyboard.press('Escape');
+    await expect(settingsPanel).toBeHidden();
+    await expect(dialog).toBeVisible();
+    await expect(settingsBtn).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -367,8 +417,15 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await grokInput.fill(volatileGrokKey);
     await dialog.getByRole('button', {name: 'Connect'}).click();
 
-    await expect(dialog.getByText(/xAI Grok \(Volatile Session Key\)/)).toBeVisible();
-    const modelSelect = dialog.getByLabel('Available Grok models', {exact: true});
+    const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+    await expect(settingsBtn).toBeVisible();
+    const settingsPanel = dialog.locator('#chaos-settings-panel');
+    await expect(settingsPanel).toBeHidden();
+
+    await settingsBtn.click();
+    await expect(settingsPanel).toBeVisible();
+    await expect(settingsPanel.getByText(/xAI Grok \(Volatile Session Key\)/)).toBeVisible();
+    const modelSelect = settingsPanel.getByLabel('Available Grok models', {exact: true});
     await expect(modelSelect).toHaveValue('grok-4');
 
     const {violations} = await new AxeBuilder({page})
@@ -376,7 +433,11 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       .analyze();
     expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 
-    await dialog.getByPlaceholder(/Ask grok-4/).fill('How do I run doctor?');
+    await page.keyboard.press('Escape');
+    await expect(settingsPanel).toBeHidden();
+    await expect(settingsBtn).toBeFocused();
+
+    await dialog.getByPlaceholder('Ask Chaos anything...').fill('How do I run doctor?');
     await dialog.getByRole('button', {name: 'Send'}).click();
 
     await expect(dialog.locator('code', {hasText: 'python3 .chaos-engine/install.py doctor'})).toBeVisible();
@@ -396,7 +457,8 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     }, volatileGrokKey);
     expect(storageLeak).toBe(false);
 
-    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    await settingsBtn.click();
+    await settingsPanel.getByRole('button', {name: 'Sign out'}).click();
     await expect(dialog.getByPlaceholder('xai-...')).toBeVisible();
   });
 
@@ -463,7 +525,10 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
 
     gisMode = 'ok';
     await signInBtn.click();
-    await expect(dialog.getByText(/recovered@example\.com/)).toBeVisible();
+    const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+    await expect(settingsBtn).toBeVisible();
+    await settingsBtn.click();
+    await expect(dialog.locator('#chaos-settings-panel').getByText(/recovered@example\.com/)).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -520,7 +585,10 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await page.getByRole('button', {name: /Ask Chaos/}).click();
     const dialog = page.getByRole('dialog', {name: /Chaos/});
     await dialog.getByRole('button', {name: 'Sign in with Google'}).click();
-    await expect(dialog.getByText(/csp@example\.com/)).toBeVisible();
+    const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+    await expect(settingsBtn).toBeVisible();
+    await settingsBtn.click();
+    await expect(dialog.locator('#chaos-settings-panel').getByText(/csp@example\.com/)).toBeVisible();
 
     const storageAudit = await page.evaluate((tok) => {
       const localEntries = Object.entries(window.localStorage);
@@ -535,7 +603,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
 
-    await dialog.getByRole('button', {name: 'Sign out'}).click();
+    await dialog.locator('#chaos-settings-panel').getByRole('button', {name: 'Sign out'}).click();
     const afterSignOut = await page.evaluate(() => window.sessionStorage.getItem('shafthq.chaos.google_oauth_v1'));
     expect(afterSignOut).toBeNull();
   });
@@ -590,4 +658,187 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       await context.close();
     });
   }
+
+  for (const vp of [
+    {label: 'mobile', width: 390, height: 844},
+    {label: 'desktop', width: 1280, height: 800},
+  ]) {
+    for (const theme of THEMES) {
+      test(`restored authenticated session collapses settings (>= 70% message area), toggles gear, and passes WCAG 2.2 AA (${vp.label}, ${theme}) (#1280)`, async ({page}) => {
+        await page.addInitScript(() => {
+          window.sessionStorage.setItem(
+            'shafthq.chaos.google_oauth_v1',
+            JSON.stringify({
+              accessToken: 'ya29.restored_session_token',
+              expiresAt: Date.now() + 3600_000,
+              email: 'restored@example.com',
+              quotaMode: 'user-project',
+            }),
+          );
+        });
+
+        await page.setViewportSize({width: vp.width, height: vp.height});
+        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+        await page.goto(`/?docusaurus-theme=${theme}`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+        await page.getByRole('button', {name: /Ask Chaos/}).click();
+        const dialog = page.getByRole('dialog', {name: /Chaos/});
+        await expect(dialog).toBeVisible();
+
+        const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+        await expect(settingsBtn).toBeVisible();
+        await expect(settingsBtn).toHaveAttribute('aria-expanded', 'false');
+        await expect(settingsBtn).toHaveAttribute('aria-controls', 'chaos-settings-panel');
+        await expect(dialog.locator('#chaos-settings-panel')).toBeHidden();
+        await expect(dialog.getByRole('group', {name: 'AI provider'})).toHaveCount(0);
+        await expect(dialog.getByPlaceholder('Ask Chaos anything...')).toBeVisible();
+        await expect(dialog.getByText('shared-gemini')).toHaveCount(0);
+
+        const gearBox = await settingsBtn.boundingBox();
+        expect(gearBox).not.toBeNull();
+        expect(gearBox.width).toBeGreaterThanOrEqual(44);
+        expect(gearBox.height).toBeGreaterThanOrEqual(44);
+
+        const ratio = await page.evaluate(() => {
+          const aside = document.querySelector('aside[role="dialog"][data-product="chaos"]');
+          const msgs = aside?.querySelector('[class*="messages"]');
+          if (!aside || !msgs) return 0;
+          return msgs.getBoundingClientRect().height / aside.getBoundingClientRect().height;
+        });
+        expect(ratio, `expected >= 70% vertical message area on ${vp.label}, got ${(ratio * 100).toFixed(1)}%`).toBeGreaterThanOrEqual(0.7);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        const collapsedAxe = await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+          .analyze();
+        expect(collapsedAxe.violations, JSON.stringify(collapsedAxe.violations, null, 2)).toEqual([]);
+
+        await settingsBtn.click();
+        await expect(settingsBtn).toHaveAttribute('aria-expanded', 'true');
+        const panel = dialog.locator('#chaos-settings-panel');
+        await expect(panel).toBeVisible();
+        await expect(panel.getByText(/restored@example\.com/)).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        const expandedAxe = await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+          .analyze();
+        expect(expandedAxe.violations, JSON.stringify(expandedAxe.violations, null, 2)).toEqual([]);
+
+        // Click outside popover closes settings panel while keeping dock open (hit-tested, no force)
+        await dialog.locator('textarea').click();
+        await expect(panel).toBeHidden();
+        await expect(dialog).toBeVisible();
+      });
+    }
+  }
+
+  test('320px compact viewport keeps header Settings gear inside bounds and supports provider switch + all 4 placeholder states (#1280)', async ({page}) => {
+    let releaseStream;
+    const streamGate = new Promise((resolve) => {
+      releaseStream = resolve;
+    });
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'shafthq.chaos.google_client_id_v1',
+        '1234567890-mockclient.apps.googleusercontent.com',
+      );
+      window.google = {
+        accounts: {
+          oauth2: {
+            initTokenClient(cfg) {
+              return {
+                requestAccessToken() {
+                  cfg.callback({access_token: 'ya29.placeholder_test_token', expires_in: 3600});
+                },
+              };
+            },
+          },
+        },
+      };
+    });
+    await page.route('https://openidconnect.googleapis.com/v1/userinfo', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({email: 'switch@example.com'}),
+      });
+    });
+    await page.route('**/api/gemini-proxy', async (route) => {
+      await streamGate;
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream; charset=utf-8',
+        body: 'event: status\ndata: {"phase":"reasoning"}\n\nevent: delta\ndata: {"text":"Done."}\n\nevent: done\ndata: {"model":"shared-gemini"}\n\n',
+      });
+    });
+
+    await page.setViewportSize({width: 320, height: 640});
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+
+    // State 3: Signed-out Gemini
+    const textarea = dialog.locator('textarea');
+    await expect(textarea).toHaveAttribute('placeholder', 'Sign in with Google above to start chatting...');
+
+    // State 4: Signed-out other provider
+    await dialog.getByRole('group', {name: 'AI provider'}).getByRole('button', {name: 'OpenAI'}).click();
+    await expect(textarea).toHaveAttribute('placeholder', 'Connect your OpenAI key to start chatting...');
+
+    await dialog.getByRole('group', {name: 'AI provider'}).getByRole('button', {name: 'Gemini'}).click();
+    await dialog.getByRole('button', {name: 'Sign in with Google'}).click();
+
+    // State 2: Authenticated canChat
+    await expect(textarea).toHaveAttribute('placeholder', 'Ask Chaos anything...');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+    const settingsBtn = dialog.getByRole('button', {name: 'Chaos settings'});
+    const gearBox = await settingsBtn.boundingBox();
+    expect(gearBox).not.toBeNull();
+    expect(gearBox.width).toBeGreaterThanOrEqual(44);
+    expect(gearBox.height).toBeGreaterThanOrEqual(44);
+    expect(gearBox.x + gearBox.width).toBeLessThanOrEqual(320);
+
+    // Switching to an unauthenticated provider inside settings keeps key onboarding reachable without trapping
+    await settingsBtn.click();
+    const panel = dialog.locator('#chaos-settings-panel');
+    await expect(panel).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await panel.getByRole('button', {name: 'OpenAI'}).click();
+    await expect(panel).toBeHidden();
+    await expect(dialog.getByPlaceholder('sk-proj-...')).toBeVisible();
+    await expect(textarea).toHaveAttribute('placeholder', 'Connect your OpenAI key to start chatting...');
+    await expect.poll(() => page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+
+    // Switch back to authenticated Gemini
+    await dialog.getByRole('group', {name: 'AI provider'}).getByRole('button', {name: 'Gemini'}).click();
+    await expect(settingsBtn).toBeVisible();
+    await expect(textarea).toHaveAttribute('placeholder', 'Ask Chaos anything...');
+
+    // State 1: Sending / streaming
+    await textarea.fill('How do I install ChaosEngine?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(textarea).toHaveAttribute('placeholder', 'Chaos is replying...');
+    await expect(dialog.getByText('shared-gemini')).toHaveCount(0);
+    releaseStream();
+    await expect(textarea).toHaveAttribute('placeholder', 'Ask Chaos anything...');
+    await expect(dialog.getByText('Done.')).toBeVisible();
+    await expect(dialog.getByText('Chaos · Chaos Shared (Free Tier)')).toBeVisible();
+    await expect(dialog.getByText('shared-gemini')).toHaveCount(0);
+
+    // Header actions remain within 320px even with Clear + Chaos settings + Close Chaos all rendered
+    const clearBtn = dialog.getByRole('button', {name: 'Clear conversation'});
+    await expect(clearBtn).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    for (const btn of [clearBtn, settingsBtn, dialog.getByRole('button', {name: 'Close Chaos'})]) {
+      const box = await btn.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
