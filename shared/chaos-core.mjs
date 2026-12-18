@@ -144,6 +144,30 @@ export function validateChaosRequest(payload) {
   };
 }
 
+/**
+ * Filter, cap, and user-anchor conversation history for Gemini/provider payloads.
+ * @param {Array<{ role?: string, text?: string, isError?: boolean }>} turns
+ * @param {number} [maxTurns=8]
+ * @returns {Array<{ role: 'user' | 'model', text: string }>}
+ */
+export function buildChaosHistory(turns, maxTurns = 8) {
+  if (!Array.isArray(turns)) return [];
+  const cap = Number.isInteger(maxTurns) && maxTurns > 0 ? maxTurns : 8;
+  const recent = turns
+    .filter(
+      (t) =>
+        t &&
+        !t.isError &&
+        (t.role === 'user' || t.role === 'model') &&
+        typeof t.text === 'string' &&
+        t.text.trim().length > 0,
+    )
+    .slice(-cap);
+  const firstUserIndex = recent.findIndex((t) => t.role === 'user');
+  if (firstUserIndex < 0) return [];
+  return recent.slice(firstUserIndex).map((t) => ({ role: t.role, text: t.text }));
+}
+
 export function validateLlmProxyRequest(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return { ok: false, status: 400, error: 'Request body must be a JSON object.' };

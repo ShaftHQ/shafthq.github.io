@@ -47,9 +47,6 @@ jobs:
       - name: Chat history unit tests
         run: yarn test:history
 
-      - name: Brand manifest integrity
-        run: node scripts/verify_brand_manifest.mjs
-
       - name: Type check
         run: yarn typecheck
 
@@ -65,6 +62,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
+
+      - name: Post-build SEO and AI visibility assertions
+        run: yarn test:seo:built
 
       - name: Web performance budgets
         run: yarn test:web-budgets

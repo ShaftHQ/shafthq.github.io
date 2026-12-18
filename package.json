@@ -24,6 +24,7 @@
     "test:security": "node tests/security-regressions.test.js && node tests/codeql-sink-guards.test.mjs",
     "test:history": "node tests/chat-history.test.js",
     "test:homepage": "node scripts/verify_brand_manifest.mjs && node tests/homepage-performance.test.js && node tests/project-signals.test.mjs && node tests/seo-ai-visibility.test.js && node tests/community-logo-files.test.js",
+    "test:seo:built": "node tests/seo-ai-visibility.test.js --require-build",
     "test:project-generator": "node tests/project-generator-maturity.test.js && node tests/project-generator.test.mjs",
     "test:docs": "node tests/whats-new-catalog.test.js && node tests/docs-loader.test.js && node tests/cloudflare-autobot.test.js && node tests/enhanced-instruction.test.js && node tests/properties-catalog.test.js && node tests/generate-properties-catalog-regex.test.js && node tests/properties-list-coverage.test.js && node tests/user-guide-parity.test.js && node tests/release-sync.test.mjs && npm run test:cli-parity && node tests/ocr-docs-release-contract.test.js && node tests/android-infrastructure-docs.test.js && node tests/playwright-infrastructure-docs.test.js && node tests/remaining-setup-infrastructure-docs.test.js && node tests/docs-quality.test.js && node tests/design-contrast.test.js && node tests/faicon-props.test.mjs && node scripts/check-doc-duplicates.mjs",
     "test:cli-parity": "node scripts/check-cli-parity.mjs && node tests/cli-parity.test.mjs",
@@ -118,6 +119,6 @@
     ]
   },
   "engines": {
-    "node": ">=18.0"
+    "node": "^20.0.0 || >=22.0.0"
   }
 }

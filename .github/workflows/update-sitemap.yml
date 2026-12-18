@@ -41,7 +41,7 @@ jobs:
         run: cp build/sitemap.xml static/sitemap.xml
 
       - name: Validate sitemap XML
-        run: python -c "import xml.etree.ElementTree as ET; ET.parse('static/sitemap.xml')"
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('static/sitemap.xml')"
 
       - name: Commit and push sitemap update
         run: |

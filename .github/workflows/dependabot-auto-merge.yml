@@ -1,19 +1,23 @@
 name: Dependabot auto-merge
 
 # Arms Dependabot pull requests for auto-merge once required checks pass.
-# Uses pull_request_target so GITHUB_TOKEN can write (Dependabot pull_request
-# tokens are read-only); never checks out or executes PR code.
+# Uses workflow_run on "PR Build Gate" (plus schedule + workflow_dispatch) so
+# GITHUB_TOKEN can write in base-branch context; never checks out or executes
+# PR code and never interpolates untrusted PR fields (#1294: the previous
+# target trigger fails with startup_failure / jobs: [] under org policy since
+# 2026-12-03).
 #
 # allow_auto_merge alone does not merge anything — this workflow must call
 # `gh pr merge --auto`. schedule + workflow_dispatch re-arm if auto-merge is
 # cleared (for example after a force-push or while the branch was BEHIND under
-# strict required status checks). Schedule/dispatch skips drafts and
-# CONFLICTING PRs and soft-fails per PR (::warning, exit 0) so one unarmable
-# PR cannot spam ~72 red runs/day.
+# strict required status checks). Re-arming skips drafts and CONFLICTING PRs
+# and soft-fails per PR (::warning, exit 0) so one unarmable PR cannot spam
+# ~72 red runs/day.
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: ["PR Build Gate"]
+    types: [completed]
   schedule:
     - cron: '*/20 * * * *'
   workflow_dispatch: {}
@@ -23,45 +27,24 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: dependabot-auto-merge-${{ github.event.pull_request.number || 'rearm' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
+  group: dependabot-auto-merge-${{ github.event.workflow_run.id || 'rearm' }}
+  cancel-in-progress: false
 
 jobs:
   enable-auto-merge:
     name: Enable Dependabot auto-merge
-    # The job always runs. A job-level if skips the check on human pull requests,
-    # and a skipped check is not a successful merge gate. The step conditions
-    # still arm auto-merge only for Dependabot.
+    # Not a required status check on master (only Docs Build is required), so
+    # skip non-PR or failed workflow_run completions to avoid pointless runs.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (
+        github.event.workflow_run.event == 'pull_request'
+        && github.event.workflow_run.conclusion == 'success'
+      )
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
-      - name: Leave human pull requests unarmed
-        if: >-
-          github.event_name == 'pull_request_target'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-        run: echo "This pull request is not from Dependabot. Auto-merge stays unarmed."
-
-      - name: Enable auto-merge (this PR)
-        if: >-
-          github.event_name == 'pull_request_target'
-          && github.event.pull_request.user.login == 'dependabot[bot]'
-          && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        # Repo allows merge commits only (no squash/rebase).
-        run: |
-          set -euo pipefail
-          gh pr merge --auto --merge "$PR_URL"
-          state="$(gh pr view "$PR_URL" --json state,autoMergeRequest,mergeStateStatus)"
-          echo "post-arm: $state"
-          echo "$state" | jq -e '
-            .autoMergeRequest != null
-            or .state != "OPEN"
-          ' >/dev/null
-
       - name: Re-arm open Dependabot PRs
-        if: github.event_name != 'pull_request_target'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
