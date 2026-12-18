@@ -185,6 +185,22 @@ for (const entry of lockedPackages(lockText, 'css-what')) {
   console.log(`css-what ${entry.version} >= ${cssWhatFloor}`);
 }
 
+const tinypoolFloor = '2.1.2';
+for (const pin of [packageJson.resolutions.tinypool, packageJson.overrides.tinypool]) {
+  const floor = String(pin).replace(/^[^\d]*/, '');
+  assert.ok(
+    compareSemver(floor, tinypoolFloor) >= 0,
+    `tinypool pin ${pin} must be at least ${tinypoolFloor}`,
+  );
+}
+for (const entry of lockedPackages(lockText, 'tinypool')) {
+  assert.ok(
+    compareSemver(entry.version, tinypoolFloor) >= 0,
+    `installed tinypool ${entry.version} (${entry.requests.join(', ')}) must be >= ${tinypoolFloor}`,
+  );
+  console.log(`tinypool ${entry.version} >= ${tinypoolFloor}`);
+}
+
 const docusaurusConfigText = fs.readFileSync(path.join(repoRoot, 'docusaurus.config.js'), 'utf8');
 const chaosSessionText = fs.readFileSync(
   path.join(repoRoot, 'src', 'components', 'Chaos', 'useChaosGoogleSession.ts'),
