@@ -149,7 +149,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     }
   });
 
-  test('Google OAuth sign-in discovers user quota project, lists available Gemini models, and streams from user quota', async ({context, page}) => {
+  test('Google OAuth sign-in uses identity-only scopes and streams via shared /api/gemini-proxy', async ({context, page}) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const capturedHeaders = [];
     const capturedUrls = [];
@@ -163,6 +163,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
         accounts: {
           oauth2: {
             initTokenClient(cfg) {
+              window.__capturedOAuthScope = cfg.scope;
               return {
                 requestAccessToken() {
                   cfg.callback({access_token: 'ya29.mock_user_oauth_token', expires_in: 3600});
@@ -181,60 +182,22 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({email: 'engineer@example.com'}),
+        body: JSON.stringify({sub: 'user-42', email: 'engineer@example.com'}),
       });
     });
 
-    await page.route('https://cloudresourcemanager.googleapis.com/v1/projects**', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          projects: [
-            {projectId: 'gen-lang-client-424242', name: 'Generative Language Client', lifecycleState: 'ACTIVE'},
-          ],
-        }),
-      });
-    });
-
-    await page.route('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', async (route) => {
-      capturedHeaders.push(route.request().headers());
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          models: [
-            {
-              name: 'models/gemini-3-flash',
-              displayName: 'Gemini 3 Flash',
-              supportedGenerationMethods: ['generateContent'],
-              outputTokenLimit: 65536,
-              thinking: true,
-            },
-            {
-              name: 'models/gemini-2.5-pro',
-              displayName: 'Gemini 2.5 Pro',
-              supportedGenerationMethods: ['generateContent'],
-              outputTokenLimit: 65536,
-              thinking: true,
-            },
-            {
-              name: 'models/gemini-embedding-001',
-              displayName: 'Gemini Embedding',
-              supportedGenerationMethods: ['embedContent'],
-            },
-          ],
-        }),
-      });
-    });
-
-    await page.route('https://generativelanguage.googleapis.com/v1beta/models/*:streamGenerateContent**', async (route) => {
+    await page.route('**/api/gemini-proxy', async (route) => {
       capturedUrls.push(route.request().url());
       capturedHeaders.push(route.request().headers());
       const sse = [
-        'data: ' + JSON.stringify({candidates: [{content: {parts: [{thought: true, text: 'hidden thought'}]}}]}),
+        'event: status',
+        'data: {"phase":"reasoning"}',
         '',
-        'data: ' + JSON.stringify({candidates: [{content: {parts: [{text: 'Install ChaosEngine with `install.sh` [S1]. <script>window.__xss=1</script>'}]}}]}),
+        'event: delta',
+        'data: ' + JSON.stringify({text: 'Install ChaosEngine with `install.sh` [S1]. <script>window.__xss=1</script>'}),
+        '',
+        'event: done',
+        'data: {"model":"gemini-2.5-flash","citedRefs":["S1"],"grounded":true}',
         '',
       ].join('\n');
       await route.fulfill({
@@ -253,14 +216,14 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
 
     await dialog.getByRole('button', {name: 'Sign in with Google'}).click();
     await expect(dialog.getByText(/engineer@example\.com/)).toBeVisible();
+    await expect(dialog.getByText(/Shared free tier/)).toBeVisible();
+
+    expect(await page.evaluate(() => window.__capturedOAuthScope)).toBe('openid email profile');
 
     const modelSelect = dialog.getByLabel('Available Gemini models', {exact: true});
-    await expect(modelSelect).toHaveValue('gemini-3-flash');
-    const optionValues = await modelSelect.locator('option').evaluateAll((opts) => opts.map((o) => o.value));
-    expect(optionValues).toEqual(['gemini-3-flash', 'gemini-2.5-pro']);
+    await expect(modelSelect).toHaveValue('shared-gemini');
 
-    await modelSelect.selectOption('gemini-2.5-pro');
-    await dialog.getByPlaceholder(/Ask gemini-2\.5-pro/).fill('How do I install ChaosEngine?');
+    await dialog.getByPlaceholder(/Ask shared-gemini/).fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
 
     await expect(dialog.locator('code', {hasText: 'install.sh'})).toBeVisible();
@@ -272,25 +235,16 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog.getByRole('button', {name: 'Copied'})).toBeVisible();
     await expect(dialog.getByText('Copied agent prompt to clipboard.')).toBeAttached();
 
-    expect(capturedUrls[0]).toContain('/models/gemini-2.5-pro:streamGenerateContent');
+    expect(capturedUrls[0]).toContain('/api/gemini-proxy');
     for (const h of capturedHeaders) {
       expect(h.authorization).toBe('Bearer ya29.mock_user_oauth_token');
-      expect(h['x-goog-user-project']).toBe('gen-lang-client-424242');
+      expect(h['x-goog-user-project']).toBeUndefined();
     }
 
     const {violations} = await new AxeBuilder({page})
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
       .analyze();
     expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-
-    await dialog.getByRole('button', {name: 'Change project'}).click();
-    const projectInput = dialog.getByPlaceholder('gen-lang-client-0123456789');
-    await expect(projectInput).toBeVisible();
-    await projectInput.fill('');
-    await dialog.getByRole('button', {name: 'Cancel project'}).click();
-    await expect(projectInput).toBeHidden();
-    await expect(dialog.getByText(/gen-lang-client-424242/)).toBeVisible();
-    await expect(dialog.getByPlaceholder(/Ask gemini-2\.5-pro/)).toBeEnabled();
 
     await dialog.getByRole('button', {name: 'Clear conversation'}).click();
     await expect(dialog.locator('code', {hasText: 'install.sh'})).toBeHidden();
