@@ -1,8 +1,9 @@
 import {
+  SHARED_FREE_TIER_GEMINI_MODELS,
   validateChaosRequest,
   validateLlmProxyRequest,
   retrieveChaosEvidence,
-  buildGemini4Payload,
+  buildSharedGeminiCandidatePayload,
   buildProviderChatPayload,
   filterAndRankProviderModels,
   extractNonThoughtTextFromCandidate,
@@ -18,7 +19,10 @@ const ALLOWED_PROD_ORIGINS = new Set([
   'https://shaft-engine.mohab-mohieeldeen.workers.dev',
   'https://shafthq.github.io',
 ]);
-const FALLBACK_UPSTREAM_MODEL = 'gemini-2.5-flash';
+const RETRYABLE_GEMINI_STATUSES = new Set([400, 403, 404, 408, 429, 500, 502, 503, 504]);
+const GEMINI_ATTEMPT_TIMEOUT_MS = 12_000;
+const SHARED_GEMINI_ALL_LIMITED_MSG =
+  'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.';
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;
 const ipWindows = new Map();
@@ -401,48 +405,127 @@ export default {
       const indexData = await loadIndex(request.url, env);
       const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
       const sources = retrieveChaosEvidence(chunks, validated.value);
-      let { model, body } = buildGemini4Payload({ request: validated.value, sources });
 
       const buildUpstreamHeaders = () => {
         const h = { 'Content-Type': 'application/json' };
         if (useUserProjectBearer) {
           h.Authorization = bearerAuth;
           h['x-goog-user-project'] = userProject;
+        } else {
+          h['x-goog-api-key'] = env.GEMINI_API_KEY;
         }
         return h;
       };
 
-      const callUpstream = (targetModel, targetBody) => {
-        const keyParam = useUserProjectBearer ? '' : `&key=${env.GEMINI_API_KEY}`;
-        return fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse${keyParam}`,
-          {
-            method: 'POST',
-            headers: buildUpstreamHeaders(),
-            body: JSON.stringify(targetBody),
-          },
-        );
+      const callUpstream = (targetModel, targetBody) =>
+        fetch(`https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse`, {
+          method: 'POST',
+          headers: buildUpstreamHeaders(),
+          body: JSON.stringify(targetBody),
+          signal:
+            typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+              ? AbortSignal.timeout(GEMINI_ATTEMPT_TIMEOUT_MS)
+              : undefined,
+        });
+
+      const extractScrubbedUpstreamError = async (res) => {
+        const rawText = await res.clone().text().catch(() => '');
+        let detail = rawText;
+        try {
+          const parsed = JSON.parse(rawText);
+          if (typeof parsed?.error?.message === 'string' && parsed.error.message) {
+            detail = parsed.error.message;
+          }
+        } catch {
+          /* plain text or empty */
+        }
+        const clean = scrubSecret(scrubSecret(detail, env?.GEMINI_API_KEY), bearerAuth).trim();
+        return clean.slice(0, 200);
       };
 
-      let upstream = await callUpstream(model, body);
-      if (upstream.status === 404 && model !== FALLBACK_UPSTREAM_MODEL) {
-        await upstream.body?.cancel();
-        model = FALLBACK_UPSTREAM_MODEL;
-        const fallbackBody = {
-          systemInstruction: body.systemInstruction,
-          contents: body.contents,
-          generationConfig: { maxOutputTokens: 8192 },
-        };
-        upstream = await callUpstream(model, fallbackBody);
+      let upstream = null;
+      let model = SHARED_FREE_TIER_GEMINI_MODELS[0];
+      let saw429 = false;
+      let lastStatus = 502;
+      let lastErrDetail = '';
+      const failedAttempts = [];
+
+      for (const candidateModel of SHARED_FREE_TIER_GEMINI_MODELS) {
+        let candidate = buildSharedGeminiCandidatePayload({
+          modelId: candidateModel,
+          request: validated.value,
+          sources,
+        });
+
+        let res;
+        try {
+          res = await callUpstream(candidate.model, candidate.body);
+        } catch (err) {
+          lastStatus = 504;
+          lastErrDetail = scrubSecret(
+            scrubSecret(err instanceof Error ? err.message : 'Upstream timeout', env?.GEMINI_API_KEY),
+            bearerAuth,
+          ).slice(0, 120);
+          failedAttempts.push(`${candidate.model}:timeout`);
+          continue;
+        }
+
+        if (res.status === 400 && candidate.body.generationConfig?.thinkingConfig) {
+          const errText = await res.clone().text().catch(() => '');
+          if (/thinkingConfig|thinkingLevel/i.test(errText)) {
+            await res.body?.cancel().catch(() => {});
+            candidate = buildSharedGeminiCandidatePayload({
+              modelId: candidateModel,
+              request: validated.value,
+              sources,
+              stripThinking: true,
+            });
+            try {
+              res = await callUpstream(candidate.model, candidate.body);
+            } catch (err) {
+              lastStatus = 504;
+              lastErrDetail = scrubSecret(
+                scrubSecret(err instanceof Error ? err.message : 'Upstream timeout', env?.GEMINI_API_KEY),
+                bearerAuth,
+              ).slice(0, 120);
+              failedAttempts.push(`${candidate.model}:timeout`);
+              continue;
+            }
+          }
+        }
+
+        if (res.ok && res.body) {
+          upstream = res;
+          model = candidate.model;
+          break;
+        }
+
+        lastStatus = res.status || 502;
+        if (res.status === 429) saw429 = true;
+        const snippet = await extractScrubbedUpstreamError(res);
+        if (snippet) lastErrDetail = snippet;
+        failedAttempts.push(`${candidate.model}:${lastStatus}`);
+        await res.body?.cancel().catch(() => {});
+
+        if (res.status === 401) break;
+        if (RETRYABLE_GEMINI_STATUSES.has(res.status)) continue;
+        break;
       }
 
-      if (!upstream.ok || !upstream.body) {
-        const status = upstream.status === 401 || upstream.status === 403 || upstream.status === 429 ? upstream.status : 502;
+      if (!upstream || !upstream.body) {
+        const status = saw429 ? 429 : lastStatus === 401 || lastStatus === 403 ? lastStatus : 502;
         const msg =
-          upstream.status === 429 && !useUserProjectBearer
-            ? 'Shared free daily Gemini quota reached. Add your own free Google AI Studio key in Advanced settings to continue.'
-            : `Upstream model HTTP ${upstream.status}`;
-        return jsonApiResponse({ error: msg }, status, headers);
+          status === 429 && !useUserProjectBearer
+            ? SHARED_GEMINI_ALL_LIMITED_MSG
+            : `Upstream model HTTP ${lastStatus}${lastErrDetail ? `: ${lastErrDetail}` : ''}`;
+        return jsonApiResponse(
+          {
+            error: msg,
+            ...(failedAttempts.length > 0 ? { detail: `${failedAttempts.join(', ')}${lastErrDetail ? ` (${lastErrDetail})` : ''}` } : {}),
+          },
+          status,
+          headers,
+        );
       }
 
       const encoder = new TextEncoder();
@@ -450,6 +533,32 @@ export default {
       let fullAnswer = '';
       let sseBuffer = '';
 
+      const processGeminiSseLine = (line, controller) => {
+        if (!line.startsWith('data:')) return;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === '[DONE]') return;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          if (typeof parsed?.error?.message === 'string' && parsed.error.message) {
+            const safeErr = scrubSecret(scrubSecret(parsed.error.message, env?.GEMINI_API_KEY), bearerAuth);
+            controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: safeErr })}\n\n`));
+            return;
+          }
+          const candidate = parsed?.candidates?.[0];
+          const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
+          if (sawThought && !visibleText) {
+            controller.enqueue(encoder.encode('event: status\ndata: {"phase":"reasoning"}\n\n'));
+          }
+          if (visibleText) {
+            fullAnswer += visibleText;
+            controller.enqueue(encoder.encode(`event: delta\ndata: ${JSON.stringify({ text: visibleText })}\n\n`));
+          }
+        } catch {
+          // Ignore partial non-JSON keepalive comments
+        }
+      };
+
+      let streamErrored = false;
       const stream = new TransformStream({
         start(controller) {
           const publicSources = sources.map(({ text, ...meta }) => ({ ...meta, excerpt: text.slice(0, 220) }));
@@ -461,27 +570,19 @@ export default {
           sseBuffer += decoder.decode(chunk, { stream: true });
           const lines = sseBuffer.split('\n');
           sseBuffer = lines.pop() || '';
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            const jsonStr = line.slice(5).trim();
-            if (!jsonStr || jsonStr === '[DONE]') continue;
-            try {
-              const parsed = JSON.parse(jsonStr);
-              const candidate = parsed?.candidates?.[0];
-              const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
-              if (sawThought && !visibleText) {
-                controller.enqueue(encoder.encode(`event: status\ndata: {"phase":"reasoning"}\n\n`));
-              }
-              if (visibleText) {
-                fullAnswer += visibleText;
-                controller.enqueue(encoder.encode(`event: delta\ndata: ${JSON.stringify({ text: visibleText })}\n\n`));
-              }
-            } catch {
-              // Ignore partial non-JSON keepalive comments
-            }
-          }
+          for (const line of lines) processGeminiSseLine(line.trim(), controller);
         },
         flush(controller) {
+          sseBuffer += decoder.decode();
+          if (sseBuffer.trim()) {
+            for (const line of sseBuffer.split('\n')) processGeminiSseLine(line.trim(), controller);
+          }
+          if (streamErrored) {
+            controller.enqueue(
+              encoder.encode('event: error\ndata: {"error":"Upstream stream interrupted. Please retry."}\n\n'),
+            );
+            return;
+          }
           const validRefs = new Set(sources.map((s) => s.ref));
           const citedRefs = Array.from(new Set(fullAnswer.match(/S\d+/g) || [])).filter((r) => validRefs.has(r));
           controller.enqueue(
@@ -492,7 +593,33 @@ export default {
         },
       });
 
-      upstream.body.pipeTo(stream.writable).catch(() => {});
+      (async () => {
+        const reader = upstream.body.getReader();
+        const writer = stream.writable.getWriter();
+        let readerDone = false;
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) {
+              readerDone = true;
+              break;
+            }
+            if (value) await writer.write(value);
+          }
+        } catch {
+          streamErrored = true;
+        } finally {
+          if (!readerDone) {
+            await reader.cancel().catch(() => {});
+          }
+          try {
+            await writer.close();
+          } catch {
+            /* writable already closed */
+          }
+        }
+      })();
+
       return new Response(stream.readable, {
         status: 200,
         headers: {

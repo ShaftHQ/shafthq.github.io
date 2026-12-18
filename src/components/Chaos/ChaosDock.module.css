@@ -158,7 +158,7 @@
 .handoffBtn:hover,
 .closeBtn:hover,
 .starterBtn:hover,
-.sourceChip:hover {
+.refsSummary:hover {
   border-color: var(--b-accent);
   color: var(--b-accent);
 }
@@ -232,19 +232,49 @@
 .turnBodyMarkdown td { padding: 0.35rem 0.5rem; border: 1px solid var(--b-line); text-align: start; }
 .turnBodyMarkdown blockquote { padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--b-accent); color: var(--b-muted); }
 .turnBodyMarkdown a { color: var(--b-accent); font-weight: 600; text-decoration: underline; }
-.sourceList { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.55rem; }
-.sourceChip {
+.turnFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--b-line);
+}
+.refsDropdown { flex: 1 1 11rem; min-width: 0; }
+.refsSummary {
+  display: list-item;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--b-fg);
+  cursor: pointer;
+}
+.refsList {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.refsItem { min-width: 0; }
+.refsLink {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  max-width: 100%;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.25rem;
   font-size: 0.78rem;
-  padding: 0.4rem 0.65rem;
-  border-radius: 6px;
-  border: 1px solid var(--b-accent);
   color: var(--b-accent);
+  text-decoration: underline;
   overflow-wrap: anywhere;
-  text-decoration: none;
+}
+.turnFooter .handoffBtn {
+  min-height: 2rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.76rem;
 }
 .statusLine { font-size: 0.8rem; color: var(--b-muted); }
 .composer { border-top: 1px solid var(--b-line); border-bottom: none; }

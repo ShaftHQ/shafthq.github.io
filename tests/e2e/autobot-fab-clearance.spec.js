@@ -1034,4 +1034,273 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       await expect.poll(async () => dialog.evaluate((el) => el.style.getPropertyValue('--kb-offset'))).toBe('');
     });
   }
+
+  test('ChaosDock suppresses references while streaming or on HTTP 429/500 errors and aborts stalled streams at 45s (#1291)', async ({page}) => {
+    let releaseInflightStream;
+    const inflightGate = new Promise((resolve) => {
+      releaseInflightStream = resolve;
+    });
+    let proxyMode = 'inflight';
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem(
+        'shafthq.chaos.google_oauth_v1',
+        JSON.stringify({
+          accessToken: 'ya29.stream_gate_token',
+          expiresAt: Date.now() + 3600_000,
+          email: 'stream@example.com',
+          quotaMode: 'user-project',
+        }),
+      );
+    });
+
+    await page.route('**/chaos-index.json', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'ce-q1',
+            product: 'chaosengine',
+            surface: 'cli',
+            status: 'current',
+            title: 'Quickstart',
+            heading: 'Unix Install',
+            route: '/chaos/install/quickstart',
+            anchor: 'unix',
+            mdUrl: '/md/chaos/install/quickstart.md',
+            keywords: ['install', 'chaosengine'],
+            text: 'Run install.sh on Unix.',
+          },
+        ]),
+      });
+    });
+
+    await page.route('**/api/gemini-proxy', async (route) => {
+      if (proxyMode === 'inflight') {
+        await inflightGate;
+        await route.fulfill({
+          status: 200,
+          contentType: 'text/event-stream; charset=utf-8',
+          body: 'event: delta\ndata: {"text":"Install via [S1]."}\n\nevent: done\ndata: {"model":"gemini-4-hydrogen"}\n\n',
+        });
+        return;
+      }
+      if (proxyMode === '429') {
+        await route.fulfill({
+          status: 429,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            error:
+              'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.',
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({error: 'Internal upstream error'}),
+      });
+    });
+
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    const textarea = dialog.getByPlaceholder('Ask Chaos anything...');
+
+    // 1. In-flight streaming state must show zero References dropdowns or Copy buttons
+    await textarea.fill('How do I install ChaosEngine?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
+    await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(0);
+    await expect(dialog.getByRole('button', {name: 'Copy as Agent Prompt'})).toHaveCount(0);
+    releaseInflightStream();
+    await expect(dialog.locator('summary', {hasText: 'References (1)'})).toBeVisible();
+
+    // 2. HTTP 429 error turn must show zero references
+    proxyMode = '429';
+    await textarea.fill('How do I install ChaosEngine?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/All shared free-tier Gemini models are temporarily busy/)).toBeVisible();
+    await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
+
+    // 3. HTTP 500 error turn must show zero references
+    proxyMode = '500';
+    await textarea.fill('How do I install ChaosEngine?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/Gemini request failed: Internal upstream error/)).toBeVisible();
+    await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
+
+    // 4. Client 45_000 ms stream inactivity watchdog surfaces clear timeout error with zero references
+    await page.clock.install();
+    await page.unroute('**/api/gemini-proxy');
+    await page.route('**/api/gemini-proxy', async () => {
+      // Intentionally leave request pending indefinitely to trigger 45s watchdog
+    });
+    await textarea.fill('How do I install ChaosEngine?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
+    await page.clock.runFor(45_100);
+    await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toBeVisible();
+    await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
+  });
+
+  for (const vp of [
+    {label: 'mobile', width: 390, height: 844},
+    {label: 'desktop', width: 1280, height: 800},
+  ]) {
+    test(`completed ChaosDock turn renders collapsed deduplicated References (N) dropdown, keyboard-expands, keeps inline [S1] links, and passes WCAG 2.2 AA (${vp.label}) (#1291)`, async ({page}) => {
+      await page.addInitScript(() => {
+        window.sessionStorage.setItem(
+          'shafthq.chaos.google_oauth_v1',
+          JSON.stringify({
+            accessToken: 'ya29.compact_refs_token',
+            expiresAt: Date.now() + 3600_000,
+            email: 'refs@example.com',
+            quotaMode: 'user-project',
+          }),
+        );
+      });
+
+      await page.route('**/chaos-index.json', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([
+            {
+              id: 'ce-q1',
+              product: 'chaosengine',
+              surface: 'cli',
+              status: 'current',
+              title: 'Quickstart',
+              heading: 'Unix Install',
+              route: '/chaos/install/quickstart',
+              anchor: 'unix',
+              mdUrl: '/md/chaos/install/quickstart.md',
+              keywords: ['install', 'chaosengine', 'doctor'],
+              text: 'Install on Unix via install.sh.',
+            },
+            {
+              id: 'ce-q2',
+              product: 'chaosengine',
+              surface: 'cli',
+              status: 'current',
+              title: 'Quickstart',
+              heading: 'Windows Install',
+              route: '/chaos/install/quickstart',
+              anchor: 'windows',
+              mdUrl: '/md/chaos/install/quickstart.md',
+              keywords: ['install', 'chaosengine', 'doctor'],
+              text: 'Install on Windows via install.ps1.',
+            },
+            {
+              id: 'sh-d1',
+              product: 'shaft_engine',
+              surface: 'cli',
+              status: 'current',
+              title: 'SHAFT Doctor',
+              heading: 'CLI Check',
+              route: '/shaft/guides/doctor',
+              anchor: 'cli',
+              mdUrl: '/md/shaft/guides/doctor.md',
+              keywords: ['install', 'chaosengine', 'doctor'],
+              text: 'Verify SHAFT environment with shaft-cli doctor.',
+            },
+          ]),
+        });
+      });
+
+      await page.route('**/api/gemini-proxy', async (route) => {
+        const sse = [
+          'event: sources',
+          'data: ' +
+            JSON.stringify({
+              model: 'gemini-4-hydrogen',
+              sources: [
+                {
+                  ref: 'S1',
+                  product: 'chaosengine',
+                  title: 'Quickstart',
+                  heading: 'Unix Install',
+                  url: '/chaos/install/quickstart#unix',
+                  mdUrl: '/md/chaos/install/quickstart.md',
+                },
+                {
+                  ref: 'S2',
+                  product: 'chaosengine',
+                  title: 'Quickstart',
+                  heading: 'Windows Install',
+                  url: '/chaos/install/quickstart#windows',
+                  mdUrl: '/md/chaos/install/quickstart.md',
+                },
+                {
+                  ref: 'S3',
+                  product: 'shaft_engine',
+                  title: 'SHAFT Doctor',
+                  heading: 'CLI Check',
+                  url: '/shaft/guides/doctor#cli',
+                  mdUrl: '/md/shaft/guides/doctor.md',
+                },
+              ],
+            }),
+          '',
+          'event: delta',
+          'data: ' + JSON.stringify({text: 'Install on Unix [S1] or Windows [S2], then check SHAFT [S3].'}),
+          '',
+          'event: done',
+          'data: {"model":"gemini-4-hydrogen","citedRefs":["S1","S2","S3"],"grounded":true}',
+          '',
+        ].join('\n');
+        await route.fulfill({
+          status: 200,
+          contentType: 'text/event-stream; charset=utf-8',
+          body: sse,
+        });
+      });
+
+      await page.setViewportSize({width: vp.width, height: vp.height});
+      await page.goto('/');
+      await page.getByRole('button', {name: /Ask Chaos/}).click();
+      const dialog = page.getByRole('dialog', {name: /Chaos/});
+
+      await dialog.getByPlaceholder('Ask Chaos anything...').fill('How do I install ChaosEngine and run doctor?');
+      await dialog.getByRole('button', {name: 'Send'}).click();
+
+      // Inline [S1] markdown citation remains clickable
+      const inlineLink = dialog.getByRole('link', {name: '[S1]', exact: true});
+      await expect(inlineLink).toBeVisible();
+      await expect(inlineLink).toHaveAttribute('href', '/chaos/install/quickstart#unix');
+
+      // S1 and S2 share /chaos/install/quickstart, so deduplicated count is 2
+      const summary = dialog.locator('summary', {hasText: 'References (2)'});
+      await expect(summary).toBeVisible();
+      const details = summary.locator('..');
+      await expect(details).not.toHaveAttribute('open', '');
+      await expect(details.locator('ul')).toBeHidden();
+      await expect(dialog.getByRole('button', {name: 'Copy as Agent Prompt'})).toBeVisible();
+
+      const collapsedAxe = await new AxeBuilder({page})
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+        .analyze();
+      expect(collapsedAxe.violations, JSON.stringify(collapsedAxe.violations, null, 2)).toEqual([]);
+
+      // Keyboard Enter expands dropdown and exposes clickable deduplicated links
+      await summary.focus();
+      await page.keyboard.press('Enter');
+      await expect(details).toHaveAttribute('open', '');
+      const refLinks = details.locator('ul a');
+      await expect(refLinks).toHaveCount(2);
+      await expect(refLinks.nth(0)).toHaveText('[S1] ChaosEngine · Quickstart');
+      await expect(refLinks.nth(0)).toHaveAttribute('href', '/chaos/install/quickstart#unix');
+      await expect(refLinks.nth(1)).toHaveText('[S3] SHAFT · SHAFT Doctor');
+      await expect(refLinks.nth(1)).toHaveAttribute('href', '/shaft/guides/doctor#cli');
+
+      const expandedAxe = await new AxeBuilder({page})
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+        .analyze();
+      expect(expandedAxe.violations, JSON.stringify(expandedAxe.violations, null, 2)).toEqual([]);
+    });
+  }
 });
