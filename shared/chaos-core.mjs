@@ -147,6 +147,9 @@ export function validateChaosRequest(payload) {
     return { ok: false, status: 400, error: 'Field "message" must be a non-empty string <= 2000 characters.' };
   }
 
+  if (payload.history !== undefined && payload.history !== null && !Array.isArray(payload.history)) {
+    return { ok: false, status: 400, error: 'Field "history" must be an array.' };
+  }
   const history = Array.isArray(payload.history) ? payload.history : [];
   if (history.length > MAX_HISTORY_TURNS) {
     return { ok: false, status: 400, error: `Field "history" cannot exceed ${MAX_HISTORY_TURNS} turns.` };
@@ -276,6 +279,37 @@ function tokenizeQuery(query) {
   return (String(query || '').toLowerCase().match(/[a-z0-9_.:/-]{2,}/g) || []).slice(0, 32);
 }
 
+// Shallow-identity cache (title, heading, text, keywords ref + length) to avoid per-query lowercasing.
+const chunkPrepCache = new WeakMap();
+
+function getPreparedChunk(chunk) {
+  const kw = Array.isArray(chunk.keywords) ? chunk.keywords : [];
+  const cached = chunkPrepCache.get(chunk);
+  if (
+    cached &&
+    cached.title === chunk.title &&
+    cached.heading === chunk.heading &&
+    cached.text === chunk.text &&
+    cached.keywords === chunk.keywords &&
+    cached.keywordsLen === kw.length
+  ) {
+    return cached;
+  }
+  const prepared = {
+    title: chunk.title,
+    heading: chunk.heading,
+    text: chunk.text,
+    keywords: chunk.keywords,
+    keywordsLen: kw.length,
+    titleLow: String(chunk.title || '').toLowerCase(),
+    headLow: String(chunk.heading || '').toLowerCase(),
+    textLow: String(chunk.text || '').toLowerCase(),
+    kwSet: new Set(kw.map((k) => String(k).toLowerCase())),
+  };
+  chunkPrepCache.set(chunk, prepared);
+  return prepared;
+}
+
 export function retrieveChaosEvidence(chunks, { message, currentRoute = '/', productScope = 'auto', topK = 8 }) {
   const activeChunks = (Array.isArray(chunks) ? chunks : []).filter((c) => c && c.status !== 'deprecated');
   const tokens = tokenizeQuery(message);
@@ -290,10 +324,7 @@ export function retrieveChaosEvidence(chunks, { message, currentRoute = '/', pro
   const isAmbiguous = AMBIGUOUS_SHARED_TERMS.test(message) && !hasChaosSignal && !hasShaftSignal;
 
   const scored = activeChunks.map((chunk) => {
-    const titleLow = String(chunk.title || '').toLowerCase();
-    const headLow = String(chunk.heading || '').toLowerCase();
-    const textLow = String(chunk.text || '').toLowerCase();
-    const kwSet = new Set((chunk.keywords || []).map((k) => String(k).toLowerCase()));
+    const { titleLow, headLow, textLow, kwSet } = getPreparedChunk(chunk);
 
     let bm25 = 0;
     let exactSymbolHits = 0;

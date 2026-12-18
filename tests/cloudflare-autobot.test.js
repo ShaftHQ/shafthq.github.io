@@ -633,6 +633,258 @@ try {
   ) {
     throw new Error('Expected /api/llm-proxy Grok route to target api.x.ai/v1/chat/completions and stream clean deltas.');
   }
+
+  // 1. /api/llm-proxy mid-stream disconnect emits event: error and does NOT emit event: done
+  globalThis.fetch = async () => {
+    const failingStream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Partial' } }] })}\n\n`),
+        );
+      },
+      pull() {
+        throw new Error('ECONNRESET');
+      },
+    });
+    return new Response(failingStream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const llmMidStreamRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-midstream',
+        'CF-Connecting-IP': '198.51.100.1',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const llmMidStreamText = await llmMidStreamRes.text();
+  if (
+    !llmMidStreamText.includes('event: error') ||
+    !llmMidStreamText.includes('Upstream stream interrupted. Please retry.') ||
+    llmMidStreamText.includes('event: done')
+  ) {
+    throw new Error(`Expected /api/llm-proxy mid-stream disconnect to emit error without done, got: ${llmMidStreamText}`);
+  }
+
+  // 2. /api/llm-proxy upstream fetch rejection/timeout returns clean JSON 502/504 with userKey redacted
+  const leakedKey = 'sk-proj-upstream-reject-99999';
+  globalThis.fetch = async () => {
+    throw new Error(`connect ECONNREFUSED using ${leakedKey}`);
+  };
+  const llmNetFailRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${leakedKey}`,
+        'CF-Connecting-IP': '198.51.100.2',
+      },
+      body: JSON.stringify({ provider: 'openai', action: 'models' }),
+    }),
+    {},
+    {},
+  );
+  const llmNetFailJson = await llmNetFailRes.json();
+  if (
+    llmNetFailRes.status !== 502 ||
+    JSON.stringify(llmNetFailJson).includes(leakedKey) ||
+    !String(llmNetFailJson.error).includes('[REDACTED]')
+  ) {
+    throw new Error(`Expected /api/llm-proxy network failure to return redacted 502 JSON, got ${llmNetFailRes.status}: ${JSON.stringify(llmNetFailJson)}`);
+  }
+
+  globalThis.fetch = async () => {
+    const timeoutErr = new Error(`Timed out authenticating ${leakedKey}`);
+    timeoutErr.name = 'AbortError';
+    throw timeoutErr;
+  };
+  const llmTimeoutRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${leakedKey}`,
+        'CF-Connecting-IP': '198.51.100.3',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const llmTimeoutJson = await llmTimeoutRes.json();
+  if (
+    llmTimeoutRes.status !== 504 ||
+    JSON.stringify(llmTimeoutJson).includes(leakedKey) ||
+    !String(llmTimeoutJson.error).includes('[REDACTED]')
+  ) {
+    throw new Error(`Expected /api/llm-proxy timeout to return redacted 504 JSON, got ${llmTimeoutRes.status}: ${JSON.stringify(llmTimeoutJson)}`);
+  }
+
+  // 3. /api/llm-proxy trailing multi-line SSE without final newline flushes all deltas cleanly
+  globalThis.fetch = async () => {
+    const trailingMultiLine = [
+      `data: ${JSON.stringify({ choices: [{ delta: { content: 'Line1 ' } }] })}`,
+      `data: ${JSON.stringify({ choices: [{ delta: { content: 'Line2' } }] })}`,
+      'data: [DONE]',
+    ].join('\n');
+    return new Response(trailingMultiLine, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const trailingRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-trailing',
+        'CF-Connecting-IP': '198.51.100.4',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  const trailingSse = await trailingRes.text();
+  if (!trailingSse.includes('Line1 ') || !trailingSse.includes('Line2') || !trailingSse.includes('event: done')) {
+    throw new Error(`Expected trailing multi-line SSE flush to emit all deltas and done, got: ${trailingSse}`);
+  }
+
+  // 4. citedRefs extracts [S1] and ignores CSS3 / ES2024 false positives (S3 exists in sources)
+  const threeSourceChunks = [1, 2, 3].map((n) => ({
+    id: `ce-cite-${n}`,
+    product: 'chaosengine',
+    surface: 'cli',
+    status: 'current',
+    title: `Install guide ${n}`,
+    heading: 'Install',
+    route: `/chaos/install/guide-${n}`,
+    anchor: `sec-${n}`,
+    mdUrl: `/md/chaos/install/guide-${n}.md`,
+    keywords: ['install'],
+    text: `Install step ${n}`,
+  }));
+  globalThis.fetch = async () => {
+    const sse =
+      `data: ${JSON.stringify({ choices: [{ delta: { content: 'Use CSS3, ES2024, and HTTPS443 [S1].' } }] })}\n\ndata: [DONE]\n\n`;
+    return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const citedRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-cite',
+        'CF-Connecting-IP': '198.51.100.5',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'chat',
+        modelId: 'gpt-4o-mini',
+        message: 'How do I install ChaosEngine?',
+        history: [],
+      }),
+    }),
+    { ASSETS: { fetch: async () => Response.json(threeSourceChunks) } },
+    {},
+  );
+  const citedSse = await citedRes.text();
+  const doneMatch = citedSse.match(/event: done\ndata: (.+)\n\n/);
+  const donePayload = doneMatch ? JSON.parse(doneMatch[1]) : null;
+  if (!donePayload || JSON.stringify(donePayload.citedRefs) !== '["S1"]') {
+    throw new Error(`Expected citedRefs to be ["S1"] without CSS3/ES2024 false positives, got: ${citedSse}`);
+  }
+
+  // 5. verifyTurnstile upstream network error fails closed with 403 (never throws)
+  globalThis.fetch = async () => {
+    throw new Error('turnstile unreachable');
+  };
+  const turnstileErrRes = await worker.fetch(
+    new Request(LLM_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        Origin: DOCS_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk-llm-turnstile',
+        'CF-Connecting-IP': '198.51.100.6',
+      },
+      body: JSON.stringify({
+        provider: 'openai',
+        action: 'models',
+        turnstileToken: 'test-token',
+      }),
+    }),
+    { TURNSTILE_SECRET_KEY: 'ts-secret' },
+    {},
+  );
+  const turnstileErrJson = await turnstileErrRes.json();
+  if (turnstileErrRes.status !== 403 || !String(turnstileErrJson.error).includes('Turnstile')) {
+    throw new Error(`Expected Turnstile network error to fail closed with 403, got ${turnstileErrRes.status}: ${JSON.stringify(turnstileErrJson)}`);
+  }
+
+  // 6. loadIndex caches array index per env.ASSETS instance (2 calls invoke ASSETS.fetch once)
+  let assetsFetchCount = 0;
+  const sharedAssets = {
+    fetch: async () => {
+      assetsFetchCount += 1;
+      return Response.json(threeSourceChunks);
+    },
+  };
+  globalThis.fetch = async () =>
+    new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'OK [S1].' } }] })}\n\ndata: [DONE]\n\n`, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  for (let i = 0; i < 2; i += 1) {
+    const cacheRes = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: {
+          Origin: DOCS_ORIGIN,
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer sk-llm-cache',
+          'CF-Connecting-IP': '198.51.100.7',
+        },
+        body: JSON.stringify({
+          provider: 'openai',
+          action: 'chat',
+          modelId: 'gpt-4o-mini',
+          message: 'How do I install ChaosEngine?',
+          history: [],
+        }),
+      }),
+      { ASSETS: sharedAssets },
+      {},
+    );
+    await cacheRes.text();
+  }
+  if (assetsFetchCount !== 1) {
+    throw new Error(`Expected loadIndex to cache array index per env.ASSETS instance (1 fetch), got ${assetsFetchCount}`);
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }

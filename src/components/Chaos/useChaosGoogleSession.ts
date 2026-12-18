@@ -245,8 +245,13 @@ export function useChaosGoogleSession(opts: {
   const [status, setStatus] = useState('');
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef(false);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    inFlightRef.current = false;
+  }, []);
 
   const effectiveClientId = (customClientId || configuredClientId).trim();
   const activeVolatileKey = volatileKeys[provider];
@@ -279,6 +284,7 @@ export function useChaosGoogleSession(opts: {
   const setProvider = useCallback((nextProvider: ChaosProvider) => {
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
     setSending(false);
     setStatus('');
     setAuthError('');
@@ -289,6 +295,7 @@ export function useChaosGoogleSession(opts: {
   const resetOAuthSession = useCallback((message: string) => {
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
     setSending(false);
     setGeminiAuthMode('none');
     setAccessToken('');
@@ -608,6 +615,7 @@ export function useChaosGoogleSession(opts: {
   const clearConversation = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
     setSending(false);
     setStatus('');
     setTurns([]);
@@ -616,6 +624,7 @@ export function useChaosGoogleSession(opts: {
   const handleSignOut = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
+    inFlightRef.current = false;
     setSending(false);
     setStatus('');
     setAuthError('');
@@ -644,15 +653,19 @@ export function useChaosGoogleSession(opts: {
   const sendPrompt = useCallback(
     async (rawPrompt: string) => {
       const trimmed = rawPrompt.trim();
-      if (!trimmed || !canChat || !selectedModel) return false;
+      if (!trimmed || !canChat || !selectedModel || inFlightRef.current) return false;
+      if (trimmed.length > 2000) {
+        setStatus('Message is too long (maximum 2,000 characters).');
+        return false;
+      }
       if (provider === 'gemini' && authMode === 'oauth' && tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt) {
         resetOAuthSession('Google session expired. Sign in again.');
         return false;
       }
 
-      abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      inFlightRef.current = true;
       let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
       let timedOut = false;
       const clearWatchdog = () => {
@@ -955,6 +968,7 @@ export function useChaosGoogleSession(opts: {
         clearWatchdog();
         if (abortRef.current === controller) {
           abortRef.current = null;
+          inFlightRef.current = false;
           setSending(false);
         }
       }

@@ -234,7 +234,11 @@ export default function ChaosDock(): React.JSX.Element {
 
   const submitInput = useCallback(async () => {
     const text = input.trim();
-    if (!text) return;
+    if (!text || session.sending) return;
+    if (text.length > 2000) {
+      await session.sendPrompt(text);
+      return;
+    }
     setInput('');
     await session.sendPrompt(text);
   }, [input, session]);
