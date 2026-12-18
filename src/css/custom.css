@@ -300,7 +300,7 @@ body.dark {
   content: '';
   width: 24px;
   height: 24px;
-  display: flex;
+  display: inline-block;
   flex-shrink: 0;
   background-color: var(--ifm-navbar-link-color);
   mask-image: url('/img/mcp-clients/github.svg');
@@ -313,6 +313,17 @@ body.dark {
 
 .header-github-link:hover::before {
   background-color: var(--ifm-navbar-link-hover-color);
+}
+
+@media (forced-colors: active) {
+  .header-github-link::before {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+
+  .header-github-link:hover::before {
+    background-color: Highlight;
+  }
 }
 
 @keyframes heart {
@@ -345,7 +356,6 @@ body.dark {
     height: 24px;
     width: 24px;
     margin-right: 0.5rem;
-    color: var(--ifm-navbar-link-color);
   }
 
   &:hover {
@@ -466,7 +476,7 @@ input[aria-label='Search']::placeholder {
 }
 
 /* Focus ring on the local search input for accessibility. Ported from the
-   removed .dsla-*/.aa-* rules so the intended focus outline actually applies
+   removed Algolia rules so the intended focus outline actually applies
    to the element the local search plugin renders. */
 input[aria-label='Search']:focus-visible {
   outline: 2px solid var(--ifm-color-primary) !important;
