@@ -469,7 +469,8 @@ public class Test_Api {
 | --- | --- |
 | `addHeaders(Map<String, String> headers)` | Appends headers to the session, used by this and every following request. |
 | `addCookies(Map<String, String> cookies)` | Appends cookies to the session, used by this and every following request. |
-| `perform()` | Sends the built request and returns the response. |
+| `perform()` | Sends the built request and returns the `SHAFT.API` session for fluent assertions. |
+| `executeRequest()` | Sends the built request and returns the raw REST Assured `Response` without wrapping it in `SHAFT.API`. |
 | `performStream()` / `performStream(int maxEvents)` | Executes the request and parses Server-Sent Events (`text/event-stream`) into `List<SseEvent>`. |
 | `api.graphql(String endpoint)` | Starts a fluent `GraphQlRequestBuilder` supporting `.query(...)`, `.operationName(...)`, `.variables(...)`, `.addHeader(String key, String value)`, `.withRetry(RetryPolicy)`, `.perform()`, and `.assertNoGraphQlErrors()`. |
 | `api.getBodyAs(Class<T>)` / `api.getBodyAs(TypeReference<T>)` | Deserializes the current response body directly into a POJO/record/type using SHAFT's Jackson mapper. |

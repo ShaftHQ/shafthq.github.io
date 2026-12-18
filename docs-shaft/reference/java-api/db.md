@@ -15,16 +15,23 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 ## Public methods
 
 - `cleanup()`
+- `execute()`
 - `executeDDLStatement()`
 - `executeDeleteQuery()`
 - `executeInsertQuery()`
 - `executeSelectQuery()`
 - `executeUpdateQuery()`
+- `fromDataSource()`
+- `fromJdbcUrl()`
 - `getColumn()`
 - `getInstance()`
 - `getResult()`
 - `getRow()`
 - `getRowCount()`
+- `queryForList()`
+- `queryForMapList()`
+- `queryForScalar()`
+- `select()`
 
 ## Usage example
 

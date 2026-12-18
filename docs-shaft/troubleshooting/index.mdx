@@ -2,7 +2,7 @@
 id: index
 slug: /troubleshooting
 title: SHAFT Engine Interactive Troubleshooting Decision Tree
-keywords: [0 tests run, TestNG, JUnit SPI, StaleElement, BiDi, Appium, allure-cli 3.33.0, shaft-cli triage]
+keywords: [0 tests run, TestNG, JUnit SPI, StaleElement, BiDi, Appium, allure-cli 3.34.1, shaft-cli triage]
 ---
 
 # SHAFT Engine Troubleshooting & Diagnostics {/* #troubleshooting */}
@@ -12,8 +12,8 @@ flowchart TD
   A["SHAFT Test or Agentic Run Issue"] --> B{"Failure Signature?"}
   B -->|"Tests run: 0, Failures: 0 (mvn test -Dtest=...)"| C["Check residual JUnit SPI in META-INF/services or -Ptestng"]
   B -->|"Element not found / DOM changed"| D["Inspect ExecutionSummaryReport v2 Healer Patch Card"]
-  B -->|"Browser / BiDi / Appium driver mismatch"| E["Run shaft-cli --stateless doctor --fix"]
-  B -->|"CI failure bundle offline root-cause"| F["Run shaft-cli --stateless triage target/allure-results --json"]
+  B -->|"Browser / BiDi / Appium driver mismatch"| E["Run shaft-cli doctor env --stateless --json"]
+  B -->|"CI failure bundle offline root-cause"| F["Run shaft-cli triage --dir target/allure-results --json"]
 ```
 
 <details>
@@ -27,15 +27,15 @@ flowchart TD
 <details>
 <summary><strong>2. Offline failure clustering &amp; locator healing after CI run</strong></summary>
 
-- **Probe:** `shaft-cli --stateless triage target/allure-results --json`
-- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and apply verified ARIA patches with `shaft-cli --stateless heal --apply`.
+- **Probe:** `shaft-cli triage --dir target/allure-results --json`
+- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and propose candidate ARIA patches with `shaft-cli heal propose --stateless`.
 </details>
 
 ## Run diagnostics
 
 ```bash
-shaft-cli --stateless doctor --fix
-shaft-cli --stateless triage target/allure-results --json
+shaft-cli doctor env --stateless --json
+shaft-cli triage --dir target/allure-results --json
 ```
 
 ## Related

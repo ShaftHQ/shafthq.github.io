@@ -9,14 +9,16 @@ import { DoctorCommand, SkillsInstallerCommands } from '@site/src/components/Doc
 
 # `shaft-cli` v2 command reference
 
-Use `shaft-cli --stateless` (`< 300 ms` startup via AppCDS, zero MCP schema overhead) for single-shot API, database, doctor, triage, and heal commands, or `--session <name>` for multi-step interactive browser and mobile work.
+Use `--stateless` on tool-invoking subcommands (`doctor`, `heal`, `project`, `properties`, `visual`) for single-shot in-process execution (`< 300 ms` startup via AppCDS, zero MCP schema overhead), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner.
 
 ## Command modes
 
 | Mode | Command Pattern | Best For |
 | :--- | :--- | :--- |
-| Stateless (`< 300 ms`) | `shaft-cli --stateless <cmd>` | `doctor`, `triage`, `heal`, `setup`, single API/DB checks |
-| Persistent Session | `shaft-cli --session <name> web navigate <url> --headed` | Multi-step Web, Mobile, and Desktop exploration |
+| Stateless (`< 300 ms`) | `shaft-cli <cmd> --stateless` | `doctor env\|analyze`, `project`, `properties`, `visual`, `heal propose` |
+| Offline Triage | `shaft-cli triage --dir <target>` | Offline failure clustering and healed-locator summary |
+| Local Dashboard | `shaft-cli dashboard [--self-test \| --list-schedules \| --run-schedule <id> \| --generate-allure]` | Loopback (`127.0.0.1:18765`) runner UI, results diff, and headless schedules |
+| Persistent Session | `shaft-cli browser navigate url="<url>" --session <name> --auto-session --headed` | Multi-step Web, Mobile, and Desktop exploration |
 | Tool Discovery | `shaft-cli tools --json` | Enumerating live v2 surface tools and schemas |
 
 ## Diagnostics and healing
@@ -24,9 +26,10 @@ Use `shaft-cli --stateless` (`< 300 ms` startup via AppCDS, zero MCP schema over
 <DoctorCommand />
 
 ```bash
-shaft-cli --stateless doctor --json
-shaft-cli --stateless triage target/allure-results --json
-shaft-cli --stateless heal --apply
+shaft-cli doctor env --stateless --json
+shaft-cli triage --dir target/allure-results --json
+shaft-cli heal propose --stateless
+shaft-cli dashboard --self-test --json
 ```
 
 ## Install CLI and skills

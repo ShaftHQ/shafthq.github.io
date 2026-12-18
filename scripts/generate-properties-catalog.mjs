@@ -13,7 +13,7 @@
 // Source-of-truth order, most to least authoritative:
 //   1. Java @Key/@DefaultValue getters in shaft-engine/.../properties/internal/*.java -- structural
 //      guarantee of full coverage; this is what SHAFT.Properties.* actually reads.
-//   2. docs/reference/properties/PropertiesList.mdx "Default Values" tables -- richer hand-written
+//   2. docs-shaft/reference/properties/PropertiesList.mdx "Default Values" tables -- richer hand-written
 //      prose descriptions/possibleValues, reused when present instead of discarded.
 //   3. Java Javadoc on the getter, when mdx has no row for that key.
 //   4. A tiny manual overrides map below, for the handful of properties with neither (see
@@ -26,7 +26,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const CATALOG_PATH = path.join(REPO_ROOT, 'src', 'data', 'properties-catalog.json');
-const PROPERTIES_LIST_MDX = path.join(REPO_ROOT, 'docs', 'reference', 'properties', 'PropertiesList.mdx');
+const PROPERTIES_LIST_MDX = path.join(REPO_ROOT, 'docs-shaft', 'reference', 'properties', 'PropertiesList.mdx');
 
 const ENGINE_PROPERTIES_SUFFIX = path.join(
   'shaft-engine', 'src', 'main', 'java', 'com', 'shaft', 'properties', 'internal',

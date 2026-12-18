@@ -191,7 +191,7 @@ export default function ChaosDock(): React.JSX.Element {
           '',
           'Verification Gates:',
           '- If ChaosEngine: python3 .chaos-engine/install.py doctor --project .',
-          '- If SHAFT Engine: shaft-cli --stateless doctor && mvn test',
+          '- If SHAFT Engine: shaft-cli doctor env --stateless --json && mvn test',
         ].join('\n'),
       );
       setCopiedTurnIdx(turnIdx);

@@ -44,7 +44,7 @@ export function loadSnippetsExpansionMap(rootDir = process.cwd()) {
   const snippets = JSON.parse(fs.readFileSync(snippetsPath, 'utf8'));
   const releases = fs.existsSync(releasesPath)
     ? JSON.parse(fs.readFileSync(releasesPath, 'utf8'))
-    : { engineVersion: '10.4.20261127', javaVersion: '25', mavenVersion: '3.9' };
+    : { engineVersion: '10.4.20261217', javaVersion: '25', mavenVersion: '3.9' };
 
   if (snippets.chaosEngineInstall) {
     map.set(

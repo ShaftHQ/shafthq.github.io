@@ -398,6 +398,11 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_preflight               | `true`         | `true`, `false` | Run mobile preflight checks before driver creation. |
 | mobile_preflightResolveHosts   | ` `            | hostname list   | Resolve configured hosts during mobile preflight. |
 | mobile_verifyRunningLocale     | `true`         | `true`, `false` | Verify active device locale matches requested locale after launch. |
+| mobile_wdaLaunchTimeout        | `120000`       | Integer milliseconds | Maximum time in milliseconds to wait for WebDriverAgent to launch on iOS. |
+| mobile_wdaStartupRetries       | `4`            | Non-negative integer | Number of retries when starting WebDriverAgent on iOS. |
+| mobile_wdaStartupRetryInterval   | `15000`        | Integer milliseconds | Delay in milliseconds between WebDriverAgent startup retries on iOS. |
+| mobile_wdaLocalPort            | `0`            | Port number (`0` = auto) | Local forwarded port for WebDriverAgent on iOS; `0` lets Appium pick the default port. |
+| mobile_simulatorStartupTimeout | `180000`       | Integer milliseconds | Maximum time in milliseconds to wait for iOS Simulator startup. |
 
   </TabItem>
 </Tabs>
@@ -582,6 +587,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | telemetry.enabled                           | `true`        | `true`, `false`                          | • Enable telemetry data collection for SHAFT usage analytics.                                                                                                                                                                                          |
 | hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |
 | iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |
+| execution.circuitBreaker.maxConsecutiveSameCause | `0` | Non-negative integer (`0` disables) | • Maximum consecutive TestNG test failures or skips sharing the same normalized root-cause signature before tripping the fail-fast circuit breaker. |
 
   </TabItem>
 </Tabs>
@@ -673,6 +679,10 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | shaft.trace.includeConsole                    | `true`        | `true`, `false` | • Reserve console evidence in the trace metadata. |
 | shaft.trace.maxArtifactMb                     | `50`          | Integer megabytes | • Maximum size for a single trace bundle entry. |
 | shaft.trace.maxSessionMb | `512` | Integer megabytes | • Maximum total size of the trace bundle for one test session. |
+| shaft.progressBar.mode                        | `auto`        | `auto`, `tty`, `milestone`, `off` | • Controls how the progress bar renders during synchronous waits and validations. |
+| shaft.progressBar.style                       | `modern`      | `modern`, `block`, `ascii` | • Selects the glyph style used when rendering in `tty` mode. |
+| shaft.progressBar.debounceMs                  | `1500`        | Integer milliseconds | • Startup debounce in milliseconds before the progress bar spawns or emits output. |
+| shaft.progressBar.maxWidth                    | `76`          | Integer columns | • Maximum rendered width in columns for `tty` progress bars. |
 
   </TabItem>
 </Tabs>
@@ -1539,14 +1549,14 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   <TabItem value="file-based" label="File-based">
 
   ```properties showLineNumbers title="src/main/resources/properties/internal.properties"
-  shaftEngineVersion=10.3.20260801
-  allure3Version=3.14.3
-  nodeLtsVersion=24.18.1
-  appiumServerVersion=3.6.0
-  appiumInspectorPluginVersion=2026.7.1
-  appiumUiAutomator2DriverVersion=8.2.2
-  appiumXcuitestDriverVersion=12.1.4
-  androidCommandLineToolsVersion=15859902
+  shaftEngineVersion=10.4.20261217
+  allure3Version=3.34.1
+  nodeLtsVersion=26.15.0
+  appiumServerVersion=4.1.0
+  appiumInspectorPluginVersion=2026.12.1
+  appiumUiAutomator2DriverVersion=10.8.6
+  appiumXcuitestDriverVersion=13.11.1
+  androidCommandLineToolsVersion=17093898
   androidEmulatorApiLevel=36
   androidEmulatorDeviceProfile=pixel_8
   androidEmulatorImageTag=google_apis
@@ -1561,15 +1571,15 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 
 | Property Name                       | Default Value | Possible Values | Description |
 | ----------------------------------- | ------------- | --------------- | ----------- |
-| shaftEngineVersion                  | `10.3.20260801` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
+| shaftEngineVersion                  | `10.4.20261217` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
 | watermarkImagePath                  | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |
-| allure3Version                      | `3.14.3`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
-| nodeLtsVersion                      | `24.18.1`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
-| appiumServerVersion                 | `3.6.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
-| appiumInspectorPluginVersion        | `2026.7.1`    | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
-| appiumUiAutomator2DriverVersion     | `8.2.2`       | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
-| appiumXcuitestDriverVersion         | `12.1.4`      | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
-| androidCommandLineToolsVersion      | `15859902`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
+| allure3Version                      | `3.34.1`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
+| nodeLtsVersion                      | `26.15.0`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
+| appiumServerVersion                 | `4.1.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
+| appiumInspectorPluginVersion        | `2026.12.1`   | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
+| appiumUiAutomator2DriverVersion     | `10.8.6`      | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
+| appiumXcuitestDriverVersion         | `13.11.1`     | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
+| androidCommandLineToolsVersion      | `17093898`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
 | androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |
 | androidEmulatorDeviceProfile        | `pixel_8`     | Android virtual device profile | Default Android virtual device profile proposed for SHAFT-managed emulators. |
 | androidEmulatorImageTag             | `google_apis` | Android system image tag | Default Android system image tag proposed for SHAFT-managed emulators. |

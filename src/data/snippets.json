@@ -80,5 +80,5 @@
     ]
   },
   "heal": "mvn test '-Dhealing.strategy=shaft-heal'",
-  "doctor": "shaft-cli --stateless doctor --json"
+  "doctor": "shaft-cli doctor env --stateless --json"
 }

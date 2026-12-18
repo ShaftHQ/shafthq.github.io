@@ -36,7 +36,7 @@ Install `shaft-mcp` and SHAFT agentic skills for GitHub Copilot in IntelliJ IDEA
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stateless --json
 ```
 
 ## Related
