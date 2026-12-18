@@ -82,29 +82,76 @@ if (requireBuild) {
   assert(fs.existsSync(buildDir), 'Build directory must exist when --require-build is passed');
 }
 if (requireBuild || fs.existsSync(buildDir)) {
-  const parseJsonLdNodes = (html) =>
-    [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].flatMap((m) => {
-      const d = JSON.parse(m[1]);
-      return Array.isArray(d['@graph']) ? d['@graph'] : [d];
-    });
+  const stripHtmlComments = (html) => html.replace(/<!--[\s\S]*?-->/g, '');
+  const getHeadHtml = (html) => {
+    const clean = stripHtmlComments(html);
+    const match = clean.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+    return match ? match[1] : clean;
+  };
+  const parseAttrs = (attrText) => {
+    const attrs = new Map();
+    const re = /(?<![\w-])([a-zA-Z_:][\w:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    for (const m of attrText.matchAll(re)) {
+      const key = m[1].toLowerCase();
+      const val = m[2] ?? m[3] ?? m[4] ?? '';
+      if (!attrs.has(key)) attrs.set(key, val);
+    }
+    return attrs;
+  };
+  const getHeadMetaTags = (html) =>
+    [...getHeadHtml(html).matchAll(/<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)].map((m) => parseAttrs(m[1]));
+  const isRefreshRedirect = (html) =>
+    getHeadMetaTags(html).some(
+      (attrs) => (attrs.get('http-equiv') || '').trim().toLowerCase() === 'refresh',
+    );
+  const stripNonContentHtml = (html) =>
+    stripHtmlComments(html).replace(/<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const parseJsonLdScripts = (html, label) => {
+    const clean = stripHtmlComments(html);
+    const scripts = [];
+    for (const m of clean.matchAll(/<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi)) {
+      const type = (parseAttrs(m[1]).get('type') || '').trim().toLowerCase().split(';')[0].trim();
+      if (type !== 'application/ld+json') continue;
+      let parsed;
+      try {
+        parsed = JSON.parse(m[2]);
+      } catch (err) {
+        throw new Error(`Invalid JSON-LD in ${label}: ${err.message}`);
+      }
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error(`JSON-LD in ${label} must be a non-null object or array`);
+      }
+      scripts.push(parsed);
+    }
+    return scripts;
+  };
+  const parseJsonLdNodes = (html, label) =>
+    parseJsonLdScripts(html, label).flatMap((d) =>
+      Array.isArray(d) ? d : Array.isArray(d['@graph']) ? d['@graph'] : [d],
+    );
   const assertNoIndexRobots = (html, label) => {
-    const tags = [...html.matchAll(/<meta\b[^>]*>/gi)]
-      .map((m) => m[0])
-      .filter((t) => /\bname=(["']?)robots\1(?=[\s/>])/i.test(t));
-    assert(tags.length > 0, `${label} must include a <meta name="robots"> tag`);
+    const robotsTags = getHeadMetaTags(html).filter(
+      (attrs) => (attrs.get('name') || '').trim().toLowerCase() === 'robots',
+    );
+    assert(robotsTags.length > 0, `${label} must include a <meta name="robots"> tag`);
+    const tokenSets = robotsTags.map((attrs) =>
+      (attrs.get('content') || '').toLowerCase().split(/[\s,]+/).filter(Boolean),
+    );
     assert(
-      tags.some((t) => /\bcontent=(["']?)[^"'>]*\bnoindex\b/i.test(t)),
+      tokenSets.some((tokens) => tokens.includes('noindex')),
       `${label} must contain robots noindex`,
     );
     assert(
-      !tags.some((t) => /\bcontent=(["']?)[^"'>]*(?<!no)\bindex\b/i.test(t)),
-      `${label} must not emit a conflicting affirmative index robots tag`,
+      !tokenSets.some((tokens) => tokens.includes('index') || tokens.includes('all')),
+      `${label} must not emit a conflicting affirmative index/all robots tag`,
     );
   };
   const hasMetaDescription = (html) =>
-    [...html.matchAll(/<meta\b[^>]*>/gi)]
-      .map((m) => m[0])
-      .some((t) => /\bname=(["']?)description\1(?=[\s/>])/i.test(t) && /\bcontent=(?:"[^"]+"|'[^']+'|[^\s/>]+)/i.test(t));
+    getHeadMetaTags(html).some(
+      (attrs) =>
+        (attrs.get('name') || '').trim().toLowerCase() === 'description' &&
+        (attrs.get('content') || '').trim().length > 0,
+    );
 
   const builtRobots = fs.readFileSync(path.join(buildDir, 'robots.txt'), 'utf8');
   assert(builtRobots.includes('User-agent: GPTBot'), 'Built robots.txt must keep AI Allow groups');
@@ -117,25 +164,25 @@ if (requireBuild || fs.existsSync(buildDir)) {
   const homeHtml = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
   assert(/<title\b[^>]*>[^<]+<\/title>/i.test(homeHtml), 'Built homepage must include <title>');
   assert(hasMetaDescription(homeHtml), 'Built homepage must include <meta name="description">');
-  const homeLdScripts = [...homeHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
+  const homeLdScripts = parseJsonLdScripts(homeHtml, 'built index.html');
   assert(homeLdScripts.length === 1, `Built homepage must have exactly 1 ld+json script, got ${homeLdScripts.length}`);
-  const homeNodes = parseJsonLdNodes(homeHtml);
-  const homeApps = homeNodes.filter((n) => n['@type'] === 'SoftwareApplication').map((n) => n.name);
-  assert(homeNodes.some((n) => n['@type'] === 'FAQPage'), 'Built homepage must include FAQPage JSON-LD node');
+  const homeNodes = parseJsonLdNodes(homeHtml, 'built index.html');
+  const homeApps = homeNodes.filter((n) => n && n['@type'] === 'SoftwareApplication').map((n) => n.name);
+  assert(homeNodes.some((n) => n && n['@type'] === 'FAQPage'), 'Built homepage must include FAQPage JSON-LD node');
   assert(homeApps.includes('ChaosEngine') && homeApps.includes('SHAFT Engine'), 'Built homepage must include both ChaosEngine and SHAFT Engine SoftwareApplication nodes');
   const cePath = resolveBuiltPage('chaos');
   if (requireBuild) assert(cePath, 'Built /chaos page must exist');
   if (cePath) {
-    const ceNodes = parseJsonLdNodes(fs.readFileSync(cePath, 'utf8'));
-    const ceApps = ceNodes.filter((n) => n['@type'] === 'SoftwareApplication').map((n) => n.name);
+    const ceNodes = parseJsonLdNodes(fs.readFileSync(cePath, 'utf8'), 'built /chaos');
+    const ceApps = ceNodes.filter((n) => n && n['@type'] === 'SoftwareApplication').map((n) => n.name);
     assert(!ceApps.includes('SHAFT Engine'), 'Built ChaosEngine doc must not include SHAFT SoftwareApplication');
     assert(ceApps.includes('ChaosEngine'), 'Built ChaosEngine doc must include ChaosEngine SoftwareApplication');
   }
   const overviewHtmlPath = resolveBuiltPage('shaft');
   if (requireBuild) assert(overviewHtmlPath, 'Built /shaft page must exist');
   if (overviewHtmlPath) {
-    const overviewNodes = parseJsonLdNodes(fs.readFileSync(overviewHtmlPath, 'utf8'));
-    assert(overviewNodes.some((n) => n['@type'] === 'BreadcrumbList'), 'Built SHAFT docs overview must include BreadcrumbList JSON-LD node');
+    const overviewNodes = parseJsonLdNodes(fs.readFileSync(overviewHtmlPath, 'utf8'), 'built /shaft');
+    assert(overviewNodes.some((n) => n && n['@type'] === 'BreadcrumbList'), 'Built SHAFT docs overview must include BreadcrumbList JSON-LD node');
   }
   assertNoIndexRobots(fs.readFileSync(path.join(buildDir, '404.html'), 'utf8'), 'Built 404.html');
 
@@ -147,36 +194,31 @@ if (requireBuild || fs.existsSync(buildDir)) {
     }
   }
 
-  // Site-wide built HTML invariants: valid JSON-LD, img alt attributes, and single-H1 pages.
+  // Site-wide built HTML invariants: valid JSON-LD, img alt attributes, and <= 1 H1 per page.
   const walkHtml = (dir, out = []) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walkHtml(full, out);
-      else if (entry.name.endsWith('.html')) out.push(full);
+      else if (entry.isFile() && /\.html$/i.test(entry.name)) out.push(full);
     }
     return out;
   };
   const multiH1Pages = [];
-  const missingAltPages = [];
+  const missingAltPages = new Set();
   for (const htmlFile of walkHtml(buildDir)) {
     const rel = path.relative(buildDir, htmlFile);
-    if (/^google[a-z0-9]+\.html$/i.test(rel)) continue;
+    if (/^google[a-f0-9]+\.html$/i.test(rel)) continue;
     const html = fs.readFileSync(htmlFile, 'utf8');
-    if (/http-equiv=(["']?)refresh\1/i.test(html)) continue;
-    for (const match of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
-      try {
-        JSON.parse(match[1]);
-      } catch (err) {
-        throw new Error(`Invalid JSON-LD in built ${rel}: ${err.message}`);
-      }
+    if (isRefreshRedirect(html)) continue;
+    parseJsonLdScripts(html, `built ${rel}`);
+    const contentHtml = stripNonContentHtml(html);
+    for (const img of contentHtml.matchAll(/<img\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)) {
+      if (!parseAttrs(img[1]).has('alt')) missingAltPages.add(rel);
     }
-    for (const img of html.matchAll(/<img\b([^>]*)>/gi)) {
-      if (!/\balt=/i.test(img[1])) missingAltPages.push(rel);
-    }
-    const h1Count = (html.match(/<h1[\s>]/gi) || []).length;
+    const h1Count = (contentHtml.match(/<h1(?=[\s/>])/gi) || []).length;
     if (h1Count > 1) multiH1Pages.push(`${rel} (${h1Count})`);
   }
-  assert(missingAltPages.length === 0, `Built pages with <img> missing alt: ${missingAltPages.slice(0, 5).join(', ')}`);
+  assert(missingAltPages.size === 0, `Built pages with <img> missing alt: ${[...missingAltPages].slice(0, 5).join(', ')}`);
   assert(multiH1Pages.length === 0, `Built pages with multiple <h1> tags: ${multiH1Pages.slice(0, 5).join(', ')}`);
 }
 

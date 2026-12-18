@@ -212,6 +212,19 @@ if (isDirectRun) {
     dark: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
   };
 
+  const safeErrorKey = (raw) => {
+    try {
+      return safeReportKey(raw);
+    } catch {
+      const sanitized = String(raw || 'error')
+        .replace(/[^A-Za-z0-9_.: /~-]/g, '_')
+        .replace(/\.\.+/g, '_')
+        .replace(/\b(?:__proto__|constructor|prototype)\b/g, '_')
+        .slice(0, 290);
+      return sanitized || 'error';
+    }
+  };
+
   const waitForThemeSettled = (page, theme, timeout) =>
     page.waitForFunction(
       ({ expected, expectedColors, oppositeColors }) =>
@@ -253,21 +266,25 @@ if (isDirectRun) {
           await page.goto(`${base}${p}?docusaurus-theme=${theme}`, { waitUntil: 'load', timeout: 30_000 });
           await waitForThemeSettled(page, theme, 10_000);
           await page.evaluate(async () => {
-            if (document.fonts && document.fonts.ready) await document.fonts.ready;
-            const animations = document.getAnimations().filter((a) => {
-              const timing =
-                a.effect && typeof a.effect.getComputedTiming === 'function' ? a.effect.getComputedTiming() : null;
-              return !timing || timing.iterations !== Infinity;
-            });
-            await Promise.allSettled(animations.map((a) => a.finished));
-            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const wait = (async () => {
+              if (document.fonts && document.fonts.ready) await document.fonts.ready;
+              const animations = document.getAnimations().filter((a) => {
+                if (a.playState !== 'running') return false;
+                const timing =
+                  a.effect && typeof a.effect.getComputedTiming === 'function' ? a.effect.getComputedTiming() : null;
+                return Boolean(timing && timing.iterations !== Infinity);
+              });
+              await Promise.allSettled(animations.map((a) => a.finished));
+              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            })();
+            await Promise.race([wait, new Promise((resolve) => setTimeout(resolve, 5000))]);
           });
           await waitForThemeSettled(page, theme, 5_000);
           let builder = new AxeBuilder({ page }).withTags(wcagTags);
           for (const selector of excluded) builder = builder.exclude(selector);
           record(theme, p, await builder.analyze());
         } catch (error) {
-          errors.set(safeReportKey(`${theme} ${p}`), String(error).slice(0, 200));
+          errors.set(safeErrorKey(`${theme} ${p}`), String(error).slice(0, 200));
         }
       }
     } finally {
@@ -287,7 +304,7 @@ if (isDirectRun) {
           );
           if (extra > 0) overflow.set(safeReportKey(p), extra);
         } catch (error) {
-          errors.set(safeReportKey(`320 ${p}`), String(error).slice(0, 200));
+          errors.set(safeErrorKey(`320 ${p}`), String(error).slice(0, 200));
         }
       }
     } finally {
