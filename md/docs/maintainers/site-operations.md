@@ -45,9 +45,7 @@ canonical public guide at `https://docs.automatest.org/`.
 `ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,
 **Grok**) grounded against `/chaos-index.json`:
 
-- **Gemini**: Connects directly from the visitor's browser to Google's Gemini
-  API using per-user Google Identity Services (GIS) OAuth 2.0 or a volatile
-  in-memory Google AI Studio key.
+- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `openidconnect.googleapis.com/v1/userinfo`), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.
 - **OpenAI, Anthropic Claude, and xAI Grok**: Accept a user-supplied session API
   key (`sk-proj-...`, `sk-ant-...`, `xai-...`) held **exclusively in volatile
   JavaScript memory** (never persisted to `localStorage` or `sessionStorage`)
@@ -69,29 +67,18 @@ gh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body 
 - `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application
   Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated
   ChaosDock GCP project with:
-  - **Enabled Google Cloud APIs**: **Generative Language API**
-    (`generativelanguage.googleapis.com`) and **Cloud Resource Manager API**
-    (`cloudresourcemanager.googleapis.com`).
+  - **Scopes**: Non-sensitive identity scopes only (`openid email profile`), so visitors never see unverified-app warnings, 100-user test caps, or GCP quota-project selection prompts.
   - **OAuth Consent Screen**: **External** user type, verified homepage
-    (`https://docs.automatest.org/`), privacy/support links, app branding
-    (`Automatest / ChaosDock`), and **Production** publishing status (so
-    public visitors are not capped by the 100-test-user `Testing` limit).
+    (`https://docs.automatest.org/`), privacy/support links, and app branding
+    (`Automatest / ChaosDock`).
   - **Authorized JavaScript Origins**: `https://docs.automatest.org`,
-    `https://shafthq.github.io`, `http://localhost:3000`, and
+    `https://shafthq.github.io`, `https://shaft-engine.mohab-mohieeldeen.workers.dev`, `http://localhost:3000`, and
     `http://127.0.0.1:3000` (for Playwright/local `yarn serve`).
   - **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`
     popup flow unless a PKCE redirect flow is added later.
-- `GOOGLE_OAUTH_QUOTA_MODE`:
-  - `user-project` *(recommended initial default)*: Requests
-    `generative-language.retriever`, `cloudplatformprojects.readonly`, and
-    `openid email profile`, auto-selecting an active `gen-lang-client-*` project
-    via `x-goog-user-project`. Works immediately for any visitor without
-    Google allowlisting.
-  - `peruserquota` *(upgrade path)*: Requests `generative-language.peruserquota`
-    plus `openid email profile` once the GCP project is explicitly allowlisted
-    by Google.
+- `GOOGLE_OAUTH_QUOTA_MODE` *(legacy/optional)*: Retained in workflow build vars (`user-project` or `peruserquota`) for backwards compatibility; ChaosDock OAuth uses identity-only `openid email profile` scopes and routes authenticated sessions through `/api/gemini-proxy`.
 - `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to
-  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`.
+  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin).
 
 If `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an
 unconfigured fork or local preview), the Gemini tab disables the **Sign in with
@@ -109,15 +96,16 @@ proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:
 
 - `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`
 - `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,
-  `https://cloudresourcemanager.googleapis.com/v1/projects`,
   `https://generativelanguage.googleapis.com/v1beta`,
-  `https://accounts.google.com`, and
+  `https://accounts.google.com`,
+  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and
   `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`
 - `frame-src`: `https://accounts.google.com`
 
-Short-lived Google OAuth access tokens (`shafthq.chaos.google_oauth_v1`) stay
-strictly in browser `sessionStorage` (never `localStorage`) and never hit
-`/api/gemini-proxy` or `/api/chaos-chat`. All pasted BYOK API keys across
+Short-lived Google OAuth identity access tokens (`shafthq.chaos.google_oauth_v1`) stay
+strictly in browser `sessionStorage` (never `localStorage`), are verified by
+`/api/gemini-proxy` against `https://openidconnect.googleapis.com/v1/userinfo`, and
+are never forwarded upstream to `generativelanguage.googleapis.com`. All pasted BYOK API keys across
 Gemini, OpenAI, Claude, and Grok stay strictly in volatile JavaScript heap
 memory for the lifetime of the open tab (never written to `localStorage` or
 `sessionStorage`) and are never logged to the console or persisted by the
