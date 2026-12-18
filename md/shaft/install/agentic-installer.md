@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp
 ## Verify installation
 
 ```bash
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 ```
 
 ## Related

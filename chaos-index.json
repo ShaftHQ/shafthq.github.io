@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1143,
+  "totalChunks": 1146,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -1604,15 +1604,15 @@
         "call",
         "shaft-cli browser navigate|screenshot|dom|url",
         "shaft-cli element click|type|hover",
+        "shaft-cli mobile ...",
+        "shaft-cli desktop ...",
         "shaft-cli capture start|stop|status|code",
-        "shaft-cli guide search",
-        "shaft-cli doctor analyze|suggest",
-        "execution-summary.json"
+        "shaft-cli api|db|file|terminal"
       ],
-      "text": "## Commands\n\nAll commands support `-h`/`--help`; the root supports `-V`/`--version`.\n\n**`shaft-cli tools [--json]`** — list all available tools (name and first\nsentence of description). `--json` outputs the raw `tools/list` result.\n\n**`shaft-cli call <TOOL> [key=value ...] [--args '<json>'] [--json]\n[--stdio-ok]`** — invoke any tool by name. Arguments come from repeated\n`key=value` pairs (values are coerced: `true`/`false` to booleans,\nintegers/decimals to numbers, `{...}`/`[...]` to JSON, otherwise strings)\nand/or `--args '{\"k\":\"v\"}'` (`key=value` overrides keys from `--args`).\n`--json` outputs the raw JSON-RPC result instead of rendered text.\n\n**`shaft-cli session start | status | stop`** — manage the daemon. `start`\nprints the port and pid; `status` prints\n`running — port <port>, pid <pid>, started <iso-8601>`.\n\n**Curated aliases** (same options as `call`):\n\n- `shaft-cli browser navigate|screenshot|dom|url` (session required)\n- `shaft-cli element click|type|hover` (session required)\n- `shaft-cli capture start|stop|status|code` (session required)\n- `shaft-cli guide search` (stateless)\n- `shaft-cli doctor analyze|suggest` (stateless)\n\n**`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command."
+      "text": "## Commands\n\nAll commands support `-h`/`--help`; the root supports `-V`/`--version`.\n\n**`shaft-cli tools [--json]`** — list all available tools (name and first\nsentence of description). `--json` outputs the raw `tools/list` result.\n\n**`shaft-cli call <TOOL> [key=value ...] [--args '<json>'] [--json]\n[--stdio-ok]`** — invoke any tool by name. Arguments come from repeated\n`key=value` pairs (values are coerced: `true`/`false` to booleans,\nintegers/decimals to numbers, `{...}`/`[...]` to JSON, otherwise strings)\nand/or `--args '{\"k\":\"v\"}'` (`key=value` overrides keys from `--args`).\n`--json` outputs the raw JSON-RPC result instead of rendered text.\n\n**`shaft-cli session start | status | stop`** — manage the daemon. `start`\nprints the port and pid; `status` prints\n`running — port <port>, pid <pid>, started <iso-8601>`.\n\n**Curated aliases** (same options as `call`):\n\n- `shaft-cli browser navigate|screenshot|dom|url` (session required)\n- `shaft-cli element click|type|hover` (session required)\n- `shaft-cli mobile ...` / `shaft-cli desktop ...` (session required for interactive actions)\n- `shaft-cli capture start|stop|status|code` (session required)\n- `shaft-cli api|db|file|terminal` (supports in-process `--stateless`)\n- `shaft-cli properties|visual|project` (supports in-process `--stateless`)\n- `shaft-cli guide search` (one-shot MCP via `--stdio-ok` or active session)\n- `shaft-cli doctor env|analyze|analyze-allure|analyze-trace|suggest|local-ai-status|cause-label` (one-shot MCP via `--stdio-ok` or active session)"
     },
     {
-      "id": "shaft_engine-528a22877931",
+      "id": "shaft_engine-cb16ad7da5a3",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -1622,12 +1622,40 @@
       "anchor": "commands",
       "mdUrl": "/md/shaft/agentic/cli.md",
       "keywords": [
-        "shaft-cli setup ...",
+        " (one-shot MCP via ",
+        "execution-summary.json",
+        "allure-results",
+        "shaft-heal",
+        "shaft-mcp",
+        "mvn test -Dtest=...",
+        "** — local execution dashboard (",
+        ".shaft-dashboard/schedules.json",
+        "--bind",
+        "--auth-mode",
+        "token",
+        "basic",
+        "oidc",
+        "--auth-config",
+        "shaft-cli setup ..."
+      ],
+      "text": "- `shaft-cli healer|heal run|verify|propose|advisory|suggest|cause|trace` (one-shot MCP via `--stdio-ok` or active session)\n\n**`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.\n\n**`shaft-cli dashboard [--port <n>] [--bind <addr>] [--auth-mode loopback|token|basic|oidc] [--auth-config <path>] [--no-open] [--repo <path>] [--self-test | --list-schedules | --run-schedule <id> | --generate-allure] [--json]`** — local execution dashboard (`127.0.0.1:18765` by default) with zero MCP daemon dependency. Discovers TestNG, JUnit 5, Cucumber, Maven, and Gradle suites, inspects environment readiness and results diffs, and runs scheduled pipelines from `.shaft-dashboard/schedules.json` headlessly in CI. Non-loopback `--bind` addresses require explicit `--auth-mode` (`token`, `basic`, or `oidc`) and `--auth-config`.\n\n**`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,\nreviewable plan for SHAFT-owned tools. Setup commands run directly and do not\nrequire an MCP session. Follow the\n[local infrastructure setup guide](/shaft/start/local-infrastructure) for the\nplan, digest approval, policy options, readiness exit codes, and current\nprovider coverage. For managed local AI, `shaft-cli setup status --profile"
+    },
+    {
+      "id": "shaft_engine-f9ce19242b8c",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "shaft-cli command line",
+      "heading": "Commands",
+      "route": "/shaft/agentic/cli",
+      "anchor": "commands",
+      "mdUrl": "/md/shaft/agentic/cli.md",
+      "keywords": [
         " and ",
         " print ",
         "shaft-cli doctor local-ai-status"
       ],
-      "text": "**`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,\nreviewable plan for SHAFT-owned tools. Setup commands run directly and do not\nrequire an MCP session. Follow the\n[local infrastructure setup guide](/shaft/start/local-infrastructure) for the\nplan, digest approval, policy options, readiness exit codes, and current\nprovider coverage. For managed local AI, `shaft-cli setup status --profile\nLOCAL_AI --mode MANAGED` and `shaft-cli setup verify --profile LOCAL_AI --mode\nMANAGED` print `target readiness version detail`. Version is empty unless\nREADY. Commands report readiness/version/action.\n\n`shaft-cli doctor local-ai-status` reports enablement, eligibility, and the\nDISABLED snapshot; it does not list the reviewed pin table. Defaults stay off.\nEnablement is local-processing consent only; it is not remote consent or tool\napproval. CI/headless Maven never downloads.\nSee\n[inventory and troubleshooting](/shaft/start/local-infrastructure/previews#inventory-defaults-and-troubleshooting)."
+      "text": "LOCAL_AI --mode MANAGED` and `shaft-cli setup verify --profile LOCAL_AI --mode\nMANAGED` print `target readiness version detail`. Version is empty unless\nREADY. Commands report readiness/version/action.\n\n`shaft-cli doctor local-ai-status` reports enablement, eligibility, and the\nDISABLED snapshot; it does not list the reviewed pin table. Defaults stay off.\nEnablement is local-processing consent only; it is not remote consent or tool\napproval. CI/headless Maven never downloads.\nSee\n[inventory and troubleshooting](/shaft/start/local-infrastructure/previews#inventory-defaults-and-troubleshooting)."
     },
     {
       "id": "shaft_engine-3d267806709d",
@@ -1656,7 +1684,7 @@
         "--json",
         "isError"
       ],
-      "text": "## Exit codes\n\n- **0**: success\n- **1**: tool error, transport error, or `--json` result with `isError`\n- **2**: unknown alias action\n\n## Related\n\n- [MCP](/shaft/agentic/mcp)\n- [Set up local infrastructure](/shaft/start/local-infrastructure)\n- [Overview](/shaft/agentic/overview)\n- [Capture](/shaft/agentic/capture)\n- [Doctor](/shaft/agentic/doctor)"
+      "text": "## Exit codes\n\n- **0**: success\n- **1**: tool error, transport error, or `--json` result with `isError`\n- **2**: unknown alias action, invalid arguments, or usage guardrail\n- **3**: environment or missing-session prerequisite error\n- **4**: healer failure or recovery error\n\n## Related\n\n- [MCP](/shaft/agentic/mcp)\n- [Set up local infrastructure](/shaft/start/local-infrastructure)\n- [Overview](/shaft/agentic/overview)\n- [Capture](/shaft/agentic/capture)\n- [Doctor](/shaft/agentic/doctor)"
     },
     {
       "id": "shaft_engine-b5f9ac9b1ec0",
@@ -2167,7 +2195,7 @@
         "shaft-mcp",
         "copilot-intellij"
       ],
-      "text": "## Recommended replacement setup\n\nInstall `shaft-mcp` and SHAFT agentic skills for GitHub Copilot in IntelliJ IDEA\n(`copilot-intellij`) from your project root, then verify the local CLI:\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills\nshaft-cli --stateless doctor --json\n```\n\n## Related\n\n- [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot)\n- [Install SHAFT agent skills](/shaft/agentic/skills)\n- [Connect `shaft-mcp`](/shaft/agentic/mcp)\n- [SHAFT CLI](/shaft/agentic/cli)\n- [Agentic installer](/shaft/install/agentic-installer)"
+      "text": "## Recommended replacement setup\n\nInstall `shaft-mcp` and SHAFT agentic skills for GitHub Copilot in IntelliJ IDEA\n(`copilot-intellij`) from your project root, then verify the local CLI:\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills\nshaft-cli doctor env --stdio-ok --json\n```\n\n## Related\n\n- [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot)\n- [Install SHAFT agent skills](/shaft/agentic/skills)\n- [Connect `shaft-mcp`](/shaft/agentic/mcp)\n- [SHAFT CLI](/shaft/agentic/cli)\n- [Agentic installer](/shaft/install/agentic-installer)"
     },
     {
       "id": "shaft_engine-233b4464c317",
@@ -3628,9 +3656,9 @@
       "anchor": "runtime-matrix",
       "mdUrl": "/md/shaft/agents.md",
       "keywords": [
-        "io.github.shafthq:shaft-bom:10.4.20261127",
+        "io.github.shafthq:shaft-bom:10.4.20261217",
         "25",
-        "Selenium 4.54 BiDi",
+        "Selenium 4.55.0 BiDi",
         "Playwright 1.65.2",
         "Appium 11.1.0",
         "REST",
@@ -3641,19 +3669,19 @@
         "UIA",
         "SikuliX",
         "OCR",
-        "3.33.0",
+        "3.34.1",
         "ExecutionSummaryReport",
         "shaft-cli",
         "shaft-mcp",
-        "shaft-cli --stateless",
+        "shaft-cli <cmd> --stateless",
         "< 300 ms",
-        "shaft-cli --stateless doctor --json",
-        "shaft-cli --session <name>",
-        "--headed",
-        "--headless",
-        "executionMode: \"headed\" \\| \"headless\""
+        "shaft-cli properties validate --stateless --json",
+        "shaft-cli doctor <action> --stdio-ok",
+        "shaft-cli doctor env --stdio-ok --json",
+        "shaft-cli <cmd> --session <name>",
+        "--headed"
       ],
-      "text": "# SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}\n\nSHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261127`, Java `25` LTS) unifies Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.33.0` and `ExecutionSummaryReport` v2 evidence.\n\n## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}\n\n| Scenario | Preferred Tool | Command / Invocation |\n| :--- | :--- | :--- |\n| Shell-capable coding agent (one-shot API, DB, Doctor, Triage, Guardrails) | `shaft-cli --stateless` (`< 300 ms` via AppCDS, 0 MCP schema token overhead) | `shaft-cli --stateless doctor --json` |\n| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli --session checkout web navigate \"https://example.org\" --headed` |\n| IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: \"headed\" \\| \"headless\"`) | `mcp call web_navigate {\"url\":\"https://example.org\",\"executionMode\":\"headless\"}` |"
+      "text": "# SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}\n\nSHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.\n\n## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}\n\n| Scenario | Preferred Tool | Command / Invocation |\n| :--- | :--- | :--- |\n| Shell-capable coding agent (in-process AppCDS API, DB, File, Terminal, Properties, Visual) | `shaft-cli <cmd> --stateless` (`< 300 ms`, no MCP JVM) | `shaft-cli properties validate --stateless --json` |\n| One-shot environment or failure diagnosis via stdio `shaft-mcp` | `shaft-cli doctor <action> --stdio-ok` | `shaft-cli doctor env --stdio-ok --json` |\n| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli <cmd> --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli browser navigate url=\"https://example.org\" --session checkout --auto-session --headed` |\n| Local execution web dashboard & headless CI schedule runner | `shaft-cli dashboard` loopback server (`127.0.0.1:18765`) | `shaft-cli dashboard --self-test --json` |\n| IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: \"headed\" \\| \"headless\"`) | `mcp call web_navigate {\"url\":\"https://example.org\",\"executionMode\":\"headless\"}` |"
     },
     {
       "id": "shaft_engine-b16ed59de3df",
@@ -3678,7 +3706,7 @@
       "text": "## 2. Three-Tier Locator Hierarchy {/* #locator-hierarchy */}\n\n1. **Tier 1 — Semantic ID / Test Attribute:** `SHAFT.GUI.Locator.hasAnyTagName().and().hasId(\"checkout-submit\").build()`\n2. **Tier 2 — W3C ARIA Role & Accessible Name:** `SHAFT.GUI.Locator.hasRole(Role.BUTTON).and().hasAccessibleName(\"Pay Now\").build()`\n3. **Tier 3 — Scoped Relative Structural XPath:** `By.xpath(\"//section[@aria-label='Summary']//button[@type='submit']\")`\n\n## 3. Do Not Hallucinate — Forbidden & Retired Patterns {/* #negative-guardrails */}\n\n- **Never write `Thread.sleep(...)`, explicit `WebDriverWait` boilerplate, or `PageFactory` (`@FindBy`)**: SHAFT synchronizes DOM, network, and animations automatically.\n- **Never call deleted pre-v2 MCP tool names** (`playwright_click`, `playwright_navigate`, `natural_act`): use the unified v2 surface tools (`shaft-cli tools --json`)."
     },
     {
-      "id": "shaft_engine-27f1fd50904f",
+      "id": "shaft_engine-9d22566152bb",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -3688,7 +3716,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/agents.md",
       "keywords": [],
-      "text": "## Verify live runtime tools\n\n```bash\nshaft-cli --stateless doctor --json\nshaft-cli tools --json\n```\n\n## Related\n\n- [MCP and CLI agent playbooks](/shaft/agents/mcp-and-cli-playbooks)\n- [Skills and session caching](/shaft/agents/skills-and-caching)\n- [20-facade Java 25 API reference](/shaft/reference/java-api/)"
+      "text": "## Verify live runtime tools\n\n```bash\nshaft-cli doctor env --stdio-ok --json\nshaft-cli tools --json\n```\n\n## Related\n\n- [MCP and CLI agent playbooks](/shaft/agents/mcp-and-cli-playbooks)\n- [Skills and session caching](/shaft/agents/skills-and-caching)\n- [20-facade Java 25 API reference](/shaft/reference/java-api/)"
     },
     {
       "id": "shaft_engine-0f77e26a6950",
@@ -3701,10 +3729,9 @@
       "anchor": "playbook-2-capture-and-generate-a-new-java-25-test",
       "mdUrl": "/md/shaft/agents/mcp-and-cli-playbooks.md",
       "keywords": [
-        "< 300 ms",
         "target/ExecutionSummaryReport.html"
       ],
-      "text": "# MCP and CLI agent playbooks\n\nChoose the fastest deterministic workflow when automating or debugging a SHAFT Engine repository as an AI agent.\n\n## Playbook 1: Triage a failing CI run\n\n1. Run offline bundle analysis in stateless mode (`< 300 ms`):\n\n```bash\nshaft-cli --stateless triage target/allure-results --json\n```\n\n2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or apply verified ARIA locator fixes:\n\n```bash\nshaft-cli --stateless heal --apply\nmvn test\n```\n\n## Playbook 2: Capture and generate a new Java 25 test\n\n```bash\nshaft-cli --session checkout web navigate \"https://docs.automatest.org/\" --headless\nshaft-cli --session checkout web snapshot\nshaft-cli --session checkout close\n```"
+      "text": "# MCP and CLI agent playbooks\n\nChoose the fastest deterministic workflow when automating or debugging a SHAFT Engine repository as an AI agent.\n\n## Playbook 1: Triage a failing CI run\n\n1. Run offline bundle analysis without booting an MCP daemon:\n\n```bash\nshaft-cli triage --dir target/allure-results --json\n```\n\n2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or propose verified locator fixes:\n\n```bash\nshaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=src/test/java/LoginTest.java --stdio-ok\nmvn test\n```\n\n## Playbook 2: Capture and generate a new Java 25 test\n\n```bash\nshaft-cli browser navigate url=\"https://docs.automatest.org/\" --session checkout --auto-session --headless\nshaft-cli browser aria --session checkout\nshaft-cli session stop --name checkout\n```"
     },
     {
       "id": "shaft_engine-c4531bd656d5",
@@ -4392,10 +4419,10 @@
       "anchor": "control-diagnostic-attachments",
       "mdUrl": "/md/shaft/guides/architecture-and-reporting.md",
       "keywords": [
-        "3.33.0",
+        "3.34.1",
         "ExecutionSummaryReport.html"
       ],
-      "text": "# Architecture and reporting\n\nSHAFT attaches step-by-step screenshots, DOM/network traces, console logs, and test data automatically to Allure `3.33.0` and writes a self-contained dark/light `ExecutionSummaryReport.html` on every run.\n\n## Evidence preview\n\n![SHAFT ExecutionSummary v2 and Allure 3 Evidence](/img/animations/shaft-allure-evidence-dark.svg)\n\n## Control diagnostic attachments\n\n```bash\nmvn test -DwhenToAttachSourceCode=FailuresOnly -Dallure.automaticallyOpen=false -DheadlessExecution=true\n```\n\nAttach custom evidence or open the local Allure report:\n\n```bash\nallure serve target/allure-results\n```"
+      "text": "# Architecture and reporting\n\nSHAFT attaches step-by-step screenshots, DOM/network traces, console logs, and test data automatically to Allure `3.34.1` and writes a self-contained dark/light `ExecutionSummaryReport.html` on every run.\n\n## Evidence preview\n\n![SHAFT ExecutionSummary v2 and Allure 3 Evidence](/img/animations/shaft-allure-evidence-dark.svg)\n\n## Control diagnostic attachments\n\n```bash\nmvn test -DwhenToAttachSourceCode=FailuresOnly -Dallure.automaticallyOpen=false -DheadlessExecution=true\n```\n\nAttach custom evidence or open the local Allure report:\n\n```bash\nallure serve target/allure-results\n```"
     },
     {
       "id": "shaft_engine-5d85091c5878",
@@ -4524,7 +4551,7 @@
       "text": "## Related\n\n- [Local and cloud infrastructure](/shaft/install/local-and-cloud-infra)\n- [Web testing](/shaft/guides/web-testing)\n- [Desktop automation](/shaft/guides/desktop-automation)"
     },
     {
-      "id": "shaft_engine-38181cc8ed80",
+      "id": "shaft_engine-4fbe87ca3f95",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -4534,7 +4561,7 @@
       "anchor": "self-healing-locators",
       "mdUrl": "/md/shaft/guides/web-testing.md",
       "keywords": [],
-      "text": "# Web testing\n\nSHAFT unifies Selenium 4.54 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.\n\n## Fluent browser and element actions\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/\");\nvar cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName(\"Explore SHAFT Docs ->\").build();\ndriver.element().click(cta);\ndriver.verifyThat().browser().url().contains(\"/shaft\");\ndriver.quit();\n```\n\n## Self-healing locators\n\nEnable explainable locator recovery when UI markup shifts:\n\n```bash\nmvn test '-Dhealing.strategy=shaft-heal'\n```"
+      "text": "# Web testing\n\nSHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.\n\n## Fluent browser and element actions\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/\");\nvar cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName(\"Explore SHAFT Docs ->\").build();\ndriver.element().click(cta);\ndriver.verifyThat().browser().url().contains(\"/shaft\");\ndriver.quit();\n```\n\n## Self-healing locators\n\nEnable explainable locator recovery when UI markup shifts:\n\n```bash\nmvn test '-Dhealing.strategy=shaft-heal'\n```"
     },
     {
       "id": "shaft_engine-de73ec7c3250",
@@ -4563,7 +4590,7 @@
         "AutomatestHQ/shaft",
         "AutomatestHQ/chaos-engine",
         "AutomatestHQ/chaos-terminal",
-        "Selenium 4.54 BiDi",
+        "Selenium 4.55.0 BiDi",
         "Playwright 1.65.2",
         "Appium 11.1.0",
         "REST",
@@ -4574,13 +4601,13 @@
         "UIA",
         "SikuliX",
         "OCR",
-        "3.33.0",
+        "3.34.1",
         "ExecutionSummaryReport"
       ],
-      "text": "# SHAFT Engine overview\n\nSHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.\n\n![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)"
+      "text": "# SHAFT Engine overview\n\nSHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.34.1` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.\n\n![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)"
     },
     {
-      "id": "shaft_engine-26b5b456a348",
+      "id": "shaft_engine-fcb52e8e3d48",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -4590,11 +4617,11 @@
       "anchor": "add-shaft-bom-to-maven",
       "mdUrl": "/md/shaft.md",
       "keywords": [
-        "10.4.20261127",
+        "10.4.20261217",
         "25",
         "3.9+"
       ],
-      "text": "## Current baseline\n\n- SHAFT Engine: `10.4.20261127`\n- Java: `25`\n- Maven: `3.9+`\n\n## Add SHAFT BOM to Maven\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261127</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```\n\nRun your test suite or verify in 3 lines of Java 25:\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/shaft/\");\ndriver.verifyThat().browser().title().contains(\"SHAFT Engine\");\n```\n\n```bash\nmvn test\n```"
+      "text": "## Current baseline\n\n- SHAFT Engine: `10.4.20261217`\n- Java: `25`\n- Maven: `3.9+`\n\n## Add SHAFT BOM to Maven\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261217</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```\n\nRun your test suite or verify in 3 lines of Java 25:\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/shaft/\");\ndriver.verifyThat().browser().title().contains(\"SHAFT Engine\");\n```\n\n```bash\nmvn test\n```"
     },
     {
       "id": "shaft_engine-9269b94e5ddb",
@@ -4652,7 +4679,7 @@
       "text": "- GitHub Copilot in IntelliJ IDEA (macos): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`\n- GitHub Copilot in IntelliJ IDEA (linux): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills`\n- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills\"`\n- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`\n- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`"
     },
     {
-      "id": "shaft_engine-498a2749c701",
+      "id": "shaft_engine-615a11de4b9e",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -4662,7 +4689,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/install/agentic-installer.md",
       "keywords": [],
-      "text": "## Verify installation\n\n```bash\nshaft-cli --stateless doctor --json\n```\n\n## Related\n\n- [Local and cloud infrastructure](/shaft/install/local-and-cloud-infra)\n- [MCP tools v2 reference](/shaft/reference/mcp-tools)\n- [SHAFT CLI v2 reference](/shaft/reference/cli-commands)\n- [Single-page AI agent contract](/shaft/agents/)"
+      "text": "## Verify installation\n\n```bash\nshaft-cli doctor env --stdio-ok --json\n```\n\n## Related\n\n- [Local and cloud infrastructure](/shaft/install/local-and-cloud-infra)\n- [MCP tools v2 reference](/shaft/reference/mcp-tools)\n- [SHAFT CLI v2 reference](/shaft/reference/cli-commands)\n- [Single-page AI agent contract](/shaft/agents/)"
     },
     {
       "id": "shaft_engine-5ed5aaa2f5b3",
@@ -4729,11 +4756,11 @@
       "anchor": "add-shaft-bom-to-pomxml",
       "mdUrl": "/md/shaft/install/maven-and-jdk25.md",
       "keywords": [
-        "10.4.20261127",
+        "10.4.20261217",
         "25",
         "3.9+"
       ],
-      "text": "# Maven and JDK 25 setup\n\nSHAFT Engine builds and executes on Java 25 LTS and Maven 3.9+.\n\n## Supported baseline\n\n- SHAFT Engine: `10.4.20261127`\n- Java: `25`\n- Maven: `3.9+`\n\nVerify your local toolchain before running Maven:\n\n```bash\njava -version && mvn -version\n```\n\n## Add shaft-bom to pom.xml\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261127</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```"
+      "text": "# Maven and JDK 25 setup\n\nSHAFT Engine builds and executes on Java 25 LTS and Maven 3.9+.\n\n## Supported baseline\n\n- SHAFT Engine: `10.4.20261217`\n- Java: `25`\n- Maven: `3.9+`\n\nVerify your local toolchain before running Maven:\n\n```bash\njava -version && mvn -version\n```\n\n## Add shaft-bom to pom.xml\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261217</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```"
     },
     {
       "id": "shaft_engine-e2bc1fd1edc3",
@@ -5405,7 +5432,7 @@
         "shaft-mcp",
         "shaft-cli"
       ],
-      "text": "# SHAFT IntelliJ plugin (retired)\n\n:::warning Retired plugin\nThe standalone SHAFT IntelliJ IDEA plugin is retired and archived at\n[`ShaftHQ/SHAFT_INTELLIJ`](https://github.com/ShaftHQ/SHAFT_INTELLIJ).\n:::\n\nChoose one of the supported replacements for IntelliJ IDEA and terminal\nworkflows:\n\n- Use **GitHub Copilot in IntelliJ IDEA (`copilot-intellij`)** with `shaft-mcp`\n  via [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot).\n- Install **SHAFT agentic skills** via [Install SHAFT skills](/shaft/journeys/skills).\n- Connect **`shaft-mcp`** to Codex, Claude, Copilot, or Grok via\n  [Connect an MCP client](/shaft/journeys/mcp).\n- Run **`shaft-cli`** in the terminal via [Use `shaft-cli`](/shaft/journeys/cli).\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills\nshaft-cli --stateless doctor --json\n```"
+      "text": "# SHAFT IntelliJ plugin (retired)\n\n:::warning Retired plugin\nThe standalone SHAFT IntelliJ IDEA plugin is retired and archived at\n[`ShaftHQ/SHAFT_INTELLIJ`](https://github.com/ShaftHQ/SHAFT_INTELLIJ).\n:::\n\nChoose one of the supported replacements for IntelliJ IDEA and terminal\nworkflows:\n\n- Use **GitHub Copilot in IntelliJ IDEA (`copilot-intellij`)** with `shaft-mcp`\n  via [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot).\n- Install **SHAFT agentic skills** via [Install SHAFT skills](/shaft/journeys/skills).\n- Connect **`shaft-mcp`** to Codex, Claude, Copilot, or Grok via\n  [Connect an MCP client](/shaft/journeys/mcp).\n- Run **`shaft-cli`** in the terminal via [Use `shaft-cli`](/shaft/journeys/cli).\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills\nshaft-cli doctor env --stdio-ok --json\n```"
     },
     {
       "id": "shaft_engine-b81a2cc71127",
@@ -5958,6 +5985,9 @@
         "addHeaders(Map<String, String> headers)",
         "addCookies(Map<String, String> cookies)",
         "perform()",
+        "SHAFT.API",
+        "executeRequest()",
+        "Response",
         "performStream()",
         "performStream(int maxEvents)",
         "text/event-stream",
@@ -5975,11 +6005,9 @@
         "api.getBodyAs(TypeReference<T>)",
         "RetryPolicy",
         "Retry-After",
-        "429",
-        "5xx",
-        "performRequest()"
+        "429"
       ],
-      "text": "## Session headers, cookies, GraphQL, SSE and retries {/* #request-session-helpers */}\n\n| Method | What it does |\n| --- | --- |\n| `addHeaders(Map<String, String> headers)` | Appends headers to the session, used by this and every following request. |\n| `addCookies(Map<String, String> cookies)` | Appends cookies to the session, used by this and every following request. |\n| `perform()` | Sends the built request and returns the response. |\n| `performStream()` / `performStream(int maxEvents)` | Executes the request and parses Server-Sent Events (`text/event-stream`) into `List<SseEvent>`. |\n| `api.graphql(String endpoint)` | Starts a fluent `GraphQlRequestBuilder` supporting `.query(...)`, `.operationName(...)`, `.variables(...)`, `.addHeader(String key, String value)`, `.withRetry(RetryPolicy)`, `.perform()`, and `.assertNoGraphQlErrors()`. |\n| `api.getBodyAs(Class<T>)` / `api.getBodyAs(TypeReference<T>)` | Deserializes the current response body directly into a POJO/record/type using SHAFT's Jackson mapper. |\n| `RetryPolicy` | Honors `Retry-After` response headers alongside exponential backoff on `429` and transient `5xx` responses. |\n\n`performRequest()` is deprecated; use `perform()` instead."
+      "text": "## Session headers, cookies, GraphQL, SSE and retries {/* #request-session-helpers */}\n\n| Method | What it does |\n| --- | --- |\n| `addHeaders(Map<String, String> headers)` | Appends headers to the session, used by this and every following request. |\n| `addCookies(Map<String, String> cookies)` | Appends cookies to the session, used by this and every following request. |\n| `perform()` | Sends the built request and returns the `SHAFT.API` session for fluent assertions. |\n| `executeRequest()` | Sends the built request and returns the raw REST Assured `Response` without wrapping it in `SHAFT.API`. |\n| `performStream()` / `performStream(int maxEvents)` | Executes the request and parses Server-Sent Events (`text/event-stream`) into `List<SseEvent>`. |\n| `api.graphql(String endpoint)` | Starts a fluent `GraphQlRequestBuilder` supporting `.query(...)`, `.operationName(...)`, `.variables(...)`, `.addHeader(String key, String value)`, `.withRetry(RetryPolicy)`, `.perform()`, and `.assertNoGraphQlErrors()`. |\n| `api.getBodyAs(Class<T>)` / `api.getBodyAs(TypeReference<T>)` | Deserializes the current response body directly into a POJO/record/type using SHAFT's Jackson mapper. |\n| `RetryPolicy` | Honors `Retry-After` response headers alongside exponential backoff on `429` and transient `5xx` responses. |\n\n`performRequest()` is deprecated; use `perform()` instead."
     },
     {
       "id": "shaft_engine-95c6100289c3",
@@ -7959,33 +7987,54 @@
       "text": "### getCSSProperty()\n\nReturns the value of a CSS property.\n\n```java title=\"GetCssPropertyExample.java\"\nString width = driver.element().getCSSProperty(elementLocator, \"width\");\n```\n\n### getText()\n\nReturns the visible text content of the target element.\n\n```java title=\"GetTextExample.java\"\nString text = driver.element().getText(textElement);\n```\n\n### getSize()\n\nReturns the size of the target element as a string.\n\n```java title=\"GetSizeExample.java\"\nString elementSize = driver.element().getSize(elementLocator);\n```\n\n### getElementsCount()\n\nReturns the number of elements matching a locator. The count is `findElements` matches and does not require `isDisplayed()`. `driver.element().isPresent(locator, timeout)` is true when `findElements` returns a match, including one with `isDisplayed()` false. A below-fold control that `findElements` does not return is not present; scrolling it into view is `swipeElementIntoView`.\n\n`driver.element().isPresentInPageSource(locator)` reads the current page source once. It is true when that document lists the node, including `displayed=false`, even when `findElements` does not return it. `getPageSourceElementsCount(locator)` counts those nodes. The locator is an id, a name, an accessibility id, or an xpath. This read does not poll.\n\n```java title=\"GetElementsCountExample.java\"\nint resultCount = driver.element().getElementsCount(By.cssSelector(\"h3.LC20lb\"));\n```\n\n```java title=\"PageSourcePresenceExample.java\"\nBy terms = SHAFT.GUI.Locator.accessibilityId(\"generic_termsAndConditions_checkBox\");\nboolean inTree = driver.element().isPresentInPageSource(terms);\nint treeCount = driver.element().getPageSourceElementsCount(terms);\n```"
     },
     {
-      "id": "shaft_engine-10484bedf131",
+      "id": "shaft_engine-047a8f74ad6f",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
       "title": "Element Actions",
-      "heading": "select()",
+      "heading": "Presence and state probes",
       "route": "/shaft/reference/actions/GUI/Element_Actions",
-      "anchor": "select",
+      "anchor": "presence-and-state-probes",
       "mdUrl": "/md/shaft/reference/actions/GUI/Element_Actions.md",
-      "keywords": [],
-      "text": "### isElementDisplayed()\n\nReturns whether the element is currently displayed.\n\n```java title=\"IsDisplayedExample.java\"\nboolean isVisible = driver.element().isElementDisplayed(elementLocator);\n```\n\n### isElementClickable()\n\nReturns whether the element is clickable (visible and enabled).\n\n```java title=\"IsClickableExample.java\"\nboolean isClickable = driver.element().isElementClickable(elementLocator);\n```\n\n## Dropdowns\n\n### select()\n\nSelects an option from a dropdown list by visible text.\nSelect reports show the selected value in the step title and keep the dropdown\nlocator in step metadata.\n\n```java title=\"SelectExample.java\"\nBy dropdown = By.id(\"dropdown\");\ndriver.element().select(dropdown, \"Option 1\");\n```"
+      "keywords": [
+        "isPresentImmediately(locator)",
+        "isDisplayedInViewport(locator)",
+        "Optional<By>",
+        "waitUntilEnabled(locator)",
+        "waitUntilEnabled(locator, timeout)",
+        "waitUntilDisabled(locator)",
+        "waitUntilDisabled(locator, timeout)"
+      ],
+      "text": "### isElementDisplayed()\n\nReturns whether the element is currently displayed.\n\n```java title=\"IsDisplayedExample.java\"\nboolean isVisible = driver.element().isElementDisplayed(elementLocator);\n```\n\n### Presence and state probes\n\nUse these helpers when you need immediate presence checks, safe-viewport checks, multi-locator waits, or enabled/disabled state synchronization:\n\n- `isPresentImmediately(locator)` checks immediately without polling whether at least one matching element exists.\n- `isDisplayedInViewport(locator)` (and `isDisplayedInViewport(locator, topInsetFraction, bottomMaxFraction)`) checks whether the element is visible inside the safe viewport band.\n- `waitUntilAnyPresent(timeout, locator1, locator2, ...)` polls candidate locators in order and returns an `Optional<By>` for the first match.\n- `waitUntilEnabled(locator)` / `waitUntilEnabled(locator, timeout)` and `waitUntilDisabled(locator)` / `waitUntilDisabled(locator, timeout)` wait for an element's enabled/disabled state.\n\n```java title=\"PresenceAndStateProbesExample.java\"\nboolean existsNow = driver.element().isPresentImmediately(elementLocator);\nboolean inViewport = driver.element().isDisplayedInViewport(elementLocator);\nOptional<By> matched = driver.element().waitUntilAnyPresent(Duration.ofSeconds(5), primaryBtn, fallbackBtn);\nboolean ready = driver.element().waitUntilEnabled(submitBtn, Duration.ofSeconds(5));\nboolean locked = driver.element().waitUntilDisabled(loadingBtn);\n```"
     },
     {
-      "id": "shaft_engine-c5336f1a45ce",
+      "id": "shaft_engine-7e3845655ac1",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
       "title": "Element Actions",
-      "heading": "switchToDefaultContent()",
+      "heading": "getSelectedText()",
       "route": "/shaft/reference/actions/GUI/Element_Actions",
-      "anchor": "switchtodefaultcontent",
+      "anchor": "getselectedtext",
       "mdUrl": "/md/shaft/reference/actions/GUI/Element_Actions.md",
       "keywords": [],
-      "text": "### getSelectedText()\n\nReturns the currently selected option text from a dropdown.\n\n```java title=\"GetSelectedTextExample.java\"\nBy dropdown = By.id(\"dropdown\");\nString selected = driver.element().getSelectedText(dropdown);\n```\n\n## IFrames\n\n### switchToIframe()\n\nSwitches driver focus to an iframe.\n\n```java title=\"SwitchToIframeExample.java\"\nBy iframeLocator = By.id(\"ifr_id\");\ndriver.element().switchToIframe(iframeLocator);\n```\n\n### switchToDefaultContent()\n\nSwitches driver focus back to the main page content.\n\n```java title=\"SwitchToDefaultExample.java\"\ndriver.element().switchToDefaultContent();\n```"
+      "text": "### isElementClickable()\n\nReturns whether the element is clickable (visible and enabled).\n\n```java title=\"IsClickableExample.java\"\nboolean isClickable = driver.element().isElementClickable(elementLocator);\n```\n\n## Dropdowns\n\n### select()\n\nSelects an option from a dropdown list by visible text.\nSelect reports show the selected value in the step title and keep the dropdown\nlocator in step metadata.\n\n```java title=\"SelectExample.java\"\nBy dropdown = By.id(\"dropdown\");\ndriver.element().select(dropdown, \"Option 1\");\n```\n\n### getSelectedText()\n\nReturns the currently selected option text from a dropdown.\n\n```java title=\"GetSelectedTextExample.java\"\nBy dropdown = By.id(\"dropdown\");\nString selected = driver.element().getSelectedText(dropdown);\n```"
     },
     {
-      "id": "shaft_engine-13f6ad8c830c",
+      "id": "shaft_engine-d58859b68ea5",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Element Actions",
+      "heading": "getCurrentFrame()",
+      "route": "/shaft/reference/actions/GUI/Element_Actions",
+      "anchor": "getcurrentframe",
+      "mdUrl": "/md/shaft/reference/actions/GUI/Element_Actions.md",
+      "keywords": [],
+      "text": "## IFrames\n\n### switchToIframe()\n\nSwitches driver focus to an iframe.\n\n```java title=\"SwitchToIframeExample.java\"\nBy iframeLocator = By.id(\"ifr_id\");\ndriver.element().switchToIframe(iframeLocator);\n```\n\n### switchToDefaultContent()\n\nSwitches driver focus back to the main page content.\n\n```java title=\"SwitchToDefaultExample.java\"\ndriver.element().switchToDefaultContent();\n```\n\n### getCurrentFrame()\n\nReturns the name or handle of the currently active iframe context. Useful for debugging iframe navigation state.\n\n```java title=\"GetCurrentFrameExample.java\"\nString currentFrame = driver.element().getCurrentFrame();\n```"
+    },
+    {
+      "id": "shaft_engine-18d3cbf22a19",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -8002,7 +8051,7 @@
         "\"unselect\"",
         "type()"
       ],
-      "text": "### getCurrentFrame()\n\nReturns the name or handle of the currently active iframe context. Useful for debugging iframe navigation state.\n\n```java title=\"GetCurrentFrameExample.java\"\nString currentFrame = driver.element().getCurrentFrame();\n```\n\n## Clipboard Actions\n\nPerforms clipboard operations on a text field. Supported actions: `\"copy\"`, `\"paste\"`, `\"cut\"`, `\"select all\"`, `\"unselect\"`.\n\n```java title=\"ClipboardExample.java\"\ndriver.element().clipboardActions(textFieldLocator, \"select all\");\ndriver.element().clipboardActions(textFieldLocator, \"copy\");\n```\n\n## JavaScript Actions\n\n### setValueUsingJavaScript()\n\nSets the value of an element using JavaScript — useful when the standard `type()` method does not work.\n\n```java title=\"SetValueJsExample.java\"\nBy inputField = By.id(\"username\");\ndriver.element().setValueUsingJavaScript(inputField, \"myUsername\");\n```"
+      "text": "## Clipboard Actions\n\nPerforms clipboard operations on a text field. Supported actions: `\"copy\"`, `\"paste\"`, `\"cut\"`, `\"select all\"`, `\"unselect\"`.\n\n```java title=\"ClipboardExample.java\"\ndriver.element().clipboardActions(textFieldLocator, \"select all\");\ndriver.element().clipboardActions(textFieldLocator, \"copy\");\n```\n\n## JavaScript Actions\n\n### setValueUsingJavaScript()\n\nSets the value of an element using JavaScript — useful when the standard `type()` method does not work.\n\n```java title=\"SetValueJsExample.java\"\nBy inputField = By.id(\"username\");\ndriver.element().setValueUsingJavaScript(inputField, \"myUsername\");\n```"
     },
     {
       "id": "shaft_engine-d1d34a9bd59e",
@@ -9350,13 +9399,13 @@
         "scrollToElement()",
         "captureScreenshot()",
         "getElementsCount()",
+        "waitUntilEnabled()",
+        "waitUntilDisabled()",
         "getTableRowsData()",
         "switchToIframe()",
-        "switchToDefaultContent()",
-        "getCurrentFrame()",
-        "executeNativeMobileCommand()"
+        "switchToDefaultContent()"
       ],
-      "text": "### Element Actions\n\n| WebDriver element action | Playwright mapping |\n| --- | --- |\n| `click()` | Supported |\n| `clickUsingJavascript()` | Supported with element JS evaluation |\n| `hover()` / `hoverAndClick()` | Supported |\n| `doubleClick()` | Supported |\n| `clickAndHold()` | Supported with Playwright mouse |\n| `dragAndDrop()` / `dragAndDropByOffset()` | Supported |\n| `type()` / `typeAppend()` / `typeSecure()` / `clear()` | Supported |\n| `typeFileLocationForUpload()` / file drop upload | Supported for input file locators |\n| `select()` | Supported |\n| `setValueUsingJavaScript()` / `submitFormUsingJavaScript()` | Supported |\n| `scrollToElement()` | Supported |\n| `captureScreenshot()` | Supported and attached to report |\n| `getElementsCount()` | Supported |\n| `getTableRowsData()` | Supported |\n| `switchToIframe()` / `switchToDefaultContent()` / `getCurrentFrame()` | WebDriver-style frame switching is WebDriver-only; use native Playwright frame locators |\n| `executeNativeMobileCommand()` | WebDriver-only/Appium-only |\n| Clipboard helpers | WebDriver-only in the first Playwright backend |"
+      "text": "### Element Actions\n\n| WebDriver element action | Playwright mapping |\n| --- | --- |\n| `click()` | Supported |\n| `clickUsingJavascript()` | Supported with element JS evaluation |\n| `hover()` / `hoverAndClick()` | Supported |\n| `doubleClick()` | Supported |\n| `clickAndHold()` | Supported with Playwright mouse |\n| `dragAndDrop()` / `dragAndDropByOffset()` | Supported |\n| `type()` / `typeAppend()` / `typeSecure()` / `clear()` | Supported |\n| `typeFileLocationForUpload()` / file drop upload | Supported for input file locators |\n| `select()` | Supported |\n| `setValueUsingJavaScript()` / `submitFormUsingJavaScript()` | Supported |\n| `scrollToElement()` | Supported |\n| `captureScreenshot()` | Supported and attached to report |\n| `getElementsCount()` | Supported |\n| `waitUntilEnabled()` / `waitUntilDisabled()` | Supported |\n| `getTableRowsData()` | Supported |\n| `switchToIframe()` / `switchToDefaultContent()` / `getCurrentFrame()` | WebDriver-style frame switching is WebDriver-only; use native Playwright frame locators |\n| `executeNativeMobileCommand()` | WebDriver-only/Appium-only |\n| Clipboard helpers | WebDriver-only in the first Playwright backend |"
     },
     {
       "id": "shaft_engine-051d5eb07644",
@@ -10400,7 +10449,7 @@
       "text": "## Soft verification evidence\n\nEach `verifyThat()` condition records its checkpoint while execution continues.\nOpen the test's validation evidence to review every collected checkpoint and\nthe final aggregated result. Keep independent observations as separate chains\nso each failed condition has its own report entry.\n\n```java title=\"VerificationEvidence.java\"\ndriver.verifyThat().element(By.id(\"name\")).text().contains(\"John\");\ndriver.verifyThat().element(By.id(\"email\")).text().contains(\"@\");\n```\n\n## Related\n\n- [Custom Report Messages](/shaft/reference/reporting#custom-report-messages) — enrich Allure reports with business context\n- [Element Actions](/shaft/reference/actions/GUI/Element_Actions) — available interactions before validating\n- [Element Identification](/shaft/reference/actions/GUI/Element_Identification) — locate the elements you validate\n- [Testing: Web](/shaft/testing/web) — locator strategy and web testing guide"
     },
     {
-      "id": "shaft_engine-c3dc268e2ee3",
+      "id": "shaft_engine-49f260a50bdf",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -10411,20 +10460,34 @@
       "mdUrl": "/md/shaft/reference/cli-commands.md",
       "keywords": [
         "shaft-cli",
-        "shaft-cli --stateless",
+        "--stateless",
+        "api",
+        "db",
+        "file",
+        "terminal",
+        "properties",
+        "visual",
+        "tools",
+        "project init-ci",
         "< 300 ms",
-        "--session <name>",
-        "shaft-cli --stateless <cmd>",
+        "--stdio-ok",
         "doctor",
-        "triage",
-        "heal",
-        "setup",
-        "shaft-cli tools --json"
+        "healer",
+        "--session <name>",
+        "shaft-cli dashboard",
+        "shaft-cli <cmd> --stateless",
+        "tools search",
+        "shaft-cli <cmd> --stdio-ok",
+        "doctor env\\|analyze",
+        "healer propose",
+        "guide search",
+        "shaft-cli triage --dir <target>",
+        " | Loopback ("
       ],
-      "text": "# `shaft-cli` v2 command reference\n\nUse `shaft-cli --stateless` (`< 300 ms` startup via AppCDS, zero MCP schema overhead) for single-shot API, database, doctor, triage, and heal commands, or `--session <name>` for multi-step interactive browser and mobile work.\n\n## Command modes\n\n| Mode | Command Pattern | Best For |\n| :--- | :--- | :--- |\n| Stateless (`< 300 ms`) | `shaft-cli --stateless <cmd>` | `doctor`, `triage`, `heal`, `setup`, single API/DB checks |\n| Persistent Session | `shaft-cli --session <name> web navigate <url> --headed` | Multi-step Web, Mobile, and Desktop exploration |\n| Tool Discovery | `shaft-cli tools --json` | Enumerating live v2 surface tools and schemas |"
+      "text": "# `shaft-cli` v2 command reference\n\nUse `--stateless` on supported in-process subcommands (`api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools`, `project init-ci`) for `< 300 ms` AppCDS execution without booting a child MCP JVM, `--stdio-ok` for one-shot MCP-backed commands (`doctor`, `healer`), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner.\n\n## Command modes\n\n| Mode | Command Pattern | Best For |\n| :--- | :--- | :--- |\n| Stateless in-process (`< 300 ms`) | `shaft-cli <cmd> --stateless` | `api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools search`, `project init-ci` |\n| One-shot MCP (`--stdio-ok`) | `shaft-cli <cmd> --stdio-ok` | `doctor env\\|analyze`, `healer propose`, `guide search` |\n| Offline Triage | `shaft-cli triage --dir <target>` | Offline failure clustering and healed-locator summary |\n| Local Dashboard | `shaft-cli dashboard [--self-test \\| --list-schedules \\| --run-schedule <id> \\| --generate-allure]` | Loopback (`127.0.0.1:18765`) runner UI, results diff, and headless schedules |\n| Persistent Session | `shaft-cli browser navigate url=\"<url>\" --session <name> --auto-session --headed` | Multi-step Web, Mobile, and Desktop exploration |\n| Tool Discovery | `shaft-cli tools --json` | Enumerating live v2 surface tools and schemas |"
     },
     {
-      "id": "shaft_engine-fd919f495fda",
+      "id": "shaft_engine-6c5771ad5659",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -10434,9 +10497,9 @@
       "anchor": "install-cli-and-skills",
       "mdUrl": "/md/shaft/reference/cli-commands.md",
       "keywords": [
-        "shaft-cli --stateless doctor --json"
+        "shaft-cli doctor env --stdio-ok --json"
       ],
-      "text": "## Diagnostics and healing\n\n`shaft-cli --stateless doctor --json`\n\n```bash\nshaft-cli --stateless doctor --json\nshaft-cli --stateless triage target/allure-results --json\nshaft-cli --stateless heal --apply\n```\n\n## Install CLI and skills\n\n```powershell\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')\"\n```\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills\n```"
+      "text": "## Diagnostics and healing\n\n`shaft-cli doctor env --stdio-ok --json`\n\n```bash\nshaft-cli properties validate --stateless --json\nshaft-cli doctor env --stdio-ok --json\nshaft-cli triage --dir target/allure-results --json\nshaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=src/test/java/LoginTest.java --stdio-ok\nshaft-cli dashboard --self-test --json\n```\n\n## Install CLI and skills\n\n```powershell\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Arguments @('--install-shaft-skills')\"\n```\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --install-shaft-skills\n```"
     },
     {
       "id": "shaft_engine-87fc21aadbe0",
@@ -12092,6 +12155,7 @@
         "delete()",
         "exportCookiesTo()",
         "get()",
+        "getBodyAs()",
         "getCookies()",
         "getHeaders()",
         "getInstance()",
@@ -12105,13 +12169,12 @@
         "getResponseTime()",
         "getResponseXMLValue()",
         "getResponseXMLValueAsList()",
+        "graphql()",
+        "grpc()",
         "head()",
-        "importCookiesFrom()",
-        "options()",
-        "patch()",
-        "post()"
+        "importCookiesFrom()"
       ],
-      "text": "# SHAFT.API\n\nFluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.\n\n- **Surface:** API\n- **JavaDoc:** [SHAFT.API JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html)\n\n## Public methods\n\n- `addCookie()`\n- `addHeader()`\n- `assertThatResponse()`\n- `delete()`\n- `exportCookiesTo()`\n- `get()`\n- `getCookies()`\n- `getHeaders()`\n- `getInstance()`\n- `getResponse()`\n- `getResponseAs()`\n- `getResponseAsList()`\n- `getResponseBody()`\n- `getResponseJSONValue()`\n- `getResponseJSONValueAsList()`\n- `getResponseStatusCode()`\n- `getResponseTime()`\n- `getResponseXMLValue()`\n- `getResponseXMLValueAsList()`\n- `head()`\n- `importCookiesFrom()`\n- `options()`\n- `patch()`\n- `post()`\n- `put()`\n- `sendGraphQlRequest()`\n- `verifyThatResponse()`"
+      "text": "# SHAFT.API\n\nFluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.\n\n- **Surface:** API\n- **JavaDoc:** [SHAFT.API JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html)\n\n## Public methods\n\n- `addCookie()`\n- `addHeader()`\n- `assertThatResponse()`\n- `delete()`\n- `exportCookiesTo()`\n- `get()`\n- `getBodyAs()`\n- `getCookies()`\n- `getHeaders()`\n- `getInstance()`\n- `getResponse()`\n- `getResponseAs()`\n- `getResponseAsList()`\n- `getResponseBody()`\n- `getResponseJSONValue()`\n- `getResponseJSONValueAsList()`\n- `getResponseStatusCode()`\n- `getResponseTime()`\n- `getResponseXMLValue()`\n- `getResponseXMLValueAsList()`\n- `graphql()`\n- `grpc()`\n- `head()`\n- `importCookiesFrom()`\n- `options()`\n- `patch()`\n- `post()`\n- `put()`\n- `sendGraphQlRequest()`\n- `verifyThatResponse()`"
     },
     {
       "id": "shaft_engine-7983c0e66e6f",
@@ -12166,32 +12229,39 @@
       "text": "# SHAFT.CLI\n\nLocal process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification.\n\n- **Surface:** CLI & Files\n- **JavaDoc:** [SHAFT.CLI JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.CLI\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
-      "id": "shaft_engine-f40ee7a2ca1e",
+      "id": "shaft_engine-0ce65688830b",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
       "title": "SHAFT.DB — Java 25 API Reference",
-      "heading": "Usage example",
+      "heading": "Public methods",
       "route": "/shaft/reference/java-api/db",
-      "anchor": "usage-example",
+      "anchor": "public-methods",
       "mdUrl": "/md/shaft/reference/java-api/db.md",
       "keywords": [
         "cleanup()",
+        "execute()",
         "executeDDLStatement()",
         "executeDeleteQuery()",
         "executeInsertQuery()",
         "executeSelectQuery()",
         "executeUpdateQuery()",
+        "fromDataSource()",
+        "fromJdbcUrl()",
         "getColumn()",
         "getInstance()",
         "getResult()",
         "getRow()",
-        "getRowCount()"
+        "getRowCount()",
+        "queryForList()",
+        "queryForMapList()",
+        "queryForScalar()",
+        "select()"
       ],
-      "text": "# SHAFT.DB\n\nParameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.\n\n- **Surface:** Database\n- **JavaDoc:** [SHAFT.DB JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html)\n\n## Public methods\n\n- `cleanup()`\n- `executeDDLStatement()`\n- `executeDeleteQuery()`\n- `executeInsertQuery()`\n- `executeSelectQuery()`\n- `executeUpdateQuery()`\n- `getColumn()`\n- `getInstance()`\n- `getResult()`\n- `getRow()`\n- `getRowCount()`\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html\n```"
+      "text": "# SHAFT.DB\n\nParameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.\n\n- **Surface:** Database\n- **JavaDoc:** [SHAFT.DB JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html)\n\n## Public methods\n\n- `cleanup()`\n- `execute()`\n- `executeDDLStatement()`\n- `executeDeleteQuery()`\n- `executeInsertQuery()`\n- `executeSelectQuery()`\n- `executeUpdateQuery()`\n- `fromDataSource()`\n- `fromJdbcUrl()`\n- `getColumn()`\n- `getInstance()`\n- `getResult()`\n- `getRow()`\n- `getRowCount()`\n- `queryForList()`\n- `queryForMapList()`\n- `queryForScalar()`\n- `select()`"
     },
     {
-      "id": "shaft_engine-f6a37bf6cec7",
+      "id": "shaft_engine-eca5a14a6df8",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -12201,7 +12271,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/db.md",
       "keywords": [],
-      "text": "## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-7229f5a4957c",
@@ -12340,7 +12410,7 @@
         "SHAFT.Properties",
         "SHAFT.Report"
       ],
-      "text": "| [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html) |\n| [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html) |\n| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |"
+      "text": "| [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html) |\n| [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html) |\n| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |"
     },
     {
       "id": "shaft_engine-caeba7222fb6",
@@ -12408,7 +12478,7 @@
       "text": "# SHAFT.Properties\n\nStrongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.\n\n- **Surface:** Configuration\n- **JavaDoc:** [SHAFT.Properties JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Properties\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
-      "id": "shaft_engine-af5bbcc85086",
+      "id": "shaft_engine-20c10fbb0b4d",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -12418,7 +12488,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/report.md",
       "keywords": [],
-      "text": "# SHAFT.Report\n\nCustom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.\n\n- **Surface:** Reporting\n- **JavaDoc:** [SHAFT.Report JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Report\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.Report\n\nCustom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.\n\n- **Surface:** Reporting\n- **JavaDoc:** [SHAFT.Report JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.Report\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-d69519165942",
@@ -13397,14 +13467,37 @@
         "            | example: ",
         "mobile_",
         "mobile_app",
+        "60",
         "false",
         "true",
         ", "
       ],
-      "text": "| mobile_appActivity           | ` `            | example: `.MainActivity`                                                             | • You can add any property from the <a href=\"https://appium.io/shaft/en/2.0/guides/caps/\">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |\n| mobile_bundleId              | ` `            | example: `com.example.ios.myApp`                                                     | • iOS bundle identifier for launching an already installed app without providing `mobile_app`.<br/>• You can add any property from the <a href=\"https://appium.io/shaft/en/2.0/guides/caps/\">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |\n| mobile_flutterElementWaitTimeout | `0`        |                 | Mobile flutter element wait timeout. |\n| mobile_flutterServerLaunchTimeout | `0`       |                 | Mobile flutter server launch timeout. |\n| mobile_flutterSystemPort     | `0`            |                 | Mobile flutter system port. |\n| mobile_flutterEnableMockCamera | `false`      | `true`, `false` | Mobile flutter enable mock camera. |\n| mobile_language                | ` `            | example: `en`, `ar` | Appium device language capability. |"
+      "text": "| mobile_appActivity           | ` `            | example: `.MainActivity`                                                             | • You can add any property from the <a href=\"https://appium.io/shaft/en/2.0/guides/caps/\">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |\n| mobile_bundleId              | ` `            | example: `com.example.ios.myApp`                                                     | • iOS bundle identifier for launching an already installed app without providing `mobile_app`.<br/>• You can add any property from the <a href=\"https://appium.io/shaft/en/2.0/guides/caps/\">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |\n| mobile_flutterElementWaitTimeout | `60`       |                 | Mobile flutter element wait timeout. |\n| mobile_flutterServerLaunchTimeout | `60`      |                 | Mobile flutter server launch timeout. |\n| mobile_flutterSystemPort     | `0`            |                 | Mobile flutter system port. |\n| mobile_flutterEnableMockCamera | `false`      | `true`, `false` | Mobile flutter enable mock camera. |\n| mobile_language                | ` `            | example: `en`, `ar` | Appium device language capability. |"
     },
     {
-      "id": "shaft_engine-d81b04f1de3d",
+      "id": "shaft_engine-b3900e48a16c",
+      "product": "shaft_engine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Complete Properties Reference",
+      "heading": "Mobile",
+      "route": "/shaft/reference/properties/PropertiesList",
+      "anchor": "mobile",
+      "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
+      "keywords": [
+        "            | example: ",
+        ", ",
+        "true",
+        "false",
+        "120000",
+        "15000",
+        "            | Port number (",
+        "180000"
+      ],
+      "text": "| mobile_locale                  | ` `            | example: `US`, `EG` | Appium device locale capability. |\n| mobile_preflight               | `true`         | `true`, `false` | Run mobile preflight checks before driver creation. |\n| mobile_preflightResolveHosts   | ` `            | hostname list   | Resolve configured hosts during mobile preflight. |\n| mobile_verifyRunningLocale     | `true`         | `true`, `false` | Verify active device locale matches requested locale after launch. |\n| mobile_wdaLaunchTimeout        | `120000`       | Integer milliseconds | Maximum time in milliseconds to wait for WebDriverAgent to launch on iOS. |\n| mobile_wdaStartupRetries       | `4`            | Non-negative integer | Number of retries when starting WebDriverAgent on iOS. |\n| mobile_wdaStartupRetryInterval   | `15000`        | Integer milliseconds | Delay in milliseconds between WebDriverAgent startup retries on iOS. |\n| mobile_wdaLocalPort            | `0`            | Port number (`0` = auto) | Local forwarded port for WebDriverAgent on iOS; `0` lets Appium pick the default port. |\n| mobile_simulatorStartupTimeout | `180000`       | Integer milliseconds | Maximum time in milliseconds to wait for iOS Simulator startup. |\n\n  </TabItem>\n</Tabs>"
+    },
+    {
+      "id": "shaft_engine-0a73e7cf51ca",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -13413,16 +13506,11 @@
       "route": "/shaft/reference/properties/PropertiesList",
       "anchor": "api",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
-      "keywords": [
-        "            | example: ",
-        ", ",
-        "true",
-        "false"
-      ],
-      "text": "| mobile_locale                  | ` `            | example: `US`, `EG` | Appium device locale capability. |\n| mobile_preflight               | `true`         | `true`, `false` | Run mobile preflight checks before driver creation. |\n| mobile_preflightResolveHosts   | ` `            | hostname list   | Resolve configured hosts during mobile preflight. |\n| mobile_verifyRunningLocale     | `true`         | `true`, `false` | Verify active device locale matches requested locale after launch. |\n\n  </TabItem>\n</Tabs>\n\n## API\n\nThis section lists all configurable properties related to Swagger/OpenAPI contract validation and operation coverage reporting for SHAFT API testing.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"API\">\n\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean swaggerValidationEnabled = SHAFT.Properties.api.swaggerValidationEnabled();\n  String swaggerValidationUrl = SHAFT.Properties.api.swaggerValidationUrl();\n  boolean openApiCoverageReportEnabled = SHAFT.Properties.api.openApiCoverageReportEnabled();\n  int openApiCoverageThreshold = SHAFT.Properties.api.openApiCoverageThreshold();\n\n  /** set **/\n  SHAFT.Properties.api.set()\n    .swaggerValidationEnabled(true)\n    .swaggerValidationUrl(\"https://petstore.swagger.io/v2/swagger.json\")\n    .openApiCoverageReportEnabled(true)\n    .openApiCoverageThreshold(80);\n  ```\n  </TabItem>\n\n  <TabItem value=\"cli-based\" label=\"CLI-based\">\n\n  ```bash showLineNumbers\n  mvn test \\\n    -Dswagger.validation.enabled=true \\\n    -Dswagger.validation.url=https://petstore.swagger.io/v2/swagger.json \\\n    -Dopenapi.coverage.report.enabled=true \\\n    -Dopenapi.coverage.threshold=80\n  ```"
+      "keywords": [],
+      "text": "## API\n\nThis section lists all configurable properties related to Swagger/OpenAPI contract validation and operation coverage reporting for SHAFT API testing.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"API\">\n\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean swaggerValidationEnabled = SHAFT.Properties.api.swaggerValidationEnabled();\n  String swaggerValidationUrl = SHAFT.Properties.api.swaggerValidationUrl();\n  boolean openApiCoverageReportEnabled = SHAFT.Properties.api.openApiCoverageReportEnabled();\n  int openApiCoverageThreshold = SHAFT.Properties.api.openApiCoverageThreshold();\n\n  /** set **/\n  SHAFT.Properties.api.set()\n    .swaggerValidationEnabled(true)\n    .swaggerValidationUrl(\"https://petstore.swagger.io/v2/swagger.json\")\n    .openApiCoverageReportEnabled(true)\n    .openApiCoverageThreshold(80);\n  ```\n  </TabItem>\n\n  <TabItem value=\"cli-based\" label=\"CLI-based\">\n\n  ```bash showLineNumbers\n  mvn test \\\n    -Dswagger.validation.enabled=true \\\n    -Dswagger.validation.url=https://petstore.swagger.io/v2/swagger.json \\\n    -Dopenapi.coverage.report.enabled=true \\\n    -Dopenapi.coverage.threshold=80\n  ```\n  </TabItem>\n\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/custom.properties\"\n  swagger.validation.enabled=true\n  swagger.validation.url=https://petstore.swagger.io/v2/swagger.json\n  openapi.coverage.report.enabled=true\n  openapi.coverage.threshold=80\n  ```"
     },
     {
-      "id": "shaft_engine-e04e6fb927c2",
+      "id": "shaft_engine-42946e3e4e88",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -13440,10 +13528,10 @@
         "shaft.contract.sensitiveKeys",
         "shaft.contract.volatileKeys"
       ],
-      "text": "</TabItem>\n\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/custom.properties\"\n  swagger.validation.enabled=true\n  swagger.validation.url=https://petstore.swagger.io/v2/swagger.json\n  openapi.coverage.report.enabled=true\n  openapi.coverage.threshold=80\n  ```\n  </TabItem>\n\n  <TabItem value=\"defaults\" label=\"Default Values\">\n\n  | Property Name                 | Default Value | Description                                                                 |\n  |------------------------------|----------------|-----------------------------------------------------------------------------|\n  | `swagger.validation.enabled` | `false`        | Enables or disables Swagger/OpenAPI contract validation for API testing.   |\n  | `swagger.validation.url`     | ``             | URL or file path to the OpenAPI schema for validation.                     |\n  | `openapi.coverage.report.enabled` | `false`   | Generates an end-of-run OpenAPI operation coverage report using `swagger.validation.url` as the spec source. |\n  | `openapi.coverage.threshold`  | `0`            | Minimum covered operation percentage required for a passing run; `0` disables threshold enforcement. |\n  | `shaft.contract.sensitiveKeys` | `authorization,cookie,set-cookie,password,passwd,secret,token,api-key,apikey,access-key,accesskey` | Configured sensitive key fragments. |\n  | `shaft.contract.volatileKeys` | `requestId,traceId,spanId,sessionId,nonce,timestamp,createdAt,updatedAt,expiresAt,date,etag` | Configured volatile key names. |"
+      "text": "</TabItem>\n\n  <TabItem value=\"defaults\" label=\"Default Values\">\n\n  | Property Name                 | Default Value | Description                                                                 |\n  |------------------------------|----------------|-----------------------------------------------------------------------------|\n  | `swagger.validation.enabled` | `false`        | Enables or disables Swagger/OpenAPI contract validation for API testing.   |\n  | `swagger.validation.url`     | ``             | URL or file path to the OpenAPI schema for validation.                     |\n  | `openapi.coverage.report.enabled` | `false`   | Generates an end-of-run OpenAPI operation coverage report using `swagger.validation.url` as the spec source. |\n  | `openapi.coverage.threshold`  | `0`            | Minimum covered operation percentage required for a passing run; `0` disables threshold enforcement. |\n  | `shaft.contract.sensitiveKeys` | `authorization,cookie,set-cookie,password,passwd,secret,token,api-key,apikey,access-key,accesskey` | Configured sensitive key fragments. |\n  | `shaft.contract.volatileKeys` | `requestId,traceId,spanId,sessionId,nonce,timestamp,createdAt,updatedAt,expiresAt,date,etag` | Configured volatile key names. |\n\n  </TabItem>\n\n</Tabs>"
     },
     {
-      "id": "shaft_engine-c7b07e5cce94",
+      "id": "shaft_engine-39944ba9bd81",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -13453,7 +13541,7 @@
       "anchor": "capture",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [],
-      "text": "</TabItem>\n\n</Tabs>\n\n## Capture\n\n- These properties control web API request/response recording and capture settings, including network event filtering, request/response body externalization, and sensitive data redaction for API traffic capture during test execution.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Capture\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean captureApiEnabled = SHAFT.Properties.capture.isEnabled();\n  int captureApiMaxBodyBytes = SHAFT.Properties.capture.maxBodyBytes();\n  boolean captureApiIncludeAssets = SHAFT.Properties.capture.includeAssets();\n  boolean captureApiFirstPartyOnly = SHAFT.Properties.capture.firstPartyOnly();\n  boolean captureApiStoreSecretsLocally = SHAFT.Properties.capture.storeSecretsLocally();\n\n  /** set **/\n  SHAFT.Properties.capture.set()\n    .enabled(true)\n    .maxBodyBytes(1048576)\n    .includeAssets(false)\n    .firstPartyOnly(true)\n    .storeSecretsLocally(false);\n  ```\n  </TabItem>\n\n  <TabItem value=\"cli-based\" label=\"CLI-based\">\n\n  ```bash showLineNumbers\n  mvn test \\\n    -Dcapture.api.enabled=true \\\n    -Dcapture.api.maxBodyBytes=1048576 \\\n    -Dcapture.api.includeAssets=false \\\n    -Dcapture.api.firstPartyOnly=true \\\n    -Dcapture.api.storeSecretsLocally=false\n  ```\n  </TabItem>\n\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/custom.properties\"\n  capture.api.enabled=true\n  capture.api.maxBodyBytes=1048576\n  capture.api.includeAssets=false\n  capture.api.firstPartyOnly=true\n  capture.api.storeSecretsLocally=false\n  ```"
+      "text": "## Capture\n\n- These properties control web API request/response recording and capture settings, including network event filtering, request/response body externalization, and sensitive data redaction for API traffic capture during test execution.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Capture\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean captureApiEnabled = SHAFT.Properties.capture.isEnabled();\n  int captureApiMaxBodyBytes = SHAFT.Properties.capture.maxBodyBytes();\n  boolean captureApiIncludeAssets = SHAFT.Properties.capture.includeAssets();\n  boolean captureApiFirstPartyOnly = SHAFT.Properties.capture.firstPartyOnly();\n  boolean captureApiStoreSecretsLocally = SHAFT.Properties.capture.storeSecretsLocally();\n\n  /** set **/\n  SHAFT.Properties.capture.set()\n    .enabled(true)\n    .maxBodyBytes(1048576)\n    .includeAssets(false)\n    .firstPartyOnly(true)\n    .storeSecretsLocally(false);\n  ```\n  </TabItem>\n\n  <TabItem value=\"cli-based\" label=\"CLI-based\">\n\n  ```bash showLineNumbers\n  mvn test \\\n    -Dcapture.api.enabled=true \\\n    -Dcapture.api.maxBodyBytes=1048576 \\\n    -Dcapture.api.includeAssets=false \\\n    -Dcapture.api.firstPartyOnly=true \\\n    -Dcapture.api.storeSecretsLocally=false\n  ```\n  </TabItem>\n\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/custom.properties\"\n  capture.api.enabled=true\n  capture.api.maxBodyBytes=1048576\n  capture.api.includeAssets=false\n  capture.api.firstPartyOnly=true\n  capture.api.storeSecretsLocally=false\n  ```"
     },
     {
       "id": "shaft_engine-afc5022cd72e",
@@ -13633,9 +13721,10 @@
       "keywords": [
         "true",
         "false",
-        "type()"
+        "type()",
+        " | Non-negative integer ("
       ],
-      "text": "| telemetry.enabled                           | `true`        | `true`, `false`                          | • Enable telemetry data collection for SHAFT usage analytics.                                                                                                                                                                                          |\n| hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |\n| iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |\n\n  </TabItem>\n</Tabs>"
+      "text": "| telemetry.enabled                           | `true`        | `true`, `false`                          | • Enable telemetry data collection for SHAFT usage analytics.                                                                                                                                                                                          |\n| hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |\n| iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |\n| execution.circuitBreaker.maxConsecutiveSameCause | `0` | Non-negative integer (`0` disables) | • Maximum consecutive TestNG test failures or skips sharing the same normalized root-cause signature before tripping the fail-fast circuit breaker. |\n\n  </TabItem>\n</Tabs>"
     },
     {
       "id": "shaft_engine-7dff2e137269",
@@ -13760,12 +13849,20 @@
         "true",
         "false",
         "50",
-        "512"
+        "512",
+        "auto",
+        "tty",
+        "milestone",
+        "off",
+        "modern",
+        "block",
+        "ascii",
+        "1500"
       ],
-      "text": "| shaft.trace.includeDomSnapshots               | `true`        | `true`, `false` | • Include DOM snapshots in the SHAFT failure trace bundle when available. |\n| shaft.trace.includeScreenshots                | `true`        | `true`, `false` | • Include screenshots in the SHAFT failure trace bundle when available. |\n| shaft.trace.includeNativePageSource           | `true`        | `true`, `false` | • Include native mobile page source when available. |\n| shaft.trace.includeNetwork                    | `true`        | `true`, `false` | • Reserve network evidence in the trace metadata. |\n| shaft.trace.includeConsole                    | `true`        | `true`, `false` | • Reserve console evidence in the trace metadata. |\n| shaft.trace.maxArtifactMb                     | `50`          | Integer megabytes | • Maximum size for a single trace bundle entry. |\n| shaft.trace.maxSessionMb | `512` | Integer megabytes | • Maximum total size of the trace bundle for one test session. |\n\n  </TabItem>\n</Tabs>"
+      "text": "| shaft.trace.includeDomSnapshots               | `true`        | `true`, `false` | • Include DOM snapshots in the SHAFT failure trace bundle when available. |\n| shaft.trace.includeScreenshots                | `true`        | `true`, `false` | • Include screenshots in the SHAFT failure trace bundle when available. |\n| shaft.trace.includeNativePageSource           | `true`        | `true`, `false` | • Include native mobile page source when available. |\n| shaft.trace.includeNetwork                    | `true`        | `true`, `false` | • Reserve network evidence in the trace metadata. |\n| shaft.trace.includeConsole                    | `true`        | `true`, `false` | • Reserve console evidence in the trace metadata. |\n| shaft.trace.maxArtifactMb                     | `50`          | Integer megabytes | • Maximum size for a single trace bundle entry. |\n| shaft.trace.maxSessionMb | `512` | Integer megabytes | • Maximum total size of the trace bundle for one test session. |\n| shaft.progressBar.mode                        | `auto`        | `auto`, `tty`, `milestone`, `off` | • Controls how the progress bar renders during synchronous waits and validations. |\n| shaft.progressBar.style                       | `modern`      | `modern`, `block`, `ascii` | • Selects the glyph style used when rendering in `tty` mode. |\n| shaft.progressBar.debounceMs                  | `1500`        | Integer milliseconds | • Startup debounce in milliseconds before the progress bar spawns or emits output. |"
     },
     {
-      "id": "shaft_engine-90191cbe585a",
+      "id": "shaft_engine-a7b51334f90d",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -13774,8 +13871,11 @@
       "route": "/shaft/reference/properties/PropertiesList",
       "anchor": "allure",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
-      "keywords": [],
-      "text": "## Allure\n\n- These properties control the engine's built-in Allure reporting capabilities, such as when to open the report, whether to accumulate history and reports, and how to customize the report appearance.\n- *Since version 8.3.20240827, the Allure properties have been renamed and extended. The old property names are listed in the table below for reference.*\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Allure\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean automaticallyOpen = SHAFT.Properties.allure.automaticallyOpen();\n  boolean accumulateHistory = SHAFT.Properties.allure.accumulateHistory();\n  boolean accumulateReports = SHAFT.Properties.allure.accumulateReports();\n  int keepLatestReports = SHAFT.Properties.allure.keepLatestReports();\n  int cliMaxOldSpaceSizeMb = SHAFT.Properties.allure.cliMaxOldSpaceSizeMb();\n  boolean cleanResultsDirectory = SHAFT.Properties.allure.cleanResultsDirectory();\n  boolean generateArchive = SHAFT.Properties.allure.generateArchive();\n  boolean generateReport = SHAFT.Properties.allure.generateReport();\n  String customLogo = SHAFT.Properties.allure.customLogo();\n  String customTitle = SHAFT.Properties.allure.customTitle();\n  boolean realtimeMonitoring = SHAFT.Properties.allure.realtimeMonitoring();\n  boolean singleFile = SHAFT.Properties.allure.singleFile();\n  String reportLanguage = SHAFT.Properties.allure.reportLanguage();\n  boolean open = SHAFT.Properties.allure.open();\n  String groupBy = SHAFT.Properties.allure.groupBy();\n\n  /** set **/\n  SHAFT.Properties.allure.set()\n    .automaticallyOpen(true)\n    .accumulateHistory(true)\n    .accumulateReports(true)\n    .keepLatestReports(5)\n    .cliMaxOldSpaceSizeMb(4096)\n    .cleanResultsDirectory(true)\n    .generateArchive(false)\n    .generateReport(true)\n    .customLogo(\"https://example.com/logo.png\")\n    .customTitle(\"My Test Suite Report\")\n    .realtimeMonitoring(false)\n    .singleFile(true)\n    .reportLanguage(\"en\")\n    .open(false)\n    .groupBy(\"package,testClass\");\n  ```"
+      "keywords": [
+        "76",
+        "tty"
+      ],
+      "text": "| shaft.progressBar.maxWidth                    | `76`          | Integer columns | • Maximum rendered width in columns for `tty` progress bars. |\n\n  </TabItem>\n</Tabs>\n\n## Allure\n\n- These properties control the engine's built-in Allure reporting capabilities, such as when to open the report, whether to accumulate history and reports, and how to customize the report appearance.\n- *Since version 8.3.20240827, the Allure properties have been renamed and extended. The old property names are listed in the table below for reference.*\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Allure\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  /** get **/\n  boolean automaticallyOpen = SHAFT.Properties.allure.automaticallyOpen();\n  boolean accumulateHistory = SHAFT.Properties.allure.accumulateHistory();\n  boolean accumulateReports = SHAFT.Properties.allure.accumulateReports();\n  int keepLatestReports = SHAFT.Properties.allure.keepLatestReports();\n  int cliMaxOldSpaceSizeMb = SHAFT.Properties.allure.cliMaxOldSpaceSizeMb();\n  boolean cleanResultsDirectory = SHAFT.Properties.allure.cleanResultsDirectory();\n  boolean generateArchive = SHAFT.Properties.allure.generateArchive();\n  boolean generateReport = SHAFT.Properties.allure.generateReport();\n  String customLogo = SHAFT.Properties.allure.customLogo();\n  String customTitle = SHAFT.Properties.allure.customTitle();\n  boolean realtimeMonitoring = SHAFT.Properties.allure.realtimeMonitoring();\n  boolean singleFile = SHAFT.Properties.allure.singleFile();\n  String reportLanguage = SHAFT.Properties.allure.reportLanguage();\n  boolean open = SHAFT.Properties.allure.open();\n  String groupBy = SHAFT.Properties.allure.groupBy();\n\n  /** set **/\n  SHAFT.Properties.allure.set()\n    .automaticallyOpen(true)\n    .accumulateHistory(true)\n    .accumulateReports(true)\n    .keepLatestReports(5)\n    .cliMaxOldSpaceSizeMb(4096)\n    .cleanResultsDirectory(true)\n    .generateArchive(false)\n    .generateReport(true)\n    .customLogo(\"https://example.com/logo.png\")\n    .customTitle(\"My Test Suite Report\")\n    .realtimeMonitoring(false)\n    .singleFile(true)\n    .reportLanguage(\"en\")\n    .open(false)\n    .groupBy(\"package,testClass\");\n  ```"
     },
     {
       "id": "shaft_engine-32758f8f6036",
@@ -14543,10 +14643,9 @@
         "extent-reports/",
         "execution-summary/",
         "performanceReport/",
-        "allure-results/videos",
-        "src/test/resources/META-INF/services/"
+        "allure-results/videos"
       ],
-      "text": "| ariaSnapshotFolderPath           | `src/test/resources/aria/`                    |                 | Folder that holds saved ARIA-snapshot baselines used for accessibility-tree comparisons; regenerate with `-Dshaft.updateSnapshots=true`. |\n| testDataFolderPath               | `src/test/resources/testDataFiles/`           |                 | Path to the test data files folder.                                      |\n| downloadsFolderPath              | `target/downloadedFiles`                      |                 | Path to the folder for downloaded files.                                 |\n| allureResultsFolderPath          | `allure-results/`                             |                 | Path to the Allure results output folder.                                |\n| extentReportsFolderPath          | `extent-reports/`                             |                 | Path to the Extent reports output folder.                                |\n| executionSummaryReportFolderPath | `execution-summary/`                          |                 | Path to the execution summary report folder.                             |\n| PerformanceReportFolderPath      | `performanceReport/`                          |                 | Path to the performance (Lighthouse) report output folder.               |\n| video.folder                     | `allure-results/videos`                       |                 | Path to the folder where recorded videos and generated animated GIF files are saved. |\n| servicesFolderPath               | `src/test/resources/META-INF/services/`       |                 | Path to the META-INF services folder for custom service implementations. |"
+      "text": "| ariaSnapshotFolderPath           | `src/test/resources/aria/`                    |                 | Folder that holds saved ARIA-snapshot baselines used for accessibility-tree comparisons; regenerate with `-Dshaft.updateSnapshots=true`. |\n| testDataFolderPath               | `src/test/resources/testDataFiles/`           |                 | Path to the test data files folder.                                      |\n| downloadsFolderPath              | `target/downloadedFiles`                      |                 | Path to the folder for downloaded files.                                 |\n| allureResultsFolderPath          | `allure-results/`                             |                 | Path to the Allure results output folder.                                |\n| extentReportsFolderPath          | `extent-reports/`                             |                 | Path to the Extent reports output folder.                                |\n| executionSummaryReportFolderPath | `execution-summary/`                          |                 | Path to the execution summary report folder.                             |\n| PerformanceReportFolderPath      | `performanceReport/`                          |                 | Path to the performance (Lighthouse) report output folder.               |\n| video.folder                     | `allure-results/videos`                       |                 | Path to the folder where recorded videos and generated animated GIF files are saved. |\n| servicesFolderPath               | `target/generated-test-services/META-INF/services/` |                 | Path to the META-INF services folder for custom service implementations. |"
     },
     {
       "id": "shaft_engine-2cd683fd6fa8",
@@ -14620,7 +14719,7 @@
       "anchor": "internal",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [],
-      "text": "</Tabs>\n\n## Internal\n\n- These read-only properties are primarily for engine metadata and SHAFT-managed\n  tooling bootstrap. Override them only when you intentionally maintain a local\n  engine/tooling policy.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Internal\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  String shaftEngineVersion = SHAFT.Properties.internal.shaftEngineVersion();\n  String allure3Version = SHAFT.Properties.internal.allure3Version();\n  String nodeLtsVersion = SHAFT.Properties.internal.nodeLtsVersion();\n  int androidEmulatorApiLevel = SHAFT.Properties.internal.androidEmulatorApiLevel();\n  ```\n\n  </TabItem>\n  <TabItem value=\"cli-based\" label=\"CLI-based\">\n\n  ```powershell\n  mvn -e test \"-Dallure3Version=3.14.3\" \"-DnodeLtsVersion=24.18.0\"\n  ```\n\n  </TabItem>\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/internal.properties\"\n  shaftEngineVersion=10.3.20260801\n  allure3Version=3.14.3\n  nodeLtsVersion=24.18.1\n  appiumServerVersion=3.6.0\n  appiumInspectorPluginVersion=2026.7.1\n  appiumUiAutomator2DriverVersion=8.2.2\n  appiumXcuitestDriverVersion=12.1.4\n  androidCommandLineToolsVersion=15859902\n  androidEmulatorApiLevel=36\n  androidEmulatorDeviceProfile=pixel_8\n  androidEmulatorImageTag=google_apis\n  androidEmulatorRamMb=4096\n  androidEmulatorCores=2\n  ga4MeasurementId=G-4L9L79WZBV\n  ga4ApiSecret=\n  ```\n\n  </TabItem>\n  <TabItem value=\"defaults\" label=\"Default Values\">"
+      "text": "</Tabs>\n\n## Internal\n\n- These read-only properties are primarily for engine metadata and SHAFT-managed\n  tooling bootstrap. Override them only when you intentionally maintain a local\n  engine/tooling policy.\n\n<Tabs groupId=\"PropertyTypes\" queryString=\"Internal\">\n  <TabItem value=\"code-based\" label=\"Code-based\">\n\n  ```java showLineNumbers\n  import com.shaft.driver.SHAFT;\n\n  String shaftEngineVersion = SHAFT.Properties.internal.shaftEngineVersion();\n  String allure3Version = SHAFT.Properties.internal.allure3Version();\n  String nodeLtsVersion = SHAFT.Properties.internal.nodeLtsVersion();\n  int androidEmulatorApiLevel = SHAFT.Properties.internal.androidEmulatorApiLevel();\n  ```\n\n  </TabItem>\n  <TabItem value=\"cli-based\" label=\"CLI-based\">\n\n  ```powershell\n  mvn -e test \"-Dallure3Version=3.34.1\" \"-DnodeLtsVersion=26.15.0\"\n  ```\n\n  </TabItem>\n  <TabItem value=\"file-based\" label=\"File-based\">\n\n  ```properties showLineNumbers title=\"src/main/resources/properties/internal.properties\"\n  shaftEngineVersion=10.4.20261217\n  allure3Version=3.34.1\n  nodeLtsVersion=26.15.0\n  appiumServerVersion=4.1.0\n  appiumInspectorPluginVersion=2026.12.1\n  appiumUiAutomator2DriverVersion=10.8.6\n  appiumXcuitestDriverVersion=13.11.1\n  androidCommandLineToolsVersion=17093898\n  androidEmulatorApiLevel=36\n  androidEmulatorDeviceProfile=pixel_8\n  androidEmulatorImageTag=google_apis\n  androidEmulatorRamMb=4096\n  androidEmulatorCores=2\n  ga4MeasurementId=G-4L9L79WZBV\n  ga4ApiSecret=\n  ```\n\n  </TabItem>\n  <TabItem value=\"defaults\" label=\"Default Values\">"
     },
     {
       "id": "shaft_engine-42c7bbe445e1",
@@ -14633,21 +14732,21 @@
       "anchor": "internal",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [
-        "10.3.20260801",
-        "3.14.3",
+        "10.4.20261217",
+        "3.34.1",
         "npx",
-        "24.18.1",
+        "26.15.0",
         "allure",
         "PATH",
-        "3.6.0",
-        "2026.7.1",
-        "8.2.2",
-        "12.1.4"
+        "4.1.0",
+        "2026.12.1",
+        "10.8.6",
+        "13.11.1"
       ],
-      "text": "| Property Name                       | Default Value | Possible Values | Description |\n| ----------------------------------- | ------------- | --------------- | ----------- |\n| shaftEngineVersion                  | `10.3.20260801` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |\n| watermarkImagePath                  | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |\n| allure3Version                      | `3.14.3`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |\n| nodeLtsVersion                      | `24.18.1`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |\n| appiumServerVersion                 | `3.6.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |\n| appiumInspectorPluginVersion        | `2026.7.1`    | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |\n| appiumUiAutomator2DriverVersion     | `8.2.2`       | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |\n| appiumXcuitestDriverVersion         | `12.1.4`      | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |"
+      "text": "| Property Name                       | Default Value | Possible Values | Description |\n| ----------------------------------- | ------------- | --------------- | ----------- |\n| shaftEngineVersion                  | `10.4.20261217` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |\n| watermarkImagePath                  | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |\n| allure3Version                      | `3.34.1`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |\n| nodeLtsVersion                      | `26.15.0`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |\n| appiumServerVersion                 | `4.1.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |\n| appiumInspectorPluginVersion        | `2026.12.1`   | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |\n| appiumUiAutomator2DriverVersion     | `10.8.6`      | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |\n| appiumXcuitestDriverVersion         | `13.11.1`     | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |"
     },
     {
-      "id": "shaft_engine-8af3f8c3f62b",
+      "id": "shaft_engine-94c0162bd194",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -14657,7 +14756,7 @@
       "anchor": "internal",
       "mdUrl": "/md/shaft/reference/properties/PropertiesList.md",
       "keywords": [
-        "15859902",
+        "17093898",
         "36",
         "pixel_8",
         "google_apis",
@@ -14665,7 +14764,7 @@
         "G-4L9L79WZBV",
         "internal.properties"
       ],
-      "text": "| androidCommandLineToolsVersion      | `15859902`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |\n| androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |\n| androidEmulatorDeviceProfile        | `pixel_8`     | Android virtual device profile | Default Android virtual device profile proposed for SHAFT-managed emulators. |\n| androidEmulatorImageTag             | `google_apis` | Android system image tag | Default Android system image tag proposed for SHAFT-managed emulators. |\n| androidEmulatorRamMb                | `4096`        | megabytes | Default Android emulator RAM size in MB. |\n| androidEmulatorCores                | `2`           | CPU core count | Default Android emulator CPU core count. |\n| ga4MeasurementId                    | `G-4L9L79WZBV` | GA4 Measurement ID | Google Analytics 4 Measurement ID used for anonymous telemetry. |\n| ga4ApiSecret                        | ``            | GA4 API secret | Supply privately through `internal.properties`; do not commit real secrets. |\n\n  </TabItem>\n</Tabs>"
+      "text": "| androidCommandLineToolsVersion      | `17093898`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |\n| androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |\n| androidEmulatorDeviceProfile        | `pixel_8`     | Android virtual device profile | Default Android virtual device profile proposed for SHAFT-managed emulators. |\n| androidEmulatorImageTag             | `google_apis` | Android system image tag | Default Android system image tag proposed for SHAFT-managed emulators. |\n| androidEmulatorRamMb                | `4096`        | megabytes | Default Android emulator RAM size in MB. |\n| androidEmulatorCores                | `2`           | CPU core count | Default Android emulator CPU core count. |\n| ga4MeasurementId                    | `G-4L9L79WZBV` | GA4 Measurement ID | Google Analytics 4 Measurement ID used for anonymous telemetry. |\n| ga4ApiSecret                        | ``            | GA4 API secret | Supply privately through `internal.properties`; do not commit real secrets. |\n\n  </TabItem>\n</Tabs>"
     },
     {
       "id": "shaft_engine-9ec8a5f74b30",
@@ -15888,13 +15987,13 @@
       "anchor": "create-a-new-project",
       "mdUrl": "/md/shaft/start/installation.md",
       "keywords": [
-        "10.4.20261127",
+        "10.4.20261217",
         "25",
         "3.9+",
         "@argFiles",
         "src/main/resources/properties"
       ],
-      "text": "# Install SHAFT\n\nUse this page to get a SHAFT project running on your machine: check the\nrequirements, generate a project, run the first test, and confirm the report.\nAdding SHAFT to an existing Maven project or upgrading an older suite is covered\nfurther down.\n\n## Requirements\n\n- SHAFT Engine: `10.4.20261127`\n- Java: `25`\n- Maven: `3.9+`\n\n## Create a new project\n\nThe **SHAFT Project Generator is the only recommended way to create a new\nproject**. Choose the test runner and testing surfaces you need, then download\nthe ready-to-run project.\n\n<iframe\n  src=\"/project-generator\"\n  width=\"100%\"\n  height=\"900px\"\n  style={{border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}\n  title=\"SHAFT Project Generator\"\n  loading=\"lazy\"\n></iframe>\n\n:::tip Generator not visible?\nOpen the [SHAFT Project Generator in a new tab](/project-generator).\n:::\n\nThe generated project includes the selected test runner, configuration, sample\ntests, reporting setup, optional CI files, and shared IntelliJ IDEA run\nconfiguration templates that use `@argFiles` for direct IDE runs.\n\nRun the generated project from its root:\n\n```bash\nmvn test\n```\n\nExpected first-run outcome:\n\n- Maven downloads the selected SHAFT modules and test runner dependencies.\n- The generated sample test runs with its default local configuration.\n- SHAFT creates or refreshes runtime configuration under\n  `src/main/resources/properties`.\n- Evidence is written to <AllureReportPath />.\n\nIf that works, <GitHubStarLink /> before moving on. It is the shortest way to"
+      "text": "# Install SHAFT\n\nUse this page to get a SHAFT project running on your machine: check the\nrequirements, generate a project, run the first test, and confirm the report.\nAdding SHAFT to an existing Maven project or upgrading an older suite is covered\nfurther down.\n\n## Requirements\n\n- SHAFT Engine: `10.4.20261217`\n- Java: `25`\n- Maven: `3.9+`\n\n## Create a new project\n\nThe **SHAFT Project Generator is the only recommended way to create a new\nproject**. Choose the test runner and testing surfaces you need, then download\nthe ready-to-run project.\n\n<iframe\n  src=\"/project-generator\"\n  width=\"100%\"\n  height=\"900px\"\n  style={{border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px'}}\n  title=\"SHAFT Project Generator\"\n  loading=\"lazy\"\n></iframe>\n\n:::tip Generator not visible?\nOpen the [SHAFT Project Generator in a new tab](/project-generator).\n:::\n\nThe generated project includes the selected test runner, configuration, sample\ntests, reporting setup, optional CI files, and shared IntelliJ IDEA run\nconfiguration templates that use `@argFiles` for direct IDE runs.\n\nRun the generated project from its root:\n\n```bash\nmvn test\n```\n\nExpected first-run outcome:\n\n- Maven downloads the selected SHAFT modules and test runner dependencies.\n- The generated sample test runs with its default local configuration.\n- SHAFT creates or refreshes runtime configuration under\n  `src/main/resources/properties`.\n- Evidence is written to <AllureReportPath />.\n\nIf that works, <GitHubStarLink /> before moving on. It is the shortest way to"
     },
     {
       "id": "shaft_engine-e218308be905",
@@ -16720,11 +16819,11 @@
       "anchor": "start-in-90-seconds",
       "mdUrl": "/md/shaft/start/overview.md",
       "keywords": [
-        "10.4.20261127",
+        "10.4.20261217",
         "25",
         "3.9+"
       ],
-      "text": "## Start in 90 seconds\n\nUse the [SHAFT Project Generator](/shaft/start/installation) to choose your test\nrunner and testing surfaces, then download a ready-to-run project. Run it from\nthe project root:\n\n```bash\nmvn test\n```\n\nA SHAFT web step reads like this:\n\n```java\nSHAFT.GUI.WebDriver driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://example.com\");\ndriver.element().click(By.id(\"submit\"));\n```\n\n- SHAFT Engine: `10.4.20261127`\n- Java: `25`\n- Maven: `3.9+`\n\nIf the generated sample runs and the report gives you the evidence you expected,\n<GitHubStarLink /> before you leave the guide."
+      "text": "## Start in 90 seconds\n\nUse the [SHAFT Project Generator](/shaft/start/installation) to choose your test\nrunner and testing surfaces, then download a ready-to-run project. Run it from\nthe project root:\n\n```bash\nmvn test\n```\n\nA SHAFT web step reads like this:\n\n```java\nSHAFT.GUI.WebDriver driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://example.com\");\ndriver.element().click(By.id(\"submit\"));\n```\n\n- SHAFT Engine: `10.4.20261217`\n- Java: `25`\n- Maven: `3.9+`\n\nIf the generated sample runs and the report gives you the evidence you expected,\n<GitHubStarLink /> before you leave the guide."
     },
     {
       "id": "shaft_engine-3f1af20e4b8f",
@@ -16862,7 +16961,7 @@
         "shaft-visual",
         "shaft-engine"
       ],
-      "text": "## Manual creation\n\nUse this only when the Project Generator or upgrader cannot be used, such as a\nlocked enterprise repository where you must edit files by hand.\n\n### Add SHAFT dependencies\n\nAdd the BOM and required engine dependency to `pom.xml`:\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261127</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```\n\nAdd optional modules only when a test uses that capability. For example,\nreference-image assertions need `shaft-visual`; ordinary browser, mobile, API,\ndatabase, CLI, screenshots, reporting, and test data workflows use\n`shaft-engine`."
+      "text": "## Manual creation\n\nUse this only when the Project Generator or upgrader cannot be used, such as a\nlocked enterprise repository where you must edit files by hand.\n\n### Add SHAFT dependencies\n\nAdd the BOM and required engine dependency to `pom.xml`:\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261217</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```\n\nAdd optional modules only when a test uses that capability. For example,\nreference-image assertions need `shaft-visual`; ordinary browser, mobile, API,\ndatabase, CLI, screenshots, reporting, and test data workflows use\n`shaft-engine`."
     },
     {
       "id": "shaft_engine-be682a479888",
@@ -18994,13 +19093,12 @@
         "src/test/resources/META-INF/services/",
         "target/test-classes",
         "-Ptestng",
-        "target/ExecutionSummaryReport.html",
-        "shaft-cli --stateless heal --apply"
+        "target/ExecutionSummaryReport.html"
       ],
-      "text": "# SHAFT Engine Troubleshooting & Diagnostics {/* #troubleshooting */}\n\n```mermaid\nflowchart TD\n  A[\"SHAFT Test or Agentic Run Issue\"] --> B{\"Failure Signature?\"}\n  B -->|\"Tests run: 0, Failures: 0 (mvn test -Dtest=...)\"| C[\"Check residual JUnit SPI in META-INF/services or -Ptestng\"]\n  B -->|\"Element not found / DOM changed\"| D[\"Inspect ExecutionSummaryReport v2 Healer Patch Card\"]\n  B -->|\"Browser / BiDi / Appium driver mismatch\"| E[\"Run shaft-cli --stateless doctor --fix\"]\n  B -->|\"CI failure bundle offline root-cause\"| F[\"Run shaft-cli --stateless triage target/allure-results --json\"]\n```\n\n<details>\n<summary><strong>1. <code>mvn test -Dtest=MyTestNgClass</code> exits green with <code>Tests run: 0</code></strong></summary>\n\n- **Probe:** `ls src/test/resources/META-INF/services/`\n- **Root Cause:** Residual `org.junit.platform.launcher.LauncherSessionListener` SPI file auto-activates JUnit Platform and ignores TestNG selectors.\n- **Fix:** Remove generated test SPI files from `src/test/resources/META-INF/services/` (keep them under `target/test-classes` only) or pass `-Ptestng`.\n</details>\n\n<details>\n<summary><strong>2. Offline failure clustering &amp; locator healing after CI run</strong></summary>\n\n- **Probe:** `shaft-cli --stateless triage target/allure-results --json`\n- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and apply verified ARIA patches with `shaft-cli --stateless heal --apply`.\n</details>"
+      "text": "# SHAFT Engine Troubleshooting & Diagnostics {/* #troubleshooting */}\n\n```mermaid\nflowchart TD\n  A[\"SHAFT Test or Agentic Run Issue\"] --> B{\"Failure Signature?\"}\n  B -->|\"Tests run: 0, Failures: 0 (mvn test -Dtest=...)\"| C[\"Check residual JUnit SPI in META-INF/services or -Ptestng\"]\n  B -->|\"Element not found / DOM changed\"| D[\"Inspect ExecutionSummaryReport v2 Healer Patch Card\"]\n  B -->|\"Browser / BiDi / Appium driver mismatch\"| E[\"Run shaft-cli doctor env --stdio-ok --json\"]\n  B -->|\"CI failure bundle offline root-cause\"| F[\"Run shaft-cli triage --dir target/allure-results --json\"]\n```\n\n<details>\n<summary><strong>1. <code>mvn test -Dtest=MyTestNgClass</code> exits green with <code>Tests run: 0</code></strong></summary>\n\n- **Probe:** `ls src/test/resources/META-INF/services/`\n- **Root Cause:** Residual `org.junit.platform.launcher.LauncherSessionListener` SPI file auto-activates JUnit Platform and ignores TestNG selectors.\n- **Fix:** Remove generated test SPI files from `src/test/resources/META-INF/services/` (keep them under `target/test-classes` only) or pass `-Ptestng`.\n</details>\n\n<details>\n<summary><strong>2. Offline failure clustering &amp; locator healing after CI run</strong></summary>\n\n- **Probe:** `shaft-cli triage --dir target/allure-results --json`\n- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and propose candidate ARIA patches with `shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=<TestFile.java> --stdio-ok`."
     },
     {
-      "id": "shaft_engine-af5347d1c55b",
+      "id": "shaft_engine-1888c6c689f7",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -19010,7 +19108,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/troubleshooting.md",
       "keywords": [],
-      "text": "## Run diagnostics\n\n```bash\nshaft-cli --stateless doctor --fix\nshaft-cli --stateless triage target/allure-results --json\n```\n\n## Related\n\n- [CLI commands v2 reference](/shaft/reference/cli-commands)\n- [MCP tools v2 reference](/shaft/reference/mcp-tools)\n- [Web testing guide](/shaft/guides/web-testing)"
+      "text": "</details>\n\n## Run diagnostics\n\n```bash\nshaft-cli doctor env --stdio-ok --json\nshaft-cli triage --dir target/allure-results --json\n```\n\n## Related\n\n- [CLI commands v2 reference](/shaft/reference/cli-commands)\n- [MCP tools v2 reference](/shaft/reference/mcp-tools)\n- [Web testing guide](/shaft/guides/web-testing)"
     },
     {
       "id": "shaft_engine-2103a3c8058c",
@@ -19025,7 +19123,7 @@
       "keywords": [
         "mvn test"
       ],
-      "text": "# First test to Allure report\n\nWrite three lines of fluent Java 25, run `mvn test`, and inspect your automatic screenshots, BiDi network logs, and Allure 3 report.\n\n![SHAFT 3-line Java 25 test to Allure 3 walkthrough](/img/walkthroughs/shaft-3line-to-allure-animated.svg)\n\n## Step 1: Import the BOM\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261127</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```"
+      "text": "# First test to Allure report\n\nWrite three lines of fluent Java 25, run `mvn test`, and inspect your automatic screenshots, BiDi network logs, and Allure 3 report.\n\n![SHAFT 3-line Java 25 test to Allure 3 walkthrough](/img/walkthroughs/shaft-3line-to-allure-animated.svg)\n\n## Step 1: Import the BOM\n\n```xml\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>io.github.shafthq</groupId>\n      <artifactId>shaft-bom</artifactId>\n      <version>10.4.20261217</version>\n      <type>pom</type>\n      <scope>import</scope>\n    </dependency>\n  </dependencies>\n</dependencyManagement>\n```"
     },
     {
       "id": "shaft_engine-026209acc176",
@@ -19102,7 +19200,7 @@
       "anchor": "verify-the-mcp-server-and-cli-connection",
       "mdUrl": "/md/shaft/walkthroughs/intellij-and-agentic-copilot.md",
       "keywords": [],
-      "text": "- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills\"`\n- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`\n- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`\n\n## Verify the MCP server and CLI connection\n\n```bash\nshaft-cli --stateless doctor --json\n```"
+      "text": "- Grok CLI (windows): `powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.ps1 | iex; Install-ShaftMcp -Client grok --install-shaft-skills\"`\n- Grok CLI (macos): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`\n- Grok CLI (linux): `curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --grok --install-shaft-skills`\n\n## Verify the MCP server and CLI connection\n\n```bash\nshaft-cli doctor env --stdio-ok --json\n```"
     },
     {
       "id": "shaft_engine-1a40421255fc",

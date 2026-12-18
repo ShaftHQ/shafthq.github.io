@@ -7,14 +7,16 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261127`, Java `25` LTS) unifies Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.33.0` and `ExecutionSummaryReport` v2 evidence.
+SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.
 
 ## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}
 
 | Scenario | Preferred Tool | Command / Invocation |
 | :--- | :--- | :--- |
-| Shell-capable coding agent (one-shot API, DB, Doctor, Triage, Guardrails) | `shaft-cli --stateless` (`< 300 ms` via AppCDS, 0 MCP schema token overhead) | `shaft-cli --stateless doctor --json` |
-| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli --session checkout web navigate "https://example.org" --headed` |
+| Shell-capable coding agent (in-process AppCDS API, DB, File, Terminal, Properties, Visual) | `shaft-cli <cmd> --stateless` (`< 300 ms`, no MCP JVM) | `shaft-cli properties validate --stateless --json` |
+| One-shot environment or failure diagnosis via stdio `shaft-mcp` | `shaft-cli doctor <action> --stdio-ok` | `shaft-cli doctor env --stdio-ok --json` |
+| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli <cmd> --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli browser navigate url="https://example.org" --session checkout --auto-session --headed` |
+| Local execution web dashboard & headless CI schedule runner | `shaft-cli dashboard` loopback server (`127.0.0.1:18765`) | `shaft-cli dashboard --self-test --json` |
 | IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: "headed" \| "headless"`) | `mcp call web_navigate {"url":"https://example.org","executionMode":"headless"}` |
 
 ## 2. Three-Tier Locator Hierarchy {/* #locator-hierarchy */}
@@ -31,7 +33,7 @@ SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261127`, Java `25` LTS) unifie
 ## Verify live runtime tools
 
 ```bash
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 shaft-cli tools --json
 ```
 

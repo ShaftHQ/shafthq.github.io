@@ -11,25 +11,25 @@ Choose the fastest deterministic workflow when automating or debugging a SHAFT E
 
 ## Playbook 1: Triage a failing CI run
 
-1. Run offline bundle analysis in stateless mode (`< 300 ms`):
+1. Run offline bundle analysis without booting an MCP daemon:
 
 ```bash
-shaft-cli --stateless triage target/allure-results --json
+shaft-cli triage --dir target/allure-results --json
 ```
 
-2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or apply verified ARIA locator fixes:
+2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or propose verified locator fixes:
 
 ```bash
-shaft-cli --stateless heal --apply
+shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=src/test/java/LoginTest.java --stdio-ok
 mvn test
 ```
 
 ## Playbook 2: Capture and generate a new Java 25 test
 
 ```bash
-shaft-cli --session checkout web navigate "https://docs.automatest.org/" --headless
-shaft-cli --session checkout web snapshot
-shaft-cli --session checkout close
+shaft-cli browser navigate url="https://docs.automatest.org/" --session checkout --auto-session --headless
+shaft-cli browser aria --session checkout
+shaft-cli session stop --name checkout
 ```
 
 ## Related

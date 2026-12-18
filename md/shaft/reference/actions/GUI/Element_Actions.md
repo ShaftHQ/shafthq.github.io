@@ -248,6 +248,23 @@ Returns whether the element is currently displayed.
 boolean isVisible = driver.element().isElementDisplayed(elementLocator);
 ```
 
+### Presence and state probes
+
+Use these helpers when you need immediate presence checks, safe-viewport checks, multi-locator waits, or enabled/disabled state synchronization:
+
+- `isPresentImmediately(locator)` checks immediately without polling whether at least one matching element exists.
+- `isDisplayedInViewport(locator)` (and `isDisplayedInViewport(locator, topInsetFraction, bottomMaxFraction)`) checks whether the element is visible inside the safe viewport band.
+- `waitUntilAnyPresent(timeout, locator1, locator2, ...)` polls candidate locators in order and returns an `Optional<By>` for the first match.
+- `waitUntilEnabled(locator)` / `waitUntilEnabled(locator, timeout)` and `waitUntilDisabled(locator)` / `waitUntilDisabled(locator, timeout)` wait for an element's enabled/disabled state.
+
+```java title="PresenceAndStateProbesExample.java"
+boolean existsNow = driver.element().isPresentImmediately(elementLocator);
+boolean inViewport = driver.element().isDisplayedInViewport(elementLocator);
+Optional<By> matched = driver.element().waitUntilAnyPresent(Duration.ofSeconds(5), primaryBtn, fallbackBtn);
+boolean ready = driver.element().waitUntilEnabled(submitBtn, Duration.ofSeconds(5));
+boolean locked = driver.element().waitUntilDisabled(loadingBtn);
+```
+
 ### isElementClickable()
 
 Returns whether the element is clickable (visible and enabled).

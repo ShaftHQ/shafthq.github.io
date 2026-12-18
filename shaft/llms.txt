@@ -31,7 +31,7 @@
 - [Platform and setup updates](https://docs.automatest.org/md/shaft/features/whats-new/platform.md): Configure modular dependencies and local or remote test infrastructure.
 - [Testing API updates](https://docs.automatest.org/md/shaft/features/whats-new/testing.md): Use newer web, mobile, API, contract, visual, and accessibility capabilities.
 - [API testing (REST, GraphQL, SSE, and gRPC)](https://docs.automatest.org/md/shaft/guides/api-testing.md): Test REST, GraphQL, Server-Sent Events, gRPC, and JSON Schema contracts with SHAFT.API and RequestBuilder.
-- [Architecture and reporting (Allure 3 & ExecutionSummary v2)](https://docs.automatest.org/md/shaft/guides/architecture-and-reporting.md): Understand SHAFT Engine's modular architecture, Allure 3.33.0 evidence pipeline, and standalone dark/light ExecutionSummaryReport v2.
+- [Architecture and reporting (Allure 3 & ExecutionSummary v2)](https://docs.automatest.org/md/shaft/guides/architecture-and-reporting.md): Understand SHAFT Engine's modular architecture, Allure 3.34.1 evidence pipeline, and standalone dark/light ExecutionSummaryReport v2.
 - [CLI, SSH, and file verification](https://docs.automatest.org/md/shaft/guides/cli-ssh-and-files.md): Run local shell, Docker, and SSH commands plus PDF, Excel, CSV, ZIP, and JSON assertions with SHAFT.CLI.
 - [Database testing (JDBC)](https://docs.automatest.org/md/shaft/guides/database-testing.md): Query and assert PostgreSQL, MySQL, Oracle, SQL Server, Db2, and H2 databases with SHAFT.DB.
 - [Desktop automation (Windows UIA, SikuliX, and OCR)](https://docs.automatest.org/md/shaft/guides/desktop-automation.md): Automate Windows UIA desktop controls, SikuliX visual targets, and local OCR verification in SHAFT Engine.
@@ -109,7 +109,7 @@
 - [NetworkActions — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/network-actions.md): BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.
 - [SHAFT.GUI.Playwright — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/playwright.md): Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
 - [SHAFT.Properties — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/properties.md): Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.
-- [SHAFT.Report — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/report.md): Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.
+- [SHAFT.Report — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/report.md): Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.
 - [RequestBuilder — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/request-builder.md): Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence.
 - [TerminalActions — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/terminal-actions.md): Local shell and authenticated SSH session runner with exit-code and stream evidence.
 - [SHAFT.TestData — Java 25 API Reference](https://docs.automatest.org/md/shaft/reference/java-api/test-data.md): Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.

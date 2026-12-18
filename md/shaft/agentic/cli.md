@@ -73,11 +73,17 @@ prints the port and pid; `status` prints
 
 - `shaft-cli browser navigate|screenshot|dom|url` (session required)
 - `shaft-cli element click|type|hover` (session required)
+- `shaft-cli mobile ...` / `shaft-cli desktop ...` (session required for interactive actions)
 - `shaft-cli capture start|stop|status|code` (session required)
-- `shaft-cli guide search` (stateless)
-- `shaft-cli doctor analyze|suggest` (stateless)
+- `shaft-cli api|db|file|terminal` (supports in-process `--stateless`)
+- `shaft-cli properties|visual|project` (supports in-process `--stateless`)
+- `shaft-cli guide search` (one-shot MCP via `--stdio-ok` or active session)
+- `shaft-cli doctor env|analyze|analyze-allure|analyze-trace|suggest|local-ai-status|cause-label` (one-shot MCP via `--stdio-ok` or active session)
+- `shaft-cli healer|heal run|verify|propose|advisory|suggest|cause|trace` (one-shot MCP via `--stdio-ok` or active session)
 
 **`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.
+
+**`shaft-cli dashboard [--port <n>] [--bind <addr>] [--auth-mode loopback|token|basic|oidc] [--auth-config <path>] [--no-open] [--repo <path>] [--self-test | --list-schedules | --run-schedule <id> | --generate-allure] [--json]`** — local execution dashboard (`127.0.0.1:18765` by default) with zero MCP daemon dependency. Discovers TestNG, JUnit 5, Cucumber, Maven, and Gradle suites, inspects environment readiness and results diffs, and runs scheduled pipelines from `.shaft-dashboard/schedules.json` headlessly in CI. Non-loopback `--bind` addresses require explicit `--auth-mode` (`token`, `basic`, or `oidc`) and `--auth-config`.
 
 **`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,
 reviewable plan for SHAFT-owned tools. Setup commands run directly and do not
@@ -123,7 +129,9 @@ shaft-cli call test_plan_explore targetUrl=https://example.test goal='checkout h
 
 - **0**: success
 - **1**: tool error, transport error, or `--json` result with `isError`
-- **2**: unknown alias action
+- **2**: unknown alias action, invalid arguments, or usage guardrail
+- **3**: environment or missing-session prerequisite error
+- **4**: healer failure or recovery error
 
 ## Related
 

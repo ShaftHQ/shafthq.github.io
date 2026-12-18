@@ -1,13 +1,13 @@
 # Architecture and reporting (Allure 3 & ExecutionSummary v2)
 
-Understand SHAFT Engine's modular architecture, Allure 3.33.0 evidence pipeline, and standalone dark/light ExecutionSummaryReport v2.
+Understand SHAFT Engine's modular architecture, Allure 3.34.1 evidence pipeline, and standalone dark/light ExecutionSummaryReport v2.
 
 Canonical HTML: https://docs.automatest.org/shaft/guides/architecture-and-reporting
 Hub Index: https://docs.automatest.org/llms.txt
 
 # Architecture and reporting
 
-SHAFT attaches step-by-step screenshots, DOM/network traces, console logs, and test data automatically to Allure `3.33.0` and writes a self-contained dark/light `ExecutionSummaryReport.html` on every run.
+SHAFT attaches step-by-step screenshots, DOM/network traces, console logs, and test data automatically to Allure `3.34.1` and writes a self-contained dark/light `ExecutionSummaryReport.html` on every run.
 
 ## Evidence preview
 

@@ -273,6 +273,7 @@ Legend:
 | `scrollToElement()` | Supported |
 | `captureScreenshot()` | Supported and attached to report |
 | `getElementsCount()` | Supported |
+| `waitUntilEnabled()` / `waitUntilDisabled()` | Supported |
 | `getTableRowsData()` | Supported |
 | `switchToIframe()` / `switchToDefaultContent()` / `getCurrentFrame()` | WebDriver-style frame switching is WebDriver-only; use native Playwright frame locators |
 | `executeNativeMobileCommand()` | WebDriver-only/Appium-only |

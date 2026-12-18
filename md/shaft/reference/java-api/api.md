@@ -20,6 +20,7 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 - `delete()`
 - `exportCookiesTo()`
 - `get()`
+- `getBodyAs()`
 - `getCookies()`
 - `getHeaders()`
 - `getInstance()`
@@ -33,6 +34,8 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 - `getResponseTime()`
 - `getResponseXMLValue()`
 - `getResponseXMLValueAsList()`
+- `graphql()`
+- `grpc()`
 - `head()`
 - `importCookiesFrom()`
 - `options()`

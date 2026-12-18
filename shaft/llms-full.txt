@@ -11,13 +11,13 @@ Markdown: https://docs.automatest.org/md/shaft.md
 
 # SHAFT Engine overview
 
-SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.33.0` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
+SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.34.1` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
 
 ![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
 
 ## Current baseline
 
-- SHAFT Engine: `10.4.20261127`
+- SHAFT Engine: `10.4.20261217`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -29,7 +29,7 @@ SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is 
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261127</version>
+      <version>10.4.20261217</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -927,11 +927,17 @@ prints the port and pid; `status` prints
 
 - `shaft-cli browser navigate|screenshot|dom|url` (session required)
 - `shaft-cli element click|type|hover` (session required)
+- `shaft-cli mobile ...` / `shaft-cli desktop ...` (session required for interactive actions)
 - `shaft-cli capture start|stop|status|code` (session required)
-- `shaft-cli guide search` (stateless)
-- `shaft-cli doctor analyze|suggest` (stateless)
+- `shaft-cli api|db|file|terminal` (supports in-process `--stateless`)
+- `shaft-cli properties|visual|project` (supports in-process `--stateless`)
+- `shaft-cli guide search` (one-shot MCP via `--stdio-ok` or active session)
+- `shaft-cli doctor env|analyze|analyze-allure|analyze-trace|suggest|local-ai-status|cause-label` (one-shot MCP via `--stdio-ok` or active session)
+- `shaft-cli healer|heal run|verify|propose|advisory|suggest|cause|trace` (one-shot MCP via `--stdio-ok` or active session)
 
 **`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.
+
+**`shaft-cli dashboard [--port <n>] [--bind <addr>] [--auth-mode loopback|token|basic|oidc] [--auth-config <path>] [--no-open] [--repo <path>] [--self-test | --list-schedules | --run-schedule <id> | --generate-allure] [--json]`** — local execution dashboard (`127.0.0.1:18765` by default) with zero MCP daemon dependency. Discovers TestNG, JUnit 5, Cucumber, Maven, and Gradle suites, inspects environment readiness and results diffs, and runs scheduled pipelines from `.shaft-dashboard/schedules.json` headlessly in CI. Non-loopback `--bind` addresses require explicit `--auth-mode` (`token`, `basic`, or `oidc`) and `--auth-config`.
 
 **`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,
 reviewable plan for SHAFT-owned tools. Setup commands run directly and do not
@@ -977,7 +983,9 @@ shaft-cli call test_plan_explore targetUrl=https://example.test goal='checkout h
 
 - **0**: success
 - **1**: tool error, transport error, or `--json` result with `isError`
-- **2**: unknown alias action
+- **2**: unknown alias action, invalid arguments, or usage guardrail
+- **3**: environment or missing-session prerequisite error
+- **4**: healer failure or recovery error
 
 ## Related
 
@@ -1619,7 +1627,7 @@ Install `shaft-mcp` and SHAFT agentic skills for GitHub Copilot in IntelliJ IDEA
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 ```
 
 ## Related
@@ -3238,14 +3246,16 @@ Markdown: https://docs.automatest.org/md/shaft/agents.md
 
 # SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261127`, Java `25` LTS) unifies Web (`Selenium 4.54 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.33.0` and `ExecutionSummaryReport` v2 evidence.
+SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.
 
 ## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}
 
 | Scenario | Preferred Tool | Command / Invocation |
 | :--- | :--- | :--- |
-| Shell-capable coding agent (one-shot API, DB, Doctor, Triage, Guardrails) | `shaft-cli --stateless` (`< 300 ms` via AppCDS, 0 MCP schema token overhead) | `shaft-cli --stateless doctor --json` |
-| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli --session checkout web navigate "https://example.org" --headed` |
+| Shell-capable coding agent (in-process AppCDS API, DB, File, Terminal, Properties, Visual) | `shaft-cli <cmd> --stateless` (`< 300 ms`, no MCP JVM) | `shaft-cli properties validate --stateless --json` |
+| One-shot environment or failure diagnosis via stdio `shaft-mcp` | `shaft-cli doctor <action> --stdio-ok` | `shaft-cli doctor env --stdio-ok --json` |
+| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli <cmd> --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli browser navigate url="https://example.org" --session checkout --auto-session --headed` |
+| Local execution web dashboard & headless CI schedule runner | `shaft-cli dashboard` loopback server (`127.0.0.1:18765`) | `shaft-cli dashboard --self-test --json` |
 | IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: "headed" \| "headless"`) | `mcp call web_navigate {"url":"https://example.org","executionMode":"headless"}` |
 
 ## 2. Three-Tier Locator Hierarchy {/* #locator-hierarchy */}
@@ -3262,7 +3272,7 @@ SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261127`, Java `25` LTS) unifie
 ## Verify live runtime tools
 
 ```bash
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 shaft-cli tools --json
 ```
 
@@ -3285,25 +3295,25 @@ Choose the fastest deterministic workflow when automating or debugging a SHAFT E
 
 ## Playbook 1: Triage a failing CI run
 
-1. Run offline bundle analysis in stateless mode (`< 300 ms`):
+1. Run offline bundle analysis without booting an MCP daemon:
 
 ```bash
-shaft-cli --stateless triage target/allure-results --json
+shaft-cli triage --dir target/allure-results --json
 ```
 
-2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or apply verified ARIA locator fixes:
+2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or propose verified locator fixes:
 
 ```bash
-shaft-cli --stateless heal --apply
+shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=src/test/java/LoginTest.java --stdio-ok
 mvn test
 ```
 
 ## Playbook 2: Capture and generate a new Java 25 test
 
 ```bash
-shaft-cli --session checkout web navigate "https://docs.automatest.org/" --headless
-shaft-cli --session checkout web snapshot
-shaft-cli --session checkout close
+shaft-cli browser navigate url="https://docs.automatest.org/" --session checkout --auto-session --headless
+shaft-cli browser aria --session checkout
+shaft-cli session stop --name checkout
 ```
 
 ## Related
@@ -4383,7 +4393,7 @@ Markdown: https://docs.automatest.org/md/shaft/guides/architecture-and-reporting
 
 # Architecture and reporting
 
-SHAFT attaches step-by-step screenshots, DOM/network traces, console logs, and test data automatically to Allure `3.33.0` and writes a self-contained dark/light `ExecutionSummaryReport.html` on every run.
+SHAFT attaches step-by-step screenshots, DOM/network traces, console logs, and test data automatically to Allure `3.34.1` and writes a self-contained dark/light `ExecutionSummaryReport.html` on every run.
 
 ## Evidence preview
 
@@ -4557,7 +4567,7 @@ Markdown: https://docs.automatest.org/md/shaft/guides/web-testing.md
 
 # Web testing
 
-SHAFT unifies Selenium 4.54 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.
+SHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.
 
 ## Fluent browser and element actions
 
@@ -4636,7 +4646,7 @@ curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp
 ## Verify installation
 
 ```bash
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 ```
 
 ## Related
@@ -4751,7 +4761,7 @@ SHAFT Engine builds and executes on Java 25 LTS and Maven 3.9+.
 
 ## Supported baseline
 
-- SHAFT Engine: `10.4.20261127`
+- SHAFT Engine: `10.4.20261217`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -4769,7 +4779,7 @@ java -version && mvn -version
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261127</version>
+      <version>10.4.20261217</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -5704,7 +5714,7 @@ workflows:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AutomatestHQ/shaft/main/scripts/mcp/install-shaft-agentic-tools.sh | sh -s -- --copilot-intellij --install-shaft-skills
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 ```
 
 ## Related
@@ -6654,7 +6664,8 @@ public class Test_Api {
 | --- | --- |
 | `addHeaders(Map<String, String> headers)` | Appends headers to the session, used by this and every following request. |
 | `addCookies(Map<String, String> cookies)` | Appends cookies to the session, used by this and every following request. |
-| `perform()` | Sends the built request and returns the response. |
+| `perform()` | Sends the built request and returns the `SHAFT.API` session for fluent assertions. |
+| `executeRequest()` | Sends the built request and returns the raw REST Assured `Response` without wrapping it in `SHAFT.API`. |
 | `performStream()` / `performStream(int maxEvents)` | Executes the request and parses Server-Sent Events (`text/event-stream`) into `List<SseEvent>`. |
 | `api.graphql(String endpoint)` | Starts a fluent `GraphQlRequestBuilder` supporting `.query(...)`, `.operationName(...)`, `.variables(...)`, `.addHeader(String key, String value)`, `.withRetry(RetryPolicy)`, `.perform()`, and `.assertNoGraphQlErrors()`. |
 | `api.getBodyAs(Class<T>)` / `api.getBodyAs(TypeReference<T>)` | Deserializes the current response body directly into a POJO/record/type using SHAFT's Jackson mapper. |
@@ -10139,6 +10150,23 @@ Returns whether the element is currently displayed.
 boolean isVisible = driver.element().isElementDisplayed(elementLocator);
 ```
 
+### Presence and state probes
+
+Use these helpers when you need immediate presence checks, safe-viewport checks, multi-locator waits, or enabled/disabled state synchronization:
+
+- `isPresentImmediately(locator)` checks immediately without polling whether at least one matching element exists.
+- `isDisplayedInViewport(locator)` (and `isDisplayedInViewport(locator, topInsetFraction, bottomMaxFraction)`) checks whether the element is visible inside the safe viewport band.
+- `waitUntilAnyPresent(timeout, locator1, locator2, ...)` polls candidate locators in order and returns an `Optional<By>` for the first match.
+- `waitUntilEnabled(locator)` / `waitUntilEnabled(locator, timeout)` and `waitUntilDisabled(locator)` / `waitUntilDisabled(locator, timeout)` wait for an element's enabled/disabled state.
+
+```java title="PresenceAndStateProbesExample.java"
+boolean existsNow = driver.element().isPresentImmediately(elementLocator);
+boolean inViewport = driver.element().isDisplayedInViewport(elementLocator);
+Optional<By> matched = driver.element().waitUntilAnyPresent(Duration.ofSeconds(5), primaryBtn, fallbackBtn);
+boolean ready = driver.element().waitUntilEnabled(submitBtn, Duration.ofSeconds(5));
+boolean locked = driver.element().waitUntilDisabled(loadingBtn);
+```
+
 ### isElementClickable()
 
 Returns whether the element is clickable (visible and enabled).
@@ -12124,6 +12152,7 @@ Legend:
 | `scrollToElement()` | Supported |
 | `captureScreenshot()` | Supported and attached to report |
 | `getElementsCount()` | Supported |
+| `waitUntilEnabled()` / `waitUntilDisabled()` | Supported |
 | `getTableRowsData()` | Supported |
 | `switchToIframe()` / `switchToDefaultContent()` / `getCurrentFrame()` | WebDriver-style frame switching is WebDriver-only; use native Playwright frame locators |
 | `executeNativeMobileCommand()` | WebDriver-only/Appium-only |
@@ -14026,24 +14055,29 @@ Markdown: https://docs.automatest.org/md/shaft/reference/cli-commands.md
 
 # `shaft-cli` v2 command reference
 
-Use `shaft-cli --stateless` (`< 300 ms` startup via AppCDS, zero MCP schema overhead) for single-shot API, database, doctor, triage, and heal commands, or `--session <name>` for multi-step interactive browser and mobile work.
+Use `--stateless` on supported in-process subcommands (`api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools`, `project init-ci`) for `< 300 ms` AppCDS execution without booting a child MCP JVM, `--stdio-ok` for one-shot MCP-backed commands (`doctor`, `healer`), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner.
 
 ## Command modes
 
 | Mode | Command Pattern | Best For |
 | :--- | :--- | :--- |
-| Stateless (`< 300 ms`) | `shaft-cli --stateless <cmd>` | `doctor`, `triage`, `heal`, `setup`, single API/DB checks |
-| Persistent Session | `shaft-cli --session <name> web navigate <url> --headed` | Multi-step Web, Mobile, and Desktop exploration |
+| Stateless in-process (`< 300 ms`) | `shaft-cli <cmd> --stateless` | `api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools search`, `project init-ci` |
+| One-shot MCP (`--stdio-ok`) | `shaft-cli <cmd> --stdio-ok` | `doctor env\|analyze`, `healer propose`, `guide search` |
+| Offline Triage | `shaft-cli triage --dir <target>` | Offline failure clustering and healed-locator summary |
+| Local Dashboard | `shaft-cli dashboard [--self-test \| --list-schedules \| --run-schedule <id> \| --generate-allure]` | Loopback (`127.0.0.1:18765`) runner UI, results diff, and headless schedules |
+| Persistent Session | `shaft-cli browser navigate url="<url>" --session <name> --auto-session --headed` | Multi-step Web, Mobile, and Desktop exploration |
 | Tool Discovery | `shaft-cli tools --json` | Enumerating live v2 surface tools and schemas |
 
 ## Diagnostics and healing
 
-`shaft-cli --stateless doctor --json`
+`shaft-cli doctor env --stdio-ok --json`
 
 ```bash
-shaft-cli --stateless doctor --json
-shaft-cli --stateless triage target/allure-results --json
-shaft-cli --stateless heal --apply
+shaft-cli properties validate --stateless --json
+shaft-cli doctor env --stdio-ok --json
+shaft-cli triage --dir target/allure-results --json
+shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=src/test/java/LoginTest.java --stdio-ok
+shaft-cli dashboard --self-test --json
 ```
 
 ## Install CLI and skills
@@ -16965,7 +16999,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api.md
 | [`SHAFT.Verifications`](/shaft/reference/java-api/verifications) | Soft Assertions | Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()) |
 | [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html) |
 | [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html) |
-| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |
+| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |
 
 ## Quick usage example
 
@@ -17031,6 +17065,7 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 - `delete()`
 - `exportCookiesTo()`
 - `get()`
+- `getBodyAs()`
 - `getCookies()`
 - `getHeaders()`
 - `getInstance()`
@@ -17044,6 +17079,8 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 - `getResponseTime()`
 - `getResponseXMLValue()`
 - `getResponseXMLValueAsList()`
+- `graphql()`
+- `grpc()`
 - `head()`
 - `importCookiesFrom()`
 - `options()`
@@ -17164,16 +17201,23 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 ## Public methods
 
 - `cleanup()`
+- `execute()`
 - `executeDDLStatement()`
 - `executeDeleteQuery()`
 - `executeInsertQuery()`
 - `executeSelectQuery()`
 - `executeUpdateQuery()`
+- `fromDataSource()`
+- `fromJdbcUrl()`
 - `getColumn()`
 - `getInstance()`
 - `getResult()`
 - `getRow()`
 - `getRowCount()`
+- `queryForList()`
+- `queryForMapList()`
+- `queryForScalar()`
+- `select()`
 
 ## Usage example
 
@@ -17385,7 +17429,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/report.md
 
 # SHAFT.Report
 
-Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.
+Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.
 
 - **Surface:** Reporting
 - **JavaDoc:** [SHAFT.Report JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html)
@@ -18839,8 +18883,8 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_appPackage            | ` `            | example: `com.example.android.myApp`                                                 | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
 | mobile_appActivity           | ` `            | example: `.MainActivity`                                                             | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
 | mobile_bundleId              | ` `            | example: `com.example.ios.myApp`                                                     | • iOS bundle identifier for launching an already installed app without providing `mobile_app`.<br/>• You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |
-| mobile_flutterElementWaitTimeout | `0`        |                 | Mobile flutter element wait timeout. |
-| mobile_flutterServerLaunchTimeout | `0`       |                 | Mobile flutter server launch timeout. |
+| mobile_flutterElementWaitTimeout | `60`       |                 | Mobile flutter element wait timeout. |
+| mobile_flutterServerLaunchTimeout | `60`      |                 | Mobile flutter server launch timeout. |
 | mobile_flutterSystemPort     | `0`            |                 | Mobile flutter system port. |
 | mobile_flutterEnableMockCamera | `false`      | `true`, `false` | Mobile flutter enable mock camera. |
 | mobile_language                | ` `            | example: `en`, `ar` | Appium device language capability. |
@@ -18848,6 +18892,11 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_preflight               | `true`         | `true`, `false` | Run mobile preflight checks before driver creation. |
 | mobile_preflightResolveHosts   | ` `            | hostname list   | Resolve configured hosts during mobile preflight. |
 | mobile_verifyRunningLocale     | `true`         | `true`, `false` | Verify active device locale matches requested locale after launch. |
+| mobile_wdaLaunchTimeout        | `120000`       | Integer milliseconds | Maximum time in milliseconds to wait for WebDriverAgent to launch on iOS. |
+| mobile_wdaStartupRetries       | `4`            | Non-negative integer | Number of retries when starting WebDriverAgent on iOS. |
+| mobile_wdaStartupRetryInterval   | `15000`        | Integer milliseconds | Delay in milliseconds between WebDriverAgent startup retries on iOS. |
+| mobile_wdaLocalPort            | `0`            | Port number (`0` = auto) | Local forwarded port for WebDriverAgent on iOS; `0` lets Appium pick the default port. |
+| mobile_simulatorStartupTimeout | `180000`       | Integer milliseconds | Maximum time in milliseconds to wait for iOS Simulator startup. |
 
   </TabItem>
 </Tabs>
@@ -19032,6 +19081,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | telemetry.enabled                           | `true`        | `true`, `false`                          | • Enable telemetry data collection for SHAFT usage analytics.                                                                                                                                                                                          |
 | hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |
 | iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |
+| execution.circuitBreaker.maxConsecutiveSameCause | `0` | Non-negative integer (`0` disables) | • Maximum consecutive TestNG test failures or skips sharing the same normalized root-cause signature before tripping the fail-fast circuit breaker. |
 
   </TabItem>
 </Tabs>
@@ -19123,6 +19173,10 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | shaft.trace.includeConsole                    | `true`        | `true`, `false` | • Reserve console evidence in the trace metadata. |
 | shaft.trace.maxArtifactMb                     | `50`          | Integer megabytes | • Maximum size for a single trace bundle entry. |
 | shaft.trace.maxSessionMb | `512` | Integer megabytes | • Maximum total size of the trace bundle for one test session. |
+| shaft.progressBar.mode                        | `auto`        | `auto`, `tty`, `milestone`, `off` | • Controls how the progress bar renders during synchronous waits and validations. |
+| shaft.progressBar.style                       | `modern`      | `modern`, `block`, `ascii` | • Selects the glyph style used when rendering in `tty` mode. |
+| shaft.progressBar.debounceMs                  | `1500`        | Integer milliseconds | • Startup debounce in milliseconds before the progress bar spawns or emits output. |
+| shaft.progressBar.maxWidth                    | `76`          | Integer columns | • Maximum rendered width in columns for `tty` progress bars. |
 
   </TabItem>
 </Tabs>
@@ -19917,7 +19971,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | executionSummaryReportFolderPath | `execution-summary/`                          |                 | Path to the execution summary report folder.                             |
 | PerformanceReportFolderPath      | `performanceReport/`                          |                 | Path to the performance (Lighthouse) report output folder.               |
 | video.folder                     | `allure-results/videos`                       |                 | Path to the folder where recorded videos and generated animated GIF files are saved. |
-| servicesFolderPath               | `src/test/resources/META-INF/services/`       |                 | Path to the META-INF services folder for custom service implementations. |
+| servicesFolderPath               | `target/generated-test-services/META-INF/services/` |                 | Path to the META-INF services folder for custom service implementations. |
 | authCacheFolderPath              | `target/auth-cache/`                          |                 | Folder that holds `SHAFT.Auth.setup(name, flow)` storage-state cache files (one JSON file per name). |
 | mobileSessionCacheFolderPath     | `target/mobile-session-cache/`                |                 | Folder that holds `TouchActions.saveSessionCapabilities`/`saveAppState` JSON snapshots used to reuse Appium session capabilities and mobile app state across test runs. |
 | aiAgentWorkspaceRoot             | ``                                            |                 | Workspace root for SHAFT agent tooling.                                |
@@ -19982,21 +20036,21 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   <TabItem value="cli-based" label="CLI-based">
 
   ```powershell
-  mvn -e test "-Dallure3Version=3.14.3" "-DnodeLtsVersion=24.18.0"
+  mvn -e test "-Dallure3Version=3.34.1" "-DnodeLtsVersion=26.15.0"
   ```
 
   </TabItem>
   <TabItem value="file-based" label="File-based">
 
   ```properties showLineNumbers title="src/main/resources/properties/internal.properties"
-  shaftEngineVersion=10.3.20260801
-  allure3Version=3.14.3
-  nodeLtsVersion=24.18.1
-  appiumServerVersion=3.6.0
-  appiumInspectorPluginVersion=2026.7.1
-  appiumUiAutomator2DriverVersion=8.2.2
-  appiumXcuitestDriverVersion=12.1.4
-  androidCommandLineToolsVersion=15859902
+  shaftEngineVersion=10.4.20261217
+  allure3Version=3.34.1
+  nodeLtsVersion=26.15.0
+  appiumServerVersion=4.1.0
+  appiumInspectorPluginVersion=2026.12.1
+  appiumUiAutomator2DriverVersion=10.8.6
+  appiumXcuitestDriverVersion=13.11.1
+  androidCommandLineToolsVersion=17093898
   androidEmulatorApiLevel=36
   androidEmulatorDeviceProfile=pixel_8
   androidEmulatorImageTag=google_apis
@@ -20011,15 +20065,15 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 
 | Property Name                       | Default Value | Possible Values | Description |
 | ----------------------------------- | ------------- | --------------- | ----------- |
-| shaftEngineVersion                  | `10.3.20260801` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
+| shaftEngineVersion                  | `10.4.20261217` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
 | watermarkImagePath                  | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |
-| allure3Version                      | `3.14.3`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
-| nodeLtsVersion                      | `24.18.1`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
-| appiumServerVersion                 | `3.6.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
-| appiumInspectorPluginVersion        | `2026.7.1`    | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
-| appiumUiAutomator2DriverVersion     | `8.2.2`       | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
-| appiumXcuitestDriverVersion         | `12.1.4`      | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
-| androidCommandLineToolsVersion      | `15859902`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
+| allure3Version                      | `3.34.1`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
+| nodeLtsVersion                      | `26.15.0`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
+| appiumServerVersion                 | `4.1.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
+| appiumInspectorPluginVersion        | `2026.12.1`   | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
+| appiumUiAutomator2DriverVersion     | `10.8.6`      | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
+| appiumXcuitestDriverVersion         | `13.11.1`     | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
+| androidCommandLineToolsVersion      | `17093898`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
 | androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |
 | androidEmulatorDeviceProfile        | `pixel_8`     | Android virtual device profile | Default Android virtual device profile proposed for SHAFT-managed emulators. |
 | androidEmulatorImageTag             | `google_apis` | Android system image tag | Default Android system image tag proposed for SHAFT-managed emulators. |
@@ -21724,7 +21778,7 @@ further down.
 
 ## Requirements
 
-- SHAFT Engine: `10.4.20261127`
+- SHAFT Engine: `10.4.20261217`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -23033,7 +23087,7 @@ driver.browser().navigateToURL("https://example.com");
 driver.element().click(By.id("submit"));
 ```
 
-- SHAFT Engine: `10.4.20261127`
+- SHAFT Engine: `10.4.20261217`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -23271,7 +23325,7 @@ Add the BOM and required engine dependency to `pom.xml`:
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261127</version>
+      <version>10.4.20261217</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -26498,8 +26552,8 @@ flowchart TD
   A["SHAFT Test or Agentic Run Issue"] --> B{"Failure Signature?"}
   B -->|"Tests run: 0, Failures: 0 (mvn test -Dtest=...)"| C["Check residual JUnit SPI in META-INF/services or -Ptestng"]
   B -->|"Element not found / DOM changed"| D["Inspect ExecutionSummaryReport v2 Healer Patch Card"]
-  B -->|"Browser / BiDi / Appium driver mismatch"| E["Run shaft-cli --stateless doctor --fix"]
-  B -->|"CI failure bundle offline root-cause"| F["Run shaft-cli --stateless triage target/allure-results --json"]
+  B -->|"Browser / BiDi / Appium driver mismatch"| E["Run shaft-cli doctor env --stdio-ok --json"]
+  B -->|"CI failure bundle offline root-cause"| F["Run shaft-cli triage --dir target/allure-results --json"]
 ```
 
 <details>
@@ -26513,15 +26567,15 @@ flowchart TD
 <details>
 <summary><strong>2. Offline failure clustering &amp; locator healing after CI run</strong></summary>
 
-- **Probe:** `shaft-cli --stateless triage target/allure-results --json`
-- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and apply verified ARIA patches with `shaft-cli --stateless heal --apply`.
+- **Probe:** `shaft-cli triage --dir target/allure-results --json`
+- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and propose candidate ARIA patches with `shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=<TestFile.java> --stdio-ok`.
 </details>
 
 ## Run diagnostics
 
 ```bash
-shaft-cli --stateless doctor --fix
-shaft-cli --stateless triage target/allure-results --json
+shaft-cli doctor env --stdio-ok --json
+shaft-cli triage --dir target/allure-results --json
 ```
 
 ## Related
@@ -26551,7 +26605,7 @@ Write three lines of fluent Java 25, run `mvn test`, and inspect your automatic 
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261127</version>
+      <version>10.4.20261217</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -26638,7 +26692,7 @@ supported client below to configure `shaft-mcp` and install SHAFT agentic skills
 ## Verify the MCP server and CLI connection
 
 ```bash
-shaft-cli --stateless doctor --json
+shaft-cli doctor env --stdio-ok --json
 ```
 
 ## Related
