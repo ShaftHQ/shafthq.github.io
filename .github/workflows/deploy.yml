@@ -51,17 +51,50 @@ jobs:
           }
           trap cleanup EXIT
 
+          retry_git() {
+            local label="$1"
+            local ok_codes="$2"
+            shift 2
+            local max_attempts=3
+            local attempt=1
+            local backoff=5
+            local status=0
+            while true; do
+              if timeout 60 "$@"; then
+                status=0
+              else
+                status=$?
+              fi
+              case " ${ok_codes} " in
+                *" ${status} "*) return "$status" ;;
+              esac
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                echo "::error::${label} failed after ${max_attempts} attempts (exit ${status})."
+                return "$status"
+              fi
+              echo "Transient ${label} failure (exit ${status}) on attempt ${attempt}/${max_attempts}; retrying in ${backoff}s..."
+              sleep "$backoff"
+              attempt=$((attempt + 1))
+              backoff=$((backoff * 3))
+            done
+          }
+
           set +e
-          git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1
+          retry_git "git ls-remote" "0 2" git ls-remote --exit-code --heads origin gh-pages >/dev/null
           ls_status=$?
           set -e
           if [ "$ls_status" -eq 0 ]; then
-            git fetch --depth=1 origin gh-pages
+            set +e
+            retry_git "git fetch" "0" git fetch --depth=1 origin gh-pages
+            fetch_status=$?
+            set -e
+            if [ "$fetch_status" -ne 0 ]; then
+              exit "$fetch_status"
+            fi
             git worktree add --detach "$GH_PAGES_DIR" FETCH_HEAD
           elif [ "$ls_status" -eq 2 ]; then
             git worktree add --orphan -b gh-pages "$GH_PAGES_DIR"
           else
-            echo "::error::Failed to query origin gh-pages ref (git ls-remote exit ${ls_status})."
             exit "$ls_status"
           fi
 

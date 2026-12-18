@@ -1,24 +1,28 @@
-name: Update sitemap.xml
+name: Validate sitemap.xml
 
 on:
   push:
     branches:
       - master
     paths:
-      - '**/*.md'
-      - '**/*.mdx'
+      - 'docs-chaos/**'
+      - 'docs-shaft/**'
+      - 'docs/maintainers/**'
+      - 'blog/**'
+      - 'src/pages/**'
+      - 'docusaurus.config.js'
+      - '.github/workflows/update-sitemap.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: update-sitemap
-  cancel-in-progress: false
+  group: validate-sitemap
+  cancel-in-progress: true
 
 jobs:
-  update-sitemap:
-    if: github.actor != 'github-actions[bot]'
+  validate-sitemap:
     runs-on: ubuntu-latest
 
     steps:
@@ -41,21 +45,27 @@ jobs:
           GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
 
-      - name: Update static sitemap file
-        run: cp build/sitemap.xml static/sitemap.xml
-
-      - name: Validate sitemap XML
-        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('static/sitemap.xml')"
-
-      - name: Commit and push sitemap update
+      - name: Validate build/sitemap.xml
         run: |
-          git add static/sitemap.xml
-          if git diff --cached --quiet -- static/sitemap.xml; then
-            echo "No sitemap changes detected."
-            exit 0
-          fi
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlparse
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update sitemap.xml [skip ci]"
-          git push
+          root = ET.parse('build/sitemap.xml').getroot()
+          if not root.tag.endswith('urlset'):
+              raise SystemExit(f'Expected root tag ending with urlset, got {root.tag!r}')
+
+          locs = [
+              el.text.strip()
+              for el in root.iter()
+              if el.tag.split('}')[-1] == 'loc' and el.text and el.text.strip()
+          ]
+          if len(locs) < 50:
+              raise SystemExit(f'Expected at least 50 <loc> URLs, found {len(locs)}')
+
+          bad = [loc for loc in locs if urlparse(loc).path.endswith(('/search', '/search/'))]
+          if bad:
+              raise SystemExit(f'Unexpected /search URL(s) in sitemap: {bad}')
+
+          print(f'Validated build/sitemap.xml: {len(locs)} URLs, 0 /search entries.')
+          PY
