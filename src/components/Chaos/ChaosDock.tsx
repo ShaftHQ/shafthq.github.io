@@ -144,7 +144,6 @@ export default function ChaosDock(): React.JSX.Element {
         e.preventDefault();
         setOpen((prev) => {
           if (!prev) openerRef.current = document.activeElement as HTMLElement;
-          else setSettingsOpen(false);
           return !prev;
         });
       } else if (e.key === 'Escape' && open) {
@@ -487,6 +486,7 @@ export default function ChaosDock(): React.JSX.Element {
                       Sign out
                     </button>
                   </div>
+                  {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
                   <details className={styles.authDetails}>
                     <summary className={styles.authSummary}>
                       {session.provider === 'gemini' && session.authMode === 'oauth'
@@ -507,7 +507,9 @@ export default function ChaosDock(): React.JSX.Element {
             ) : null}
 
             <div ref={messagesRef} className={styles.messages}>
-              {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
+              {session.authError && !(session.isAuthenticated && settingsOpen) ? (
+                <p className={styles.authError} role="alert">{session.authError}</p>
+              ) : null}
               {needsGeminiAuthCard ? (
                 <section className={styles.authCard} aria-label="Google authentication required">
                   <h2 className={styles.authTitle}>Sign in with Google to start chatting</h2>
@@ -623,7 +625,7 @@ export default function ChaosDock(): React.JSX.Element {
                   <p className={styles.authLead}>
                     {session.modelsLoading
                       ? `Loading available ${providerLabel} models on your quota...`
-                      : `No ${providerLabel} models loaded yet. Refresh models above or check your key permissions.`}
+                      : `No ${providerLabel} models loaded yet. Refresh models in settings or check your key permissions.`}
                   </p>
                 </section>
               ) : null}

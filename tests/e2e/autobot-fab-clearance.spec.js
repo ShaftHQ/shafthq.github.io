@@ -314,13 +314,29 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog.locator('#chaos-settings-panel')).toBeHidden();
     await expect(dialog.getByPlaceholder('Ask Chaos anything...')).toBeVisible();
 
+    // Collapsed authenticated mobile focus trap: Shift+Tab from first focusable wraps to last, Tab from last wraps to first
+    await settingsBtn.focus();
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+    await expect(dialog.locator('textarea')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(settingsBtn).toBeFocused();
+
     await settingsBtn.click();
     const settingsPanel = dialog.locator('#chaos-settings-panel');
     await expect(settingsPanel).toBeVisible();
     await expect(settingsPanel.getByText(/Google AI Studio \(Personal Quota\)/)).toBeVisible();
 
+    // Expanded authenticated mobile focus trap: Tab moves from panel summary into dialog content, and wraps cleanly at boundaries
+    const summaryEl = settingsPanel.locator('summary');
+    await summaryEl.focus();
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')?.contains(document.activeElement)))).toBe(true);
+    await dialog.locator('textarea').focus();
+    await page.keyboard.press('Tab');
+    await expect(settingsBtn).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.locator('textarea')).toBeFocused();
 
     const storedLeak = await page.evaluate((k) => {
       const localDump = JSON.stringify(Object.entries(window.localStorage));
@@ -710,8 +726,8 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
           .analyze();
         expect(expandedAxe.violations, JSON.stringify(expandedAxe.violations, null, 2)).toEqual([]);
 
-        // Click outside popover closes settings panel while keeping dock open
-        await dialog.locator('textarea').click({force: true});
+        // Click outside popover closes settings panel while keeping dock open (hit-tested, no force)
+        await dialog.locator('textarea').click();
         await expect(panel).toBeHidden();
         await expect(dialog).toBeVisible();
       });
@@ -755,7 +771,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       await route.fulfill({
         status: 200,
         contentType: 'text/event-stream; charset=utf-8',
-        body: 'event: delta\ndata: {"text":"Done."}\n\nevent: done\ndata: {"model":"shared-gemini"}\n\n',
+        body: 'event: status\ndata: {"phase":"reasoning"}\n\nevent: delta\ndata: {"text":"Done."}\n\nevent: done\ndata: {"model":"shared-gemini"}\n\n',
       });
     });
 
@@ -806,8 +822,23 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await textarea.fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(textarea).toHaveAttribute('placeholder', 'Chaos is replying...');
+    await expect(dialog.getByText('shared-gemini')).toHaveCount(0);
     releaseStream();
     await expect(textarea).toHaveAttribute('placeholder', 'Ask Chaos anything...');
     await expect(dialog.getByText('Done.')).toBeVisible();
+    await expect(dialog.getByText('Chaos · Chaos Shared (Free Tier)')).toBeVisible();
+    await expect(dialog.getByText('shared-gemini')).toHaveCount(0);
+
+    // Header actions remain within 320px even with Clear + Chaos settings + Close Chaos all rendered
+    const clearBtn = dialog.getByRole('button', {name: 'Clear conversation'});
+    await expect(clearBtn).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    for (const btn of [clearBtn, settingsBtn, dialog.getByRole('button', {name: 'Close Chaos'})]) {
+      const box = await btn.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
   });
 });
