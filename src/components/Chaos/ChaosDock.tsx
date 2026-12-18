@@ -338,7 +338,12 @@ export default function ChaosDock(): React.JSX.Element {
   const scopeSwitcher = (
     <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
       {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
-        <button key={s} type="button" className={scope === s ? styles.pillActive : styles.pill} onClick={() => setScope(s)}>
+        <button
+          key={s}
+          type="button"
+          aria-pressed={scope === s}
+          className={scope === s ? styles.pillActive : styles.pill}
+          onClick={() => setScope(s)}>
           {s === 'auto' ? 'Auto' : s === 'chaosengine' ? 'ChaosEngine' : s === 'shaft_engine' ? 'SHAFT' : 'Both'}
         </button>
       ))}

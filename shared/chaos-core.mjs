@@ -249,6 +249,9 @@ export function validateLlmProxyRequest(payload) {
   }
 
   const turnstileToken = typeof payload.turnstileToken === 'string' ? payload.turnstileToken : '';
+  if (turnstileToken.length > 4096) {
+    return { ok: false, status: 400, error: 'Field "turnstileToken" cannot exceed 4096 characters.' };
+  }
   if (action === 'models') {
     return { ok: true, value: { provider, action: 'models', turnstileToken } };
   }

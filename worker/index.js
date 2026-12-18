@@ -202,15 +202,22 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       );
     },
     transform(chunk, controller) {
+      if (sentErrorEvent) return;
       sseBuffer += decoder.decode(chunk, { stream: true });
       const lines = sseBuffer.split('\n');
       sseBuffer = lines.pop() || '';
-      for (const line of lines) processLine(line.trim(), controller, helpers);
+      for (const line of lines) {
+        if (sentErrorEvent) return;
+        processLine(line.trim(), controller, helpers);
+      }
     },
     flush(controller) {
       sseBuffer += decoder.decode();
-      if (sseBuffer.trim()) {
-        for (const line of sseBuffer.split('\n')) processLine(line.trim(), controller, helpers);
+      if (!sentErrorEvent && sseBuffer.trim()) {
+        for (const line of sseBuffer.split('\n')) {
+          if (sentErrorEvent) return;
+          processLine(line.trim(), controller, helpers);
+        }
       }
       if (sentErrorEvent) return;
       if (streamErrored) {
@@ -236,12 +243,13 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
     const writer = stream.writable.getWriter();
     let readerDone = false;
     try {
-      while (true) {
+      while (!sentErrorEvent) {
         const { value, done } = await reader.read();
         if (done) {
           readerDone = true;
           break;
         }
+        if (sentErrorEvent) break;
         if (value) await writer.write(value);
       }
     } catch {
@@ -334,7 +342,10 @@ async function verifyGoogleIdentity(bearerAuth) {
       },
       AUTH_TIMEOUT_MS,
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
     const info = await res.json().catch(() => null);
     return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
   } catch {
@@ -355,7 +366,10 @@ async function verifyTurnstile(token, ip, secret) {
       },
       AUTH_TIMEOUT_MS,
     );
-    if (!res.ok) return false;
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return false;
+    }
     const data = await res.json().catch(() => null);
     return Boolean(data?.success);
   } catch {
@@ -448,7 +462,7 @@ export default {
         const timeout = isTimeoutError(err);
         const rawMsg =
           err instanceof Error && err.message ? err.message : timeout ? 'Upstream timeout' : 'Upstream request failed';
-        return jsonApiResponse({ error: scrubUserKey(rawMsg) }, timeout ? 504 : 502, headers);
+        return jsonApiResponse({ error: scrubUserKey(rawMsg).slice(0, 200) }, timeout ? 504 : 502, headers);
       };
 
       if (action === 'models') {
@@ -640,10 +654,13 @@ export default {
         try {
           res = await callUpstream(candidate.model, candidate.body);
         } catch (err) {
-          lastStatus = 504;
+          const timeout = isTimeoutError(err);
+          lastStatus = timeout ? 504 : 502;
           all429 = false;
-          lastErrDetail = scrubAllSecrets(err instanceof Error ? err.message : 'Upstream timeout').slice(0, 120);
-          failedAttempts.push(`${candidate.model}:timeout`);
+          lastErrDetail = scrubAllSecrets(
+            err instanceof Error ? err.message : timeout ? 'Upstream timeout' : 'Upstream network error',
+          ).slice(0, 120);
+          failedAttempts.push(`${candidate.model}:${timeout ? 'timeout' : 'network'}`);
           continue;
         }
 
@@ -660,10 +677,13 @@ export default {
             try {
               res = await callUpstream(candidate.model, candidate.body);
             } catch (err) {
-              lastStatus = 504;
+              const timeout = isTimeoutError(err);
+              lastStatus = timeout ? 504 : 502;
               all429 = false;
-              lastErrDetail = scrubAllSecrets(err instanceof Error ? err.message : 'Upstream timeout').slice(0, 120);
-              failedAttempts.push(`${candidate.model}:timeout`);
+              lastErrDetail = scrubAllSecrets(
+                err instanceof Error ? err.message : timeout ? 'Upstream timeout' : 'Upstream network error',
+              ).slice(0, 120);
+              failedAttempts.push(`${candidate.model}:${timeout ? 'timeout' : 'network'}`);
               continue;
             }
           }
@@ -675,7 +695,7 @@ export default {
           break;
         }
 
-        lastStatus = res.status || 502;
+        lastStatus = res.ok ? 502 : res.status || 502;
         if (lastStatus !== 429) all429 = false;
         const snippet = await readUpstreamErrorDetail(res, scrubAllSecrets);
         if (snippet) lastErrDetail = snippet;
@@ -691,13 +711,13 @@ export default {
         const status =
           lastStatus === 401
             ? 401
-            : (!useUserProjectBearer && all429) || lastStatus === 429
+            : (!useUserProjectBearer && all429) || (useUserProjectBearer && lastStatus === 429)
               ? 429
               : lastStatus === 403 || lastStatus === 504 || lastStatus === 400
                 ? lastStatus
                 : 502;
         const msg =
-          status === 429 && !useUserProjectBearer
+          !useUserProjectBearer && all429
             ? SHARED_GEMINI_ALL_LIMITED_MSG
             : `Upstream model HTTP ${lastStatus}${lastErrDetail ? `: ${lastErrDetail}` : ''}`;
         return jsonApiResponse(

@@ -1083,6 +1083,134 @@ try {
   if (!userinfoChecked || badProjectRes.status !== 401) {
     throw new Error(`Expected invalid X-Goog-User-Project to enforce verifyGoogleIdentity and return 401, got checked=${userinfoChecked}, status=${badProjectRes.status}`);
   }
+
+  // 11. Mixed 403 -> 429 on shared tier does NOT claim all models are rate-limited (returns 502 with 403 & 429 detail)
+  let mixedHop = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'mixed-403-429-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    mixedHop += 1;
+    if (mixedHop === 1) return new Response(JSON.stringify({ error: { message: 'forbidden' } }), { status: 403 });
+    return new Response(JSON.stringify({ error: { message: 'rate limited' } }), { status: 429 });
+  };
+  const mixedRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.16',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  const mixedJson = await mixedRes.json();
+  if (
+    mixedRes.status !== 502 ||
+    mixedJson.error ===
+      'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.' ||
+    !String(mixedJson.error).includes('Upstream model HTTP 429') ||
+    !String(mixedJson.detail).includes(':403') ||
+    !String(mixedJson.detail).includes(':429')
+  ) {
+    throw new Error(`Expected mixed 403 -> 429 on shared tier to return 502 with 403/429 detail, got status=${mixedRes.status}, body=${JSON.stringify(mixedJson)}`);
+  }
+
+  // 12. Non-timeout ECONNREFUSED on /api/gemini-proxy returns 502 with :network (not 504 / :timeout)
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'network-err-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    throw new Error('connect ECONNREFUSED');
+  };
+  const netErrRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.17',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  const netErrJson = await netErrRes.json();
+  if (
+    netErrRes.status !== 502 ||
+    !String(netErrJson.detail).includes(':network') ||
+    String(netErrJson.detail).includes(':timeout')
+  ) {
+    throw new Error(`Expected ECONNREFUSED on /api/gemini-proxy to return 502 with :network, got status=${netErrRes.status}, body=${JSON.stringify(netErrJson)}`);
+  }
+
+  // 13. Upstream SSE event: error followed by a delta chunk suppresses the trailing delta
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return new Response(JSON.stringify({ sub: 'sse-suppress-user', email: 'dev@example.com' }), { status: 200 });
+    }
+    const enc = new TextEncoder();
+    const chunks = [
+      'data: ' +
+        JSON.stringify({ error: { message: 'Stream exploded' } }) +
+        '\n\ndata: ' +
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: 'MUST_NOT_APPEAR_SAME_CHUNK' }] } }] }) +
+        '\n\n',
+      'data: ' +
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: 'MUST_NOT_APPEAR_NEXT_CHUNK' }] } }] }) +
+        '\n\n',
+    ];
+    let idx = 0;
+    const stream = new ReadableStream({
+      pull(controller) {
+        if (idx < chunks.length) {
+          controller.enqueue(enc.encode(chunks[idx]));
+          idx += 1;
+        } else {
+          controller.close();
+        }
+      },
+    });
+    return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const suppressRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-shared-token',
+        'CF-Connecting-IP': '198.51.100.18',
+      },
+      body: JSON.stringify({ message: 'Hi', history: [] }),
+    }),
+    {
+      GEMINI_API_KEY: 'shared-secret-key-xyz',
+      ASSETS: { fetch: async () => Response.json([]) },
+    },
+    {},
+  );
+  const suppressText = await suppressRes.text();
+  if (
+    !suppressText.includes('event: error') ||
+    !suppressText.includes('Stream exploded') ||
+    suppressText.includes('MUST_NOT_APPEAR') ||
+    suppressText.includes('event: done')
+  ) {
+    throw new Error(`Expected trailing deltas after event: error to be suppressed, got: ${suppressText}`);
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }

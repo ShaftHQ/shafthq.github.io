@@ -619,3 +619,14 @@ test('validateChaosRequest rejects turnstileToken longer than 4096 characters wi
   assert.equal(exactMax.ok, true);
   assert.equal(exactMax.value.turnstileToken.length, 4096);
 });
+
+test('validateLlmProxyRequest rejects turnstileToken longer than 4096 characters on action=models with HTTP 400', () => {
+  const res = validateLlmProxyRequest({
+    provider: 'openai',
+    action: 'models',
+    turnstileToken: 'a'.repeat(4097),
+  });
+  assert.equal(res.ok, false);
+  assert.equal(res.status, 400);
+  assert.match(res.error, /turnstileToken/i);
+});
