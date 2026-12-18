@@ -19,7 +19,7 @@ Squarespace DNS for this GitHub Pages recovery path.
 
 ## Local development
 
-Use Node.js 20+ and Yarn 1.22.22. Install the repository's version-matched
+Use Node.js >=22.13.0 and Yarn 1.22.22. Install the repository's version-matched
 Chromium once after installing dependencies:
 
 ```bash
