@@ -93,6 +93,38 @@ const CHAOS_SIGNAL_TERMS = /\b(?:chaosengine|chaos-engine|graphify|mempalace|cav
 const SHAFT_SIGNAL_TERMS = /\b(?:shaft|webdriver|selenium|playwright|appium|allure|testng|junit|cucumber|maven|shaft-bom|shaft-mcp|shaft-cli|sikulix|by\.xpath|hasrole|jdbc)\b/i;
 const NON_CHAT_MODEL_ID_PATTERN = /(?:^|-)(?:embedding|text-embedding|gemini-embedding|imagen|veo|aqa|tts|transcribe|lyria|robotics|computer-use|image|image-generation|native-audio|live)(?:$|-)/i;
 
+const MAX_HISTORY_TURNS = 8;
+const MAX_HISTORY_TURN_CHARS = 4000;
+const MAX_HISTORY_TOTAL_CHARS = 16000;
+
+function sliceHeadSafe(str, max) {
+  if (str.length <= max) return str;
+  const code = str.charCodeAt(max - 1);
+  return str.slice(0, code >= 0xd800 && code <= 0xdbff ? max - 1 : max);
+}
+
+function sliceTailSafe(str, max) {
+  if (str.length <= max) return str;
+  const start = str.length - max;
+  const code = str.charCodeAt(start);
+  return str.slice(code >= 0xdc00 && code <= 0xdfff ? start + 1 : start);
+}
+
+function coalesceSameRoleTurns(rawTurns, skipRole) {
+  const alternating = [];
+  for (const turn of rawTurns) {
+    if (!turn || !turn.text) continue;
+    if (alternating.length === 0 && skipRole && turn.role === skipRole) continue;
+    const prev = alternating[alternating.length - 1];
+    if (prev && prev.role === turn.role) {
+      prev.text = `${prev.text}\n\n${turn.text}`;
+    } else {
+      alternating.push({ role: turn.role, text: turn.text });
+    }
+  }
+  return alternating;
+}
+
 export function validateChaosRequest(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return { ok: false, status: 400, error: 'Request body must be a JSON object.' };
@@ -116,8 +148,8 @@ export function validateChaosRequest(payload) {
   }
 
   const history = Array.isArray(payload.history) ? payload.history : [];
-  if (history.length > 8) {
-    return { ok: false, status: 400, error: 'Field "history" cannot exceed 8 turns.' };
+  if (history.length > MAX_HISTORY_TURNS) {
+    return { ok: false, status: 400, error: `Field "history" cannot exceed ${MAX_HISTORY_TURNS} turns.` };
   }
   let totalHistoryChars = 0;
   const normalizedHistory = [];
@@ -126,10 +158,10 @@ export function validateChaosRequest(payload) {
       return { ok: false, status: 400, error: 'Each history item requires role ("user"|"model") and string text.' };
     }
     totalHistoryChars += turn.text.length;
-    if (totalHistoryChars > 16000) {
-      return { ok: false, status: 400, error: 'Total history text cannot exceed 16000 characters.' };
+    if (totalHistoryChars > MAX_HISTORY_TOTAL_CHARS) {
+      return { ok: false, status: 400, error: `Total history text cannot exceed ${MAX_HISTORY_TOTAL_CHARS} characters.` };
     }
-    normalizedHistory.push({ role: turn.role, text: turn.text.slice(0, 4000) });
+    normalizedHistory.push({ role: turn.role, text: sliceHeadSafe(turn.text, MAX_HISTORY_TURN_CHARS) });
   }
 
   const validScopes = new Set(['auto', 'chaosengine', 'shaft_engine', 'both']);
@@ -142,6 +174,45 @@ export function validateChaosRequest(payload) {
     ok: true,
     value: { message, history: normalizedHistory, currentRoute, productScope, mode, turnstileToken },
   };
+}
+
+/**
+ * Filter, coalesce, cap (turn count + char budget), and user-anchor conversation
+ * history so it satisfies validateChaosRequest and Gemini role-alternation rules.
+ * @param {Array<{ role?: string, text?: string, isError?: boolean }>} turns
+ * @param {number} [maxTurns=8]
+ * @returns {Array<{ role: 'user' | 'model', text: string }>}
+ */
+export function buildChaosHistory(turns, maxTurns = MAX_HISTORY_TURNS) {
+  if (!Array.isArray(turns)) return [];
+  const cap =
+    Number.isInteger(maxTurns) && maxTurns > 0
+      ? Math.min(maxTurns, MAX_HISTORY_TURNS)
+      : MAX_HISTORY_TURNS;
+  const filtered = [];
+  for (const t of turns) {
+    if (!t || t.isError || (t.role !== 'user' && t.role !== 'model') || typeof t.text !== 'string') {
+      continue;
+    }
+    const text = t.text.trim();
+    if (text.length === 0) continue;
+    filtered.push({ role: t.role, text });
+  }
+  const coalesced = coalesceSameRoleTurns(filtered, null).map((t) => ({
+    role: t.role,
+    text: sliceTailSafe(t.text, MAX_HISTORY_TURN_CHARS),
+  }));
+  const anchorToUser = (list) => {
+    const firstUserIndex = list.findIndex((t) => t.role === 'user');
+    return firstUserIndex < 0 ? [] : list.slice(firstUserIndex);
+  };
+  let result = anchorToUser(coalesced.slice(-cap));
+  let totalChars = result.reduce((sum, t) => sum + t.text.length, 0);
+  while (result.length > 0 && totalChars > MAX_HISTORY_TOTAL_CHARS) {
+    totalChars -= result[0].text.length;
+    result = result.slice(1);
+  }
+  return anchorToUser(result);
 }
 
 export function validateLlmProxyRequest(payload) {
@@ -615,20 +686,18 @@ export function buildSharedGeminiCandidatePayload({
   const isGemini4 = detectGeminiModelFamily(cleanModel) === 'gemini-4';
   const evidenceXml = formatEvidenceXml(sources);
 
-  const contents = [
-    ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
-      role: h.role,
-      parts: [{ text: h.text }],
-    })),
-    {
-      role: 'user',
-      parts: [
-        {
-          text: `<documentation_evidence readonly="true">\n${evidenceXml}\n</documentation_evidence>\n\nActive page: ${request.currentRoute}\nProduct scope: ${request.productScope}\nQuestion: ${request.message}`,
-        },
-      ],
-    },
-  ];
+  const userContextBlock = `<documentation_evidence readonly="true">\n${evidenceXml}\n</documentation_evidence>\n\nActive page: ${request.currentRoute}\nProduct scope: ${request.productScope}\nQuestion: ${request.message}`;
+  const alternating = coalesceSameRoleTurns(
+    [
+      ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
+        role: h.role === 'model' ? 'model' : 'user',
+        text: String(h.text || '').trim(),
+      })),
+      { role: 'user', text: userContextBlock },
+    ],
+    'model',
+  );
+  const contents = alternating.map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
 
   let generationConfig;
   if (isGemini4) {
@@ -683,32 +752,24 @@ export function buildUserGeminiPayload({
 
   const userContextBlock = `<documentation_evidence readonly="true">\n${evidenceXml}\n</documentation_evidence>\n\nActive page: ${request.currentRoute || '/'}\nProduct scope: ${request.productScope || 'auto'}\nQuestion: ${request.message}`;
 
-  const historyTurns = (Array.isArray(request.history) ? request.history : []).map((h) => ({
-    role: h.role,
-    parts: [{ text: h.text }],
+  const alternating = coalesceSameRoleTurns(
+    [
+      ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
+        role: h.role === 'model' ? 'model' : 'user',
+        text: String(h.text || '').trim(),
+      })),
+      { role: 'user', text: userContextBlock },
+    ],
+    'model',
+  );
+  const contents = alternating.map((t, index) => ({
+    role: t.role,
+    parts: [
+      {
+        text: useInlineSystem && index === 0 ? `${CHAOS_SYSTEM_PROMPT}\n\n${t.text}` : t.text,
+      },
+    ],
   }));
-
-  const contents =
-    useInlineSystem && historyTurns.length > 0
-      ? [
-          {
-            role: historyTurns[0].role,
-            parts: [{ text: `${CHAOS_SYSTEM_PROMPT}\n\n${historyTurns[0].parts[0].text}` }],
-          },
-          ...historyTurns.slice(1),
-          { role: 'user', parts: [{ text: userContextBlock }] },
-        ]
-      : [
-          ...historyTurns,
-          {
-            role: 'user',
-            parts: [
-              {
-                text: useInlineSystem ? `${CHAOS_SYSTEM_PROMPT}\n\n${userContextBlock}` : userContextBlock,
-              },
-            ],
-          },
-        ];
 
   const maxCap = Number(modelMeta?.outputTokenLimit) > 0 ? Number(modelMeta.outputTokenLimit) : 8192;
   const generationConfig = {
@@ -751,24 +812,16 @@ export function buildProviderChatPayload({ provider, modelId, request, sources, 
   const evidenceXml = formatEvidenceXml(sources);
   const userContextBlock = `<documentation_evidence readonly="true">\n${evidenceXml}\n</documentation_evidence>\n\nActive page: ${request.currentRoute || '/'}\nProduct scope: ${request.productScope || 'auto'}\nQuestion: ${request.message}`;
 
-  const rawTurns = [
-    ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
-      role: h.role === 'model' ? 'assistant' : 'user',
-      content: String(h.text || '').trim(),
-    })),
-    { role: 'user', content: userContextBlock },
-  ].filter((t) => t.content.length > 0);
-
-  const alternating = [];
-  for (const turn of rawTurns) {
-    if (alternating.length === 0 && turn.role === 'assistant') continue;
-    const prev = alternating[alternating.length - 1];
-    if (prev && prev.role === turn.role) {
-      prev.content = `${prev.content}\n\n${turn.content}`;
-    } else {
-      alternating.push({ role: turn.role, content: turn.content });
-    }
-  }
+  const alternating = coalesceSameRoleTurns(
+    [
+      ...(Array.isArray(request.history) ? request.history : []).map((h) => ({
+        role: h.role === 'model' ? 'assistant' : 'user',
+        text: String(h.text || '').trim(),
+      })),
+      { role: 'user', text: userContextBlock },
+    ],
+    'assistant',
+  ).map((t) => ({ role: t.role, content: t.text }));
 
   if (p === 'claude') {
     return {

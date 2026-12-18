@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CHAOS_GIS_ENDPOINTS,
+  buildChaosHistory,
   buildUserGeminiPayload,
   extractNonThoughtTextFromCandidate,
   filterAndRankAvailableModels,
@@ -668,10 +669,7 @@ export function useChaosGoogleSession(opts: {
         }, STREAM_INACTIVITY_TIMEOUT_MS);
       };
 
-      const priorHistory = turns
-        .filter((t) => !t.isError && t.text.trim().length > 0)
-        .slice(-8)
-        .map(({ role, text }) => ({ role, text }));
+      const priorHistory = buildChaosHistory(turns, 8);
       const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
       const activeProvider = provider;
 

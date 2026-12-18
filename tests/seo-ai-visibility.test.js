@@ -68,6 +68,7 @@ assert(crumbSd.includes('return null'), 'DocBreadcrumbs StructuredData must be s
 assert(siteOps.includes('## AI / search visibility') && siteOps.includes('What is SHAFT_ENGINE test automation?'), 'Maintainer ops must include the AI visibility checklist');
 assert(packageJson.scripts['test:homepage'].includes('seo-ai-visibility.test.js'), 'Homepage test script must run the SEO contract');
 
+const requireBuild = process.argv.includes('--require-build');
 const buildDir = path.join(root, 'build');
 const resolveBuiltPage = (...parts) => {
   const asDirIndex = path.join(buildDir, ...parts, 'index.html');
@@ -77,7 +78,10 @@ const resolveBuiltPage = (...parts) => {
   if (fs.existsSync(asFile)) return asFile;
   return null;
 };
-if (fs.existsSync(buildDir)) {
+if (requireBuild) {
+  assert(fs.existsSync(buildDir), 'Build directory must exist when --require-build is passed');
+}
+if (requireBuild || fs.existsSync(buildDir)) {
   const builtRobots = fs.readFileSync(path.join(buildDir, 'robots.txt'), 'utf8');
   assert(builtRobots.includes('User-agent: GPTBot'), 'Built robots.txt must keep AI Allow groups');
   assert(fs.existsSync(path.join(buildDir, 'llms.txt')), 'Build must emit llms.txt');
@@ -88,10 +92,15 @@ if (fs.existsSync(buildDir)) {
   const searchHtml = fs.readFileSync(searchHtmlPath, 'utf8');
   assert(/name=["']?robots["']?[^>]*content=["'][^"']*noindex/i.test(searchHtml) || /content=["'][^"']*noindex[^"']*["'][^>]*name=["']?robots["']?/i.test(searchHtml), 'Built /search must contain robots noindex');
   const homeHtml = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
-  assert(homeHtml.includes('FAQPage') && homeHtml.includes('ChaosEngine') && homeHtml.includes('SHAFT Engine'), 'Built homepage must include FAQPage and both SoftwareApplication nodes');
-  const homeLd = (homeHtml.match(/ld\+json/g) || []).length;
-  assert(homeLd === 1, `Built homepage must have exactly 1 ld+json script, got ${homeLd}`);
+  const homeLdScripts = [...homeHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert(homeLdScripts.length === 1, `Built homepage must have exactly 1 ld+json script, got ${homeLdScripts.length}`);
+  const homeLdParsed = JSON.parse(homeLdScripts[0][1]);
+  const homeNodes = homeLdParsed['@graph'] || [homeLdParsed];
+  const homeApps = homeNodes.filter((n) => n['@type'] === 'SoftwareApplication').map((n) => n.name);
+  assert(homeNodes.some((n) => n['@type'] === 'FAQPage'), 'Built homepage must include FAQPage JSON-LD node');
+  assert(homeApps.includes('ChaosEngine') && homeApps.includes('SHAFT Engine'), 'Built homepage must include both ChaosEngine and SHAFT Engine SoftwareApplication nodes');
   const cePath = resolveBuiltPage('chaos');
+  if (requireBuild) assert(cePath, 'Built /chaos page must exist');
   if (cePath) {
     const ceHtml = fs.readFileSync(cePath, 'utf8');
     const ceNodes = [...ceHtml.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)]
@@ -104,6 +113,7 @@ if (fs.existsSync(buildDir)) {
     assert(ceApps.includes('ChaosEngine'), 'Built ChaosEngine doc must include ChaosEngine SoftwareApplication');
   }
   const overviewHtmlPath = resolveBuiltPage('shaft');
+  if (requireBuild) assert(overviewHtmlPath, 'Built /shaft page must exist');
   if (overviewHtmlPath) {
     const overviewHtml = fs.readFileSync(overviewHtmlPath, 'utf8');
     assert(overviewHtml.includes('BreadcrumbList'), 'Built SHAFT docs overview must include BreadcrumbList');
