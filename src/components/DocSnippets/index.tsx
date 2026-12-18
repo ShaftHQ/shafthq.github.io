@@ -47,7 +47,7 @@ export function HealCommand(): JSX.Element {
 }
 
 export function DoctorCommand(): JSX.Element {
-  return <CodeBlock language="bash">{snippets.doctor ?? 'shaft-cli --stateless doctor --json'}</CodeBlock>;
+  return <CodeBlock language="bash">{snippets.doctor ?? 'shaft-cli doctor env --stdio-ok --json'}</CodeBlock>;
 }
 
 export function FirstRunCommand(): JSX.Element {

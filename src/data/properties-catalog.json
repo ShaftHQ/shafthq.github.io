@@ -639,6 +639,51 @@
     "description": "Mobile flutter enable mock camera."
   },
   {
+    "section": "Mobile",
+    "key": "mobile_wdaLaunchTimeout",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "120000",
+    "possibleValues": "Integer milliseconds",
+    "description": "Maximum time in milliseconds to wait for WebDriverAgent to launch on iOS."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_wdaStartupRetries",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "4",
+    "possibleValues": "Non-negative integer",
+    "description": "Number of retries when starting WebDriverAgent on iOS."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_wdaStartupRetryInterval",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "15000",
+    "possibleValues": "Integer milliseconds",
+    "description": "Delay in milliseconds between WebDriverAgent startup retries on iOS."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_wdaLocalPort",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "0",
+    "possibleValues": "Port number (0 = auto)",
+    "description": "Local forwarded port for WebDriverAgent on iOS; 0 lets Appium pick the default port."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_simulatorStartupTimeout",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "180000",
+    "possibleValues": "Integer milliseconds",
+    "description": "Maximum time in milliseconds to wait for iOS Simulator startup."
+  },
+  {
     "section": "API",
     "key": "swagger.validation.enabled",
     "targetFile": "custom.properties",
@@ -764,6 +809,15 @@
     "defaultValue": "",
     "possibleValues": "comma-separated glob patterns",
     "description": "URLs matching one of these glob patterns are always excluded from capture."
+  },
+  {
+    "section": "Flags",
+    "key": "execution.circuitBreaker.maxConsecutiveSameCause",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "0",
+    "possibleValues": "Non-negative integer (0 disables)",
+    "description": "Maximum consecutive TestNG test failures or skips sharing the same normalized root-cause signature before tripping the fail-fast circuit breaker."
   },
   {
     "section": "Flags",
@@ -1360,6 +1414,42 @@
     "description": "Duration threshold used to flag slow and severe-risk actions."
   },
   {
+    "section": "Reporting",
+    "key": "shaft.progressBar.mode",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "auto",
+    "possibleValues": "auto, tty, milestone, off",
+    "description": "Controls how the progress bar renders during synchronous waits and validations."
+  },
+  {
+    "section": "Reporting",
+    "key": "shaft.progressBar.style",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "modern",
+    "possibleValues": "modern, block, ascii",
+    "description": "Selects the glyph style used when rendering in tty mode."
+  },
+  {
+    "section": "Reporting",
+    "key": "shaft.progressBar.debounceMs",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "1500",
+    "possibleValues": "Integer milliseconds",
+    "description": "Startup debounce in milliseconds before the progress bar spawns or emits output."
+  },
+  {
+    "section": "Reporting",
+    "key": "shaft.progressBar.maxWidth",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "76",
+    "possibleValues": "Integer columns",
+    "description": "Maximum rendered width in columns for tty progress bars."
+  },
+  {
     "section": "Allure",
     "key": "allure.automaticallyOpen",
     "targetFile": "custom.properties",
@@ -1385,6 +1475,24 @@
     "defaultValue": "true",
     "possibleValues": "true, false",
     "description": "When true, keeps previous Allure HTML report files in the report directory. When false, only the latest run report is retained."
+  },
+  {
+    "section": "Allure",
+    "key": "allure.keepLatestReports",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "5",
+    "possibleValues": "Positive integer (<= 0 keeps all) | Maximum number of timestamped *_AllureReport.html files retained when allure.accumulateReports=true.",
+    "description": "Maximum number of accumulated single-file HTML reports to keep."
+  },
+  {
+    "section": "Allure",
+    "key": "allure.cliMaxOldSpaceSizeMb",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "4096",
+    "possibleValues": "Positive integer in MiB (<= 0 disables injection) | V8 old-space heap limit injected via NODE_OPTIONS=--max-old-space-size=<mb> when running the Allure 3 CLI.",
+    "description": "Node.js max old-space heap size in MiB (<= 0 disables automatic injection)."
   },
   {
     "section": "Allure",
@@ -3157,7 +3265,7 @@
     "key": "servicesFolderPath",
     "targetFile": "custom.properties",
     "type": "text",
-    "defaultValue": "src/test/resources/META-INF/services/",
+    "defaultValue": "target/generated-test-services/META-INF/services/",
     "possibleValues": "",
     "description": "Path to the META-INF services folder for custom service implementations."
   },
@@ -3239,7 +3347,7 @@
     "key": "shaftEngineVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.4.20261127",
+    "defaultValue": "10.4.20261217",
     "possibleValues": "version string",
     "description": "Engine version used by update checks, telemetry metadata, and internal tooling."
   },
@@ -3257,7 +3365,7 @@
     "key": "allure3Version",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "3.33.0",
+    "defaultValue": "3.34.1",
     "possibleValues": "Allure 3 npm package version",
     "description": "Allure 3 CLI package version used when SHAFT resolves the CLI through npx."
   },
@@ -3266,7 +3374,7 @@
     "key": "nodeLtsVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "26.13.1",
+    "defaultValue": "26.15.0",
     "possibleValues": "Node.js version",
     "description": "Portable Node.js version downloaded when neither allure nor npx is available on PATH."
   },
@@ -3275,7 +3383,7 @@
     "key": "appiumServerVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "4.0.2",
+    "defaultValue": "4.1.0",
     "possibleValues": "Appium npm package version",
     "description": "Appium server version used by SHAFT MCP local mobile bootstrap."
   },
@@ -3284,7 +3392,7 @@
     "key": "appiumInspectorPluginVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "2026.11.6",
+    "defaultValue": "2026.12.1",
     "possibleValues": "Appium Inspector plugin version",
     "description": "Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording."
   },
@@ -3293,7 +3401,7 @@
     "key": "appiumUiAutomator2DriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.4.0",
+    "defaultValue": "10.8.6",
     "possibleValues": "Appium driver version",
     "description": "Appium UiAutomator2 driver version used by SHAFT MCP for Android."
   },
@@ -3302,7 +3410,7 @@
     "key": "appiumXcuitestDriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "13.8.0",
+    "defaultValue": "13.11.1",
     "possibleValues": "Appium driver version",
     "description": "Appium XCUITest driver version used by SHAFT MCP for iOS."
   },
@@ -3311,7 +3419,7 @@
     "key": "androidCommandLineToolsVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "16111833",
+    "defaultValue": "17093898",
     "possibleValues": "Android command-line tools build number",
     "description": "Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools."
   },

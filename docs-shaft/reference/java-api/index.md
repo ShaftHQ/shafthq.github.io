@@ -28,7 +28,7 @@ keywords: [SHAFT.GUI.WebDriver, SHAFT.GUI.Playwright, SHAFT.GUI.Locator, SHAFT.A
 | [`SHAFT.Verifications`](/shaft/reference/java-api/verifications) | Soft Assertions | Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()) |
 | [`SHAFT.TestData`](/shaft/reference/java-api/test-data) | Test Data | Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html) |
 | [`SHAFT.Properties`](/shaft/reference/java-api/properties) | Configuration | Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html) |
-| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |
+| [`SHAFT.Report`](/shaft/reference/java-api/report) | Reporting | Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html) |
 
 ## Quick usage example
 

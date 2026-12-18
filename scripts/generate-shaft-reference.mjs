@@ -27,7 +27,7 @@ export const SHAFT_FACADES = [
   { slug: 'verifications', surfaceKey: 'SHAFT.Verifications', facade: 'SHAFT.Verifications', pkg: 'com/shaft/driver/SHAFT.Validations.html#verifyThat()', surface: 'Soft Assertions', summary: 'Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.' },
   { slug: 'test-data', surfaceKey: 'SHAFT.TestData', facade: 'SHAFT.TestData', pkg: 'com/shaft/driver/SHAFT.TestData.html', surface: 'Test Data', summary: 'Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.' },
   { slug: 'properties', surfaceKey: 'SHAFT.Properties', facade: 'SHAFT.Properties', pkg: 'com/shaft/properties/internal/Properties.html', surface: 'Configuration', summary: 'Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.' },
-  { slug: 'report', surfaceKey: 'SHAFT.Report', facade: 'SHAFT.Report', pkg: 'com/shaft/driver/SHAFT.Report.html', surface: 'Reporting', summary: 'Custom Allure 3.33.0 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.' },
+  { slug: 'report', surfaceKey: 'SHAFT.Report', facade: 'SHAFT.Report', pkg: 'com/shaft/driver/SHAFT.Report.html', surface: 'Reporting', summary: 'Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.' },
 ];
 
 export function renderJavaApiIndexMarkdown() {

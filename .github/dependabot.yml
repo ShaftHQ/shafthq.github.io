@@ -12,6 +12,14 @@ updates:
         patterns:
           - '@docusaurus*'
           - '@fortawesome*'
+          - '@types/*'
+          - 'typescript'
+          - 'cross-spawn'
+      playwright:
+        applies-to: version-updates
+        patterns:
+          - '@playwright*'
+          - '@axe-core/*'
       react:
         applies-to: version-updates
         patterns:
@@ -21,3 +29,8 @@ updates:
     directory: /
     schedule:
       interval: daily
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - '*'

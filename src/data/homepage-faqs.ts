@@ -56,7 +56,7 @@ export function getPortalFaqs(signals: PortalSignalFaqInput): HomepageFaq[] {
  * Backward-compatible SHAFT FAQ helper preserved for callers and SEO contract tests.
  */
 export function getHomepageFaqs(javaVersion: string): HomepageFaq[] {
-  return getPortalFaqs({engineVersion: '10.4.20261213', javaVersion: javaVersion || '25'});
+  return getPortalFaqs({engineVersion: '10.4.20261217', javaVersion: javaVersion || '25'});
 }
 
 export function homepageFaqPageJsonLd(faqs: HomepageFaq[]) {

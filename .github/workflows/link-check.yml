@@ -44,7 +44,7 @@ jobs:
           args: >-
             --config lychee.toml
             --no-progress
-            'docs/**/*.md' 'docs/**/*.mdx' 'blog/**/*.md' README.md CONTRIBUTING.md
+            'docs/**/*.md' 'docs/**/*.mdx' 'docs-shaft/**/*.md' 'docs-shaft/**/*.mdx' 'docs-chaos/**/*.md' 'docs-chaos/**/*.mdx' 'blog/**/*.md' README.md CONTRIBUTING.md
           # The action passes the workflow token by default, so GitHub URLs are
           # checked with authenticated rate limits.
 
