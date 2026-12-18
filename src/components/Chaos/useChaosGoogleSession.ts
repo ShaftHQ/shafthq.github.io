@@ -396,10 +396,6 @@ export function useChaosGoogleSession(opts: {
         if (!res.ok) {
           const errJson = await res.json().catch(() => null);
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
-          if (res.status === 401 && m === 'oauth') {
-            resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
-            return [];
-          }
           throw new Error(detail);
         }
         const ranked = filterAndRankAvailableModels(await res.json()) as AvailableModel[];
@@ -841,8 +837,7 @@ export function useChaosGoogleSession(opts: {
           const errJson = await res.json().catch(() => null);
           const detail = errJson?.error?.message || `HTTP ${res.status}`;
           if (res.status === 401) {
-            if (authMode === 'oauth') resetOAuthSession(`Google session expired (${detail}). Sign in again.`);
-            throw new Error(`Google session expired (${detail}). Sign in again.`);
+            throw new Error(`API key rejected (${detail}). Check your Google AI Studio key and reconnect.`);
           }
           if (res.status === 429) throw new Error(`Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`);
           throw new Error(detail);
