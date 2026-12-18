@@ -424,79 +424,78 @@ export default function ChaosDock(): React.JSX.Element {
                       </svg>
                     </button>
                   ) : null}
+                  {session.isAuthenticated && settingsOpen ? (
+                    <div
+                      ref={settingsPanelRef}
+                      id="chaos-settings-panel"
+                      className={styles.settingsPanel}
+                      role="region"
+                      aria-label="Chaos settings">
+                      {providerSwitcher}
+                      {scopeSwitcher}
+                      <div className={styles.modelRow}>
+                        <select
+                          aria-label={`Available ${providerLabel} models`}
+                          className={styles.modelSelect}
+                          value={session.selectedModel}
+                          disabled={session.modelsLoading || session.availableModels.length === 0}
+                          onChange={(e) => {
+                            session.setSelectedModel(e.target.value);
+                          }}>
+                          {session.availableModels.length === 0 ? (
+                            <option value="">
+                              {session.modelsLoading
+                                ? `Loading your ${providerLabel} models...`
+                                : `No ${providerLabel} models loaded`}
+                            </option>
+                          ) : (
+                            session.availableModels.map((m) => (
+                              <option key={m.id} value={m.id}>{formatModelDisplayName(m)}</option>
+                            ))
+                          )}
+                        </select>
+                        <button
+                          type="button"
+                          className={styles.pill}
+                          disabled={session.modelsLoading || session.needsQuotaProject}
+                          onClick={() => void session.discoverAvailableModels()}
+                          aria-label={`Refresh available ${providerLabel} models`}
+                          title={`Refresh available ${providerLabel} models`}>
+                          {session.modelsLoading ? '...' : '↻'}
+                        </button>
+                      </div>
+                      <div className={styles.settingsAccountRow}>
+                        <span className={styles.accountMeta} title={session.userEmail}>
+                          {session.userEmail}
+                          {session.provider === 'gemini' && session.authMode === 'oauth'
+                            ? ' · Shared free tier'
+                            : ' · Own quota'}
+                        </span>
+                        <button
+                          type="button"
+                          className={styles.pill}
+                          onClick={() => {
+                            setEditingProject(false);
+                            setSettingsOpen(false);
+                            session.handleSignOut();
+                          }}>
+                          Sign out
+                        </button>
+                      </div>
+                      {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
+                      <details className={styles.authDetails}>
+                        <summary className={styles.authSummary}>
+                          {session.provider === 'gemini' && session.authMode === 'oauth'
+                            ? 'Use personal AI Studio key'
+                            : `Switch ${providerLabel} API key`}
+                        </summary>
+                        {apiKeyForm}
+                      </details>
+                    </div>
+                  ) : null}
                   <button type="button" className={styles.closeBtn} onClick={closeDock} aria-label="Close Chaos">✕</button>
                 </div>
               </header>
-
-              {session.isAuthenticated && settingsOpen ? (
-                <div
-                  ref={settingsPanelRef}
-                  id="chaos-settings-panel"
-                  className={styles.settingsPanel}
-                  role="region"
-                  aria-label="Chaos settings">
-                  {providerSwitcher}
-                  {scopeSwitcher}
-                  <div className={styles.modelRow}>
-                    <select
-                      aria-label={`Available ${providerLabel} models`}
-                      className={styles.modelSelect}
-                      value={session.selectedModel}
-                      disabled={session.modelsLoading || session.availableModels.length === 0}
-                      onChange={(e) => {
-                        session.setSelectedModel(e.target.value);
-                      }}>
-                      {session.availableModels.length === 0 ? (
-                        <option value="">
-                          {session.modelsLoading
-                            ? `Loading your ${providerLabel} models...`
-                            : `No ${providerLabel} models loaded`}
-                        </option>
-                      ) : (
-                        session.availableModels.map((m) => (
-                          <option key={m.id} value={m.id}>{formatModelDisplayName(m)}</option>
-                        ))
-                      )}
-                    </select>
-                    <button
-                      type="button"
-                      className={styles.pill}
-                      disabled={session.modelsLoading || session.needsQuotaProject}
-                      onClick={() => void session.discoverAvailableModels()}
-                      aria-label={`Refresh available ${providerLabel} models`}
-                      title={`Refresh available ${providerLabel} models`}>
-                      {session.modelsLoading ? '...' : '↻'}
-                    </button>
-                  </div>
-                  <div className={styles.settingsAccountRow}>
-                    <span className={styles.accountMeta} title={session.userEmail}>
-                      {session.userEmail}
-                      {session.provider === 'gemini' && session.authMode === 'oauth'
-                        ? ' · Shared free tier'
-                        : ' · Own quota'}
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.pill}
-                      onClick={() => {
-                        setEditingProject(false);
-                        setSettingsOpen(false);
-                        session.handleSignOut();
-                      }}>
-                      Sign out
-                    </button>
-                  </div>
-                  {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
-                  <details className={styles.authDetails}>
-                    <summary className={styles.authSummary}>
-                      {session.provider === 'gemini' && session.authMode === 'oauth'
-                        ? 'Use personal AI Studio key'
-                        : `Switch ${providerLabel} API key`}
-                    </summary>
-                    {apiKeyForm}
-                  </details>
-                </div>
-              ) : null}
             </div>
 
             {!session.isAuthenticated ? (

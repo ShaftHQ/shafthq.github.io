@@ -839,7 +839,11 @@ export function useChaosGoogleSession(opts: {
           if (res.status === 401) {
             throw new Error(`API key rejected (${detail}). Check your Google AI Studio key and reconnect.`);
           }
-          if (res.status === 429) throw new Error(`Quota limit reached on ${selectedModel} (${detail}). Pick another model above.`);
+          if (res.status === 429) {
+            throw new Error(
+              `Quota limit reached on ${modelLabel} (${detail}). Open Chaos settings (gear icon) to switch models or connect your own key.`,
+            );
+          }
           throw new Error(detail);
         }
 
