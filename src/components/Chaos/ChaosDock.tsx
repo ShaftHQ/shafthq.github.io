@@ -23,6 +23,11 @@ const STARTERS = [
 
 const PROVIDERS: readonly ChaosProvider[] = ['gemini', 'openai', 'claude', 'grok'];
 
+function formatModelDisplayName(model: { id: string; displayName?: string }): string {
+  const label = model.displayName?.trim();
+  return label || model.id;
+}
+
 export default function ChaosDock(): React.JSX.Element {
   const location = useLocation();
   const { siteConfig } = useDocusaurusContext();
@@ -34,6 +39,7 @@ export default function ChaosDock(): React.JSX.Element {
   ).trim();
 
   const [open, setOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [isMobileSheet, setIsMobileSheet] = useState(false);
   const [editingProject, setEditingProject] = useState(false);
   const [projectDraft, setProjectDraft] = useState('');
@@ -46,8 +52,12 @@ export default function ChaosDock(): React.JSX.Element {
   const openerRef = useRef<HTMLElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const dockRef = useRef<HTMLElement | null>(null);
+  const settingsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const settingsPanelRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const wasOpenRef = useRef(false);
+  const prevAuthRef = useRef<{ isAuthenticated: boolean; provider: ChaosProvider; authMode: string } | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   const session = useChaosGoogleSession({
@@ -77,8 +87,56 @@ export default function ChaosDock(): React.JSX.Element {
   );
 
   const closeDock = useCallback(() => {
+    setSettingsOpen(false);
     setOpen(false);
   }, []);
+
+  useEffect(() => {
+    const prev = prevAuthRef.current;
+    prevAuthRef.current = {
+      isAuthenticated: session.isAuthenticated,
+      provider: session.provider,
+      authMode: session.authMode,
+    };
+    if (!session.isAuthenticated) {
+      setSettingsOpen(false);
+      messagesRef.current?.scrollTo({ top: 0 });
+      return;
+    }
+    if (!prev || !prev.isAuthenticated || (prev.provider === session.provider && prev.authMode !== session.authMode)) {
+      setSettingsOpen(false);
+    }
+  }, [session.isAuthenticated, session.provider, session.authMode]);
+
+  useEffect(() => {
+    if (!open) {
+      setSettingsOpen(false);
+      return;
+    }
+    if (!dockRef.current || dockRef.current.contains(document.activeElement)) return;
+    const raf = window.requestAnimationFrame(() => {
+      if (!dockRef.current || dockRef.current.contains(document.activeElement)) return;
+      if (session.canChat && !window.matchMedia('(pointer: coarse)').matches) {
+        inputRef.current?.focus();
+      } else {
+        dockRef.current.focus();
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [open, session.isAuthenticated, session.authMode, session.canChat]);
+
+  useEffect(() => {
+    if (!open || !settingsOpen) return undefined;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (settingsPanelRef.current?.contains(target)) return;
+      if (settingsBtnRef.current?.contains(target)) return;
+      setSettingsOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open, settingsOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,10 +144,17 @@ export default function ChaosDock(): React.JSX.Element {
         e.preventDefault();
         setOpen((prev) => {
           if (!prev) openerRef.current = document.activeElement as HTMLElement;
+          else setSettingsOpen(false);
           return !prev;
         });
       } else if (e.key === 'Escape' && open) {
-        closeDock();
+        if (settingsOpen && session.isAuthenticated) {
+          e.preventDefault();
+          setSettingsOpen(false);
+          window.requestAnimationFrame(() => settingsBtnRef.current?.focus());
+        } else {
+          closeDock();
+        }
       } else if (e.key === 'Tab' && open && isMobileSheet && dockRef.current) {
         const focusables = Array.from(
           dockRef.current.querySelectorAll<HTMLElement>(
@@ -115,7 +180,7 @@ export default function ChaosDock(): React.JSX.Element {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, isMobileSheet, closeDock]);
+  }, [open, settingsOpen, session.isAuthenticated, isMobileSheet, closeDock]);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 996px)');
@@ -235,6 +300,52 @@ export default function ChaosDock(): React.JSX.Element {
   );
 
   const needsGeminiAuthCard = session.provider === 'gemini' && !session.isAuthenticated;
+  const selectedModelMeta = session.availableModels.find((m) => m.id === session.selectedModel);
+  const selectedModelLabel = selectedModelMeta ? formatModelDisplayName(selectedModelMeta) : session.selectedModel;
+  const resolveModelLabel = (modelId: string) => {
+    const match = session.availableModels.find((m) => m.id === modelId);
+    if (match) return formatModelDisplayName(match);
+    return modelId === 'shared-gemini' ? 'Chaos Shared (Free Tier)' : modelId;
+  };
+  const composerPlaceholder = session.sending
+    ? 'Chaos is replying...'
+    : session.canChat
+      ? 'Ask Chaos anything...'
+      : session.isAuthenticated
+        ? session.modelsLoading
+          ? `Loading ${providerLabel} models...`
+          : `Select a ${providerLabel} model in settings to start chatting...`
+        : session.provider === 'gemini'
+          ? 'Sign in with Google above to start chatting...'
+          : `Connect your ${providerLabel} key to start chatting...`;
+
+  const providerSwitcher = (
+    <div className={styles.scopeGroup} role="group" aria-label="AI provider">
+      {PROVIDERS.map((p) => (
+        <button
+          key={p}
+          type="button"
+          aria-pressed={session.provider === p}
+          className={session.provider === p ? styles.pillActive : styles.pill}
+          onClick={() => {
+            setEditingProject(false);
+            session.setProvider(p);
+          }}>
+          {PROVIDER_LABELS[p]}
+        </button>
+      ))}
+    </div>
+  );
+
+  const scopeSwitcher = (
+    <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
+      {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
+        <button key={s} type="button" className={scope === s ? styles.pillActive : styles.pill} onClick={() => setScope(s)}>
+          {s === 'auto' ? 'Auto' : s === 'chaosengine' ? 'ChaosEngine' : s === 'shaft_engine' ? 'SHAFT' : 'Both'}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -281,100 +392,121 @@ export default function ChaosDock(): React.JSX.Element {
             data-product="chaos"
             style={vvOffsets.kb > 0 ? ({ '--kb-offset': `${vvOffsets.kb}px` } as React.CSSProperties) : undefined}>
             <div className={styles.sheetGrip} aria-hidden="true" />
-            <header className={styles.header}>
-              <div className={styles.headerTitle}>
-                <strong>Chaos</strong>
-                <span> · Engineering &amp; QA Architect</span>
-              </div>
-              <div className={styles.headerActions}>
-                {session.turns.length > 0 ? (
-                  <button type="button" className={styles.pill} onClick={session.clearConversation} aria-label="Clear conversation">
-                    Clear
-                  </button>
-                ) : null}
-                <button type="button" className={styles.closeBtn} onClick={closeDock} aria-label="Close Chaos">✕</button>
-              </div>
-            </header>
+            <div className={styles.headerWrap}>
+              <header className={styles.header}>
+                <div className={styles.headerTitle}>
+                  <strong>Chaos</strong>
+                  <span> · Engineering &amp; QA Architect</span>
+                </div>
+                <div className={styles.headerActions}>
+                  {session.turns.length > 0 ? (
+                    <button type="button" className={styles.pill} onClick={session.clearConversation} aria-label="Clear conversation">
+                      Clear
+                    </button>
+                  ) : null}
+                  {session.isAuthenticated ? (
+                    <button
+                      ref={settingsBtnRef}
+                      type="button"
+                      className={`${settingsOpen ? styles.pillActive : styles.pill} ${styles.iconBtn}`}
+                      aria-label="Chaos settings"
+                      aria-expanded={settingsOpen}
+                      aria-controls="chaos-settings-panel"
+                      title="Chaos settings"
+                      onClick={() => setSettingsOpen((prev) => !prev)}>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" strokeWidth="2" />
+                        <path
+                          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  ) : null}
+                  <button type="button" className={styles.closeBtn} onClick={closeDock} aria-label="Close Chaos">✕</button>
+                </div>
+              </header>
 
-            <div className={styles.toolbar}>
-              <div className={styles.scopeGroup} role="group" aria-label="AI provider">
-                {PROVIDERS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    aria-pressed={session.provider === p}
-                    className={session.provider === p ? styles.pillActive : styles.pill}
-                    onClick={() => {
-                      setEditingProject(false);
-                      session.setProvider(p);
-                    }}>
-                    {PROVIDER_LABELS[p]}
-                  </button>
-                ))}
-              </div>
-              <div className={styles.scopeGroup} role="group" aria-label="Product retrieval scope">
-                {(['auto', 'chaosengine', 'shaft_engine', 'both'] as const).map((s) => (
-                  <button key={s} type="button" className={scope === s ? styles.pillActive : styles.pill} onClick={() => setScope(s)}>
-                    {s === 'auto' ? 'Auto' : s === 'chaosengine' ? 'ChaosEngine' : s === 'shaft_engine' ? 'SHAFT' : 'Both'}
-                  </button>
-                ))}
-              </div>
-              {session.isAuthenticated ? (
-                <div className={styles.modelRow}>
-                  <select
-                    aria-label={`Available ${providerLabel} models`}
-                    className={styles.modelSelect}
-                    value={session.selectedModel}
-                    disabled={session.modelsLoading || session.availableModels.length === 0}
-                    onChange={(e) => {
-                      session.setSelectedModel(e.target.value);
-                    }}>
-                    {session.availableModels.length === 0 ? (
-                      <option value="">
-                        {session.modelsLoading
-                          ? `Loading your ${providerLabel} models...`
-                          : 'Select quota project to load models'}
-                      </option>
-                    ) : (
-                      session.availableModels.map((m) => (
-                        <option key={m.id} value={m.id}>{m.displayName !== m.id ? `${m.displayName} (${m.id})` : m.id}</option>
-                      ))
-                    )}
-                  </select>
-                  <button
-                    type="button"
-                    className={styles.pill}
-                    disabled={session.modelsLoading || session.needsQuotaProject}
-                    onClick={() => void session.discoverAvailableModels()}
-                    aria-label={`Refresh available ${providerLabel} models`}
-                    title={`Refresh available ${providerLabel} models`}>
-                    {session.modelsLoading ? '...' : '↻'}
-                  </button>
+              {session.isAuthenticated && settingsOpen ? (
+                <div
+                  ref={settingsPanelRef}
+                  id="chaos-settings-panel"
+                  className={styles.settingsPanel}
+                  role="region"
+                  aria-label="Chaos settings">
+                  {providerSwitcher}
+                  {scopeSwitcher}
+                  <div className={styles.modelRow}>
+                    <select
+                      aria-label={`Available ${providerLabel} models`}
+                      className={styles.modelSelect}
+                      value={session.selectedModel}
+                      disabled={session.modelsLoading || session.availableModels.length === 0}
+                      onChange={(e) => {
+                        session.setSelectedModel(e.target.value);
+                      }}>
+                      {session.availableModels.length === 0 ? (
+                        <option value="">
+                          {session.modelsLoading
+                            ? `Loading your ${providerLabel} models...`
+                            : `No ${providerLabel} models loaded`}
+                        </option>
+                      ) : (
+                        session.availableModels.map((m) => (
+                          <option key={m.id} value={m.id}>{formatModelDisplayName(m)}</option>
+                        ))
+                      )}
+                    </select>
+                    <button
+                      type="button"
+                      className={styles.pill}
+                      disabled={session.modelsLoading || session.needsQuotaProject}
+                      onClick={() => void session.discoverAvailableModels()}
+                      aria-label={`Refresh available ${providerLabel} models`}
+                      title={`Refresh available ${providerLabel} models`}>
+                      {session.modelsLoading ? '...' : '↻'}
+                    </button>
+                  </div>
+                  <div className={styles.settingsAccountRow}>
+                    <span className={styles.accountMeta} title={session.userEmail}>
+                      {session.userEmail}
+                      {session.provider === 'gemini' && session.authMode === 'oauth'
+                        ? ' · Shared free tier'
+                        : ' · Own quota'}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.pill}
+                      onClick={() => {
+                        setEditingProject(false);
+                        setSettingsOpen(false);
+                        session.handleSignOut();
+                      }}>
+                      Sign out
+                    </button>
+                  </div>
+                  <details className={styles.authDetails}>
+                    <summary className={styles.authSummary}>
+                      {session.provider === 'gemini' && session.authMode === 'oauth'
+                        ? 'Use personal AI Studio key'
+                        : `Switch ${providerLabel} API key`}
+                    </summary>
+                    {apiKeyForm}
+                  </details>
                 </div>
               ) : null}
             </div>
 
-            {session.isAuthenticated ? (
-              <div className={styles.accountBar}>
-                <span className={styles.accountMeta} title={session.userEmail}>
-                  {session.userEmail}
-                  {session.provider === 'gemini' && session.authMode === 'oauth'
-                    ? ' · Shared free tier'
-                    : ' · Own quota'}
-                </span>
-                <button
-                  type="button"
-                  className={styles.pill}
-                  onClick={() => {
-                    setEditingProject(false);
-                    session.handleSignOut();
-                  }}>
-                  Sign out
-                </button>
+            {!session.isAuthenticated ? (
+              <div className={styles.toolbar}>
+                {providerSwitcher}
+                {scopeSwitcher}
               </div>
             ) : null}
 
-            <div className={styles.messages}>
+            <div ref={messagesRef} className={styles.messages}>
               {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
               {needsGeminiAuthCard ? (
                 <section className={styles.authCard} aria-label="Google authentication required">
@@ -477,7 +609,7 @@ export default function ChaosDock(): React.JSX.Element {
               ) : session.turns.length === 0 && session.availableModels.length > 0 ? (
                 <section className={styles.emptyCard} aria-label="Starter questions">
                   <p className={styles.authLead}>
-                    Connected to <strong>{session.selectedModel}</strong> ({session.availableModels.length} {providerLabel} models available on your quota).
+                    Connected to <strong>{selectedModelLabel}</strong> ({session.availableModels.length} {providerLabel} models available on your quota).
                     Ask anything about ChaosEngine or SHAFT Engine:
                   </p>
                   <div className={styles.starterGrid}>
@@ -498,7 +630,7 @@ export default function ChaosDock(): React.JSX.Element {
 
               {session.turns.map((turn, idx) => (
                 <div key={idx} className={turn.role === 'user' ? styles.userTurn : styles.modelTurn}>
-                  {turn.role === 'model' && turn.model ? <div className={styles.turnHeader}><span>Chaos · {turn.model}</span></div> : null}
+                  {turn.role === 'model' && turn.model ? <div className={styles.turnHeader}><span>Chaos · {resolveModelLabel(turn.model)}</span></div> : null}
                   {turn.role === 'model' ? (
                     <div className={styles.turnBodyMarkdown}>
                       {turn.text ? (
@@ -573,13 +705,7 @@ export default function ChaosDock(): React.JSX.Element {
                     void submitInput();
                   }
                 }}
-                placeholder={
-                  session.canChat
-                    ? `Ask ${session.selectedModel} about ChaosEngine or SHAFT...`
-                    : session.provider === 'gemini'
-                      ? 'Sign in with Google above to start chatting...'
-                      : `Connect your ${providerLabel} key above to start chatting...`
-                }
+                placeholder={composerPlaceholder}
                 className={styles.textarea}
               />
               <button type="submit" className={styles.sendBtn} disabled={!session.canChat || !input.trim()}>Send</button>

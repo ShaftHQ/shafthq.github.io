@@ -82,7 +82,8 @@
   box-sizing: border-box;
 }
 :global([dir='rtl']) .dock { right: auto; left: 0; box-shadow: 12px 0 32px rgba(0, 0, 0, 0.28); }
-.header, .toolbar, .accountBar, .composer {
+.headerWrap { position: relative; z-index: 2; }
+.header, .toolbar, .composer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -92,6 +93,34 @@
 }
 .headerTitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .headerActions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+.settingsPanel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  max-height: min(68dvh, calc(100dvh - 9rem));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  border: 1px solid var(--b-line);
+  background: var(--b-void);
+  color: var(--b-fg);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
+.settingsAccountRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--b-line);
+  font-size: 0.78rem;
+}
 .toolbar { flex-direction: column; align-items: stretch; gap: 0.45rem; }
 .scopeGroup { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.3rem; }
 .modelRow, .inlineRow { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
@@ -107,7 +136,6 @@
   font-size: 0.84rem;
   font-weight: 600;
 }
-.accountBar { flex-wrap: wrap; gap: 0.4rem; background: var(--b-surf); font-size: 0.78rem; }
 .accountMeta { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--b-muted); }
 .pill, .pillActive, .handoffBtn, .closeBtn, .sendBtn, .googleBtn, .starterBtn {
   min-height: 2.75rem;
@@ -121,6 +149,14 @@
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.iconBtn, .closeBtn {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .pill:hover:not(:disabled),
 .handoffBtn:hover,
@@ -284,6 +320,7 @@
   .launcherIcon { width: 1.4rem; height: 1.4rem; }
 }
 @media (max-width: 480px) {
-  .header, .toolbar, .accountBar, .composer { padding: 0.5rem 0.65rem; }
+  .header, .toolbar, .composer { padding: 0.5rem 0.65rem; }
   .headerTitle { font-size: 0.84rem; }
+  .settingsPanel { left: 0.5rem; right: 0.5rem; padding: 0.65rem; max-height: calc(80dvh - 4.75rem); }
 }
