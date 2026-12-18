@@ -312,11 +312,9 @@ export function publicMethods(body) {
   const offset = cleaned.length - trimmed.length;
   // classBody() returns `{ ... }` for a named nested class; start inside its opening brace.
   if (trimmed.startsWith('{')) {
-    const isInterface = /^\s*(?:public\s+)?(?:sealed\s+)?interface\b/.test(cleaned);
-    scanJavaMembers(cleaned, offset + 1, isInterface, names);
+    scanJavaMembers(cleaned, offset + 1, false, names);
   } else {
-    const topIsInterface = /(?:^|\n)\s*(?:public\s+)?(?:sealed\s+)?interface\s+\w+/.test(cleaned);
-    scanJavaMembers(cleaned, 0, topIsInterface, names);
+    scanJavaMembers(cleaned, 0, false, names);
   }
   return [...names].sort();
 }

@@ -24,21 +24,30 @@ const RATE_MAX_REQUESTS = 20;
 const ipWindows = new Map();
 let cachedIndex = null;
 
+const MAX_IP_WINDOWS = 2000;
+
 function checkRateLimit(ip) {
   const now = Date.now();
-  if (ipWindows.size > 1000) {
+  if (ipWindows.size >= MAX_IP_WINDOWS) {
     for (const [key, list] of ipWindows.entries()) {
       const active = list.filter((t) => now - t < RATE_WINDOW_MS);
       if (active.length === 0) ipWindows.delete(key);
       else ipWindows.set(key, active);
     }
+    while (ipWindows.size >= MAX_IP_WINDOWS - 500) {
+      const oldestKey = ipWindows.keys().next().value;
+      if (oldestKey === undefined) break;
+      ipWindows.delete(oldestKey);
+    }
   }
   const timestamps = (ipWindows.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
   if (timestamps.length >= RATE_MAX_REQUESTS) {
+    ipWindows.delete(ip);
     ipWindows.set(ip, timestamps);
     return false;
   }
   timestamps.push(now);
+  ipWindows.delete(ip);
   ipWindows.set(ip, timestamps);
   return true;
 }

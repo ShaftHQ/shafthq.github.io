@@ -220,7 +220,7 @@ export default function ProjectGenerator(): React.JSX.Element {
       for (const [relPath, content] of Object.entries(generatedFiles)) {
         const fullPath = `${rootName}/${relPath}`;
         const isExec = relPath === 'mvnw' || relPath === 'gradlew' || relPath.endsWith('.sh');
-        zip.file(fullPath, content, isExec ? {unixPermissions: '0755'} : undefined);
+        zip.file(fullPath, content, isExec ? {unixPermissions: '100755'} : undefined);
         recorded[fullPath] = content;
       }
 
@@ -228,7 +228,7 @@ export default function ProjectGenerator(): React.JSX.Element {
         window.__generatedFiles = recorded;
       }
 
-      const blob = await zip.generateAsync({type: 'blob'});
+      const blob = await zip.generateAsync({type: 'blob', platform: 'UNIX'});
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -260,7 +260,7 @@ export default function ProjectGenerator(): React.JSX.Element {
   function resetGenerator(): void {
     const fresh = createDefaultConfig();
     setConfig(fresh);
-    setActivePresetId('web-api-testng');
+    setActivePresetId('');
     setArtifactTouched(false);
     setSelectedFile('pom.xml');
     setGeneratedCount(null);

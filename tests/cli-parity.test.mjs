@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {scanRepoCliParity, validateCliSnippet} from '../scripts/check-cli-parity.mjs';
+import {extractCliInvocations, scanRepoCliParity, validateCliSnippet} from '../scripts/check-cli-parity.mjs';
 
 const validSnippets = [
   'shaft-cli properties validate --stateless --json',
@@ -37,5 +37,21 @@ for (const cmd of invalidSnippets) {
 const repoResult = scanRepoCliParity();
 assert.equal(repoResult.ok, true, `Repo CLI parity failed:\n${repoResult.errors.join('\n')}`);
 assert.ok(repoResult.checkedSnippets > 20, 'Expected at least 20 shaft-cli snippets in repo scan');
+
+assert.deepEqual(
+  extractCliInvocations('Run `shaft-cli call playwright_click` or `shaft-cli doctor bogusAction` (prose: `shaft-cli doctor`).', '.md'),
+  ['shaft-cli call playwright_click', 'shaft-cli doctor bogusAction'],
+  'Multi-token inline CLI invocations must be extracted even when subcommand appears in PROSE_AFTER_CLI',
+);
+assert.deepEqual(
+  extractCliInvocations('<svg><text>shaft-cli call playwright_click</text></svg>', '.svg'),
+  ['shaft-cli call playwright_click'],
+  'Multi-token SVG CLI invocations must be extracted',
+);
+assert.deepEqual(
+  extractCliInvocations("const cmd = 'shaft-cli doctor bogusAction';", '.js'),
+  ['shaft-cli doctor bogusAction'],
+  'Multi-token JS CLI invocations must be extracted',
+);
 
 console.log(`CLI parity unit & repo tests passed (${repoResult.checkedSnippets} snippets).`);

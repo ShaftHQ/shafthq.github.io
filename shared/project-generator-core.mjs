@@ -41,7 +41,7 @@ export function escapeGherkinString(value) {
 }
 
 export function escapePropertiesValue(value) {
-  return String(value).replace(/\r?\n/g, ' ').trim();
+  return String(value).replaceAll('\\', '\\\\').replace(/\r?\n|\r/g, ' ').trim();
 }
 
 export const MAVEN_OPTIONAL_ARTIFACTS = new Set([
@@ -236,7 +236,7 @@ const JAVA_KEYWORDS = new Set([
   'for', 'goto', 'if', 'implements', 'import', 'instanceof', 'int', 'interface', 'long', 'native',
   'new', 'package', 'private', 'protected', 'public', 'return', 'short', 'static', 'strictfp',
   'super', 'switch', 'synchronized', 'this', 'throw', 'throws', 'transient', 'try', 'void',
-  'volatile', 'while',
+  'volatile', 'while', '_', 'true', 'false', 'null',
 ]);
 
 export function validateGroupId(value) {
@@ -441,7 +441,7 @@ exit /b 1
 function renderGradleWrapperFiles() {
   return {
     'gradle/wrapper/gradle-wrapper.properties':
-      'distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-8.14-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\nzipStoreBase=GRADLE_USER_HOME\nzipStorePath=wrapper/dists\n',
+      'distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.4-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\nzipStoreBase=GRADLE_USER_HOME\nzipStorePath=wrapper/dists\n',
     gradlew: `#!/bin/sh
 set -eu
 if command -v gradle >/dev/null 2>&1; then
@@ -510,8 +510,8 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
         className: 'AndroidMobileTest',
         code: `${ann}
     public void androidCapabilitiesTemplate() {
-        SHAFT.Properties.mobile.set().platformName("Android");
-        SHAFT.Validations.assertThat().object(SHAFT.Properties.mobile.platformName()).isEqualTo("Android").perform();
+        SHAFT.Properties.platform.set().targetPlatform("ANDROID");
+        SHAFT.Validations.assertThat().object(SHAFT.Properties.platform.targetPlatform()).isEqualTo("ANDROID").perform();
     }`,
       };
     case 'mobile-ios':
@@ -519,8 +519,8 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
         className: 'IosMobileTest',
         code: `${ann}
     public void iosCapabilitiesTemplate() {
-        SHAFT.Properties.mobile.set().platformName("iOS");
-        SHAFT.Validations.assertThat().object(SHAFT.Properties.mobile.platformName()).isEqualTo("iOS").perform();
+        SHAFT.Properties.platform.set().targetPlatform("IOS");
+        SHAFT.Validations.assertThat().object(SHAFT.Properties.platform.targetPlatform()).isEqualTo("IOS").perform();
     }`,
       };
     case 'desktop':
@@ -546,8 +546,9 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
     public void verifyAccessibilityAudit() {
         var driver = new SHAFT.GUI.WebDriver();
         try {
-            driver.browser().navigateToURL("${safeUrl}");
-            driver.browser().accessibility().assertPagePasses();
+            driver.browser().navigateToURL("${safeUrl}")
+                .accessibility()
+                .assertNoCriticalViolations("Home Page");
         } finally {
             driver.quit();
         }
@@ -775,7 +776,7 @@ function renderCiFiles(config) {
   const providers = config.ciProviders;
 
   if (providers.includes('github')) {
-    files['.github/workflows/ci.yml'] = `name: ${escapeYaml(`${config.artifactId.trim()} CI`).slice(1, -1)}
+    files['.github/workflows/ci.yml'] = `name: ${escapeYaml(`${config.artifactId.trim()} CI`)}
 
 on:
   push:
@@ -787,7 +788,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@be666c2fcd27ec809703dec50e50999edc7ed669 # v4.7.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${escapeYaml(String(javaVer))}
@@ -801,7 +802,7 @@ jobs:
     }
       - name: Upload Execution Evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shaft-report
           path: |
@@ -982,11 +983,15 @@ const VALID_SURFACES = new Set(SURFACE_OPTIONS.map((s) => s.id));
 const VALID_MODULES = new Set(optionalModules.map((m) => m.artifactId));
 const VALID_CI = new Set(['github', 'gitlab', 'azure', 'jenkins']);
 const VALID_BROWSERS = new Set(['chrome', 'firefox', 'edge', 'safari']);
+const VALID_EXAMPLE_LEVELS = new Set(['minimal', 'rich']);
+const VALID_EXECUTION_ADDRESSES = new Set(['local', 'dockerGrid', 'browserstack']);
+const VALID_PARALLEL_MODES = new Set(['NONE', 'METHODS', 'CLASSES', 'TESTS']);
 
 export function serializeConfigToQuery(config) {
   const params = new URLSearchParams();
   params.set('runner', config.runner);
   params.set('build', config.buildSystem);
+  params.set('wrapper', config.includeWrapper ? '1' : '0');
   params.set('surfaces', config.surfaces.join(','));
   params.set('java', config.javaVersion);
   params.set('shaft', config.shaftVersion);
@@ -994,10 +999,18 @@ export function serializeConfigToQuery(config) {
   params.set('artifactId', config.artifactId.trim());
   params.set('version', config.version.trim());
   params.set('package', config.basePackage.trim());
+  params.set('example', config.exampleLevel || 'rich');
   params.set('modules', config.modules.join(','));
   params.set('ci', config.ciProviders.join(','));
   params.set('browser', config.properties.targetBrowser);
   params.set('headless', config.properties.headless ? '1' : '0');
+  params.set('exec', config.properties.executionAddress || 'local');
+  params.set('baseUrl', config.properties.baseUrl || '');
+  params.set('parallel', config.properties.parallelMode || 'NONE');
+  params.set('threads', String(Math.max(1, Math.min(16, Number(config.properties.threadCount) || 1))));
+  params.set('retry', String(Math.max(0, Math.min(5, Number(config.properties.retryCount) || 0))));
+  params.set('allure', config.properties.allureReport ? '1' : '0');
+  params.set('dashboard', config.properties.shaftDashboard ? '1' : '0');
   if (config.includeDockerGrid) params.set('grid', '1');
   if (!config.includeDependabot) params.set('dependabot', '0');
   return `?${params.toString()}`;
@@ -1011,6 +1024,12 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
   const modulesParam = params.get('modules');
   const ciParam = params.get('ci');
   const browserParam = params.get('browser');
+  const exampleParam = params.get('example');
+  const execParam = params.get('exec');
+  const parallelParam = params.get('parallel');
+  const threadsRaw = params.get('threads');
+  const retryRaw = params.get('retry');
+  const baseUrlParam = params.get('baseUrl');
 
   const surfaces = surfacesParam
     ? surfacesParam.split(',').filter((s) => VALID_SURFACES.has(s))
@@ -1025,11 +1044,14 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
   const artifactIdParam = params.get('artifactId')?.trim();
   const versionParam = params.get('version')?.trim();
   const packageParam = params.get('package')?.trim();
+  const parsedThreads = threadsRaw !== null ? Number.parseInt(threadsRaw, 10) : Number.NaN;
+  const parsedRetry = retryRaw !== null ? Number.parseInt(retryRaw, 10) : Number.NaN;
 
   return {
     ...fallback,
     runner: runnerParam && VALID_RUNNERS.has(runnerParam) ? runnerParam : fallback.runner,
     buildSystem: buildParam && VALID_BUILDS.has(buildParam) ? buildParam : fallback.buildSystem,
+    includeWrapper: params.has('wrapper') ? params.get('wrapper') !== '0' : fallback.includeWrapper,
     surfaces: surfaces.length ? surfaces : fallback.surfaces,
     javaVersion: SUPPORTED_JAVA_VERSIONS.includes(params.get('java') || '')
       ? params.get('java')
@@ -1049,6 +1071,7 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
     basePackage: packageParam && !validatePackageName(packageParam)
       ? packageParam
       : fallback.basePackage,
+    exampleLevel: exampleParam && VALID_EXAMPLE_LEVELS.has(exampleParam) ? exampleParam : fallback.exampleLevel,
     modules,
     ciProviders,
     includeDockerGrid: params.get('grid') === '1' ? true : fallback.includeDockerGrid,
@@ -1059,6 +1082,21 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
         ? browserParam
         : fallback.properties.targetBrowser,
       headless: params.has('headless') ? params.get('headless') !== '0' : fallback.properties.headless,
+      executionAddress: execParam && VALID_EXECUTION_ADDRESSES.has(execParam)
+        ? execParam
+        : fallback.properties.executionAddress,
+      baseUrl: baseUrlParam !== null ? baseUrlParam.replace(/\r?\n|\r/g, ' ').trim() : fallback.properties.baseUrl,
+      parallelMode: parallelParam && VALID_PARALLEL_MODES.has(parallelParam)
+        ? parallelParam
+        : fallback.properties.parallelMode,
+      threadCount: Number.isInteger(parsedThreads)
+        ? Math.max(1, Math.min(16, parsedThreads))
+        : fallback.properties.threadCount,
+      retryCount: Number.isInteger(parsedRetry)
+        ? Math.max(0, Math.min(5, parsedRetry))
+        : fallback.properties.retryCount,
+      allureReport: params.has('allure') ? params.get('allure') !== '0' : fallback.properties.allureReport,
+      shaftDashboard: params.has('dashboard') ? params.get('dashboard') !== '0' : fallback.properties.shaftDashboard,
     },
   };
 }

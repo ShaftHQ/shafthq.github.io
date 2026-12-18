@@ -45,6 +45,9 @@ assert.equal(validateArtifactId('shaft-web-testng'), null);
 assert.notEqual(validateArtifactId('Bad Space'), null);
 assert.equal(validatePackageName('com.example.tests'), null);
 assert.notEqual(validatePackageName('com.example.class'), null);
+assert.notEqual(validatePackageName('com.example._'), null);
+assert.notEqual(validatePackageName('com.example.true'), null);
+assert.notEqual(validatePackageName('com.example.null'), null);
 assert.equal(validateVersion('1.0.0-SNAPSHOT'), null);
 assert.notEqual(validateVersion(''), null);
 
@@ -118,50 +121,107 @@ assert.notEqual(validateVersion(''), null);
   assert.ok(loaded.file(`${cfg.artifactId}/pom.xml`));
 }
 
-// 5. XML/YAML/Kotlin/Java/Gherkin escaping safety
+// 5. XML/YAML/Kotlin/Java/Gherkin/Properties escaping safety + UNIX ZIP permissions + SHAFT API checks
 {
   const cfg = {
     ...createDefaultConfig(),
-    artifactId: 'my-app',
+    artifactId: 'my: app',
     groupId: 'com.acme',
     basePackage: 'com.acme.tests',
+    surfaces: ['web', 'accessibility', 'mobile-android', 'mobile-ios'],
     properties: {
       ...createDefaultConfig().properties,
-      baseUrl: 'https://example.com/?a=1&b="2"&c=$price',
+      baseUrl: 'https://example.com/?a=1&b="2"&c=$price\\path',
     },
   };
   const files = generateProjectFiles(cfg);
   const javaTest = files['src/test/java/com/acme/tests/WebSmokeTest.java'];
   assert.ok(!javaTest.includes('?a=1&b="2"'));
-  assert.ok(javaTest.includes('?a=1&b=\\"2\\"&c=$price'), 'Java URL literal must escape quotes without escaping $');
+  assert.ok(javaTest.includes('?a=1&b=\\"2\\"&c=$price\\\\path'), 'Java URL literal must escape quotes and backslashes without escaping $');
   assert.ok(!javaTest.includes('\\$price'), 'Java string literal must not emit invalid \\$ escape');
+  assert.ok(
+    files['src/test/java/com/acme/tests/AccessibilityAuditTest.java'].includes('.assertNoCriticalViolations('),
+    'AccessibilityAuditTest must use documented SHAFT AccessibilityActions API',
+  );
+  assert.ok(
+    files['src/test/java/com/acme/tests/AndroidMobileTest.java'].includes('SHAFT.Properties.platform.set().targetPlatform("ANDROID")'),
+    'AndroidMobileTest must use documented SHAFT.Properties.platform.set().targetPlatform',
+  );
+  assert.ok(
+    files['src/test/java/com/acme/tests/IosMobileTest.java'].includes('SHAFT.Properties.platform.set().targetPlatform("IOS")'),
+    'IosMobileTest must use documented SHAFT.Properties.platform.set().targetPlatform',
+  );
+  assert.ok(
+    files['src/main/resources/properties/custom.properties'].includes('baseURL=https://example.com/?a=1&b="2"&c=$price\\\\path'),
+    'custom.properties must escape backslashes for java.util.Properties',
+  );
+  assert.ok(
+    files['.github/workflows/ci.yml'].includes('name: "my: app CI"'),
+    'GitHub Actions workflow name must remain safely YAML-quoted',
+  );
 
   const bddFiles = generateProjectFiles({...cfg, runner: 'cucumber'});
   const feature = bddFiles['src/test/resources/features/Smoke.feature'];
-  assert.ok(feature.includes('https://example.com/?a=1&b=\\"2\\"&c=$price'), 'Gherkin step string must escape quotes');
+  assert.ok(feature.includes('https://example.com/?a=1&b=\\"2\\"&c=$price\\\\path'), 'Gherkin step string must escape quotes and backslashes');
+
+  const execZip = new JSZip();
+  for (const [k, v] of Object.entries(generateProjectFiles({...createDefaultConfig(), buildSystem: 'gradle'}))) {
+    const isExec = k === 'mvnw' || k === 'gradlew' || k.endsWith('.sh');
+    execZip.file(`demo/${k}`, v, isExec ? {unixPermissions: '100755'} : undefined);
+  }
+  const execBuf = await execZip.generateAsync({type: 'nodebuffer', platform: 'UNIX'});
+  const loadedExec = await JSZip.loadAsync(execBuf);
+  const gradlewEntry = loadedExec.file('demo/gradlew');
+  assert.ok(gradlewEntry);
+  assert.equal(gradlewEntry.unixPermissions & 0o777, 0o755, 'gradlew must preserve executable UNIX permissions inside ZIP');
 }
 
-// 6. URL query-string round-trip (including cleared modules/ciProviders)
+// 6. URL query-string round-trip (including all editable Studio settings & cleared arrays)
 {
   const cfg = {
     ...createDefaultConfig(),
     runner: 'junit',
     buildSystem: 'gradle',
+    includeWrapper: false,
+    exampleLevel: 'minimal',
     surfaces: ['web', 'api'],
     modules: ['shaft-heal', 'shaft-mcp'],
     ciProviders: ['github', 'gitlab'],
     includeDockerGrid: true,
     includeDependabot: false,
+    properties: {
+      ...createDefaultConfig().properties,
+      targetBrowser: 'firefox',
+      headless: false,
+      executionAddress: 'dockerGrid',
+      baseUrl: 'https://staging.example.org/app',
+      parallelMode: 'METHODS',
+      threadCount: 4,
+      retryCount: 2,
+      allureReport: false,
+      shaftDashboard: false,
+    },
   };
   const qs = serializeConfigToQuery(cfg);
   const parsed = parseConfigFromQuery(qs);
   assert.equal(parsed.runner, 'junit');
   assert.equal(parsed.buildSystem, 'gradle');
+  assert.equal(parsed.includeWrapper, false);
+  assert.equal(parsed.exampleLevel, 'minimal');
   assert.deepEqual(parsed.surfaces, ['web', 'api']);
   assert.ok(parsed.modules.includes('shaft-mcp'));
   assert.deepEqual(parsed.ciProviders, ['github', 'gitlab']);
   assert.equal(parsed.includeDockerGrid, true);
   assert.equal(parsed.includeDependabot, false);
+  assert.equal(parsed.properties.targetBrowser, 'firefox');
+  assert.equal(parsed.properties.headless, false);
+  assert.equal(parsed.properties.executionAddress, 'dockerGrid');
+  assert.equal(parsed.properties.baseUrl, 'https://staging.example.org/app');
+  assert.equal(parsed.properties.parallelMode, 'METHODS');
+  assert.equal(parsed.properties.threadCount, 4);
+  assert.equal(parsed.properties.retryCount, 2);
+  assert.equal(parsed.properties.allureReport, false);
+  assert.equal(parsed.properties.shaftDashboard, false);
 
   const emptyCleared = parseConfigFromQuery(serializeConfigToQuery({
     ...cfg,

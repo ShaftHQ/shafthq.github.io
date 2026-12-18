@@ -65,12 +65,6 @@ const PROSE_AFTER_CLI = new Set([
   'via',
   'runtime',
   'installation',
-  'setup',
-  'triage',
-  'doctor',
-  'call',
-  'tools',
-  'dashboard',
 ]);
 
 const ARCHIVED_REPO_RE = /\b(?:ShaftHQ\/)?(?:testng-archetype|using_SHAFT_Engine)\b/i;
@@ -144,17 +138,24 @@ export function validateCliSnippet(rawCmd) {
   return {ok: true};
 }
 
-function extractCliInvocations(content, ext) {
+function isCliCommandSnippet(snippet) {
+  const tokens = snippet.split(/\s+/).filter(Boolean);
+  if (tokens[0] !== 'shaft-cli') return false;
+  if (snippet.includes('--')) return true;
+  const secondClean = (tokens[1] || '').replace(/[?.,:)]+$/, '');
+  if (!secondClean || PROSE_AFTER_CLI.has(secondClean)) return false;
+  if (tokens.length <= 2 && VALID_SUBCOMMANDS.has(secondClean)) return false;
+  return true;
+}
+
+export function extractCliInvocations(content, ext) {
   const candidates = [];
   if (ext === '.svg') {
     for (const m of content.matchAll(/<text[^>]*>([^<]+)<\/text>/g)) {
       const idx = m[1].indexOf('shaft-cli ');
       if (idx === -1) continue;
       const snippet = m[1].slice(idx).trim();
-      const second = snippet.split(/\s+/)[1] || '';
-      if (second && !PROSE_AFTER_CLI.has(second.replace(/[?.,:)]+$/, ''))) {
-        candidates.push(snippet);
-      }
+      if (isCliCommandSnippet(snippet)) candidates.push(snippet);
     }
     return candidates;
   }
@@ -169,12 +170,8 @@ function extractCliInvocations(content, ext) {
     }
     for (const inline of content.matchAll(/`([^`\n]+)`/g)) {
       const trimmed = inline[1].trim();
-      if (trimmed.startsWith('shaft-cli ')) {
-        const second = trimmed.split(/\s+/)[1] || '';
-        const secondClean = second.replace(/[?.,:)]+$/, '');
-        if ((secondClean && !PROSE_AFTER_CLI.has(secondClean)) || trimmed.includes('--')) {
-          candidates.push(trimmed);
-        }
+      if (trimmed.startsWith('shaft-cli ') && isCliCommandSnippet(trimmed)) {
+        candidates.push(trimmed);
       }
     }
     return candidates;
@@ -185,12 +182,7 @@ function extractCliInvocations(content, ext) {
     const idx = text.indexOf('shaft-cli ');
     if (idx === -1) continue;
     const sub = text.slice(idx).split(/&&|\|\||;|\n/)[0].trim();
-    const second = sub.split(/\s+/)[1] || '';
-    if (second && !PROSE_AFTER_CLI.has(second.replace(/[?.,:)]+$/, ''))) {
-      candidates.push(sub);
-    } else if (sub.includes('--')) {
-      candidates.push(sub);
-    }
+    if (isCliCommandSnippet(sub)) candidates.push(sub);
   }
   return candidates;
 }
