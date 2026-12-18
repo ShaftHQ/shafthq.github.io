@@ -20,7 +20,7 @@ shaft-cli triage --dir target/allure-results --json
 2. Inspect the generated `target/ExecutionSummaryReport.html` Healer patch card or propose verified locator fixes:
 
 ```bash
-shaft-cli heal propose --stateless
+shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=src/test/java/LoginTest.java --stdio-ok
 mvn test
 ```
 

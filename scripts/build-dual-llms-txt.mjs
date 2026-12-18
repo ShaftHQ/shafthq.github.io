@@ -137,7 +137,7 @@ export function generateHubLlmsTxt() {
 
 ## Canonical Single-Page Agent Contracts
 - [ChaosEngine Operating Contract](${SITE_URL}/md/chaos/agents.md): 1-line rootless bootstrap, 5 pillars, tool.py retrieve, and safety guardrails.
-- [SHAFT Engine Operating Contract](${SITE_URL}/md/shaft/agents.md): shaft-cli --stateless (<300ms) vs --session vs shaft-mcp v2, 3-tier ARIA locators, and anti-hallucination rules.
+- [SHAFT Engine Operating Contract](${SITE_URL}/md/shaft/agents.md): shaft-cli (--stateless in-process, --session daemon, dashboard) vs shaft-mcp v2, 3-tier ARIA locators, and anti-hallucination rules.
 `;
 }
 

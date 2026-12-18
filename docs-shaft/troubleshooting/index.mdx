@@ -12,7 +12,7 @@ flowchart TD
   A["SHAFT Test or Agentic Run Issue"] --> B{"Failure Signature?"}
   B -->|"Tests run: 0, Failures: 0 (mvn test -Dtest=...)"| C["Check residual JUnit SPI in META-INF/services or -Ptestng"]
   B -->|"Element not found / DOM changed"| D["Inspect ExecutionSummaryReport v2 Healer Patch Card"]
-  B -->|"Browser / BiDi / Appium driver mismatch"| E["Run shaft-cli doctor env --stateless --json"]
+  B -->|"Browser / BiDi / Appium driver mismatch"| E["Run shaft-cli doctor env --stdio-ok --json"]
   B -->|"CI failure bundle offline root-cause"| F["Run shaft-cli triage --dir target/allure-results --json"]
 ```
 
@@ -28,13 +28,13 @@ flowchart TD
 <summary><strong>2. Offline failure clustering &amp; locator healing after CI run</strong></summary>
 
 - **Probe:** `shaft-cli triage --dir target/allure-results --json`
-- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and propose candidate ARIA patches with `shaft-cli heal propose --stateless`.
+- **Fix:** Review explainable locator diffs in `target/ExecutionSummaryReport.html` and propose candidate ARIA patches with `shaft-cli healer propose repositoryRoot=. healingReportPath=target/shaft-heal/report.json sourcePath=<TestFile.java> --stdio-ok`.
 </details>
 
 ## Run diagnostics
 
 ```bash
-shaft-cli doctor env --stateless --json
+shaft-cli doctor env --stdio-ok --json
 shaft-cli triage --dir target/allure-results --json
 ```
 

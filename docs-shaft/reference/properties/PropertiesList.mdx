@@ -389,8 +389,8 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_appPackage            | ` `            | example: `com.example.android.myApp`                                                 | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
 | mobile_appActivity           | ` `            | example: `.MainActivity`                                                             | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
 | mobile_bundleId              | ` `            | example: `com.example.ios.myApp`                                                     | • iOS bundle identifier for launching an already installed app without providing `mobile_app`.<br/>• You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |
-| mobile_flutterElementWaitTimeout | `0`        |                 | Mobile flutter element wait timeout. |
-| mobile_flutterServerLaunchTimeout | `0`       |                 | Mobile flutter server launch timeout. |
+| mobile_flutterElementWaitTimeout | `60`       |                 | Mobile flutter element wait timeout. |
+| mobile_flutterServerLaunchTimeout | `60`      |                 | Mobile flutter server launch timeout. |
 | mobile_flutterSystemPort     | `0`            |                 | Mobile flutter system port. |
 | mobile_flutterEnableMockCamera | `false`      | `true`, `false` | Mobile flutter enable mock camera. |
 | mobile_language                | ` `            | example: `en`, `ar` | Appium device language capability. |
@@ -1477,7 +1477,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | executionSummaryReportFolderPath | `execution-summary/`                          |                 | Path to the execution summary report folder.                             |
 | PerformanceReportFolderPath      | `performanceReport/`                          |                 | Path to the performance (Lighthouse) report output folder.               |
 | video.folder                     | `allure-results/videos`                       |                 | Path to the folder where recorded videos and generated animated GIF files are saved. |
-| servicesFolderPath               | `src/test/resources/META-INF/services/`       |                 | Path to the META-INF services folder for custom service implementations. |
+| servicesFolderPath               | `target/generated-test-services/META-INF/services/` |                 | Path to the META-INF services folder for custom service implementations. |
 | authCacheFolderPath              | `target/auth-cache/`                          |                 | Folder that holds `SHAFT.Auth.setup(name, flow)` storage-state cache files (one JSON file per name). |
 | mobileSessionCacheFolderPath     | `target/mobile-session-cache/`                |                 | Folder that holds `TouchActions.saveSessionCapabilities`/`saveAppState` JSON snapshots used to reuse Appium session capabilities and mobile app state across test runs. |
 | aiAgentWorkspaceRoot             | ``                                            |                 | Workspace root for SHAFT agent tooling.                                |
@@ -1542,7 +1542,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   <TabItem value="cli-based" label="CLI-based">
 
   ```powershell
-  mvn -e test "-Dallure3Version=3.14.3" "-DnodeLtsVersion=24.18.0"
+  mvn -e test "-Dallure3Version=3.34.1" "-DnodeLtsVersion=26.15.0"
   ```
 
   </TabItem>

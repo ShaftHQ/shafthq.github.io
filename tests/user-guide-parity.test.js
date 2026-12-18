@@ -48,8 +48,12 @@ const total = Object.values(surface).reduce((sum, list) => sum + list.length, 0)
 console.log(`User-guide parity passed (${total} public methods, ${Object.keys(exclusions).length} exclusions).`);
 
 // The generator must not read files outside the engine checkout (CodeQL js/path-injection).
-import('../scripts/generate-user-guide-surface.mjs').then(({engineSourcePath}) => {
+import('../scripts/generate-user-guide-surface.mjs').then(({engineSourcePath, publicMethods}) => {
   const root = path.resolve('/tmp/engine');
   assert.strictEqual(engineSourcePath(root, 'shaft-engine/A.java'), path.join(root, 'shaft-engine', 'A.java'));
   assert.throws(() => engineSourcePath(root, '../../etc/passwd'), /escapes the engine checkout/);
+  assert.ok(
+    publicMethods('  public @Nullable URL downloadFile(String url, String dest) { return null; }').includes('downloadFile'),
+    'publicMethods must preserve methods whose return type carries a type-use annotation such as @Nullable',
+  );
 }).catch((error) => { console.error(error); process.exitCode = 1; });

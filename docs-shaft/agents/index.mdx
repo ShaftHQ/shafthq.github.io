@@ -13,7 +13,8 @@ SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifie
 
 | Scenario | Preferred Tool | Command / Invocation |
 | :--- | :--- | :--- |
-| Shell-capable coding agent (one-shot API, DB, Doctor, Triage, Guardrails) | `shaft-cli <cmd> --stateless` (`< 300 ms` via AppCDS, 0 MCP schema token overhead) | `shaft-cli doctor env --stateless --json` |
+| Shell-capable coding agent (in-process AppCDS API, DB, File, Terminal, Properties, Visual) | `shaft-cli <cmd> --stateless` (`< 300 ms`, no MCP JVM) | `shaft-cli properties validate --stateless --json` |
+| One-shot environment or failure diagnosis via stdio `shaft-mcp` | `shaft-cli doctor <action> --stdio-ok` | `shaft-cli doctor env --stdio-ok --json` |
 | Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli <cmd> --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli browser navigate url="https://example.org" --session checkout --auto-session --headed` |
 | Local execution web dashboard & headless CI schedule runner | `shaft-cli dashboard` loopback server (`127.0.0.1:18765`) | `shaft-cli dashboard --self-test --json` |
 | IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: "headed" \| "headless"`) | `mcp call web_navigate {"url":"https://example.org","executionMode":"headless"}` |
@@ -32,7 +33,7 @@ SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifie
 ## Verify live runtime tools
 
 ```bash
-shaft-cli doctor env --stateless --json
+shaft-cli doctor env --stdio-ok --json
 shaft-cli tools --json
 ```
 

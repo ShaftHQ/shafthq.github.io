@@ -29,5 +29,5 @@
   <text x="560" y="192" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">    .hasAccessibleName("Pay Now")</text>
   <rect x="548" y="228" width="296" height="54" rx="8" fill="#EFF6FF"/>
   <text x="562" y="250" fill="#102A31" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">Confidence: 0.98 (ARIA + Visual ROI)</text>
-  <text x="562" y="270" fill="#47596A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Apply: shaft-cli heal --apply</text>
+  <text x="562" y="270" fill="#47596A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Triage: shaft-cli triage --dir target</text>
 </svg>

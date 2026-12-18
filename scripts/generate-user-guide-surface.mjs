@@ -85,7 +85,7 @@ export function classBody(source, name) {
 /** Public method names in a class body, including public members of its nested fluent helpers. */
 export function publicMethods(body) {
   const names = new Set();
-  const re = /^\s*public\s+(?!class\b|static\s+class\b|enum\b|interface\b|record\b)(?:static\s+)?(?:final\s+)?(?:<[^>]+>\s+)?[\w.<>[\], ?]+\s+([a-z]\w*)\s*\(/gm;
+  const re = /^\s*public\s+(?!class\b|static\s+class\b|enum\b|interface\b|record\b)(?:static\s+)?(?:final\s+)?(?:<[^>]+>\s+)?(?:@\w+(?:\([^)]*\))?\s+)*[\w.<>[\], ?]+\s+([a-z]\w*)\s*\(/gm;
   for (const match of body.matchAll(re)) names.add(match[1]);
   if (/^public\s+(?:sealed\s+)?interface\s+\w+/m.test(body)) {
     // Interface members are implicitly public: `Type name(args);` or `default Type name(args) {`.

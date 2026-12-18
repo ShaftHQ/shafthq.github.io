@@ -24,6 +24,7 @@ Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and 
 - `deleteFile()`
 - `deleteFolder()`
 - `doesFileExist()`
+- `downloadFile()`
 - `getAbsolutePath()`
 - `getFileChecksum()`
 - `getFileList()`
