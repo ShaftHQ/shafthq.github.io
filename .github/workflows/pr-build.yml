@@ -26,11 +26,26 @@ jobs:
       - name: Security regressions
         run: yarn test:security
 
+      - name: Accessibility audit contract
+        run: yarn test:a11y:contract
+
+      - name: Portal, redirects, brand, and ChaosDock unit tests
+        run: yarn test:portal
+
       - name: Playwright worktree isolation contract
         run: yarn test:playwright:contract
 
+      - name: Graphify maintenance contract
+        run: yarn test:graphify
+
       - name: Homepage contract
         run: yarn test:homepage
+
+      - name: Project generator unit tests
+        run: yarn test:project-generator
+
+      - name: Chat history unit tests
+        run: yarn test:history
 
       - name: Brand manifest integrity
         run: node scripts/verify_brand_manifest.mjs
