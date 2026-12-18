@@ -383,3 +383,66 @@ test('validateCspAllowsChaosGis verifies GIS script, connect, and frame origins 
     ],
   );
 });
+
+test('worker /api/gemini-proxy verifies identity-only Google tokens and never forwards them to Gemini API', async () => {
+  const { default: worker } = await import('../worker/index.js');
+  const origFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    calls.push({ url: u, headers: init.headers || {} });
+    if (u.startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+      return init.headers?.Authorization === 'Bearer valid-id-token'
+        ? new Response(JSON.stringify({ sub: 'user-123', email: 'dev@example.com' }), { status: 200 })
+        : new Response(JSON.stringify({ error: 'invalid_token' }), { status: 401 });
+    }
+    if (u.includes('generativelanguage.googleapis.com')) {
+      const sse = 'data: {"candidates":[{"content":{"parts":[{"text":"Hello from shared tier [S1]."}]}}]}\n\n';
+      return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    }
+    throw new Error(`Unexpected fetch: ${u}`);
+  };
+  const env = {
+    GEMINI_API_KEY: 'server-test-key',
+    ASSETS: {
+      fetch: async () => new Response(JSON.stringify({ chunks: [] }), { status: 200 }),
+    },
+  };
+  try {
+    const badRes = await worker.fetch(
+      new Request('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://shaft-engine.mohab-mohieeldeen.workers.dev',
+          Authorization: 'Bearer bad-token',
+          'CF-Connecting-IP': '198.51.100.1',
+        },
+        body: JSON.stringify({ message: 'Hi', history: [], currentRoute: '/', productScope: 'auto' }),
+      }),
+      env,
+    );
+    assert.equal(badRes.status, 401);
+
+    const okRes = await worker.fetch(
+      new Request('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://docs.automatest.org',
+          Authorization: 'Bearer valid-id-token',
+          'CF-Connecting-IP': '198.51.100.2',
+        },
+        body: JSON.stringify({ message: 'How do I install?', history: [], currentRoute: '/', productScope: 'auto' }),
+      }),
+      env,
+    );
+    assert.equal(okRes.status, 200);
+    const geminiCall = calls.find((c) => c.url.includes('generativelanguage.googleapis.com'));
+    assert.ok(geminiCall, 'Expected upstream Gemini call');
+    assert.ok(geminiCall.url.includes('key=server-test-key'), 'Expected Worker GEMINI_API_KEY');
+    assert.equal(geminiCall.headers.Authorization, undefined, 'Must not forward identity-only Bearer token to Gemini API');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

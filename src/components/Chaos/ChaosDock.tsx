@@ -234,13 +234,7 @@ export default function ChaosDock(): React.JSX.Element {
     </form>
   );
 
-  const needsGeminiAuthCard =
-    session.provider === 'gemini' &&
-    (!session.isAuthenticated ||
-      session.needsQuotaProject ||
-      (session.authMode === 'oauth' &&
-        session.quotaMode === 'user-project' &&
-        (editingProject || (session.availableModels.length === 0 && !session.modelsLoading))));
+  const needsGeminiAuthCard = session.provider === 'gemini' && !session.isAuthenticated;
 
   return (
     <>
@@ -364,37 +358,10 @@ export default function ChaosDock(): React.JSX.Element {
               <div className={styles.accountBar}>
                 <span className={styles.accountMeta} title={session.userEmail}>
                   {session.userEmail}
-                  {session.provider === 'gemini' && session.authMode === 'oauth' && session.quotaProject
-                    ? ` · ${session.quotaProject}`
+                  {session.provider === 'gemini' && session.authMode === 'oauth'
+                    ? ' · Shared free tier'
                     : ' · Own quota'}
                 </span>
-                {session.provider === 'gemini' && session.authMode === 'oauth' && session.quotaProjects.length > 1 ? (
-                  <select
-                    aria-label="Google quota project"
-                    className={styles.projectSelect}
-                    value={session.quotaProject}
-                    onChange={(e) => {
-                      session.setQuotaProject(e.target.value);
-                      void session.discoverAvailableModels({ targetProvider: 'gemini', project: e.target.value, mode: 'oauth' });
-                    }}>
-                    {session.quotaProjects.map((p) => (
-                      <option key={p.projectId} value={p.projectId}>{p.name} ({p.projectId})</option>
-                    ))}
-                  </select>
-                ) : session.provider === 'gemini' && session.authMode === 'oauth' && session.quotaMode === 'user-project' ? (
-                  <button
-                    type="button"
-                    className={styles.pill}
-                    onClick={() => {
-                      setEditingProject((v) => {
-                        if (!v) setProjectDraft(session.quotaProject);
-                        return !v;
-                      });
-                    }}
-                    aria-expanded={editingProject}>
-                    {editingProject ? 'Cancel project' : 'Change project'}
-                  </button>
-                ) : null}
                 <button
                   type="button"
                   className={styles.pill}
@@ -411,12 +378,10 @@ export default function ChaosDock(): React.JSX.Element {
               {session.authError ? <p className={styles.authError} role="alert">{session.authError}</p> : null}
               {needsGeminiAuthCard ? (
                 <section className={styles.authCard} aria-label="Google authentication required">
-                  <h2 className={styles.authTitle}>
-                    {session.isAuthenticated ? 'Select your Google quota project' : 'Sign in with Google to use your Gemini quota'}
-                  </h2>
+                  <h2 className={styles.authTitle}>Sign in with Google to start chatting</h2>
                   <p className={styles.authLead}>
-                    Chaos connects directly from your browser to Google&apos;s Gemini API using your own Google authentication,
-                    lists every Gemini &amp; Gemma model available on your account, and consumes strictly from your own quota.
+                    Chaos uses basic Google identity only (name and email, no access to your files or Drive) to let you
+                    chat immediately on the shared free daily Gemini quota. Prefer your own quota? Paste an AI Studio key below.
                   </p>
                   {!session.isAuthenticated ? (
                     <>
