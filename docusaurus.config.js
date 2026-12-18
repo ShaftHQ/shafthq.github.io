@@ -164,6 +164,8 @@ async function createConfigAsync() {
             : {}),
           docs: false,
           blog: {
+            blogTitle: 'Automatest Engineering Blog',
+            blogDescription: 'Release notes, architecture deep dives, and testing guides for ChaosEngine and SHAFT Engine.',
             showReadingTime: true,
             onUntruncatedBlogPosts: 'throw',
             routeBasePath: 'blog',
