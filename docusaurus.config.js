@@ -207,6 +207,35 @@ async function createConfigAsync() {
           name: 'split-async-styles',
           configureWebpack(config, isServer) {
             if (isServer) return {};
+            // Leave static /img/ URLs as runtime paths instead of base64-inlining them into styles.css.
+            const applyStaticImgFilter = (rules) => {
+              for (const rule of rules ?? []) {
+                if (!rule || typeof rule !== 'object') continue;
+                if (Array.isArray(rule.oneOf)) applyStaticImgFilter(rule.oneOf);
+                if (!Array.isArray(rule.use)) continue;
+                for (const use of rule.use) {
+                  if (
+                    use &&
+                    typeof use === 'object' &&
+                    typeof use.loader === 'string' &&
+                    use.loader.includes('css-loader') &&
+                    use.options &&
+                    typeof use.options === 'object'
+                  ) {
+                    const prevUrl = use.options.url;
+                    if (prevUrl === false) continue;
+                    const prevFilter = typeof prevUrl?.filter === 'function' ? prevUrl.filter : null;
+                    use.options.url = {
+                      ...(prevUrl && typeof prevUrl === 'object' ? prevUrl : {}),
+                      filter: (url, resourcePath) =>
+                        !url.startsWith('/img/') && (prevFilter ? prevFilter(url, resourcePath) : true),
+                    };
+                  }
+                }
+              }
+            };
+            applyStaticImgFilter(config.module?.rules);
+
             const stylesGroup = config.optimization?.splitChunks?.cacheGroups?.styles;
             if (!stylesGroup) return {};
             return {
@@ -220,6 +249,14 @@ async function createConfigAsync() {
                       chunks: 'async',
                       enforce: true,
                       priority: 60,
+                    },
+                    tagJsonChunks: {
+                      name: 'tags-data',
+                      type: 'json',
+                      test: /[\\/]p[\\/](?:blog|chaos|shaft|docs-maintainers)-tags-[^\\/]*\.json$/,
+                      chunks: 'async',
+                      enforce: true,
+                      priority: 45,
                     },
                   },
                 },
