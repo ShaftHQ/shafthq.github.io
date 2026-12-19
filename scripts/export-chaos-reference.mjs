@@ -214,24 +214,19 @@ export function syncSnapshotFromPayload(payloadDir, baseSnapshot) {
     })
     .filter((group) => group.matchers.length > 0);
 
+  const appendToGroup = (groups, category, policy, items) => {
+    if (items.length === 0) return;
+    const existing = groups.find((g) => g.category === category && g.policy === policy);
+    if (existing) existing.matchers.push(...items);
+    else groups.push({ category, policy, matchers: items });
+  };
+
   const extraPrev = [...preventiveSet].filter((m) => !assignedPrev.has(m));
   const extraBoth = extraPrev.filter((m) => observationalSet.has(m));
   const extraPrevOnly = extraPrev.filter((m) => !observationalSet.has(m));
-  if (extraBoth.length > 0) {
-    updatedPreventive.push({
-      category: 'Additional preventive + observational matchers',
-      policy: 'Preventive + Observational',
-      matchers: extraBoth,
-    });
-    extraBoth.forEach((m) => assignedObs.add(m));
-  }
-  if (extraPrevOnly.length > 0) {
-    updatedPreventive.push({
-      category: 'Additional preventive matchers',
-      policy: 'Preventive only',
-      matchers: extraPrevOnly,
-    });
-  }
+  appendToGroup(updatedPreventive, 'Additional preventive + observational matchers', 'Preventive + Observational', extraBoth);
+  extraBoth.forEach((m) => assignedObs.add(m));
+  appendToGroup(updatedPreventive, 'Additional preventive matchers', 'Preventive only', extraPrevOnly);
 
   const updatedObsOnly = baseSnapshot.toolMatchers.observationalOnly
     .map((group) => {
@@ -241,13 +236,7 @@ export function syncSnapshotFromPayload(payloadDir, baseSnapshot) {
     })
     .filter((group) => group.matchers.length > 0);
   const extraObs = [...observationalSet].filter((m) => !assignedObs.has(m));
-  if (extraObs.length > 0) {
-    updatedObsOnly.push({
-      category: 'Additional observational matchers',
-      policy: 'Observational only',
-      matchers: extraObs,
-    });
-  }
+  appendToGroup(updatedObsOnly, 'Additional observational matchers', 'Observational only', extraObs);
 
   return {
     ...baseSnapshot,
@@ -303,7 +292,6 @@ if (isCli) {
   let snapshot = JSON.parse(fs.readFileSync(opts.snapshotPath, 'utf8'));
   if (opts.syncDir) {
     snapshot = syncSnapshotFromPayload(opts.syncDir, snapshot);
-    fs.writeFileSync(opts.snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
   }
   const rendered = renderPromptAndToolSurfaceMdx(snapshot);
   if (opts.check) {
@@ -318,6 +306,9 @@ if (isCli) {
     }
     console.log(`ChaosEngine reference fresh: ${path.relative(ROOT, opts.outPath)}`);
     process.exit(0);
+  }
+  if (opts.syncDir) {
+    fs.writeFileSync(opts.snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
   }
   fs.mkdirSync(path.dirname(opts.outPath), { recursive: true });
   fs.writeFileSync(opts.outPath, rendered, 'utf8');

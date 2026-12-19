@@ -122,6 +122,33 @@ test('syncSnapshotFromPayload handles mixed extra matchers, observational remova
     assert.match(mdx, /Preventive matcher entries \| 5/);
     assert.match(mdx, /Observational matcher entries \| 3/);
 
+    // Repeated --sync merges into existing Additional groups instead of duplicating category rows.
+    fs.writeFileSync(
+      path.join(tmpDir, 'hooks', 'matchers.json'),
+      JSON.stringify({
+        preventive: ['Bash', 'Shell', 'run_workflow', 'BrandNewBoth', 'BrandNewBoth2', 'BrandNewPrevOnly', 'BrandNewPrevOnly2'],
+        observational: ['Bash', 'BrandNewBoth', 'BrandNewBoth2', 'BrandNewObsOnly', 'BrandNewObsOnly2'],
+      }),
+      'utf8',
+    );
+    const syncedTwice = syncSnapshotFromPayload(tmpDir, synced);
+    const prevCats = syncedTwice.toolMatchers.preventive.map((g) => g.category);
+    const obsCats = syncedTwice.toolMatchers.observationalOnly.map((g) => g.category);
+    assert.equal(prevCats.length, new Set(prevCats).size, 'preventive categories must remain unique across repeated syncs');
+    assert.equal(obsCats.length, new Set(obsCats).size, 'observational categories must remain unique across repeated syncs');
+
+    // --sync --check must not mutate snapshotPath on drift.
+    const snapCopy = path.join(tmpDir, 'snapshot.json');
+    const origSnapText = fs.readFileSync(SNAPSHOT, 'utf8');
+    fs.writeFileSync(snapCopy, origSnapText, 'utf8');
+    assert.throws(() =>
+      execFileSync(process.execPath, [SCRIPT, '--sync', tmpDir, '--snapshot', snapCopy, '--out', GENERATED, '--check'], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      }),
+    );
+    assert.equal(fs.readFileSync(snapCopy, 'utf8'), origSnapText, '--sync --check must not write snapshot');
+
     // Empty entries must clear stale categories instead of retaining old snapshot items.
     fs.writeFileSync(
       path.join(tmpDir, 'manifests', 'harness-index.json'),
