@@ -972,7 +972,7 @@ export const CHAOS_GIS_ENDPOINTS = Object.freeze({
   script: ['https://accounts.google.com/gsi/client'],
   connect: [
     'https://openidconnect.googleapis.com/v1/userinfo',
-    'https://generativelanguage.googleapis.com/v1beta/models',
+    'https://generativelanguage.googleapis.com/v1beta',
     'https://accounts.google.com',
   ],
   frame: ['https://accounts.google.com'],
@@ -1026,10 +1026,13 @@ export function validateCspAllowsChaosGis(policyText) {
   const connectSrc = directives.get('connect-src') || defaultSrc;
   const frameSrc = directives.get('frame-src') || directives.get('child-src') || defaultSrc;
 
+  const connectProbeUrls = CHAOS_GIS_ENDPOINTS.connect.flatMap((url) =>
+    url.endsWith('/v1beta') ? [`${url}/models`, `${url}/models/probe:streamGenerateContent`] : [url],
+  );
   const missing = [];
   const checks = [
     ['script-src', scriptSrc, CHAOS_GIS_ENDPOINTS.script],
-    ['connect-src', connectSrc, CHAOS_GIS_ENDPOINTS.connect],
+    ['connect-src', connectSrc, connectProbeUrls],
     ['frame-src', frameSrc, CHAOS_GIS_ENDPOINTS.frame],
   ];
 

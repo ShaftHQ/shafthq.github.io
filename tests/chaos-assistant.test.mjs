@@ -435,19 +435,27 @@ test('validateCspAllowsChaosGis verifies GIS script, connect, and frame origins 
   ].join('; ');
   assert.deepEqual(validateCspAllowsChaosGis(compliant), { ok: true, enforced: true, missing: [] });
 
-  // CSP3 exact-path without trailing slash must be rejected for /v1beta/models subpaths.
-  const exactPathBlocked = [
-    "default-src 'self'",
-    "script-src 'self' https://accounts.google.com/gsi/client",
-    "connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo https://generativelanguage.googleapis.com/v1beta https://accounts.google.com",
-    "frame-src 'self' https://accounts.google.com",
-  ].join('; ');
-  const exactRes = validateCspAllowsChaosGis(exactPathBlocked);
-  assert.equal(exactRes.ok, false);
-  assert.deepEqual(
-    exactRes.missing.map((m) => `${m.directive}:${m.url}`),
-    ['connect-src:https://generativelanguage.googleapis.com/v1beta/models'],
-  );
+  // Keep CHAOS_GIS_ENDPOINTS.connect[1] as the /v1beta API base (caller appends /models).
+  assert.equal(CHAOS_GIS_ENDPOINTS.connect[1], 'https://generativelanguage.googleapis.com/v1beta');
+
+  // CSP3 exact-path without trailing slash must be rejected for /v1beta/models and streaming subpaths.
+  for (const exactSource of [
+    'https://generativelanguage.googleapis.com/v1beta',
+    'https://generativelanguage.googleapis.com/v1beta/models',
+  ]) {
+    const exactPathBlocked = [
+      "default-src 'self'",
+      "script-src 'self' https://accounts.google.com/gsi/client",
+      `connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo ${exactSource} https://accounts.google.com`,
+      "frame-src 'self' https://accounts.google.com",
+    ].join('; ');
+    const exactRes = validateCspAllowsChaosGis(exactPathBlocked);
+    assert.equal(exactRes.ok, false, `${exactSource} must be rejected without trailing slash`);
+    assert.ok(
+      exactRes.missing.some((m) => m.directive === 'connect-src' && m.url.includes('/models/probe:streamGenerateContent')),
+      `${exactSource} must fail streaming subpath probe`,
+    );
+  }
 
   const wildcardCompliant = [
     "default-src 'self'",

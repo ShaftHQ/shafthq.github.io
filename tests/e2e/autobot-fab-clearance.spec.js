@@ -1470,13 +1470,13 @@ test('static/_headers Content-Security-Policy loads homepage and opens ChaosDock
   const llmProxyUrl = docusaurusConfigText.match(/https:\/\/[a-z0-9.-]+\.workers\.dev\/api\/llm-proxy/i)?.[0];
   expect(llmProxyUrl, 'docusaurus.config.js must configure Chaos LLM proxy URL').toBeTruthy();
   const geminiProxyUrl = deriveGeminiProxyUrl(llmProxyUrl, '');
-  const geminiModelsBase = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.endsWith('/v1beta/models'));
-  expect(geminiModelsBase, 'CHAOS_GIS_ENDPOINTS.connect must include /v1beta/models').toBeTruthy();
+  const geminiApiBase = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.endsWith('/v1beta'));
+  expect(geminiApiBase, 'CHAOS_GIS_ENDPOINTS.connect must include /v1beta base').toBeTruthy();
   const cspConnectTargets = [
     ...CHAOS_GIS_ENDPOINTS.connect.map((u) =>
-      u === geminiModelsBase ? `${u}?pageSize=100` : u,
+      u === geminiApiBase ? `${u}/models?pageSize=100` : u,
     ),
-    `${geminiModelsBase}/gemini-2.5-flash:streamGenerateContent?alt=sse`,
+    `${geminiApiBase}/models/gemini-2.5-flash:streamGenerateContent?alt=sse`,
     geminiProxyUrl,
     llmProxyUrl,
   ];
