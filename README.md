@@ -5,7 +5,7 @@ This repository (`ShaftHQ/shafthq.github.io`, published live at
 documentation portal for the **Automatest** open-source engineering ecosystem:
 
 - **[ChaosEngine](https://github.com/AutomatestHQ/chaos-engine)** (`/chaos/`) —
-  provider-neutral Python 3.14 SDLC agentic harness across 10+ AI CLI and IDE hosts.
+  provider-neutral Python 3.14 SDLC agentic harness across 10 AI hosts (8 hook-integrated + 2 instruction-only bots).
 - **[SHAFT Engine](https://github.com/AutomatestHQ/shaft)** (`/shaft/`) —
   unified Java 25, `shaft-cli`, and `shaft-mcp` v2 E2E test automation engine across
   Web, Mobile, API, Database, CLI, and Desktop ([JavaDocs](https://automatesthq.github.io/shaft/)).

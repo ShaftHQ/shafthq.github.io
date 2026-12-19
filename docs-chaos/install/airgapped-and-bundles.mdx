@@ -12,14 +12,14 @@ Build a self-contained offline archive on a connected machine, transfer it to an
 ## Build an offline bundle
 
 ```bash
-python3 .chaos-engine/install.py bundle --output chaosengine-offline-bundle.tar.gz
+python3 .chaos-engine/install.py bundle --source <dir> --commit <40-hex> --output chaosengine-offline-bundle.tar.gz
 ```
 
 ## Verify provenance and install from cache
 
 ```bash
 python3 .chaos-engine/tool.py supply-chain pin chaosengine-offline-bundle.tar.gz <sha256-hex>
-python3 .chaos-engine/install.py cache --project .
+python3 .chaos-engine/install.py cache status --component downloads
 ```
 
 ## Related

@@ -125,7 +125,21 @@ for (const javaVersion of [undefined, '', 'twenty-five', null]) {
     if (url.includes('/chaos-engine/releases/latest')) return reply(200, {tag_name: '1.20261217.0'});
     if (url.includes('/chaos-terminal/releases/latest')) return reply(200, {tag_name: 'v4.2.3'});
     if (url.includes('/AutomatestHQ/shaft/main/pom.xml')) {
-      return reply(200, '<project><properties><selenium.version>4.55.0</selenium.version><playwright.version>1.65.2</playwright.version><appium.version>11.1.0</appium.version></properties></project>');
+      return reply(
+        200,
+        [
+          '<!-- <selenium.version>1.0.0</selenium.version> -->',
+          '<!-- <playwright.version>1.0.0</playwright.version> -->',
+          '<!-- <appium.version>1.0.0</appium.version> -->',
+          '<project>',
+          '  <properties>',
+          '    <selenium.version>4.55.0</selenium.version>',
+          '    <playwright.version>1.65.2</playwright.version>',
+          '    <appium.version>11.1.0</appium.version>',
+          '  </properties>',
+          '</project>',
+        ].join('\n'),
+      );
     }
     throw new Error(`unexpected ${url}`);
   };

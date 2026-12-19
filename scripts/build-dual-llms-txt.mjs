@@ -137,7 +137,7 @@ export function expandMirrorMarkdown(rawMarkdown, snippetsMap = new Map()) {
 export function generateHubLlmsTxt() {
   return `# Automatest Open-Source Engineering Hub (${SITE_URL})
 
-> Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10+ AI hosts) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
+> Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10 AI hosts: 8 hook-integrated + 2 instruction-only) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
 
 ## Product Indexes for AI Agents
 - [ChaosEngine Agent Index](${SITE_URL}/chaos/llms.txt): Concise task & CLI/skill index for ChaosEngine (AutomatestHQ/chaos-engine).
@@ -251,7 +251,7 @@ if (isCli) {
   fs.mkdirSync(path.join(staticDir, 'shaft'), { recursive: true });
   fs.writeFileSync(path.join(staticDir, 'llms.txt'), generateHubLlmsTxt(), 'utf8');
 
-  const chaosSummary = 'Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (AutomatestHQ/chaos-engine).';
+  const chaosSummary = 'Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine).';
   const shaftSummary = 'Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (AutomatestHQ/shaft).';
 
   fs.writeFileSync(path.join(staticDir, 'chaos', 'llms.txt'), renderProductLlmsTxt('ChaosEngine Documentation', chaosSummary, chaosDocs), 'utf8');
