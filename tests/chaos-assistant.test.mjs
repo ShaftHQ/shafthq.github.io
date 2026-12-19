@@ -640,3 +640,12 @@ test('extractGeminiSseError extracts non-empty mid-stream error messages safely'
   assert.equal(extractGeminiSseError({ candidates: [] }), '');
   assert.equal(extractGeminiSseError(null), '');
 });
+
+test('scripts/verify-models.js prints live SHARED_FREE_TIER_GEMINI_MODELS without stale hardcoded models', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(process.execPath, ['scripts/verify-models.js'], { encoding: 'utf8' });
+  for (const model of SHARED_FREE_TIER_GEMINI_MODELS) {
+    assert.ok(out.includes(model), `expected verify-models.js output to include ${model}`);
+  }
+  assert.doesNotMatch(out, /gemini-3-flash|gemma-3-27b/);
+});

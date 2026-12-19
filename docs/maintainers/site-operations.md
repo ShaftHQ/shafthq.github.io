@@ -162,7 +162,7 @@ site code:
 
 ```bash
 curl -4 -I https://docs.automatest.org/
-curl -4 -I https://shaft-engine.mohab-mohieeldeen.workers.dev/autobot-index.json
+curl -4 -I https://shaft-engine.mohab-mohieeldeen.workers.dev/chaos-index.json
 curl -4 -i -X OPTIONS https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy \
   -H "Origin: https://docs.automatest.org" \
   -H "Access-Control-Request-Method: POST" \
@@ -208,9 +208,10 @@ Because search is static, it works anywhere the Docusaurus assets load.
 
 AutoBot indexes Markdown and MDX by route and heading at startup, retrieves the
 eight best chunks for each question, and caps injected documentation context at
-80,000 characters. `yarn build` writes `static/autobot-index.json`; the
-Cloudflare function fetches that static index at runtime, so AutoBot does not
-depend on GitHub Pages server-side code.
+80,000 characters. `yarn build` writes `static/chaos-index.json` (plus the
+backward-compatible `static/autobot-index.json` alias); the Cloudflare Worker
+fetches `chaos-index.json` at runtime, so ChaosDock does not depend on GitHub
+Pages server-side code.
 `EXCLUDED_DIRECTORIES` in `shared/docs-loader.mjs` excludes
 `archive/` and `superpowers/` only -- `docs/maintainers/` is intentionally
 included per #795 ("make docs/maintainers/ fully public"), and
