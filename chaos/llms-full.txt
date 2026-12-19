@@ -1,6 +1,6 @@
 # ChaosEngine Full Documentation
 
-> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (AutomatestHQ/chaos-engine).
+> Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine).
 
 ---
 
@@ -90,7 +90,7 @@ Markdown: https://docs.automatest.org/md/chaos/agents.md
 
 # ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
+ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10 AI hosts (8 hook-integrated + 2 instruction-only bots). Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
 
 ## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}
 
@@ -367,14 +367,14 @@ Build a self-contained offline archive on a connected machine, transfer it to an
 ## Build an offline bundle
 
 ```bash
-python3 .chaos-engine/install.py bundle --output chaosengine-offline-bundle.tar.gz
+python3 .chaos-engine/install.py bundle --source <dir> --commit <40-hex> --output chaosengine-offline-bundle.tar.gz
 ```
 
 ## Verify provenance and install from cache
 
 ```bash
 python3 .chaos-engine/tool.py supply-chain pin chaosengine-offline-bundle.tar.gz <sha256-hex>
-python3 .chaos-engine/install.py cache --project .
+python3 .chaos-engine/install.py cache status --component downloads
 ```
 
 ## Related
@@ -508,7 +508,7 @@ Customize ChaosEngine behavior declaratively without modifying managed files ins
 ## Inspect active configuration
 
 ```bash
-python3 .chaos-engine/install.py config --project .
+python3 .chaos-engine/install.py config show --project .
 ```
 
 ## Related

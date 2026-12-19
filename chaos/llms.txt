@@ -1,10 +1,10 @@
 # ChaosEngine Documentation
 
-> Portable Python 3.14 SDLC agentic engineering harness across 10+ AI hosts (AutomatestHQ/chaos-engine).
+> Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine).
 
 ## Pages
 
-- [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://docs.automatest.org/md/chaos.md): Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10+ AI hosts.
+- [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://docs.automatest.org/md/chaos.md): Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10 AI hosts (8 hook-integrated + 2 instruction-only).
 - [ChaosEngine — Single-Page AI Agent Operating Contract](https://docs.automatest.org/md/chaos/agents.md): Single-page ChaosEngine operating contract covering non-interactive bootstrap, mandatory retrieve-before-edit protocol, lifecycle hooks, and safety guardrails for AI coding agents.
 - [AI host configurations and thin pointers](https://docs.automatest.org/md/chaos/agents/host-configs.md): Understand how ChaosEngine keeps CLAUDE.md, AGENTS.md, GEMINI.md, and IDE rules within the 9,500-byte always-loaded budget.
 - [Skill authoring and sync](https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.md): Author project-local skills in .chaos-engine-user/, verify supply-chain hashes, and keep custom rules synchronized across hosts.

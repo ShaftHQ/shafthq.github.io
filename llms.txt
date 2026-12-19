@@ -1,6 +1,6 @@
 # Automatest Open-Source Engineering Hub (https://docs.automatest.org)
 
-> Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10+ AI hosts) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
+> Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10 AI hosts: 8 hook-integrated + 2 instruction-only) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
 
 ## Product Indexes for AI Agents
 - [ChaosEngine Agent Index](https://docs.automatest.org/chaos/llms.txt): Concise task & CLI/skill index for ChaosEngine (AutomatestHQ/chaos-engine).

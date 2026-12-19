@@ -90,7 +90,7 @@ Markdown: https://docs.automatest.org/md/chaos/agents.md
 
 # ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
+ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10 AI hosts (8 hook-integrated + 2 instruction-only bots). Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
 
 ## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}
 
@@ -367,14 +367,14 @@ Build a self-contained offline archive on a connected machine, transfer it to an
 ## Build an offline bundle
 
 ```bash
-python3 .chaos-engine/install.py bundle --output chaosengine-offline-bundle.tar.gz
+python3 .chaos-engine/install.py bundle --source <dir> --commit <40-hex> --output chaosengine-offline-bundle.tar.gz
 ```
 
 ## Verify provenance and install from cache
 
 ```bash
 python3 .chaos-engine/tool.py supply-chain pin chaosengine-offline-bundle.tar.gz <sha256-hex>
-python3 .chaos-engine/install.py cache --project .
+python3 .chaos-engine/install.py cache status --component downloads
 ```
 
 ## Related
@@ -508,7 +508,7 @@ Customize ChaosEngine behavior declaratively without modifying managed files ins
 ## Inspect active configuration
 
 ```bash
-python3 .chaos-engine/install.py config --project .
+python3 .chaos-engine/install.py config show --project .
 ```
 
 ## Related
@@ -28996,7 +28996,10 @@ build-time vars) so `verifyGoogleIdentity` enforces Google OAuth `aud`/`azp`
 matching against `oauth2.googleapis.com/tokeninfo` before spending the shared
 `GEMINI_API_KEY`. When unset in runtime env, the Worker falls back to
 `openidconnect.googleapis.com/v1/userinfo` identity checks (without `aud`/`azp`
-matching) so unconfigured deployments do not break sign-in.
+matching) so unconfigured deployments do not break sign-in. Once runtime
+`GOOGLE_OAUTH_CLIENT_ID` is confirmed live, set `REQUIRE_OAUTH_AUDIENCE=true`
+(opt-in fail-closed guard) to reject unset allowlists and `tokeninfo` replies
+missing `expires_in` outside `ENVIRONMENT=development` (see issue `#1300`).
 
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.

@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # ChaosEngine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10+ AI CLI and IDE hosts. Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
+ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` stdlib engineering harness governing Research, Plan, Implement, Verify, Fresh-Context Adversarial Review, and Learning across 10 AI hosts (8 hook-integrated + 2 instruction-only bots). Fetch `/chaos/llms.txt` for the full index or `/md/chaos/agents.md` for this raw Markdown contract.
 
 ## 1. Non-Interactive Bootstrap & Health Verification {/* #bootstrap */}
 

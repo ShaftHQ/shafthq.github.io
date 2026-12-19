@@ -26,7 +26,7 @@ Customize ChaosEngine behavior declaratively without modifying managed files ins
 ## Inspect active configuration
 
 ```bash
-python3 .chaos-engine/install.py config --project .
+python3 .chaos-engine/install.py config show --project .
 ```
 
 ## Related

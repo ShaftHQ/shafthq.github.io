@@ -1,6 +1,6 @@
 # ChaosEngine — Autonomous SDLC Agentic Engineering Harness
 
-Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10+ AI hosts.
+Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10 AI hosts (8 hook-integrated + 2 instruction-only).
 
 Canonical HTML: https://docs.automatest.org/chaos
 Hub Index: https://docs.automatest.org/llms.txt
