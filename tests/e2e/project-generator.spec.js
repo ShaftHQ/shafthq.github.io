@@ -67,6 +67,12 @@ test('studio reflows cleanly at 320px, stays within CLS <= 0.1, and passes axe W
     expect(await page.evaluate(() => window.__layoutShiftScore.max)).toBeLessThanOrEqual(0.1);
   }
 
+  const fileTree = page.getByRole('navigation', {name: 'Generated project files'});
+  const firstTreeItem = fileTree.getByRole('button').first();
+  await firstTreeItem.click();
+  await expect(firstTreeItem).toHaveClass(/fileTreeActive/);
+  await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+
   const {violations} = await new AxeBuilder({page})
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
     .analyze();

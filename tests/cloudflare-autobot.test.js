@@ -1517,14 +1517,18 @@ try {
     };
     const thinkingBudgetRes = await postOAuth('198.51.100.42', 'tok-match-sub', allowlistEnv);
     const thinkingBudgetJson = await thinkingBudgetRes.json();
+    const thinkingDetail = String(thinkingBudgetJson.detail || '');
+    const status400Idx = thinkingDetail.indexOf(':400');
+    const budgetIdx = thinkingDetail.indexOf('budget:exceeded');
     if (
       thinkingBudgetRes.status !== 504 ||
       thinkingBudgetCalls !== 1 ||
-      !String(thinkingBudgetJson.detail).includes(':400') ||
-      !String(thinkingBudgetJson.detail).includes('budget:exceeded')
+      status400Idx === -1 ||
+      budgetIdx === -1 ||
+      status400Idx >= budgetIdx
     ) {
       throw new Error(
-        `Expected stripThinking retry to abort with 504 :400 + budget:exceeded when deadline elapsed, got status=${thinkingBudgetRes.status}, calls=${thinkingBudgetCalls}, body=${JSON.stringify(thinkingBudgetJson)}`,
+        `Expected stripThinking retry to abort with 504 :400 before budget:exceeded when deadline elapsed, got status=${thinkingBudgetRes.status}, calls=${thinkingBudgetCalls}, body=${JSON.stringify(thinkingBudgetJson)}`,
       );
     }
   } finally {
@@ -1576,38 +1580,57 @@ try {
   }
 
   // 19. emitError eagerly cancels upstream reader without waiting for next chunk or idle timeout
+  const origSetTimeoutEmit = globalThis.setTimeout;
   let emitErrorCancelled = false;
-  globalThis.fetch = async (url) => {
-    if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
-      return Response.json({ aud: clientA, azp: clientA, sub: 'u-emit-cancel', expires_in: '3599' });
+  let emitIdleTimeoutFired = false;
+  try {
+    globalThis.setTimeout = (fn, ms, ...args) => {
+      if (ms === 18_000) {
+        return origSetTimeoutEmit(() => {
+          emitIdleTimeoutFired = true;
+          fn(...args);
+        }, 1_500);
+      }
+      return origSetTimeoutEmit(fn, ms, ...args);
+    };
+    const emitStart = Date.now();
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-emit-cancel', expires_in: '3599' });
+      }
+      const encErr = new TextEncoder();
+      let sent = false;
+      const errorThenHang = new ReadableStream({
+        pull(controller) {
+          if (!sent) {
+            sent = true;
+            controller.enqueue(encErr.encode(`data: ${JSON.stringify({ error: { message: 'Immediate upstream error' } })}\n\n`));
+            return;
+          }
+          return new Promise(() => {});
+        },
+        cancel() {
+          emitErrorCancelled = true;
+        },
+      });
+      return new Response(errorThenHang, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    };
+    const emitErrRes = await postOAuth('198.51.100.44', 'tok-match-sub', allowlistEnv);
+    const emitErrSse = await emitErrRes.text();
+    const emitElapsedMs = Date.now() - emitStart;
+    if (
+      !emitErrorCancelled ||
+      emitIdleTimeoutFired ||
+      emitElapsedMs >= 1_000 ||
+      !emitErrSse.includes('Immediate upstream error') ||
+      emitErrSse.includes('event: done')
+    ) {
+      throw new Error(
+        `Expected emitError to cancel upstream reader immediately without idle timeout or done, got cancelled=${emitErrorCancelled}, idleFired=${emitIdleTimeoutFired}, elapsedMs=${emitElapsedMs}, sse=${emitErrSse}`,
+      );
     }
-    const encErr = new TextEncoder();
-    let sent = false;
-    const errorThenHang = new ReadableStream({
-      pull(controller) {
-        if (!sent) {
-          sent = true;
-          controller.enqueue(encErr.encode(`data: ${JSON.stringify({ error: { message: 'Immediate upstream error' } })}\n\n`));
-          return;
-        }
-        return new Promise(() => {});
-      },
-      cancel() {
-        emitErrorCancelled = true;
-      },
-    });
-    return new Response(errorThenHang, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
-  };
-  const emitErrRes = await postOAuth('198.51.100.44', 'tok-match-sub', allowlistEnv);
-  const emitErrSse = await emitErrRes.text();
-  if (
-    !emitErrorCancelled ||
-    !emitErrSse.includes('Immediate upstream error') ||
-    emitErrSse.includes('event: done')
-  ) {
-    throw new Error(
-      `Expected emitError to cancel upstream reader immediately without done, got cancelled=${emitErrorCancelled}, sse=${emitErrSse}`,
-    );
+  } finally {
+    globalThis.setTimeout = origSetTimeoutEmit;
   }
 } finally {
   globalThis.fetch = originalFetch;
