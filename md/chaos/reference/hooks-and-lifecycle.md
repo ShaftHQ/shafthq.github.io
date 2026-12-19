@@ -9,6 +9,15 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 ChaosEngine enforces deterministic engineering invariants via local Python hook scripts wired into each supported host's lifecycle events.
 
+<img
+  src="/img/chaos/lifecycle-and-skills-loop.svg"
+  width="960"
+  height="300"
+  alt="ChaosEngine lifecycle hooks and skills loop connecting agent events, hook guards, on-demand skills and roles, and local context stores back to Stop verification."
+  decoding="async"
+  style={{ maxWidth: '100%', height: 'auto' }}
+/>
+
 ![ChaosEngine 5-layer mechanical hook pipeline](/img/walkthroughs/chaos-5-layer-hook-pipeline-animated.svg)
 
 ## Lifecycle hook stages
@@ -30,6 +39,7 @@ python3 .chaos-engine/install.py explain SessionStart --project . --host claude 
 
 ## Related
 
+- [Prompt, hook, and tool surface reference](/chaos/reference/prompt-and-tool-surface)
 - [Installer CLI reference](/chaos/reference/installer-cli)
 - [Configuration and environment](/chaos/reference/configuration-and-env)
 - [Troubleshooting](/chaos/troubleshooting/)

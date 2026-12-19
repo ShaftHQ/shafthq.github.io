@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="lifecycle-title lifecycle-desc">
+  <title id="lifecycle-title">ChaosEngine lifecycle hooks and skills loop</title>
+  <desc id="lifecycle-desc">Flow diagram connecting agent lifecycle events through matchers and mechanical hooks to on-demand skills, local context stores, and verification receipts feeding back to the next agent event.</desc>
+  <defs>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4cc2ff"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <symbol id="icon-event" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#4cc2ff" stroke-width="2"/>
+      <path d="M 12 7 L 12 12 L 16 14" fill="none" stroke="#f5fdff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M 12 3 L 20 6 V 12 C 20 16.5 16.6 20.1 12 21.5 C 7.4 20.1 4 16.5 4 12 V 6 Z" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 9 12 L 11 14 L 15.5 9.5" fill="none" stroke="#f5fdff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="M 12 4 L 21 9 L 12 14 L 3 9 Z" fill="none" stroke="#4cc2ff" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 3 13.5 L 12 18.5 L 21 13.5" fill="none" stroke="#c8d6e7" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-store" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="6.5" rx="7.5" ry="3" fill="none" stroke="#4ade80" stroke-width="2"/>
+      <path d="M 4.5 6.5 V 17.5 C 4.5 19.2 7.9 20.5 12 20.5 C 16.1 20.5 19.5 19.2 19.5 17.5 V 6.5" fill="none" stroke="#4ade80" stroke-width="2"/>
+      <path d="M 4.5 12 C 4.5 13.7 7.9 15 12 15 C 16.1 15 19.5 13.7 19.5 12" fill="none" stroke="#c8d6e7" stroke-width="1.6"/>
+    </symbol>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="300" rx="14" fill="#07111f"/>
+  <rect x="1" y="1" width="958" height="298" rx="13" fill="none" stroke="#244252" stroke-width="1.5"/>
+
+  <text x="32" y="38" fill="#4cc2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">CHAOSENGINE LIFECYCLE HOOKS &amp; SKILLS LOOP</text>
+  <text x="928" y="38" text-anchor="end" fill="#c8d6e7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">STATIC ZERO-CSS DIAGRAM · 8 HOOK HOSTS</text>
+
+  <!-- Node 1: Agent Event -->
+  <rect x="32" y="70" width="196" height="142" rx="10" fill="#102a31" stroke="#4cc2ff" stroke-width="1.6"/>
+  <use href="#icon-event" x="48" y="84" width="22" height="22"/>
+  <text x="78" y="100" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">1. Agent Events</text>
+  <text x="48" y="128" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">SessionStart</text>
+  <text x="48" y="148" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">PreToolUse / PostToolUse</text>
+  <text x="48" y="168" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Stop / SubagentStop</text>
+  <text x="48" y="194" fill="#c8d6e7" font-family="system-ui, -apple-system, sans-serif" font-size="11">Host fires JSON payload</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="228" y1="141" x2="262" y2="141" stroke="#4cc2ff" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- Node 2: Mechanical Gates -->
+  <rect x="266" y="70" width="204" height="142" rx="10" fill="#102a31" stroke="#fbbf24" stroke-width="1.8"/>
+  <use href="#icon-shield" x="282" y="84" width="22" height="22"/>
+  <text x="312" y="100" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">2. Hook Guards</text>
+  <text x="282" y="128" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">entry_gate · fast_path</text>
+  <text x="282" y="148" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">retrieve_justification</text>
+  <text x="282" y="168" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">guard · reflection</text>
+  <text x="282" y="194" fill="#fbbf24" font-family="system-ui, -apple-system, sans-serif" font-size="11">exit 2 block or allow</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="470" y1="141" x2="504" y2="141" stroke="#4cc2ff" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- Node 3: Skills & Policy -->
+  <rect x="508" y="70" width="196" height="142" rx="10" fill="#102a31" stroke="#4cc2ff" stroke-width="1.6"/>
+  <use href="#icon-layers" x="524" y="84" width="22" height="22"/>
+  <text x="554" y="100" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">3. Skills &amp; Roles</text>
+  <text x="524" y="128" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">28 core portable skills</text>
+  <text x="524" y="148" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">6 add-ons · 4 companions</text>
+  <text x="524" y="168" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">6 roles (review cap 2)</text>
+  <text x="524" y="194" fill="#c8d6e7" font-family="system-ui, -apple-system, sans-serif" font-size="11">Loaded on demand only</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="704" y1="141" x2="738" y2="141" stroke="#4cc2ff" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- Node 4: Brain & Evidence -->
+  <rect x="742" y="70" width="186" height="142" rx="10" fill="#102a31" stroke="#4ade80" stroke-width="1.6"/>
+  <use href="#icon-store" x="758" y="84" width="22" height="22"/>
+  <text x="788" y="100" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">4. State &amp; Proof</text>
+  <text x="758" y="128" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Graphify · MemPalace</text>
+  <text x="758" y="148" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Memory · Plan JSON</text>
+  <text x="758" y="168" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Receipts · Test logs</text>
+  <text x="758" y="194" fill="#4ade80" font-family="system-ui, -apple-system, sans-serif" font-size="11">Verified before Stop</text>
+
+  <!-- Feedback Loop -->
+  <path d="M 835 212 V 252 H 130 V 216" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-green)"/>
+  <rect x="324" y="238" width="312" height="28" rx="14" fill="#0d2329" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="480" y="256" text-anchor="middle" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">continuation_gate &amp; delegation_gate loop</text>
+</svg>

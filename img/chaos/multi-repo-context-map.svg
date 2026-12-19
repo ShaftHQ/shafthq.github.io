@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ctx-title ctx-desc">
+  <title id="ctx-title">Automatest multi-repo context map</title>
+  <desc id="ctx-desc">Three-tier architecture diagram linking ChaosEngine, ChaosControl, and ChaosHub in the control plane to SHAFT Engine, ChaosTerminal, and MCP/CLI host adapters in execution, backed by the User Guide, llms.txt indexes, and CI verification gates.</desc>
+  <defs>
+    <marker id="ctx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4cc2ff"/>
+    </marker>
+    <symbol id="sym-control" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="#4cc2ff" stroke-width="2"/>
+      <path d="M 8 12 H 16 M 12 8 V 16" stroke="#f5fdff" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sym-exec" viewBox="0 0 24 24">
+      <path d="M 5 7 L 10 12 L 5 17 M 12 17 H 19" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sym-docs" viewBox="0 0 24 24">
+      <path d="M 6 4 H 15 L 19 8 V 20 H 6 Z" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 9 12 H 16 M 9 16 H 14" stroke="#f5fdff" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="360" rx="14" fill="#07111f"/>
+  <rect x="1" y="1" width="958" height="358" rx="13" fill="none" stroke="#244252" stroke-width="1.5"/>
+
+  <text x="32" y="38" fill="#4cc2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">AUTOMATEST MULTI-REPO CONTEXT MAP</text>
+  <text x="928" y="38" text-anchor="end" fill="#c8d6e7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">3-TIER CONTROL · EXECUTION · DOCS</text>
+
+  <!-- Tier 1: Control Plane -->
+  <text x="32" y="72" fill="#4cc2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">TIER 1 · AGENTIC CONTROL PLANE</text>
+  <rect x="32" y="82" width="286" height="68" rx="9" fill="#102a31" stroke="#4cc2ff" stroke-width="1.8"/>
+  <use href="#sym-control" x="46" y="96" width="20" height="20"/>
+  <text x="74" y="112" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">ChaosEngine</text>
+  <text x="46" y="135" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">hooks · skills · Brain · install.py</text>
+
+  <rect x="337" y="82" width="286" height="68" rx="9" fill="#102a31" stroke="#4cc2ff" stroke-width="1.3"/>
+  <use href="#sym-control" x="351" y="96" width="20" height="20"/>
+  <text x="379" y="112" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">ChaosControl</text>
+  <text x="351" y="135" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">multi-device screen control</text>
+
+  <rect x="642" y="82" width="286" height="68" rx="9" fill="#102a31" stroke="#4cc2ff" stroke-width="1.3"/>
+  <use href="#sym-control" x="656" y="96" width="20" height="20"/>
+  <text x="684" y="112" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">ChaosHub</text>
+  <text x="656" y="135" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">local CI/CD &amp; routine coordination</text>
+
+  <!-- Connectors Tier 1 -> Tier 2 -->
+  <line x1="175" y1="150" x2="175" y2="178" stroke="#4cc2ff" stroke-width="1.8" marker-end="url(#ctx-arrow)"/>
+  <line x1="480" y1="150" x2="480" y2="178" stroke="#4cc2ff" stroke-width="1.8" marker-end="url(#ctx-arrow)"/>
+  <line x1="785" y1="150" x2="785" y2="178" stroke="#4cc2ff" stroke-width="1.8" marker-end="url(#ctx-arrow)"/>
+
+  <!-- Tier 2: Execution & Tooling -->
+  <text x="32" y="172" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">TIER 2 · EXECUTION &amp; HOST ADAPTERS</text>
+  <rect x="32" y="182" width="286" height="68" rx="9" fill="#102a31" stroke="#4ade80" stroke-width="1.6"/>
+  <use href="#sym-exec" x="46" y="196" width="20" height="20"/>
+  <text x="74" y="212" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">SHAFT Engine</text>
+  <text x="46" y="235" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Java 25 · Web · Mobile · API · DB</text>
+
+  <rect x="337" y="182" width="286" height="68" rx="9" fill="#102a31" stroke="#4ade80" stroke-width="1.3"/>
+  <use href="#sym-exec" x="351" y="196" width="20" height="20"/>
+  <text x="379" y="212" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">ChaosTerminal</text>
+  <text x="351" y="235" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">interactive agent terminal host</text>
+
+  <rect x="642" y="182" width="286" height="68" rx="9" fill="#102a31" stroke="#4ade80" stroke-width="1.3"/>
+  <use href="#sym-exec" x="656" y="196" width="20" height="20"/>
+  <text x="684" y="212" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">MCP / CLI Adapters</text>
+  <text x="656" y="235" fill="#dff5f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">10 hosts · shaft-cli v2 · shaft-mcp</text>
+
+  <!-- Connectors Tier 2 -> Tier 3 -->
+  <line x1="175" y1="250" x2="175" y2="278" stroke="#4cc2ff" stroke-width="1.8" marker-end="url(#ctx-arrow)"/>
+  <line x1="480" y1="250" x2="480" y2="278" stroke="#4cc2ff" stroke-width="1.8" marker-end="url(#ctx-arrow)"/>
+  <line x1="785" y1="250" x2="785" y2="278" stroke="#4cc2ff" stroke-width="1.8" marker-end="url(#ctx-arrow)"/>
+
+  <!-- Tier 3: Docs & Verification -->
+  <text x="32" y="272" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">TIER 3 · DOCUMENTATION &amp; VERIFICATION</text>
+  <rect x="32" y="282" width="286" height="58" rx="9" fill="#181f2a" stroke="#fbbf24" stroke-width="1.5"/>
+  <use href="#sym-docs" x="46" y="294" width="18" height="18"/>
+  <text x="72" y="309" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">User Guide (docs.automatest.org)</text>
+  <text x="46" y="328" fill="#c8d6e7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">docs-chaos/ · docs-shaft/ · Zero-CSS SVGs</text>
+
+  <rect x="337" y="282" width="286" height="58" rx="9" fill="#181f2a" stroke="#fbbf24" stroke-width="1.3"/>
+  <use href="#sym-docs" x="351" y="294" width="18" height="18"/>
+  <text x="377" y="309" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">Machine Indexes &amp; RAG</text>
+  <text x="351" y="328" fill="#c8d6e7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">llms.txt · /md/* · /chaos-index.json</text>
+
+  <rect x="642" y="282" width="286" height="58" rx="9" fill="#181f2a" stroke="#fbbf24" stroke-width="1.3"/>
+  <use href="#sym-docs" x="656" y="294" width="18" height="18"/>
+  <text x="682" y="309" fill="#f5fdff" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">CI Gates &amp; Audits</text>
+  <text x="656" y="328" fill="#c8d6e7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">export --check · budgets · SEO · axe</text>
+</svg>

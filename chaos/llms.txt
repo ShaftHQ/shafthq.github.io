@@ -19,6 +19,7 @@
 - [Configuration and environment variables](https://docs.automatest.org/md/chaos/reference/configuration-and-env.md): Configure ChaosEngine via .chaos-engine.toml, .chaos-engine-user/, environment variables, and uv-provisioned Python 3.14.
 - [Hooks and 5-stage lifecycle gates](https://docs.automatest.org/md/chaos/reference/hooks-and-lifecycle.md): Reference for ChaosEngine mechanical hooks across SessionStart, PreToolUse, PostToolUse, Stop, and SubagentStop.
 - [Installer CLI reference (install.py)](https://docs.automatest.org/md/chaos/reference/installer-cli.md): Complete reference for every ChaosEngine install.py subcommand including install, doctor, repair, upgrade, bundle, and rollback.
+- [Prompt, hook, and tool surface reference](https://docs.automatest.org/md/chaos/reference/prompt-and-tool-surface.md): Auto-generated zero-CSS reference mapping ChaosEngine lifecycle hook events, preventive/observational tool matchers, agent roles, and host coverage.
 - [Runtime tool CLI reference (tool.py)](https://docs.automatest.org/md/chaos/reference/runtime-tool-cli.md): Complete command reference for .chaos-engine/tool.py including retrieve, graphify, mempalace, plan, job, checkpoint, architect, and pre-done.
 - [Core skills catalog (36 skills)](https://docs.automatest.org/md/chaos/reference/skills-catalog.md): Complete catalog of ChaosEngine built-in SDLC skills across architecture, intake, implementation, verification, security, and release.
 - [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)

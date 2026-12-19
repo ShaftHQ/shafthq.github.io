@@ -23,7 +23,15 @@ curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/ins
 irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
 ```
 
-## Step 2: Watch the real clean-account install
+## Step 2: Run the smoke check (`doctor`)
+
+Confirm all stores, host adapters, and hooks report healthy before opening a full host matrix:
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+```
+
+## Step 3: Watch the real clean-account install (optional)
 
 <video
   controls
@@ -39,14 +47,6 @@ irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps
     default
   />
 </video>
-
-## Step 3: Verify health with doctor
-
-Confirm all stores, host adapters, and hooks report healthy:
-
-```bash
-python3 .chaos-engine/install.py doctor --project . --json
-```
 
 ## Related
 

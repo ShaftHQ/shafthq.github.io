@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1148,
+  "totalChunks": 1157,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -318,6 +318,23 @@
       "text": "## Install in one command\n\nRun the rootless installer from your workspace or home directory:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1\" | iex\n```\n\nVerify the installation with the deterministic doctor probe:\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\n```\n\n## Five pillars\n\n| Pillar | Purpose | Runtime Command |\n| :--- | :--- | :--- |\n| `caveman=ultra` | Dense fragments between agents; clear prose for humans | Set in session state |\n| `ponytail=ultra` | Smallest change inside the design boundary | Set in session state |\n| `Graphify` | AST symbol and call-graph index before broad search | `python3 .chaos-engine/tool.py graphify query \"<symbol>\"` |\n| `MemPalace` | Episodic session recall across prior decisions | `python3 .chaos-engine/tool.py mempalace search \"<topic>\"` |\n| `Memory` | Durable typed rules and environment memory | `python3 .chaos-engine/tool.py env-memory` |"
     },
     {
+      "id": "chaosengine-774b2b88dd01",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "ChaosEngine — Autonomous SDLC Agentic Engineering Harness",
+      "heading": "Ecosystem context map",
+      "route": "/chaos",
+      "anchor": "ecosystem-context-map",
+      "mdUrl": "/md/chaos.md",
+      "keywords": [
+        "docs-chaos/walkthroughs/",
+        "docs-chaos/reference/",
+        "docs-chaos/agents/"
+      ],
+      "text": "## Ecosystem context map\n\n<img\n  src=\"/img/chaos/multi-repo-context-map.svg\"\n  width=\"960\"\n  height=\"360\"\n  alt=\"Three-tier Automatest multi-repo context map linking ChaosEngine, ChaosControl, and ChaosHub to SHAFT Engine, ChaosTerminal, and MCP/CLI host adapters, backed by the User Guide, llms.txt indexes, and CI verification gates.\"\n  decoding=\"async\"\n  style={{ maxWidth: '100%', height: 'auto' }}\n/>\n\n| Path | Responsibility | Guide |\n| :--- | :--- | :--- |\n| `docs-chaos/walkthroughs/` | Smoke-first setup, scope comparison, and IDE/host tours | [First 5 minutes](/chaos/walkthroughs/first-5-minutes) |\n| `docs-chaos/reference/` | Installer, runtime tool, hooks, prompt/tool surface, config, and skills | [Prompt & tool surface](/chaos/reference/prompt-and-tool-surface) |\n| `docs-chaos/agents/` | Single-page operating contract, host configs, and skill sync | [Agent contract](/chaos/agents/) |"
+    },
+    {
       "id": "chaosengine-569cea3827b0",
       "product": "chaosengine",
       "surface": "documentation",
@@ -328,7 +345,7 @@
       "anchor": "related",
       "mdUrl": "/md/chaos.md",
       "keywords": [],
-      "text": "## Common questions\n\n{chaosEngineFaqs.map((faq) => (\n  <details key={faq.id} {...(faq.rtl ? { dir: 'rtl', lang: 'ar' } : {})}>\n    <summary>{faq.question}</summary>\n    <p>{faq.answerText}</p>\n  </details>\n))}\n\n## Related\n\n- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)\n- [Install quickstart](/chaos/install/quickstart)\n- [Installer CLI reference](/chaos/reference/installer-cli)\n- [Single-page AI agent contract](/chaos/agents/)"
+      "text": "## Common questions\n\n{chaosEngineFaqs.map((faq) => (\n  <details key={faq.id} {...(faq.rtl ? { dir: 'rtl', lang: 'ar' } : {})}>\n    <summary>{faq.question}</summary>\n    <p>{faq.answerText}</p>\n  </details>\n))}\n\n## Related\n\n- [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)\n- [Install quickstart](/chaos/install/quickstart)\n- [Prompt, hook, and tool surface reference](/chaos/reference/prompt-and-tool-surface)\n- [Installer CLI reference](/chaos/reference/installer-cli)\n- [Single-page AI agent contract](/chaos/agents/)"
     },
     {
       "id": "chaosengine-c56a4f0cdf46",
@@ -453,7 +470,20 @@
       "text": "## Inspect active configuration\n\n```bash\npython3 .chaos-engine/install.py config --project .\n```\n\n## Related\n\n- [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope)\n- [Host configuration details](/chaos/agents/host-configs)\n- [Add-on skill packs](/chaos/guides/addons)"
     },
     {
-      "id": "chaosengine-7a0a074e9290",
+      "id": "chaosengine-567e5931e36c",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Hooks and 5-stage lifecycle gates",
+      "heading": "Hooks and 5-stage lifecycle gates",
+      "route": "/chaos/reference/hooks-and-lifecycle",
+      "anchor": "",
+      "mdUrl": "/md/chaos/reference/hooks-and-lifecycle.md",
+      "keywords": [],
+      "text": "# Hooks and 5-stage lifecycle gates\n\nChaosEngine enforces deterministic engineering invariants via local Python hook scripts wired into each supported host's lifecycle events.\n\n<img\n  src=\"/img/chaos/lifecycle-and-skills-loop.svg\"\n  width=\"960\"\n  height=\"300\"\n  alt=\"ChaosEngine lifecycle hooks and skills loop connecting agent events, hook guards, on-demand skills and roles, and local context stores back to Stop verification.\"\n  decoding=\"async\"\n  style={{ maxWidth: '100%', height: 'auto' }}\n/>\n\n![ChaosEngine 5-layer mechanical hook pipeline](/img/walkthroughs/chaos-5-layer-hook-pipeline-animated.svg)"
+    },
+    {
+      "id": "chaosengine-195a20e32cb6",
       "product": "chaosengine",
       "surface": "documentation",
       "status": "current",
@@ -478,7 +508,7 @@
         "delegation_gate.py",
         "SubagentStop"
       ],
-      "text": "# Hooks and 5-stage lifecycle gates\n\nChaosEngine enforces deterministic engineering invariants via local Python hook scripts wired into each supported host's lifecycle events.\n\n![ChaosEngine 5-layer mechanical hook pipeline](/img/walkthroughs/chaos-5-layer-hook-pipeline-animated.svg)\n\n## Lifecycle hook stages\n\n| Hook Script | Lifecycle Event | Responsibility |\n| :--- | :--- | :--- |\n| `entry_gate.py` | `SessionStart` | Emits thin pointer contract, session nonce, and active pillars |\n| `retrieve_justification.py` | `PreToolUse` | Requires bounded `tool.py retrieve` before broad grep/read |\n| `guard.py` | `PreToolUse` | Blocks destructive `rm -rf`, `git reset --hard`, shared stash mutation, and secret leaks |\n| `reflection.py` | `PostToolUse` | Detects repeated failure fingerprints and forces diagnostic pivots |\n| `continuation_gate.py` | `Stop` | Blocks premature completion when open plan steps or red checks remain |\n| `delegation_gate.py` | `SubagentStop` | Enforces fresh-context adversarial review before PR readiness |"
+      "text": "## Lifecycle hook stages\n\n| Hook Script | Lifecycle Event | Responsibility |\n| :--- | :--- | :--- |\n| `entry_gate.py` | `SessionStart` | Emits thin pointer contract, session nonce, and active pillars |\n| `retrieve_justification.py` | `PreToolUse` | Requires bounded `tool.py retrieve` before broad grep/read |\n| `guard.py` | `PreToolUse` | Blocks destructive `rm -rf`, `git reset --hard`, shared stash mutation, and secret leaks |\n| `reflection.py` | `PostToolUse` | Detects repeated failure fingerprints and forces diagnostic pivots |\n| `continuation_gate.py` | `Stop` | Blocks premature completion when open plan steps or red checks remain |\n| `delegation_gate.py` | `SubagentStop` | Enforces fresh-context adversarial review before PR readiness |"
     },
     {
       "id": "chaosengine-b26b7d01d58b",
@@ -491,7 +521,7 @@
       "anchor": "related",
       "mdUrl": "/md/chaos/reference/hooks-and-lifecycle.md",
       "keywords": [],
-      "text": "## Inspect a hook decision\n\n```bash\npython3 .chaos-engine/install.py explain SessionStart --project . --host claude --json\n```\n\n## Related\n\n- [Installer CLI reference](/chaos/reference/installer-cli)\n- [Configuration and environment](/chaos/reference/configuration-and-env)\n- [Troubleshooting](/chaos/troubleshooting/)"
+      "text": "## Inspect a hook decision\n\n```bash\npython3 .chaos-engine/install.py explain SessionStart --project . --host claude --json\n```\n\n## Related\n\n- [Prompt, hook, and tool surface reference](/chaos/reference/prompt-and-tool-surface)\n- [Installer CLI reference](/chaos/reference/installer-cli)\n- [Configuration and environment](/chaos/reference/configuration-and-env)\n- [Troubleshooting](/chaos/troubleshooting/)"
     },
     {
       "id": "chaosengine-def27299f1a6",
@@ -557,6 +587,202 @@
       "mdUrl": "/md/chaos/reference/installer-cli.md",
       "keywords": [],
       "text": "## Example health check\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\n```\n\n## Related\n\n- [Install quickstart](/chaos/install/quickstart)\n- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)\n- [Troubleshooting](/chaos/troubleshooting/)"
+    },
+    {
+      "id": "chaosengine-d49173d943b0",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Snapshot summary",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "snapshot-summary",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [
+        "src/data/chaos-surface-snapshot.json",
+        "AutomatestHQ/chaos-engine",
+        "v1.20261218.7",
+        "3f985e0d28d6",
+        "node scripts/export-chaos-reference.mjs --check",
+        "hooks/*.py",
+        "hooks/matchers.json",
+        "manifests/harness-index.json",
+        "references/roles.md"
+      ],
+      "text": "<!-- AUTO-GENERATED by scripts/export-chaos-reference.mjs from src/data/chaos-surface-snapshot.json. Do not edit manually. -->\n\n# Prompt, hook, and tool surface reference\n\nGenerated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `v1.20261218.7` at `3f985e0d28d6`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.\n\n## Snapshot summary\n\n| Surface | Count | Source |\n| :--- | :--- | :--- |\n| Lifecycle hook scripts | 9 | `hooks/*.py` |\n| Preventive matcher entries | 65 | `hooks/matchers.json` |\n| Observational matcher entries | 73 | `hooks/matchers.json` |\n| Core portable skills | 28 | `manifests/harness-index.json` |\n| Optional add-on packs | 6 | `manifests/harness-index.json` |\n| Vendor companions | 4 | `manifests/harness-index.json` |\n| Agent roles | 6 | `references/roles.md` |\n| Supported hosts (8 hook-wired) | 10 | `manifests/harness-index.json` |"
+    },
+    {
+      "id": "chaosengine-801a12b29fce",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Lifecycle hook events and gate behavior",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "lifecycle-hook-events-and-gate-behavior",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [
+        "SessionStart",
+        "entry_gate.py",
+        "session",
+        "PreToolUse",
+        "retrieve_justification.py",
+        "preventive",
+        "guard.py",
+        "fast_path.py",
+        "read_dedupe.py",
+        "PostToolUse",
+        "reflection.py",
+        "observational",
+        "test_run_recorder.py",
+        "Stop",
+        "continuation_gate.py",
+        "SubagentStop",
+        "delegation_gate.py"
+      ],
+      "text": "## Lifecycle hook events and gate behavior\n\n| Event | Script | Matcher Class | Gate Behavior |\n| :--- | :--- | :--- | :--- |\n| `SessionStart` | `entry_gate.py` | `session` | Allow + inject thin pointer contract, session nonce, and active pillars |\n| `PreToolUse` | `retrieve_justification.py` | `preventive` | Require bounded tool.py retrieve receipt before broad read or grep |\n| `PreToolUse` | `guard.py` | `preventive` | Hard block (exit 2 where host supports) on destructive deletes, hard resets, stash mutations, and secret leaks |\n| `PreToolUse` | `fast_path.py` | `preventive` | Fast-path bypass for read-only/low-risk calls under tight latency budgets |\n| `PreToolUse` | `read_dedupe.py` | `preventive` | Emit a non-blocking hint on the third overlapping read of one path with no write between |\n| `PostToolUse` | `reflection.py` | `observational` | Detect repeated failure fingerprints and force diagnostic pivots |\n| `PostToolUse` | `test_run_recorder.py` | `observational` | Record test command outcomes for downstream pre-done verification |\n| `Stop` | `continuation_gate.py` | `session` | Block premature completion when open plan steps or failing checks remain |\n| `SubagentStop` | `delegation_gate.py` | `preventive` | Enforce delegation ladder pillars and fresh-context adversarial review cap |"
+    },
+    {
+      "id": "chaosengine-69fae7965b50",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Tool and MCP matcher allowlist summary",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "tool-and-mcp-matcher-allowlist-summary",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [
+        "Task",
+        "Agent",
+        "spawn_agent",
+        "spawn_subagent",
+        "collaboration[.]spawn_agent",
+        "task",
+        "Bash",
+        "Shell",
+        "PowerShell",
+        "shell_command",
+        "shellcommand",
+        "exec_command",
+        "run_workflow",
+        "swarm",
+        "Write",
+        "Edit",
+        "StrReplace",
+        "search_replace",
+        "MultiEdit",
+        "NotebookEdit",
+        "Read",
+        "read_file",
+        "read_many_files",
+        "view"
+      ],
+      "text": "## Tool and MCP matcher allowlist summary\n\n| Category | Policy | Count | Representative Matchers |\n| :--- | :--- | :--- | :--- |\n| Subagent dispatch | Preventive + Observational | 8 | `Task`, `Agent`, `spawn_agent`, `spawn_subagent`, `collaboration[.]spawn_agent`, `task`, +2 more |\n| Shell execution | Preventive + Observational | 16 | `Bash`, `Shell`, `PowerShell`, `shell_command`, `shellcommand`, `exec_command`, +10 more |\n| Workflow and swarm orchestration | Preventive only | 2 | `run_workflow`, `swarm` |\n| File creation and edits | Preventive + Observational | 25 | `Write`, `Edit`, `StrReplace`, `search_replace`, `MultiEdit`, `NotebookEdit`, +19 more |\n| File read and search | Preventive only | 11 | `Read`, `read_file`, `read_many_files`, `view`, `view_file`, `Grep`, +5 more |\n| Single-store mutation | Preventive only | 1 | `store` |\n| Memory and MCP store mutations | Preventive + Observational | 2 | `mcp__[^\\|]*memory__(?:remember_memory\\|save_memory_patch)`, `mcp__mempalace__mempalace_(?:add_drawer\\|checkpoint\\|create_tunnel\\|delete_by_source\\|delete_drawer\\|delete_hallway\\|delete_tunnel\\|diary_write\\|kg_(?:add\\|invalidate\\|supersede)\\|mine\\|sync\\|update_drawer)` |\n| Plan and checklist tracking | Observational only | 22 | `TodoWrite`, `TaskCreate`, `TaskUpdate`, `update_plan`, `todowrite`, `todo_write`, +16 more |"
+    },
+    {
+      "id": "chaosengine-6d91b165716d",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Optional add-on packs (6)",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "optional-add-on-packs-6",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [
+        "chaos-engine",
+        "work-item",
+        "self-improve",
+        "learn-from-external-harnesses",
+        "explore",
+        "kanban",
+        "architect",
+        "product-discovery",
+        "engineering-craft",
+        "incident-rca",
+        "sre-operations",
+        "data-and-ai-systems",
+        "technical-presentations",
+        "pre-done-self-review",
+        "docs-hygiene",
+        "git-cleanup",
+        "ci-cd",
+        "security-audit",
+        "test-engineering",
+        "test-env-setup",
+        "owner-consult",
+        "local-agency",
+        "local-runtimes",
+        "brain-retrieval"
+      ],
+      "text": "## Prompt, skill, and role catalog\n\n### Core portable skills (28)\n\n`chaos-engine`, `work-item`, `self-improve`, `learn-from-external-harnesses`, `explore`, `kanban`, `architect`, `product-discovery`, `engineering-craft`, `incident-rca`, `sre-operations`, `data-and-ai-systems`, `technical-presentations`, `pre-done-self-review`, `docs-hygiene`, `git-cleanup`, `ci-cd`, `security-audit`, `test-engineering`, `test-env-setup`, `owner-consult`, `local-agency`, `local-runtimes`, `brain-retrieval`, `mcp-cli`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening`\n\n### Optional add-on packs (6)\n\n`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `secure-by-design`"
+    },
+    {
+      "id": "chaosengine-3f9f398ae359",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Agent roles (6)",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "agent-roles-6",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [
+        "caveman",
+        "ultracave",
+        "ponytail",
+        "icm-architect",
+        "orchestrator",
+        "implementer",
+        "reviewer",
+        "tester",
+        "mechanical-helper",
+        "scout"
+      ],
+      "text": "### Vendor companions (4)\n\n`caveman`, `ultracave`, `ponytail`, `icm-architect`\n\n### Agent roles (6)\n\n| Role | Responsibility |\n| :--- | :--- |\n| `orchestrator` | Plan, architecture, synthesis, and final verification |\n| `implementer` | One bounded specification before consolidated validation |\n| `reviewer` | Independent read-only adversarial review; never edit |\n| `tester` | Reproduce behavior; regression and acceptance evidence |\n| `mechanical-helper` | Deterministic reversible spec-exact work; stop on ambiguity |\n| `scout` | Taint-isolated web-only Deep Research Scout; web search/fetch only |"
+    },
+    {
+      "id": "chaosengine-5f754edda169",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Canonical surface guides",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "canonical-surface-guides",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [
+        "claude",
+        "codex",
+        "copilot",
+        "gemini",
+        "grok",
+        "opencode",
+        "cursor",
+        "grok-bot",
+        "openbot",
+        "antigravity",
+        "install.py",
+        "tool.py",
+        "hooks/*.py",
+        ".chaos-engine.toml",
+        "skills/*/SKILL.md"
+      ],
+      "text": "## Host hook coverage matrix\n\n| Host | Lifecycle Hooks Wired |\n| :--- | :--- |\n| `claude` | Yes |\n| `codex` | Yes |\n| `copilot` | Yes |\n| `gemini` | Yes |\n| `grok` | Yes |\n| `opencode` | Yes |\n| `cursor` | Yes |\n| `grok-bot` | Catalog / pointer only |\n| `openbot` | Catalog / pointer only |\n| `antigravity` | Yes |\n\n## Canonical surface guides\n\n| Surface | Entry Point | Guide |\n| :--- | :--- | :--- |\n| Installer CLI | `install.py` | [/chaos/reference/installer-cli](/chaos/reference/installer-cli) |\n| Runtime Tool CLI | `tool.py` | [/chaos/reference/runtime-tool-cli](/chaos/reference/runtime-tool-cli) |\n| Lifecycle Hooks | `hooks/*.py` | [/chaos/reference/hooks-and-lifecycle](/chaos/reference/hooks-and-lifecycle) |\n| Configuration & Env | `.chaos-engine.toml` | [/chaos/reference/configuration-and-env](/chaos/reference/configuration-and-env) |\n| Skills Catalog | `skills/*/SKILL.md` | [/chaos/reference/skills-catalog](/chaos/reference/skills-catalog) |"
+    },
+    {
+      "id": "chaosengine-aa19eb463898",
+      "product": "chaosengine",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Prompt, hook, and tool surface reference",
+      "heading": "Related",
+      "route": "/chaos/reference/prompt-and-tool-surface",
+      "anchor": "related",
+      "mdUrl": "/md/chaos/reference/prompt-and-tool-surface.md",
+      "keywords": [],
+      "text": "## Verify freshness\n\n```bash\nnode scripts/export-chaos-reference.mjs --check\n```\n\n## Related\n\n- [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)\n- [Configuration and environment variables](/chaos/reference/configuration-and-env)\n- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)\n- [Installer CLI reference](/chaos/reference/installer-cli)"
     },
     {
       "id": "chaosengine-e6ed13581190",
@@ -704,20 +930,22 @@
       "text": "</details>\n\n## Run diagnostics\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\npython3 .chaos-engine/tool.py stores status\n```\n\n## Related\n\n- [Installer CLI reference](/chaos/reference/installer-cli)\n- [Upgrade, repair, and uninstall](/chaos/install/upgrade-repair-uninstall)\n- [Single-page AI agent contract](/chaos/agents/)"
     },
     {
-      "id": "chaosengine-398d600aab2c",
+      "id": "chaosengine-5bf9043d440e",
       "product": "chaosengine",
       "surface": "documentation",
       "status": "current",
       "title": "First 5 minutes with ChaosEngine",
-      "heading": "Step 2: Watch the real clean-account install",
+      "heading": "Step 2: Run the smoke check (`doctor`)",
       "route": "/chaos/walkthroughs/first-5-minutes",
-      "anchor": "step-2-watch-the-real-clean-account-install",
+      "anchor": "step-2-run-the-smoke-check-doctor",
       "mdUrl": "/md/chaos/walkthroughs/first-5-minutes.md",
-      "keywords": [],
-      "text": "# First 5 minutes with ChaosEngine\n\nFollow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.\n\n![ChaosEngine 5-minute install animated terminal walkthrough](/img/walkthroughs/chaos-first-5-min-install-animated.svg)\n\n## Step 1: Run the installer\n\nRun the installer for your operating system:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1\" | iex\n```\n\n## Step 2: Watch the real clean-account install\n\n<video\n  controls\n  preload=\"none\"\n  poster=\"/video/chaosengine-install/poster.png\"\n  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--b-line)' }}>\n  <source src=\"/video/chaosengine-install/master-1080p.mp4\" type=\"video/mp4\" />\n  <track\n    kind=\"captions\"\n    src=\"/video/chaosengine-install/master-1080p.en.vtt\"\n    srcLang=\"en\"\n    label=\"English\"\n    default\n  />\n</video>"
+      "keywords": [
+        "doctor"
+      ],
+      "text": "# First 5 minutes with ChaosEngine\n\nFollow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.\n\n![ChaosEngine 5-minute install animated terminal walkthrough](/img/walkthroughs/chaos-first-5-min-install-animated.svg)\n\n## Step 1: Run the installer\n\nRun the installer for your operating system:\n\n```bash\ncurl -fsSL \"https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh\" | bash\n```\n\n```powershell\nirm \"https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1\" | iex\n```\n\n## Step 2: Run the smoke check (`doctor`)\n\nConfirm all stores, host adapters, and hooks report healthy before opening a full host matrix:\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\n```"
     },
     {
-      "id": "chaosengine-25cacef96a84",
+      "id": "chaosengine-b416481600ea",
       "product": "chaosengine",
       "surface": "documentation",
       "status": "current",
@@ -727,7 +955,7 @@
       "anchor": "related",
       "mdUrl": "/md/chaos/walkthroughs/first-5-minutes.md",
       "keywords": [],
-      "text": "## Step 3: Verify health with doctor\n\nConfirm all stores, host adapters, and hooks report healthy:\n\n```bash\npython3 .chaos-engine/install.py doctor --project . --json\n```\n\n## Related\n\n- [Project vs. user scope](/chaos/walkthroughs/project-vs-user-scope)\n- [IDE and host tour](/chaos/walkthroughs/ide-and-host-tour)\n- [Install quickstart](/chaos/install/quickstart)\n- [Troubleshooting](/chaos/troubleshooting/)"
+      "text": "## Step 3: Watch the real clean-account install (optional)\n\n<video\n  controls\n  preload=\"none\"\n  poster=\"/video/chaosengine-install/poster.png\"\n  style={{ width: '100%', borderRadius: '8px', border: '1px solid var(--b-line)' }}>\n  <source src=\"/video/chaosengine-install/master-1080p.mp4\" type=\"video/mp4\" />\n  <track\n    kind=\"captions\"\n    src=\"/video/chaosengine-install/master-1080p.en.vtt\"\n    srcLang=\"en\"\n    label=\"English\"\n    default\n  />\n</video>\n\n## Related\n\n- [Project vs. user scope](/chaos/walkthroughs/project-vs-user-scope)\n- [IDE and host tour](/chaos/walkthroughs/ide-and-host-tour)\n- [Install quickstart](/chaos/install/quickstart)\n- [Troubleshooting](/chaos/troubleshooting/)"
     },
     {
       "id": "chaosengine-37dafccafc4d",
