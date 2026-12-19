@@ -658,6 +658,12 @@ export function extractNonThoughtTextFromCandidate(candidate) {
   return { visibleText, sawThought };
 }
 
+export function extractGeminiSseError(parsed) {
+  if (!parsed || typeof parsed !== 'object') return '';
+  const message = parsed.error?.message;
+  return typeof message === 'string' && message.trim() ? message.trim() : '';
+}
+
 export function extractProviderStreamDelta(provider, parsed) {
   if (!parsed || typeof parsed !== 'object') {
     return { visibleText: '', sawThought: false, finishReason: '', errorMessage: '' };
