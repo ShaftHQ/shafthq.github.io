@@ -104,6 +104,15 @@ export function chunkMarkdownDocument(cleanBody, meta) {
   return sections;
 }
 
+export function assertNonEmptyChaosIndex(chunks, targets = DEFAULT_SCAN_TARGETS) {
+  for (const target of targets) {
+    const count = chunks.filter((c) => c.product === target.defaultProduct).length;
+    if (count === 0) {
+      throw new Error(`Refusing to write partial Chaos index (0 chunks found for product "${target.defaultProduct}").`);
+    }
+  }
+}
+
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isCli) {
   const rootDir = REPO_ROOT;
@@ -147,9 +156,7 @@ if (isCli) {
     }
   };
   for (const t of DEFAULT_SCAN_TARGETS) walk(path.join(rootDir, t.dir), t);
-  if (chunks.length === 0) {
-    throw new Error(`Refusing to write empty Chaos index (0 chunks found under ${rootDir}).`);
-  }
+  assertNonEmptyChaosIndex(chunks, DEFAULT_SCAN_TARGETS);
   const payload = JSON.stringify({ schemaVersion: '2.0.0', assistant: 'Chaos', totalChunks: chunks.length, chunks }, null, 2) + '\n';
   fs.mkdirSync(path.join(rootDir, 'static'), { recursive: true });
   fs.writeFileSync(path.join(rootDir, 'static/chaos-index.json'), payload, 'utf8');
