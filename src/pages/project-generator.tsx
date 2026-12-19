@@ -1,5 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import Head from '@docusaurus/Head';
+import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import JSZip from 'jszip';
 import {
@@ -66,6 +68,7 @@ export default function ProjectGenerator(): React.JSX.Element {
   const [actionStatus, setActionStatus] = useState('');
   const [hydratedQuery, setHydratedQuery] = useState(false);
   const feedbackRef = useRef<HTMLElement>(null);
+  const shaftLogoUrl = useBaseUrl('/img/shaft.svg');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -279,7 +282,7 @@ export default function ProjectGenerator(): React.JSX.Element {
       <main className={styles.page}>
         <div className={styles.studioShell} inert={generating}>
           <header className={styles.header}>
-            <img className={styles.logo} src="/img/shaft.svg" alt="SHAFT logo" width={56} height={56} />
+            <img className={styles.logo} src={shaftLogoUrl} alt="SHAFT logo" width={56} height={56} />
             <div>
               <h1>SHAFT Project Generator Studio</h1>
               <p>
@@ -508,9 +511,7 @@ export default function ProjectGenerator(): React.JSX.Element {
                           <label htmlFor={`module-${mod.artifactId}`}>{mod.title}</label>
                           <p>
                             {mod.description}{' '}
-                            <a href={mod.href} target="_blank" rel="noopener noreferrer">
-                              Docs
-                            </a>
+                            <Link to={mod.href}>Docs</Link>
                           </p>
                         </div>
                       </div>

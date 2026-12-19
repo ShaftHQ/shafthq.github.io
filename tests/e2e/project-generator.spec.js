@@ -13,6 +13,16 @@ test('studio loads 100% offline, restores URL params, updates live preview, and 
   await page.goto('/project-generator?runner=junit&build=gradle&surfaces=web,api&modules=shaft-heal,shaft-mcp');
 
   await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
+  const shaftLogo = page.getByRole('img', {name: 'SHAFT logo'});
+  await expect(shaftLogo).toHaveAttribute('src', /\/img\/shaft\.svg$/);
+  expect(await shaftLogo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const docsLinks = page.locator('a', {hasText: /^Docs$/});
+  const docsCount = await docsLinks.count();
+  expect(docsCount).toBeGreaterThan(0);
+  for (let i = 0; i < docsCount; i += 1) {
+    await expect(docsLinks.nth(i)).toHaveAttribute('href', /^\/shaft\//);
+    expect(await docsLinks.nth(i).getAttribute('target')).toBeNull();
+  }
   await expect(page.getByRole('radio', {name: 'JUnit 5'})).toBeChecked();
   await expect(page.getByRole('radio', {name: /Gradle/})).toBeChecked();
 
@@ -61,6 +71,16 @@ test('studio reflows cleanly at 320px, stays within CLS <= 0.1, and passes axe W
   await page.goto('/project-generator');
 
   await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
+  const shaftLogo = page.getByRole('img', {name: 'SHAFT logo'});
+  await expect(shaftLogo).toHaveAttribute('src', /\/img\/shaft\.svg$/);
+  expect(await shaftLogo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const docsLinks = page.locator('a', {hasText: /^Docs$/});
+  const docsCount = await docsLinks.count();
+  expect(docsCount).toBeGreaterThan(0);
+  for (let i = 0; i < docsCount; i += 1) {
+    await expect(docsLinks.nth(i)).toHaveAttribute('href', /^\/shaft\//);
+    expect(await docsLinks.nth(i).getAttribute('target')).toBeNull();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
 
   if (browserName === 'chromium') {
@@ -84,6 +104,16 @@ test('studio passes axe WCAG 2.2 AA in dark mode with selected controls and acti
   await page.goto('/project-generator?runner=junit&build=gradle&surfaces=web,api&modules=shaft-heal,shaft-mcp&docusaurus-theme=dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
+  const shaftLogo = page.getByRole('img', {name: 'SHAFT logo'});
+  await expect(shaftLogo).toHaveAttribute('src', /\/img\/shaft\.svg$/);
+  expect(await shaftLogo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const docsLinks = page.locator('a', {hasText: /^Docs$/});
+  const docsCount = await docsLinks.count();
+  expect(docsCount).toBeGreaterThan(0);
+  for (let i = 0; i < docsCount; i += 1) {
+    await expect(docsLinks.nth(i)).toHaveAttribute('href', /^\/shaft\//);
+    expect(await docsLinks.nth(i).getAttribute('target')).toBeNull();
+  }
 
   const fileTree = page.getByRole('navigation', {name: 'Generated project files'});
   const mcpButton = fileTree.getByRole('button', {name: 'mcp.json'});

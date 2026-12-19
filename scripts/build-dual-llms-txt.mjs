@@ -41,11 +41,20 @@ export function loadSnippetsExpansionMap(rootDir = REPO_ROOT) {
   const map = new Map();
   const snippetsPath = path.join(rootDir, 'src', 'data', 'snippets.json');
   const releasesPath = path.join(rootDir, 'src', 'data', 'releases.json');
+  const signalsPath = path.join(rootDir, 'src', 'data', 'project-signals.json');
   if (!fs.existsSync(snippetsPath)) return map;
   const snippets = JSON.parse(fs.readFileSync(snippetsPath, 'utf8'));
-  const releases = fs.existsSync(releasesPath)
-    ? JSON.parse(fs.readFileSync(releasesPath, 'utf8'))
-    : { engineVersion: '10.4.20261217', javaVersion: '25', mavenVersion: '3.9' };
+  let releases;
+  if (fs.existsSync(releasesPath)) {
+    releases = JSON.parse(fs.readFileSync(releasesPath, 'utf8'));
+  } else {
+    const signals = fs.existsSync(signalsPath) ? JSON.parse(fs.readFileSync(signalsPath, 'utf8')) : null;
+    releases = {
+      engineVersion: signals?.engineVersion || '10.4.20261217',
+      javaVersion: signals?.javaVersion || '25',
+      mavenVersion: '3.9',
+    };
+  }
 
   if (snippets.chaosEngineInstall) {
     map.set(

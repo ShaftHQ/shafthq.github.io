@@ -357,7 +357,7 @@ ${depBlock}
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.0</version>
+                <version>3.16.0</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -879,11 +879,11 @@ function renderRepoHygieneFiles(config) {
   if (config.includeDockerGrid) {
     files['docker-compose.yml'] = `services:
   selenium-hub:
-    image: selenium/hub:4.27.0
+    image: selenium/hub:4.55.0
     ports:
       - "4444:4444"
   chrome:
-    image: selenium/node-chrome:4.27.0
+    image: selenium/node-chrome:4.55.0
     shm_size: 2gb
     depends_on:
       - selenium-hub

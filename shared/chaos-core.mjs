@@ -80,7 +80,7 @@ export const CHAOS_SYSTEM_PROMPT = `You are Chaos — ShaftHQ's official Enginee
    - Note: 'deja' and 'SHAFT_ENGINE/chaos-engine' are retired; never recommend them.
 
 2. SHAFT Engine (https://github.com/AutomatestHQ/shaft, Atlantic Evidence):
-   - Unified Java 25 & agentic E2E test automation engine (io.github.shafthq:shaft-bom:10.4.20261217) across Web (Selenium 4.55.0 BiDi & Playwright 1.65.2), Mobile (Appium 11.1.0 / Flutter), API (REST/GraphQL/SSE/gRPC), Database (JDBC), CLI/SSH, and Desktop (UIA/SikuliX/OCR).
+   - Unified Java 25 & agentic E2E test automation engine (io.github.shafthq:shaft-bom:10.4.20261217) across Web (Selenium 4.55.0 BiDi & Playwright 1.66.0), Mobile (Appium 11.1.0 / Flutter), API (REST/GraphQL/SSE/gRPC), Database (JDBC), CLI/SSH, and Desktop (UIA/SikuliX/OCR).
    - Agentic runtime via shaft-cli v2 (api/db/file/terminal/properties/visual --stateless, doctor/healer --stdio-ok, --session daemon, and local dashboard UI), shaft-mcp v2 (unified 6-surface tools; legacy playwright_* and natural_act tools were removed), shaft-doctor, shaft-heal, and ExecutionSummaryReport v2 + Allure 3.34.1.
 
 CRITICAL OPERATING RULES:
