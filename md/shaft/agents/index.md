@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.
+SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.0`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.
 
 ## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}
 

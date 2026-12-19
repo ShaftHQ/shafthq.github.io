@@ -3897,7 +3897,7 @@
         "io.github.shafthq:shaft-bom:10.4.20261217",
         "25",
         "Selenium 4.55.0 BiDi",
-        "Playwright 1.65.2",
+        "Playwright 1.66.0",
         "Appium 11.1.0",
         "REST",
         "GraphQL",
@@ -3919,7 +3919,7 @@
         "shaft-cli <cmd> --session <name>",
         "--headed"
       ],
-      "text": "# SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}\n\nSHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.\n\n## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}\n\n| Scenario | Preferred Tool | Command / Invocation |\n| :--- | :--- | :--- |\n| Shell-capable coding agent (in-process AppCDS API, DB, File, Terminal, Properties, Visual) | `shaft-cli <cmd> --stateless` (`< 300 ms`, no MCP JVM) | `shaft-cli properties validate --stateless --json` |\n| One-shot environment or failure diagnosis via stdio `shaft-mcp` | `shaft-cli doctor <action> --stdio-ok` | `shaft-cli doctor env --stdio-ok --json` |\n| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli <cmd> --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli browser navigate url=\"https://example.org\" --session checkout --auto-session --headed` |\n| Local execution web dashboard & headless CI schedule runner | `shaft-cli dashboard` loopback server (`127.0.0.1:18765`) | `shaft-cli dashboard --self-test --json` |\n| IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: \"headed\" \\| \"headless\"`) | `mcp call web_navigate {\"url\":\"https://example.org\",\"executionMode\":\"headless\"}` |"
+      "text": "# SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}\n\nSHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.0`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.\n\n## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}\n\n| Scenario | Preferred Tool | Command / Invocation |\n| :--- | :--- | :--- |\n| Shell-capable coding agent (in-process AppCDS API, DB, File, Terminal, Properties, Visual) | `shaft-cli <cmd> --stateless` (`< 300 ms`, no MCP JVM) | `shaft-cli properties validate --stateless --json` |\n| One-shot environment or failure diagnosis via stdio `shaft-mcp` | `shaft-cli doctor <action> --stdio-ok` | `shaft-cli doctor env --stdio-ok --json` |\n| Multi-step interactive Web/Mobile/Desktop exploration & capture | `shaft-cli <cmd> --session <name>` persistent daemon (`--headed` or `--headless`) | `shaft-cli browser navigate url=\"https://example.org\" --session checkout --auto-session --headed` |\n| Local execution web dashboard & headless CI schedule runner | `shaft-cli dashboard` loopback server (`127.0.0.1:18765`) | `shaft-cli dashboard --self-test --json` |\n| IDE host without shell execution (MCP-only client) | `shaft-mcp` v2 unified 6-surface server (`executionMode: \"headed\" \\| \"headless\"`) | `mcp call web_navigate {\"url\":\"https://example.org\",\"executionMode\":\"headless\"}` |"
     },
     {
       "id": "shaft_engine-b16ed59de3df",
@@ -4789,7 +4789,7 @@
       "text": "## Related\n\n- [Local and cloud infrastructure](/shaft/install/local-and-cloud-infra)\n- [Web testing](/shaft/guides/web-testing)\n- [Desktop automation](/shaft/guides/desktop-automation)"
     },
     {
-      "id": "shaft_engine-4fbe87ca3f95",
+      "id": "shaft_engine-e47566a43bb8",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -4799,7 +4799,7 @@
       "anchor": "self-healing-locators",
       "mdUrl": "/md/shaft/guides/web-testing.md",
       "keywords": [],
-      "text": "# Web testing\n\nSHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.\n\n## Fluent browser and element actions\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/\");\nvar cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName(\"Explore SHAFT Docs ->\").build();\ndriver.element().click(cta);\ndriver.verifyThat().browser().url().contains(\"/shaft\");\ndriver.quit();\n```\n\n## Self-healing locators\n\nEnable explainable locator recovery when UI markup shifts:\n\n```bash\nmvn test '-Dhealing.strategy=shaft-heal'\n```"
+      "text": "# Web testing\n\nSHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.66.0 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.\n\n## Fluent browser and element actions\n\n```java\nvar driver = new SHAFT.GUI.WebDriver();\ndriver.browser().navigateToURL(\"https://docs.automatest.org/\");\nvar cta = SHAFT.GUI.Locator.hasRole(Role.LINK).and().hasAccessibleName(\"Explore SHAFT Docs ->\").build();\ndriver.element().click(cta);\ndriver.verifyThat().browser().url().contains(\"/shaft\");\ndriver.quit();\n```\n\n## Self-healing locators\n\nEnable explainable locator recovery when UI markup shifts:\n\n```bash\nmvn test '-Dhealing.strategy=shaft-heal'\n```"
     },
     {
       "id": "shaft_engine-de73ec7c3250",
@@ -4829,7 +4829,7 @@
         "AutomatestHQ/chaos-engine",
         "AutomatestHQ/chaos-terminal",
         "Selenium 4.55.0 BiDi",
-        "Playwright 1.65.2",
+        "Playwright 1.66.0",
         "Appium 11.1.0",
         "REST",
         "GraphQL",
@@ -4842,7 +4842,7 @@
         "3.34.1",
         "ExecutionSummaryReport"
       ],
-      "text": "# SHAFT Engine overview\n\nSHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.55.0 BiDi` + `Playwright 1.65.2`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.34.1` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.\n\n![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)"
+      "text": "# SHAFT Engine overview\n\nSHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.0`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.34.1` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.\n\n![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)"
     },
     {
       "id": "shaft_engine-fcb52e8e3d48",
@@ -12591,7 +12591,7 @@
         "BrowserActions",
         "ElementActions"
       ],
-      "text": "# Complete SHAFT Fluent Java 25 API Reference\n\n| Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |\n| :--- | :--- | :--- | :--- |\n| [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat(). | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html) |\n| [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html) |\n| [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html) |\n| [`BrowserActions`](/shaft/reference/java-api/browser-actions) | Web | Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html) |\n| [`ElementActions`](/shaft/reference/java-api/element-actions) | Web & Mobile | Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html) |"
+      "text": "# Complete SHAFT Fluent Java 25 API Reference\n\n| Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |\n| :--- | :--- | :--- | :--- |\n| [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat(). | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html) |\n| [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html) |\n| [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html) |\n| [`BrowserActions`](/shaft/reference/java-api/browser-actions) | Web | Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html) |\n| [`ElementActions`](/shaft/reference/java-api/element-actions) | Web & Mobile | Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html) |"
     },
     {
       "id": "shaft_engine-53b36b577ee4",
@@ -12690,7 +12690,7 @@
       "text": "# NetworkActions\n\nBiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.\n\n- **Surface:** Web BiDi\n- **JavaDoc:** [NetworkActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on NetworkActions\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
-      "id": "shaft_engine-5801822125bd",
+      "id": "shaft_engine-46da826096d6",
       "product": "shaft_engine",
       "surface": "documentation",
       "status": "current",
@@ -12700,7 +12700,7 @@
       "anchor": "related",
       "mdUrl": "/md/shaft/reference/java-api/playwright.md",
       "keywords": [],
-      "text": "# SHAFT.GUI.Playwright\n\nPlaywright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.\n\n- **Surface:** Web (Playwright)\n- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
+      "text": "# SHAFT.GUI.Playwright\n\nPlaywright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.\n\n- **Surface:** Web (Playwright)\n- **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html)\n\n## Usage example\n\n```java\n// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright\n// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html\n```\n\n## Related\n\n- [All 20 SHAFT Java facades](/shaft/reference/java-api/)\n- [Properties reference](/shaft/reference/properties/)\n- [Troubleshooting](/shaft/troubleshooting/)"
     },
     {
       "id": "shaft_engine-35062a3a6669",

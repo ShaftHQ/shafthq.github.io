@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Web testing
 
-SHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.65.2 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.
+SHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.66.0 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.
 
 ## Fluent browser and element actions
 
