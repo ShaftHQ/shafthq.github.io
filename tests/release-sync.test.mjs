@@ -182,4 +182,53 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.equal(plan.nextSignals.seleniumVersion, currentSignals.seleniumVersion, 'commented-out <selenium.version> must be ignored');
 }
 
+// 6. Multiple uncommented <jdk.version> tags scan past invalid values, and failed POM fetch never re-fetches (no torn read).
+{
+  const planMultiJdk = await planReleaseSync({
+    currentReleases,
+    currentSignals,
+    currentGeneratorCore,
+    currentChaosCore,
+    fetchImpl: mockUpstreamFetch({
+      ...currentSignals,
+      javaVersion: '26',
+      javaTag: 'jdk.version',
+      extraProps: '<jdk.version>${env.JDK_VERSION}</jdk.version>',
+    }),
+    log: () => {},
+  });
+  assert.equal(planMultiJdk.nextReleases.javaVersion, '26', 'must scan past earlier non-numeric <jdk.version> match');
+
+  let failPomCalls = 0;
+  const baseSuccess = mockUpstreamFetch({...currentSignals, javaVersion: '26', seleniumVersion: '4.99.0'});
+  const recoveredPom = [
+    '<!-- <selenium.version>1.2.3</selenium.version> -->',
+    '<project>',
+    '  <properties>',
+    '    <jdk.version>26</jdk.version>',
+    '    <selenium.version>4.99.0</selenium.version>',
+    '  </properties>',
+    '</project>',
+  ].join('\n');
+  const failThenRecoverFetch = async (url, init) => {
+    if (String(url).includes('raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml')) {
+      failPomCalls += 1;
+      if (failPomCalls === 1) return new Response('unavailable', {status: 503});
+      return new Response(recoveredPom, {status: 200});
+    }
+    return baseSuccess(url, init);
+  };
+  const planFailedPom = await planReleaseSync({
+    currentReleases,
+    currentSignals,
+    currentGeneratorCore,
+    currentChaosCore,
+    fetchImpl: failThenRecoverFetch,
+    log: () => {},
+  });
+  assert.equal(failPomCalls, 1, 'failed SHAFT pom.xml fetch must not trigger a second fetch inside resolveSignals');
+  assert.equal(planFailedPom.nextReleases.javaVersion, currentReleases.javaVersion);
+  assert.equal(planFailedPom.nextSignals.seleniumVersion, currentSignals.seleniumVersion);
+}
+
 console.log('Release sync contract tests passed.');

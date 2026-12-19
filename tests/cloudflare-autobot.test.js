@@ -1847,6 +1847,49 @@ try {
     if (!defaultNoExp || defaultNoExp.sub !== 'u-no-exp') {
       throw new Error(`Expected default mode to preserve existing optional expires_in behavior, got ${JSON.stringify(defaultNoExp)}`);
     }
+
+    // Opt-in REQUIRE_OAUTH_AUDIENCE='true' inside development with allowlist: preserves optional expires_in
+    const devAllowNoExp = await verifyGoogleIdentity('Bearer tok-no-exp', {
+      REQUIRE_OAUTH_AUDIENCE: 'true',
+      ENVIRONMENT: 'development',
+      GOOGLE_OAUTH_CLIENT_ID: clientA,
+    });
+    if (!devAllowNoExp || devAllowNoExp.sub !== 'u-no-exp') {
+      throw new Error(`Expected development mode to waive strict expires_in, got ${JSON.stringify(devAllowNoExp)}`);
+    }
+
+    // Opt-in REQUIRE_OAUTH_AUDIENCE='true' with valid expires_in: succeeds
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-with-exp', expires_in: '3599' });
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
+    };
+    const strictWithExp = await verifyGoogleIdentity('Bearer tok-with-exp', {
+      REQUIRE_OAUTH_AUDIENCE: 'true',
+      GOOGLE_OAUTH_CLIENT_ID: clientA,
+    });
+    if (!strictWithExp || strictWithExp.sub !== 'u-with-exp') {
+      throw new Error(`Expected REQUIRE_OAUTH_AUDIENCE=true with valid expires_in to pass, got ${JSON.stringify(strictWithExp)}`);
+    }
+
+    // End-to-end /api/gemini-proxy returns HTTP 401 when REQUIRE_OAUTH_AUDIENCE='true' and GOOGLE_OAUTH_CLIENT_ID is unset
+    const strictProxyRes = await worker.fetch(
+      new Request('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://docs.automatest.org',
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '198.51.100.77',
+          Authorization: 'Bearer tok-strict-route',
+        },
+        body: JSON.stringify({ message: 'test', history: [], currentRoute: '/shaft/', productScope: 'shaft_engine' }),
+      }),
+      { REQUIRE_OAUTH_AUDIENCE: 'true', GEMINI_API_KEY: 'test-key' },
+    );
+    if (strictProxyRes.status !== 401) {
+      throw new Error(`Expected /api/gemini-proxy to return 401 with REQUIRE_OAUTH_AUDIENCE=true and unset client ID, got ${strictProxyRes.status}`);
+    }
   }
 } finally {
   globalThis.fetch = originalFetch;

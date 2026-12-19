@@ -66,8 +66,10 @@ export async function planReleaseSync({
     ? currentReleases.javaVersion
     : extractJavaVersionFromPom(cleanPomText, currentReleases.javaVersion);
   const cachedPomFetch = async (url, init) => {
-    if (String(url) === SHAFT_POM_URL && cleanPomText !== null) {
-      return new Response(cleanPomText, {status: 200});
+    if (String(url) === SHAFT_POM_URL) {
+      return cleanPomText === null
+        ? new Response('pom fetch failed', {status: 503})
+        : new Response(cleanPomText, {status: 200});
     }
     return fetchImpl(url, init);
   };

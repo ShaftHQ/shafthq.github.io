@@ -96,7 +96,7 @@ async function fetchTerminalRelease(fetchImpl, token) {
 }
 
 async function fetchDriverVersions(fetchImpl) {
-  const pom = await get(fetchImpl, SHAFT_POM_URL);
+  const pom = (await get(fetchImpl, SHAFT_POM_URL)).replace(/<!--[\s\S]*?-->/g, '');
   const pick = (tag) => pom.match(new RegExp(`<${tag}>([^<]+)</${tag}>`))?.[1]?.trim();
   const seleniumVersion = pick('selenium\\.version');
   const playwrightVersion = pick('playwright\\.version');
