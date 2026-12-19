@@ -99,12 +99,25 @@ ${methodsSection}## Usage example
 `;
 }
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isCli) {
-  const rootDir = process.cwd();
-  const outDir = path.join(rootDir, 'docs-shaft/reference/java-api');
-  const surfacePath = path.join(rootDir, 'src/data/user-guide-surface.json');
-  const surfaceMap = fs.existsSync(surfacePath) ? JSON.parse(fs.readFileSync(surfacePath, 'utf8')) : {};
+  const args = process.argv.slice(2);
+  let outDir = path.join(REPO_ROOT, 'docs-shaft/reference/java-api');
+  if (args.length > 0) {
+    if (args.length !== 2 || args[0] !== '--out' || !args[1] || args[1].startsWith('--')) {
+      throw new Error('Usage: node scripts/generate-shaft-reference.mjs [--out <dir>]');
+    }
+    outDir = path.resolve(args[1]);
+  }
+  const surfacePath = path.join(REPO_ROOT, 'src/data/user-guide-surface.json');
+  if (!fs.existsSync(surfacePath)) {
+    throw new Error(`Missing required surface map: ${surfacePath}`);
+  }
+  const surfaceMap = JSON.parse(fs.readFileSync(surfacePath, 'utf8'));
+  if (!surfaceMap || typeof surfaceMap !== 'object' || Array.isArray(surfaceMap) || Object.keys(surfaceMap).length === 0) {
+    throw new Error(`Invalid or empty surface map: ${surfacePath}`);
+  }
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'index.md'), renderJavaApiIndexMarkdown(), 'utf8');
   for (const spec of SHAFT_FACADES) {

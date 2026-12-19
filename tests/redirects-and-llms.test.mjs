@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { EXPLICIT_LEGACY_REDIRECTS, createLegacyRedirects } from '../scripts/legacy-redirects.mjs';
-import { stripMdxImportsForMirror, generateHubLlmsTxt } from '../scripts/build-dual-llms-txt.mjs';
+import { assertNonEmptyChaosIndex } from '../scripts/build-chaos-index.mjs';
+import {
+  assertNonEmptyCorpora,
+  generateHubLlmsTxt,
+  loadSnippetsExpansionMap,
+  stripMdxImportsForMirror,
+} from '../scripts/build-dual-llms-txt.mjs';
 
 test('preserves critical legacy SHAFT slugs and never collides with /SHAFT_ENGINE/ JavaDocs', () => {
   const froms = new Set(EXPLICIT_LEGACY_REDIRECTS.map((r) => r.from));
@@ -20,4 +31,56 @@ test('strips multiline MDX imports cleanly (#823) and emits dual-product llms.tx
   assert.ok(clean.includes('import com.shaft.driver.SHAFT;'), 'Preserves Java imports inside code fences');
   const hub = generateHubLlmsTxt();
   assert.ok(hub.includes('/chaos/llms.txt') && hub.includes('/shaft/llms.txt'));
+});
+
+test('build generators resolve repo root independent of cwd and fail closed on empty corpora', () => {
+  for (const rel of ['build-dual-llms-txt.mjs', 'build-chaos-index.mjs', 'generate-shaft-reference.mjs']) {
+    const src = fs.readFileSync(fileURLToPath(new URL(`../scripts/${rel}`, import.meta.url)), 'utf8');
+    assert.doesNotMatch(src, /\bprocess\.cwd\s*\(/, `${rel} must resolve root from import.meta.url`);
+  }
+  assert.throws(() => assertNonEmptyCorpora([], [{}], [{}]), /Refusing to write empty llms\.txt/);
+  assert.throws(() => assertNonEmptyCorpora([{}], [], [{}]), /Refusing to write empty llms\.txt/);
+  assert.throws(() => assertNonEmptyCorpora([{}], [{}], []), /Refusing to write empty llms\.txt/);
+  assert.throws(() => assertNonEmptyChaosIndex([{ product: 'ecosystem_shared' }]), /chaosengine/);
+  assert.throws(() => assertNonEmptyChaosIndex([{ product: 'chaosengine' }, { product: 'ecosystem_shared' }]), /shaft_engine/);
+  assert.doesNotThrow(() =>
+    assertNonEmptyChaosIndex([
+      { product: 'chaosengine' },
+      { product: 'shaft_engine' },
+      { product: 'ecosystem_shared' },
+    ]),
+  );
+
+  const prevCwd = process.cwd();
+  try {
+    process.chdir(os.tmpdir());
+    assert.ok(loadSnippetsExpansionMap().has('ChaosInstallCommands'));
+  } finally {
+    process.chdir(prevCwd);
+  }
+
+  const chaosOut = execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-chaos-index.mjs', import.meta.url))], {
+    cwd: os.tmpdir(),
+    encoding: 'utf8',
+  });
+  assert.match(chaosOut, /Wrote [1-9]\d* chunks to static\/chaos-index\.json/);
+
+  const llmsOut = execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-dual-llms-txt.mjs', import.meta.url))], {
+    cwd: os.tmpdir(),
+    encoding: 'utf8',
+  });
+  assert.match(llmsOut, /Wrote dual llms\.txt suite \([1-9]\d* chaos, [1-9]\d* shaft, [1-9]\d* maintainer pages\)\./);
+
+  const tmpRefDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shaft-ref-test-'));
+  try {
+    const refOut = execFileSync(
+      process.execPath,
+      [fileURLToPath(new URL('../scripts/generate-shaft-reference.mjs', import.meta.url)), '--out', tmpRefDir],
+      { cwd: os.tmpdir(), encoding: 'utf8' },
+    );
+    assert.match(refOut, /Generated [1-9]\d* Java API reference pages/);
+    assert.ok(fs.existsSync(path.join(tmpRefDir, 'index.md')));
+  } finally {
+    fs.rmSync(tmpRefDir, { recursive: true, force: true });
+  }
 });

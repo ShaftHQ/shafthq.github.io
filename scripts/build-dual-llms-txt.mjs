@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE_URL = 'https://docs.automatest.org';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXCLUDED_SEGMENTS = new Set(['archive', 'superpowers', 'node_modules', '.git', '.docusaurus', 'build']);
 
 export function stripMdxImportsForMirror(rawMarkdown) {
@@ -36,7 +37,7 @@ export function stripMdxImportsForMirror(rawMarkdown) {
   return out.join('\n').trim() + '\n';
 }
 
-export function loadSnippetsExpansionMap(rootDir = process.cwd()) {
+export function loadSnippetsExpansionMap(rootDir = REPO_ROOT) {
   const map = new Map();
   const snippetsPath = path.join(rootDir, 'src', 'data', 'snippets.json');
   const releasesPath = path.join(rootDir, 'src', 'data', 'releases.json');
@@ -215,17 +216,27 @@ function renderLlmsFullTxt(title, summary, docs) {
   return parts.join('\n');
 }
 
+export function assertNonEmptyCorpora(chaosDocs, shaftDocs, maintainerDocs) {
+  if (!chaosDocs.length || !shaftDocs.length || !maintainerDocs.length) {
+    throw new Error(
+      `Refusing to write empty llms.txt output (chaos=${chaosDocs.length}, shaft=${shaftDocs.length}, maintainers=${maintainerDocs.length}).`,
+    );
+  }
+}
+
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isCli) {
-  const rootDir = process.cwd();
+  const rootDir = REPO_ROOT;
   const staticDir = path.join(rootDir, 'static');
   const mdRoot = path.join(staticDir, 'md');
-  fs.rmSync(mdRoot, { recursive: true, force: true });
   const snippetsMap = loadSnippetsExpansionMap(rootDir);
 
   const chaosDocs = collectCorpusDocs(rootDir, 'docs-chaos', '/chaos', snippetsMap);
   const shaftDocs = collectCorpusDocs(rootDir, 'docs-shaft', '/shaft', snippetsMap);
   const maintainerDocs = collectCorpusDocs(rootDir, 'docs/maintainers', '/docs/maintainers', snippetsMap);
+  assertNonEmptyCorpora(chaosDocs, shaftDocs, maintainerDocs);
+
+  fs.rmSync(mdRoot, { recursive: true, force: true });
 
   fs.mkdirSync(path.join(staticDir, 'chaos'), { recursive: true });
   fs.mkdirSync(path.join(staticDir, 'shaft'), { recursive: true });
