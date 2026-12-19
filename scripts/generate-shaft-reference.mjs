@@ -7,13 +7,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SIGNALS_PATH = path.join(REPO_ROOT, 'src/data/project-signals.json');
+const PROJECT_SIGNALS = JSON.parse(fs.readFileSync(SIGNALS_PATH, 'utf8'));
+const PLAYWRIGHT_VERSION = PROJECT_SIGNALS.playwrightVersion || '1.66.0';
+const APPIUM_VERSION = PROJECT_SIGNALS.appiumVersion || '11.1.0';
+const JAVA_VERSION = PROJECT_SIGNALS.javaVersion || '25';
+
 export const SHAFT_FACADES = [
   { slug: 'web-driver', surfaceKey: 'SHAFT.GUI.WebDriver', facade: 'SHAFT.GUI.WebDriver', pkg: 'com/shaft/driver/SHAFT.GUI.WebDriver.html', surface: 'Web & Mobile', summary: 'Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().' },
-  { slug: 'playwright', surfaceKey: 'SHAFT.GUI.Playwright', facade: 'SHAFT.GUI.Playwright', pkg: 'com/shaft/driver/SHAFT.GUI.Playwright.html', surface: 'Web (Playwright)', summary: 'Playwright 1.65.2 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.' },
+  { slug: 'playwright', surfaceKey: 'SHAFT.GUI.Playwright', facade: 'SHAFT.GUI.Playwright', pkg: 'com/shaft/driver/SHAFT.GUI.Playwright.html', surface: 'Web (Playwright)', summary: `Playwright ${PLAYWRIGHT_VERSION} backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.` },
   { slug: 'locator', surfaceKey: 'SHAFT.GUI.Locator', facade: 'SHAFT.GUI.Locator', pkg: 'com/shaft/gui/internal/locator/LocatorBuilder.html', surface: 'Locators', summary: '3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.' },
   { slug: 'browser-actions', surfaceKey: 'SHAFT.GUI.Browser', facade: 'BrowserActions', pkg: 'com/shaft/gui/browser/BrowserActions.html', surface: 'Web', summary: 'Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.' },
   { slug: 'element-actions', surfaceKey: 'SHAFT.GUI.Element', facade: 'ElementActions', pkg: 'com/shaft/gui/element/ElementActions.html', surface: 'Web & Mobile', summary: 'Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions.' },
-  { slug: 'touch-actions', surfaceKey: 'SHAFT.GUI.Touch', facade: 'TouchActions', pkg: 'com/shaft/gui/element/TouchActions.html', surface: 'Mobile & Flutter', summary: 'Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.' },
+  { slug: 'touch-actions', surfaceKey: 'SHAFT.GUI.Touch', facade: 'TouchActions', pkg: 'com/shaft/gui/element/TouchActions.html', surface: 'Mobile & Flutter', summary: `Appium ${APPIUM_VERSION} tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.` },
   { slug: 'alert-actions', surfaceKey: 'SHAFT.GUI.Alert', facade: 'AlertActions', pkg: 'com/shaft/gui/element/AlertActions.html', surface: 'Web', summary: 'Native JavaScript alert, confirm, and prompt inspection and dismissal.' },
   { slug: 'async-element-actions', surfaceKey: 'SHAFT.GUI.AsyncElement', facade: 'AsyncElementActions', pkg: 'com/shaft/gui/element/AsyncElementActions.html', surface: 'Web', summary: 'Non-blocking parallel DOM actions and event-driven synchronization.' },
   { slug: 'network-actions', surfaceKey: 'SHAFT.GUI.Network', facade: 'NetworkActions', pkg: 'com/shaft/gui/browser/NetworkActions.html', surface: 'Web BiDi', summary: 'BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.' },
@@ -36,12 +43,12 @@ export function renderJavaApiIndexMarkdown() {
   ).join('\n');
   return `---
 id: index
-title: SHAFT Engine — Complete 20-Facade Fluent Java 25 API Guide
-description: Complete 20-facade Java 25 API reference for SHAFT Engine linked 1-to-1 to official JavaDocs.
+title: SHAFT Engine — Complete 20-Facade Fluent Java ${JAVA_VERSION} API Guide
+description: Complete 20-facade Java ${JAVA_VERSION} API reference for SHAFT Engine linked 1-to-1 to official JavaDocs.
 keywords: [SHAFT.GUI.WebDriver, SHAFT.GUI.Playwright, SHAFT.GUI.Locator, SHAFT.API, SHAFT.DB, SHAFT.CLI, SHAFT.Validations]
 ---
 
-# Complete SHAFT Fluent Java 25 API Reference
+# Complete SHAFT Fluent Java ${JAVA_VERSION} API Reference
 
 | Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |
 | :--- | :--- | :--- | :--- |
@@ -72,9 +79,9 @@ export function renderFacadeSubpageMarkdown(facadeSpec, surfaceMap = {}) {
       : '';
   return `---
 id: ${facadeSpec.slug}
-title: ${facadeSpec.facade} — Java 25 API Reference
+title: ${facadeSpec.facade} — Java ${JAVA_VERSION} API Reference
 description: ${facadeSpec.summary}
-keywords: [${facadeSpec.facade}, ${facadeSpec.surface}, Java 25, SHAFT Engine]
+keywords: [${facadeSpec.facade}, ${facadeSpec.surface}, Java ${JAVA_VERSION}, SHAFT Engine]
 ---
 
 # ${facadeSpec.facade}
@@ -99,7 +106,6 @@ ${methodsSection}## Usage example
 `;
 }
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isCli) {
   const args = process.argv.slice(2);

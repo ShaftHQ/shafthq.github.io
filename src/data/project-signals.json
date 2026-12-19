@@ -7,6 +7,6 @@
   "chaosHosts": 10,
   "terminalVersion": "4.2.3",
   "seleniumVersion": "4.55.0",
-  "playwrightVersion": "1.65.2",
+  "playwrightVersion": "1.66.0",
   "appiumVersion": "11.1.0"
 }

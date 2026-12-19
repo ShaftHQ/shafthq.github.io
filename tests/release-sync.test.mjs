@@ -8,8 +8,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const currentReleases = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/releases.json'), 'utf8'));
 const currentSignals = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/project-signals.json'), 'utf8'));
 const currentGeneratorCore = fs.readFileSync(path.join(ROOT, 'shared/project-generator-core.mjs'), 'utf8');
+const currentChaosCore = fs.readFileSync(path.join(ROOT, 'shared/chaos-core.mjs'), 'utf8');
 
-function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, terminalVersion, seleniumVersion, playwrightVersion, appiumVersion}) {
+function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, terminalVersion, seleniumVersion, playwrightVersion, appiumVersion, javaTag = 'jdk.version'}) {
   return async (url) => {
     const u = String(url);
     if (u.includes('maven-metadata.xml')) {
@@ -17,7 +18,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
     }
     if (u.includes('raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml')) {
       return new Response(
-        `<project><properties><java.version>${javaVersion}</java.version><selenium.version>${seleniumVersion}</selenium.version><playwright.version>${playwrightVersion}</playwright.version><appium.version>${appiumVersion}</appium.version></properties></project>`,
+        `<project><properties><${javaTag}>${javaVersion}</${javaTag}><selenium.version>${seleniumVersion}</selenium.version><playwright.version>${playwrightVersion}</playwright.version><appium.version>${appiumVersion}</appium.version></properties></project>`,
         {status: 200},
       );
     }
@@ -40,6 +41,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
     currentReleases,
     currentSignals,
     currentGeneratorCore,
+    currentChaosCore,
     fetchImpl: mockUpstreamFetch(currentSignals),
     log: () => {},
   });
@@ -47,28 +49,48 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.deepEqual(plan.changedFiles, []);
 }
 
-// 2. Detects upstream release bump cleanly.
+// 2. Detects upstream release, <jdk.version>, driver, and Chaos prompt bumps cleanly.
 {
   const plan = await planReleaseSync({
     currentReleases,
     currentSignals,
     currentGeneratorCore,
+    currentChaosCore,
     fetchImpl: mockUpstreamFetch({
       ...currentSignals,
       engineVersion: '10.4.20261224',
+      javaVersion: '26',
       seleniumVersion: '4.56.0',
+      playwrightVersion: '1.67.0',
+      appiumVersion: '11.2.0',
+      javaTag: 'jdk.version',
     }),
     log: () => {},
   });
   assert.equal(plan.changed, true);
   assert.equal(plan.nextReleases.engineVersion, '10.4.20261224');
+  assert.equal(plan.nextReleases.javaVersion, '26');
+  assert.equal(plan.nextSignals.javaVersion, '26');
   assert.equal(plan.nextSignals.seleniumVersion, '4.56.0');
+  assert.equal(plan.nextSignals.playwrightVersion, '1.67.0');
+  assert.equal(plan.nextSignals.appiumVersion, '11.2.0');
   assert.deepEqual(
     plan.changedFiles.map((f) => f.path),
-    ['src/data/releases.json', 'src/data/project-signals.json', 'shared/project-generator-core.mjs'],
+    ['src/data/releases.json', 'src/data/project-signals.json', 'shared/project-generator-core.mjs', 'shared/chaos-core.mjs'],
   );
   const coreFile = plan.changedFiles.find((f) => f.path === 'shared/project-generator-core.mjs');
   assert.ok(coreFile.content.includes("export const DEFAULT_SHAFT_VERSION = '10.4.20261224';"));
+  assert.ok(coreFile.content.includes("export const DEFAULT_JAVA_VERSION = '26';"));
+  assert.ok(
+    coreFile.content.includes(`export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209', '10.3.20260915'];`),
+    'SUPPORTED_SHAFT_VERSIONS must prepend the previous default without dropping prior entries',
+  );
+  const chaosFile = plan.changedFiles.find((f) => f.path === 'shared/chaos-core.mjs');
+  assert.ok(chaosFile.content.includes('shaft-bom:10.4.20261224'));
+  assert.ok(chaosFile.content.includes('Unified Java 26 & agentic E2E'));
+  assert.ok(chaosFile.content.includes('Selenium 4.56.0 BiDi'));
+  assert.ok(chaosFile.content.includes('Playwright 1.67.0)'));
+  assert.ok(chaosFile.content.includes('Appium 11.2.0 /'));
 }
 
 console.log('Release sync contract tests passed.');

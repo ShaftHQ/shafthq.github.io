@@ -1,3 +1,5 @@
+import releases from './releases.json';
+
 export type HomepageFaq = {
   question: string;
   /** Plain text for FAQPage JSON-LD and visible FAQ body (must stay byte-identical). */
@@ -56,7 +58,7 @@ export function getPortalFaqs(signals: PortalSignalFaqInput): HomepageFaq[] {
  * Backward-compatible SHAFT FAQ helper preserved for callers and SEO contract tests.
  */
 export function getHomepageFaqs(javaVersion: string): HomepageFaq[] {
-  return getPortalFaqs({engineVersion: '10.4.20261217', javaVersion: javaVersion || '25'});
+  return getPortalFaqs({engineVersion: releases.engineVersion, javaVersion: javaVersion || releases.javaVersion});
 }
 
 export function homepageFaqPageJsonLd(faqs: HomepageFaq[]) {

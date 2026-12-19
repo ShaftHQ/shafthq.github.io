@@ -13,6 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RELEASES_PATH = path.join(ROOT, 'src', 'data', 'releases.json');
 const SIGNALS_PATH = path.join(ROOT, 'src', 'data', 'project-signals.json');
 const GENERATOR_CORE_PATH = path.join(ROOT, 'shared', 'project-generator-core.mjs');
+const CHAOS_CORE_PATH = path.join(ROOT, 'shared', 'chaos-core.mjs');
 const SHAFT_POM_URL = 'https://raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml';
 
 async function fetchJavaVersionFromPom(fetchImpl, fallback) {
@@ -23,7 +24,8 @@ async function fetchJavaVersionFromPom(fetchImpl, fallback) {
     });
     if (!res.ok) return fallback;
     const pom = await res.text();
-    const raw = pom.match(/<java\.version>([^<]+)<\/java\.version>/)?.[1]?.trim()
+    const raw = pom.match(/<jdk\.version>([^<]+)<\/jdk\.version>/)?.[1]?.trim()
+      || pom.match(/<java\.version>([^<]+)<\/java\.version>/)?.[1]?.trim()
       || pom.match(/<maven\.compiler\.release>([^<]+)<\/maven\.compiler\.release>/)?.[1]?.trim();
     return validJava(raw) ? raw : fallback;
   } catch {
@@ -35,6 +37,7 @@ export async function planReleaseSync({
   currentReleases,
   currentSignals,
   currentGeneratorCore,
+  currentChaosCore,
   fetchImpl = fetch,
   token = process.env.GITHUB_TOKEN,
   chaosSkills,
@@ -72,7 +75,8 @@ export async function planReleaseSync({
   }
 
   if (typeof currentGeneratorCore === 'string') {
-    const afterGeneratorCore = currentGeneratorCore
+    const prevDefault = currentGeneratorCore.match(/export const DEFAULT_SHAFT_VERSION = '([^']+)';/)?.[1];
+    let afterGeneratorCore = currentGeneratorCore
       .replace(
         /export const DEFAULT_SHAFT_VERSION = '[^']+';/,
         `export const DEFAULT_SHAFT_VERSION = '${signals.engineVersion}';`,
@@ -81,8 +85,41 @@ export async function planReleaseSync({
         /export const DEFAULT_JAVA_VERSION = '[^']+';/,
         `export const DEFAULT_JAVA_VERSION = '${resolvedJava}';`,
       );
+    if (prevDefault && prevDefault !== signals.engineVersion) {
+      afterGeneratorCore = afterGeneratorCore.replace(
+        /export const SUPPORTED_SHAFT_VERSIONS = \[DEFAULT_SHAFT_VERSION(?:, ([^\]]*))?\];/,
+        (_match, rest = '') => {
+          const existing = [...rest.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          const prior = [prevDefault, ...existing].filter(
+            (v, i, arr) => v && v !== signals.engineVersion && arr.indexOf(v) === i,
+          );
+          const tail = prior.map((v) => `'${v}'`).join(', ');
+          return tail
+            ? `export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, ${tail}];`
+            : 'export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION];';
+        },
+      );
+    }
     if (afterGeneratorCore !== currentGeneratorCore) {
       changedFiles.push({path: 'shared/project-generator-core.mjs', content: afterGeneratorCore});
+    }
+  }
+
+  if (typeof currentChaosCore === 'string') {
+    let afterChaosCore = currentChaosCore
+      .replace(/io\.github\.shafthq:shaft-bom:[^)\s]+/, `io.github.shafthq:shaft-bom:${signals.engineVersion}`)
+      .replace(/Unified Java \d+ & agentic E2E/, `Unified Java ${resolvedJava} & agentic E2E`);
+    if (signals.seleniumVersion) {
+      afterChaosCore = afterChaosCore.replace(/Selenium [\d.]+ BiDi/, `Selenium ${signals.seleniumVersion} BiDi`);
+    }
+    if (signals.playwrightVersion) {
+      afterChaosCore = afterChaosCore.replace(/Playwright [\d.]+\)/, `Playwright ${signals.playwrightVersion})`);
+    }
+    if (signals.appiumVersion) {
+      afterChaosCore = afterChaosCore.replace(/Appium [\d.]+ \//, `Appium ${signals.appiumVersion} /`);
+    }
+    if (afterChaosCore !== currentChaosCore) {
+      changedFiles.push({path: 'shared/chaos-core.mjs', content: afterChaosCore});
     }
   }
 
@@ -102,8 +139,9 @@ async function main() {
   const currentReleases = JSON.parse(await readFile(RELEASES_PATH, 'utf8'));
   const currentSignals = JSON.parse(await readFile(SIGNALS_PATH, 'utf8'));
   const currentGeneratorCore = await readFile(GENERATOR_CORE_PATH, 'utf8');
+  const currentChaosCore = await readFile(CHAOS_CORE_PATH, 'utf8');
 
-  const plan = await planReleaseSync({currentReleases, currentSignals, currentGeneratorCore});
+  const plan = await planReleaseSync({currentReleases, currentSignals, currentGeneratorCore, currentChaosCore});
 
   if (!plan.changed) {
     console.log(`release-sync: up to date (SHAFT ${plan.nextReleases.engineVersion}, Java ${plan.nextReleases.javaVersion}).`);
