@@ -13,7 +13,7 @@ export const chaosEngineFaqs: ChaosEngineFaq[] = [
     lang: 'en',
     question: 'What is ChaosEngine?',
     answerText:
-      'ChaosEngine is an MIT-licensed provider-neutral portable Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and verified local tooling so Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode share the same research-before-edit loop, hooks, and health checks. It lives in AutomatestHQ/chaos-engine and is documented at https://docs.automatest.org/chaos/. ChaosEngine is not The Chaos Engine, the 1993 Bitmap Brothers video game, and it is not chaos-engineering or fault-injection tooling.',
+      'ChaosEngine is an MIT-licensed provider-neutral portable Python 3.14 engineering harness for coding agents. It installs canonical skills, host adapters, and verified local tooling across 10 AI hosts (8 hook-integrated: Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode; plus instruction-only Grok-Bot and OpenBot) so they share the same research-before-edit loop, hooks, and health checks. It lives in AutomatestHQ/chaos-engine and is documented at https://docs.automatest.org/chaos/. ChaosEngine is not The Chaos Engine, the 1993 Bitmap Brothers video game, and it is not chaos-engineering or fault-injection tooling.',
   },
   {
     id: 'en-free',
@@ -49,7 +49,7 @@ export const chaosEngineFaqs: ChaosEngineFaq[] = [
     rtl: true,
     question: 'ما هو ChaosEngine؟',
     answerText:
-      'ChaosEngine عقد عمل محمول ومحايد للمزوّد لوكلاء البرمجة بترخيص MIT في مستودع AutomatestHQ/chaos-engine. بيثبّت المهارات الأساسية ومحولات المستضيفين وأدوات السياق المحلية عشان Claude Code وCodex وGemini وGrok وGitHub Copilot يشتغلوا بنفس حلقة البحث-قبل-التعديل والـ hooks وفحوصات الصحة. الدليل على https://docs.automatest.org/chaos/ والصفحة العربية على https://www.automatest.org/chaosengine. ChaosEngine مش لعبة The Chaos Engine بتاعت Bitmap Brothers سنة 1993، ومش أداة chaos engineering أو fault injection.',
+      'ChaosEngine عقد عمل محمول ومحايد للمزوّد لوكلاء البرمجة بترخيص MIT في مستودع AutomatestHQ/chaos-engine. بيثبّت المهارات الأساسية ومحولات المستضيفين وأدوات السياق المحلية عبر 10 مستضيفين (8 مع hooks: Claude Code وCodex وGemini CLI وGrok وGitHub Copilot وCursor وAntigravity وOpenCode، بالإضافة إلى Grok-Bot وOpenBot بالتعليمات فقط) عشان يشتغلوا بنفس حلقة البحث-قبل-التعديل والـ hooks وفحوصات الصحة. الدليل على https://docs.automatest.org/chaos/ والصفحة العربية على https://www.automatest.org/chaosengine. ChaosEngine مش لعبة The Chaos Engine بتاعت Bitmap Brothers سنة 1993، ومش أداة chaos engineering أو fault injection.',
   },
   {
     id: 'ar-free',
@@ -65,6 +65,6 @@ export const chaosEngineFaqs: ChaosEngineFaq[] = [
     rtl: true,
     question: 'مين عمل ChaosEngine؟',
     answerText:
-      'ChaosEngine من عمل Mohab Mohie مع ShaftHQ في مستودع https://github.com/AutomatestHQ/chaos-engine.',
+      'ChaosEngine من عمل Mohab Mohie مع Automatest في مستودع https://github.com/AutomatestHQ/chaos-engine.',
   },
 ];

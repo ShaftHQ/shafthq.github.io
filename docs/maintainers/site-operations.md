@@ -12,7 +12,7 @@ tags: [maintainers, docusaurus, cloudflare-workers, github-pages]
 The Docusaurus repository is the canonical source for SHAFT product,
 architecture, usage, migration, and maintainer documentation. The canonical
 public URL is
-[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` preserved under Option A).
+[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` returning HTTP 301 to `https://docs.automatest.org/`).
 
 GitHub Pages publishes the public guide for users. Cloudflare Workers hosts the
 `/api/gemini-proxy` and stateless multi-provider `/api/llm-proxy` backend APIs

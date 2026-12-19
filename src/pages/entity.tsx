@@ -3,14 +3,14 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import projectSignals from '@site/src/data/project-signals.json';
-import {getHomepageFaqs} from '@site/src/data/homepage-faqs';
+import {getPortalFaqs} from '@site/src/data/homepage-faqs';
 
 /**
  * GEO entity facts page for SHAFT Engine (SEO/AEO/GEO pilot2).
- * Star/release numbers prefer live badges; committed signals shown with as-of label only as fallback.
+ * Star/release numbers prefer live badges; committed signals shown as fallback baseline.
  */
 export default function EntityPage(): JSX.Element {
-  const faqs = getHomepageFaqs(projectSignals.javaVersion);
+  const faqs = getPortalFaqs(projectSignals);
   return (
     <Layout
       title="SHAFT Engine entity facts"
@@ -41,10 +41,10 @@ export default function EntityPage(): JSX.Element {
             </tr>
             <tr>
               <td>Organization</td>
-              <td>ShaftHQ</td>
+              <td>Automatest (AutomatestHQ)</td>
               <td>
                 <a href="https://github.com/AutomatestHQ" target="_blank" rel="noreferrer">
-                  https://github.com/ShaftHQ
+                  https://github.com/AutomatestHQ
                 </a>
               </td>
             </tr>
@@ -92,7 +92,7 @@ export default function EntityPage(): JSX.Element {
                   GitHub stargazers badge
                 </a>
                 {' '}
-                (committed baseline {projectSignals.stars.toLocaleString('en-US')} as of 2026-10-31 Africa/Cairo)
+                (committed baseline {projectSignals.stars.toLocaleString('en-US')}; live badge preferred)
               </td>
               <td>GitHub API</td>
             </tr>
@@ -103,7 +103,7 @@ export default function EntityPage(): JSX.Element {
                   Releases
                 </a>
                 {' '}
-                (committed baseline {projectSignals.engineVersion} as of 2026-10-31 Africa/Cairo)
+                (committed baseline {projectSignals.engineVersion}; live release preferred)
               </td>
               <td>GitHub Releases / Maven Central</td>
             </tr>
