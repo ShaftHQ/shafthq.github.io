@@ -1454,3 +1454,99 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     });
   }
 });
+
+test('static/_headers Content-Security-Policy loads homepage and opens ChaosDock with zero CSP violations', async ({page}) => {
+  const headersRaw = fs.readFileSync(path.join(__dirname, '../../static/_headers'), 'utf8');
+  const cspLine = headersRaw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l.toLowerCase().startsWith('content-security-policy:'));
+  expect(cspLine, 'static/_headers must declare Content-Security-Policy').toBeTruthy();
+  const cspValue = cspLine.slice(cspLine.indexOf(':') + 1).trim();
+
+  const cspViolations = [];
+  const {CHAOS_GIS_ENDPOINTS, deriveGeminiProxyUrl} = await import('../../shared/chaos-core.mjs');
+  const docusaurusConfigText = fs.readFileSync(path.join(__dirname, '../../docusaurus.config.js'), 'utf8');
+  const llmProxyUrl = docusaurusConfigText.match(/https:\/\/[a-z0-9.-]+\.workers\.dev\/api\/llm-proxy/i)?.[0];
+  expect(llmProxyUrl, 'docusaurus.config.js must configure Chaos LLM proxy URL').toBeTruthy();
+  const geminiProxyUrl = deriveGeminiProxyUrl(llmProxyUrl, '');
+  const geminiApiBase = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.endsWith('/v1beta'));
+  expect(geminiApiBase, 'CHAOS_GIS_ENDPOINTS.connect must include /v1beta base').toBeTruthy();
+  const cspConnectTargets = [
+    ...CHAOS_GIS_ENDPOINTS.connect.map((u) =>
+      u === geminiApiBase ? `${u}/models?pageSize=100` : u,
+    ),
+    `${geminiApiBase}/models/gemini-2.5-flash:streamGenerateContent?alt=sse`,
+    geminiProxyUrl,
+    llmProxyUrl,
+  ];
+  const allowedHosts = new Set(cspConnectTargets.map((u) => new URL(u).hostname));
+
+  await page.route('**/*', async (route) => {
+    const reqUrl = route.request().url();
+    if (!reqUrl.startsWith('http://127.0.0.1:') && !reqUrl.startsWith('http://localhost:')) {
+      if (allowedHosts.has(new URL(reqUrl).hostname)) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: {'access-control-allow-origin': '*'},
+          body: '{}',
+        });
+        return;
+      }
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    const contentType = response.headers()['content-type'] || '';
+    if (contentType.includes('text/html')) {
+      await route.fulfill({
+        response,
+        headers: {
+          ...response.headers(),
+          'content-security-policy': cspValue,
+        },
+      });
+      return;
+    }
+    await route.fulfill({response});
+  });
+
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (ev) => {
+      window.__cspViolations.push(`${ev.violatedDirective}:${ev.blockedURI}`);
+    });
+  });
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && /content security policy/i.test(msg.text())) {
+      cspViolations.push(msg.text());
+    }
+  });
+
+  await page.goto('/', {waitUntil: 'domcontentloaded'});
+  await expect(page.locator('h1').first()).toBeVisible();
+  const launcher = page.locator('button[title*="Ask Chaos"]');
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  const fetchResults = await page.evaluate(async (targets) => {
+    const out = [];
+    for (const url of targets) {
+      try {
+        const res = await fetch(url);
+        out.push(`${url}:${res.status}`);
+      } catch (err) {
+        out.push(`${url}:BLOCKED:${err.message}`);
+      }
+    }
+    return out;
+  }, cspConnectTargets);
+  for (const line of fetchResults) {
+    expect(line).toMatch(/:200$/);
+  }
+
+  const domViolations = await page.evaluate(() => window.__cspViolations || []);
+  expect([...domViolations, ...cspViolations]).toEqual([]);
+});

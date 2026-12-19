@@ -1632,6 +1632,161 @@ try {
   } finally {
     globalThis.setTimeout = origSetTimeoutEmit;
   }
+
+  // 20. Non-ASSETS loadIndex caches for INDEX_CACHE_TTL_MS, dedupes concurrent refreshes, refreshes after expiry, and falls back to stale cache on error
+  {
+    const { default: ttlWorker } = await import(`../worker/index.js?ttl-test=${Date.now()}`);
+    const origNow = Date.now;
+    let fakeNow = 1_800_000_000_000;
+    let indexFetchCount = 0;
+    let indexMode = 'v1';
+    let releaseSlowFetch;
+    Date.now = () => fakeNow;
+    try {
+      globalThis.fetch = async (url) => {
+        const u = String(url);
+        if (u.includes('/chaos-index.json')) {
+          indexFetchCount += 1;
+          if (indexMode === 'v1') {
+            return Response.json({
+              schemaVersion: '2.0.0',
+              chunks: [{
+                id: 'c-v1',
+                product: 'shaft_engine',
+                surface: 'web',
+                status: 'current',
+                title: 'V1 Index',
+                heading: 'Overview',
+                route: '/shaft/',
+                anchor: 'overview',
+                mdUrl: '/md/shaft/index.md',
+                keywords: ['alpha', 'marker'],
+                text: 'SHAFT index version alpha marker',
+              }],
+            });
+          }
+          if (indexMode === 'v2-slow') {
+            await new Promise((resolve) => { releaseSlowFetch = resolve; });
+            return Response.json({
+              schemaVersion: '2.0.0',
+              chunks: [{
+                id: 'c-v2',
+                product: 'shaft_engine',
+                surface: 'web',
+                status: 'current',
+                title: 'V2 Index',
+                heading: 'Overview',
+                route: '/shaft/',
+                anchor: 'overview',
+                mdUrl: '/md/shaft/index.md',
+                keywords: ['beta', 'marker'],
+                text: 'SHAFT index version beta marker',
+              }],
+            });
+          }
+          if (indexMode === 'v3') {
+            return Response.json({
+              schemaVersion: '2.0.0',
+              chunks: [{
+                id: 'c-v3',
+                product: 'shaft_engine',
+                surface: 'web',
+                status: 'current',
+                title: 'V3 Index',
+                heading: 'Overview',
+                route: '/shaft/',
+                anchor: 'overview',
+                mdUrl: '/md/shaft/index.md',
+                keywords: ['gamma', 'marker'],
+                text: 'SHAFT index version gamma marker',
+              }],
+            });
+          }
+          return new Response('upstream unavailable', { status: 503 });
+        }
+        if (u.startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+          return Response.json({ aud: clientA, azp: clientA, sub: 'u-ttl', expires_in: '3599' });
+        }
+        const enc = new TextEncoder();
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(enc.encode(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok [S1]' }] } }] })}\n\n`));
+              controller.close();
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+        );
+      };
+
+      const askTtl = (ip, question) =>
+        ttlWorker.fetch(
+          new Request('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy', {
+            method: 'POST',
+            headers: {
+              Origin: 'https://docs.automatest.org',
+              'Content-Type': 'application/json',
+              'CF-Connecting-IP': ip,
+              Authorization: 'Bearer tok-ttl',
+            },
+            body: JSON.stringify({ message: question, history: [], currentRoute: '/shaft/', productScope: 'shaft_engine' }),
+          }),
+          { GOOGLE_OAUTH_CLIENT_ID: clientA, GEMINI_API_KEY: 'test-ttl-key' },
+        );
+
+      const r1 = await askTtl('198.51.100.60', 'alpha marker');
+      const t1 = await r1.text();
+      if (r1.status !== 200 || indexFetchCount !== 1 || !t1.includes('V1 Index')) {
+        throw new Error(`Expected initial non-ASSETS loadIndex to fetch v1 once, got status=${r1.status}, count=${indexFetchCount}, body=${t1}`);
+      }
+
+      // Within TTL: reuses cached index without another upstream fetch
+      fakeNow += 9 * 60_000;
+      const r2 = await askTtl('198.51.100.61', 'alpha marker');
+      await r2.text();
+      if (r2.status !== 200 || indexFetchCount !== 1) {
+        throw new Error(`Expected cachedIndex hit inside TTL, got status=${r2.status}, count=${indexFetchCount}`);
+      }
+
+      // Past TTL: concurrent requests share one in-flight refresh and update to v2
+      fakeNow += 2 * 60_000;
+      indexMode = 'v2-slow';
+      const p3 = askTtl('198.51.100.62', 'beta marker');
+      const p4 = askTtl('198.51.100.63', 'beta marker');
+      for (let i = 0; i < 50 && !releaseSlowFetch; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      if (!releaseSlowFetch || indexFetchCount !== 2) {
+        throw new Error(`Expected single deduped refresh fetch on concurrent expiry, got count=${indexFetchCount}, started=${Boolean(releaseSlowFetch)}`);
+      }
+      releaseSlowFetch();
+      const [r3, r4] = await Promise.all([p3, p4]);
+      const [t3, t4] = await Promise.all([r3.text(), r4.text()]);
+      if (r3.status !== 200 || r4.status !== 200 || !t3.includes('V2 Index') || !t4.includes('V2 Index')) {
+        throw new Error(`Expected refreshed v2 index for concurrent callers, got ${r3.status}/${r4.status}`);
+      }
+
+      // Past TTL again + upstream 503: falls back cleanly to stale v2 cached payload
+      fakeNow += 11 * 60_000;
+      indexMode = 'error';
+      const r5 = await askTtl('198.51.100.64', 'beta marker');
+      const t5 = await r5.text();
+      if (r5.status !== 200 || !t5.includes('V2 Index') || indexFetchCount <= 2) {
+        throw new Error(`Expected stale-on-error fallback to v2 after TTL expiry, got status=${r5.status}, count=${indexFetchCount}, body=${t5}`);
+      }
+
+      // Immediately after failed refresh (same fakeNow): cachedIndexFetchedAt must NOT have advanced, so next call retries and gets v3
+      const afterErrCount = indexFetchCount;
+      indexMode = 'v3';
+      const r6 = await askTtl('198.51.100.65', 'gamma marker');
+      const t6 = await r6.text();
+      if (r6.status !== 200 || !t6.includes('V3 Index') || indexFetchCount !== afterErrCount + 1) {
+        throw new Error(`Expected immediate retry without advancing cachedIndexFetchedAt, got status=${r6.status}, count=${indexFetchCount} (was ${afterErrCount}), body=${t6}`);
+      }
+    } finally {
+      Date.now = origNow;
+    }
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }

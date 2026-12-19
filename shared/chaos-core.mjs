@@ -958,6 +958,16 @@ export function dedupeTurnSources(text, sources = []) {
   return unique;
 }
 
+export function deriveGeminiProxyUrl(proxyUrl, fallbackUrl) {
+  try {
+    const parsed = new URL(String(proxyUrl || '').trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallbackUrl;
+    return new URL('/api/gemini-proxy', parsed.origin).toString();
+  } catch {
+    return fallbackUrl;
+  }
+}
+
 export const CHAOS_GIS_ENDPOINTS = Object.freeze({
   script: ['https://accounts.google.com/gsi/client'],
   connect: [
@@ -981,7 +991,7 @@ function cspSourceAllowsUrl(sources, targetUrl) {
     if (token === '*' || token === 'https:' || token === targetOrigin || token === `${targetOrigin}/`) {
       return true;
     }
-    if (targetHref.startsWith(token) && (token.endsWith('/') || targetHref.length === token.length || targetHref[token.length] === '/')) {
+    if (targetHref.startsWith(token) && (token.endsWith('/') || targetHref.length === token.length)) {
       return true;
     }
     const wildcard = token.match(/^(?:https:\/\/)?\*\.([a-z0-9.-]+)$/);
@@ -1016,10 +1026,13 @@ export function validateCspAllowsChaosGis(policyText) {
   const connectSrc = directives.get('connect-src') || defaultSrc;
   const frameSrc = directives.get('frame-src') || directives.get('child-src') || defaultSrc;
 
+  const connectProbeUrls = CHAOS_GIS_ENDPOINTS.connect.flatMap((url) =>
+    url.endsWith('/v1beta') ? [`${url}/models`, `${url}/models/probe:streamGenerateContent`] : [url],
+  );
   const missing = [];
   const checks = [
     ['script-src', scriptSrc, CHAOS_GIS_ENDPOINTS.script],
-    ['connect-src', connectSrc, CHAOS_GIS_ENDPOINTS.connect],
+    ['connect-src', connectSrc, connectProbeUrls],
     ['frame-src', frameSrc, CHAOS_GIS_ENDPOINTS.frame],
   ];
 

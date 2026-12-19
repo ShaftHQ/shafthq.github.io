@@ -288,14 +288,27 @@ const cspSourcesToCheck = [
   ['worker/index.js', workerText],
 ];
 const headersFile = path.join(repoRoot, 'static', '_headers');
-if (fs.existsSync(headersFile)) {
-  cspSourcesToCheck.push(['static/_headers', fs.readFileSync(headersFile, 'utf8')]);
-}
+assert.ok(fs.existsSync(headersFile), 'static/_headers must exist for Cloudflare mirror security headers');
+cspSourcesToCheck.push(['static/_headers', fs.readFileSync(headersFile, 'utf8')]);
 
 (async () => {
   const { validateCspAllowsChaosGis } = await import('../shared/chaos-core.mjs');
   for (const [label, source] of cspSourcesToCheck) {
-    const matches = source.matchAll(/Content-Security-Policy[^"'`\n]*["'`]([^"'`]+)["'`]|Content-Security-Policy\s*:\s*([^\r\n]+)/gi);
+    if (label === 'static/_headers') {
+      const headerMatches = [...source.matchAll(/^\s*Content-Security-Policy\s*:\s*([^\r\n]+)/gim)];
+      assert.ok(headerMatches.length > 0, 'static/_headers must declare at least one Content-Security-Policy header');
+      for (const headerMatch of headerMatches) {
+        const policy = headerMatch[1].trim();
+        assert.ok(policy.includes('default-src'), 'static/_headers CSP capture must not truncate at quotes');
+        const validation = validateCspAllowsChaosGis(policy);
+        assert.ok(
+          validation.ok,
+          `${label} Content-Security-Policy blocks ChaosDock GIS origins: ${JSON.stringify(validation.missing)}`,
+        );
+      }
+      continue;
+    }
+    const matches = source.matchAll(/Content-Security-Policy\s*:\s*([^\r\n]+)|Content-Security-Policy[^"'`\n]*["'`]([^"'`]+)["'`]/gi);
     for (const match of matches) {
       const policy = (match[1] || match[2] || '').trim();
       const validation = validateCspAllowsChaosGis(policy);

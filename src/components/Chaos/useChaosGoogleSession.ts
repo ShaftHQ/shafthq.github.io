@@ -3,6 +3,7 @@ import {
   CHAOS_GIS_ENDPOINTS,
   buildChaosHistory,
   buildUserGeminiPayload,
+  deriveGeminiProxyUrl,
   extractGeminiSseError,
   extractNonThoughtTextFromCandidate,
   filterAndRankAvailableModels,
@@ -237,9 +238,7 @@ export function useChaosGoogleSession(opts: {
 }) {
   const { configuredClientId, configuredQuotaMode, chaosIndexUrl, pathname, scope } = opts;
   const effectiveProxyUrl = (opts.llmProxyUrl || DEFAULT_LLM_PROXY_URL).trim();
-  const effectiveGeminiProxyUrl = effectiveProxyUrl.includes('/api/llm-proxy')
-    ? effectiveProxyUrl.replace('/api/llm-proxy', '/api/gemini-proxy')
-    : DEFAULT_GEMINI_PROXY_URL;
+  const effectiveGeminiProxyUrl = deriveGeminiProxyUrl(effectiveProxyUrl, DEFAULT_GEMINI_PROXY_URL);
 
   const [provider, setProviderState] = useState<ChaosProvider>('gemini');
   const [geminiAuthMode, setGeminiAuthMode] = useState<'none' | 'oauth' | 'apikey'>('none');
