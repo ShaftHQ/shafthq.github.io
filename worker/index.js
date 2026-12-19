@@ -22,6 +22,7 @@ const ALLOWED_PROD_ORIGINS = new Set([
 const RETRYABLE_GEMINI_STATUSES = new Set([400, 403, 404, 408, 429, 500, 502, 503, 504]);
 const AUTH_TIMEOUT_MS = 5_000;
 const GEMINI_ATTEMPT_TIMEOUT_MS = 12_000;
+const MAX_REQUEST_BODY_BYTES = 262_144;
 const SHARED_GEMINI_ALL_LIMITED_MSG =
   'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.';
 const RATE_WINDOW_MS = 60_000;
@@ -159,9 +160,39 @@ function preflightOriginAndRateLimit(request, env, headers) {
 }
 
 async function parseAndValidateJson(request, headers, validator) {
+  const contentLengthHeader = request.headers.get('Content-Length');
+  if (contentLengthHeader !== null && /^\d+$/.test(contentLengthHeader.trim())) {
+    if (Number(contentLengthHeader.trim()) > MAX_REQUEST_BODY_BYTES) {
+      await request.body?.cancel().catch(() => {});
+      return { response: jsonApiResponse({ error: 'Request body too large.' }, 413, headers) };
+    }
+  }
+  let rawText = '';
+  if (request.body) {
+    const reader = request.body.getReader();
+    const decoder = new TextDecoder();
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > MAX_REQUEST_BODY_BYTES) {
+          void reader.cancel().catch(() => {});
+          return { response: jsonApiResponse({ error: 'Request body too large.' }, 413, headers) };
+        }
+        rawText += decoder.decode(value, { stream: true });
+      }
+      rawText += decoder.decode();
+    } catch {
+      return { response: jsonApiResponse({ error: 'Malformed JSON body.' }, 400, headers) };
+    } finally {
+      reader.releaseLock();
+    }
+  }
   let rawBody;
   try {
-    rawBody = await request.json();
+    rawBody = JSON.parse(rawText);
   } catch {
     return { response: jsonApiResponse({ error: 'Malformed JSON body.' }, 400, headers) };
   }
@@ -175,9 +206,11 @@ async function parseAndValidateJson(request, headers, validator) {
 function createSseStreamResponse({ headers, startPayload, sources, processLine, upstreamBody }) {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
+  const reader = upstreamBody.getReader();
   let fullAnswer = '';
   let sseBuffer = '';
   let sentErrorEvent = false;
+  let clientCancelled = false;
   let streamErrored = false;
 
   const helpers = {
@@ -202,24 +235,25 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       );
     },
     transform(chunk, controller) {
-      if (sentErrorEvent) return;
+      if (sentErrorEvent || clientCancelled) return;
       sseBuffer += decoder.decode(chunk, { stream: true });
       const lines = sseBuffer.split('\n');
       sseBuffer = lines.pop() || '';
       for (const line of lines) {
-        if (sentErrorEvent) return;
+        if (sentErrorEvent || clientCancelled) return;
         processLine(line.trim(), controller, helpers);
       }
     },
     flush(controller) {
+      if (clientCancelled) return;
       sseBuffer += decoder.decode();
       if (!sentErrorEvent && sseBuffer.trim()) {
         for (const line of sseBuffer.split('\n')) {
-          if (sentErrorEvent) return;
+          if (sentErrorEvent || clientCancelled) return;
           processLine(line.trim(), controller, helpers);
         }
       }
-      if (sentErrorEvent) return;
+      if (sentErrorEvent || clientCancelled) return;
       if (streamErrored) {
         controller.enqueue(
           encoder.encode('event: error\ndata: {"error":"Upstream stream interrupted. Please retry."}\n\n'),
@@ -236,32 +270,44 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
         ),
       );
     },
+    cancel() {
+      clientCancelled = true;
+      void reader.cancel().catch(() => {});
+    },
   });
 
   (async () => {
-    const reader = upstreamBody.getReader();
     const writer = stream.writable.getWriter();
     let readerDone = false;
     try {
-      while (!sentErrorEvent) {
+      while (!sentErrorEvent && !clientCancelled) {
         const { value, done } = await reader.read();
         if (done) {
           readerDone = true;
           break;
         }
-        if (sentErrorEvent) break;
-        if (value) await writer.write(value);
+        if (sentErrorEvent || clientCancelled) break;
+        if (value) {
+          try {
+            await writer.write(value);
+          } catch {
+            clientCancelled = true;
+            break;
+          }
+        }
       }
     } catch {
-      streamErrored = true;
+      if (!clientCancelled) streamErrored = true;
     } finally {
       if (!readerDone) {
         void reader.cancel().catch(() => {});
       }
-      try {
-        await writer.close();
-      } catch {
-        /* writable already closed */
+      if (!clientCancelled) {
+        try {
+          await writer.close();
+        } catch {
+          /* writable already closed */
+        }
       }
     }
   })();
@@ -332,8 +378,54 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
   }
 }
 
-async function verifyGoogleIdentity(bearerAuth) {
+function getAllowedOAuthClientIds(env) {
+  return new Set(
+    String(env?.GOOGLE_OAUTH_CLIENT_ID || '')
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  );
+}
+
+async function verifyGoogleIdentity(bearerAuth, env) {
+  const rawToken = String(bearerAuth || '').replace(/^Bearer\s+/i, '').trim();
+  if (!rawToken) return null;
+  const allowedClientIds = getAllowedOAuthClientIds(env);
   try {
+    if (allowedClientIds.size > 0) {
+      const tokenInfoRes = await fetchWithTimeout(
+        'https://oauth2.googleapis.com/tokeninfo',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ access_token: rawToken }),
+        },
+        AUTH_TIMEOUT_MS,
+      );
+      if (!tokenInfoRes.ok) {
+        await tokenInfoRes.body?.cancel().catch(() => {});
+        return null;
+      }
+      const tokenInfo = await tokenInfoRes.json().catch(() => null);
+      if (!tokenInfo || typeof tokenInfo !== 'object') return null;
+      if (tokenInfo.expires_in !== undefined) {
+        const expiresIn = Number(tokenInfo.expires_in);
+        if (!Number.isFinite(expiresIn) || expiresIn <= 0) return null;
+      }
+      const aud = typeof tokenInfo.aud === 'string' ? tokenInfo.aud.trim() : '';
+      const azp = typeof tokenInfo.azp === 'string' ? tokenInfo.azp.trim() : '';
+      if (!aud && !azp) return null;
+      if (aud && !allowedClientIds.has(aud)) return null;
+      if (azp && !allowedClientIds.has(azp)) return null;
+      const tokenSub = typeof tokenInfo.sub === 'string' ? tokenInfo.sub.trim() : '';
+      if (tokenSub) {
+        return {
+          sub: tokenSub,
+          email: typeof tokenInfo.email === 'string' ? tokenInfo.email : '',
+        };
+      }
+    }
+
     const res = await fetchWithTimeout(
       'https://openidconnect.googleapis.com/v1/userinfo',
       {
@@ -347,7 +439,8 @@ async function verifyGoogleIdentity(bearerAuth) {
       return null;
     }
     const info = await res.json().catch(() => null);
-    return info?.sub ? { sub: String(info.sub), email: String(info.email || '') } : null;
+    const sub = typeof info?.sub === 'string' ? info.sub.trim() : '';
+    return sub ? { sub, email: typeof info.email === 'string' ? info.email : '' } : null;
   } catch {
     return null;
   }
@@ -588,7 +681,7 @@ export default {
       }
 
       if (!useUserProjectBearer) {
-        const identity = await verifyGoogleIdentity(bearerAuth);
+        const identity = await verifyGoogleIdentity(bearerAuth, env);
         if (!identity) {
           return jsonApiResponse({ error: 'Invalid or expired Google sign-in token. Sign in again.' }, 401, headers);
         }

@@ -37,7 +37,14 @@ uploads `build/` through `[assets]`, and routes `/api/gemini-proxy` and
 `GOOGLE_OAUTH_QUOTA_MODE=user-project` in Cloudflare Workers Builds environment
 variables so the `shaft-engine` operational mirror builds with Google Sign-In
 enabled alongside GitHub Pages (never hardcode OAuth Client IDs in
-`wrangler.toml` or tracked source, and do not commit secrets).
+`wrangler.toml` or tracked source, and do not commit secrets). Also set
+`GOOGLE_OAUTH_CLIENT_ID` (single client ID or comma-separated allowlist) in the
+Cloudflare Worker **runtime** environment variables (not only Workers Builds
+build-time vars) so `verifyGoogleIdentity` enforces Google OAuth `aud`/`azp`
+matching against `oauth2.googleapis.com/tokeninfo` before spending the shared
+`GEMINI_API_KEY`. When unset in runtime env, the Worker falls back to
+`openidconnect.googleapis.com/v1/userinfo` identity checks (without `aud`/`azp`
+matching) so unconfigured deployments do not break sign-in.
 
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.
@@ -47,7 +54,7 @@ canonical public guide at `https://docs.automatest.org/`.
 `ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,
 **Grok**) grounded against `/chaos-index.json`:
 
-- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `openidconnect.googleapis.com/v1/userinfo`), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.
+- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `oauth2.googleapis.com/tokeninfo` `aud`/`azp` allowlist when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set, plus `openidconnect.googleapis.com/v1/userinfo` fallback when `sub` is absent or the runtime var is unset), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.
 - **OpenAI, Anthropic Claude, and xAI Grok**: Accept a user-supplied session API
   key (`sk-proj-...`, `sk-ant-...`, `xai-...`) held **exclusively in volatile
   JavaScript memory** (never persisted to `localStorage` or `sessionStorage`)
