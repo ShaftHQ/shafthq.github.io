@@ -39,6 +39,7 @@ module.exports = {
     'reference/installer-cli',
     'reference/runtime-tool-cli',
     'reference/hooks-and-lifecycle',
+    'reference/prompt-and-tool-surface',
     'reference/configuration-and-env',
     'reference/skills-catalog',
   ],

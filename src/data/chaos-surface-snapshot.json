@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "repository": "AutomatestHQ/chaos-engine",
+    "version": "1.20261218.7",
+    "pinnedCommit": "3f985e0d28d62974e9bb0148fec26dc13d6a89cd"
+  },
+  "hosts": [
+    "claude",
+    "codex",
+    "copilot",
+    "gemini",
+    "grok",
+    "opencode",
+    "cursor",
+    "grok-bot",
+    "openbot",
+    "antigravity"
+  ],
+  "hookHosts": [
+    "claude",
+    "codex",
+    "copilot",
+    "gemini",
+    "grok",
+    "opencode",
+    "cursor",
+    "antigravity"
+  ],
+  "lifecycleHooks": [
+    {
+      "event": "SessionStart",
+      "script": "entry_gate.py",
+      "matcherClass": "session",
+      "gateBehavior": "Allow + inject thin pointer contract, session nonce, and active pillars"
+    },
+    {
+      "event": "PreToolUse",
+      "script": "retrieve_justification.py",
+      "matcherClass": "preventive",
+      "gateBehavior": "Require bounded tool.py retrieve receipt before broad read or grep"
+    },
+    {
+      "event": "PreToolUse",
+      "script": "guard.py",
+      "matcherClass": "preventive",
+      "gateBehavior": "Hard block (exit 2 where host supports) on destructive deletes, hard resets, stash mutations, and secret leaks"
+    },
+    {
+      "event": "PreToolUse",
+      "script": "fast_path.py",
+      "matcherClass": "preventive",
+      "gateBehavior": "Fast-path bypass for read-only/low-risk calls under tight latency budgets"
+    },
+    {
+      "event": "PreToolUse",
+      "script": "read_dedupe.py",
+      "matcherClass": "preventive",
+      "gateBehavior": "Deduplicate repeated identical file reads inside one session"
+    },
+    {
+      "event": "PostToolUse",
+      "script": "reflection.py",
+      "matcherClass": "observational",
+      "gateBehavior": "Detect repeated failure fingerprints and force diagnostic pivots"
+    },
+    {
+      "event": "PostToolUse",
+      "script": "test_run_recorder.py",
+      "matcherClass": "observational",
+      "gateBehavior": "Record test command outcomes for downstream pre-done verification"
+    },
+    {
+      "event": "Stop",
+      "script": "continuation_gate.py",
+      "matcherClass": "session",
+      "gateBehavior": "Block premature completion when open plan steps or failing checks remain"
+    },
+    {
+      "event": "SubagentStop",
+      "script": "delegation_gate.py",
+      "matcherClass": "preventive",
+      "gateBehavior": "Enforce delegation ladder pillars and fresh-context adversarial review cap"
+    }
+  ],
+  "toolMatchers": {
+    "preventive": [
+      {
+        "category": "Subagent dispatch",
+        "policy": "Preventive + Observational",
+        "matchers": ["Task", "Agent", "spawn_agent", "spawn_subagent", "collaboration[.]spawn_agent", "task", "agent", "invoke_subagent"]
+      },
+      {
+        "category": "Shell and workflow execution",
+        "policy": "Preventive + Observational",
+        "matchers": ["Bash", "Shell", "PowerShell", "shell_command", "shellcommand", "exec_command", "execcommand", "functions[.]exec", "run_shell_command", "runshellcommand", "run_in_terminal", "runinterminal", "run_command", "runcommand", "run_terminal_command", "runterminalcommand", "run_workflow", "swarm"]
+      },
+      {
+        "category": "File creation and edits",
+        "policy": "Preventive + Observational",
+        "matchers": ["Write", "Edit", "StrReplace", "search_replace", "MultiEdit", "NotebookEdit", "apply_patch", "applypatch", "write_file", "writefile", "create_file", "createfile", "edit_file", "editfile", "replace", "replace_string_in_file", "replacestringinfile", "multi_replace_string_in_file", "multireplacestringinfile", "write_to_file", "writetofile", "replace_file_content", "replacefilecontent", "multi_replace_file_content", "multireplacefilecontent"]
+      },
+      {
+        "category": "File read and search",
+        "policy": "Preventive only",
+        "matchers": ["Read", "read_file", "read_many_files", "view", "view_file", "Grep", "grep_search", "search", "Glob", "list_dir", "find_by_name"]
+      },
+      {
+        "category": "Single-store mutation",
+        "policy": "Preventive only",
+        "matchers": ["store"]
+      },
+      {
+        "category": "Memory and MCP store mutations",
+        "policy": "Preventive + Observational",
+        "matchers": ["mcp__[^|]*memory__(?:remember_memory|save_memory_patch)", "mcp__mempalace__mempalace_(?:add_drawer|checkpoint|create_tunnel|delete_by_source|delete_drawer|delete_hallway|delete_tunnel|diary_write|kg_(?:add|invalidate|supersede)|mine|sync|update_drawer)"]
+      }
+    ],
+    "observationalOnly": [
+      {
+        "category": "Plan and checklist tracking",
+        "policy": "Observational only",
+        "matchers": ["TodoWrite", "TaskCreate", "TaskUpdate", "update_plan", "todowrite", "todo_write", "write_todos", "manage_todo_list", "update_todos", "update_todo_list", "create_plan", "CreatePlan", "cursor/create_plan", "cursor/update_todos", "set_plan", "set_steps", "update_steps", "plan_write", "plan_steps", "task_boundary", "plan", "session/update"]
+      }
+    ]
+  },
+  "coreSkills": [
+    "chaos-engine",
+    "work-item",
+    "self-improve",
+    "learn-from-external-harnesses",
+    "explore",
+    "kanban",
+    "architect",
+    "product-discovery",
+    "engineering-craft",
+    "incident-rca",
+    "sre-operations",
+    "data-and-ai-systems",
+    "technical-presentations",
+    "pre-done-self-review",
+    "docs-hygiene",
+    "git-cleanup",
+    "ci-cd",
+    "security-audit",
+    "test-engineering",
+    "test-env-setup",
+    "owner-consult",
+    "local-agency",
+    "local-runtimes",
+    "brain-retrieval",
+    "mcp-cli",
+    "token-and-context-efficiency",
+    "autonomous-routines-and-automations",
+    "grok-host-hardening"
+  ],
+  "addons": [
+    "job-search",
+    "owned-channel-comms",
+    "design-skills",
+    "course-studio",
+    "artcraft-suite",
+    "secure-by-design"
+  ],
+  "vendorCompanions": [
+    "caveman",
+    "ultracave",
+    "ponytail",
+    "icm-architect"
+  ],
+  "roles": [
+    { "name": "orchestrator", "responsibility": "Plan, architecture, synthesis, and final verification" },
+    { "name": "implementer", "responsibility": "One bounded specification before consolidated validation" },
+    { "name": "reviewer", "responsibility": "Independent read-only adversarial review; never edit" },
+    { "name": "tester", "responsibility": "Reproduce behavior; regression and acceptance evidence" },
+    { "name": "mechanical-helper", "responsibility": "Deterministic reversible spec-exact work; stop on ambiguity" },
+    { "name": "scout", "responsibility": "Taint-isolated web-only Deep Research Scout; web search/fetch only" }
+  ],
+  "referenceLinks": [
+    { "surface": "Installer CLI", "command": "install.py", "path": "/chaos/reference/installer-cli" },
+    { "surface": "Runtime Tool CLI", "command": "tool.py", "path": "/chaos/reference/runtime-tool-cli" },
+    { "surface": "Lifecycle Hooks", "command": "hooks/*.py", "path": "/chaos/reference/hooks-and-lifecycle" },
+    { "surface": "Configuration & Env", "command": ".chaos-engine.toml", "path": "/chaos/reference/configuration-and-env" },
+    { "surface": "Skills Catalog", "command": "skills/*/SKILL.md", "path": "/chaos/reference/skills-catalog" }
+  ]
+}

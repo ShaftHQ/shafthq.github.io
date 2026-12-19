@@ -41,6 +41,23 @@ python3 .chaos-engine/install.py doctor --project . --json
 | `MemPalace` | Episodic session recall across prior decisions | `python3 .chaos-engine/tool.py mempalace search "<topic>"` |
 | `Memory` | Durable typed rules and environment memory | `python3 .chaos-engine/tool.py env-memory` |
 
+## Ecosystem context map
+
+<img
+  src="/img/chaos/multi-repo-context-map.svg"
+  width="960"
+  height="360"
+  alt="Three-tier Automatest multi-repo context map linking ChaosEngine, ChaosControl, and ChaosHub to SHAFT Engine, ChaosTerminal, and MCP/CLI host adapters, backed by the User Guide, llms.txt indexes, and CI verification gates."
+  decoding="async"
+  style={{ maxWidth: '100%', height: 'auto' }}
+/>
+
+| Path | Responsibility | Guide |
+| :--- | :--- | :--- |
+| `docs-chaos/walkthroughs/` | Smoke-first setup, scope comparison, and IDE/host tours | [First 5 minutes](/chaos/walkthroughs/first-5-minutes) |
+| `docs-chaos/reference/` | Installer, runtime tool, hooks, prompt/tool surface, config, and skills | [Prompt & tool surface](/chaos/reference/prompt-and-tool-surface) |
+| `docs-chaos/agents/` | Single-page operating contract, host configs, and skill sync | [Agent contract](/chaos/agents/) |
+
 ## Common questions
 
 {chaosEngineFaqs.map((faq) => (
@@ -54,5 +71,6 @@ python3 .chaos-engine/install.py doctor --project . --json
 
 - [First 5 minutes walkthrough](/chaos/walkthroughs/first-5-minutes)
 - [Install quickstart](/chaos/install/quickstart)
+- [Prompt, hook, and tool surface reference](/chaos/reference/prompt-and-tool-surface)
 - [Installer CLI reference](/chaos/reference/installer-cli)
 - [Single-page AI agent contract](/chaos/agents/)

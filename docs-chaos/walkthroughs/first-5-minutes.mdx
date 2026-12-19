@@ -19,7 +19,15 @@ Run the installer for your operating system:
 
 <ChaosInstallCommands />
 
-## Step 2: Watch the real clean-account install
+## Step 2: Run the smoke check (`doctor`)
+
+Confirm all stores, host adapters, and hooks report healthy before opening a full host matrix:
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+```
+
+## Step 3: Watch the real clean-account install (optional)
 
 <video
   controls
@@ -35,14 +43,6 @@ Run the installer for your operating system:
     default
   />
 </video>
-
-## Step 3: Verify health with doctor
-
-Confirm all stores, host adapters, and hooks report healthy:
-
-```bash
-python3 .chaos-engine/install.py doctor --project . --json
-```
 
 ## Related
 
