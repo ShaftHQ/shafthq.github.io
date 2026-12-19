@@ -41,7 +41,6 @@ export default function ChaosDock(): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isMobileSheet, setIsMobileSheet] = useState(false);
-  const [editingProject, setEditingProject] = useState(false);
   const [projectDraft, setProjectDraft] = useState('');
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const [copyAnnouncement, setCopyAnnouncement] = useState('');
@@ -76,8 +75,8 @@ export default function ChaosDock(): React.JSX.Element {
   canChatRef.current = session.canChat;
 
   useEffect(() => {
-    if (!editingProject) setProjectDraft(session.quotaProject);
-  }, [editingProject, session.quotaProject]);
+    setProjectDraft(session.quotaProject);
+  }, [session.quotaProject]);
 
   useEffect(
     () => () => {
@@ -201,8 +200,6 @@ export default function ChaosDock(): React.JSX.Element {
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
-      if (window.matchMedia('(pointer: coarse)').matches || !canChatRef.current) dockRef.current?.focus();
-      else inputRef.current?.focus();
     } else if (wasOpenRef.current) {
       wasOpenRef.current = false;
       const target = openerRef.current?.isConnected ? openerRef.current : launcherRef.current;
@@ -326,7 +323,6 @@ export default function ChaosDock(): React.JSX.Element {
           aria-pressed={session.provider === p}
           className={session.provider === p ? styles.pillActive : styles.pill}
           onClick={() => {
-            setEditingProject(false);
             session.setProvider(p);
           }}>
           {PROVIDER_LABELS[p]}
@@ -461,7 +457,7 @@ export default function ChaosDock(): React.JSX.Element {
                         <button
                           type="button"
                           className={styles.pill}
-                          disabled={session.modelsLoading || session.needsQuotaProject}
+                          disabled={session.modelsLoading}
                           onClick={() => void session.discoverAvailableModels()}
                           aria-label={`Refresh available ${providerLabel} models`}
                           title={`Refresh available ${providerLabel} models`}>
@@ -479,7 +475,6 @@ export default function ChaosDock(): React.JSX.Element {
                           type="button"
                           className={styles.pill}
                           onClick={() => {
-                            setEditingProject(false);
                             setSettingsOpen(false);
                             session.handleSignOut();
                           }}>
@@ -548,7 +543,6 @@ export default function ChaosDock(): React.JSX.Element {
                         const trimmed = projectDraft.trim();
                         if (!trimmed) return;
                         session.setQuotaProject(trimmed);
-                        setEditingProject(false);
                         void session.discoverAvailableModels({ targetProvider: 'gemini', project: trimmed, mode: 'oauth' });
                       }}>
                       <label className={styles.fieldLabel}>

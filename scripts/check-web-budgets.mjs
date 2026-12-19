@@ -1,13 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BUILD_DIR = path.join(ROOT, 'build');
+
 const budgets = [
-  {directory: 'build/assets/css', prefix: 'styles.', limit: 30 * 1024, label: 'site CSS'},
-  {directory: 'build/assets/css', prefix: 'async-styles.', limit: 10 * 1024, label: 'async CSS'},
-  {directory: 'build/assets/js', prefix: 'main.', limit: 195 * 1024, label: 'primary JavaScript'},
-  {directory: 'build/assets/js', prefix: 'runtime~main.', limit: 16 * 1024, label: 'runtime JavaScript'},
-  {directory: 'build/assets/js', prefix: 'tags-data.', limit: 32 * 1024, label: 'async tags data'},
+  {directory: path.join(BUILD_DIR, 'assets/css'), prefix: 'styles.', limit: 30 * 1024, label: 'site CSS'},
+  {directory: path.join(BUILD_DIR, 'assets/css'), prefix: 'async-styles.', limit: 10 * 1024, label: 'async CSS'},
+  {directory: path.join(BUILD_DIR, 'assets/js'), prefix: 'main.', limit: 195 * 1024, label: 'primary JavaScript'},
+  {directory: path.join(BUILD_DIR, 'assets/js'), prefix: 'runtime~main.', limit: 16 * 1024, label: 'runtime JavaScript'},
+  {directory: path.join(BUILD_DIR, 'assets/js'), prefix: 'tags-data.', limit: 32 * 1024, label: 'async tags data'},
 ];
 
 for (const {directory, prefix, limit, label} of budgets) {
@@ -21,10 +25,11 @@ for (const {directory, prefix, limit, label} of budgets) {
 }
 
 // Verify root-relative /img/ URLs bypassed by css-loader url.filter exist in build/.
-for (const file of fs.readdirSync('build/assets/css').filter(name => name.endsWith('.css'))) {
-  const css = fs.readFileSync(path.join('build/assets/css', file), 'utf8');
+const cssDir = path.join(BUILD_DIR, 'assets/css');
+for (const file of fs.readdirSync(cssDir).filter(name => name.endsWith('.css'))) {
+  const css = fs.readFileSync(path.join(cssDir, file), 'utf8');
   for (const match of css.matchAll(/url\((["']?)(\/img\/[^"')?#]+)(?:[?#][^"')]+)?\1\)/g)) {
-    const assetPath = path.join('build', match[2].replace(/^\/+/, ''));
+    const assetPath = path.join(BUILD_DIR, match[2].replace(/^\/+/, ''));
     if (!fs.existsSync(assetPath)) {
       throw new Error(`CSS ${file} references missing built image asset: ${match[2]}`);
     }

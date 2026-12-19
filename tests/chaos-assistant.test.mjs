@@ -7,6 +7,7 @@ import {
   retrieveChaosEvidence,
   selectGemini4Route,
   buildSharedGeminiCandidatePayload,
+  extractGeminiSseError,
   extractNonThoughtTextFromCandidate,
   extractProviderStreamDelta,
   filterAndRankAvailableModels,
@@ -629,4 +630,13 @@ test('validateLlmProxyRequest rejects turnstileToken longer than 4096 characters
   assert.equal(res.ok, false);
   assert.equal(res.status, 400);
   assert.match(res.error, /turnstileToken/i);
+});
+
+test('extractGeminiSseError extracts non-empty mid-stream error messages safely', () => {
+  assert.equal(extractGeminiSseError({ error: { message: 'Quota exceeded' } }), 'Quota exceeded');
+  assert.equal(extractGeminiSseError({ error: { message: '  Stream failed  ' } }), 'Stream failed');
+  assert.equal(extractGeminiSseError({ error: { message: '   ' } }), '');
+  assert.equal(extractGeminiSseError({ error: { message: 42 } }), '');
+  assert.equal(extractGeminiSseError({ candidates: [] }), '');
+  assert.equal(extractGeminiSseError(null), '');
 });
