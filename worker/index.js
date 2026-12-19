@@ -130,8 +130,7 @@ function isTimeoutError(err) {
   );
 }
 
-async function readUpstreamErrorDetail(res, scrubFn) {
-  const rawText = await res.clone().text().catch(() => '');
+function formatUpstreamErrorDetail(rawText, scrubFn) {
   let detail = rawText;
   try {
     const parsed = JSON.parse(rawText);
@@ -142,6 +141,11 @@ async function readUpstreamErrorDetail(res, scrubFn) {
     /* plain text or empty */
   }
   return scrubFn(detail).trim().slice(0, 200);
+}
+
+async function readUpstreamErrorDetail(res, scrubFn) {
+  const rawText = await res.clone().text().catch(() => '');
+  return formatUpstreamErrorDetail(rawText, scrubFn);
 }
 
 function preflightOriginAndRateLimit(request, env, headers) {
@@ -866,21 +870,10 @@ export default {
 
         lastStatus = res.ok ? 502 : res.status || 502;
         if (lastStatus !== 429) all429 = false;
-        let snippet = '';
-        if (prefetchedErrText !== null) {
-          let detail = prefetchedErrText;
-          try {
-            const parsed = JSON.parse(prefetchedErrText);
-            if (typeof parsed?.error?.message === 'string' && parsed.error.message) {
-              detail = parsed.error.message;
-            }
-          } catch {
-            /* plain text or empty */
-          }
-          snippet = scrubAllSecrets(detail).trim().slice(0, 200);
-        } else {
-          snippet = await readUpstreamErrorDetail(res, scrubAllSecrets);
-        }
+        const snippet =
+          prefetchedErrText !== null
+            ? formatUpstreamErrorDetail(prefetchedErrText, scrubAllSecrets)
+            : await readUpstreamErrorDetail(res, scrubAllSecrets);
         if (snippet) lastErrDetail = snippet;
         failedAttempts.push(`${candidate.model}:${lastStatus}`);
         await res.body?.cancel().catch(() => {});

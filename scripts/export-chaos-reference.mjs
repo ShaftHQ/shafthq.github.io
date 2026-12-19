@@ -99,7 +99,7 @@ keywords: [ChaosEngine, hooks, matchers, MCP, tool surface, lifecycle, roles, pr
 
 # Prompt, hook, and tool surface reference
 
-Generated from \`src/data/chaos-surface-snapshot.json\` (pinned \`${escapeCell(snapshot.source.repository)}\` \`v${escapeCell(snapshot.source.version)}\` at \`${escapeCell(snapshot.source.pinnedCommit.slice(0, 12))}\`). Run \`node scripts/export-chaos-reference.mjs --check\` to verify zero drift.
+Generated from \`src/data/chaos-surface-snapshot.json\` (pinned \`${escapeCell(snapshot.source.repository)}\` \`${escapeCell(snapshot.source.version)}\` at \`${escapeCell(snapshot.source.pinnedCommit.slice(0, 12))}\`). Run \`node scripts/export-chaos-reference.mjs --check\` to verify zero drift.
 
 ## Snapshot summary
 

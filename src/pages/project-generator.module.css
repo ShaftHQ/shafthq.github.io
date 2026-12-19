@@ -362,7 +362,7 @@
   cursor: pointer;
 }
 
-.fileTreeItem:hover {
+.fileTreeItem:hover:not(.fileTreeActive) {
   background: var(--ifm-background-color);
   border-color: var(--ifm-color-emphasis-300);
 }

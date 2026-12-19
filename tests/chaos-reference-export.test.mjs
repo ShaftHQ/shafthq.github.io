@@ -71,6 +71,12 @@ test('rendered MDX contains zero raw hex colors, zero style tags, and complete l
   assert.match(mdx, /Preventive matcher entries \| 65/);
   assert.match(mdx, /Observational matcher entries \| 73/);
   assert.match(mdx, /Host hook coverage matrix/);
+  assert.match(
+    mdx,
+    new RegExp(`\`${snapshot.source.repository}\` \`${snapshot.source.version.replaceAll('.', '\\.')}\``),
+    'generated MDX must format upstream release tag without a leading v prefix',
+  );
+  assert.doesNotMatch(mdx, /`v\d+\.\d+\.\d+`/, 'generated MDX must not emit a bogus v-prefixed release tag');
 });
 
 test('parseArgs rejects missing flag values and flag-as-value (--out --check)', () => {
