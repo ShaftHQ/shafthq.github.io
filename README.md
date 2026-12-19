@@ -47,6 +47,6 @@ repository in the same delivery as the upstream repository change and link the
 corresponding pull request.
 
 GitHub Pages publishes the canonical public guide at `https://docs.automatest.org/`
-(with legacy `shafthq.github.io` routes preserved under Option A). Cloudflare
+(with legacy `shafthq.github.io` returning HTTP 301 to `https://docs.automatest.org/`). Cloudflare
 Workers hosts the `/api/gemini-proxy` backend API and can serve the static build
 as an operational mirror.

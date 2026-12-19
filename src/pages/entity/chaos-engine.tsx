@@ -7,7 +7,7 @@ import {chaosEngineFaqs} from '@site/src/data/chaosengine-faqs';
 
 const LEAD =
   'MIT-licensed provider-neutral portable Python 3.14 engineering harness for coding agents. ' +
-  'Installs canonical skills, host adapters, and verified local tooling for Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode without tying a project to one model or client. ' +
+  'Installs canonical skills, host adapters, and verified local tooling across 10 AI hosts (8 hook-integrated: Claude Code, Codex, Gemini CLI, Grok, GitHub Copilot, Cursor, Antigravity, and OpenCode; plus instruction-only Grok-Bot and OpenBot) without tying a project to one model or client. ' +
   'Lives in AutomatestHQ/chaos-engine. ' +
   'ChaosEngine is not The Chaos Engine, the 1993 Bitmap Brothers video game, and it is not chaos-engineering or fault-injection tooling.';
 
@@ -55,7 +55,7 @@ export default function ChaosEngineEntityPage(): JSX.Element {
               <td>Arabic intro</td>
               <td><a href="https://www.automatest.org/chaosengine">automatest.org/chaosengine</a></td>
             </tr>
-            <tr><td>Creator</td><td>Mohab Mohie (ShaftHQ)</td></tr>
+            <tr><td>Creator</td><td>Mohab Mohie (Automatest)</td></tr>
             <tr>
               <td>Version</td>
               <td>

@@ -1,5 +1,5 @@
 import {execFileSync} from 'child_process';
-import {existsSync, readFileSync, readdirSync} from 'fs';
+import {existsSync, readFileSync, readdirSync, statSync} from 'fs';
 import {createHash} from 'crypto';
 import {extname, join, relative} from 'path';
 import {fileURLToPath} from 'url';
@@ -540,5 +540,30 @@ for (const guide of ['web.mdx', 'api.mdx', 'mobile.md', 'database.md', 'cli.md',
 execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-dual-llms-txt.mjs', import.meta.url))], {stdio: 'inherit'});
 const llms = readFileSync(fileURLToPath(new URL('../static/llms.txt', import.meta.url)), 'utf8');
 assert(llms.includes('/chaos/llms.txt') && llms.includes('/shaft/llms.txt'), 'Hub llms.txt points to both ChaosEngine and SHAFT Engine indexes.');
+
+// Issue #1319: every non-archive doc in docs-chaos, docs-shaft, and docs/maintainers carries frontmatter description:
+for (const rootDir of ['docs-chaos', 'docs-shaft', 'docs/maintainers']) {
+  const base = fileURLToPath(new URL(`../${rootDir}`, import.meta.url));
+  const checkDescriptions = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) {
+        if (!/^(?:archive|superpowers)$/.test(name)) checkDescriptions(full);
+        continue;
+      }
+      if (!/\.(md|mdx)$/i.test(name)) continue;
+      const fm = readFileSync(full, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] || '';
+      assert(/^description:\s*\S+/m.test(fm), `${full} must declare a non-empty frontmatter description:`);
+    }
+  };
+  checkDescriptions(base);
+}
+
+// Issue #1319: hooks-and-lifecycle.mdx lists every lifecycle hook in chaos-surface-snapshot.json
+const surfaceSnapshot = JSON.parse(readFileSync(fileURLToPath(new URL('../src/data/chaos-surface-snapshot.json', import.meta.url)), 'utf8'));
+const hooksDoc = readFileSync(fileURLToPath(new URL('../docs-chaos/reference/hooks-and-lifecycle.mdx', import.meta.url)), 'utf8');
+for (const hook of surfaceSnapshot.lifecycleHooks) {
+  assert(hooksDoc.includes(`\`${hook.script}\``), `hooks-and-lifecycle.mdx must document ${hook.script}`);
+}
 
 console.log('Documentation quality checks passed.');
