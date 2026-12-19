@@ -958,11 +958,21 @@ export function dedupeTurnSources(text, sources = []) {
   return unique;
 }
 
+export function deriveGeminiProxyUrl(proxyUrl, fallbackUrl) {
+  try {
+    const parsed = new URL(String(proxyUrl || '').trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallbackUrl;
+    return new URL('/api/gemini-proxy', parsed.origin).toString();
+  } catch {
+    return fallbackUrl;
+  }
+}
+
 export const CHAOS_GIS_ENDPOINTS = Object.freeze({
   script: ['https://accounts.google.com/gsi/client'],
   connect: [
     'https://openidconnect.googleapis.com/v1/userinfo',
-    'https://generativelanguage.googleapis.com/v1beta',
+    'https://generativelanguage.googleapis.com/v1beta/models',
     'https://accounts.google.com',
   ],
   frame: ['https://accounts.google.com'],
@@ -981,7 +991,7 @@ function cspSourceAllowsUrl(sources, targetUrl) {
     if (token === '*' || token === 'https:' || token === targetOrigin || token === `${targetOrigin}/`) {
       return true;
     }
-    if (targetHref.startsWith(token) && (token.endsWith('/') || targetHref.length === token.length || targetHref[token.length] === '/')) {
+    if (targetHref.startsWith(token) && (token.endsWith('/') || targetHref.length === token.length)) {
       return true;
     }
     const wildcard = token.match(/^(?:https:\/\/)?\*\.([a-z0-9.-]+)$/);

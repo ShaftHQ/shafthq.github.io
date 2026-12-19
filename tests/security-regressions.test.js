@@ -295,7 +295,19 @@ if (fs.existsSync(headersFile)) {
 (async () => {
   const { validateCspAllowsChaosGis } = await import('../shared/chaos-core.mjs');
   for (const [label, source] of cspSourcesToCheck) {
-    const matches = source.matchAll(/Content-Security-Policy[^"'`\n]*["'`]([^"'`]+)["'`]|Content-Security-Policy\s*:\s*([^\r\n]+)/gi);
+    if (label === 'static/_headers') {
+      const headerMatch = source.match(/^\s*Content-Security-Policy\s*:\s*([^\r\n]+)/im);
+      assert.ok(headerMatch, 'static/_headers must declare a Content-Security-Policy header');
+      const policy = headerMatch[1].trim();
+      assert.ok(policy.includes('default-src'), 'static/_headers CSP capture must not truncate at quotes');
+      const validation = validateCspAllowsChaosGis(policy);
+      assert.ok(
+        validation.ok,
+        `${label} Content-Security-Policy blocks ChaosDock GIS origins: ${JSON.stringify(validation.missing)}`,
+      );
+      continue;
+    }
+    const matches = source.matchAll(/Content-Security-Policy\s*:\s*([^\r\n]+)|Content-Security-Policy[^"'`\n]*["'`]([^"'`]+)["'`]/gi);
     for (const match of matches) {
       const policy = (match[1] || match[2] || '').trim();
       const validation = validateCspAllowsChaosGis(policy);
