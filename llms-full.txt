@@ -619,7 +619,7 @@ Markdown: https://docs.automatest.org/md/chaos/reference/prompt-and-tool-surface
 
 # Prompt, hook, and tool surface reference
 
-Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `v1.20261218.7` at `3f985e0d28d6`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
+Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261218.7` at `3f985e0d28d6`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
 
 ## Snapshot summary
 
