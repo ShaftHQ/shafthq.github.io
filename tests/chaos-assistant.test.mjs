@@ -430,10 +430,24 @@ test('validateCspAllowsChaosGis verifies GIS script, connect, and frame origins 
   const compliant = [
     "default-src 'self'",
     "script-src 'self' https://accounts.google.com/gsi/client",
-    "connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo https://generativelanguage.googleapis.com/v1beta https://accounts.google.com",
+    "connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo https://generativelanguage.googleapis.com/v1beta/ https://accounts.google.com",
     "frame-src 'self' https://accounts.google.com",
   ].join('; ');
   assert.deepEqual(validateCspAllowsChaosGis(compliant), { ok: true, enforced: true, missing: [] });
+
+  // CSP3 exact-path without trailing slash must be rejected for /v1beta/models subpaths.
+  const exactPathBlocked = [
+    "default-src 'self'",
+    "script-src 'self' https://accounts.google.com/gsi/client",
+    "connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo https://generativelanguage.googleapis.com/v1beta https://accounts.google.com",
+    "frame-src 'self' https://accounts.google.com",
+  ].join('; ');
+  const exactRes = validateCspAllowsChaosGis(exactPathBlocked);
+  assert.equal(exactRes.ok, false);
+  assert.deepEqual(
+    exactRes.missing.map((m) => `${m.directive}:${m.url}`),
+    ['connect-src:https://generativelanguage.googleapis.com/v1beta/models'],
+  );
 
   const wildcardCompliant = [
     "default-src 'self'",
@@ -664,8 +678,19 @@ test('deriveGeminiProxyUrl resolves /api/gemini-proxy from origin for custom ove
     deriveGeminiProxyUrl('https://proxy.example.org/custom/endpoint?foo=bar#baz', fallback),
     'https://proxy.example.org/api/gemini-proxy',
   );
+  assert.equal(
+    deriveGeminiProxyUrl('https://user:pass@proxy.example.org/api/llm-proxy', fallback),
+    'https://proxy.example.org/api/gemini-proxy',
+  );
+  assert.equal(
+    deriveGeminiProxyUrl('http://127.0.0.1:8787/api/llm-proxy', fallback),
+    'http://127.0.0.1:8787/api/gemini-proxy',
+  );
   assert.equal(deriveGeminiProxyUrl('not-a-url', fallback), fallback);
   assert.equal(deriveGeminiProxyUrl('javascript:alert(1)', fallback), fallback);
+  assert.equal(deriveGeminiProxyUrl('ftp://proxy.example.org/api/llm-proxy', fallback), fallback);
+  assert.equal(deriveGeminiProxyUrl('data:text/plain,hi', fallback), fallback);
+  assert.equal(deriveGeminiProxyUrl('   ', fallback), fallback);
   assert.equal(deriveGeminiProxyUrl('', fallback), fallback);
 });
 
@@ -685,6 +710,7 @@ test('static/_headers defines baseline security headers and ChaosDock-compatible
   assert.ok(headers.get('permissions-policy'), 'Permissions-Policy must be set');
   const csp = headers.get('content-security-policy') || '';
   assert.deepEqual(validateCspAllowsChaosGis(csp), { ok: true, enforced: true, missing: [] });
+  assert.ok(csp.includes('https://generativelanguage.googleapis.com/v1beta/'));
   assert.ok(csp.includes('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy'));
   assert.ok(csp.includes('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy'));
   assert.ok(csp.includes("object-src 'none'"));

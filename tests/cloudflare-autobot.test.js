@@ -1684,6 +1684,24 @@ try {
               }],
             });
           }
+          if (indexMode === 'v3') {
+            return Response.json({
+              schemaVersion: '2.0.0',
+              chunks: [{
+                id: 'c-v3',
+                product: 'shaft_engine',
+                surface: 'web',
+                status: 'current',
+                title: 'V3 Index',
+                heading: 'Overview',
+                route: '/shaft/',
+                anchor: 'overview',
+                mdUrl: '/md/shaft/index.md',
+                keywords: ['gamma', 'marker'],
+                text: 'SHAFT index version gamma marker',
+              }],
+            });
+          }
           return new Response('upstream unavailable', { status: 503 });
         }
         if (u.startsWith('https://oauth2.googleapis.com/tokeninfo')) {
@@ -1755,6 +1773,15 @@ try {
       const t5 = await r5.text();
       if (r5.status !== 200 || !t5.includes('V2 Index') || indexFetchCount <= 2) {
         throw new Error(`Expected stale-on-error fallback to v2 after TTL expiry, got status=${r5.status}, count=${indexFetchCount}, body=${t5}`);
+      }
+
+      // Immediately after failed refresh (same fakeNow): cachedIndexFetchedAt must NOT have advanced, so next call retries and gets v3
+      const afterErrCount = indexFetchCount;
+      indexMode = 'v3';
+      const r6 = await askTtl('198.51.100.65', 'gamma marker');
+      const t6 = await r6.text();
+      if (r6.status !== 200 || !t6.includes('V3 Index') || indexFetchCount !== afterErrCount + 1) {
+        throw new Error(`Expected immediate retry without advancing cachedIndexFetchedAt, got status=${r6.status}, count=${indexFetchCount} (was ${afterErrCount}), body=${t6}`);
       }
     } finally {
       Date.now = origNow;

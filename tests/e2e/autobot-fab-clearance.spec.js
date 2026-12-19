@@ -1465,9 +1465,35 @@ test('static/_headers Content-Security-Policy loads homepage and opens ChaosDock
   const cspValue = cspLine.slice(cspLine.indexOf(':') + 1).trim();
 
   const cspViolations = [];
+  const {CHAOS_GIS_ENDPOINTS, deriveGeminiProxyUrl} = await import('../../shared/chaos-core.mjs');
+  const docusaurusConfigText = fs.readFileSync(path.join(__dirname, '../../docusaurus.config.js'), 'utf8');
+  const llmProxyUrl = docusaurusConfigText.match(/https:\/\/[a-z0-9.-]+\.workers\.dev\/api\/llm-proxy/i)?.[0];
+  expect(llmProxyUrl, 'docusaurus.config.js must configure Chaos LLM proxy URL').toBeTruthy();
+  const geminiProxyUrl = deriveGeminiProxyUrl(llmProxyUrl, '');
+  const geminiModelsBase = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.endsWith('/v1beta/models'));
+  expect(geminiModelsBase, 'CHAOS_GIS_ENDPOINTS.connect must include /v1beta/models').toBeTruthy();
+  const cspConnectTargets = [
+    ...CHAOS_GIS_ENDPOINTS.connect.map((u) =>
+      u === geminiModelsBase ? `${u}?pageSize=100` : u,
+    ),
+    `${geminiModelsBase}/gemini-2.5-flash:streamGenerateContent?alt=sse`,
+    geminiProxyUrl,
+    llmProxyUrl,
+  ];
+  const allowedHosts = new Set(cspConnectTargets.map((u) => new URL(u).hostname));
+
   await page.route('**/*', async (route) => {
     const reqUrl = route.request().url();
     if (!reqUrl.startsWith('http://127.0.0.1:') && !reqUrl.startsWith('http://localhost:')) {
+      if (allowedHosts.has(new URL(reqUrl).hostname)) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: {'access-control-allow-origin': '*'},
+          body: '{}',
+        });
+        return;
+      }
       await route.continue();
       return;
     }
@@ -1504,6 +1530,22 @@ test('static/_headers Content-Security-Policy loads homepage and opens ChaosDock
   await expect(launcher).toBeVisible();
   await launcher.click();
   await expect(page.getByRole('dialog')).toBeVisible();
+
+  const fetchResults = await page.evaluate(async (targets) => {
+    const out = [];
+    for (const url of targets) {
+      try {
+        const res = await fetch(url);
+        out.push(`${url}:${res.status}`);
+      } catch (err) {
+        out.push(`${url}:BLOCKED:${err.message}`);
+      }
+    }
+    return out;
+  }, cspConnectTargets);
+  for (const line of fetchResults) {
+    expect(line).toMatch(/:200$/);
+  }
 
   const domViolations = await page.evaluate(() => window.__cspViolations || []);
   expect([...domViolations, ...cspViolations]).toEqual([]);
