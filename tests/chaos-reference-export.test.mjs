@@ -175,6 +175,29 @@ test('syncSnapshotFromPayload handles mixed extra matchers, observational remova
   }
 });
 
+test('skills-catalog.mdx and project-signals.json match chaos-surface-snapshot.json inventory', () => {
+  const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+  const signals = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'project-signals.json'), 'utf8'));
+  const catalog = fs.readFileSync(path.join(ROOT, 'docs-chaos', 'reference', 'skills-catalog.mdx'), 'utf8');
+  assert.equal(signals.chaosSkills, snapshot.coreSkills.length, 'project-signals.json#chaosSkills must equal coreSkills count');
+  assert.equal(signals.chaosVersion, snapshot.source.version, 'project-signals.json#chaosVersion must match snapshot version');
+  assert.match(
+    catalog,
+    new RegExp(`^title: Core skills catalog \\(${snapshot.coreSkills.length} skills\\)$`, 'm'),
+    'skills-catalog.mdx title count must match snapshot coreSkills count',
+  );
+  for (const name of [...snapshot.coreSkills, ...snapshot.addons, ...snapshot.vendorCompanions]) {
+    assert.ok(catalog.includes(`\`${name}\``), `skills-catalog.mdx missing ${name}`);
+  }
+  const coreSection = catalog.match(/## Skill inventory by phase[^\n]*\n([\s\S]*?)\n## Optional add-on packs/);
+  assert.ok(coreSection, 'skills-catalog.mdx missing core skill table section');
+  const listedCore = [...coreSection[1].matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]);
+  assert.deepEqual([...listedCore].sort(), [...snapshot.coreSkills].sort(), 'skills-catalog.mdx core table must match snapshot coreSkills 1:1');
+  for (const retired of ['codebase-onboarding', 'requirements-intake', 'opencode-delegate', 'unit-and-component-testing']) {
+    assert.ok(!catalog.includes(retired), `skills-catalog.mdx must not list retired skill ${retired}`);
+  }
+});
+
 test('static/img/chaos architecture SVGs are zero-CSS, accessible, and explicitly sized', () => {
   for (const name of ['lifecycle-and-skills-loop.svg', 'multi-repo-context-map.svg']) {
     const svg = fs.readFileSync(path.join(ROOT, 'static', 'img', 'chaos', name), 'utf8');

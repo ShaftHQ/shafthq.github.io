@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [shaft-engine-release]
-  
+  workflow_run:
+    workflows: ["Dependabot auto-merge"]
+    types: [completed]
   push:
     branches:
       - master
@@ -18,21 +20,106 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Static Guide to GitHub Pages
+    # Zero-PAT reconciliation (#1301): GITHUB_TOKEN auto-merges skip on:push,
+    # so re-run after Dependabot auto-merge completes cleanly on master.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (
+        github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_branch == 'master'
+        && github.event.workflow_run.head_repository.full_name == github.repository
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write  # Required to push to gh-pages branch
+      actions: read   # Check prior deploy.yml runs on workflow_run reconciliation
+      contents: write # Required to push to gh-pages branch
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || github.sha }}
+
+      - name: Check whether deploy is needed
+        id: deploy_guard
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "workflow_run" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          master_sha="$(git rev-parse HEAD)"
+          commit_epoch="$(git show -s --format=%ct HEAD)"
+          if git fetch --depth=1 origin gh-pages >/dev/null 2>&1; then
+            deployed_msg="$(git log -1 --format=%s FETCH_HEAD 2>/dev/null || true)"
+            if [ "$deployed_msg" = "Deploy site from ${master_sha}" ]; then
+              echo "gh-pages already matches ${master_sha}; skipping deploy."
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          if ! head_runs_json="$(gh api "repos/${GH_REPO}/actions/workflows/deploy.yml/runs?head_sha=${master_sha}&per_page=20")"; then
+            echo "::warning::Could not query deploy.yml runs for ${master_sha}; skipping reconciliation until next run."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! wr_runs_json="$(gh api "repos/${GH_REPO}/actions/workflows/deploy.yml/runs?event=workflow_run&per_page=10")"; then
+            echo "::warning::Could not query workflow_run deploy.yml runs; skipping reconciliation until next run."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          skip="$(
+            HEAD_RUNS_JSON="$head_runs_json" WR_RUNS_JSON="$wr_runs_json" RUN_ID="$RUN_ID" COMMIT_EPOCH="$commit_epoch" python3 - <<'PY'
+          import datetime, json, os
+
+          run_id = int(os.environ['RUN_ID'])
+          commit_epoch = int(os.environ['COMMIT_EPOCH'])
+          settled = {'success', 'failure'}
+          active = {'in_progress', 'queued'}
+
+          for run in json.loads(os.environ['HEAD_RUNS_JSON']).get('workflow_runs', []):
+              if int(run['id']) == run_id:
+                  continue
+              if run.get('conclusion') in settled or run.get('status') in active:
+                  print(f"head_sha run {run['id']} ({run.get('event')}: {run.get('conclusion') or run.get('status')})")
+                  raise SystemExit(0)
+
+          for run in json.loads(os.environ['WR_RUNS_JSON']).get('workflow_runs', []):
+              if int(run['id']) == run_id:
+                  continue
+              if run.get('conclusion') not in settled and run.get('status') not in active:
+                  continue
+              created = datetime.datetime.fromisoformat(run['created_at'].replace('Z', '+00:00')).timestamp()
+              if created > commit_epoch:
+                  print(f"workflow_run {run['id']} ({run.get('conclusion') or run.get('status')}) created after commit")
+                  raise SystemExit(0)
+          PY
+          )"
+          if [ -n "$skip" ]; then
+            echo "Already handled by ${skip}; skipping deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "No deploy.yml run covers master ${master_sha}; proceeding with reconciliation deploy."
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.deploy_guard.outputs.deploy == 'true'
         with:
           node-version: 22
           cache: yarn
 
       - name: Install
+        if: steps.deploy_guard.outputs.deploy == 'true'
         run: yarn install --frozen-lockfile
 
       - name: Build
+        if: steps.deploy_guard.outputs.deploy == 'true'
         run: yarn build
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -43,6 +130,7 @@ jobs:
       # AutoBot calls the Cloudflare Worker API because GitHub Pages is static-only.
       # Retry transient 5xx/network rejections on gh-pages push (#1287).
       - name: Release
+        if: steps.deploy_guard.outputs.deploy == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -109,10 +197,11 @@ jobs:
             exit 0
           fi
 
+          deploy_sha="$(git rev-parse HEAD)"
           git -C "$GH_PAGES_DIR" \
             -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Deploy site from ${GITHUB_SHA}"
+            commit -m "Deploy site from ${deploy_sha}"
 
           max_attempts=3
           attempt=1

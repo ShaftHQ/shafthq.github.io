@@ -271,7 +271,7 @@ function buildPortalJsonLd() {
   const orgRef = { '@id': SHAFT_ORGANIZATION['@id'] };
   const personRef = { '@id': SHAFT_PERSON['@id'] };
   const chaosDescription =
-    `Portable Python 3.14 SDLC agentic engineering harness (${projectSignals.chaosSkills} core skills across ${projectSignals.chaosHosts} AI CLI and IDE hosts). ` +
+    `Portable Python 3.14 SDLC agentic engineering harness (${projectSignals.chaosSkills} core skills + 6 opt-in add-ons across ${projectSignals.chaosHosts} AI CLI and IDE hosts). ` +
     CHAOSENGINE_DISAMBIGUATION;
 
   return {
@@ -691,7 +691,7 @@ function HomeMain(): React.JSX.Element {
                     style={{ height: '42px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
                   />
                   <span className={styles.cardMeta}>
-                    Python 3.14 · v{projectSignals.chaosVersion} · {projectSignals.chaosSkills} Skills · {projectSignals.chaosHosts} Hosts
+                    Python 3.14 · v{projectSignals.chaosVersion} · {projectSignals.chaosSkills} Core Skills · {projectSignals.chaosHosts} Hosts
                   </span>
                 </div>
                 <p>

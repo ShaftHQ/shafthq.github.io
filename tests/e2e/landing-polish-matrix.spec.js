@@ -54,6 +54,20 @@ test.describe('landing polish matrix', () => {
           expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
         }
 
+        // #1315: Hero snippet <pre> must never collide with its inline Copy button.
+        for (const product of ['chaos', 'shaft']) {
+          const row = main.locator(`article[data-product="${product}"] [role="tabpanel"]`);
+          const pre = row.locator('pre');
+          const copyBtn = row.getByRole('button', {name: /^(Copy|Copied)$/});
+          const preBox = await pre.boundingBox();
+          const btnBox = await copyBtn.boundingBox();
+          expect(preBox, `${product} snippet <pre>`).not.toBeNull();
+          expect(btnBox, `${product} Copy button`).not.toBeNull();
+          expect(btnBox.x - (preBox.x + preBox.width), `${product} pre/Copy horizontal gap @${width}/${theme}`).toBeGreaterThanOrEqual(10);
+          const dividerWidth = await pre.evaluate((el) => parseFloat(getComputedStyle(el).borderRightWidth));
+          expect(dividerWidth, `${product} snippet right divider @${width}/${theme}`).toBeGreaterThanOrEqual(1);
+        }
+
         for (const tablistName of ['ChaosEngine SDLC Roles', 'SHAFT Test Surfaces']) {
           await expect(page.getByRole('tablist', {name: tablistName})).toBeVisible();
         }

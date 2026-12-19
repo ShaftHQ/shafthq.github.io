@@ -49,6 +49,23 @@ matching) so unconfigured deployments do not break sign-in.
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.
 
+### Automated dependency merges and deploys
+
+`.github/workflows/dependabot-auto-merge.yml` authenticates with
+`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required). Because
+`GITHUB_TOKEN` merges do not emit downstream `on: push` events,
+`.github/workflows/deploy.yml` also listens to `workflow_run` on
+`Dependabot auto-merge` completion (only when `conclusion == 'success'`,
+`head_branch == 'master'`, and same-repo). Before installing or building, its
+`deploy_guard` step compares checked-out `master` HEAD against `gh-pages` and
+prior `deploy.yml` runs (requiring only `actions: read`) so already-deployed
+commits exit in a few seconds while `GITHUB_TOKEN`-merged Dependabot commits
+deploy automatically (within 20 minutes if merged asynchronously after cron
+re-arm). `update-sitemap.yml` still runs on human `push` and
+`workflow_dispatch` (Dependabot PRs already run `yarn build` via
+`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,
+so maintainers can trigger `PR Build Gate` or run `workflow_dispatch` if needed.
+
 ### ChaosDock multi-provider & OAuth configuration
 
 `ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,

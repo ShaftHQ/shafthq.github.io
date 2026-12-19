@@ -3,7 +3,7 @@
   "source": {
     "repository": "AutomatestHQ/chaos-engine",
     "version": "1.20261218.7",
-    "pinnedCommit": "3f985e0d28d62974e9bb0148fec26dc13d6a89cd"
+    "pinnedCommit": "47664616941c7ff4c12d1332c86475550714bee1"
   },
   "hosts": [
     "claude",
