@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1147,
+  "totalChunks": 1148,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -20339,14 +20339,12 @@
         "GEMINI_API_KEY",
         "GOOGLE_OAUTH_CLIENT_ID",
         "GOOGLE_OAUTH_QUOTA_MODE=user-project",
-        "shaft-engine",
-        ".github/workflows/deploy.yml",
-        "https://docs.automatest.org/"
+        "shaft-engine"
       ],
-      "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` preserved under Option A).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` and stateless multi-provider `/api/llm-proxy` backend APIs\nand can also serve the same static build as an operational mirror. Do not change\nSquarespace DNS for this GitHub Pages recovery path.\n\n## Local development\n\nUse Node.js >=22.13.0 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` and\n`/api/llm-proxy` through `worker/index.js`. Set `YARN_VERSION=1.22.22`,\n`GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, and\n`GOOGLE_OAUTH_QUOTA_MODE=user-project` in Cloudflare Workers Builds environment\nvariables so the `shaft-engine` operational mirror builds with Google Sign-In\nenabled alongside GitHub Pages (never hardcode OAuth Client IDs in\n`wrangler.toml` or tracked source, and do not commit secrets).\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://docs.automatest.org/`."
+      "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` preserved under Option A).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` and stateless multi-provider `/api/llm-proxy` backend APIs\nand can also serve the same static build as an operational mirror. Do not change\nSquarespace DNS for this GitHub Pages recovery path.\n\n## Local development\n\nUse Node.js >=22.13.0 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` and\n`/api/llm-proxy` through `worker/index.js`. Set `YARN_VERSION=1.22.22`,\n`GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, and\n`GOOGLE_OAUTH_QUOTA_MODE=user-project` in Cloudflare Workers Builds environment\nvariables so the `shaft-engine` operational mirror builds with Google Sign-In\nenabled alongside GitHub Pages (never hardcode OAuth Client IDs in\n`wrangler.toml` or tracked source, and do not commit secrets). Also set\n`GOOGLE_OAUTH_CLIENT_ID` (single client ID or comma-separated allowlist) in the\nCloudflare Worker **runtime** environment variables (not only Workers Builds"
     },
     {
-      "id": "ecosystem_shared-86b564f7d5d3",
+      "id": "ecosystem_shared-5dbf3328a917",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20356,28 +20354,32 @@
       "anchor": "chaosdock-multi-provider-oauth-configuration",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
+        "verifyGoogleIdentity",
+        "aud",
+        "azp",
+        "oauth2.googleapis.com/tokeninfo",
+        "GEMINI_API_KEY",
+        "openidconnect.googleapis.com/v1/userinfo",
+        ".github/workflows/deploy.yml",
+        "build/",
+        "https://docs.automatest.org/",
         "ChaosDock",
         "/chaos-index.json",
         "openid email profile",
         "/api/gemini-proxy",
-        "GEMINI_API_KEY",
-        "openidconnect.googleapis.com/v1/userinfo",
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "sub",
         "generativelanguage.googleapis.com",
         "sk-proj-...",
         "sk-ant-...",
         "xai-...",
         "localStorage",
-        "sessionStorage",
-        "Authorization: Bearer",
-        "/api/llm-proxy",
-        "ALLOWED_PROD_ORIGINS",
-        "CHAOS_SYSTEM_PROMPT",
-        "client_secret"
+        "sessionStorage"
       ],
-      "text": "### ChaosDock multi-provider & OAuth configuration\n\n`ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,\n**Grok**) grounded against `/chaos-index.json`:\n\n- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `openidconnect.googleapis.com/v1/userinfo`), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.\n- **OpenAI, Anthropic Claude, and xAI Grok**: Accept a user-supplied session API\n  key (`sk-proj-...`, `sk-ant-...`, `xai-...`) held **exclusively in volatile\n  JavaScript memory** (never persisted to `localStorage` or `sessionStorage`)\n  and forwarded in-flight via `Authorization: Bearer` to the stateless\n  Cloudflare Worker `/api/llm-proxy` route. The Worker enforces\n  `ALLOWED_PROD_ORIGINS`, IP rate limiting, server-locked `CHAOS_SYSTEM_PROMPT`\n  RAG grounding, and secret redaction on upstream error messages without ever\n  logging, caching, or storing user keys.\n\nConfigure the public Google OAuth Web Client ID via GitHub Actions\n**repository variables** (never repository secrets, and never store a\n`client_secret` — GIS browser token clients do not use one):\n\n```bash\ngh variable set GOOGLE_OAUTH_CLIENT_ID --repo ShaftHQ/shafthq.github.io --body \"<client-id>.apps.googleusercontent.com\"\ngh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body \"user-project\"\n```"
+      "text": "build-time vars) so `verifyGoogleIdentity` enforces Google OAuth `aud`/`azp`\nmatching against `oauth2.googleapis.com/tokeninfo` before spending the shared\n`GEMINI_API_KEY`. When unset in runtime env, the Worker falls back to\n`openidconnect.googleapis.com/v1/userinfo` identity checks (without `aud`/`azp`\nmatching) so unconfigured deployments do not break sign-in.\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://docs.automatest.org/`.\n\n### ChaosDock multi-provider & OAuth configuration\n\n`ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,\n**Grok**) grounded against `/chaos-index.json`:\n\n- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `oauth2.googleapis.com/tokeninfo` `aud`/`azp` allowlist when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set, plus `openidconnect.googleapis.com/v1/userinfo` fallback when `sub` is absent or the runtime var is unset), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.\n- **OpenAI, Anthropic Claude, and xAI Grok**: Accept a user-supplied session API\n  key (`sk-proj-...`, `sk-ant-...`, `xai-...`) held **exclusively in volatile\n  JavaScript memory** (never persisted to `localStorage` or `sessionStorage`)"
     },
     {
-      "id": "ecosystem_shared-06885a54592a",
+      "id": "ecosystem_shared-f61bdf0785e4",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20387,6 +20389,11 @@
       "anchor": "chaosdock-multi-provider-oauth-configuration",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
+        "Authorization: Bearer",
+        "/api/llm-proxy",
+        "ALLOWED_PROD_ORIGINS",
+        "CHAOS_SYSTEM_PROMPT",
+        "client_secret",
         "GOOGLE_OAUTH_CLIENT_ID",
         "*.apps.googleusercontent.com",
         "openid email profile",
@@ -20396,19 +20403,43 @@
         "https://shafthq.github.io",
         ", ",
         "http://127.0.0.1:3000",
-        "yarn serve",
+        "yarn serve"
+      ],
+      "text": "and forwarded in-flight via `Authorization: Bearer` to the stateless\n  Cloudflare Worker `/api/llm-proxy` route. The Worker enforces\n  `ALLOWED_PROD_ORIGINS`, IP rate limiting, server-locked `CHAOS_SYSTEM_PROMPT`\n  RAG grounding, and secret redaction on upstream error messages without ever\n  logging, caching, or storing user keys.\n\nConfigure the public Google OAuth Web Client ID via GitHub Actions\n**repository variables** (never repository secrets, and never store a\n`client_secret` — GIS browser token clients do not use one):\n\n```bash\ngh variable set GOOGLE_OAUTH_CLIENT_ID --repo ShaftHQ/shafthq.github.io --body \"<client-id>.apps.googleusercontent.com\"\ngh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body \"user-project\"\n```\n\n- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application\n  Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated\n  ChaosDock GCP project with:\n  - **Scopes**: Non-sensitive identity scopes only (`openid email profile`), so visitors never see unverified-app warnings, 100-user test caps, or GCP quota-project selection prompts.\n  - **OAuth Consent Screen**: **External** user type, verified homepage\n    (`https://docs.automatest.org/`), privacy/support links, and app branding\n    (`Automatest / ChaosDock`).\n  - **Authorized JavaScript Origins**: `https://docs.automatest.org`,\n    `https://shafthq.github.io`, `https://shaft-engine.mohab-mohieeldeen.workers.dev`, `http://localhost:3000`, and\n    `http://127.0.0.1:3000` (for Playwright/local `yarn serve`)."
+    },
+    {
+      "id": "ecosystem_shared-9b43616de931",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "ChaosDock multi-provider & OAuth configuration",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "chaosdock-multi-provider-oauth-configuration",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
         "initTokenClient",
         "GOOGLE_OAUTH_QUOTA_MODE",
         "user-project",
         "peruserquota",
+        "openid email profile",
         "/api/gemini-proxy",
         "CHAOS_LLM_PROXY_URL",
-        " (and derives "
+        " (and derives ",
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "yarn build",
+        "deploy.yml",
+        "pr-build.yml",
+        "a11y-nightly.yml",
+        "update-sitemap.yml",
+        "vars.GOOGLE_OAUTH_CLIENT_ID",
+        "vars.GOOGLE_OAUTH_QUOTA_MODE",
+        "axe-core"
       ],
-      "text": "- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application\n  Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated\n  ChaosDock GCP project with:\n  - **Scopes**: Non-sensitive identity scopes only (`openid email profile`), so visitors never see unverified-app warnings, 100-user test caps, or GCP quota-project selection prompts.\n  - **OAuth Consent Screen**: **External** user type, verified homepage\n    (`https://docs.automatest.org/`), privacy/support links, and app branding\n    (`Automatest / ChaosDock`).\n  - **Authorized JavaScript Origins**: `https://docs.automatest.org`,\n    `https://shafthq.github.io`, `https://shaft-engine.mohab-mohieeldeen.workers.dev`, `http://localhost:3000`, and\n    `http://127.0.0.1:3000` (for Playwright/local `yarn serve`).\n  - **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`\n    popup flow unless a PKCE redirect flow is added later.\n- `GOOGLE_OAUTH_QUOTA_MODE` *(legacy/optional)*: Retained in workflow build vars (`user-project` or `peruserquota`) for backwards compatibility; ChaosDock OAuth uses identity-only `openid email profile` scopes and routes authenticated sessions through `/api/gemini-proxy`.\n- `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin).\n\nIf `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an\nunconfigured fork or local preview), the Gemini tab disables the **Sign in with"
+      "text": "- **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`\n    popup flow unless a PKCE redirect flow is added later.\n- `GOOGLE_OAUTH_QUOTA_MODE` *(legacy/optional)*: Retained in workflow build vars (`user-project` or `peruserquota`) for backwards compatibility; ChaosDock OAuth uses identity-only `openid email profile` scopes and routes authenticated sessions through `/api/gemini-proxy`.\n- `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin).\n\nIf `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an\nunconfigured fork or local preview), the Gemini tab disables the **Sign in with\nGoogle** button and promotes the personal Google AI Studio key flow. All four\nGitHub Actions `yarn build` workflows (`deploy.yml`, `pr-build.yml`,\n`a11y-nightly.yml`, and `update-sitemap.yml`) forward\n`vars.GOOGLE_OAUTH_CLIENT_ID` and `vars.GOOGLE_OAUTH_QUOTA_MODE` so production\ndeploys, PR gates, and nightly `axe-core` scans audit the enabled OAuth DOM."
     },
     {
-      "id": "ecosystem_shared-201f80967bca",
+      "id": "ecosystem_shared-22a254436831",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20418,14 +20449,6 @@
       "anchor": "chaosdock-csp-token-isolation-contract",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "yarn build",
-        "deploy.yml",
-        "pr-build.yml",
-        "a11y-nightly.yml",
-        "update-sitemap.yml",
-        "vars.GOOGLE_OAUTH_CLIENT_ID",
-        "vars.GOOGLE_OAUTH_QUOTA_MODE",
-        "axe-core",
         "<meta http-equiv=\"Content-Security-Policy\">",
         "src/components/Chaos/useChaosGoogleSession.ts",
         "script-src",
@@ -20440,12 +20463,18 @@
         "sessionStorage",
         "localStorage",
         "/api/gemini-proxy",
-        "generativelanguage.googleapis.com"
+        "https://oauth2.googleapis.com/tokeninfo",
+        "aud",
+        "azp",
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "generativelanguage.googleapis.com",
+        "gsi/client",
+        "ensureGisScript()"
       ],
-      "text": "Google** button and promotes the personal Google AI Studio key flow. All four\nGitHub Actions `yarn build` workflows (`deploy.yml`, `pr-build.yml`,\n`a11y-nightly.yml`, and `update-sitemap.yml`) forward\n`vars.GOOGLE_OAUTH_CLIENT_ID` and `vars.GOOGLE_OAUTH_QUOTA_MODE` so production\ndeploys, PR gates, and nightly `axe-core` scans audit the enabled OAuth DOM.\n\n#### ChaosDock CSP & token isolation contract\n\nAny CSP header, `<meta http-equiv=\"Content-Security-Policy\">`, or Cloudflare\nrule deployed in front of the site must permit the exact GIS, Gemini, and Worker\nproxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:\n\n- `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`\n- `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,\n  `https://generativelanguage.googleapis.com/v1beta`,\n  `https://accounts.google.com`,\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`\n- `frame-src`: `https://accounts.google.com`\n\nShort-lived Google OAuth identity access tokens (`shafthq.chaos.google_oauth_v1`) stay\nstrictly in browser `sessionStorage` (never `localStorage`), are verified by\n`/api/gemini-proxy` against `https://openidconnect.googleapis.com/v1/userinfo`, and\nare never forwarded upstream to `generativelanguage.googleapis.com`. All pasted BYOK API keys across\nGemini, OpenAI, Claude, and Grok stay strictly in volatile JavaScript heap\nmemory for the lifetime of the open tab (never written to `localStorage` or"
+      "text": "#### ChaosDock CSP & token isolation contract\n\nAny CSP header, `<meta http-equiv=\"Content-Security-Policy\">`, or Cloudflare\nrule deployed in front of the site must permit the exact GIS, Gemini, and Worker\nproxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:\n\n- `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`\n- `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,\n  `https://generativelanguage.googleapis.com/v1beta`,\n  `https://accounts.google.com`,\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`\n- `frame-src`: `https://accounts.google.com`\n\nShort-lived Google OAuth identity access tokens (`shafthq.chaos.google_oauth_v1`) stay\nstrictly in browser `sessionStorage` (never `localStorage`), are verified by\n`/api/gemini-proxy` against `https://oauth2.googleapis.com/tokeninfo` (checking\n`aud`/`azp` when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set) with\n`https://openidconnect.googleapis.com/v1/userinfo` fallback, and\nare never forwarded upstream to `generativelanguage.googleapis.com`. All pasted BYOK API keys across\nGemini, OpenAI, Claude, and Grok stay strictly in volatile JavaScript heap\nmemory for the lifetime of the open tab (never written to `localStorage` or\n`sessionStorage`) and are never logged to the console or persisted by the\nWorker. If a content blocker blocks `gsi/client`, `ensureGisScript()` resets\nand surfaces a graceful fallback alert promoting the volatile key flow."
     },
     {
-      "id": "ecosystem_shared-c6b093c89b7f",
+      "id": "ecosystem_shared-0588ebfaaa8a",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20455,15 +20484,12 @@
       "anchor": "post-provisioning-verification",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "sessionStorage",
-        "gsi/client",
-        "ensureGisScript()",
         "yarn verify:live-oauth",
         "https://docs.automatest.org/",
         "https://shafthq.github.io/",
         "https://accounts.google.com/gsi/client"
       ],
-      "text": "`sessionStorage`) and are never logged to the console or persisted by the\nWorker. If a content blocker blocks `gsi/client`, `ensureGisScript()` resets\nand surfaces a graceful fallback alert promoting the volatile key flow.\n\n#### Post-provisioning verification\n\nAfter setting the repository variables, trigger and verify deployment:\n\n```bash\ngh variable list --repo ShaftHQ/shafthq.github.io\ngh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io\nyarn test && yarn typecheck && yarn build && yarn test:playwright\nyarn verify:live-oauth\n```\n\n`yarn verify:live-oauth` runs headless Playwright Chromium against both\n`https://docs.automatest.org/` and `https://shafthq.github.io/`, opening\nChaosDock and asserting that **Sign in with Google** is visible and enabled on\nthe **Gemini** tab, `\"Site Google OAuth Client ID is not configured yet.\"` is\nabsent, all four provider pills (**Gemini**, **OpenAI**, **Claude**, **Grok**)\nrender, and `https://accounts.google.com/gsi/client` loads with zero CSP or\nconsole errors."
+      "text": "#### Post-provisioning verification\n\nAfter setting the repository variables, trigger and verify deployment:\n\n```bash\ngh variable list --repo ShaftHQ/shafthq.github.io\ngh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io\nyarn test && yarn typecheck && yarn build && yarn test:playwright\nyarn verify:live-oauth\n```\n\n`yarn verify:live-oauth` runs headless Playwright Chromium against both\n`https://docs.automatest.org/` and `https://shafthq.github.io/`, opening\nChaosDock and asserting that **Sign in with Google** is visible and enabled on\nthe **Gemini** tab, `\"Site Google OAuth Client ID is not configured yet.\"` is\nabsent, all four provider pills (**Gemini**, **OpenAI**, **Claude**, **Grok**)\nrender, and `https://accounts.google.com/gsi/client` loads with zero CSP or\nconsole errors."
     },
     {
       "id": "ecosystem_shared-8d0927adf605",
