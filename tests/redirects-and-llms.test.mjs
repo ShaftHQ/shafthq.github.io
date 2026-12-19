@@ -100,6 +100,16 @@ test('build generators resolve repo root independent of cwd and fail closed on e
     );
     const fallbackReleaseFacts = loadSnippetsExpansionMap(tmpFallbackRoot).get('ReleaseFacts') || '';
     assert.ok(fallbackReleaseFacts.includes('10.9.20270101') && fallbackReleaseFacts.includes('27'));
+
+    // When releases.json exists, corrupt project-signals.json must not be parsed.
+    fs.writeFileSync(
+      path.join(tmpFallbackRoot, 'src', 'data', 'releases.json'),
+      JSON.stringify({ engineVersion: '10.8.20261201', javaVersion: '25', mavenVersion: '3.9' }),
+      'utf8',
+    );
+    fs.writeFileSync(path.join(tmpFallbackRoot, 'src', 'data', 'project-signals.json'), '{not-valid-json', 'utf8');
+    const primaryReleaseFacts = loadSnippetsExpansionMap(tmpFallbackRoot).get('ReleaseFacts') || '';
+    assert.ok(primaryReleaseFacts.includes('10.8.20261201') && primaryReleaseFacts.includes('25'));
   } finally {
     fs.rmSync(tmpFallbackRoot, { recursive: true, force: true });
   }

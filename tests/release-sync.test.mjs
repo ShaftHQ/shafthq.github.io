@@ -64,6 +64,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
       playwrightVersion: '1.67.0',
       appiumVersion: '11.2.0',
       javaTag: 'jdk.version',
+      extraProps: '<java.version>24</java.version>',
     }),
     log: () => {},
   });
@@ -122,29 +123,34 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
       ...currentSignals,
       javaVersion: '26',
       javaTag: 'maven.compiler.release',
+      extraProps: '<jdk.version>${revision.jdk}</jdk.version>',
     }),
     log: () => {},
   });
   assert.equal(planViaRelease.nextReleases.javaVersion, '26');
 }
 
-// 4. SUPPORTED_SHAFT_VERSIONS deduplicates when prior default is already listed.
+// 4. SUPPORTED_SHAFT_VERSIONS and SUPPORTED_JAVA_VERSIONS deduplicate cleanly (including target already in tail).
 {
   const dupCore = currentGeneratorCore.replace(
     /export const SUPPORTED_SHAFT_VERSIONS = \[[^\]]+\];/,
-    `export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209'];`,
+    `export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261224', '10.4.20261209'];`,
   );
   const plan = await planReleaseSync({
     currentReleases,
     currentSignals,
     currentGeneratorCore: dupCore,
-    fetchImpl: mockUpstreamFetch({...currentSignals, engineVersion: '10.4.20261224'}),
+    fetchImpl: mockUpstreamFetch({...currentSignals, engineVersion: '10.4.20261224', javaVersion: '21'}),
     log: () => {},
   });
   const coreFile = plan.changedFiles.find((f) => f.path === 'shared/project-generator-core.mjs');
   assert.ok(
     coreFile.content.includes(`export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209'];`),
-    'SUPPORTED_SHAFT_VERSIONS must deduplicate repeated versions',
+    'SUPPORTED_SHAFT_VERSIONS must deduplicate both prevDefault and new default from tail',
+  );
+  assert.ok(
+    coreFile.content.includes("export const SUPPORTED_JAVA_VERSIONS = ['21', '25'];"),
+    'SUPPORTED_JAVA_VERSIONS must move an existing non-first JDK version to front without duplication',
   );
 }
 
