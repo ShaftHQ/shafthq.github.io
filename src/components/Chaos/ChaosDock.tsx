@@ -71,9 +71,6 @@ export default function ChaosDock(): React.JSX.Element {
   const providerLabel = PROVIDER_LABELS[session.provider];
   const keyMeta = PROVIDER_KEY_META[session.provider];
 
-  const canChatRef = useRef(session.canChat);
-  canChatRef.current = session.canChat;
-
   useEffect(() => {
     setProjectDraft(session.quotaProject);
   }, [session.quotaProject]);
