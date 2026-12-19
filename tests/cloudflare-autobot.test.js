@@ -1296,9 +1296,14 @@ try {
   }
   await okNoSub.text();
 
-  const punctFailClosed = await postOAuth('198.51.100.31', 'tok-match-sub', { GOOGLE_OAUTH_CLIENT_ID: ' , , ' });
-  if (punctFailClosed.status !== 401 || userInfoFallbackCalls !== 1) {
-    throw new Error(`Expected punctuation-only GOOGLE_OAUTH_CLIENT_ID to fail closed with 401 and 0 userinfo fallbacks, got status=${punctFailClosed.status}, fallback=${userInfoFallbackCalls}`);
+  for (const [ip, badEnvVal, label] of [
+    ['198.51.100.31', ' , , ', 'punctuation-only'],
+    ['198.51.100.40', '   ', 'whitespace-only'],
+  ]) {
+    const badCfgRes = await postOAuth(ip, 'tok-match-sub', { GOOGLE_OAUTH_CLIENT_ID: badEnvVal });
+    if (badCfgRes.status !== 401 || userInfoFallbackCalls !== 1) {
+      throw new Error(`Expected ${label} GOOGLE_OAUTH_CLIENT_ID to fail closed with 401 and 0 userinfo fallbacks, got status=${badCfgRes.status}, fallback=${userInfoFallbackCalls}`);
+    }
   }
 
   for (const [ip, tok, label] of [

@@ -394,7 +394,7 @@ function getAllowedOAuthClientIds(env) {
 async function verifyGoogleIdentity(bearerAuth, env) {
   const rawToken = String(bearerAuth || '').replace(/^Bearer\s+/i, '').trim();
   if (!rawToken) return null;
-  const rawClientIdConfig = String(env?.GOOGLE_OAUTH_CLIENT_ID || '').trim();
+  const rawClientIdConfig = String(env?.GOOGLE_OAUTH_CLIENT_ID || '');
   const allowedClientIds = getAllowedOAuthClientIds(env);
   if (rawClientIdConfig.length > 0 && allowedClientIds.size === 0) return null;
   try {
