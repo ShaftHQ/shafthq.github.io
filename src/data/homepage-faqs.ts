@@ -17,13 +17,13 @@ export interface PortalSignalFaqInput {
  * FAQPage JSON-LD stay byte-for-byte identical).
  */
 export function getPortalFaqs(signals: PortalSignalFaqInput): HomepageFaq[] {
-  const skills = signals.chaosSkills ?? 36;
+  const skills = signals.chaosSkills ?? 28;
   const hosts = signals.chaosHosts ?? 10;
   const terminalVer = signals.terminalVersion ? ` (v${signals.terminalVersion})` : '';
   return [
     {
       question: 'How do ChaosEngine, SHAFT Engine, and ChaosTerminal work together?',
-      answerText: `ChaosEngine (AutomatestHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across ${hosts} AI hosts with ${skills} core skills, SHAFT Engine (AutomatestHQ/shaft) executes deterministic Java ${signals.javaVersion} and MCP/CLI verification across 6 test surfaces, and ChaosTerminal${terminalVer} pairs mobile devices over hardware-bound mTLS 1.3 to steer live agent runs remotely.`,
+      answerText: `ChaosEngine (AutomatestHQ/chaos-engine) governs SDLC planning, AST retrieval, and mechanical review gates across ${hosts} AI hosts with ${skills} core skills (+ 6 opt-in add-ons), SHAFT Engine (AutomatestHQ/shaft) executes deterministic Java ${signals.javaVersion} and MCP/CLI verification across 6 test surfaces, and ChaosTerminal${terminalVer} pairs mobile devices over hardware-bound mTLS 1.3 to steer live agent runs remotely.`,
     },
     {
       question: 'What is ChaosEngine, and how do I install it without polluting git history?',
