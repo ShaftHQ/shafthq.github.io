@@ -27,14 +27,16 @@ jobs:
       - name: Sync metadata from AutomatestHQ/shaft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/sync-shaft-release.mjs
+        run: |
+          node scripts/sync-shaft-release.mjs
+          node scripts/generate-shaft-reference.mjs
 
       - name: Open PR when metadata changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs; then
+          if git diff --quiet -- src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs shared/chaos-core.mjs docs-shaft/reference/java-api/; then
             echo "Already up to date."
             exit 0
           fi
@@ -42,7 +44,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs
+          git add src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs shared/chaos-core.mjs docs-shaft/reference/java-api/
           git commit -m "chore(release): sync SHAFT metadata"
           git push -f origin "$branch"
           existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')

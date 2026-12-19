@@ -80,7 +80,27 @@ test('build generators resolve repo root independent of cwd and fail closed on e
     );
     assert.match(refOut, /Generated [1-9]\d* Java API reference pages/);
     assert.ok(fs.existsSync(path.join(tmpRefDir, 'index.md')));
+    const signals = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../src/data/project-signals.json', import.meta.url)), 'utf8'));
+    assert.ok(
+      fs.readFileSync(path.join(tmpRefDir, 'playwright.md'), 'utf8').includes(`Playwright ${signals.playwrightVersion}`),
+      'generated playwright.md must reflect project-signals.json playwrightVersion',
+    );
   } finally {
     fs.rmSync(tmpRefDir, { recursive: true, force: true });
+  }
+
+  const tmpFallbackRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'llms-fallback-test-'));
+  try {
+    fs.mkdirSync(path.join(tmpFallbackRoot, 'src', 'data'), { recursive: true });
+    fs.writeFileSync(path.join(tmpFallbackRoot, 'src', 'data', 'snippets.json'), '{}', 'utf8');
+    fs.writeFileSync(
+      path.join(tmpFallbackRoot, 'src', 'data', 'project-signals.json'),
+      JSON.stringify({ engineVersion: '10.9.20270101', javaVersion: '27' }),
+      'utf8',
+    );
+    const fallbackReleaseFacts = loadSnippetsExpansionMap(tmpFallbackRoot).get('ReleaseFacts') || '';
+    assert.ok(fallbackReleaseFacts.includes('10.9.20270101') && fallbackReleaseFacts.includes('27'));
+  } finally {
+    fs.rmSync(tmpFallbackRoot, { recursive: true, force: true });
   }
 });

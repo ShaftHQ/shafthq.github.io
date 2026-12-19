@@ -24,10 +24,16 @@ async function fetchJavaVersionFromPom(fetchImpl, fallback) {
     });
     if (!res.ok) return fallback;
     const pom = await res.text();
-    const raw = pom.match(/<jdk\.version>([^<]+)<\/jdk\.version>/)?.[1]?.trim()
-      || pom.match(/<java\.version>([^<]+)<\/java\.version>/)?.[1]?.trim()
-      || pom.match(/<maven\.compiler\.release>([^<]+)<\/maven\.compiler\.release>/)?.[1]?.trim();
-    return validJava(raw) ? raw : fallback;
+    const patterns = [
+      /<jdk\.version>([^<]+)<\/jdk\.version>/,
+      /<java\.version>([^<]+)<\/java\.version>/,
+      /<maven\.compiler\.release>([^<]+)<\/maven\.compiler\.release>/,
+    ];
+    for (const pattern of patterns) {
+      const candidate = pom.match(pattern)?.[1]?.trim();
+      if (validJava(candidate)) return candidate;
+    }
+    return fallback;
   } catch {
     return fallback;
   }
@@ -84,7 +90,22 @@ export async function planReleaseSync({
       .replace(
         /export const DEFAULT_JAVA_VERSION = '[^']+';/,
         `export const DEFAULT_JAVA_VERSION = '${resolvedJava}';`,
+      )
+      .replace(
+        /export const SUPPORTED_JAVA_VERSIONS = \[([^\]]*)\];/,
+        (_match, inner = '') => {
+          const existing = [...inner.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+          const next = [resolvedJava, ...existing].filter(
+            (v, i, arr) => v && arr.indexOf(v) === i,
+          );
+          return `export const SUPPORTED_JAVA_VERSIONS = [${next.map((v) => `'${v}'`).join(', ')}];`;
+        },
       );
+    if (signals.seleniumVersion) {
+      afterGeneratorCore = afterGeneratorCore
+        .replace(/image: selenium\/hub:[^\s]+/, `image: selenium/hub:${signals.seleniumVersion}`)
+        .replace(/image: selenium\/node-chrome:[^\s]+/, `image: selenium/node-chrome:${signals.seleniumVersion}`);
+    }
     if (prevDefault && prevDefault !== signals.engineVersion) {
       afterGeneratorCore = afterGeneratorCore.replace(
         /export const SUPPORTED_SHAFT_VERSIONS = \[DEFAULT_SHAFT_VERSION(?:, ([^\]]*))?\];/,

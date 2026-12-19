@@ -10,7 +10,7 @@ const currentSignals = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/proj
 const currentGeneratorCore = fs.readFileSync(path.join(ROOT, 'shared/project-generator-core.mjs'), 'utf8');
 const currentChaosCore = fs.readFileSync(path.join(ROOT, 'shared/chaos-core.mjs'), 'utf8');
 
-function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, terminalVersion, seleniumVersion, playwrightVersion, appiumVersion, javaTag = 'jdk.version'}) {
+function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, terminalVersion, seleniumVersion, playwrightVersion, appiumVersion, javaTag = 'jdk.version', extraProps = ''}) {
   return async (url) => {
     const u = String(url);
     if (u.includes('maven-metadata.xml')) {
@@ -18,7 +18,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
     }
     if (u.includes('raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml')) {
       return new Response(
-        `<project><properties><${javaTag}>${javaVersion}</${javaTag}><selenium.version>${seleniumVersion}</selenium.version><playwright.version>${playwrightVersion}</playwright.version><appium.version>${appiumVersion}</appium.version></properties></project>`,
+        `<project><properties>${extraProps}<${javaTag}>${javaVersion}</${javaTag}><selenium.version>${seleniumVersion}</selenium.version><playwright.version>${playwrightVersion}</playwright.version><appium.version>${appiumVersion}</appium.version></properties></project>`,
         {status: 200},
       );
     }
@@ -81,6 +81,9 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   const coreFile = plan.changedFiles.find((f) => f.path === 'shared/project-generator-core.mjs');
   assert.ok(coreFile.content.includes("export const DEFAULT_SHAFT_VERSION = '10.4.20261224';"));
   assert.ok(coreFile.content.includes("export const DEFAULT_JAVA_VERSION = '26';"));
+  assert.ok(coreFile.content.includes("export const SUPPORTED_JAVA_VERSIONS = ['26', '25', '21'];"));
+  assert.ok(coreFile.content.includes('image: selenium/hub:4.56.0'));
+  assert.ok(coreFile.content.includes('image: selenium/node-chrome:4.56.0'));
   assert.ok(
     coreFile.content.includes(`export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209', '10.3.20260915'];`),
     'SUPPORTED_SHAFT_VERSIONS must prepend the previous default without dropping prior entries',
@@ -91,6 +94,58 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.ok(chaosFile.content.includes('Selenium 4.56.0 BiDi'));
   assert.ok(chaosFile.content.includes('Playwright 1.67.0)'));
   assert.ok(chaosFile.content.includes('Appium 11.2.0 /'));
+}
+
+// 3. Non-numeric <jdk.version> falls through to <java.version>, and <maven.compiler.release> works as fallback.
+{
+  const planViaJava = await planReleaseSync({
+    currentReleases,
+    currentSignals,
+    currentGeneratorCore,
+    currentChaosCore,
+    fetchImpl: mockUpstreamFetch({
+      ...currentSignals,
+      javaVersion: '26',
+      javaTag: 'java.version',
+      extraProps: '<jdk.version>${revision.jdk}</jdk.version>',
+    }),
+    log: () => {},
+  });
+  assert.equal(planViaJava.nextReleases.javaVersion, '26');
+
+  const planViaRelease = await planReleaseSync({
+    currentReleases,
+    currentSignals,
+    currentGeneratorCore,
+    currentChaosCore,
+    fetchImpl: mockUpstreamFetch({
+      ...currentSignals,
+      javaVersion: '26',
+      javaTag: 'maven.compiler.release',
+    }),
+    log: () => {},
+  });
+  assert.equal(planViaRelease.nextReleases.javaVersion, '26');
+}
+
+// 4. SUPPORTED_SHAFT_VERSIONS deduplicates when prior default is already listed.
+{
+  const dupCore = currentGeneratorCore.replace(
+    /export const SUPPORTED_SHAFT_VERSIONS = \[[^\]]+\];/,
+    `export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209'];`,
+  );
+  const plan = await planReleaseSync({
+    currentReleases,
+    currentSignals,
+    currentGeneratorCore: dupCore,
+    fetchImpl: mockUpstreamFetch({...currentSignals, engineVersion: '10.4.20261224'}),
+    log: () => {},
+  });
+  const coreFile = plan.changedFiles.find((f) => f.path === 'shared/project-generator-core.mjs');
+  assert.ok(
+    coreFile.content.includes(`export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209'];`),
+    'SUPPORTED_SHAFT_VERSIONS must deduplicate repeated versions',
+  );
 }
 
 console.log('Release sync contract tests passed.');
