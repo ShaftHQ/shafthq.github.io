@@ -1787,6 +1787,67 @@ try {
       Date.now = origNow;
     }
   }
+
+  // 21. #1300 safe prep: parseTokenInfoExpiresIn and opt-in REQUIRE_OAUTH_AUDIENCE fail-closed guard (production default unchanged)
+  {
+    const { parseTokenInfoExpiresIn, verifyGoogleIdentity } = await import('../worker/index.js');
+    if (
+      parseTokenInfoExpiresIn('3599') !== 3599 ||
+      parseTokenInfoExpiresIn(120) !== 120 ||
+      parseTokenInfoExpiresIn('0') !== null ||
+      parseTokenInfoExpiresIn(-5) !== null ||
+      parseTokenInfoExpiresIn('   ') !== null ||
+      parseTokenInfoExpiresIn('NaN') !== null ||
+      parseTokenInfoExpiresIn(null) !== null ||
+      parseTokenInfoExpiresIn(undefined) !== null ||
+      parseTokenInfoExpiresIn({}) !== null
+    ) {
+      throw new Error('parseTokenInfoExpiresIn failed boundary validation');
+    }
+
+    let userinfoCalls = 0;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-no-exp' });
+      }
+      if (u.startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+        userinfoCalls += 1;
+        return Response.json({ sub: 'u-fallback', email: 'dev@example.org' });
+      }
+      throw new Error(`Unexpected fetch URL in test 21: ${u}`);
+    };
+
+    // Default (REQUIRE_OAUTH_AUDIENCE unset): preserves existing userinfo fallback when client ID is unset
+    const defaultIdentity = await verifyGoogleIdentity('Bearer tok-default', {});
+    if (!defaultIdentity || defaultIdentity.sub !== 'u-fallback' || userinfoCalls !== 1) {
+      throw new Error(`Expected default unset env to preserve userinfo fallback, got ${JSON.stringify(defaultIdentity)}`);
+    }
+
+    // Opt-in REQUIRE_OAUTH_AUDIENCE='true': unset client ID fails closed outside development
+    const strictUnset = await verifyGoogleIdentity('Bearer tok-strict', { REQUIRE_OAUTH_AUDIENCE: 'true' });
+    if (strictUnset !== null || userinfoCalls !== 1) {
+      throw new Error(`Expected REQUIRE_OAUTH_AUDIENCE=true with unset client ID to fail closed without calling userinfo, got ${JSON.stringify(strictUnset)}, userinfoCalls=${userinfoCalls}`);
+    }
+
+    // Opt-in REQUIRE_OAUTH_AUDIENCE='true' inside development: allows dev fallback
+    const strictDev = await verifyGoogleIdentity('Bearer tok-dev', { REQUIRE_OAUTH_AUDIENCE: 'true', ENVIRONMENT: 'development' });
+    if (!strictDev || strictDev.sub !== 'u-fallback' || userinfoCalls !== 2) {
+      throw new Error(`Expected development environment to allow userinfo fallback, got ${JSON.stringify(strictDev)}`);
+    }
+
+    // Opt-in REQUIRE_OAUTH_AUDIENCE='true' with allowlist: rejects tokeninfo missing expires_in
+    const strictNoExp = await verifyGoogleIdentity('Bearer tok-no-exp', { REQUIRE_OAUTH_AUDIENCE: 'true', GOOGLE_OAUTH_CLIENT_ID: clientA });
+    if (strictNoExp !== null) {
+      throw new Error(`Expected REQUIRE_OAUTH_AUDIENCE=true to reject tokeninfo missing expires_in, got ${JSON.stringify(strictNoExp)}`);
+    }
+
+    // Default (REQUIRE_OAUTH_AUDIENCE unset) with allowlist: preserves existing behavior when expires_in is omitted
+    const defaultNoExp = await verifyGoogleIdentity('Bearer tok-no-exp', { GOOGLE_OAUTH_CLIENT_ID: clientA });
+    if (!defaultNoExp || defaultNoExp.sub !== 'u-no-exp') {
+      throw new Error(`Expected default mode to preserve existing optional expires_in behavior, got ${JSON.stringify(defaultNoExp)}`);
+    }
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }

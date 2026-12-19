@@ -16,26 +16,36 @@ const GENERATOR_CORE_PATH = path.join(ROOT, 'shared', 'project-generator-core.mj
 const CHAOS_CORE_PATH = path.join(ROOT, 'shared', 'chaos-core.mjs');
 const SHAFT_POM_URL = 'https://raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml';
 
-async function fetchJavaVersionFromPom(fetchImpl, fallback) {
+function stripXmlComments(xml) {
+  return String(xml || '').replace(/<!--[\s\S]*?-->/g, '');
+}
+
+function extractJavaVersionFromPom(pom, fallback) {
+  const cleanPom = stripXmlComments(pom);
+  const patterns = [
+    /<jdk\.version>([^<]+)<\/jdk\.version>/g,
+    /<java\.version>([^<]+)<\/java\.version>/g,
+    /<maven\.compiler\.release>([^<]+)<\/maven\.compiler\.release>/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of cleanPom.matchAll(pattern)) {
+      const candidate = match[1]?.trim();
+      if (validJava(candidate)) return candidate;
+    }
+  }
+  return fallback;
+}
+
+async function fetchShaftPom(fetchImpl) {
   try {
     const res = await fetchImpl(SHAFT_POM_URL, {
       headers: {'User-Agent': 'shafthq.github.io-release-sync'},
       signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
     });
-    if (!res.ok) return fallback;
-    const pom = await res.text();
-    const patterns = [
-      /<jdk\.version>([^<]+)<\/jdk\.version>/,
-      /<java\.version>([^<]+)<\/java\.version>/,
-      /<maven\.compiler\.release>([^<]+)<\/maven\.compiler\.release>/,
-    ];
-    for (const pattern of patterns) {
-      const candidate = pom.match(pattern)?.[1]?.trim();
-      if (validJava(candidate)) return candidate;
-    }
-    return fallback;
+    if (!res.ok) return null;
+    return await res.text();
   } catch {
-    return fallback;
+    return null;
   }
 }
 
@@ -50,9 +60,19 @@ export async function planReleaseSync({
   chaosHosts,
   log = console.warn,
 }) {
-  const resolvedJava = await fetchJavaVersionFromPom(fetchImpl, currentReleases.javaVersion);
+  const pomText = await fetchShaftPom(fetchImpl);
+  const cleanPomText = pomText === null ? null : stripXmlComments(pomText);
+  const resolvedJava = cleanPomText === null
+    ? currentReleases.javaVersion
+    : extractJavaVersionFromPom(cleanPomText, currentReleases.javaVersion);
+  const cachedPomFetch = async (url, init) => {
+    if (String(url) === SHAFT_POM_URL && cleanPomText !== null) {
+      return new Response(cleanPomText, {status: 200});
+    }
+    return fetchImpl(url, init);
+  };
   const {signals} = await resolveSignals({
-    fetchImpl,
+    fetchImpl: cachedPomFetch,
     current: currentSignals,
     javaVersion: resolvedJava,
     chaosSkills: chaosSkills ?? currentSignals.chaosSkills,

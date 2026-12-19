@@ -440,12 +440,21 @@ function getAllowedOAuthClientIds(env) {
   );
 }
 
-async function verifyGoogleIdentity(bearerAuth, env) {
+export function parseTokenInfoExpiresIn(raw) {
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  if (typeof raw === 'string' && !raw.trim()) return null;
+  const expiresIn = Number(raw);
+  return Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : null;
+}
+
+export async function verifyGoogleIdentity(bearerAuth, env) {
   const rawToken = String(bearerAuth || '').replace(/^Bearer\s+/i, '').trim();
   if (!rawToken) return null;
   const rawClientIdConfig = String(env?.GOOGLE_OAUTH_CLIENT_ID || '');
   const allowedClientIds = getAllowedOAuthClientIds(env);
+  const requireAudience = env?.REQUIRE_OAUTH_AUDIENCE === 'true' && env?.ENVIRONMENT !== 'development';
   if (rawClientIdConfig.length > 0 && allowedClientIds.size === 0) return null;
+  if (allowedClientIds.size === 0 && requireAudience) return null;
   try {
     if (allowedClientIds.size > 0) {
       const tokenInfoRes = await fetchWithTimeout(
@@ -464,10 +473,9 @@ async function verifyGoogleIdentity(bearerAuth, env) {
       const tokenInfo = await tokenInfoRes.json().catch(() => null);
       if (!tokenInfo || typeof tokenInfo !== 'object') return null;
       if (tokenInfo.expires_in !== undefined) {
-        if (typeof tokenInfo.expires_in !== 'string' && typeof tokenInfo.expires_in !== 'number') return null;
-        if (typeof tokenInfo.expires_in === 'string' && !tokenInfo.expires_in.trim()) return null;
-        const expiresIn = Number(tokenInfo.expires_in);
-        if (!Number.isFinite(expiresIn) || expiresIn <= 0) return null;
+        if (parseTokenInfoExpiresIn(tokenInfo.expires_in) === null) return null;
+      } else if (requireAudience) {
+        return null;
       }
       const aud = typeof tokenInfo.aud === 'string' ? tokenInfo.aud.trim() : '';
       const azp = typeof tokenInfo.azp === 'string' ? tokenInfo.azp.trim() : '';

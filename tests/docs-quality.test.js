@@ -553,9 +553,11 @@ for (const rootDir of ['docs-chaos', 'docs-shaft', 'docs/maintainers']) {
       }
       if (!/\.(md|mdx)$/i.test(name)) continue;
       const fm = readFileSync(full, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] || '';
-      const desc = (fm.match(/^description:\s*(.*)$/m)?.[1] || '').trim();
+      const rawDesc = (fm.match(/^description:\s*(.*)$/m)?.[1] || '').trim();
+      const descUncommented = rawDesc.replace(/\s+#.*$/, '').trim();
+      const descUnquoted = descUncommented.replace(/^(['"])([\s\S]*)\1$/, '$2').trim();
       assert(
-        desc.length > 0 && !/^(?:""|''|[|>][+-]?)$/.test(desc),
+        descUnquoted.length > 0 && !/^[|>][+-]?$/.test(descUncommented),
         `${full} must declare a non-empty frontmatter description:`,
       );
     }
@@ -586,8 +588,16 @@ assert(
   `installer-cli.mdx table must list all 18 top-level install.py subcommands (got ${actualCliSubcommands.join(', ')})`,
 );
 assert(
-  installerDoc.includes('cache status --component downloads') && !installerDoc.includes('cache status --project'),
-  'installer-cli.mdx cache example must use required --component flag without --project',
+  installerDoc.includes('cache status --component downloads') &&
+    !/\bcache\s+(?:status\s+[^\n]*)?--project\b/.test(installerDoc) &&
+    installerDoc.includes('bundle --source <dir> --commit <40-hex> --output'),
+  'installer-cli.mdx must document valid cache and bundle flags',
 );
+for (const docRel of ['docs-chaos/install/airgapped-and-bundles.mdx', 'docs-chaos/reference/configuration-and-env.mdx']) {
+  const docText = readFileSync(fileURLToPath(new URL(`../${docRel}`, import.meta.url)), 'utf8');
+  assert(!/\binstall\.py\s+cache\s+--project\b/.test(docText), `${docRel} must not use invalid cache --project`);
+  assert(!/\binstall\.py\s+config\s+--project\b/.test(docText), `${docRel} must include a config subcommand before --project`);
+  assert(!/\binstall\.py\s+bundle\s+--output\b/.test(docText), `${docRel} bundle example must include --source and --commit`);
+}
 
 console.log('Documentation quality checks passed.');

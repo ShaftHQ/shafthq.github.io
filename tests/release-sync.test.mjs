@@ -154,4 +154,32 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   );
 }
 
+// 5. Single-fetch POM reuse and XML comment stripping prevent torn reads and commented-tag false matches.
+{
+  let pomFetchCount = 0;
+  const baseFetch = mockUpstreamFetch({
+    ...currentSignals,
+    javaVersion: '26',
+    javaTag: 'jdk.version',
+    extraProps: '<!-- <jdk.version>17</jdk.version> <selenium.version>4.0.0</selenium.version> -->',
+  });
+  const countingFetch = async (url, init) => {
+    if (String(url).includes('raw.githubusercontent.com/AutomatestHQ/shaft/main/pom.xml')) {
+      pomFetchCount += 1;
+    }
+    return baseFetch(url, init);
+  };
+  const plan = await planReleaseSync({
+    currentReleases,
+    currentSignals,
+    currentGeneratorCore,
+    currentChaosCore,
+    fetchImpl: countingFetch,
+    log: () => {},
+  });
+  assert.equal(pomFetchCount, 1, 'planReleaseSync must fetch SHAFT pom.xml only once per run');
+  assert.equal(plan.nextReleases.javaVersion, '26', 'commented-out <jdk.version> must be ignored');
+  assert.equal(plan.nextSignals.seleniumVersion, currentSignals.seleniumVersion, 'commented-out <selenium.version> must be ignored');
+}
+
 console.log('Release sync contract tests passed.');

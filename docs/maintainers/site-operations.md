@@ -44,7 +44,10 @@ build-time vars) so `verifyGoogleIdentity` enforces Google OAuth `aud`/`azp`
 matching against `oauth2.googleapis.com/tokeninfo` before spending the shared
 `GEMINI_API_KEY`. When unset in runtime env, the Worker falls back to
 `openidconnect.googleapis.com/v1/userinfo` identity checks (without `aud`/`azp`
-matching) so unconfigured deployments do not break sign-in.
+matching) so unconfigured deployments do not break sign-in. Once runtime
+`GOOGLE_OAUTH_CLIENT_ID` is confirmed live, set `REQUIRE_OAUTH_AUDIENCE=true`
+(opt-in fail-closed guard) to reject unset allowlists and `tokeninfo` replies
+missing `expires_in` outside `ENVIRONMENT=development` (see issue `#1300`).
 
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.
