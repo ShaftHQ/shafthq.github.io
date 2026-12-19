@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { loadSnippetsExpansionMap } from './build-dual-llms-txt.mjs';
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXCLUDED_SEGMENTS = new Set(['archive', 'superpowers', 'node_modules', '.git', '.docusaurus', 'build']);
 
 export const DEFAULT_SCAN_TARGETS = [
@@ -105,7 +106,7 @@ export function chunkMarkdownDocument(cleanBody, meta) {
 
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isCli) {
-  const rootDir = process.cwd();
+  const rootDir = REPO_ROOT;
   const snippetsMap = loadSnippetsExpansionMap(rootDir);
   const chunks = [];
   const walk = (baseDir, target) => {
@@ -146,6 +147,9 @@ if (isCli) {
     }
   };
   for (const t of DEFAULT_SCAN_TARGETS) walk(path.join(rootDir, t.dir), t);
+  if (chunks.length === 0) {
+    throw new Error(`Refusing to write empty Chaos index (0 chunks found under ${rootDir}).`);
+  }
   const payload = JSON.stringify({ schemaVersion: '2.0.0', assistant: 'Chaos', totalChunks: chunks.length, chunks }, null, 2) + '\n';
   fs.mkdirSync(path.join(rootDir, 'static'), { recursive: true });
   fs.writeFileSync(path.join(rootDir, 'static/chaos-index.json'), payload, 'utf8');

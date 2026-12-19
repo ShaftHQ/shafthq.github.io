@@ -99,9 +99,10 @@ ${methodsSection}## Usage example
 `;
 }
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isCli) {
-  const rootDir = process.cwd();
+  const rootDir = REPO_ROOT;
   const outDir = path.join(rootDir, 'docs-shaft/reference/java-api');
   const surfacePath = path.join(rootDir, 'src/data/user-guide-surface.json');
   const surfaceMap = fs.existsSync(surfacePath) ? JSON.parse(fs.readFileSync(surfacePath, 'utf8')) : {};
