@@ -108,7 +108,13 @@ gh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body 
     popup flow unless a PKCE redirect flow is added later.
 - `GOOGLE_OAUTH_QUOTA_MODE` *(legacy/optional)*: Retained in workflow build vars (`user-project` or `peruserquota`) for backwards compatibility; ChaosDock OAuth uses identity-only `openid email profile` scopes and routes authenticated sessions through `/api/gemini-proxy`.
 - `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to
-  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin).
+  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin via `deriveGeminiProxyUrl()` / `new URL('/api/gemini-proxy', parsed.origin)`).
+- `TURNSTILE_SECRET_KEY` *(optional Cloudflare Worker runtime secret)*: When set in the Worker runtime environment, both `/api/gemini-proxy` and `/api/llm-proxy` verify `turnstileToken` against `https://challenges.cloudflare.com/turnstile/v0/siteverify` and fail closed with HTTP `403` on missing tokens or upstream errors.
+- **Worker rate limiting and index caching semantics** (`worker/index.js`):
+  - Rate limits are **per-isolate in-memory sliding windows** (`20` requests per `60 s`, bounded by `MAX_IP_WINDOWS = 2000`). They are best-effort abuse guards per Cloudflare isolate rather than globally synchronized counters.
+  - Client IP keys read `CF-Connecting-IP` with an `'0.0.0.0'` fallback when absent (for example direct non-Cloudflare local dev requests).
+  - Authenticated `/api/gemini-proxy` calls enforce both the IP window and a per-user `user:${identity.sub}` window; callers supplying `X-Goog-User-Project` (`useUserProjectBearer`) skip `verifyGoogleIdentity` and the per-user window because requests forward the caller's bearer token and project upstream (IP rate limit still applies).
+  - Non-`env.ASSETS` `chaos-index.json` fetches cache in memory with a `10 min` TTL (`INDEX_CACHE_TTL_MS`), dedupe concurrent refreshes via `inFlightProdIndex`, and fall back to the previously cached payload on transient upstream errors.
 
 If `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an
 unconfigured fork or local preview), the Gemini tab disables the **Sign in with
@@ -120,13 +126,11 @@ deploys, PR gates, and nightly `axe-core` scans audit the enabled OAuth DOM.
 
 #### ChaosDock CSP & token isolation contract
 
-Any CSP header, `<meta http-equiv="Content-Security-Policy">`, or Cloudflare
-rule deployed in front of the site must permit the exact GIS, Gemini, and Worker
-proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:
+The Cloudflare Workers `[assets]` operational mirror ships default security headers in `static/_headers` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, and `Content-Security-Policy` validated against `validateCspAllowsChaosGis()`). If `GTAG_TRACKING_ID` is enabled in a deployment, extend `static/_headers` to permit the Google Tag Manager / Analytics origins. Any CSP header, `<meta http-equiv="Content-Security-Policy">`, or Cloudflare rule deployed in front of the site must permit the exact GIS, Gemini, and Worker proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:
 
 - `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`
 - `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,
-  `https://generativelanguage.googleapis.com/v1beta`,
+  `https://generativelanguage.googleapis.com/v1beta/` (trailing slash required by CSP3 prefix matching for `/models` and `:streamGenerateContent`),
   `https://accounts.google.com`,
   `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and
   `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`
