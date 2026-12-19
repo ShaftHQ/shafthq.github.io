@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   SHARED_FREE_TIER_GEMINI_MODELS,
   validateChaosRequest,
@@ -7,6 +8,7 @@ import {
   retrieveChaosEvidence,
   selectGemini4Route,
   buildSharedGeminiCandidatePayload,
+  deriveGeminiProxyUrl,
   extractGeminiSseError,
   extractNonThoughtTextFromCandidate,
   extractProviderStreamDelta,
@@ -650,4 +652,42 @@ test('scripts/verify-models.js prints live SHARED_FREE_TIER_GEMINI_MODELS withou
   const printed = [...out.matchAll(/^\s+\d+\.\s+(?:Primary|Secondary|Fallback \d+)\s*:\s*(\S+)\s*$/gm)].map((m) => m[1]);
   assert.deepEqual(printed, SHARED_FREE_TIER_GEMINI_MODELS);
   assert.doesNotMatch(out, /gemini-3-flash|gemma-3-27b/);
+});
+
+test('deriveGeminiProxyUrl resolves /api/gemini-proxy from origin for custom overrides and falls back safely', () => {
+  const fallback = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy';
+  assert.equal(
+    deriveGeminiProxyUrl('https://proxy.example.org/api/llm-proxy', fallback),
+    'https://proxy.example.org/api/gemini-proxy',
+  );
+  assert.equal(
+    deriveGeminiProxyUrl('https://proxy.example.org/custom/endpoint?foo=bar#baz', fallback),
+    'https://proxy.example.org/api/gemini-proxy',
+  );
+  assert.equal(deriveGeminiProxyUrl('not-a-url', fallback), fallback);
+  assert.equal(deriveGeminiProxyUrl('javascript:alert(1)', fallback), fallback);
+  assert.equal(deriveGeminiProxyUrl('', fallback), fallback);
+});
+
+test('static/_headers defines baseline security headers and ChaosDock-compatible CSP (#1318)', () => {
+  const raw = fs.readFileSync(new URL('../static/_headers', import.meta.url), 'utf8');
+  const headers = new Map();
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('/*') || trimmed.startsWith('#')) continue;
+    const sep = trimmed.indexOf(':');
+    assert.ok(sep > 0, `Malformed _headers line: ${line}`);
+    headers.set(trimmed.slice(0, sep).trim().toLowerCase(), trimmed.slice(sep + 1).trim());
+  }
+  assert.equal(headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.equal(headers.get('x-frame-options'), 'DENY');
+  assert.ok(headers.get('permissions-policy'), 'Permissions-Policy must be set');
+  const csp = headers.get('content-security-policy') || '';
+  assert.deepEqual(validateCspAllowsChaosGis(csp), { ok: true, enforced: true, missing: [] });
+  assert.ok(csp.includes('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy'));
+  assert.ok(csp.includes('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy'));
+  assert.ok(csp.includes("object-src 'none'"));
+  assert.ok(csp.includes("base-uri 'self'"));
+  assert.ok(csp.includes("frame-ancestors 'none'"));
 });

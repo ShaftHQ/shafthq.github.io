@@ -1454,3 +1454,57 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     });
   }
 });
+
+test('static/_headers Content-Security-Policy loads homepage and opens ChaosDock with zero CSP violations', async ({page}) => {
+  const headersRaw = fs.readFileSync(path.join(__dirname, '../../static/_headers'), 'utf8');
+  const cspLine = headersRaw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l.toLowerCase().startsWith('content-security-policy:'));
+  expect(cspLine, 'static/_headers must declare Content-Security-Policy').toBeTruthy();
+  const cspValue = cspLine.slice(cspLine.indexOf(':') + 1).trim();
+
+  const cspViolations = [];
+  await page.route('**/*', async (route) => {
+    const reqUrl = route.request().url();
+    if (!reqUrl.startsWith('http://127.0.0.1:') && !reqUrl.startsWith('http://localhost:')) {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    const contentType = response.headers()['content-type'] || '';
+    if (contentType.includes('text/html')) {
+      await route.fulfill({
+        response,
+        headers: {
+          ...response.headers(),
+          'content-security-policy': cspValue,
+        },
+      });
+      return;
+    }
+    await route.fulfill({response});
+  });
+
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (ev) => {
+      window.__cspViolations.push(`${ev.violatedDirective}:${ev.blockedURI}`);
+    });
+  });
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && /content security policy/i.test(msg.text())) {
+      cspViolations.push(msg.text());
+    }
+  });
+
+  await page.goto('/', {waitUntil: 'domcontentloaded'});
+  await expect(page.locator('h1').first()).toBeVisible();
+  const launcher = page.locator('button[title*="Ask Chaos"]');
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  const domViolations = await page.evaluate(() => window.__cspViolations || []);
+  expect([...domViolations, ...cspViolations]).toEqual([]);
+});

@@ -958,6 +958,16 @@ export function dedupeTurnSources(text, sources = []) {
   return unique;
 }
 
+export function deriveGeminiProxyUrl(proxyUrl, fallbackUrl) {
+  try {
+    const parsed = new URL(String(proxyUrl || '').trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallbackUrl;
+    return new URL('/api/gemini-proxy', parsed).toString();
+  } catch {
+    return fallbackUrl;
+  }
+}
+
 export const CHAOS_GIS_ENDPOINTS = Object.freeze({
   script: ['https://accounts.google.com/gsi/client'],
   connect: [

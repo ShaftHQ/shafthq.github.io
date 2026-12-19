@@ -30,9 +30,11 @@ const SHARED_GEMINI_ALL_LIMITED_MSG =
   'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.';
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 20;
+const INDEX_CACHE_TTL_MS = 10 * 60_000;
 const ipWindows = new Map();
 const assetIndexCache = new WeakMap();
 let cachedIndex = null;
+let cachedIndexFetchedAt = 0;
 let inFlightProdIndex = null;
 
 const MAX_IP_WINDOWS = 2000;
@@ -561,12 +563,21 @@ async function loadIndex(requestUrl, env) {
     }
     return pending;
   }
-  if (cachedIndex) return cachedIndex;
+  if (cachedIndex && Date.now() - cachedIndexFetchedAt < INDEX_CACHE_TTL_MS) {
+    return cachedIndex;
+  }
   if (!inFlightProdIndex) {
     inFlightProdIndex = fetchIndexJson(requestUrl, env)
       .then((parsed) => {
-        if (!Array.isArray(parsed)) cachedIndex = parsed;
+        if (!Array.isArray(parsed)) {
+          cachedIndex = parsed;
+          cachedIndexFetchedAt = Date.now();
+        }
         return parsed;
+      })
+      .catch((err) => {
+        if (cachedIndex) return cachedIndex;
+        throw err;
       })
       .finally(() => {
         inFlightProdIndex = null;
