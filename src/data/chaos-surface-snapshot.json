@@ -56,7 +56,7 @@
       "event": "PreToolUse",
       "script": "read_dedupe.py",
       "matcherClass": "preventive",
-      "gateBehavior": "Deduplicate repeated identical file reads inside one session"
+      "gateBehavior": "Emit a non-blocking hint on the third overlapping read of one path with no write between"
     },
     {
       "event": "PostToolUse",
@@ -91,9 +91,14 @@
         "matchers": ["Task", "Agent", "spawn_agent", "spawn_subagent", "collaboration[.]spawn_agent", "task", "agent", "invoke_subagent"]
       },
       {
-        "category": "Shell and workflow execution",
+        "category": "Shell execution",
         "policy": "Preventive + Observational",
-        "matchers": ["Bash", "Shell", "PowerShell", "shell_command", "shellcommand", "exec_command", "execcommand", "functions[.]exec", "run_shell_command", "runshellcommand", "run_in_terminal", "runinterminal", "run_command", "runcommand", "run_terminal_command", "runterminalcommand", "run_workflow", "swarm"]
+        "matchers": ["Bash", "Shell", "PowerShell", "shell_command", "shellcommand", "exec_command", "execcommand", "functions[.]exec", "run_shell_command", "runshellcommand", "run_in_terminal", "runinterminal", "run_command", "runcommand", "run_terminal_command", "runterminalcommand"]
+      },
+      {
+        "category": "Workflow and swarm orchestration",
+        "policy": "Preventive only",
+        "matchers": ["run_workflow", "swarm"]
       },
       {
         "category": "File creation and edits",

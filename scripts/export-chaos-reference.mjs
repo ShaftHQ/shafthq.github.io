@@ -178,7 +178,14 @@ export function syncSnapshotFromPayload(payloadDir, baseSnapshot) {
   const harnessIndex = JSON.parse(fs.readFileSync(path.join(payloadDir, 'manifests', 'harness-index.json'), 'utf8'));
   const matchers = JSON.parse(fs.readFileSync(path.join(payloadDir, 'hooks', 'matchers.json'), 'utf8'));
 
-  const entries = Array.isArray(harnessIndex.entries) ? harnessIndex.entries : [];
+  if (!Array.isArray(harnessIndex.entries) || !Array.isArray(harnessIndex.hosts) || !Array.isArray(harnessIndex.hookHosts)) {
+    throw new Error('harness-index.json must contain array fields: entries, hosts, hookHosts.');
+  }
+  if (!Array.isArray(matchers.preventive) || !Array.isArray(matchers.observational)) {
+    throw new Error('hooks/matchers.json must contain array fields: preventive, observational.');
+  }
+
+  const entries = harnessIndex.entries;
   const coreSkills = entries
     .filter((e) => e.kind === 'portable' && String(e.path || '').startsWith('skills/'))
     .map((e) => e.name);
@@ -190,36 +197,49 @@ export function syncSnapshotFromPayload(payloadDir, baseSnapshot) {
     .filter((e) => e.kind === 'role')
     .map((e) => ({ name: e.name, responsibility: String(e.description || '').replace(/\.$/, '') }));
 
-  const preventiveSet = new Set(matchers.preventive || []);
-  const observationalSet = new Set(matchers.observational || []);
+  const preventiveSet = new Set(matchers.preventive);
+  const observationalSet = new Set(matchers.observational);
   const assignedPrev = new Set();
   const assignedObs = new Set();
 
-  const updatedPreventive = baseSnapshot.toolMatchers.preventive.map((group) => {
-    const kept = group.matchers.filter((m) => preventiveSet.has(m));
-    kept.forEach((m) => {
-      assignedPrev.add(m);
-      if (observationalSet.has(m) && group.policy.includes('Observational')) assignedObs.add(m);
-    });
-    return { ...group, matchers: kept };
-  });
+  const updatedPreventive = baseSnapshot.toolMatchers.preventive
+    .map((group) => {
+      const expectsObs = group.policy.includes('Observational');
+      const kept = group.matchers.filter((m) => preventiveSet.has(m) && observationalSet.has(m) === expectsObs);
+      kept.forEach((m) => {
+        assignedPrev.add(m);
+        if (expectsObs) assignedObs.add(m);
+      });
+      return { ...group, matchers: kept };
+    })
+    .filter((group) => group.matchers.length > 0);
+
   const extraPrev = [...preventiveSet].filter((m) => !assignedPrev.has(m));
-  if (extraPrev.length > 0) {
+  const extraBoth = extraPrev.filter((m) => observationalSet.has(m));
+  const extraPrevOnly = extraPrev.filter((m) => !observationalSet.has(m));
+  if (extraBoth.length > 0) {
+    updatedPreventive.push({
+      category: 'Additional preventive + observational matchers',
+      policy: 'Preventive + Observational',
+      matchers: extraBoth,
+    });
+    extraBoth.forEach((m) => assignedObs.add(m));
+  }
+  if (extraPrevOnly.length > 0) {
     updatedPreventive.push({
       category: 'Additional preventive matchers',
-      policy: extraPrev.every((m) => observationalSet.has(m)) ? 'Preventive + Observational' : 'Preventive only',
-      matchers: extraPrev,
-    });
-    extraPrev.forEach((m) => {
-      if (observationalSet.has(m)) assignedObs.add(m);
+      policy: 'Preventive only',
+      matchers: extraPrevOnly,
     });
   }
 
-  const updatedObsOnly = baseSnapshot.toolMatchers.observationalOnly.map((group) => {
-    const kept = group.matchers.filter((m) => observationalSet.has(m));
-    kept.forEach((m) => assignedObs.add(m));
-    return { ...group, matchers: kept };
-  });
+  const updatedObsOnly = baseSnapshot.toolMatchers.observationalOnly
+    .map((group) => {
+      const kept = group.matchers.filter((m) => observationalSet.has(m) && !assignedObs.has(m));
+      kept.forEach((m) => assignedObs.add(m));
+      return { ...group, matchers: kept };
+    })
+    .filter((group) => group.matchers.length > 0);
   const extraObs = [...observationalSet].filter((m) => !assignedObs.has(m));
   if (extraObs.length > 0) {
     updatedObsOnly.push({
@@ -235,17 +255,25 @@ export function syncSnapshotFromPayload(payloadDir, baseSnapshot) {
       ...baseSnapshot.source,
       version,
     },
-    hosts: harnessIndex.hosts || baseSnapshot.hosts,
-    hookHosts: harnessIndex.hookHosts || baseSnapshot.hookHosts,
+    hosts: harnessIndex.hosts,
+    hookHosts: harnessIndex.hookHosts,
     toolMatchers: {
       preventive: updatedPreventive,
       observationalOnly: updatedObsOnly,
     },
-    coreSkills: coreSkills.length > 0 ? coreSkills : baseSnapshot.coreSkills,
-    addons: addons.length > 0 ? addons : baseSnapshot.addons,
-    vendorCompanions: vendorCompanions.length > 0 ? vendorCompanions : baseSnapshot.vendorCompanions,
-    roles: roles.length > 0 ? roles : baseSnapshot.roles,
+    coreSkills,
+    addons,
+    vendorCompanions,
+    roles,
   };
+}
+
+function readFlagValue(argv, index, flag) {
+  const value = argv[index + 1];
+  if (!value || value.startsWith('--')) {
+    throw new Error(`Missing value for ${flag}.`);
+  }
+  return value;
 }
 
 function parseArgs(argv) {
@@ -253,10 +281,16 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--check') opts.check = true;
-    else if (arg === '--snapshot') opts.snapshotPath = path.resolve(argv[++i] || '');
-    else if (arg === '--out') opts.outPath = path.resolve(argv[++i] || '');
-    else if (arg === '--sync') opts.syncDir = path.resolve(argv[++i] || '');
-    else if (arg !== '--write') {
+    else if (arg === '--snapshot') {
+      opts.snapshotPath = path.resolve(readFlagValue(argv, i, arg));
+      i += 1;
+    } else if (arg === '--out') {
+      opts.outPath = path.resolve(readFlagValue(argv, i, arg));
+      i += 1;
+    } else if (arg === '--sync') {
+      opts.syncDir = path.resolve(readFlagValue(argv, i, arg));
+      i += 1;
+    } else if (arg !== '--write') {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }

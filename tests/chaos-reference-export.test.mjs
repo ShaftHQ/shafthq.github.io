@@ -68,12 +68,22 @@ test('rendered MDX contains zero raw hex colors, zero style tags, and complete l
   for (const event of ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStop']) {
     assert.match(mdx, new RegExp(`\\|\\s*\`${event}\``), `missing lifecycle event ${event}`);
   }
-  assert.match(mdx, /Preventive matcher entries \| \d+/);
-  assert.match(mdx, /Observational matcher entries \| \d+/);
+  assert.match(mdx, /Preventive matcher entries \| 65/);
+  assert.match(mdx, /Observational matcher entries \| 73/);
   assert.match(mdx, /Host hook coverage matrix/);
 });
 
-test('syncSnapshotFromPayload updates version, counts, and extra matchers cleanly', () => {
+test('parseArgs rejects missing flag values and flag-as-value (--out --check)', () => {
+  for (const args of [['--out', '--check'], ['--snapshot'], ['--out'], ['--sync']]) {
+    assert.throws(
+      () => execFileSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', stdio: 'pipe' }),
+      /Missing value for/,
+      `expected missing value rejection for ${args.join(' ')}`,
+    );
+  }
+});
+
+test('syncSnapshotFromPayload handles mixed extra matchers, observational removals, empty entries, and invalid arrays', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chaos-ref-sync-'));
   try {
     fs.mkdirSync(path.join(tmpDir, 'manifests'), { recursive: true });
@@ -96,8 +106,8 @@ test('syncSnapshotFromPayload updates version, counts, and extra matchers cleanl
     fs.writeFileSync(
       path.join(tmpDir, 'hooks', 'matchers.json'),
       JSON.stringify({
-        preventive: ['Bash', 'NewPreventiveTool'],
-        observational: ['Bash', 'NewObsTool'],
+        preventive: ['Bash', 'Shell', 'run_workflow', 'BrandNewBoth', 'BrandNewPrevOnly'],
+        observational: ['Bash', 'BrandNewBoth', 'BrandNewObsOnly'],
       }),
       'utf8',
     );
@@ -108,10 +118,25 @@ test('syncSnapshotFromPayload updates version, counts, and extra matchers cleanl
     assert.deepEqual(synced.addons, ['design-skills']);
     assert.deepEqual(synced.vendorCompanions, ['caveman']);
     assert.deepEqual(synced.roles, [{ name: 'reviewer', responsibility: 'Read-only review' }]);
-    const allPrev = synced.toolMatchers.preventive.flatMap((g) => g.matchers);
-    const allObsOnly = synced.toolMatchers.observationalOnly.flatMap((g) => g.matchers);
-    assert.ok(allPrev.includes('NewPreventiveTool'));
-    assert.ok(allObsOnly.includes('NewObsTool'));
+    const mdx = renderPromptAndToolSurfaceMdx(synced);
+    assert.match(mdx, /Preventive matcher entries \| 5/);
+    assert.match(mdx, /Observational matcher entries \| 3/);
+
+    // Empty entries must clear stale categories instead of retaining old snapshot items.
+    fs.writeFileSync(
+      path.join(tmpDir, 'manifests', 'harness-index.json'),
+      JSON.stringify({ hosts: ['claude'], hookHosts: [], entries: [] }),
+      'utf8',
+    );
+    const emptySynced = syncSnapshotFromPayload(tmpDir, base);
+    assert.deepEqual(emptySynced.coreSkills, []);
+    assert.deepEqual(emptySynced.addons, []);
+    assert.deepEqual(emptySynced.vendorCompanions, []);
+    assert.deepEqual(emptySynced.roles, []);
+
+    // Non-array matchers must throw explicitly.
+    fs.writeFileSync(path.join(tmpDir, 'hooks', 'matchers.json'), JSON.stringify({ preventive: null, observational: [] }), 'utf8');
+    assert.throws(() => syncSnapshotFromPayload(tmpDir, base), /must contain array fields/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
