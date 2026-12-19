@@ -73,6 +73,24 @@ test('studio reflows cleanly at 320px, stays within CLS <= 0.1, and passes axe W
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 });
 
+test('studio passes axe WCAG 2.2 AA in dark mode with selected controls and active file tree item', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await page.goto('/project-generator?runner=junit&build=gradle&surfaces=web,api&modules=shaft-heal,shaft-mcp&docusaurus-theme=dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
+
+  const fileTree = page.getByRole('navigation', {name: 'Generated project files'});
+  const mcpButton = fileTree.getByRole('button', {name: 'mcp.json'});
+  await mcpButton.click();
+  await expect(mcpButton).toHaveClass(/fileTreeActive/);
+  await expect(page.locator('[class*="selected"]').first()).toBeVisible();
+
+  const {violations} = await new AxeBuilder({page})
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+    .analyze();
+  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+});
+
 test('generation failure renders an inline alert with retry action', async ({page}) => {
   await page.goto('/project-generator');
   await page.evaluate(() => {

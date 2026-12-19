@@ -1035,7 +1035,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     });
   }
 
-  test('ChaosDock suppresses references while streaming or on HTTP 429/500 errors and aborts stalled streams at 45s (#1291)', async ({page}) => {
+  test('ChaosDock suppresses hollow pre-token card and references, offers Stop button, and aborts stalled streams at 30s (#1291, #1311)', async ({page}) => {
     let releaseInflightStream;
     const inflightGate = new Promise((resolve) => {
       releaseInflightStream = resolve;
@@ -1086,6 +1086,9 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
         });
         return;
       }
+      if (proxyMode === 'inflight-stop') {
+        await new Promise(() => {});
+      }
       if (proxyMode === '429') {
         await route.fulfill({
           status: 429,
@@ -1110,41 +1113,186 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     const dialog = page.getByRole('dialog', {name: /Chaos/});
     const textarea = dialog.getByPlaceholder('Ask Chaos anything...');
 
-    // 1. In-flight streaming state must show zero References dropdowns or Copy buttons
+    // 1. In-flight pre-token state: zero hollow card, zero References/Copy, accessible Stop button replaces Send
     await textarea.fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
+    await expect(dialog.getByText(/Chaos · Chaos Shared/)).toHaveCount(0);
+    await expect(dialog.getByRole('button', {name: 'Stop generating'})).toBeVisible();
+    await expect(dialog.getByRole('button', {name: 'Send'})).toHaveCount(0);
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(0);
     await expect(dialog.getByRole('button', {name: 'Copy as Agent Prompt'})).toHaveCount(0);
     releaseInflightStream();
     await expect(dialog.locator('summary', {hasText: 'References (1)'})).toBeVisible();
+    await expect(dialog.getByText(/Chaos · Chaos Shared/)).toHaveCount(1);
 
-    // 2. HTTP 429 error turn must show zero references
+    // 2. Clicking Stop mid-flight cancels cleanly, drops empty placeholder, preserves prior turns, restores composer
+    proxyMode = 'inflight-stop';
+    await textarea.fill('Second question to stop');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
+    await expect(dialog.getByText(/Chaos · Chaos Shared/)).toHaveCount(1);
+    await dialog.getByRole('button', {name: 'Stop generating'}).click();
+    await expect(dialog.getByText('Stopped.')).toBeVisible();
+    await expect(dialog.getByText('Install via')).toBeVisible();
+    await expect(dialog.getByText('Second question to stop')).toBeVisible();
+    await expect(dialog.getByText(/Chaos · Chaos Shared/)).toHaveCount(1);
+    await expect(textarea).toBeEnabled();
+    await expect(dialog.getByRole('button', {name: 'Send'})).toBeVisible();
+
+    // 3. HTTP 429 error turn must show zero references
     proxyMode = '429';
     await textarea.fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/All shared free-tier Gemini models are temporarily busy/)).toBeVisible();
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
 
-    // 3. HTTP 500 error turn must show zero references
+    // 4. HTTP 500 error turn must show zero references
     proxyMode = '500';
     await textarea.fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/Gemini request failed: Internal upstream error/)).toBeVisible();
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
 
-    // 4. Client 45_000 ms stream inactivity watchdog surfaces clear timeout error with zero references
+    // 5. Client 30_000 ms stream inactivity watchdog surfaces clear timeout error with zero references
     await page.clock.install();
     await page.unroute('**/api/gemini-proxy');
     await page.route('**/api/gemini-proxy', async () => {
-      // Intentionally leave request pending indefinitely to trigger 45s watchdog
+      // Intentionally leave request pending indefinitely to trigger 30s watchdog
     });
     await textarea.fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
-    await page.clock.runFor(45_100);
+    await page.clock.runFor(30_100);
     await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toBeVisible();
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
+  });
+
+  async function installWatchdogSseMocks(page) {
+    await page.route('**/chaos-index.json', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: 'ce-q1',
+            product: 'chaosengine',
+            surface: 'cli',
+            status: 'current',
+            title: 'Quickstart',
+            heading: 'Unix Install',
+            route: '/chaos/install/quickstart',
+            anchor: 'unix',
+            mdUrl: '/md/chaos/install/quickstart.md',
+            keywords: ['install', 'chaosengine'],
+            text: 'Run install.sh on Unix.',
+          },
+        ]),
+      });
+    });
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem(
+        'shafthq.chaos.google_oauth_v1',
+        JSON.stringify({
+          accessToken: 'ya29.watchdog_proxy_token',
+          expiresAt: Date.now() + 3600_000,
+          email: 'watchdog@example.com',
+          quotaMode: 'user-project',
+        }),
+      );
+      const nativeFetch = window.fetch.bind(window);
+      const enc = new TextEncoder();
+      window.__pushSseChunk = () => {};
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input?.url || '';
+        if (url.includes('/api/gemini-proxy') || url.includes('streamGenerateContent')) {
+          let controllerRef = null;
+          const stream = new ReadableStream({
+            start(controller) {
+              controllerRef = controller;
+              window.__pushSseChunk = (text) => controller.enqueue(enc.encode(text));
+            },
+          });
+          if (init?.signal) {
+            init.signal.addEventListener('abort', () => {
+              try {
+                controllerRef?.error(new DOMException('Aborted', 'AbortError'));
+              } catch {
+                /* already closed */
+              }
+            });
+          }
+          return new Response(stream, {
+            status: 200,
+            headers: {'Content-Type': 'text/event-stream; charset=utf-8'},
+          });
+        }
+        if (url.includes('/v1beta/models?')) {
+          return new Response(
+            JSON.stringify({
+              models: [
+                {
+                  name: 'models/gemini-2.5-flash',
+                  displayName: 'Gemini 2.5 Flash',
+                  supportedGenerationMethods: ['generateContent'],
+                  outputTokenLimit: 8192,
+                },
+              ],
+            }),
+            {status: 200, headers: {'Content-Type': 'application/json'}},
+          );
+        }
+        return nativeFetch(input, init);
+      };
+    });
+  }
+
+  test('non-text SSE events do not reset 30s watchdog on proxy or direct Gemini BYOK paths (#1311)', async ({page}) => {
+    await installWatchdogSseMocks(page);
+    await page.setViewportSize({width: 390, height: 844});
+    await page.clock.install();
+    await page.goto('/');
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    const textarea = dialog.getByPlaceholder('Ask Chaos anything...');
+
+    // Proxy path: sources, status: reasoning, keepalive, and whitespace-only delta must NOT reset 30s timeout
+    await textarea.fill('Proxy watchdog check');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
+    await page.clock.runFor(10_000);
+    await page.evaluate(() => {
+      window.__pushSseChunk('event: sources\ndata: {"sources":[{"ref":"S1","product":"chaosengine","title":"Q","heading":"H","url":"/chaos","mdUrl":"/md/chaos.md"}]}\n\n');
+      window.__pushSseChunk('event: status\ndata: {"phase":"reasoning"}\n\n');
+    });
+    await page.clock.runFor(10_000);
+    await page.evaluate(() => {
+      window.__pushSseChunk(': keepalive\n\nevent: delta\ndata: {"text":"   "}\n\n');
+    });
+    await page.clock.runFor(10_100);
+    await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toHaveCount(1);
+
+    // Direct Gemini BYOK path: thought-only and whitespace-only deltas must NOT reset 30s timeout
+    await dialog.getByRole('button', {name: 'Chaos settings'}).click();
+    await dialog.locator('summary', {hasText: 'Use personal AI Studio key'}).click();
+    await dialog.getByPlaceholder('AIza...').fill('AIzaTestByokKey12345');
+    await dialog.getByRole('button', {name: 'Connect'}).click();
+    await expect(textarea).toBeEnabled();
+
+    await textarea.fill('BYOK watchdog check');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    await expect(dialog.getByText(/Synthesizing with Gemini 2\.5 Flash/)).toBeVisible();
+    await page.clock.runFor(10_000);
+    await page.evaluate(() => {
+      window.__pushSseChunk('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"thinking..."}]}}]}\n\n');
+    });
+    await page.clock.runFor(10_000);
+    await page.evaluate(() => {
+      window.__pushSseChunk(': keepalive\n\ndata: {"candidates":[{"content":{"parts":[{"text":"   "}]}}]}\n\n');
+    });
+    await page.clock.runFor(10_100);
+    await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toHaveCount(2);
   });
 
   for (const vp of [

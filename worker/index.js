@@ -21,7 +21,10 @@ const ALLOWED_PROD_ORIGINS = new Set([
 ]);
 const RETRYABLE_GEMINI_STATUSES = new Set([400, 403, 404, 408, 429, 500, 502, 503, 504]);
 const AUTH_TIMEOUT_MS = 5_000;
-const GEMINI_ATTEMPT_TIMEOUT_MS = 12_000;
+const UPSTREAM_TIMEOUT_MS = 12_000;
+const GEMINI_ATTEMPT_TIMEOUT_MS = 7_000;
+const SHARED_GEMINI_CASCADE_BUDGET_MS = 24_000;
+const STREAM_CHUNK_IDLE_TIMEOUT_MS = 18_000;
 const MAX_REQUEST_BODY_BYTES = 262_144;
 const SHARED_GEMINI_ALL_LIMITED_MSG =
   'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.';
@@ -212,10 +215,23 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
   let sentErrorEvent = false;
   let clientCancelled = false;
   let streamErrored = false;
+  let streamIdleTimedOut = false;
+  let readerDone = false;
+  let activeReadTimer = null;
+
+  const clearActiveReadTimer = () => {
+    if (activeReadTimer !== null) {
+      clearTimeout(activeReadTimer);
+      activeReadTimer = null;
+    }
+  };
 
   const helpers = {
     emitError(controller, error) {
       sentErrorEvent = true;
+      if (!readerDone) {
+        void reader.cancel().catch(() => {});
+      }
       controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ error })}\n\n`));
     },
     emitStatus(controller, phase) {
@@ -254,6 +270,12 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
         }
       }
       if (sentErrorEvent || clientCancelled) return;
+      if (streamIdleTimedOut) {
+        controller.enqueue(
+          encoder.encode('event: error\ndata: {"error":"Upstream stream timed out waiting for data. Please retry."}\n\n'),
+        );
+        return;
+      }
       if (streamErrored) {
         controller.enqueue(
           encoder.encode('event: error\ndata: {"error":"Upstream stream interrupted. Please retry."}\n\n'),
@@ -272,6 +294,7 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
     },
     cancel() {
       clientCancelled = true;
+      clearActiveReadTimer();
       void reader.cancel().catch(() => {});
     },
   });
@@ -280,12 +303,31 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
     const writer = stream.writable.getWriter();
     void writer.closed.catch(() => {
       clientCancelled = true;
+      clearActiveReadTimer();
       void reader.cancel().catch(() => {});
     });
-    let readerDone = false;
+    const readWithIdleTimeout = () =>
+      new Promise((resolve, reject) => {
+        activeReadTimer = setTimeout(() => {
+          activeReadTimer = null;
+          if (!clientCancelled) streamIdleTimedOut = true;
+          void reader.cancel().catch(() => {});
+          reject(new Error('Upstream stream idle timeout'));
+        }, STREAM_CHUNK_IDLE_TIMEOUT_MS);
+        reader.read().then(
+          (result) => {
+            clearActiveReadTimer();
+            resolve(result);
+          },
+          (err) => {
+            clearActiveReadTimer();
+            reject(err);
+          },
+        );
+      });
     try {
       while (!sentErrorEvent && !clientCancelled) {
-        const { value, done } = await reader.read();
+        const { value, done } = await readWithIdleTimeout();
         if (done) {
           readerDone = true;
           break;
@@ -301,8 +343,9 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
         }
       }
     } catch {
-      if (!clientCancelled) streamErrored = true;
+      if (!clientCancelled && !streamIdleTimedOut) streamErrored = true;
     } finally {
+      clearActiveReadTimer();
       if (!readerDone) {
         void reader.cancel().catch(() => {});
       }
@@ -341,15 +384,15 @@ function fetchProviderModels(provider, userKey) {
   const headers = buildStatelessProviderHeaders(provider, userKey, false);
   switch (provider) {
     case 'openai':
-      return fetchWithTimeout('https://api.openai.com/v1/models', { method: 'GET', headers }, GEMINI_ATTEMPT_TIMEOUT_MS);
+      return fetchWithTimeout('https://api.openai.com/v1/models', { method: 'GET', headers }, UPSTREAM_TIMEOUT_MS);
     case 'claude':
       return fetchWithTimeout(
         'https://api.anthropic.com/v1/models?limit=100',
         { method: 'GET', headers },
-        GEMINI_ATTEMPT_TIMEOUT_MS,
+        UPSTREAM_TIMEOUT_MS,
       );
     case 'grok':
-      return fetchWithTimeout('https://api.x.ai/v1/models', { method: 'GET', headers }, GEMINI_ATTEMPT_TIMEOUT_MS);
+      return fetchWithTimeout('https://api.x.ai/v1/models', { method: 'GET', headers }, UPSTREAM_TIMEOUT_MS);
     default:
       throw new Error(`Unsupported provider: ${provider}`);
   }
@@ -363,19 +406,19 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
       return fetchWithTimeout(
         'https://api.openai.com/v1/chat/completions',
         { method: 'POST', headers, body },
-        GEMINI_ATTEMPT_TIMEOUT_MS,
+        UPSTREAM_TIMEOUT_MS,
       );
     case 'claude':
       return fetchWithTimeout(
         'https://api.anthropic.com/v1/messages',
         { method: 'POST', headers, body },
-        GEMINI_ATTEMPT_TIMEOUT_MS,
+        UPSTREAM_TIMEOUT_MS,
       );
     case 'grok':
       return fetchWithTimeout(
         'https://api.x.ai/v1/chat/completions',
         { method: 'POST', headers, body },
-        GEMINI_ATTEMPT_TIMEOUT_MS,
+        UPSTREAM_TIMEOUT_MS,
       );
     default:
       throw new Error(`Unsupported provider: ${provider}`);
@@ -484,13 +527,13 @@ async function fetchIndexJson(requestUrl, env) {
   const origin = new URL(requestUrl).origin;
   const assetRes = env?.ASSETS
     ? await env.ASSETS.fetch(new Request(`${origin}/chaos-index.json`))
-    : await fetchWithTimeout(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`, {}, GEMINI_ATTEMPT_TIMEOUT_MS)
+    : await fetchWithTimeout(`${ALLOWED_PROD_ORIGIN}/chaos-index.json`, {}, UPSTREAM_TIMEOUT_MS)
         .then((r) => {
           if (r.ok) return r;
           void r.body?.cancel().catch(() => {});
-          return fetchWithTimeout(`${LEGACY_PROD_ORIGIN}/chaos-index.json`, {}, GEMINI_ATTEMPT_TIMEOUT_MS);
+          return fetchWithTimeout(`${LEGACY_PROD_ORIGIN}/chaos-index.json`, {}, UPSTREAM_TIMEOUT_MS);
         })
-        .catch(() => fetchWithTimeout(`${LEGACY_PROD_ORIGIN}/chaos-index.json`, {}, GEMINI_ATTEMPT_TIMEOUT_MS));
+        .catch(() => fetchWithTimeout(`${LEGACY_PROD_ORIGIN}/chaos-index.json`, {}, UPSTREAM_TIMEOUT_MS));
   if (!assetRes.ok) {
     await assetRes.body?.cancel().catch(() => {});
     throw new Error(`Unable to load chaos-index.json (${assetRes.status})`);
@@ -728,7 +771,7 @@ export default {
         return h;
       };
 
-      const callUpstream = (targetModel, targetBody) =>
+      const callUpstream = (targetModel, targetBody, timeoutMs = GEMINI_ATTEMPT_TIMEOUT_MS) =>
         fetchWithTimeout(
           `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:streamGenerateContent?alt=sse`,
           {
@@ -736,7 +779,7 @@ export default {
             headers: buildUpstreamHeaders(),
             body: JSON.stringify(targetBody),
           },
-          GEMINI_ATTEMPT_TIMEOUT_MS,
+          timeoutMs,
         );
 
       let upstream = null;
@@ -745,8 +788,17 @@ export default {
       let lastStatus = 502;
       let lastErrDetail = '';
       const failedAttempts = [];
+      const cascadeDeadline = Date.now() + SHARED_GEMINI_CASCADE_BUDGET_MS;
 
       for (const candidateModel of SHARED_FREE_TIER_GEMINI_MODELS) {
+        const remainingMs = cascadeDeadline - Date.now();
+        if (remainingMs <= 0) {
+          lastStatus = 504;
+          all429 = false;
+          lastErrDetail = lastErrDetail || 'Cascade budget exceeded';
+          failedAttempts.push('budget:exceeded');
+          break;
+        }
         let candidate = buildSharedGeminiCandidatePayload({
           modelId: candidateModel,
           request: reqValue,
@@ -755,7 +807,7 @@ export default {
 
         let res;
         try {
-          res = await callUpstream(candidate.model, candidate.body);
+          res = await callUpstream(candidate.model, candidate.body, Math.min(GEMINI_ATTEMPT_TIMEOUT_MS, remainingMs));
         } catch (err) {
           const timeout = isTimeoutError(err);
           lastStatus = timeout ? 504 : 502;
@@ -771,6 +823,14 @@ export default {
           const errText = await res.clone().text().catch(() => '');
           if (/thinkingConfig|thinkingLevel/i.test(errText)) {
             await res.body?.cancel().catch(() => {});
+            const retryRemainingMs = cascadeDeadline - Date.now();
+            if (retryRemainingMs <= 0) {
+              lastStatus = 504;
+              all429 = false;
+              lastErrDetail = lastErrDetail || 'Cascade budget exceeded';
+              failedAttempts.push('budget:exceeded');
+              break;
+            }
             candidate = buildSharedGeminiCandidatePayload({
               modelId: candidateModel,
               request: reqValue,
@@ -778,7 +838,11 @@ export default {
               stripThinking: true,
             });
             try {
-              res = await callUpstream(candidate.model, candidate.body);
+              res = await callUpstream(
+                candidate.model,
+                candidate.body,
+                Math.min(GEMINI_ATTEMPT_TIMEOUT_MS, retryRemainingMs),
+              );
             } catch (err) {
               const timeout = isTimeoutError(err);
               lastStatus = timeout ? 504 : 502;

@@ -227,7 +227,7 @@
 
 .selected {
   border-color: var(--site-color-primary);
-  background: rgba(var(--site-color-muted-rgb), 0.52);
+  background: rgba(var(--site-color-primary-rgb), 0.08);
 }
 
 .inputGroup {
@@ -368,9 +368,14 @@
 }
 
 .fileTreeActive {
-  background: rgba(var(--site-color-muted-rgb), 0.65);
+  background: rgba(var(--site-color-primary-rgb), 0.08);
   border-color: var(--site-color-primary);
   font-weight: var(--site-font-weight-bold);
+}
+
+:global([data-theme='dark']) .selected,
+:global([data-theme='dark']) .fileTreeActive {
+  background: rgba(var(--site-color-primary-rgb), 0.14);
 }
 
 .codePreviewBox {
