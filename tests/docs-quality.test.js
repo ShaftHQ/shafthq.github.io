@@ -595,21 +595,23 @@ assert(
 );
 assert(
   installerDoc.includes('cache status --component downloads') &&
-    !/\bcache\s+(?:status\s+[^\n]*)?--project\b/.test(installerDoc) &&
-    installerDoc.includes('bundle --source <dir> --commit <40-hex> --output'),
+    !/\bcache\s+(?:(?:status|purge)\s+[^\n]*)?--project\b/.test(installerDoc) &&
+    installerDoc.includes('bundle --source <dir> --commit <40-hex> --output') &&
+    !/\binstall\.py\s+bundle\s+--output\b/.test(installerDoc),
   'installer-cli.mdx must document valid cache and bundle flags',
 );
 const airgappedDoc = readFileSync(fileURLToPath(new URL('../docs-chaos/install/airgapped-and-bundles.mdx', import.meta.url)), 'utf8');
 assert(
   airgappedDoc.includes('install.py bundle --source <dir> --commit <40-hex> --output ') &&
     airgappedDoc.includes('install.py cache status --component downloads') &&
-    !/\binstall\.py\s+cache\s+(?:status\s+[^\n]*)?--project\b/.test(airgappedDoc),
+    !/\binstall\.py\s+bundle\s+--output\b/.test(airgappedDoc) &&
+    !/\binstall\.py\s+cache\s+(?:(?:status|purge)\s+[^\n]*)?--project\b/.test(airgappedDoc),
   'airgapped-and-bundles.mdx must show valid bundle and cache status commands',
 );
 const configDoc = readFileSync(fileURLToPath(new URL('../docs-chaos/reference/configuration-and-env.mdx', import.meta.url)), 'utf8');
 assert(
   configDoc.includes('install.py config show --project .') &&
-    !/\binstall\.py\s+config\s+(?:--[a-z-]+\s+)*--project\b/.test(configDoc),
+    !/\binstall\.py\s+config\s+(?:--[a-z-]+(?:\s+(?!show|path|validate|set|migrate-paths)\S+)?\s+)*--project\b/.test(configDoc),
   'configuration-and-env.mdx must show a config subcommand before --project',
 );
 

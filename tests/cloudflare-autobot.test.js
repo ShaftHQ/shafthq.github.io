@@ -1873,7 +1873,15 @@ try {
       throw new Error(`Expected REQUIRE_OAUTH_AUDIENCE=true with valid expires_in to pass, got ${JSON.stringify(strictWithExp)}`);
     }
 
-    // End-to-end /api/gemini-proxy returns HTTP 401 when REQUIRE_OAUTH_AUDIENCE='true' and GOOGLE_OAUTH_CLIENT_ID is unset
+    // End-to-end /api/gemini-proxy returns HTTP 401 with zero upstream fetch calls when REQUIRE_OAUTH_AUDIENCE='true' and GOOGLE_OAUTH_CLIENT_ID is unset
+    let strictRouteFetchCalls = 0;
+    globalThis.fetch = async (url) => {
+      strictRouteFetchCalls += 1;
+      if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+        return Response.json({ sub: 'u-must-not-accept', email: 'bad@example.org' });
+      }
+      return Response.json({ aud: clientA, azp: clientA, sub: 'u-with-exp', expires_in: '3599' });
+    };
     const strictProxyRes = await worker.fetch(
       new Request('https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy', {
         method: 'POST',
@@ -1887,8 +1895,8 @@ try {
       }),
       { REQUIRE_OAUTH_AUDIENCE: 'true', GEMINI_API_KEY: 'test-key' },
     );
-    if (strictProxyRes.status !== 401) {
-      throw new Error(`Expected /api/gemini-proxy to return 401 with REQUIRE_OAUTH_AUDIENCE=true and unset client ID, got ${strictProxyRes.status}`);
+    if (strictProxyRes.status !== 401 || strictRouteFetchCalls !== 0) {
+      throw new Error(`Expected /api/gemini-proxy to fail closed with 401 and 0 fetches, got status=${strictProxyRes.status}, fetches=${strictRouteFetchCalls}`);
     }
   }
 } finally {
