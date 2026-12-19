@@ -63,14 +63,14 @@ prior `head_sha` runs, and recent `workflow_run` `deploy` job names (which
 embed `<master_sha>`), streaming compact `--jq` projections via temp files to
 avoid `MAX_ARG_STRLEN`. Transient API failures fail `guard` loudly (leaving
 `deploy` skipped so the next 20-minute cron retries), whereas a `deploy` job
-that already succeeded or failed for `<master_sha>` is skipped to prevent retry
-loops (use `workflow_dispatch` to re-run a failed deploy). On zero-diff
-`workflow_run` deploys, `Release` records an empty `Deploy site from <sha>`
-commit on `gh-pages` so subsequent cron runs skip with zero API calls.
-`update-sitemap.yml` still runs on human `push` and `workflow_dispatch`
-(Dependabot PRs already run `yarn build` via `PR Build Gate`).
-`release-sync.yml` continues opening PRs with `GITHUB_TOKEN`, so maintainers
-can trigger `PR Build Gate` or run `workflow_dispatch` if needed.
+that already succeeded, failed, or timed out for `<master_sha>` is skipped to
+prevent retry loops (use `workflow_dispatch` to re-run a failed deploy). On
+zero-diff `workflow_run` deploys, `Release` records an empty
+`Deploy site from <sha>` commit on `gh-pages` so subsequent cron runs skip with
+zero API calls. `update-sitemap.yml` still runs on human `push` and
+`workflow_dispatch` (Dependabot PRs already run `yarn build` via
+`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,
+so maintainers can close and reopen the PR to trigger `PR Build Gate`.
 
 ### ChaosDock multi-provider & OAuth configuration
 

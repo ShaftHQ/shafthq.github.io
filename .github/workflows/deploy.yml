@@ -72,17 +72,22 @@ jobs:
           # Write compact projections to temp files (never env vars) to avoid MAX_ARG_STRLEN E2BIG.
           head_runs_file="${RUNNER_TEMP}/deploy-head-runs.json"
           wr_runs_file="${RUNNER_TEMP}/deploy-wr-runs.json"
-          trap 'rm -f "$head_runs_file" "$wr_runs_file"' EXIT
+          jobs_file="${RUNNER_TEMP}/deploy-jobs.json"
+          trap 'rm -f "$head_runs_file" "$wr_runs_file" "$jobs_file"' EXIT
           gh api "repos/${GH_REPO}/actions/workflows/deploy.yml/runs?head_sha=${master_sha}&per_page=20" \
             --jq '[.workflow_runs[] | {id, event, status, conclusion}]' > "$head_runs_file"
           skip_head="$(python3 - "$head_runs_file" "$RUN_ID" <<'PY'
           import json, sys
 
           run_id = int(sys.argv[2])
-          settled = {'success', 'failure'}
+          settled = {'success', 'failure', 'timed_out'}
           active = {'in_progress', 'queued'}
           for run in json.load(open(sys.argv[1], encoding='utf-8')):
               if int(run['id']) == run_id:
+                  continue
+              # Never short-circuit workflow_run at run level: a transient guard failure
+              # records conclusion=failure while leaving the deploy job skipped (#1301).
+              if run.get('event') == 'workflow_run':
                   continue
               if run.get('conclusion') in settled or run.get('status') in active:
                   print(f"head_sha run {run['id']} ({run.get('event')}: {run.get('conclusion') or run.get('status')})")
@@ -94,33 +99,38 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh api "repos/${GH_REPO}/actions/workflows/deploy.yml/runs?event=workflow_run&per_page=10" \
-            --jq '[.workflow_runs[] | {id, status, conclusion}]' > "$wr_runs_file"
+          gh api "repos/${GH_REPO}/actions/workflows/deploy.yml/runs?event=workflow_run&per_page=30" \
+            --jq '[.workflow_runs[] | {id, event, status, conclusion}]' > "$wr_runs_file"
           target_job="Deploy Static Guide to GitHub Pages (${master_sha})"
-          candidate_ids="$(python3 - "$wr_runs_file" "$RUN_ID" <<'PY'
+          candidate_ids="$(python3 - "$head_runs_file" "$wr_runs_file" "$RUN_ID" <<'PY'
           import json, sys
 
-          run_id = int(sys.argv[2])
-          settled = {'success', 'failure'}
+          run_id = int(sys.argv[3])
+          settled = {'success', 'failure', 'timed_out'}
           active = {'in_progress', 'queued'}
-          for run in json.load(open(sys.argv[1], encoding='utf-8')):
-              if int(run['id']) == run_id:
-                  continue
-              if run.get('conclusion') in settled or run.get('status') in active:
-                  print(run['id'])
+          seen = set()
+          for path in (sys.argv[1], sys.argv[2]):
+              for run in json.load(open(path, encoding='utf-8')):
+                  if run.get('event') != 'workflow_run':
+                      continue
+                  rid = int(run['id'])
+                  if rid == run_id or rid in seen:
+                      continue
+                  if run.get('conclusion') in settled or run.get('status') in active:
+                      seen.add(rid)
+                      print(rid)
           PY
           )"
           if [ -n "$candidate_ids" ]; then
             while IFS= read -r cid; do
               [ -n "$cid" ] || continue
-              jobs_file="${RUNNER_TEMP}/deploy-jobs-${cid}.json"
               gh api "repos/${GH_REPO}/actions/runs/${cid}/jobs?per_page=20" \
                 --jq '[.jobs[] | {name, status, conclusion}]' > "$jobs_file"
               matched="$(python3 - "$jobs_file" "$target_job" <<'PY'
           import json, sys
 
           target = sys.argv[2]
-          settled = {'success', 'failure'}
+          settled = {'success', 'failure', 'timed_out'}
           active = {'in_progress', 'queued'}
           for job in json.load(open(sys.argv[1], encoding='utf-8')):
               if job.get('name') == target and (job.get('conclusion') in settled or job.get('status') in active):
@@ -128,7 +138,6 @@ jobs:
                   raise SystemExit(0)
           PY
               )"
-              rm -f "$jobs_file"
               if [ -n "$matched" ]; then
                 echo "Already handled by workflow_run ${cid} (${matched}) for ${master_sha}; skipping deploy."
                 echo "deploy=false" >> "$GITHUB_OUTPUT"
