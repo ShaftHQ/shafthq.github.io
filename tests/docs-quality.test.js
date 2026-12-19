@@ -553,17 +553,41 @@ for (const rootDir of ['docs-chaos', 'docs-shaft', 'docs/maintainers']) {
       }
       if (!/\.(md|mdx)$/i.test(name)) continue;
       const fm = readFileSync(full, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] || '';
-      assert(/^description:\s*\S+/m.test(fm), `${full} must declare a non-empty frontmatter description:`);
+      const desc = (fm.match(/^description:\s*(.*)$/m)?.[1] || '').trim();
+      assert(
+        desc.length > 0 && !/^(?:""|''|[|>][+-]?)$/.test(desc),
+        `${full} must declare a non-empty frontmatter description:`,
+      );
     }
   };
   checkDescriptions(base);
 }
 
-// Issue #1319: hooks-and-lifecycle.mdx lists every lifecycle hook in chaos-surface-snapshot.json
+// Issue #1319: hooks-and-lifecycle.mdx table matches exact script+event set in chaos-surface-snapshot.json
 const surfaceSnapshot = JSON.parse(readFileSync(fileURLToPath(new URL('../src/data/chaos-surface-snapshot.json', import.meta.url)), 'utf8'));
 const hooksDoc = readFileSync(fileURLToPath(new URL('../docs-chaos/reference/hooks-and-lifecycle.mdx', import.meta.url)), 'utf8');
-for (const hook of surfaceSnapshot.lifecycleHooks) {
-  assert(hooksDoc.includes(`\`${hook.script}\``), `hooks-and-lifecycle.mdx must document ${hook.script}`);
-}
+const actualHookRows = [...hooksDoc.matchAll(/^\|\s*`([^`]+\.py)`\s*\|\s*`([^`]+)`\s*\|/gm)].map((m) => `${m[1]}:${m[2]}`);
+const expectedHookRows = surfaceSnapshot.lifecycleHooks.map((h) => `${h.script}:${h.event}`);
+assert(
+  JSON.stringify([...actualHookRows].sort()) === JSON.stringify([...expectedHookRows].sort()),
+  `hooks-and-lifecycle.mdx table must match exact script:event pairs from chaos-surface-snapshot.json (got ${actualHookRows.join(', ')})`,
+);
+
+// Issue #1319: installer-cli.mdx documents all 18 top-level subcommands and valid cache status flag
+const installerDoc = readFileSync(fileURLToPath(new URL('../docs-chaos/reference/installer-cli.mdx', import.meta.url)), 'utf8');
+const actualCliSubcommands = [...installerDoc.matchAll(/^\|\s*`([a-z-]+)`\s*\|/gm)].map((m) => m[1]);
+const expectedCliSubcommands = [
+  'install', 'doctor', 'repair', 'heal', 'status', 'upgrade', 'verify', 'addons',
+  'explain', 'init', 'bundle', 'cache', 'config', 'instructions', 'restore-edits',
+  'restore', 'rollback', 'uninstall',
+];
+assert(
+  JSON.stringify([...actualCliSubcommands].sort()) === JSON.stringify([...expectedCliSubcommands].sort()),
+  `installer-cli.mdx table must list all 18 top-level install.py subcommands (got ${actualCliSubcommands.join(', ')})`,
+);
+assert(
+  installerDoc.includes('cache status --component downloads') && !installerDoc.includes('cache status --project'),
+  'installer-cli.mdx cache example must use required --component flag without --project',
+);
 
 console.log('Documentation quality checks passed.');
