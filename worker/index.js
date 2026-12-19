@@ -278,6 +278,10 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
 
   (async () => {
     const writer = stream.writable.getWriter();
+    void writer.closed.catch(() => {
+      clientCancelled = true;
+      void reader.cancel().catch(() => {});
+    });
     let readerDone = false;
     try {
       while (!sentErrorEvent && !clientCancelled) {
@@ -390,7 +394,9 @@ function getAllowedOAuthClientIds(env) {
 async function verifyGoogleIdentity(bearerAuth, env) {
   const rawToken = String(bearerAuth || '').replace(/^Bearer\s+/i, '').trim();
   if (!rawToken) return null;
+  const rawClientIdConfig = String(env?.GOOGLE_OAUTH_CLIENT_ID || '').trim();
   const allowedClientIds = getAllowedOAuthClientIds(env);
+  if (rawClientIdConfig.length > 0 && allowedClientIds.size === 0) return null;
   try {
     if (allowedClientIds.size > 0) {
       const tokenInfoRes = await fetchWithTimeout(
@@ -409,11 +415,15 @@ async function verifyGoogleIdentity(bearerAuth, env) {
       const tokenInfo = await tokenInfoRes.json().catch(() => null);
       if (!tokenInfo || typeof tokenInfo !== 'object') return null;
       if (tokenInfo.expires_in !== undefined) {
+        if (typeof tokenInfo.expires_in !== 'string' && typeof tokenInfo.expires_in !== 'number') return null;
+        if (typeof tokenInfo.expires_in === 'string' && !tokenInfo.expires_in.trim()) return null;
         const expiresIn = Number(tokenInfo.expires_in);
         if (!Number.isFinite(expiresIn) || expiresIn <= 0) return null;
       }
       const aud = typeof tokenInfo.aud === 'string' ? tokenInfo.aud.trim() : '';
       const azp = typeof tokenInfo.azp === 'string' ? tokenInfo.azp.trim() : '';
+      if (tokenInfo.aud !== undefined && !aud) return null;
+      if (tokenInfo.azp !== undefined && !azp) return null;
       if (!aud && !azp) return null;
       if (aud && !allowedClientIds.has(aud)) return null;
       if (azp && !allowedClientIds.has(azp)) return null;

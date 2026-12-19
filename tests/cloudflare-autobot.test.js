@@ -1249,9 +1249,15 @@ try {
       const tok = new URLSearchParams(tokenInfoBody).get('access_token');
       if (tok === 'tok-match-sub') return Response.json({ aud: clientA, azp: clientA, sub: 'u-1', email: 'a@example.com', expires_in: '3599' });
       if (tok === 'tok-match-second') return Response.json({ aud: clientB, sub: 'u-2', expires_in: '3599' });
+      if (tok === 'tok-match-azp-only') return Response.json({ azp: clientA, sub: 'u-azp', expires_in: '3599' });
       if (tok === 'tok-match-no-sub') return Response.json({ aud: clientA, expires_in: '3599' });
       if (tok === 'tok-bad-aud') return Response.json({ aud: 'evil.apps.googleusercontent.com', azp: clientA, sub: 'u-3', expires_in: '3599' });
       if (tok === 'tok-bad-azp') return Response.json({ aud: clientA, azp: 'evil.apps.googleusercontent.com', sub: 'u-4', expires_in: '3599' });
+      if (tok === 'tok-arr-aud') return Response.json({ aud: ['evil.apps.googleusercontent.com'], azp: clientA, sub: 'u-arr', expires_in: '3599' });
+      if (tok === 'tok-empty-aud') return Response.json({ aud: '', azp: clientA, sub: 'u-emp', expires_in: '3599' });
+      if (tok === 'tok-arr-azp') return Response.json({ aud: clientA, azp: ['evil.apps.googleusercontent.com'], sub: 'u-azp-arr', expires_in: '3599' });
+      if (tok === 'tok-bool-exp') return Response.json({ aud: clientA, sub: 'u-bool', expires_in: true });
+      if (tok === 'tok-empty-exp') return Response.json({ aud: clientA, sub: 'u-emp-exp', expires_in: '   ' });
       if (tok === 'tok-no-aud-azp') return Response.json({ sub: 'u-5', expires_in: '3599' });
       if (tok === 'tok-expired') return Response.json({ aud: clientA, sub: 'u-6', expires_in: '0' });
       return new Response('invalid_token', { status: 400 });
@@ -1280,23 +1286,76 @@ try {
   if (okSecond.status !== 200) throw new Error(`Expected second allowlisted client ID to succeed, got ${okSecond.status}`);
   await okSecond.text();
 
+  const okAzpOnly = await postOAuth('198.51.100.30', 'tok-match-azp-only', allowlistEnv);
+  if (okAzpOnly.status !== 200) throw new Error(`Expected azp-only allowlisted token to succeed, got ${okAzpOnly.status}`);
+  await okAzpOnly.text();
+
   const okNoSub = await postOAuth('198.51.100.22', 'tok-match-no-sub', allowlistEnv);
   if (okNoSub.status !== 200 || userInfoFallbackCalls !== 1) {
     throw new Error(`Expected tokeninfo without sub to fall back to userinfo once, got status=${okNoSub.status}, fallback=${userInfoFallbackCalls}`);
   }
   await okNoSub.text();
 
+  const punctFailClosed = await postOAuth('198.51.100.31', 'tok-match-sub', { GOOGLE_OAUTH_CLIENT_ID: ' , , ' });
+  if (punctFailClosed.status !== 401 || userInfoFallbackCalls !== 1) {
+    throw new Error(`Expected punctuation-only GOOGLE_OAUTH_CLIENT_ID to fail closed with 401 and 0 userinfo fallbacks, got status=${punctFailClosed.status}, fallback=${userInfoFallbackCalls}`);
+  }
+
   for (const [ip, tok, label] of [
     ['198.51.100.23', 'tok-bad-aud', 'mismatched aud'],
     ['198.51.100.24', 'tok-bad-azp', 'mismatched azp'],
+    ['198.51.100.32', 'tok-arr-aud', 'non-string array aud'],
+    ['198.51.100.33', 'tok-empty-aud', 'empty string aud'],
+    ['198.51.100.34', 'tok-arr-azp', 'non-string array azp'],
+    ['198.51.100.35', 'tok-bool-exp', 'boolean expires_in'],
+    ['198.51.100.36', 'tok-empty-exp', 'whitespace expires_in'],
     ['198.51.100.25', 'tok-no-aud-azp', 'missing aud and azp'],
     ['198.51.100.26', 'tok-expired', 'expired tokeninfo'],
+    ['198.51.100.37', 'tok-tokeninfo-400', 'tokeninfo non-200'],
   ]) {
     const r = await postOAuth(ip, tok, allowlistEnv);
-    if (r.status !== 401) throw new Error(`Expected ${label} to return 401, got ${r.status}`);
+    if (r.status !== 401 || userInfoFallbackCalls !== 1) {
+      throw new Error(`Expected ${label} to return 401 with zero extra userinfo calls, got status=${r.status}, fallback=${userInfoFallbackCalls}`);
+    }
   }
 
-  // 15. Oversized request body returns 413 both via Content-Length and streaming body without Content-Length
+  // 15. Oversized request body returns 413 at exact 262,144/262,145 boundary, Content-Length, and spoofed chunked stream
+  const exactPrefix = '{"message":"';
+  const exactSuffix = '","history":[]}';
+  const atCapStr = exactPrefix + 'a'.repeat(262_144 - exactPrefix.length - exactSuffix.length) + exactSuffix;
+  const overCapStr = atCapStr.slice(0, -1) + ' }';
+  const atCapRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-token',
+        'CF-Connecting-IP': '198.51.100.38',
+      },
+      body: atCapStr,
+    }),
+    { GEMINI_API_KEY: 'k', ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  if (atCapRes.status !== 400) throw new Error(`Expected exact 262,144-byte JSON body to reach validator (400), got ${atCapRes.status}`);
+
+  const overCapRes = await worker.fetch(
+    new Request(API_URL, {
+      method: 'POST',
+      headers: {
+        Origin: GUIDE_ORIGIN,
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer valid-token',
+        'CF-Connecting-IP': '198.51.100.39',
+      },
+      body: overCapStr,
+    }),
+    { GEMINI_API_KEY: 'k', ASSETS: { fetch: async () => Response.json([]) } },
+    {},
+  );
+  if (overCapRes.status !== 413) throw new Error(`Expected 262,145-byte JSON body to return 413, got ${overCapRes.status}`);
+
   const oversizedStr = JSON.stringify({ message: 'x'.repeat(270_000), history: [] });
   const oversizedClRes = await worker.fetch(
     new Request(API_URL, {
@@ -1316,11 +1375,14 @@ try {
   if (oversizedClRes.status !== 413) throw new Error(`Expected oversized Content-Length request to return 413, got ${oversizedClRes.status}`);
 
   const enc = new TextEncoder();
+  let oversizedStreamCancelled = false;
   const oversizedStream = new ReadableStream({
     start(c) {
       c.enqueue(enc.encode('{"message":"' + 'y'.repeat(150_000)));
       c.enqueue(enc.encode('z'.repeat(150_000) + '","history":[]}'));
-      c.close();
+    },
+    cancel() {
+      oversizedStreamCancelled = true;
     },
   });
   const oversizedStreamRes = await worker.fetch(
@@ -1329,6 +1391,7 @@ try {
       headers: {
         Origin: GUIDE_ORIGIN,
         'Content-Type': 'application/json',
+        'Content-Length': '10',
         Authorization: 'Bearer valid-token',
         'CF-Connecting-IP': '198.51.100.28',
       },
@@ -1338,7 +1401,10 @@ try {
     { GEMINI_API_KEY: 'k', ASSETS: { fetch: async () => Response.json([]) } },
     {},
   );
-  if (oversizedStreamRes.status !== 413) throw new Error(`Expected oversized chunked stream request to return 413, got ${oversizedStreamRes.status}`);
+  await new Promise((r) => setTimeout(r, 10));
+  if (oversizedStreamRes.status !== 413 || !oversizedStreamCancelled) {
+    throw new Error(`Expected spoofed oversized stream request to return 413 and cancel stream, got status=${oversizedStreamRes.status}, cancelled=${oversizedStreamCancelled}`);
+  }
 
   // 16. Cancelling SSE response body promptly cancels upstream reader
   let upstreamCancelled = false;

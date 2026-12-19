@@ -113,7 +113,9 @@ proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:
 
 Short-lived Google OAuth identity access tokens (`shafthq.chaos.google_oauth_v1`) stay
 strictly in browser `sessionStorage` (never `localStorage`), are verified by
-`/api/gemini-proxy` against `https://openidconnect.googleapis.com/v1/userinfo`, and
+`/api/gemini-proxy` against `https://oauth2.googleapis.com/tokeninfo` (checking
+`aud`/`azp` when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set) with
+`https://openidconnect.googleapis.com/v1/userinfo` fallback, and
 are never forwarded upstream to `generativelanguage.googleapis.com`. All pasted BYOK API keys across
 Gemini, OpenAI, Claude, and Grok stay strictly in volatile JavaScript heap
 memory for the lifetime of the open tab (never written to `localStorage` or
