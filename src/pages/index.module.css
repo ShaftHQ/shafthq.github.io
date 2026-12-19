@@ -241,8 +241,8 @@
   background:
     linear-gradient(to right, var(--b-void) 25%, transparent) left center / 1.5rem 100% no-repeat local,
     linear-gradient(to left, var(--b-void) 25%, transparent) right center / 1.5rem 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgba(128, 128, 128, 0.45), transparent) left center / 0.85rem 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgba(128, 128, 128, 0.45), transparent) right center / 0.85rem 100% no-repeat scroll;
+    radial-gradient(farthest-side at 0 50%, rgba(128, 128, 128, 0.32), transparent) left center / 0.85rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(128, 128, 128, 0.32), transparent) right center / 0.85rem 100% no-repeat scroll;
   overflow-x: auto;
   scrollbar-width: thin;
   font-size: 0.84rem;

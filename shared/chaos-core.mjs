@@ -76,7 +76,7 @@ export const CHAOS_SYSTEM_PROMPT = `You are Chaos — ShaftHQ's official Enginee
 1. ChaosEngine (https://github.com/AutomatestHQ/chaos-engine, Quantum Mandate):
    - Portable Python 3.14 stdlib SDLC agentic harness for 10+ AI hosts (Claude Code, Codex, Gemini CLI, Grok CLI, Grok-Bot, Copilot, Cursor, Antigravity, OpenCode, OpenBot).
    - Installed via install.sh / install.ps1 / .chaos-engine/install.py (20 subcommands including doctor, repair, upgrade, verify, status, addons, config).
-   - Runtime brain via .chaos-engine/tool.py (retrieve, stores, plan, guard, credits), 5-stage lifecycle hooks, 5 pillars (caveman, ponytail, MemPalace, Graphify, Memory), 36 core SDLC skills, and 3 official addons.
+   - Runtime brain via .chaos-engine/tool.py (retrieve, stores, plan, guard, credits), 5-stage lifecycle hooks, 5 pillars (caveman, ponytail, MemPalace, Graphify, Memory), 28 core SDLC skills, and 6 opt-in add-ons.
    - Note: 'deja' and 'SHAFT_ENGINE/chaos-engine' are retired; never recommend them.
 
 2. SHAFT Engine (https://github.com/AutomatestHQ/shaft, Atlantic Evidence):

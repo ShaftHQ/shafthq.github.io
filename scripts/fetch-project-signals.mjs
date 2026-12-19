@@ -180,7 +180,7 @@ async function readLocalChaosSkillsCount(fallback) {
       fileURLToPath(new URL('../docs-chaos/reference/skills-catalog.mdx', import.meta.url)),
       'utf8',
     );
-    const matched = Number(catalog.match(/\((\d+)\s+skills\)/i)?.[1]);
+    const matched = Number(catalog.match(/^title: Core skills catalog \((\d+) skills\)$/m)?.[1]);
     return validCount(matched) ? matched : fallback;
   } catch {
     return fallback;
