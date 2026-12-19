@@ -819,18 +819,20 @@ export default {
           continue;
         }
 
+        let prefetchedErrText = null;
         if (res.status === 400 && candidate.body.generationConfig?.thinkingConfig) {
-          const errText = await res.clone().text().catch(() => '');
-          if (/thinkingConfig|thinkingLevel/i.test(errText)) {
+          prefetchedErrText = await res.clone().text().catch(() => '');
+          if (/thinkingConfig|thinkingLevel/i.test(prefetchedErrText)) {
             await res.body?.cancel().catch(() => {});
             const retryRemainingMs = cascadeDeadline - Date.now();
             if (retryRemainingMs <= 0) {
               lastStatus = 504;
               all429 = false;
               lastErrDetail = lastErrDetail || 'Cascade budget exceeded';
-              failedAttempts.push('budget:exceeded');
+              failedAttempts.push(`${candidate.model}:400`, 'budget:exceeded');
               break;
             }
+            prefetchedErrText = null;
             candidate = buildSharedGeminiCandidatePayload({
               modelId: candidateModel,
               request: reqValue,
@@ -864,7 +866,21 @@ export default {
 
         lastStatus = res.ok ? 502 : res.status || 502;
         if (lastStatus !== 429) all429 = false;
-        const snippet = await readUpstreamErrorDetail(res, scrubAllSecrets);
+        let snippet = '';
+        if (prefetchedErrText !== null) {
+          let detail = prefetchedErrText;
+          try {
+            const parsed = JSON.parse(prefetchedErrText);
+            if (typeof parsed?.error?.message === 'string' && parsed.error.message) {
+              detail = parsed.error.message;
+            }
+          } catch {
+            /* plain text or empty */
+          }
+          snippet = scrubAllSecrets(detail).trim().slice(0, 200);
+        } else {
+          snippet = await readUpstreamErrorDetail(res, scrubAllSecrets);
+        }
         if (snippet) lastErrDetail = snippet;
         failedAttempts.push(`${candidate.model}:${lastStatus}`);
         await res.body?.cancel().catch(() => {});

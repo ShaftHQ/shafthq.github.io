@@ -1266,6 +1266,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       window.__pushSseChunk('event: sources\ndata: {"sources":[{"ref":"S1","product":"chaosengine","title":"Q","heading":"H","url":"/chaos","mdUrl":"/md/chaos.md"}]}\n\n');
       window.__pushSseChunk('event: status\ndata: {"phase":"reasoning"}\n\n');
     });
+    await expect(dialog.getByText(/Reasoning \(Chaos Shared/)).toBeVisible();
     await page.clock.runFor(10_000);
     await page.evaluate(() => {
       window.__pushSseChunk(': keepalive\n\nevent: delta\ndata: {"text":"   "}\n\n');
@@ -1287,6 +1288,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await page.evaluate(() => {
       window.__pushSseChunk('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"thinking..."}]}}]}\n\n');
     });
+    await expect(dialog.getByText(/Reasoning \(Gemini 2\.5 Flash/)).toBeVisible();
     await page.clock.runFor(10_000);
     await page.evaluate(() => {
       window.__pushSseChunk(': keepalive\n\ndata: {"candidates":[{"content":{"parts":[{"text":"   "}]}}]}\n\n');

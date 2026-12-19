@@ -874,6 +874,7 @@ export function useChaosGoogleSession(opts: {
           let currentEvent = '';
           let emittedText = false;
           let streamErr = '';
+          let streamDone = false;
 
           const processProxyLine = (rawLine: string) => {
             if (!isCurrent()) return;
@@ -900,7 +901,7 @@ export function useChaosGoogleSession(opts: {
               } else if ((currentEvent === 'delta' || !currentEvent) && typeof parsed?.text === 'string' && parsed.text) {
                 if (emittedText || parsed.text.trim().length > 0) {
                   emittedText = true;
-                  resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);
+                  if (!streamDone) resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);
                   setStatus(`Streaming (${modelLabel})...`);
                   setTurns((prev) =>
                     prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + parsed.text } : turn)),
@@ -912,7 +913,6 @@ export function useChaosGoogleSession(opts: {
             }
           };
 
-          let streamDone = false;
           try {
             while (true) {
               const { value, done } = await reader.read();
@@ -1031,6 +1031,7 @@ export function useChaosGoogleSession(opts: {
         let emittedText = false;
         let finishReason = '';
         let directStreamErr = '';
+        let streamDone = false;
 
         const processSseLine = (line: string) => {
           if (!isCurrent()) return;
@@ -1053,7 +1054,7 @@ export function useChaosGoogleSession(opts: {
             if (sawThought && !visibleText) setStatus(`Reasoning (${modelLabel})...`);
             if (visibleText && (emittedText || visibleText.trim().length > 0)) {
               emittedText = true;
-              resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);
+              if (!streamDone) resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);
               setStatus(`Streaming (${modelLabel})...`);
               setTurns((prev) =>
                 prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + visibleText } : turn)),
@@ -1064,7 +1065,6 @@ export function useChaosGoogleSession(opts: {
           }
         };
 
-        let streamDone = false;
         try {
           while (true) {
             const { value, done } = await reader.read();

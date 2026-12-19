@@ -1434,7 +1434,7 @@ try {
   await new Promise((r) => setTimeout(r, 20));
   if (!upstreamCancelled) throw new Error('Expected client SSE cancel to cancel upstream reader.');
 
-  // 17. SHARED_GEMINI_CASCADE_BUDGET_MS caps per-attempt timeout at 7s and stops cascade at 24s (including stripThinking)
+  // 17. SHARED_GEMINI_CASCADE_BUDGET_MS caps per-attempt timeout at 7s and clamps remaining budget (including stripThinking)
   const origDateNow = Date.now;
   const origSetTimeout = globalThis.setTimeout;
   try {
@@ -1451,7 +1451,7 @@ try {
         return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget', expires_in: '3599' });
       }
       budgetCalls += 1;
-      fakeNow += 8_500;
+      fakeNow += 10_000;
       return new Response(JSON.stringify({ error: { message: 'slow 429' } }), { status: 429 });
     };
     const budgetRes = await postOAuth('198.51.100.41', 'tok-match-sub', allowlistEnv);
@@ -1461,11 +1461,46 @@ try {
       budgetRes.status !== 504 ||
       budgetCalls !== 3 ||
       !String(budgetJson.detail).includes('budget:exceeded') ||
+      geminiDelays.length !== 3 ||
       geminiDelays[0] !== 7_000 ||
-      geminiDelays[2] !== 7_000
+      geminiDelays[1] !== 7_000 ||
+      geminiDelays[2] !== 4_000
     ) {
       throw new Error(
-        `Expected cascade budget to cap attempt timeout at 7s and stop at 3 hops with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(geminiDelays)}, body=${JSON.stringify(budgetJson)}`,
+        `Expected cascade budget to clamp hop 3 to 4s and stop with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(geminiDelays)}, body=${JSON.stringify(budgetJson)}`,
+      );
+    }
+
+    // stripThinking retry clamps timeout when 0 < retryRemainingMs < 7_000
+    fakeNow = 1_700_000_050_000;
+    capturedDelays.length = 0;
+    let clampRetryCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget-clamp', expires_in: '3599' });
+      }
+      clampRetryCalls += 1;
+      if (clampRetryCalls === 1) {
+        fakeNow += 20_000;
+        return new Response(JSON.stringify({ error: { message: 'Unknown field thinkingLevel in thinkingConfig' } }), { status: 400 });
+      }
+      return new Response('data: {"candidates":[{"content":{"parts":[{"text":"clamped-ok"}]}}]}\n\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    };
+    const clampRetryRes = await postOAuth('198.51.100.45', 'tok-match-sub', allowlistEnv);
+    const clampRetryDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000 && d !== 18_000);
+    await clampRetryRes.text();
+    if (
+      clampRetryRes.status !== 200 ||
+      clampRetryCalls !== 2 ||
+      clampRetryDelays.length !== 2 ||
+      clampRetryDelays[0] !== 7_000 ||
+      clampRetryDelays[1] !== 4_000
+    ) {
+      throw new Error(
+        `Expected stripThinking retry to clamp timeout to 4s, got status=${clampRetryRes.status}, calls=${clampRetryCalls}, delays=${JSON.stringify(clampRetryDelays)}`,
       );
     }
 
@@ -1485,10 +1520,11 @@ try {
     if (
       thinkingBudgetRes.status !== 504 ||
       thinkingBudgetCalls !== 1 ||
+      !String(thinkingBudgetJson.detail).includes(':400') ||
       !String(thinkingBudgetJson.detail).includes('budget:exceeded')
     ) {
       throw new Error(
-        `Expected stripThinking retry to abort with 504 budget:exceeded when deadline elapsed, got status=${thinkingBudgetRes.status}, calls=${thinkingBudgetCalls}, body=${JSON.stringify(thinkingBudgetJson)}`,
+        `Expected stripThinking retry to abort with 504 :400 + budget:exceeded when deadline elapsed, got status=${thinkingBudgetRes.status}, calls=${thinkingBudgetCalls}, body=${JSON.stringify(thinkingBudgetJson)}`,
       );
     }
   } finally {
