@@ -57,6 +57,9 @@ jobs:
       - name: Docs contracts (includes CLI & archived-repo parity)
         run: yarn test:docs
 
+      - name: Worker syntax check
+        run: node --check worker/index.js
+
       - name: Build
         run: yarn build
         env:
@@ -79,7 +82,7 @@ jobs:
       # Run the remaining Chromium specs in one Playwright invocation to avoid
       # restarting `yarn serve` five separate times per PR (#1130 review).
       - name: Chromium portal, docs, layout, and ChaosDock browser tests
-        run: yarn playwright test tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/autobot-fab-clearance.spec.js --project=chromium
+        run: yarn playwright test tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js --project=chromium
 
       - name: Project generator cross-browser smoke test
         run: yarn test:project-generator:cross-browser

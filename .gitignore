@@ -18,6 +18,8 @@ static/md/
 /graphify-out/
 TEST_REPORT.md
 test-screenshots/
+audit/fab-clearance/
+.idea/
 test-results/
 playwright-report/
 

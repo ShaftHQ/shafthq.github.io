@@ -31,6 +31,8 @@ exclude = [
   # internal links and anchors are checked by the Docusaurus build.
   '^https://docs\.automatest\.org(/|$)',
   '^https://shafthq\.github\.io(/|$)',
+  # POST-only Worker API routes return HTTP 405 on GET/HEAD link checks.
+  '^https://shaft-engine\.mohab-mohieeldeen\.workers\.dev/api/',
   # Template placeholders and GitHub UI actions that need auth.
   '\{\{',
   '^https://github\.com/[^/]+/[^/]+/(new|edit|compare|settings)(/|$)',
