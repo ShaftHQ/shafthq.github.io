@@ -351,7 +351,7 @@ python3 .chaos-engine/tool.py pre-done REPORT.md --json
 
 - [Add-on skill packs](/chaos/guides/addons)
 - [SHAFT Engine AI agent contract](/shaft/agents/)
-- [36 core skills catalog](/chaos/reference/skills-catalog)
+- [28 core skills catalog](/chaos/reference/skills-catalog)
 
 ---
 
@@ -619,7 +619,7 @@ Markdown: https://docs.automatest.org/md/chaos/reference/prompt-and-tool-surface
 
 # Prompt, hook, and tool surface reference
 
-Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261218.7` at `3f985e0d28d6`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
+Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261218.7` at `47664616941c`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
 
 ## Snapshot summary
 
@@ -777,24 +777,32 @@ python3 .chaos-engine/tool.py stores status
 
 ---
 
-# Core skills catalog (36 skills)
+# Core skills catalog (28 skills)
 
 Canonical HTML: https://docs.automatest.org/chaos/reference/skills-catalog
 Markdown: https://docs.automatest.org/md/chaos/reference/skills-catalog.md
 
 # Core skills catalog
 
-ChaosEngine ships 36 core SDLC skills loaded on demand so host context stays minimal until a workflow needs specialized guidance.
+ChaosEngine ships 28 core portable SDLC skills (plus 6 opt-in add-on packs = 34 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance.
 
-## Skill inventory by phase
+## Skill inventory by phase (28 core skills)
 
 | Phase | Skills |
 | :--- | :--- |
-| **Intake & Discovery** | `chaos-engine`, `codebase-onboarding`, `explore`, `product-discovery`, `requirements-intake`, `work-item`, `kanban`, `owner-consult` |
+| **Intake & Discovery** | `chaos-engine`, `explore`, `product-discovery`, `work-item`, `kanban`, `owner-consult` |
 | **Context & Architecture** | `architect`, `brain-retrieval`, `data-and-ai-systems`, `local-agency`, `local-runtimes` |
-| **Implementation & Craft** | `engineering-craft`, `docs-hygiene`, `technical-presentations`, `opencode-delegate` |
-| **Testing & Verification** | `test-engineering`, `test-env-setup`, `unit-and-component-testing`, `api-integration-testing`, `database-testing`, `web-e2e-automation`, `mobile-testing`, `e2e-scenario-orchestration`, `non-functional-testing`, `mcp-cli` |
-| **Review, Security & Release** | `pre-done-self-review`, `security-audit`, `ci-cd`, `git-cleanup`, `incident-rca`, `sre-operations`, `self-improve`, `learn-from-external-harnesses` |
+| **Implementation & Craft** | `engineering-craft`, `docs-hygiene`, `technical-presentations` |
+| **Testing & Verification** | `test-engineering`, `test-env-setup`, `mcp-cli` |
+| **Review, Security & Release** | `pre-done-self-review`, `security-audit`, `ci-cd`, `git-cleanup`, `incident-rca`, `sre-operations`, `self-improve`, `learn-from-external-harnesses`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening` |
+
+## Optional add-on packs (6)
+
+`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `secure-by-design`
+
+## Vendor companions (4)
+
+`caveman`, `ultracave`, `ponytail`, `icm-architect`
 
 ## Load a skill reference
 
@@ -28986,6 +28994,29 @@ matching) so unconfigured deployments do not break sign-in.
 
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.
+
+### Automated dependency merges and deploys
+
+`.github/workflows/dependabot-auto-merge.yml` authenticates with
+`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required). Because
+`GITHUB_TOKEN` merges do not emit downstream `on: push` events,
+`.github/workflows/deploy.yml` also listens to `workflow_run` on
+`Dependabot auto-merge` completion (only when `conclusion == 'success'`,
+`head_branch == 'master'`, and same-repo). A lightweight `guard` job
+(`permissions: { actions: read, contents: read }`) compares checked-out
+`master` HEAD against the `gh-pages` commit subject (`Deploy site from <sha>`),
+prior `head_sha` runs, and recent `workflow_run` `deploy` job names (which
+embed `<master_sha>`), streaming compact `--jq` projections via temp files to
+avoid `MAX_ARG_STRLEN`. Transient API failures fail `guard` loudly (leaving
+`deploy` skipped so the next 20-minute cron retries), whereas a `deploy` job
+that already succeeded, failed, or timed out for `<master_sha>` is skipped to
+prevent retry loops (use `workflow_dispatch` to re-run a failed deploy). On
+zero-diff `workflow_run` deploys, `Release` records an empty
+`Deploy site from <sha>` commit on `gh-pages` so subsequent cron runs skip with
+zero API calls. `update-sitemap.yml` still runs on human `push` and
+`workflow_dispatch` (Dependabot PRs already run `yarn build` via
+`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,
+so maintainers can close and reopen the PR to trigger `PR Build Gate`.
 
 ### ChaosDock multi-provider & OAuth configuration
 

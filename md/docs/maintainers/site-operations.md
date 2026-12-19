@@ -47,6 +47,29 @@ matching) so unconfigured deployments do not break sign-in.
 GitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the
 canonical public guide at `https://docs.automatest.org/`.
 
+### Automated dependency merges and deploys
+
+`.github/workflows/dependabot-auto-merge.yml` authenticates with
+`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required). Because
+`GITHUB_TOKEN` merges do not emit downstream `on: push` events,
+`.github/workflows/deploy.yml` also listens to `workflow_run` on
+`Dependabot auto-merge` completion (only when `conclusion == 'success'`,
+`head_branch == 'master'`, and same-repo). A lightweight `guard` job
+(`permissions: { actions: read, contents: read }`) compares checked-out
+`master` HEAD against the `gh-pages` commit subject (`Deploy site from <sha>`),
+prior `head_sha` runs, and recent `workflow_run` `deploy` job names (which
+embed `<master_sha>`), streaming compact `--jq` projections via temp files to
+avoid `MAX_ARG_STRLEN`. Transient API failures fail `guard` loudly (leaving
+`deploy` skipped so the next 20-minute cron retries), whereas a `deploy` job
+that already succeeded, failed, or timed out for `<master_sha>` is skipped to
+prevent retry loops (use `workflow_dispatch` to re-run a failed deploy). On
+zero-diff `workflow_run` deploys, `Release` records an empty
+`Deploy site from <sha>` commit on `gh-pages` so subsequent cron runs skip with
+zero API calls. `update-sitemap.yml` still runs on human `push` and
+`workflow_dispatch` (Dependabot PRs already run `yarn build` via
+`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,
+so maintainers can close and reopen the PR to trigger `PR Build Gate`.
+
 ### ChaosDock multi-provider & OAuth configuration
 
 `ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,

@@ -46,7 +46,7 @@
     <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#F2F7FF"/>
   </g>
   <text class="title" x="122" y="31">ChaosEngine · SDLC Agentic Harness &amp; Live Plan TUI</text>
-  <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 36 Core Skills · 10 Hosts</text>
+  <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 28 Core + 6 Add-ons · 10 Hosts</text>
 
   <rect class="panel-red" x="22" y="52" width="492" height="284" rx="10"/>
   <text class="sub" x="42" y="80">ACTIVE WAVE · single-mode · feat/automatest-hub</text>
