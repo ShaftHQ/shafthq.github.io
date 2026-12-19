@@ -109,7 +109,8 @@ const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
 const AUTH_FETCH_TIMEOUT_MS = 15_000;
-const STREAM_INACTIVITY_TIMEOUT_MS = 45_000;
+const FIRST_TOKEN_TIMEOUT_MS = 30_000;
+const STREAM_INACTIVITY_TIMEOUT_MS = 30_000;
 const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';
 const DEFAULT_GEMINI_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy';
 const IDENTITY_ONLY_SCOPES = 'openid email profile';
@@ -678,6 +679,22 @@ export function useChaosGoogleSession(opts: {
     [provider],
   );
 
+  const cancelRequest = useCallback(() => {
+    if (!inFlightRef.current && !abortRef.current) return;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    inFlightRef.current = false;
+    setSending(false);
+    setStatus('Stopped.');
+    setTurns((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && last.role === 'model' && !last.text.trim() && !last.isError) {
+        return prev.slice(0, -1);
+      }
+      return prev;
+    });
+  }, []);
+
   const clearConversation = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -744,12 +761,12 @@ export function useChaosGoogleSession(opts: {
           watchdogTimer = null;
         }
       };
-      const resetWatchdog = () => {
+      const resetWatchdog = (timeoutMs = STREAM_INACTIVITY_TIMEOUT_MS) => {
         clearWatchdog();
         watchdogTimer = setTimeout(() => {
           timedOut = true;
           controller.abort(new Error('Request timed out waiting for model stream. Please retry.'));
-        }, STREAM_INACTIVITY_TIMEOUT_MS);
+        }, timeoutMs);
       };
 
       const priorHistory = buildChaosHistory(turns, 8);
@@ -764,7 +781,7 @@ export function useChaosGoogleSession(opts: {
         ]);
         setSending(true);
         setStatus('Retrieving verified docs...');
-        resetWatchdog();
+        resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
 
         if (!cachedChunks) {
           const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
@@ -795,7 +812,7 @@ export function useChaosGoogleSession(opts: {
 
         if (activeProvider !== 'gemini' || authMode === 'oauth') {
           const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
-          resetWatchdog();
+          resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
           const proxyRes = await fetch(useSharedGemini ? effectiveGeminiProxyUrl : effectiveProxyUrl, {
             method: 'POST',
             headers: {
@@ -857,6 +874,7 @@ export function useChaosGoogleSession(opts: {
           let currentEvent = '';
           let emittedText = false;
           let streamErr = '';
+          let streamDone = false;
 
           const processProxyLine = (rawLine: string) => {
             if (!isCurrent()) return;
@@ -881,21 +899,22 @@ export function useChaosGoogleSession(opts: {
               } else if (currentEvent === 'error' && parsed?.error) {
                 streamErr = String(parsed.error);
               } else if ((currentEvent === 'delta' || !currentEvent) && typeof parsed?.text === 'string' && parsed.text) {
-                emittedText = true;
-                setStatus(`Streaming (${modelLabel})...`);
-                setTurns((prev) =>
-                  prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + parsed.text } : turn)),
-                );
+                if (emittedText || parsed.text.trim().length > 0) {
+                  emittedText = true;
+                  if (!streamDone) resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);
+                  setStatus(`Streaming (${modelLabel})...`);
+                  setTurns((prev) =>
+                    prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + parsed.text } : turn)),
+                  );
+                }
               }
             } catch {
               /* ignore keepalive */
             }
           };
 
-          let streamDone = false;
           try {
             while (true) {
-              resetWatchdog();
               const { value, done } = await reader.read();
               if (!isCurrent()) return false;
               if (done) {
@@ -966,7 +985,7 @@ export function useChaosGoogleSession(opts: {
         const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`;
 
         let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
-        resetWatchdog();
+        resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
         let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
         if (!isCurrent()) return false;
 
@@ -984,7 +1003,7 @@ export function useChaosGoogleSession(opts: {
               stripThinking: true,
               inlineSystemPrompt: /systemInstruction|Developer instruction/i.test(errText),
             });
-            resetWatchdog();
+            resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
             res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
             if (!isCurrent()) return false;
           }
@@ -1012,6 +1031,7 @@ export function useChaosGoogleSession(opts: {
         let emittedText = false;
         let finishReason = '';
         let directStreamErr = '';
+        let streamDone = false;
 
         const processSseLine = (line: string) => {
           if (!isCurrent()) return;
@@ -1032,8 +1052,9 @@ export function useChaosGoogleSession(opts: {
             }
             const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
             if (sawThought && !visibleText) setStatus(`Reasoning (${modelLabel})...`);
-            if (visibleText) {
+            if (visibleText && (emittedText || visibleText.trim().length > 0)) {
               emittedText = true;
+              if (!streamDone) resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);
               setStatus(`Streaming (${modelLabel})...`);
               setTurns((prev) =>
                 prev.map((turn, idx) => (idx === prev.length - 1 ? { ...turn, text: turn.text + visibleText } : turn)),
@@ -1044,10 +1065,8 @@ export function useChaosGoogleSession(opts: {
           }
         };
 
-        let streamDone = false;
         try {
           while (true) {
-            resetWatchdog();
             const { value, done } = await reader.read();
             if (!isCurrent()) return false;
             if (done) {
@@ -1188,6 +1207,7 @@ export function useChaosGoogleSession(opts: {
     status,
     turns,
     setTurns,
+    cancelRequest,
     clearConversation,
     isAuthenticated,
     canChat,

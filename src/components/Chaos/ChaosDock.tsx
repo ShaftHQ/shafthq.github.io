@@ -626,6 +626,9 @@ export default function ChaosDock(): React.JSX.Element {
 
               {session.turns.map((turn, idx) => {
                 const isActiveStreamingTurn = session.sending && idx === session.turns.length - 1;
+                if (isActiveStreamingTurn && turn.role === 'model' && !turn.text.trim() && !turn.isError) {
+                  return null;
+                }
                 const uniqueSources =
                   turn.role === 'model' && !isActiveStreamingTurn && !turn.isError && Boolean(turn.text.trim())
                     ? dedupeTurnSources(turn.text, turn.sources)
@@ -750,7 +753,17 @@ export default function ChaosDock(): React.JSX.Element {
                 placeholder={composerPlaceholder}
                 className={styles.textarea}
               />
-              <button type="submit" className={styles.sendBtn} disabled={!session.canChat || !input.trim()}>Send</button>
+              {session.sending ? (
+                <button
+                  type="button"
+                  className={styles.pill}
+                  onClick={session.cancelRequest}
+                  aria-label="Stop generating">
+                  Stop
+                </button>
+              ) : (
+                <button type="submit" className={styles.sendBtn} disabled={!session.canChat || !input.trim()}>Send</button>
+              )}
             </form>
           </aside>
         </>

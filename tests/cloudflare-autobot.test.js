@@ -1433,6 +1433,182 @@ try {
   await sseReader.cancel('client gone');
   await new Promise((r) => setTimeout(r, 20));
   if (!upstreamCancelled) throw new Error('Expected client SSE cancel to cancel upstream reader.');
+
+  // 17. SHARED_GEMINI_CASCADE_BUDGET_MS caps per-attempt timeout at 7s and clamps remaining budget (including stripThinking)
+  const origDateNow = Date.now;
+  const origSetTimeout = globalThis.setTimeout;
+  try {
+    let fakeNow = 1_700_000_000_000;
+    const capturedDelays = [];
+    Date.now = () => fakeNow;
+    globalThis.setTimeout = (fn, ms, ...args) => {
+      capturedDelays.push(ms);
+      return origSetTimeout(fn, ms, ...args);
+    };
+    let budgetCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget', expires_in: '3599' });
+      }
+      budgetCalls += 1;
+      fakeNow += 10_000;
+      return new Response(JSON.stringify({ error: { message: 'slow 429' } }), { status: 429 });
+    };
+    const budgetRes = await postOAuth('198.51.100.41', 'tok-match-sub', allowlistEnv);
+    const budgetJson = await budgetRes.json();
+    const geminiDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000);
+    if (
+      budgetRes.status !== 504 ||
+      budgetCalls !== 3 ||
+      !String(budgetJson.detail).includes('budget:exceeded') ||
+      geminiDelays.length !== 3 ||
+      geminiDelays[0] !== 7_000 ||
+      geminiDelays[1] !== 7_000 ||
+      geminiDelays[2] !== 4_000
+    ) {
+      throw new Error(
+        `Expected cascade budget to clamp hop 3 to 4s and stop with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(geminiDelays)}, body=${JSON.stringify(budgetJson)}`,
+      );
+    }
+
+    // stripThinking retry clamps timeout when 0 < retryRemainingMs < 7_000
+    fakeNow = 1_700_000_050_000;
+    capturedDelays.length = 0;
+    let clampRetryCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget-clamp', expires_in: '3599' });
+      }
+      clampRetryCalls += 1;
+      if (clampRetryCalls === 1) {
+        fakeNow += 20_000;
+        return new Response(JSON.stringify({ error: { message: 'Unknown field thinkingLevel in thinkingConfig' } }), { status: 400 });
+      }
+      return new Response('data: {"candidates":[{"content":{"parts":[{"text":"clamped-ok"}]}}]}\n\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    };
+    const clampRetryRes = await postOAuth('198.51.100.45', 'tok-match-sub', allowlistEnv);
+    const clampRetryDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000 && d !== 18_000);
+    await clampRetryRes.text();
+    if (
+      clampRetryRes.status !== 200 ||
+      clampRetryCalls !== 2 ||
+      clampRetryDelays.length !== 2 ||
+      clampRetryDelays[0] !== 7_000 ||
+      clampRetryDelays[1] !== 4_000
+    ) {
+      throw new Error(
+        `Expected stripThinking retry to clamp timeout to 4s, got status=${clampRetryRes.status}, calls=${clampRetryCalls}, delays=${JSON.stringify(clampRetryDelays)}`,
+      );
+    }
+
+    // stripThinking retry also checks cascadeDeadline before issuing a second request on the same hop
+    fakeNow = 1_700_000_100_000;
+    let thinkingBudgetCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget-think', expires_in: '3599' });
+      }
+      thinkingBudgetCalls += 1;
+      fakeNow += 24_500;
+      return new Response(JSON.stringify({ error: { message: 'Unknown field thinkingLevel in thinkingConfig' } }), { status: 400 });
+    };
+    const thinkingBudgetRes = await postOAuth('198.51.100.42', 'tok-match-sub', allowlistEnv);
+    const thinkingBudgetJson = await thinkingBudgetRes.json();
+    if (
+      thinkingBudgetRes.status !== 504 ||
+      thinkingBudgetCalls !== 1 ||
+      !String(thinkingBudgetJson.detail).includes(':400') ||
+      !String(thinkingBudgetJson.detail).includes('budget:exceeded')
+    ) {
+      throw new Error(
+        `Expected stripThinking retry to abort with 504 :400 + budget:exceeded when deadline elapsed, got status=${thinkingBudgetRes.status}, calls=${thinkingBudgetCalls}, body=${JSON.stringify(thinkingBudgetJson)}`,
+      );
+    }
+  } finally {
+    Date.now = origDateNow;
+    globalThis.setTimeout = origSetTimeout;
+  }
+
+  // 18. STREAM_CHUNK_IDLE_TIMEOUT_MS cancels hung upstream SSE reader and emits event: error
+  const origSetTimeoutIdle = globalThis.setTimeout;
+  let idleReaderCancelled = false;
+  let sawIdleTimeoutDelay = false;
+  try {
+    globalThis.setTimeout = (fn, ms, ...args) => {
+      if (ms === 18_000) {
+        sawIdleTimeoutDelay = true;
+        return origSetTimeoutIdle(fn, 25, ...args);
+      }
+      return origSetTimeoutIdle(fn, ms, ...args);
+    };
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-idle', expires_in: '3599' });
+      }
+      const hungStream = new ReadableStream({
+        pull() {
+          return new Promise(() => {});
+        },
+        cancel() {
+          idleReaderCancelled = true;
+        },
+      });
+      return new Response(hungStream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    };
+    const idleRes = await postOAuth('198.51.100.43', 'tok-match-sub', allowlistEnv);
+    const idleSse = await idleRes.text();
+    if (
+      !sawIdleTimeoutDelay ||
+      !idleReaderCancelled ||
+      !idleSse.includes('event: error') ||
+      !idleSse.includes('Upstream stream timed out waiting for data. Please retry.') ||
+      idleSse.includes('event: done')
+    ) {
+      throw new Error(
+        `Expected SSE idle timeout (18s) to cancel reader and emit event: error without done, got sawDelay=${sawIdleTimeoutDelay}, cancelled=${idleReaderCancelled}, sse=${idleSse}`,
+      );
+    }
+  } finally {
+    globalThis.setTimeout = origSetTimeoutIdle;
+  }
+
+  // 19. emitError eagerly cancels upstream reader without waiting for next chunk or idle timeout
+  let emitErrorCancelled = false;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+      return Response.json({ aud: clientA, azp: clientA, sub: 'u-emit-cancel', expires_in: '3599' });
+    }
+    const encErr = new TextEncoder();
+    let sent = false;
+    const errorThenHang = new ReadableStream({
+      pull(controller) {
+        if (!sent) {
+          sent = true;
+          controller.enqueue(encErr.encode(`data: ${JSON.stringify({ error: { message: 'Immediate upstream error' } })}\n\n`));
+          return;
+        }
+        return new Promise(() => {});
+      },
+      cancel() {
+        emitErrorCancelled = true;
+      },
+    });
+    return new Response(errorThenHang, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  const emitErrRes = await postOAuth('198.51.100.44', 'tok-match-sub', allowlistEnv);
+  const emitErrSse = await emitErrRes.text();
+  if (
+    !emitErrorCancelled ||
+    !emitErrSse.includes('Immediate upstream error') ||
+    emitErrSse.includes('event: done')
+  ) {
+    throw new Error(
+      `Expected emitError to cancel upstream reader immediately without done, got cancelled=${emitErrorCancelled}, sse=${emitErrSse}`,
+    );
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }
