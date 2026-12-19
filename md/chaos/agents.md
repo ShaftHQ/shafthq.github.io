@@ -1,6 +1,6 @@
 # ChaosEngine — Single-Page AI Agent Operating Contract
 
-
+Single-page ChaosEngine operating contract covering non-interactive bootstrap, mandatory retrieve-before-edit protocol, lifecycle hooks, and safety guardrails for AI coding agents.
 
 Canonical HTML: https://docs.automatest.org/chaos/agents
 Hub Index: https://docs.automatest.org/llms.txt

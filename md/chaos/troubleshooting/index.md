@@ -1,6 +1,6 @@
 # ChaosEngine Interactive Troubleshooting Decision Tree
 
-
+Diagnostic decision tree and recovery commands for ChaosEngine install, doctor, stale Graphify indexes, Python 3.14 repair, budget alerts, and hook worker issues.
 
 Canonical HTML: https://docs.automatest.org/chaos/troubleshooting
 Hub Index: https://docs.automatest.org/llms.txt

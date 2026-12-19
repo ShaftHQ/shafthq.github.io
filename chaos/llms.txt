@@ -5,7 +5,7 @@
 ## Pages
 
 - [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://docs.automatest.org/md/chaos.md): Portable Python 3.14 stdlib SDLC harness governing planning, Graphify/MemPalace retrieval, 5-stage lifecycle hooks, and adversarial review across 10+ AI hosts.
-- [ChaosEngine — Single-Page AI Agent Operating Contract](https://docs.automatest.org/md/chaos/agents.md)
+- [ChaosEngine — Single-Page AI Agent Operating Contract](https://docs.automatest.org/md/chaos/agents.md): Single-page ChaosEngine operating contract covering non-interactive bootstrap, mandatory retrieve-before-edit protocol, lifecycle hooks, and safety guardrails for AI coding agents.
 - [AI host configurations and thin pointers](https://docs.automatest.org/md/chaos/agents/host-configs.md): Understand how ChaosEngine keeps CLAUDE.md, AGENTS.md, GEMINI.md, and IDE rules within the 9,500-byte always-loaded budget.
 - [Skill authoring and sync](https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.md): Author project-local skills in .chaos-engine-user/, verify supply-chain hashes, and keep custom rules synchronized across hosts.
 - [Optional ChaosEngine add-on skill packs](https://docs.automatest.org/md/chaos/guides/addons.md): Install, inspect, and remove optional ChaosEngine add-ons for design QC, SHAFT Engine users, and SHAFT core contributors.
@@ -22,7 +22,7 @@
 - [Prompt, hook, and tool surface reference](https://docs.automatest.org/md/chaos/reference/prompt-and-tool-surface.md): Auto-generated zero-CSS reference mapping ChaosEngine lifecycle hook events, preventive/observational tool matchers, agent roles, and host coverage.
 - [Runtime tool CLI reference (tool.py)](https://docs.automatest.org/md/chaos/reference/runtime-tool-cli.md): Complete command reference for .chaos-engine/tool.py including retrieve, graphify, mempalace, plan, job, checkpoint, architect, and pre-done.
 - [Core skills catalog (28 skills)](https://docs.automatest.org/md/chaos/reference/skills-catalog.md): Complete catalog of ChaosEngine built-in SDLC skills (28 core skills plus 6 optional add-on packs and 4 vendor companions).
-- [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)
+- [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md): Diagnostic decision tree and recovery commands for ChaosEngine install, doctor, stale Graphify indexes, Python 3.14 repair, budget alerts, and hook worker issues.
 - [First 5 minutes with ChaosEngine](https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md): Visual walkthrough from running the ChaosEngine one-line installer to passing the 20/20 doctor check and opening your first coding agent session.
 - [IDE and CLI host tour](https://docs.automatest.org/md/chaos/walkthroughs/ide-and-host-tour.md): Tour how ChaosEngine activates 10 AI CLI and IDE hosts with thin pointer files and native lifecycle hooks.
 - [Project scope vs. user scope](https://docs.automatest.org/md/chaos/walkthroughs/project-vs-user-scope.md): Choose between rootless user-scope global protection and project-local ChaosEngine installation without polluting git history.

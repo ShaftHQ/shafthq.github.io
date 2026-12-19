@@ -1,6 +1,6 @@
 # SHAFT Engine — Single-Page AI Agent Operating Contract
 
-
+Single-page SHAFT Engine operating contract for AI coding agents covering shaft-cli v2 vs shaft-mcp v2 selection, 3-tier ARIA locators, and forbidden legacy patterns.
 
 Canonical HTML: https://docs.automatest.org/shaft/agents
 Hub Index: https://docs.automatest.org/llms.txt

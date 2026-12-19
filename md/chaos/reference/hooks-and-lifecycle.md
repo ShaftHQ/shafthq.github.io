@@ -27,7 +27,10 @@ ChaosEngine enforces deterministic engineering invariants via local Python hook 
 | `entry_gate.py` | `SessionStart` | Emits thin pointer contract, session nonce, and active pillars |
 | `retrieve_justification.py` | `PreToolUse` | Requires bounded `tool.py retrieve` before broad grep/read |
 | `guard.py` | `PreToolUse` | Blocks destructive `rm -rf`, `git reset --hard`, shared stash mutation, and secret leaks |
+| `fast_path.py` | `PreToolUse` | Fast-path bypass for read-only/low-risk calls under tight latency budgets |
+| `read_dedupe.py` | `PreToolUse` | Emit a non-blocking hint on the third overlapping read of one path with no write between |
 | `reflection.py` | `PostToolUse` | Detects repeated failure fingerprints and forces diagnostic pivots |
+| `test_run_recorder.py` | `PostToolUse` | Record test command outcomes for downstream pre-done verification |
 | `continuation_gate.py` | `Stop` | Blocks premature completion when open plan steps or red checks remain |
 | `delegation_gate.py` | `SubagentStop` | Enforces fresh-context adversarial review before PR readiness |
 

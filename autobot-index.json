@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "assistant": "Chaos",
-  "totalChunks": 1159,
+  "totalChunks": 1160,
   "chunks": [
     {
       "id": "chaosengine-00268776e795",
@@ -295,7 +295,7 @@
         "MemPalace",
         "Memory"
       ],
-      "text": "# ChaosEngine overview\n\nChaosEngine ([`AutomatestHQ/chaos-engine`](https://github.com/AutomatestHQ/chaos-engine)) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents built by [Automatest](https://www.automatest.org/) alongside [SHAFT Engine](/shaft/) (`AutomatestHQ/shaft`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode follow the same research, planning, verification, and adversarial review discipline.\n\n:::info Disambiguation\nChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.\n:::\n\n![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)"
+      "text": "# ChaosEngine overview\n\nChaosEngine ([`AutomatestHQ/chaos-engine`](https://github.com/AutomatestHQ/chaos-engine)) is an MIT-licensed, provider-neutral Python 3.14 engineering harness for coding agents built by [Automatest](https://www.automatest.org/) alongside [SHAFT Engine](/shaft/) (`AutomatestHQ/shaft`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It installs canonical skills, host adapters, and local context stores (`Graphify`, `MemPalace`, and `Memory`) so all 10 supported AI hosts (8 hook-integrated: Claude Code, Codex CLI, Gemini CLI, Grok CLI, GitHub Copilot, Cursor, Antigravity, and OpenCode; plus instruction-only Grok-Bot and OpenBot) follow the same research, planning, verification, and adversarial review discipline.\n\n:::info Disambiguation\nChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993 Bitmap Brothers game *The Chaos Engine*, and it is not fault-injection chaos-engineering tooling.\n:::\n\n![ChaosEngine Live Plan TUI and 5-Stage Hook Gates](/img/animations/chaosengine-sdlc-hero-animated.svg)"
     },
     {
       "id": "chaosengine-4bb51db4aba2",
@@ -501,14 +501,17 @@
         "guard.py",
         "rm -rf",
         "git reset --hard",
+        "fast_path.py",
+        "read_dedupe.py",
         "reflection.py",
         "PostToolUse",
+        "test_run_recorder.py",
         "continuation_gate.py",
         "Stop",
         "delegation_gate.py",
         "SubagentStop"
       ],
-      "text": "## Lifecycle hook stages\n\n| Hook Script | Lifecycle Event | Responsibility |\n| :--- | :--- | :--- |\n| `entry_gate.py` | `SessionStart` | Emits thin pointer contract, session nonce, and active pillars |\n| `retrieve_justification.py` | `PreToolUse` | Requires bounded `tool.py retrieve` before broad grep/read |\n| `guard.py` | `PreToolUse` | Blocks destructive `rm -rf`, `git reset --hard`, shared stash mutation, and secret leaks |\n| `reflection.py` | `PostToolUse` | Detects repeated failure fingerprints and forces diagnostic pivots |\n| `continuation_gate.py` | `Stop` | Blocks premature completion when open plan steps or red checks remain |\n| `delegation_gate.py` | `SubagentStop` | Enforces fresh-context adversarial review before PR readiness |"
+      "text": "## Lifecycle hook stages\n\n| Hook Script | Lifecycle Event | Responsibility |\n| :--- | :--- | :--- |\n| `entry_gate.py` | `SessionStart` | Emits thin pointer contract, session nonce, and active pillars |\n| `retrieve_justification.py` | `PreToolUse` | Requires bounded `tool.py retrieve` before broad grep/read |\n| `guard.py` | `PreToolUse` | Blocks destructive `rm -rf`, `git reset --hard`, shared stash mutation, and secret leaks |\n| `fast_path.py` | `PreToolUse` | Fast-path bypass for read-only/low-risk calls under tight latency budgets |\n| `read_dedupe.py` | `PreToolUse` | Emit a non-blocking hint on the third overlapping read of one path with no write between |\n| `reflection.py` | `PostToolUse` | Detects repeated failure fingerprints and forces diagnostic pivots |\n| `test_run_recorder.py` | `PostToolUse` | Record test command outcomes for downstream pre-done verification |\n| `continuation_gate.py` | `Stop` | Blocks premature completion when open plan steps or red checks remain |\n| `delegation_gate.py` | `SubagentStop` | Enforces fresh-context adversarial review before PR readiness |"
     },
     {
       "id": "chaosengine-b26b7d01d58b",
@@ -538,22 +541,25 @@
         ".chaos-engine/install.py",
         "~/.local/share/chaos-engine/install.py",
         "py -3",
+        "cache",
+        "config",
+        "AutomatestHQ/chaos-engine",
+        "installer/install_parts/06.py",
         "install",
         "doctor",
         "--json",
         "repair",
+        "heal",
         "status",
         "upgrade",
         "verify",
         "addons",
-        "explain",
-        "init",
-        "bundle"
+        "explain"
       ],
-      "text": "# Installer CLI reference (`install.py`)\n\nRun `install.py` from `.chaos-engine/install.py` (project scope) or `~/.local/share/chaos-engine/install.py` (user scope). Use `py -3` on Windows.\n\n## Subcommands\n\n| Subcommand | Purpose | Example |\n| :--- | :--- | :--- |\n| `install` | Install or update ChaosEngine into a project or user space | `python3 .chaos-engine/install.py install --project .` |\n| `doctor` | Run 20 deterministic health checks (`--json` supported) | `python3 .chaos-engine/install.py doctor --project . --json` |\n| `repair` | Targeted zero-LLM repair for one component | `python3 .chaos-engine/install.py repair --project . --component graphify` |\n| `status` | Print installed version, scope, and host state | `python3 .chaos-engine/install.py status --project . --json` |\n| `upgrade` | Upgrade overlay to a pinned 40-hex commit SHA | `python3 .chaos-engine/install.py upgrade --project .` |\n| `verify` | Exit 1 and list drifted payload files | `python3 .chaos-engine/install.py verify --project .` |\n| `addons` | List installed and available add-on packs | `python3 .chaos-engine/install.py addons --project . --json` |\n| `explain` | Explain generated hook rules for a host and event | `python3 .chaos-engine/install.py explain SessionStart --project . --host codex --json` |\n| `init` | Guided portable init for role, tool, and thin pointers | `python3 .chaos-engine/install.py init --project .` |\n| `bundle` | Build an offline install bundle archive | `python3 .chaos-engine/install.py bundle --output bundle.tar.gz` |"
+      "text": "# Installer CLI reference (`install.py`)\n\nRun `install.py` from `.chaos-engine/install.py` (project scope) or `~/.local/share/chaos-engine/install.py` (user scope). Use `py -3` on Windows.\n\n## Subcommands\n\n18 top-level subcommands (with nested `cache` and `config` subcommands reconciled against `AutomatestHQ/chaos-engine` `installer/install_parts/06.py`):\n\n| Subcommand | Purpose | Example |\n| :--- | :--- | :--- |\n| `install` | Install or update ChaosEngine into a project or user space | `python3 .chaos-engine/install.py install --project .` |\n| `doctor` | Run 20 deterministic health checks (`--json` supported) | `python3 .chaos-engine/install.py doctor --project . --json` |\n| `repair` | Targeted zero-LLM repair for one component | `python3 .chaos-engine/install.py repair --project . --component graphify` |\n| `heal` | Deterministically repair safe issues and print consolidated agentic heal prompt | `python3 .chaos-engine/install.py heal --project .` |\n| `status` | Print installed version, scope, and host state | `python3 .chaos-engine/install.py status --project . --json` |\n| `upgrade` | Upgrade overlay to a pinned 40-hex commit SHA | `python3 .chaos-engine/install.py upgrade --project .` |\n| `verify` | Exit 1 and list drifted payload files | `python3 .chaos-engine/install.py verify --project .` |\n| `addons` | List installed and available add-on packs | `python3 .chaos-engine/install.py addons --project . --json` |\n| `explain` | Explain generated hook rules for a host and event | `python3 .chaos-engine/install.py explain SessionStart --project . --host codex --json` |"
     },
     {
-      "id": "chaosengine-181a4223e5b5",
+      "id": "chaosengine-a7a42ca7143f",
       "product": "chaosengine",
       "surface": "documentation",
       "status": "current",
@@ -563,8 +569,17 @@
       "anchor": "subcommands",
       "mdUrl": "/md/chaos/reference/installer-cli.md",
       "keywords": [
+        "init",
+        "bundle",
         "cache",
+        "status",
+        "purge",
         "config",
+        "show",
+        "path",
+        "validate",
+        "set",
+        "migrate-paths",
         "instructions",
         "restore-edits",
         ".chaos-engine",
@@ -573,7 +588,7 @@
         "rollback",
         "uninstall"
       ],
-      "text": "| `cache` | Manage local offline payload cache | `python3 .chaos-engine/install.py cache --project .` |\n| `config` | Show or edit layered installer configuration | `python3 .chaos-engine/install.py config --project .` |\n| `instructions` | Print host instruction inventory without writing | `python3 .chaos-engine/install.py instructions --project .` |\n| `restore-edits` | Copy kept-edits stamp back into `.chaos-engine` | `python3 .chaos-engine/install.py restore-edits --project .` |\n| `restore` | Undo a `--mode replace` installation | `python3 .chaos-engine/install.py restore --project .` |\n| `rollback` | Roll back the last overlay change | `python3 .chaos-engine/install.py rollback --project .` |\n| `uninstall` | Remove ChaosEngine adapters and hooks cleanly | `python3 .chaos-engine/install.py uninstall --project .` |"
+      "text": "| `init` | Guided portable init for role, tool, and thin pointers | `python3 .chaos-engine/install.py init --project .` |\n| `bundle` | Build an offline install bundle archive | `python3 .chaos-engine/install.py bundle --source <dir> --commit <40-hex> --output bundle.tar.gz` |\n| `cache` | Manage local offline payload cache (`status`, `purge`) | `python3 .chaos-engine/install.py cache status --component downloads` |\n| `config` | Show or edit layered installer configuration (`show`, `path`, `validate`, `set`, `migrate-paths`) | `python3 .chaos-engine/install.py config migrate-paths --dry-run` |\n| `instructions` | Print host instruction inventory without writing | `python3 .chaos-engine/install.py instructions --project .` |\n| `restore-edits` | Copy kept-edits stamp back into `.chaos-engine` | `python3 .chaos-engine/install.py restore-edits <stamp> --project .` |\n| `restore` | Undo a `--mode replace` installation | `python3 .chaos-engine/install.py restore --project .` |\n| `rollback` | Roll back the last overlay change | `python3 .chaos-engine/install.py rollback --project .` |\n| `uninstall` | Remove ChaosEngine adapters and hooks cleanly | `python3 .chaos-engine/install.py uninstall --project .` |"
     },
     {
       "id": "chaosengine-8268749941b2",
@@ -20555,7 +20570,25 @@
       "text": "Deterministic element recovery, Healenium coexistence, privacy, and optional\nvisual/AI evidence are documented in [SHAFT Heal](/shaft/agentic/heal).\n\nMCP client configuration, transport behavior, and credential boundaries are\ndocumented in [SHAFT MCP](/shaft/agentic/mcp).\n\nPilot contracts, direct-provider configuration, approval, and redaction are\ndocumented in [optional AI providers](/shaft/agentic/providers).\n\nManaged-browser recording, its CLI/MCP controls, the versioned format, and the\ndeterministic privacy boundary are documented in\n[SHAFT Capture](/shaft/agentic/capture).\n\nPortable evidence, deterministic diagnosis, CLI/MCP usage, and sharing guidance\nare documented in [SHAFT Doctor](/shaft/agentic/doctor)."
     },
     {
-      "id": "ecosystem_shared-e84c498bc297",
+      "id": "ecosystem_shared-71cd8d193905",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "Documentation site operations",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
+        "shafthq.github.io",
+        "https://docs.automatest.org/",
+        "/api/gemini-proxy",
+        "/api/llm-proxy"
+      ],
+      "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` returning HTTP 301 to `https://docs.automatest.org/`).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` and stateless multi-provider `/api/llm-proxy` backend APIs\nand can also serve the same static build as an operational mirror. Do not change\nSquarespace DNS for this GitHub Pages recovery path."
+    },
+    {
+      "id": "ecosystem_shared-1e9191666be7",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20565,24 +20598,30 @@
       "anchor": "local-development",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "shafthq.github.io",
-        "/api/gemini-proxy",
-        "/api/llm-proxy",
         "wrangler.toml",
         "yarn build",
         "build/",
         "[assets]",
+        "/api/gemini-proxy",
+        "/api/llm-proxy",
         "worker/index.js",
         "YARN_VERSION=1.22.22",
         "GEMINI_API_KEY",
         "GOOGLE_OAUTH_CLIENT_ID",
         "GOOGLE_OAUTH_QUOTA_MODE=user-project",
-        "shaft-engine"
+        "shaft-engine",
+        "verifyGoogleIdentity",
+        "aud",
+        "azp",
+        "oauth2.googleapis.com/tokeninfo",
+        "openidconnect.googleapis.com/v1/userinfo",
+        ".github/workflows/deploy.yml",
+        "https://docs.automatest.org/"
       ],
-      "text": "# Documentation site operations\n\nThe Docusaurus repository is the canonical source for SHAFT product,\narchitecture, usage, migration, and maintainer documentation. The canonical\npublic URL is\n[docs.automatest.org](https://docs.automatest.org/) (with legacy `shafthq.github.io` preserved under Option A).\n\nGitHub Pages publishes the public guide for users. Cloudflare Workers hosts the\n`/api/gemini-proxy` and stateless multi-provider `/api/llm-proxy` backend APIs\nand can also serve the same static build as an operational mirror. Do not change\nSquarespace DNS for this GitHub Pages recovery path.\n\n## Local development\n\nUse Node.js >=22.13.0 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` and\n`/api/llm-proxy` through `worker/index.js`. Set `YARN_VERSION=1.22.22`,\n`GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, and\n`GOOGLE_OAUTH_QUOTA_MODE=user-project` in Cloudflare Workers Builds environment\nvariables so the `shaft-engine` operational mirror builds with Google Sign-In\nenabled alongside GitHub Pages (never hardcode OAuth Client IDs in\n`wrangler.toml` or tracked source, and do not commit secrets). Also set\n`GOOGLE_OAUTH_CLIENT_ID` (single client ID or comma-separated allowlist) in the\nCloudflare Worker **runtime** environment variables (not only Workers Builds"
+      "text": "## Local development\n\nUse Node.js >=22.13.0 and Yarn 1.22.22. Install the repository's version-matched\nChromium once after installing dependencies:\n\n```bash\nyarn install\nyarn playwright install chromium\nyarn start\n```\n\nCloudflare Workers Builds uses `wrangler.toml`, builds with `yarn build`,\nuploads `build/` through `[assets]`, and routes `/api/gemini-proxy` and\n`/api/llm-proxy` through `worker/index.js`. Set `YARN_VERSION=1.22.22`,\n`GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, and\n`GOOGLE_OAUTH_QUOTA_MODE=user-project` in Cloudflare Workers Builds environment\nvariables so the `shaft-engine` operational mirror builds with Google Sign-In\nenabled alongside GitHub Pages (never hardcode OAuth Client IDs in\n`wrangler.toml` or tracked source, and do not commit secrets). Also set\n`GOOGLE_OAUTH_CLIENT_ID` (single client ID or comma-separated allowlist) in the\nCloudflare Worker **runtime** environment variables (not only Workers Builds\nbuild-time vars) so `verifyGoogleIdentity` enforces Google OAuth `aud`/`azp`\nmatching against `oauth2.googleapis.com/tokeninfo` before spending the shared\n`GEMINI_API_KEY`. When unset in runtime env, the Worker falls back to\n`openidconnect.googleapis.com/v1/userinfo` identity checks (without `aud`/`azp`\nmatching) so unconfigured deployments do not break sign-in.\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://docs.automatest.org/`."
     },
     {
-      "id": "ecosystem_shared-dee0d157140e",
+      "id": "ecosystem_shared-93b6f79e1b5e",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20592,19 +20631,11 @@
       "anchor": "automated-dependency-merges-and-deploys",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "verifyGoogleIdentity",
-        "aud",
-        "azp",
-        "oauth2.googleapis.com/tokeninfo",
-        "GEMINI_API_KEY",
-        "openidconnect.googleapis.com/v1/userinfo",
-        ".github/workflows/deploy.yml",
-        "build/",
-        "https://docs.automatest.org/",
         ".github/workflows/dependabot-auto-merge.yml",
         "secrets.GITHUB_TOKEN",
         "GITHUB_TOKEN",
         "on: push",
+        ".github/workflows/deploy.yml",
         "workflow_run",
         "Dependabot auto-merge",
         "conclusion == 'success'",
@@ -20615,12 +20646,20 @@
         "gh-pages",
         "Deploy site from <sha>",
         "head_sha",
-        "deploy"
+        "deploy",
+        "<master_sha>",
+        "--jq",
+        "MAX_ARG_STRLEN",
+        "workflow_dispatch",
+        "Release",
+        "update-sitemap.yml",
+        "push",
+        "yarn build"
       ],
-      "text": "build-time vars) so `verifyGoogleIdentity` enforces Google OAuth `aud`/`azp`\nmatching against `oauth2.googleapis.com/tokeninfo` before spending the shared\n`GEMINI_API_KEY`. When unset in runtime env, the Worker falls back to\n`openidconnect.googleapis.com/v1/userinfo` identity checks (without `aud`/`azp`\nmatching) so unconfigured deployments do not break sign-in.\n\nGitHub Pages uses `.github/workflows/deploy.yml` and publishes `build/` as the\ncanonical public guide at `https://docs.automatest.org/`.\n\n### Automated dependency merges and deploys\n\n`.github/workflows/dependabot-auto-merge.yml` authenticates with\n`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required). Because\n`GITHUB_TOKEN` merges do not emit downstream `on: push` events,\n`.github/workflows/deploy.yml` also listens to `workflow_run` on\n`Dependabot auto-merge` completion (only when `conclusion == 'success'`,\n`head_branch == 'master'`, and same-repo). A lightweight `guard` job\n(`permissions: { actions: read, contents: read }`) compares checked-out\n`master` HEAD against the `gh-pages` commit subject (`Deploy site from <sha>`),\nprior `head_sha` runs, and recent `workflow_run` `deploy` job names (which\nembed `<master_sha>`), streaming compact `--jq` projections via temp files to\navoid `MAX_ARG_STRLEN`. Transient API failures fail `guard` loudly (leaving\n`deploy` skipped so the next 20-minute cron retries), whereas a `deploy` job\nthat already succeeded, failed, or timed out for `<master_sha>` is skipped to\nprevent retry loops (use `workflow_dispatch` to re-run a failed deploy). On"
+      "text": "### Automated dependency merges and deploys\n\n`.github/workflows/dependabot-auto-merge.yml` authenticates with\n`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required). Because\n`GITHUB_TOKEN` merges do not emit downstream `on: push` events,\n`.github/workflows/deploy.yml` also listens to `workflow_run` on\n`Dependabot auto-merge` completion (only when `conclusion == 'success'`,\n`head_branch == 'master'`, and same-repo). A lightweight `guard` job\n(`permissions: { actions: read, contents: read }`) compares checked-out\n`master` HEAD against the `gh-pages` commit subject (`Deploy site from <sha>`),\nprior `head_sha` runs, and recent `workflow_run` `deploy` job names (which\nembed `<master_sha>`), streaming compact `--jq` projections via temp files to\navoid `MAX_ARG_STRLEN`. Transient API failures fail `guard` loudly (leaving\n`deploy` skipped so the next 20-minute cron retries), whereas a `deploy` job\nthat already succeeded, failed, or timed out for `<master_sha>` is skipped to\nprevent retry loops (use `workflow_dispatch` to re-run a failed deploy). On\nzero-diff `workflow_run` deploys, `Release` records an empty\n`Deploy site from <sha>` commit on `gh-pages` so subsequent cron runs skip with\nzero API calls. `update-sitemap.yml` still runs on human `push` and\n`workflow_dispatch` (Dependabot PRs already run `yarn build` via\n`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,\nso maintainers can close and reopen the PR to trigger `PR Build Gate`."
     },
     {
-      "id": "ecosystem_shared-ed4301988e76",
+      "id": "ecosystem_shared-86b564f7d5d3",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20630,17 +20669,6 @@
       "anchor": "chaosdock-multi-provider-oauth-configuration",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "workflow_run",
-        "Release",
-        "Deploy site from <sha>",
-        "gh-pages",
-        "update-sitemap.yml",
-        "push",
-        "workflow_dispatch",
-        "yarn build",
-        "PR Build Gate",
-        "release-sync.yml",
-        "GITHUB_TOKEN",
         "ChaosDock",
         "/chaos-index.json",
         "openid email profile",
@@ -20653,12 +20681,21 @@
         "openidconnect.googleapis.com/v1/userinfo",
         "sub",
         "generativelanguage.googleapis.com",
-        "sk-proj-..."
+        "sk-proj-...",
+        "sk-ant-...",
+        "xai-...",
+        "localStorage",
+        "sessionStorage",
+        "Authorization: Bearer",
+        "/api/llm-proxy",
+        "ALLOWED_PROD_ORIGINS",
+        "CHAOS_SYSTEM_PROMPT",
+        "client_secret"
       ],
-      "text": "zero-diff `workflow_run` deploys, `Release` records an empty\n`Deploy site from <sha>` commit on `gh-pages` so subsequent cron runs skip with\nzero API calls. `update-sitemap.yml` still runs on human `push` and\n`workflow_dispatch` (Dependabot PRs already run `yarn build` via\n`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,\nso maintainers can close and reopen the PR to trigger `PR Build Gate`.\n\n### ChaosDock multi-provider & OAuth configuration\n\n`ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,\n**Grok**) grounded against `/chaos-index.json`:\n\n- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `oauth2.googleapis.com/tokeninfo` `aud`/`azp` allowlist when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set, plus `openidconnect.googleapis.com/v1/userinfo` fallback when `sub` is absent or the runtime var is unset), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.\n- **OpenAI, Anthropic Claude, and xAI Grok**: Accept a user-supplied session API\n  key (`sk-proj-...`, `sk-ant-...`, `xai-...`) held **exclusively in volatile\n  JavaScript memory** (never persisted to `localStorage` or `sessionStorage`)\n  and forwarded in-flight via `Authorization: Bearer` to the stateless"
+      "text": "### ChaosDock multi-provider & OAuth configuration\n\n`ChaosDock` offers a four-provider selector (**Gemini**, **OpenAI**, **Claude**,\n**Grok**) grounded against `/chaos-index.json`:\n\n- **Gemini**: Signs the visitor in with basic Google identity only (`openid email profile`) via Google Identity Services (GIS) and streams on the shared free daily tier through `/api/gemini-proxy` (backed by the Worker's `GEMINI_API_KEY` after verifying the Google token via `oauth2.googleapis.com/tokeninfo` `aud`/`azp` allowlist when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set, plus `openidconnect.googleapis.com/v1/userinfo` fallback when `sub` is absent or the runtime var is unset), OR accepts a volatile in-memory personal Google AI Studio key directly to `generativelanguage.googleapis.com`.\n- **OpenAI, Anthropic Claude, and xAI Grok**: Accept a user-supplied session API\n  key (`sk-proj-...`, `sk-ant-...`, `xai-...`) held **exclusively in volatile\n  JavaScript memory** (never persisted to `localStorage` or `sessionStorage`)\n  and forwarded in-flight via `Authorization: Bearer` to the stateless\n  Cloudflare Worker `/api/llm-proxy` route. The Worker enforces\n  `ALLOWED_PROD_ORIGINS`, IP rate limiting, server-locked `CHAOS_SYSTEM_PROMPT`\n  RAG grounding, and secret redaction on upstream error messages without ever\n  logging, caching, or storing user keys.\n\nConfigure the public Google OAuth Web Client ID via GitHub Actions\n**repository variables** (never repository secrets, and never store a\n`client_secret` — GIS browser token clients do not use one):"
     },
     {
-      "id": "ecosystem_shared-31e794a693b3",
+      "id": "ecosystem_shared-74d187cef79c",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20668,10 +20705,6 @@
       "anchor": "chaosdock-multi-provider-oauth-configuration",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "/api/llm-proxy",
-        "ALLOWED_PROD_ORIGINS",
-        "CHAOS_SYSTEM_PROMPT",
-        "client_secret",
         "GOOGLE_OAUTH_CLIENT_ID",
         "*.apps.googleusercontent.com",
         "openid email profile",
@@ -20682,12 +20715,20 @@
         ", ",
         "http://127.0.0.1:3000",
         "yarn serve",
-        "initTokenClient"
+        "initTokenClient",
+        "GOOGLE_OAUTH_QUOTA_MODE",
+        "user-project",
+        "peruserquota",
+        "/api/gemini-proxy",
+        "CHAOS_LLM_PROXY_URL",
+        " (and derives ",
+        " on the same origin via ",
+        " / "
       ],
-      "text": "Cloudflare Worker `/api/llm-proxy` route. The Worker enforces\n  `ALLOWED_PROD_ORIGINS`, IP rate limiting, server-locked `CHAOS_SYSTEM_PROMPT`\n  RAG grounding, and secret redaction on upstream error messages without ever\n  logging, caching, or storing user keys.\n\nConfigure the public Google OAuth Web Client ID via GitHub Actions\n**repository variables** (never repository secrets, and never store a\n`client_secret` — GIS browser token clients do not use one):\n\n```bash\ngh variable set GOOGLE_OAUTH_CLIENT_ID --repo ShaftHQ/shafthq.github.io --body \"<client-id>.apps.googleusercontent.com\"\ngh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body \"user-project\"\n```\n\n- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application\n  Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated\n  ChaosDock GCP project with:\n  - **Scopes**: Non-sensitive identity scopes only (`openid email profile`), so visitors never see unverified-app warnings, 100-user test caps, or GCP quota-project selection prompts.\n  - **OAuth Consent Screen**: **External** user type, verified homepage\n    (`https://docs.automatest.org/`), privacy/support links, and app branding\n    (`Automatest / ChaosDock`).\n  - **Authorized JavaScript Origins**: `https://docs.automatest.org`,\n    `https://shafthq.github.io`, `https://shaft-engine.mohab-mohieeldeen.workers.dev`, `http://localhost:3000`, and\n    `http://127.0.0.1:3000` (for Playwright/local `yarn serve`).\n  - **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`"
+      "text": "```bash\ngh variable set GOOGLE_OAUTH_CLIENT_ID --repo ShaftHQ/shafthq.github.io --body \"<client-id>.apps.googleusercontent.com\"\ngh variable set GOOGLE_OAUTH_QUOTA_MODE --repo ShaftHQ/shafthq.github.io --body \"user-project\"\n```\n\n- `GOOGLE_OAUTH_CLIENT_ID`: Public Google Cloud OAuth 2.0 Web Application\n  Client ID (`*.apps.googleusercontent.com`) provisioned in the dedicated\n  ChaosDock GCP project with:\n  - **Scopes**: Non-sensitive identity scopes only (`openid email profile`), so visitors never see unverified-app warnings, 100-user test caps, or GCP quota-project selection prompts.\n  - **OAuth Consent Screen**: **External** user type, verified homepage\n    (`https://docs.automatest.org/`), privacy/support links, and app branding\n    (`Automatest / ChaosDock`).\n  - **Authorized JavaScript Origins**: `https://docs.automatest.org`,\n    `https://shafthq.github.io`, `https://shaft-engine.mohab-mohieeldeen.workers.dev`, `http://localhost:3000`, and\n    `http://127.0.0.1:3000` (for Playwright/local `yarn serve`).\n  - **Authorized Redirect URIs**: Leave empty for the GIS `initTokenClient`\n    popup flow unless a PKCE redirect flow is added later.\n- `GOOGLE_OAUTH_QUOTA_MODE` *(legacy/optional)*: Retained in workflow build vars (`user-project` or `peruserquota`) for backwards compatibility; ChaosDock OAuth uses identity-only `openid email profile` scopes and routes authenticated sessions through `/api/gemini-proxy`.\n- `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin via `deriveGeminiProxyUrl()` / `new URL('/api/gemini-proxy', parsed.origin)`)."
     },
     {
-      "id": "ecosystem_shared-07d10de24f51",
+      "id": "ecosystem_shared-e4aac4246cb5",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20697,16 +20738,8 @@
       "anchor": "chaosdock-multi-provider-oauth-configuration",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "GOOGLE_OAUTH_QUOTA_MODE",
-        "user-project",
-        "peruserquota",
-        "openid email profile",
-        "/api/gemini-proxy",
-        "CHAOS_LLM_PROXY_URL",
-        " (and derives ",
-        " on the same origin via ",
-        " / ",
         "TURNSTILE_SECRET_KEY",
+        "/api/gemini-proxy",
         "/api/llm-proxy",
         "turnstileToken",
         " and fail closed with HTTP ",
@@ -20719,40 +20752,18 @@
         "user:${identity.sub}",
         "X-Goog-User-Project",
         "useUserProjectBearer",
-        "verifyGoogleIdentity"
-      ],
-      "text": "popup flow unless a PKCE redirect flow is added later.\n- `GOOGLE_OAUTH_QUOTA_MODE` *(legacy/optional)*: Retained in workflow build vars (`user-project` or `peruserquota`) for backwards compatibility; ChaosDock OAuth uses identity-only `openid email profile` scopes and routes authenticated sessions through `/api/gemini-proxy`.\n- `CHAOS_LLM_PROXY_URL` *(optional build override)*: Defaults to\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy` (and derives `/api/gemini-proxy` on the same origin via `deriveGeminiProxyUrl()` / `new URL('/api/gemini-proxy', parsed.origin)`).\n- `TURNSTILE_SECRET_KEY` *(optional Cloudflare Worker runtime secret)*: When set in the Worker runtime environment, both `/api/gemini-proxy` and `/api/llm-proxy` verify `turnstileToken` against `https://challenges.cloudflare.com/turnstile/v0/siteverify` and fail closed with HTTP `403` on missing tokens or upstream errors.\n- **Worker rate limiting and index caching semantics** (`worker/index.js`):\n  - Rate limits are **per-isolate in-memory sliding windows** (`20` requests per `60 s`, bounded by `MAX_IP_WINDOWS = 2000`). They are best-effort abuse guards per Cloudflare isolate rather than globally synchronized counters.\n  - Client IP keys read `CF-Connecting-IP` with an `'0.0.0.0'` fallback when absent (for example direct non-Cloudflare local dev requests).\n  - Authenticated `/api/gemini-proxy` calls enforce both the IP window and a per-user `user:${identity.sub}` window; callers supplying `X-Goog-User-Project` (`useUserProjectBearer`) skip `verifyGoogleIdentity` and the per-user window because requests forward the caller's bearer token and project upstream (IP rate limit still applies)."
-    },
-    {
-      "id": "ecosystem_shared-3f6790fc7c98",
-      "product": "ecosystem_shared",
-      "surface": "documentation",
-      "status": "current",
-      "title": "Documentation site operations",
-      "heading": "ChaosDock multi-provider & OAuth configuration",
-      "route": "/docs/maintainers/site-operations",
-      "anchor": "chaosdock-multi-provider-oauth-configuration",
-      "mdUrl": "/md/docs/maintainers/site-operations.md",
-      "keywords": [
+        "verifyGoogleIdentity",
         "env.ASSETS",
         "chaos-index.json",
         "10 min",
         "INDEX_CACHE_TTL_MS",
         "inFlightProdIndex",
-        "GOOGLE_OAUTH_CLIENT_ID",
-        "yarn build",
-        "deploy.yml",
-        "pr-build.yml",
-        "a11y-nightly.yml",
-        "update-sitemap.yml",
-        "vars.GOOGLE_OAUTH_CLIENT_ID",
-        "vars.GOOGLE_OAUTH_QUOTA_MODE",
-        "axe-core"
+        "GOOGLE_OAUTH_CLIENT_ID"
       ],
-      "text": "- Non-`env.ASSETS` `chaos-index.json` fetches cache in memory with a `10 min` TTL (`INDEX_CACHE_TTL_MS`), dedupe concurrent refreshes via `inFlightProdIndex`, and fall back to the previously cached payload on transient upstream errors.\n\nIf `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an\nunconfigured fork or local preview), the Gemini tab disables the **Sign in with\nGoogle** button and promotes the personal Google AI Studio key flow. All four\nGitHub Actions `yarn build` workflows (`deploy.yml`, `pr-build.yml`,\n`a11y-nightly.yml`, and `update-sitemap.yml`) forward\n`vars.GOOGLE_OAUTH_CLIENT_ID` and `vars.GOOGLE_OAUTH_QUOTA_MODE` so production\ndeploys, PR gates, and nightly `axe-core` scans audit the enabled OAuth DOM."
+      "text": "- `TURNSTILE_SECRET_KEY` *(optional Cloudflare Worker runtime secret)*: When set in the Worker runtime environment, both `/api/gemini-proxy` and `/api/llm-proxy` verify `turnstileToken` against `https://challenges.cloudflare.com/turnstile/v0/siteverify` and fail closed with HTTP `403` on missing tokens or upstream errors.\n- **Worker rate limiting and index caching semantics** (`worker/index.js`):\n  - Rate limits are **per-isolate in-memory sliding windows** (`20` requests per `60 s`, bounded by `MAX_IP_WINDOWS = 2000`). They are best-effort abuse guards per Cloudflare isolate rather than globally synchronized counters.\n  - Client IP keys read `CF-Connecting-IP` with an `'0.0.0.0'` fallback when absent (for example direct non-Cloudflare local dev requests).\n  - Authenticated `/api/gemini-proxy` calls enforce both the IP window and a per-user `user:${identity.sub}` window; callers supplying `X-Goog-User-Project` (`useUserProjectBearer`) skip `verifyGoogleIdentity` and the per-user window because requests forward the caller's bearer token and project upstream (IP rate limit still applies).\n  - Non-`env.ASSETS` `chaos-index.json` fetches cache in memory with a `10 min` TTL (`INDEX_CACHE_TTL_MS`), dedupe concurrent refreshes via `inFlightProdIndex`, and fall back to the previously cached payload on transient upstream errors.\n\nIf `GOOGLE_OAUTH_CLIENT_ID` is unset in a build environment (for example an\nunconfigured fork or local preview), the Gemini tab disables the **Sign in with\nGoogle** button and promotes the personal Google AI Studio key flow. All four"
     },
     {
-      "id": "ecosystem_shared-7e5cf23e07bb",
+      "id": "ecosystem_shared-88a62213ab90",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20762,6 +20773,14 @@
       "anchor": "chaosdock-csp-token-isolation-contract",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
+        "yarn build",
+        "deploy.yml",
+        "pr-build.yml",
+        "a11y-nightly.yml",
+        "update-sitemap.yml",
+        "vars.GOOGLE_OAUTH_CLIENT_ID",
+        "vars.GOOGLE_OAUTH_QUOTA_MODE",
+        "axe-core",
         "[assets]",
         "static/_headers",
         "X-Content-Type-Options: nosniff",
@@ -20777,20 +20796,38 @@
         "script-src-elem",
         "https://accounts.google.com/gsi/client",
         "connect-src",
-        "https://openidconnect.googleapis.com/v1/userinfo",
-        "/models",
-        ":streamGenerateContent",
-        "https://accounts.google.com",
-        "frame-src",
+        "https://openidconnect.googleapis.com/v1/userinfo"
+      ],
+      "text": "GitHub Actions `yarn build` workflows (`deploy.yml`, `pr-build.yml`,\n`a11y-nightly.yml`, and `update-sitemap.yml`) forward\n`vars.GOOGLE_OAUTH_CLIENT_ID` and `vars.GOOGLE_OAUTH_QUOTA_MODE` so production\ndeploys, PR gates, and nightly `axe-core` scans audit the enabled OAuth DOM.\n\n#### ChaosDock CSP & token isolation contract\n\nThe Cloudflare Workers `[assets]` operational mirror ships default security headers in `static/_headers` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, and `Content-Security-Policy` validated against `validateCspAllowsChaosGis()`). If `GTAG_TRACKING_ID` is enabled in a deployment, extend `static/_headers` to permit the Google Tag Manager / Analytics origins. Any CSP header, `<meta http-equiv=\"Content-Security-Policy\">`, or Cloudflare rule deployed in front of the site must permit the exact GIS, Gemini, and Worker proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:\n\n- `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`\n- `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,\n  `https://generativelanguage.googleapis.com/v1beta/` (trailing slash required by CSP3 prefix matching for `/models` and `:streamGenerateContent`),\n  `https://accounts.google.com`,\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`\n- `frame-src`: `https://accounts.google.com`"
+    },
+    {
+      "id": "ecosystem_shared-72303734cac4",
+      "product": "ecosystem_shared",
+      "surface": "documentation",
+      "status": "current",
+      "title": "Documentation site operations",
+      "heading": "ChaosDock CSP & token isolation contract",
+      "route": "/docs/maintainers/site-operations",
+      "anchor": "chaosdock-csp-token-isolation-contract",
+      "mdUrl": "/md/docs/maintainers/site-operations.md",
+      "keywords": [
         "shafthq.chaos.google_oauth_v1",
         "sessionStorage",
         "localStorage",
-        "/api/gemini-proxy"
+        "/api/gemini-proxy",
+        "https://oauth2.googleapis.com/tokeninfo",
+        "aud",
+        "azp",
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "https://openidconnect.googleapis.com/v1/userinfo",
+        "generativelanguage.googleapis.com",
+        "gsi/client",
+        "ensureGisScript()"
       ],
-      "text": "#### ChaosDock CSP & token isolation contract\n\nThe Cloudflare Workers `[assets]` operational mirror ships default security headers in `static/_headers` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, and `Content-Security-Policy` validated against `validateCspAllowsChaosGis()`). If `GTAG_TRACKING_ID` is enabled in a deployment, extend `static/_headers` to permit the Google Tag Manager / Analytics origins. Any CSP header, `<meta http-equiv=\"Content-Security-Policy\">`, or Cloudflare rule deployed in front of the site must permit the exact GIS, Gemini, and Worker proxy endpoints used by `src/components/Chaos/useChaosGoogleSession.ts`:\n\n- `script-src` / `script-src-elem`: `https://accounts.google.com/gsi/client`\n- `connect-src`: `https://openidconnect.googleapis.com/v1/userinfo`,\n  `https://generativelanguage.googleapis.com/v1beta/` (trailing slash required by CSP3 prefix matching for `/models` and `:streamGenerateContent`),\n  `https://accounts.google.com`,\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy`, and\n  `https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy`\n- `frame-src`: `https://accounts.google.com`\n\nShort-lived Google OAuth identity access tokens (`shafthq.chaos.google_oauth_v1`) stay\nstrictly in browser `sessionStorage` (never `localStorage`), are verified by\n`/api/gemini-proxy` against `https://oauth2.googleapis.com/tokeninfo` (checking\n`aud`/`azp` when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set) with"
+      "text": "Short-lived Google OAuth identity access tokens (`shafthq.chaos.google_oauth_v1`) stay\nstrictly in browser `sessionStorage` (never `localStorage`), are verified by\n`/api/gemini-proxy` against `https://oauth2.googleapis.com/tokeninfo` (checking\n`aud`/`azp` when Worker runtime `GOOGLE_OAUTH_CLIENT_ID` is set) with\n`https://openidconnect.googleapis.com/v1/userinfo` fallback, and\nare never forwarded upstream to `generativelanguage.googleapis.com`. All pasted BYOK API keys across\nGemini, OpenAI, Claude, and Grok stay strictly in volatile JavaScript heap\nmemory for the lifetime of the open tab (never written to `localStorage` or\n`sessionStorage`) and are never logged to the console or persisted by the\nWorker. If a content blocker blocks `gsi/client`, `ensureGisScript()` resets\nand surfaces a graceful fallback alert promoting the volatile key flow."
     },
     {
-      "id": "ecosystem_shared-2d13b2ed0f67",
+      "id": "ecosystem_shared-0588ebfaaa8a",
       "product": "ecosystem_shared",
       "surface": "documentation",
       "status": "current",
@@ -20800,18 +20837,12 @@
       "anchor": "post-provisioning-verification",
       "mdUrl": "/md/docs/maintainers/site-operations.md",
       "keywords": [
-        "https://openidconnect.googleapis.com/v1/userinfo",
-        "generativelanguage.googleapis.com",
-        "localStorage",
-        "sessionStorage",
-        "gsi/client",
-        "ensureGisScript()",
         "yarn verify:live-oauth",
         "https://docs.automatest.org/",
         "https://shafthq.github.io/",
         "https://accounts.google.com/gsi/client"
       ],
-      "text": "`https://openidconnect.googleapis.com/v1/userinfo` fallback, and\nare never forwarded upstream to `generativelanguage.googleapis.com`. All pasted BYOK API keys across\nGemini, OpenAI, Claude, and Grok stay strictly in volatile JavaScript heap\nmemory for the lifetime of the open tab (never written to `localStorage` or\n`sessionStorage`) and are never logged to the console or persisted by the\nWorker. If a content blocker blocks `gsi/client`, `ensureGisScript()` resets\nand surfaces a graceful fallback alert promoting the volatile key flow.\n\n#### Post-provisioning verification\n\nAfter setting the repository variables, trigger and verify deployment:\n\n```bash\ngh variable list --repo ShaftHQ/shafthq.github.io\ngh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io\nyarn test && yarn typecheck && yarn build && yarn test:playwright\nyarn verify:live-oauth\n```\n\n`yarn verify:live-oauth` runs headless Playwright Chromium against both\n`https://docs.automatest.org/` and `https://shafthq.github.io/`, opening\nChaosDock and asserting that **Sign in with Google** is visible and enabled on\nthe **Gemini** tab, `\"Site Google OAuth Client ID is not configured yet.\"` is\nabsent, all four provider pills (**Gemini**, **OpenAI**, **Claude**, **Grok**)\nrender, and `https://accounts.google.com/gsi/client` loads with zero CSP or\nconsole errors."
+      "text": "#### Post-provisioning verification\n\nAfter setting the repository variables, trigger and verify deployment:\n\n```bash\ngh variable list --repo ShaftHQ/shafthq.github.io\ngh workflow run deploy.yml --repo ShaftHQ/shafthq.github.io\nyarn test && yarn typecheck && yarn build && yarn test:playwright\nyarn verify:live-oauth\n```\n\n`yarn verify:live-oauth` runs headless Playwright Chromium against both\n`https://docs.automatest.org/` and `https://shafthq.github.io/`, opening\nChaosDock and asserting that **Sign in with Google** is visible and enabled on\nthe **Gemini** tab, `\"Site Google OAuth Client ID is not configured yet.\"` is\nabsent, all four provider pills (**Gemini**, **OpenAI**, **Claude**, **Grok**)\nrender, and `https://accounts.google.com/gsi/client` loads with zero CSP or\nconsole errors."
     },
     {
       "id": "ecosystem_shared-8d0927adf605",

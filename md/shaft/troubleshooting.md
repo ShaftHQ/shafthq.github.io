@@ -1,6 +1,6 @@
 # SHAFT Engine Interactive Troubleshooting Decision Tree
 
-
+Diagnostic decision tree and fixes for SHAFT Engine zero-test TestNG/JUnit SPI conflicts, locator healing, BiDi/Appium mismatches, and offline Allure triage.
 
 Canonical HTML: https://docs.automatest.org/shaft/troubleshooting
 Hub Index: https://docs.automatest.org/llms.txt
