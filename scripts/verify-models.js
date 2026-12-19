@@ -1,59 +1,32 @@
 #!/usr/bin/env node
 
 /**
- * Script to verify which Gemini models are available
- * This script does not require an API key - it just lists the models that the code will try
+ * Prints the live shared free-tier Gemini model fallback chain from
+ * shared/chaos-core.mjs so verification output never drifts from runtime code.
  */
-
-const modelsToTry = [
-  'gemini-3-flash',
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemma-3-27b',
-  'gemma-3-12b',
-  'gemma-3-4b',
-  'gemma-3-2b',
-  'gemma-3-1b'
-];
-
-console.log('='.repeat(70));
-console.log('GEMINI MODEL CONFIGURATION VERIFICATION');
-console.log('='.repeat(70));
-console.log('\nAutoBot is configured to use the following models in order:\n');
-
-modelsToTry.forEach((model, index) => {
-  let label;
-  if (index === 0) {
-    label = 'Primary';
-  } else if (index === 1) {
-    label = 'Secondary';
-  } else {
-    label = `Fallback ${index - 1}`;
+(async () => {
+  const { SHARED_FREE_TIER_GEMINI_MODELS } = await import('../shared/chaos-core.mjs');
+  if (!Array.isArray(SHARED_FREE_TIER_GEMINI_MODELS) || SHARED_FREE_TIER_GEMINI_MODELS.length === 0) {
+    throw new Error('SHARED_FREE_TIER_GEMINI_MODELS is missing or empty in shared/chaos-core.mjs');
   }
-  console.log(`  ${index + 1}. ${label.padEnd(12)} : ${model}`);
+
+  console.log('='.repeat(70));
+  console.log('CHAOSDOCK SHARED GEMINI MODEL FALLBACK CONFIGURATION');
+  console.log('='.repeat(70));
+  console.log('\nConfigured shared free-tier Gemini models (from shared/chaos-core.mjs):\n');
+
+  SHARED_FREE_TIER_GEMINI_MODELS.forEach((model, index) => {
+    const label = index === 0 ? 'Primary' : index === 1 ? 'Secondary' : `Fallback ${index - 1}`;
+    console.log(`  ${index + 1}. ${label.padEnd(12)} : ${model}`);
+  });
+
+  console.log('\nHow it works:');
+  console.log('  - worker/index.js tries each model in order on retryable upstream errors.');
+  console.log('  - Rate limits depend on the active Google AI Studio project quota.');
+  console.log('\n' + '='.repeat(70));
+  console.log(`Verified ${SHARED_FREE_TIER_GEMINI_MODELS.length} model(s) from shared/chaos-core.mjs`);
+  console.log('='.repeat(70));
+})().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
 });
-
-console.log('\nHow it works:');
-console.log('  - AutoBot tries each model in sequence until one successfully responds');
-console.log('  - This ensures high availability even during rate limits or service disruptions');
-console.log('  - If all models fail, a descriptive error message is shown to the user');
-
-console.log('\nModel Information:');
-console.log('  Gemini Models (Google AI flagship):');
-console.log('    - gemini-3-flash         : Latest model (newest features, best performance)');
-console.log('    - gemini-2.5-flash       : Flagship model (reliable, production-ready)');
-console.log('    - gemini-2.5-flash-lite  : Lightweight version (faster, efficient)');
-console.log('  Gemma Models (Open source by Google):');
-console.log('    - gemma-3-27b            : Largest open model (highest capability)');
-console.log('    - gemma-3-12b            : Balanced open model (good performance)');
-console.log('    - gemma-3-4b             : Efficient open model (fast responses)');
-console.log('    - gemma-3-2b             : Compact open model (lightweight)');
-console.log('    - gemma-3-1b             : Minimal fallback (basic capability)');
-
-console.log('\nAll models are available on the free tier with rate limits:');
-console.log('  - 15 requests per minute');
-console.log('  - 1,500 requests per day');
-
-console.log('\n' + '='.repeat(70));
-console.log('✅ Configuration verified successfully');
-console.log('='.repeat(70));

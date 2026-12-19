@@ -640,3 +640,14 @@ test('extractGeminiSseError extracts non-empty mid-stream error messages safely'
   assert.equal(extractGeminiSseError({ candidates: [] }), '');
   assert.equal(extractGeminiSseError(null), '');
 });
+
+test('scripts/verify-models.js prints live SHARED_FREE_TIER_GEMINI_MODELS without stale hardcoded models', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const { fileURLToPath } = await import('node:url');
+  const scriptPath = fileURLToPath(new URL('../scripts/verify-models.js', import.meta.url));
+  const out = execFileSync(process.execPath, [scriptPath], { cwd: os.tmpdir(), encoding: 'utf8' });
+  const printed = [...out.matchAll(/^\s+\d+\.\s+(?:Primary|Secondary|Fallback \d+)\s*:\s*(\S+)\s*$/gm)].map((m) => m[1]);
+  assert.deepEqual(printed, SHARED_FREE_TIER_GEMINI_MODELS);
+  assert.doesNotMatch(out, /gemini-3-flash|gemma-3-27b/);
+});

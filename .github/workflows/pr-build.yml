@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Docs Build
@@ -50,11 +54,8 @@ jobs:
       - name: Type check
         run: yarn typecheck
 
-      - name: Docs contracts
+      - name: Docs contracts (includes CLI & archived-repo parity)
         run: yarn test:docs
-
-      - name: CLI & archived-repo parity
-        run: yarn test:cli-parity
 
       - name: Build
         run: yarn build
@@ -72,25 +73,13 @@ jobs:
       - name: Homepage accessibility audit
         run: yarn test:a11y
 
-      - name: Diátaxis split pages and moved-anchor forwarding
-        run: yarn playwright test tests/e2e/diataxis-split.spec.js --project=chromium
-
       - name: Wide table checks
         run: yarn playwright test tests/e2e/wide-tables.spec.js --project=chromium --grep "wide tables|scrollable-region-focusable|tables that fit"
 
-      # Every homepage browser test gates the PR (#1130 review), plus the
-      # reduced-motion collapse check for docs <details> and sidebar categories.
-      - name: Homepage and reduced-motion browser tests
-        run: yarn playwright test tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js --project=chromium
-
-      - name: Landing polish matrix and CLS gate
-        run: yarn playwright test tests/e2e/landing-polish-matrix.spec.js --project=chromium
-
-      - name: What's new capability atlas and prose reflow browser tests
-        run: yarn playwright test tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js --project=chromium
-
-      - name: ChaosDock OAuth, CSP, and FAB clearance tests
-        run: yarn playwright test tests/e2e/autobot-fab-clearance.spec.js --project=chromium
+      # Run the remaining Chromium specs in one Playwright invocation to avoid
+      # restarting `yarn serve` five separate times per PR (#1130 review).
+      - name: Chromium portal, docs, layout, and ChaosDock browser tests
+        run: yarn playwright test tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/autobot-fab-clearance.spec.js --project=chromium
 
       - name: Project generator cross-browser smoke test
         run: yarn test:project-generator:cross-browser
