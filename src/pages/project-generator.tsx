@@ -5,6 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import JSZip from 'jszip';
 import {
+  buildProjectZipEntries,
   buildQuickstartCliSnippet,
   checkedModules as selectedProjectModules,
   createDefaultConfig,
@@ -220,11 +221,13 @@ export default function ProjectGenerator(): React.JSX.Element {
       const rootName = config.artifactId.trim();
       const recorded: Record<string, string> = {};
 
-      for (const [relPath, content] of Object.entries(generatedFiles)) {
-        const fullPath = `${rootName}/${relPath}`;
-        const isExec = relPath === 'mvnw' || relPath === 'gradlew' || relPath.endsWith('.sh');
-        zip.file(fullPath, content, isExec ? {unixPermissions: '100755'} : undefined);
-        recorded[fullPath] = content;
+      for (const entry of buildProjectZipEntries(config, generatedFiles)) {
+        zip.file(
+          entry.fullPath,
+          entry.content,
+          entry.unixPermissions ? {unixPermissions: entry.unixPermissions} : undefined,
+        );
+        recorded[entry.fullPath] = entry.content;
       }
 
       if (typeof window !== 'undefined') {
@@ -577,12 +580,14 @@ export default function ProjectGenerator(): React.JSX.Element {
                     <span>Execution Address</span>
                     <select
                       value={config.properties.executionAddress}
-                      onChange={(e) =>
-                        updateProps(
-                          'executionAddress',
-                          e.target.value as RuntimePropertiesConfig['executionAddress'],
-                        )
-                      }
+                      onChange={(e) => {
+                        const nextExec = e.target.value as RuntimePropertiesConfig['executionAddress'];
+                        setConfig((p) => ({
+                          ...p,
+                          includeDockerGrid: nextExec === 'dockerized',
+                          properties: {...p.properties, executionAddress: nextExec},
+                        }));
+                      }}
                     >
                       <option value="local">local</option>
                       <option value="dockerized">dockerized</option>
@@ -654,7 +659,9 @@ export default function ProjectGenerator(): React.JSX.Element {
                           properties: {
                             ...p.properties,
                             executionAddress: checked
-                              ? 'dockerized'
+                              ? p.properties.executionAddress === 'local'
+                                ? 'dockerized'
+                                : p.properties.executionAddress
                               : p.properties.executionAddress === 'dockerized'
                                 ? 'local'
                                 : p.properties.executionAddress,

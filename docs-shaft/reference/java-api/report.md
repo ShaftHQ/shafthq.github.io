@@ -15,7 +15,7 @@ Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annota
 ## Usage example
 
 ```java
-SHAFT.Report.log("Starting verification step");
+SHAFT.Report.report("Starting verification step");
 SHAFT.Report.attach("text/plain", "note", "Generated report artifact");
 ```
 

@@ -48,7 +48,7 @@ Common browser settings continue to use the existing web properties:
 - `baseURL`
 - `browserWindowWidth`
 - `browserWindowHeight`
-- `storageStatePath` — auto-loads a storage-state JSON file on driver init (see [Auto-load storage state on driver init](/shaft/reference/actions/GUI/Browser_Actions#auto-load-storage-state-on-driver-init)); `readState()` accepts both SHAFT v1.0 (`localStorage` map, `expiry` ms) and standard Playwright JSON (`{name, value}` array, `expires` seconds) since `AutomatestHQ/shaft#8490` (PR `#8493`), while `saveStorageState()` writes SHAFT v1.0 format and `PlaywrightStorageStateManager.load()` scrubs raw values from runtime load errors
+- `storageStatePath` — auto-loads a storage-state JSON file on driver init (see [Auto-load storage state on driver init](/shaft/reference/actions/GUI/Browser_Actions#auto-load-storage-state-on-driver-init)); `readState()` accepts both SHAFT v1.0 (`localStorage` map, `expiry` ms) and standard Playwright JSON (`{name, value}` array, `expires` seconds) since `AutomatestHQ/shaft#8490` (PR `#8493`), `peekOrigin()` falls back to `origins[].origin`, `saveStorageState()` writes SHAFT v1.0 format, and both `BrowserStorageStateManager.load()` and `PlaywrightStorageStateManager.load()` scrub raw values from runtime load errors
 - mobile emulation viewport and user-agent settings
 
 Playwright-specific properties use the `playwright.` prefix:

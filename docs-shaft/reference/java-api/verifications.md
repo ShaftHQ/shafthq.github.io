@@ -12,6 +12,14 @@ Soft fluent verifications (verifyThat) aggregating failures cleanly at test tear
 - **Surface:** Soft Assertions
 - **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat())
 
+## Public methods
+
+- `file()`
+- `forceFail()`
+- `image()`
+- `number()`
+- `object()`
+
 ## Usage example
 
 ```java

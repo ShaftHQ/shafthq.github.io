@@ -12,6 +12,26 @@ BiDi request/response mocking, header injection, HAR capture, and NetworkTransac
 - **Surface:** Web BiDi
 - **JavaDoc:** [NetworkActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html)
 
+## Public methods
+
+- `and()`
+- `assertContract()`
+- `block()`
+- `blockUrls()`
+- `capturedTransactions()`
+- `clear()`
+- `intercept()`
+- `interceptRequest()`
+- `mock()`
+- `mockResponse()`
+- `offline()`
+- `online()`
+- `replayContract()`
+- `routeFromHar()`
+- `startContractRecording()`
+- `throttle()`
+- `verifyContract()`
+
 ## Usage example
 
 ```java

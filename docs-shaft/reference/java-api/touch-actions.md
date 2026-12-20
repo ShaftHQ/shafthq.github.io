@@ -12,6 +12,43 @@ Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom g
 - **Surface:** Mobile & Flutter
 - **JavaDoc:** [TouchActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html)
 
+## Public methods
+
+- `activateAppFromBackground()`
+- `activateInjectedImage()`
+- `and()`
+- `assertThat()`
+- `doubleTap()`
+- `hideNativeKeyboard()`
+- `injectMockImage()`
+- `loadAppState()`
+- `loadSessionCapabilities()`
+- `longTap()`
+- `nativeKeyboardKeyPress()`
+- `performDoubleClick()`
+- `performDragAndDrop()`
+- `performLongPress()`
+- `pinchToZoom()`
+- `pullFile()`
+- `pushFile()`
+- `rotate()`
+- `saveAppState()`
+- `saveSessionCapabilities()`
+- `sendAppToBackground()`
+- `swipeByCoordinates()`
+- `swipeByOffset()`
+- `swipeElementIntoView()`
+- `swipeToElement()`
+- `swipeToEndOfView()`
+- `tap()`
+- `tapByCoordinates()`
+- `type()`
+- `verifyThat()`
+- `waitForAbsent()`
+- `waitForVisible()`
+- `waitUntilElementIsNotVisible()`
+- `waitUntilElementIsVisible()`
+
 ## Usage example
 
 ```java

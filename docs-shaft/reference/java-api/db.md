@@ -39,7 +39,7 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 var db = SHAFT.DB.fromJdbcUrl("jdbc:h2:mem:demo", "sa", "");
 db.executeDDLStatement("CREATE TABLE users(id INT PRIMARY KEY, name VARCHAR(40))");
 db.executeInsertQuery("INSERT INTO users VALUES (1, 'SHAFT')");
-var rows = db.queryForList("SELECT name FROM users WHERE id = 1", String.class);
+var name = db.queryForScalar("SELECT name FROM users WHERE id = 1", String.class);
 db.cleanup();
 ```
 

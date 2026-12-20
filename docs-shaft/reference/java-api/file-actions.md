@@ -42,7 +42,7 @@ Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and 
 
 ```java
 var files = SHAFT.CLI.file();
-files.createFile("target", "demo.txt");
+files.createFile("target/", "demo.txt");
 var exists = files.doesFileExist("target/demo.txt");
 SHAFT.Validations.assertThat().object(exists).isEqualTo(true);
 ```

@@ -40,7 +40,8 @@ const valid = (signals) => {
       validSemver(signals.terminalVersion) &&
       validSemver(signals.seleniumVersion) &&
       validSemver(signals.playwrightVersion) &&
-      validSemver(signals.appiumVersion)
+      validSemver(signals.appiumVersion) &&
+      (!('allureCliVersion' in signals) || validSemver(signals.allureCliVersion))
     );
   }
   return true;

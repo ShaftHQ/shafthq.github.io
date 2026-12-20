@@ -1,13 +1,13 @@
 ---
 id: web-driver
 title: SHAFT.GUI.WebDriver — Java 25 API Reference
-description: Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().
+description: Primary W3C WebDriver & BiDi session facade exposing browser() (incl. browser().network()), element(), alert(), touch(), mobile(), async(), and assertThat()/verifyThat().
 keywords: [SHAFT.GUI.WebDriver, Web & Mobile, Java 25, SHAFT Engine]
 ---
 
 # SHAFT.GUI.WebDriver
 
-Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().
+Primary W3C WebDriver & BiDi session facade exposing browser() (incl. browser().network()), element(), alert(), touch(), mobile(), async(), and assertThat()/verifyThat().
 
 - **Surface:** Web & Mobile
 - **JavaDoc:** [SHAFT.GUI.WebDriver JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html)

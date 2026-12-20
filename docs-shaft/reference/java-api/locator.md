@@ -12,6 +12,22 @@ keywords: [SHAFT.GUI.Locator, Locators, Java 25, SHAFT Engine]
 - **Surface:** Locators
 - **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html)
 
+## Public methods
+
+- `accessibleName()`
+- `css()`
+- `from()`
+- `role()`
+- `secondaryValue()`
+- `strategy()`
+- `text()`
+- `toBy()`
+- `toPlaywrightLocator()`
+- `toPlaywrightSelector()`
+- `toString()`
+- `value()`
+- `xpath()`
+
 ## Usage example
 
 ```java

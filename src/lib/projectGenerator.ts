@@ -1,5 +1,6 @@
 import releases from '../data/releases.json';
 import {
+  buildProjectZipEntries as coreBuildProjectZipEntries,
   buildQuickstartCliSnippet as coreBuildCliSnippet,
   checkedModules as coreCheckedModules,
   createDefaultConfig as coreCreateDefaultConfig,
@@ -134,4 +135,11 @@ export function parseConfigFromQuery(search: string, fallback = createDefaultCon
 
 export function buildQuickstartCliSnippet(config: ProjectConfig): string {
   return coreBuildCliSnippet(config);
+}
+
+export function buildProjectZipEntries(
+  config: ProjectConfig,
+  files?: Record<string, string>,
+): Array<{fullPath: string; content: string; unixPermissions?: string}> {
+  return coreBuildProjectZipEntries(config, files);
 }

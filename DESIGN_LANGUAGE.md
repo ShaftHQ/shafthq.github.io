@@ -7,7 +7,7 @@ This file is the canonical reference for visual styling changes in the Docusauru
 Live product theming runs on `--b-*` tokens defined in `src/css/tokens.css` (bridged to `--ifm-*` inside `@layer infima-bridge`), paired with `--site-*` bridge tokens verified by `tests/design-contrast.test.js`:
 
 - **Quantum Mandate (`html.plugin-id-chaos` / `[data-product='chaos']`, portal root):** `--b-void` (`#F2F7FF` light / `#06080D` dark), `--b-surf` (`#FFFFFF` / `#10141C`), `--b-fg` (`#10141C` / `#F2F7FF`), `--b-muted` (`#3A4556` / `#B8C7DC`), `--b-accent` (`#C8192E` / `#FF5C6C`), `--b-on-accent` (`#FFFFFF` / `#06080D`), `--b-ion` (`#2F7DFF`), `--b-telem` (`#0B6BCB` / `#61D4FF`), `--b-seal` (`#FF3B4D`), `--b-pass` (`#14804A` / `#22C55E`), `--b-line`.
-- **Atlantic Evidence (`html.plugin-id-shaft` / `[data-product='shaft']`):** `--b-void` (`#F5FDFF` light / `#07111F` dark), `--b-surf` (`#FFFFFF` / `#102A31`), `--b-fg` (`#102A31` / `#F5FDFF`), `--b-muted` (`#2C4C55` / `#B9DCE5`), `--b-accent` (`#005EA8` / `#4CC2FF`), `--b-on-accent` (`#FFFFFF` / `#07111F`), `--b-ion` / `--b-telem` / `--b-seal` (`#005EA8` light / `#4CC2FF` dark), `--b-pass` (`#14804A` / `#22C55E`), `--b-line`.
+- **Atlantic Evidence (`html.plugin-id-shaft` / `[data-product='shaft']`):** `--b-void` (`#F5FDFF` light / `#07111F` dark), `--b-surf` (`#FFFFFF` / `#102A31`), `--b-fg` (`#102A31` / `#F5FDFF`), `--b-muted` (`#2C4C55` / `#B9DCE5`), `--b-accent` (`#005EA8` / `#4CC2FF`), `--b-on-accent` (`#FFFFFF` / `#07111F`), `--b-ion` / `--b-telem` (`#005EA8` light / `#4CC2FF` dark), `--b-seal` (`#4CC2FF`), `--b-pass` (`#14804A` / `#22C55E`), `--b-line`.
 
 The legacy `--site-*` palette below remains documented as the contrast-audit baseline for landing and shared chrome:
 

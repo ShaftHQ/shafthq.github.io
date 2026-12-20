@@ -60,11 +60,12 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
       ...currentSignals,
       engineVersion: '10.4.20261224',
       javaVersion: '26',
+      chaosVersion: '9.20261231.1',
       seleniumVersion: '4.56.0',
       playwrightVersion: '1.67.0',
       appiumVersion: '11.2.0',
       javaTag: 'jdk.version',
-      extraProps: '<java.version>24</java.version>',
+      extraProps: '<java.version>24</java.version><allure.cli.version>3.35.0</allure.cli.version>',
     }),
     log: () => {},
   });
@@ -75,6 +76,9 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.equal(plan.nextSignals.seleniumVersion, '4.56.0');
   assert.equal(plan.nextSignals.playwrightVersion, '1.67.0');
   assert.equal(plan.nextSignals.appiumVersion, '11.2.0');
+  assert.equal(plan.nextSignals.allureCliVersion, '3.35.0');
+  const signalsFile = plan.changedFiles.find((f) => f.path === 'src/data/project-signals.json');
+  assert.equal(JSON.parse(signalsFile.content).chaosVersion, currentSignals.chaosVersion, 'sync-shaft-release must preserve chaosVersion until snapshot sync runs');
   assert.deepEqual(
     plan.changedFiles.map((f) => f.path),
     ['src/data/releases.json', 'src/data/project-signals.json', 'shared/project-generator-core.mjs', 'shared/chaos-core.mjs'],
@@ -95,6 +99,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.ok(chaosFile.content.includes('Selenium 4.56.0 BiDi'));
   assert.ok(chaosFile.content.includes('Playwright 1.67.0)'));
   assert.ok(chaosFile.content.includes('Appium 11.2.0 /'));
+  assert.ok(chaosFile.content.includes('Allure 3.35.0.'));
 }
 
 // 3. Non-numeric <jdk.version> falls through to <java.version>, and <maven.compiler.release> works as fallback.

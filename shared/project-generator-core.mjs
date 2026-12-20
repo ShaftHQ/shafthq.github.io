@@ -498,9 +498,9 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
     public void verifyApiGetStatus() {
         var api = new SHAFT.API("https://jsonplaceholder.typicode.com");
         api.get("/posts/1").perform();
-        api.verifyThatResponse().extractedJsonValue("id").isEqualTo("1").perform();${
+        api.verifyThatResponse().extractedJsonValue("id").isEqualTo("1");${
           exampleLevel === 'rich'
-            ? '\n        api.verifyThatResponse().time().isLessThan(5000).perform();'
+            ? '\n        api.verifyThatResponse().time().isLessThan(5000);'
             : ''
         }
     }`,
@@ -511,7 +511,7 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
         code: `${ann}
     public void androidCapabilitiesTemplate() {
         SHAFT.Properties.platform.set().targetPlatform("ANDROID");
-        SHAFT.Validations.assertThat().object(SHAFT.Properties.platform.targetPlatform()).isEqualTo("ANDROID").perform();
+        SHAFT.Validations.assertThat().object(SHAFT.Properties.platform.targetPlatform()).isEqualTo("ANDROID");
     }`,
       };
     case 'mobile-ios':
@@ -520,7 +520,7 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
         code: `${ann}
     public void iosCapabilitiesTemplate() {
         SHAFT.Properties.platform.set().targetPlatform("IOS");
-        SHAFT.Validations.assertThat().object(SHAFT.Properties.platform.targetPlatform()).isEqualTo("IOS").perform();
+        SHAFT.Validations.assertThat().object(SHAFT.Properties.platform.targetPlatform()).isEqualTo("IOS");
     }`,
       };
     case 'desktop':
@@ -528,7 +528,7 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
         className: 'DesktopSikuliTest',
         code: `${ann}
     public void desktopScreenReady() {
-        SHAFT.Validations.assertThat().object("sikulix-ready").contains("sikulix").perform();
+        SHAFT.Validations.assertThat().object("sikulix-ready").contains("sikulix");
     }`,
       };
     case 'database':
@@ -536,7 +536,7 @@ function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
         className: 'DatabaseQueryTest',
         code: `${ann}
     public void databaseFacadeReady() {
-        SHAFT.Validations.assertThat().object(SHAFT.DB.class.getSimpleName()).isEqualTo("DB").perform();
+        SHAFT.Validations.assertThat().object(SHAFT.DB.class.getSimpleName()).isEqualTo("DB");
     }`,
       };
     case 'accessibility':
@@ -978,6 +978,18 @@ export function generateProjectFiles(rawConfig) {
   return Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
 }
 
+export function buildProjectZipEntries(rawConfig, files = generateProjectFiles(rawConfig)) {
+  const rootName = String(rawConfig?.artifactId || '').trim();
+  return Object.entries(files).map(([relPath, content]) => {
+    const isExec = relPath === 'mvnw' || relPath === 'gradlew' || relPath.endsWith('.sh');
+    return {
+      fullPath: rootName ? `${rootName}/${relPath}` : relPath,
+      content,
+      ...(isExec ? {unixPermissions: '100755'} : {}),
+    };
+  });
+}
+
 const VALID_RUNNERS = new Set(['testng', 'junit', 'cucumber']);
 const VALID_BUILDS = new Set(['maven', 'gradle']);
 const VALID_SURFACES = new Set(SURFACE_OPTIONS.map((s) => s.id));
@@ -1075,7 +1087,7 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
     exampleLevel: exampleParam && VALID_EXAMPLE_LEVELS.has(exampleParam) ? exampleParam : fallback.exampleLevel,
     modules,
     ciProviders,
-    includeDockerGrid: params.get('grid') === '1' ? true : fallback.includeDockerGrid,
+    includeDockerGrid: params.has('grid') ? params.get('grid') === '1' : fallback.includeDockerGrid,
     includeDependabot: params.get('dependabot') === '0' ? false : fallback.includeDependabot,
     properties: {
       ...fallback.properties,

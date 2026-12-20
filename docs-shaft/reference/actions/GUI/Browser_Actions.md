@@ -268,9 +268,11 @@ accepts both formats on load:
 - **Standard Playwright JSON:** `cookies[].expires` in epoch seconds and
   `origins[].localStorage` as `{name, value}` arrays.
 
-`PlaywrightStorageStateManager.load()` wraps runtime storage-injection errors
-with the exception class name only so raw cookie or token values do not leak in
-error messages.
+`peekOrigin()` checks top-level `origin` first and falls back to `origins[].origin`
+so Playwright JSON files without a top-level `origin` still pre-navigate cleanly.
+Both `BrowserStorageStateManager.load()` and `PlaywrightStorageStateManager.load()`
+wrap runtime storage-injection errors with the exception class name only so raw
+cookie or token values do not leak in error messages.
 :::
 
 See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
