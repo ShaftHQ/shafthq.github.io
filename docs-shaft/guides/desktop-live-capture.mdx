@@ -1,67 +1,42 @@
 ---
 id: desktop-live-capture
 title: Live desktop capture and benchmark verification
-description: Capture verification workflow, planned shaft doctor --desktop-bench --json contract, and cross-OS permission matrix links for SHAFT desktop automation.
-keywords: [SHAFT, desktop capture, desktop-bench, doctor, Wayland, X11, ScreenCaptureKit, WDA_EXCLUDEFROMCAPTURE]
+description: Shipped SHAFT desktop automation paths, ChaosControl doctor checks, and the planned shaft doctor desktop-bench contract.
+keywords: [SHAFT, desktop capture, desktop-bench, doctor, Wayland, AT-SPI2]
 ---
 
 :::info Feature status
-`shaft doctor --desktop-bench --json` is **Planned / Roadmap** ([AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)) and is not yet present in `shaft-cli` or `shaft-mcp`. Today, shipped SHAFT desktop automation runs through Appium Windows UIA, SikuliX, and OCR; see [Desktop automation](/shaft/guides/desktop-automation).
+`shaft doctor --desktop-bench --json` is **Planned / Roadmap** ([AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)). Current `shaft-cli` doctor actions are `analyze`, `analyze-allure`, `analyze-trace`, `suggest`, `local-ai-status`, `cause-label`, `env`, `propose-fix`, and `publish-draft-pr`. Shipped SHAFT desktop automation covers Appium Windows UIA, macOS Mac2, Linux AT-SPI2, OculiX (`shaft-sikulix`), and OCR. See [Desktop automation](/shaft/guides/desktop-automation).
 :::
 
-## Capture verification workflow
+## Verification workflow
 
-Run host checks in order before executing live desktop test suites:
-
-1. Complete the OS permission and capture-exclusion steps for your workstation in [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks).
-2. Run the shipped `chaos-control doctor --json` check to confirm vault permissions, SPKI entries, queue bus writability, and daemon status without API keys:
+1. Complete the OS readiness steps in [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks).
+2. Run the shipped ChaosControl doctor check:
 
 ```bash
 ./chaos-control doctor --json
 ```
 
-3. Once [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514) ships, run `shaft doctor --desktop-bench --json` to probe the active display backend, HUD capture exclusion, DPI scaling, and frame latency percentiles before launching test sessions:
+3. Run the shipped SHAFT desktop path for the workstation: Windows UIA, macOS Mac2, Linux AT-SPI2, OculiX image targets, or OCR.
+4. Keep the Guide HUD click-through and stop a dry run with `Ctrl+Alt+Shift+C` when ChaosControl is driving the session.
+5. After [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514) ships, `shaft doctor --desktop-bench --json` will probe display backend, HUD exclusion, DPI scaling, and frame latency.
 
 ```bash
 # Planned / Roadmap (AutomatestHQ/shaft#8514)
 shaft doctor --desktop-bench --json
 ```
 
-4. Confirm your screenshot or frame-capture sample excludes the amber consent overlay (`#F59E0B`) and does not steal focus from the application under test.
-5. Attach baseline probe output alongside your Allure run evidence when diagnosing flaky desktop coordinates or mixed-DPI offsets.
+## Cross-OS summary
 
-## Planned `--desktop-bench --json` output contract
-
-The JSON output below illustrates the **Planned / Roadmap** schema tracked in [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514). Fields contain zero PII, zero clipboard content, and zero API keys:
-
-```json
-{
-  "ok": true,
-  "status": "pass",
-  "planned_issue": "AutomatestHQ/shaft#8514",
-  "backend": "linux-wayland",
-  "hud_excluded": true,
-  "dpi_awareness": "PerMonitorV2",
-  "dpi_scale": 1.0,
-  "capture_p50_ms": 0,
-  "capture_p95_ms": 0,
-  "notes": [
-    "No raw screenshots, clipboard values, or credentials are emitted."
-  ]
-}
-```
-
-## Cross-OS permission matrix summary
-
-Use the ChaosControl runbooks for step-by-step setup and troubleshooting commands per platform:
-
-| OS | Key API / permission requirement | Full runbook |
+| OS | Shipped path today | Full runbook |
 | :--- | :--- | :--- |
-| Linux X11 | `MIT-SHM` + `XComposite` extensions (**Planned**, chaos-control#79) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| Linux Wayland | `ScreenCast` + `RemoteDesktop` Portal, `libei`, `0600` `restore_token`, `ChaosTerminal` confirm | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| macOS 14+ | `ScreenCaptureKit` TCC grant + `SCContentFilter` HUD exclusion (**Planned**, chaos-control#79) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| Windows 10/11 | `WDA_EXCLUDEFROMCAPTURE` (**Planned**, chaos-control#79), `PerMonitorV2` mixed-DPI, UIPI check, RDP/OSK takeover | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| Android / iOS | Shizuku Display-0 (`VirtualDisplay` + `OwnerPolicy`) or `WDA` Companion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Linux | SHAFT Linux AT-SPI2, plus ChaosControl `AT-SPI2`, Wayland token store, and `libei` presence probe | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Windows | SHAFT Appium Windows UIA, plus ChaosControl UI Automation | [Desktop automation](/shaft/guides/desktop-automation) |
+| macOS | SHAFT Mac2, plus ChaosControl `AXUIElement` bridge | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Android / iOS | ChaosControl Shizuku Display-0 or loopback WDA companion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+
+HUD capture-exclusion for `MIT-SHM` / `XComposite`, `ScreenCaptureKit`, and `WDA_EXCLUDEFROMCAPTURE` remains **Planned / Roadmap** on [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79).
 
 ## Related
 
