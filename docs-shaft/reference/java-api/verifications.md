@@ -23,12 +23,8 @@ Soft fluent verifications (verifyThat) aggregating failures cleanly at test tear
 ## Usage example
 
 ```java
-SHAFT.Validations.verifyThat()
-    .object("SHAFT Engine")
-    .contains("SHAFT");
-SHAFT.Validations.verifyThat()
-    .number(200)
-    .isEqualTo(200);
+SHAFT.Validations.verifyThat().object("SHAFT Engine").contains("SHAFT");
+SHAFT.Validations.verifyThat().number(200).isEqualTo(200);
 ```
 
 ## Related

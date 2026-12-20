@@ -177,7 +177,7 @@ export async function planReleaseSync({
   return {
     changed: changedFiles.length > 0,
     nextReleases,
-    nextSignals: signals,
+    nextSignals: resolvedSignals,
     changedFiles,
   };
 }

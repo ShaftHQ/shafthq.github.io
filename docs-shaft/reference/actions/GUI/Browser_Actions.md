@@ -519,11 +519,11 @@ SHAFT provides automatic reporting for every browser action. Check the **Reporti
 
 ## Browser sub-actions {/* #browser-sub-actions */}
 
-`driver.browser()` exposes grouped sub-actions with the same API on the WebDriver and Playwright backends. Each group returns to browser actions with `and()`.
+`driver.browser()` exposes grouped sub-actions across WebDriver and Playwright (backend-specific limits are noted inline below). Each group returns to browser actions with `and()`.
 
 | Accessor | Purpose and main methods |
 | --- | --- |
-| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `mockResponse(String urlContains, int statusCode, String body)`, and `capturedTransactions()` (typed `NetworkTransaction` records; also `capturedNetworkTransactions()`). |
+| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `mockResponse(String urlContains, int statusCode, String body)`. WebDriver-only / unsupported on Playwright: `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `capturedTransactions()` (returns empty list on Playwright), and `capturedNetworkTransactions()`. |
 | `storage()` | Web storage: `local()` and `session()` return key-value controls (`get`, `set`, `remove`, `clear`); `state()` returns storage-state controls with `save(String filePath)` and `load(String filePath)`. |
 | `downloads()` | Downloads: `all()` lists captured downloads, `latest()` returns the newest one, `waitFor(Runnable trigger)` or `waitFor(Predicate<BrowserDownload>, Runnable trigger)` runs the trigger and waits for a matching download, and `clear()` resets the list. |
 | `emulation()` | Device emulation: `screen()` (viewport and screen size), `location()` (geolocation, timezone, locale), `media()` (media type, color scheme, reduced motion), and `runtime()` (user agent, scripting override). |

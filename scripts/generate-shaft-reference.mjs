@@ -18,16 +18,16 @@ const ALLURE_CLI_VERSION = PROJECT_SIGNALS.allureCliVersion || '3.34.1';
 export const SHAFT_FACADES = [
   { slug: 'web-driver', surfaceKey: null, facade: 'SHAFT.GUI.WebDriver', pkg: 'com/shaft/driver/SHAFT.GUI.WebDriver.html', surface: 'Web & Mobile', summary: 'Primary W3C WebDriver & BiDi session facade exposing browser() (incl. browser().network()), element(), alert(), touch(), mobile(), async(), and assertThat()/verifyThat().' },
   { slug: 'playwright', surfaceKey: null, facade: 'SHAFT.GUI.Playwright', pkg: 'com/shaft/driver/SHAFT.GUI.Playwright.html', surface: 'Web (Playwright)', summary: `Playwright ${PLAYWRIGHT_VERSION} backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.` },
-  { slug: 'locator', surfaceKey: 'Locator', facade: 'SHAFT.GUI.Locator', pkg: 'com/shaft/gui/internal/locator/LocatorBuilder.html', surface: 'Locators', summary: '3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.' },
+  { slug: 'locator', surfaceKey: 'Locator', facade: 'SHAFT.GUI.Locator', pkg: 'com/shaft/gui/driver/ShaftLocator.html', surface: 'Locators', summary: '3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder returning ShaftLocator.' },
   { slug: 'browser-actions', surfaceKey: 'WebDriver.browser', facade: 'BrowserActions', pkg: 'com/shaft/gui/browser/BrowserActions.html', surface: 'Web', summary: 'Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions.' },
   { slug: 'element-actions', surfaceKey: 'WebDriver.element', facade: 'ElementActions', pkg: 'com/shaft/gui/element/ElementActions.html', surface: 'Web & Mobile', summary: 'Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions.' },
-  { slug: 'touch-actions', surfaceKey: 'WebDriver.touch', facade: 'TouchActions', pkg: 'com/shaft/gui/element/TouchActions.html', surface: 'Mobile & Flutter', summary: `Appium ${APPIUM_VERSION} tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.` },
+  { slug: 'touch-actions', surfaceKey: 'WebDriver.touch', facade: 'TouchActions', pkg: 'com/shaft/gui/element/TouchActions.html', surface: 'Mobile & Flutter', summary: `Appium ${APPIUM_VERSION} tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures.` },
   { slug: 'alert-actions', surfaceKey: 'WebDriver.alert', facade: 'AlertActions', pkg: 'com/shaft/gui/element/AlertActions.html', surface: 'Web', summary: 'Native JavaScript alert, confirm, and prompt inspection and dismissal.' },
   { slug: 'async-element-actions', surfaceKey: 'WebDriver.async', facade: 'AsyncElementActions', pkg: 'com/shaft/gui/element/AsyncElementActions.html', surface: 'Web', summary: 'Non-blocking parallel DOM actions and event-driven synchronization.' },
-  { slug: 'network-actions', surfaceKey: 'WebDriver.browser.network', facade: 'NetworkActions', pkg: 'com/shaft/gui/browser/NetworkActions.html', surface: 'Web BiDi', summary: 'BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.' },
+  { slug: 'network-actions', surfaceKey: 'WebDriver.browser.network', facade: 'NetworkActions', pkg: 'com/shaft/gui/browser/NetworkActions.html', surface: 'Web BiDi', summary: 'BiDi request/response mocking, throttling, blocking, HAR capture, and NetworkTransaction assertions.' },
   { slug: 'api', surfaceKey: 'SHAFT.API', facade: 'SHAFT.API', pkg: 'com/shaft/driver/SHAFT.API.html', surface: 'API', summary: 'Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions.' },
   { slug: 'request-builder', surfaceKey: 'RequestBuilder', facade: 'RequestBuilder', pkg: 'com/shaft/api/RequestBuilder.html', surface: 'API', summary: 'Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence.' },
-  { slug: 'db', surfaceKey: 'SHAFT.DB', facade: 'SHAFT.DB', pkg: 'com/shaft/db/DatabaseActions.html', surface: 'Database', summary: 'Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.' },
+  { slug: 'db', surfaceKey: 'SHAFT.DB', facade: 'SHAFT.DB', pkg: 'com/shaft/db/DatabaseActions.html', surface: 'Database', summary: 'Parameterized JDBC select/insert/update/delete queries and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.' },
   { slug: 'cli', surfaceKey: null, facade: 'SHAFT.CLI', pkg: 'com/shaft/driver/SHAFT.CLI.html', surface: 'CLI & Files', summary: 'Local process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification.' },
   { slug: 'terminal-actions', surfaceKey: 'SHAFT.CLI.Terminal', facade: 'TerminalActions', pkg: 'com/shaft/cli/TerminalActions.html', surface: 'CLI & SSH', summary: 'Local shell and authenticated SSH session runner with exit-code and stream evidence.' },
   { slug: 'file-actions', surfaceKey: 'SHAFT.CLI.File', facade: 'FileActions', pkg: 'com/shaft/cli/FileActions.html', surface: 'Files', summary: 'Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs.' },
@@ -60,13 +60,13 @@ driver.quit();`,
 driver.browser().navigateToURL("https://docs.automatest.org/");
 driver.element().click(By.cssSelector("a"));
 driver.quit();`,
-  'touch-actions': `var driver = new SHAFT.GUI.WebDriver();
+  'touch-actions': `// Precondition: requires an active Appium Android or iOS driver session.
+var driver = new SHAFT.GUI.WebDriver();
 driver.touch().tap(By.id("submit"));
 driver.touch().hideNativeKeyboard();
 driver.quit();`,
-  'alert-actions': `// Precondition: call after triggering a native browser alert, confirm, or prompt.
-var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://example.com");
+  'alert-actions': `var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("data:text/html,<script>alert('SHAFT')</script>");
 var message = driver.alert().getAlertText();
 driver.alert().acceptAlert();
 driver.quit();`,
@@ -87,7 +87,7 @@ api.get("/get")
     .setTargetStatusCode(200)
     .executeRequest();
 api.assertThatResponse().body().contains("httpbin.org");`,
-  db: `var db = SHAFT.DB.fromJdbcUrl("jdbc:h2:mem:demo", "sa", "");
+  db: `var db = SHAFT.DB.fromJdbcUrl("jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1", "sa", "");
 db.executeDDLStatement("CREATE TABLE users(id INT PRIMARY KEY, name VARCHAR(40))");
 db.executeInsertQuery("INSERT INTO users VALUES (1, 'SHAFT')");
 var name = db.queryForScalar("SELECT name FROM users WHERE id = 1", String.class);
@@ -100,15 +100,9 @@ SHAFT.Validations.assertThat().object(result).isNotNull();`,
 files.createFile("target/", "demo.txt");
 var exists = files.doesFileExist("target/demo.txt");
 SHAFT.Validations.assertThat().object(exists).isEqualTo(true);`,
-  validations: `SHAFT.Validations.assertThat()
-    .object("SHAFT Engine")
-    .contains("SHAFT");`,
-  verifications: `SHAFT.Validations.verifyThat()
-    .object("SHAFT Engine")
-    .contains("SHAFT");
-SHAFT.Validations.verifyThat()
-    .number(200)
-    .isEqualTo(200);`,
+  validations: `SHAFT.Validations.assertThat().object("SHAFT Engine").contains("SHAFT");`,
+  verifications: `SHAFT.Validations.verifyThat().object("SHAFT Engine").contains("SHAFT");
+SHAFT.Validations.verifyThat().number(200).isEqualTo(200);`,
   'test-data': `var json = new SHAFT.TestData.JSON("src/test/resources/testDataFiles/sample.json");
 var value = json.getTestData("key");
 SHAFT.Validations.assertThat().object(value).isNotNull();`,

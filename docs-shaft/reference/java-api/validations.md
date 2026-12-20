@@ -23,9 +23,7 @@ Hard fluent assertions (assertThat) for objects, numbers, strings, collections, 
 ## Usage example
 
 ```java
-SHAFT.Validations.assertThat()
-    .object("SHAFT Engine")
-    .contains("SHAFT");
+SHAFT.Validations.assertThat().object("SHAFT Engine").contains("SHAFT");
 ```
 
 ## Related

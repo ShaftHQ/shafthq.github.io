@@ -12,8 +12,7 @@ Live product theming runs on `--b-*` tokens defined in `src/css/tokens.css` (bri
 The legacy `--site-*` palette below remains documented as the contrast-audit baseline for landing and shared chrome:
 
 ### Light theme
-- Primary: `#006ec0` (`--site-color-primary`)
-- Primary RGB: `0, 110, 192` (`--site-color-primary-rgb`)
+- Primary: `#005ea8` (`--site-color-primary`; legacy RGB bridge `--site-color-primary-rgb` remains `0, 110, 192`)
 - Deep: `#102a31` (`--site-color-deep`)
 - Deep-alt: `#181f2a` (`--site-color-deep-alt`)
 - Deep RGB: `16, 42, 49` (`--site-color-deep-rgb`)

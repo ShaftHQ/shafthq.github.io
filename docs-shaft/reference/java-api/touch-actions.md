@@ -1,13 +1,13 @@
 ---
 id: touch-actions
 title: TouchActions — Java 25 API Reference
-description: Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
+description: Appium 11.1.0 tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures.
 keywords: [TouchActions, Mobile & Flutter, Java 25, SHAFT Engine]
 ---
 
 # TouchActions
 
-Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
+Appium 11.1.0 tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures.
 
 - **Surface:** Mobile & Flutter
 - **JavaDoc:** [TouchActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html)
@@ -52,6 +52,7 @@ Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom g
 ## Usage example
 
 ```java
+// Precondition: requires an active Appium Android or iOS driver session.
 var driver = new SHAFT.GUI.WebDriver();
 driver.touch().tap(By.id("submit"));
 driver.touch().hideNativeKeyboard();

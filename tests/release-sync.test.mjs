@@ -77,6 +77,7 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.equal(plan.nextSignals.playwrightVersion, '1.67.0');
   assert.equal(plan.nextSignals.appiumVersion, '11.2.0');
   assert.equal(plan.nextSignals.allureCliVersion, '3.35.0');
+  assert.equal(plan.nextSignals.chaosVersion, currentSignals.chaosVersion, 'planReleaseSync nextSignals must match preserved chaosVersion');
   const signalsFile = plan.changedFiles.find((f) => f.path === 'src/data/project-signals.json');
   assert.equal(JSON.parse(signalsFile.content).chaosVersion, currentSignals.chaosVersion, 'sync-shaft-release must preserve chaosVersion until snapshot sync runs');
   assert.deepEqual(

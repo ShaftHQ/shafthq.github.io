@@ -23,9 +23,8 @@ Native JavaScript alert, confirm, and prompt inspection and dismissal.
 ## Usage example
 
 ```java
-// Precondition: call after triggering a native browser alert, confirm, or prompt.
 var driver = new SHAFT.GUI.WebDriver();
-driver.browser().navigateToURL("https://example.com");
+driver.browser().navigateToURL("data:text/html,<script>alert('SHAFT')</script>");
 var message = driver.alert().getAlertText();
 driver.alert().acceptAlert();
 driver.quit();

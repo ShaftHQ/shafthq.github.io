@@ -244,7 +244,7 @@ Legend:
 | `getCurrentURL()` / `getCurrentWindowTitle()` / `getPageSource()` | Supported |
 | `getWindowHandle()` / `getWindowHandles()` | Supported as page URL handles |
 | `switchToWindow(nameOrHandle)` | Supported by URL, title, or index |
-| `getWindowPosition()` | Supported as fixed `0,0` viewport origin |
+| `getWindowPosition()` | Supported via `window.screenX` / `window.screenY` |
 | `getWindowSize()` / `getWindowWidth()` / `getWindowHeight()` | Supported from viewport |
 | `addCookie()` / `getCookie()` / `getAllCookies()` / cookie getters | Supported through `BrowserContext.cookies()` |
 | `deleteCookie()` / `deleteAllCookies()` | Supported |
@@ -348,8 +348,7 @@ same SHAFT accessibility artifacts used by WebDriver checks:
 ```java title="PlaywrightAccessibility.java"
 driver.browser()
       .accessibility()
-      .setPageName("checkout")
-      .assertNoCriticalViolations()
+      .assertNoCriticalViolations("checkout")
       .backToBrowserContract()
       .captureScreenshot();
 ```
