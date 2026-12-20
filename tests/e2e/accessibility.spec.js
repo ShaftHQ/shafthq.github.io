@@ -315,7 +315,9 @@ for (const theme of ['light', 'dark']) {
     const settingsPanel = dialog.locator('#chaos-settings-panel');
     await expect(settingsPanel).toBeVisible();
     const authSummary = settingsPanel.locator('summary').first();
-    if (await authSummary.count()) await authSummary.click();
+    await expect(authSummary).toBeVisible();
+    await authSummary.click();
+    await expect(settingsPanel.locator('input[type="password"]')).toBeVisible();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const settingsScan = await scan(page);
     expect(settingsScan.violations, JSON.stringify(settingsScan.violations, null, 2)).toEqual([]);

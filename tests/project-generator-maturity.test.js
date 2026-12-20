@@ -9,7 +9,9 @@ const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 
 assert.match(playwrightConfig, /name: 'firefox'/, 'Playwright must cover Firefox.');
 assert.match(playwrightConfig, /name: 'webkit'/, 'Playwright must cover WebKit.');
-assert.match(workflow, /playwright install --with-deps chromium firefox webkit/, 'CI must install all smoke-test browsers.');
+assert.match(workflow, /browsers="chromium firefox webkit"/, 'CI must cover all smoke-test browsers.');
+assert.match(workflow, /yarn playwright install --with-deps \$browsers/, 'CI must install smoke-test browsers on cache miss.');
+assert.match(workflow, /yarn playwright install-deps \$browsers/, 'CI must install browser system deps on cache hit.');
 assert.match(workflow, /yarn test:project-generator:cross-browser/, 'CI must run the generator smoke test across browsers.');
 assert.equal(
   packageJson.scripts['test:web-budgets'],

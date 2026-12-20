@@ -75,7 +75,7 @@ jobs:
           if [ -f a11y-report.md ]; then
             cat a11y-report.md >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ "$scan_exit" -gt 1 ]; then
+          if [ "$scan_exit" -gt 1 ] || { [ "$scan_exit" -eq 1 ] && [ ! -f a11y-report.md ]; }; then
             exit "$scan_exit"
           fi
 

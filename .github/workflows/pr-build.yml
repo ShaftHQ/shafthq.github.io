@@ -30,8 +30,8 @@ jobs:
           set -euo pipefail
           cross_browser=true
           if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
-            changed=$(git -c core.quotepath=false diff --name-only HEAD^1 HEAD)
-            if ! printf '%s\n' "$changed" | grep -Eq '^(shared/project-generator-core\.mjs|src/lib/projectGenerator|src/pages/project-generator|src/data/releases\.json|src/components/Chaos/|src/css/|src/theme/|static/img/shaft\.svg|docusaurus\.config\.js|package\.json|yarn\.lock|playwright\.config\.js|tests/e2e/project-generator\.spec\.js|\.github/workflows/pr-build\.yml)'; then
+            changed=$(git -c core.quotepath=false diff --name-only --no-renames HEAD^1 HEAD)
+            if ! printf '%s\n' "$changed" | grep -Eq '^(shared/project-generator-core\.mjs|shared/chaos-core\.mjs|src/lib/projectGenerator|src/pages/project-generator|src/data/releases\.json|src/components/Chaos/|src/css/|src/theme/|static/img/shaft\.svg|docusaurus\.config\.js|package\.json|yarn\.lock|playwright\.config\.js|tests/e2e/project-generator\.spec\.js|\.github/workflows/pr-build\.yml)'; then
               cross_browser=false
             fi
           fi
