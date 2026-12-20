@@ -235,3 +235,75 @@ test('homepage hero states both ChaosEngine and SHAFT Engine and links their doc
   await expect(main.getByRole('link', {name: /Explore ChaosEngine Docs/})).toHaveAttribute('href', '/chaos/');
   await expect(main.getByRole('link', {name: /Explore SHAFT Docs/})).toHaveAttribute('href', '/shaft/');
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`open ChaosDock bottom sheet, settings panel, and expanded references pass WCAG 2.2 AA and 44px touch targets (${theme}, 390x844)`, async ({page}) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem(
+        'shafthq.chaos.google_oauth_v1',
+        JSON.stringify({
+          accessToken: 'ya29.a11y_smoke_token',
+          expiresAt: Date.now() + 3600_000,
+          email: 'a11y@example.com',
+          quotaMode: 'shared',
+        }),
+      );
+    });
+    await page.route('**/api/gemini-proxy', async (route) => {
+      const sse = [
+        'event: sources',
+        `data: ${JSON.stringify({
+          model: 'gemini-4-hydrogen',
+          sources: [{
+            ref: 'S1',
+            product: 'chaosengine',
+            title: 'Quickstart',
+            heading: 'Install',
+            url: '/chaos/install/quickstart',
+            mdUrl: '/md/chaos/install/quickstart.md',
+            excerpt: 'Install ChaosEngine.',
+          }],
+        })}`,
+        '',
+        'event: delta',
+        `data: ${JSON.stringify({text: 'Run the installer [S1].'})}`,
+        '',
+        'event: done',
+        'data: {"model":"gemini-4-hydrogen","citedRefs":["S1"],"grounded":true}',
+        '',
+      ].join('\n');
+      await route.fulfill({status: 200, contentType: 'text/event-stream; charset=utf-8', body: sse});
+    });
+
+    await page.setViewportSize({width: 390, height: 844});
+    await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+    await page.goto(`/?docusaurus-theme=${theme}`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.getByRole('button', {name: /Ask Chaos/}).click();
+    const dialog = page.getByRole('dialog', {name: /Chaos/});
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByPlaceholder('Ask Chaos anything...').fill('How do I install?');
+    await dialog.getByRole('button', {name: 'Send'}).click();
+    const refsSummary = dialog.locator('summary', {hasText: 'References (1)'});
+    await expect(refsSummary).toBeVisible();
+    await refsSummary.click();
+
+    const refsLink = dialog.locator('a', {hasText: '[S1] ChaosEngine'}).first();
+    const handoffBtn = dialog.getByRole('button', {name: 'Copy as Agent Prompt'});
+    await expect(refsLink).toBeVisible();
+    await expect(handoffBtn).toBeVisible();
+    const refsBox = await refsLink.boundingBox();
+    const handoffBox = await handoffBtn.boundingBox();
+    expect(refsBox && refsBox.height).toBeGreaterThanOrEqual(44);
+    expect(handoffBox && handoffBox.height).toBeGreaterThanOrEqual(44);
+
+    const dialogScan = await scan(page);
+    expect(dialogScan.violations, JSON.stringify(dialogScan.violations, null, 2)).toEqual([]);
+
+    await dialog.getByRole('button', {name: 'Chaos settings'}).click();
+    await expect(dialog.locator('#chaos-settings-panel')).toBeVisible();
+    const settingsScan = await scan(page);
+    expect(settingsScan.violations, JSON.stringify(settingsScan.violations, null, 2)).toEqual([]);
+  });
+}

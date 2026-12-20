@@ -43,12 +43,32 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
+          DOCUSAURUS_SSG_WORKER_THREAD_COUNT: '2'
 
       - name: Scan every page
         id: scan
         run: |
           yarn serve --host 127.0.0.1 --port 3000 --no-open > serve.log 2>&1 &
-          for i in $(seq 60); do curl -sf http://127.0.0.1:3000/ > /dev/null && break; sleep 2; done
+          SERVE_PID=$!
+          trap 'kill "$SERVE_PID" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 60); do
+            if ! kill -0 "$SERVE_PID" 2>/dev/null; then
+              echo "yarn serve exited unexpectedly:" >&2
+              cat serve.log >&2 || true
+              exit 1
+            fi
+            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Timed out waiting for yarn serve on 127.0.0.1:3000:" >&2
+            cat serve.log >&2 || true
+            exit 1
+          fi
           set +e
           node scripts/a11y-sitewide.mjs --base http://127.0.0.1:3000 --build build --out a11y-report.json --markdown a11y-report.md
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"

@@ -62,12 +62,12 @@ for (const [name, contents] of [
 
 assert.match(
   prBuild,
-  /^\s+run: yarn playwright install --with-deps chromium firefox webkit$/m,
+  /yarn playwright install --with-deps \$browsers/,
   'The PR gate must install Playwright\'s version-matched browsers and Linux dependencies.',
 );
 assert.match(
   prBuild,
-  /^\s+run: yarn test:a11y$/m,
+  /tests\/e2e\/accessibility\.spec\.js/,
   'The PR gate must run the canonical accessibility audit.',
 );
 assert.match(

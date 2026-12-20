@@ -14,18 +14,56 @@ jobs:
   build:
     name: Docs Build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: yarn
 
+      - name: Detect cross-browser test scope
+        id: scope
+        run: |
+          set -euo pipefail
+          cross_browser=true
+          if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            changed=$(git diff --name-only HEAD^1 HEAD^2)
+            if ! echo "$changed" | grep -Eq '^(shared/project-generator-core\.mjs|src/lib/projectGenerator|src/pages/project-generator|src/css/|src/theme/|package\.json|yarn\.lock|playwright\.config\.js|tests/e2e/project-generator\.spec\.js|\.github/workflows/pr-build\.yml)'; then
+              cross_browser=false
+            fi
+          fi
+          echo "cross_browser=$cross_browser" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a129aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.scope.outputs.cross_browser }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-${{ steps.scope.outputs.cross_browser }}-
+
       - name: Install
         run: yarn install --frozen-lockfile
 
       - name: Install browsers
-        run: yarn playwright install --with-deps chromium firefox webkit
+        env:
+          CROSS_BROWSER: ${{ steps.scope.outputs.cross_browser }}
+          CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: |
+          if [ "$CROSS_BROWSER" = "true" ]; then
+            browsers="chromium firefox webkit"
+          else
+            browsers="chromium"
+          fi
+          if [ "$CACHE_HIT" = "true" ]; then
+            yarn playwright install-deps $browsers
+          else
+            yarn playwright install --with-deps $browsers
+          fi
 
       - name: Security regressions
         run: yarn test:security
@@ -66,6 +104,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
+          DOCUSAURUS_SSG_WORKER_THREAD_COUNT: '2'
 
       - name: Post-build SEO and AI visibility assertions
         run: yarn test:seo:built
@@ -73,19 +112,21 @@ jobs:
       - name: Web performance budgets
         run: yarn test:web-budgets
 
-      - name: Homepage accessibility audit
-        run: yarn test:a11y
-
       - name: Wide table checks
         run: yarn playwright test tests/e2e/wide-tables.spec.js --project=chromium --grep "wide tables|scrollable-region-focusable|tables that fit"
 
-      # Run the remaining Chromium specs in one Playwright invocation to avoid
-      # restarting `yarn serve` five separate times per PR (#1130 review).
-      - name: Chromium portal, docs, layout, and ChaosDock browser tests
-        run: yarn playwright test tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js --project=chromium
+      # Run accessibility + remaining Chromium specs in one Playwright invocation to
+      # avoid restarting `yarn serve` separately for each suite (#1130 review).
+      - name: Chromium accessibility, portal, docs, layout, and ChaosDock browser tests
+        run: yarn playwright test tests/e2e/accessibility.spec.js tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js --project=chromium
 
       - name: Project generator cross-browser smoke test
+        if: steps.scope.outputs.cross_browser == 'true'
         run: yarn test:project-generator:cross-browser
+
+      - name: Project generator Chromium smoke test (docs-only scope)
+        if: steps.scope.outputs.cross_browser != 'true'
+        run: yarn playwright test tests/e2e/project-generator.spec.js --project=chromium --workers=1
 
       - name: Playwright concurrency stability
         run: yarn test:playwright:stability
