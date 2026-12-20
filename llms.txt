@@ -1,13 +1,75 @@
-# Automatest Open-Source Engineering Hub (https://docs.automatest.org)
+# Automatest Documentation (SHAFT, ChaosEngine, ChaosControl, ChaosTerminal, ChaosCut)
 
-> Dual-product documentation hub for ChaosEngine (portable Python 3.14 SDLC agentic harness across 10 AI hosts: 8 hook-integrated + 2 instruction-only) and SHAFT Engine (unified Java 25 & MCP/CLI E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop).
+> Open-source engineering documentation hub for Automatest products spanning SHAFT Engine (Java 25 and MCP/CLI E2E test automation), ChaosEngine (portable Python 3.14 SDLC agentic harness), ChaosControl, ChaosTerminal, and ChaosCut.
 
-## Product Indexes for AI Agents
-- [ChaosEngine Agent Index](https://docs.automatest.org/chaos/llms.txt): Concise task & CLI/skill index for ChaosEngine (AutomatestHQ/chaos-engine).
-- [ChaosEngine Full Corpus](https://docs.automatest.org/chaos/llms-full.txt): Complete single-file Markdown corpus for ChaosEngine.
-- [SHAFT Engine Agent Index](https://docs.automatest.org/shaft/llms.txt): Concise Java 25 API, Properties, shaft-cli v2 & shaft-mcp v2 index for SHAFT Engine (AutomatestHQ/shaft).
-- [SHAFT Engine Full Corpus](https://docs.automatest.org/shaft/llms-full.txt): Complete single-file Markdown corpus for SHAFT Engine.
+- **ChaosEngine**: [Index](https://docs.automatest.org/chaos/llms.txt) · [Full corpus](https://docs.automatest.org/chaos/llms-full.txt)
+- **SHAFT Engine**: [Index](https://docs.automatest.org/shaft/llms.txt) · [Full corpus](https://docs.automatest.org/shaft/llms-full.txt)
+- **ChaosEngine Agent Contract**: [agents.md](https://docs.automatest.org/md/chaos/agents.md) — bootstrap, retrieval, and guardrails
+- **SHAFT Engine Agent Contract**: [agents.md](https://docs.automatest.org/md/shaft/agents.md) — `shaft-cli` vs `shaft-mcp` v2 and locators
+- **Full Heading Map**: [docs_map.md](https://docs.automatest.org/docs_map.md) — every published page with H2/H3 anchors
 
-## Canonical Single-Page Agent Contracts
-- [ChaosEngine Operating Contract](https://docs.automatest.org/md/chaos/agents.md): 1-line rootless bootstrap, 5 pillars, tool.py retrieve, and safety guardrails.
-- [SHAFT Engine Operating Contract](https://docs.automatest.org/md/shaft/agents.md): shaft-cli (--stateless in-process, --session daemon, dashboard) vs shaft-mcp v2, 3-tier ARIA locators, and anti-hallucination rules.
+## SHAFT
+
+- [SHAFT Engine — Unified Java 25 & Agentic E2E Test Automation](https://docs.automatest.org/md/shaft.md)
+- [Quick start](https://docs.automatest.org/md/shaft/start/quick-start.md)
+- [Install SHAFT](https://docs.automatest.org/md/shaft/start/installation.md)
+- [Agentic testing](https://docs.automatest.org/md/shaft/agentic/overview.md)
+- [shaft-cli command line](https://docs.automatest.org/md/shaft/agentic/cli.md)
+- [Connect shaft-mcp](https://docs.automatest.org/md/shaft/agentic/mcp.md)
+- [Web testing](https://docs.automatest.org/md/shaft/testing/web.md)
+- [API testing](https://docs.automatest.org/md/shaft/testing/api.md)
+- [Mobile and Flutter testing](https://docs.automatest.org/md/shaft/testing/mobile.md)
+- [Database testing](https://docs.automatest.org/md/shaft/testing/database.md)
+- [CLI testing](https://docs.automatest.org/md/shaft/testing/cli.md)
+- [Reference](https://docs.automatest.org/md/shaft/reference/overview.md)
+- [SHAFT Properties Generator & Configuration Reference](https://docs.automatest.org/md/shaft/reference/properties.md)
+- [SHAFT Engine — Complete 20-Facade Fluent Java 25 API Guide](https://docs.automatest.org/md/shaft/reference/java-api.md)
+- [shaft-mcp v2 tools reference](https://docs.automatest.org/md/shaft/reference/mcp-tools.md)
+- [Reporting](https://docs.automatest.org/md/shaft/reference/reporting.md)
+- [SHAFT Engine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/shaft/troubleshooting.md)
+
+## ChaosEngine
+
+- [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://docs.automatest.org/md/chaos.md)
+- [Install quickstart](https://docs.automatest.org/md/chaos/install/quickstart.md)
+- [First 5 minutes with ChaosEngine](https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md)
+- [AI host configurations and thin pointers](https://docs.automatest.org/md/chaos/agents/host-configs.md)
+- [Skill authoring and sync](https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.md)
+- [Installer CLI reference (install.py)](https://docs.automatest.org/md/chaos/reference/installer-cli.md)
+- [Runtime tool CLI reference (tool.py)](https://docs.automatest.org/md/chaos/reference/runtime-tool-cli.md)
+- [Hooks and 5-stage lifecycle gates](https://docs.automatest.org/md/chaos/reference/hooks-and-lifecycle.md)
+- [Core skills catalog (28 skills)](https://docs.automatest.org/md/chaos/reference/skills-catalog.md)
+- [Configuration and environment variables](https://docs.automatest.org/md/chaos/reference/configuration-and-env.md)
+- [Guide for developers and architects](https://docs.automatest.org/md/chaos/guides/developers-and-architects.md)
+- [Guide for testers and SDETs](https://docs.automatest.org/md/chaos/guides/testers-and-sdet.md)
+- [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)
+
+## ChaosControl
+
+- [Live desktop and voice setup runbooks](https://docs.automatest.org/md/chaos/guides/live-desktop-runbooks.md)
+- [Desktop architecture, safety, and privacy](https://docs.automatest.org/md/chaos/reference/desktop-architecture-and-safety.md)
+
+## ChaosTerminal
+
+- [ChaosTerminal operator guide](https://docs.automatest.org/md/chaos/guides/chaosterminal.md)
+
+## ChaosCut
+
+- [ChaosCut operator guide](https://docs.automatest.org/md/chaos/guides/chaoscut.md)
+
+## Shared Guides, CI & Releases
+
+- [Run the suite in CI](https://docs.automatest.org/md/shaft/journeys/ci.md)
+- [What's new since modularization](https://docs.automatest.org/md/shaft/features/whats-new.md)
+- [Agent guidance maintenance](https://docs.automatest.org/md/docs/maintainers/agent-guidance.md)
+- [Agent tooling](https://docs.automatest.org/md/docs/maintainers/agent-tooling.md)
+- [CI failure investigation](https://docs.automatest.org/md/docs/maintainers/ci-failure-investigation.md)
+- [Repository history rewrite](https://docs.automatest.org/md/docs/maintainers/history-rewrite.md)
+- [MCP publication and deployment](https://docs.automatest.org/md/docs/maintainers/mcp-deployment.md)
+- [Maintainer runbooks](https://docs.automatest.org/md/docs/maintainers/overview.md)
+- [SHAFT Pilot release](https://docs.automatest.org/md/docs/maintainers/pilot-release.md)
+- [Maven Central publication](https://docs.automatest.org/md/docs/maintainers/publication.md)
+- [Maven reactor](https://docs.automatest.org/md/docs/maintainers/reactor.md)
+- [Documentation site operations](https://docs.automatest.org/md/docs/maintainers/site-operations.md)
+- [User guide usability practices](https://docs.automatest.org/md/docs/maintainers/usability-practices.md)
+- [Visual provider boundary](https://docs.automatest.org/md/docs/maintainers/visual-provider.md)

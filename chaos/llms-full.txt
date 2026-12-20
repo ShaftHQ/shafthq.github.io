@@ -229,6 +229,436 @@ Remove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).
 
 ---
 
+# ChaosCut operator guide
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
+Markdown: https://docs.automatest.org/md/chaos/guides/chaoscut.md
+
+**ChaosCut** (`MohabMohie/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
+
+## Three production modes
+
+| Mode | Resolution / FPS | Skill modules | Audio bus | Framing and companion signature |
+| :--- | :--- | :--- | :--- | :--- |
+| `omg-shorts` | `1080x1920` (`9:16`, `30 fps`) | `skills/shorts-producer` + `skills/omg-shorts` | OST-adaptive 8-bit/16-bit score (`-25 LUFS` under voice, `-4.5 dB @ 2.4 kHz`) + `-14 LUFS` voice | 4-mode CRT/split/gameplay/era-montage framing, `Pixel Ahmed` 16-bit sprite, `Handjet` + `Press Start 2P`, teal pixel-ring outro |
+| `automatest-shorts` | `1080x1920` (`9:16`, `30 fps`) | `skills/shorts-producer` + `skills/automatest-shorts` | Futuristic Zen-Automation stems (`crystalline-pipeline`, `neural-breath`, `zero-flake-sanctuary`, `architects-horizon`) | Full-speaker framing on stress/hook words vs. `50/50` `y=960` split on technical keywords, `Robo-Mohab` sprite, Night Navy `#00263F` single-`<span>` `<bdi>` captions |
+| `automatest-training` | `1920x1080` (`16:9`, `30 fps`) | `skills/automatest-training` | `-14 LUFS` studio voice + Zen harmonic chapter stingers (`-60 dBFS` clean silence during live code) | Light Wash `#E6F0F8->#FFFFFF` and Deep Blue `#00335C` stages (no pixel sprites), Top Live Topic & 5-Step Scope HUD, `396x248px` bottom-right PiP dock, 4-state director, zero PiP subtitle overlap |
+
+## Setup profiles and 6 GB VRAM gates
+
+Choose one idempotent setup profile from `docs/setup/INSTALL.md`. Every downloaded model, binary, and font is verified against SHA-256 entries in `models.lock.json`.
+
+| Profile | Purpose | Model disk | Hardware requirement |
+| :--- | :--- | :--- | :--- |
+| `minimal` | QA gate, CPU captions (`faster-whisper medium`), Remotion renders, loudness, DFN3 CLI, delivery | `~1.6 GB` + `~3 GB` toolchains | No GPU required (Linux or macOS) |
+| `gpu` | Adds GPU ASR (`large-v3`), CTC alignment, BiRefNet + ViTMatte matting, Chatterbox Nano + DFN3 English dub chain | `~9.5 GB` additional | NVIDIA driver `>= 550` (`>= 580` for CUDA 13.2 PyTorch 2.15.0 / Nano wheels) |
+| `extras` | Optional anime rig (`Rhubarb`, `fframes`/Rust), Demucs, ClearVoice, BEN2, MediaPipe, `earshot`, `sox`/`rubberband`, `rclone` | `~1.5 GB` additional | CPU or GPU; opt-in models need explicit `--only` |
+| `all` | Installs every profile above | `~11.6 GB` | Full workstation setup |
+
+```bash
+git clone https://github.com/MohabMohie/chaos-cut.git
+cd chaos-cut
+
+# Preview the install plan without modifying disk
+scripts/setup/bootstrap.sh --profile minimal --dry-run
+
+# Run full GPU setup (prints sudo apt-get commands unless --allow-sudo is passed)
+scripts/setup/bootstrap.sh --profile gpu --allow-sudo
+
+# Fetch SHA-256-verified models, binaries, and fonts, then verify environment health
+python3 scripts/setup/fetch_models.py --profile gpu
+python3 scripts/setup/doctor.py --profile gpu
+```
+
+:::info
+On shared workstations running resident GPU services, ChaosCut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation`, `skills/rog-gpu-session`, and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
+:::
+
+## CLI quickstart
+
+Use `shared/scripts/video_producer_ctl.py` for mode inspection, beat planning, logo firewalls, and mixed-script bidi validation:
+
+```bash
+# List registered production modes
+python3 shared/scripts/video_producer_ctl.py list-modes
+
+# Compose a Zen-Automation music prompt for a short script
+python3 shared/scripts/video_producer_ctl.py compose-music-prompt \
+  --mode automatest-shorts \
+  --script "Prevent flaky tests in your CI/CD pipeline"
+
+# Enforce mentioned-only third-party tool logo firewall
+python3 shared/scripts/video_producer_ctl.py audit-logos \
+  --transcript "Today we cover Selenium WebDriver" \
+  --logos Selenium
+
+# Validate Brand v1.1 single-span <bdi> captions
+python3 shared/scripts/video_producer_ctl.py validate-bidi \
+  --html '<span>Core step in <bdi dir="ltr">test automation</bdi></span>'
+
+# Run commercial SPDX license audit and unit tests
+python3 shared/scripts/rog_digital_twin_runner.py audit-licenses
+python3 -m unittest discover -s tests -v
+```
+
+Additional shipped subcommands on `video_producer_ctl.py` are `plan-beats`, `plan-training`, `compile-sprite-spec`, and `validate-config`.
+
+## Commercial-safe SPDX and dataset gates
+
+`references/engine/commercial-license-matrix.md` audits both **source code** and **pretrained weights** before any commercial course or monetized video run:
+
+- **Approved stack (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`, `CC0-1.0`):** `ben2-base`, `birefnet`, `vitmatte-small`, `sam2.1-tiny`, `mediapipe-face-landmarker` (CPU), `libplacebo` Vulkan `ewa_lanczos4sharpest` (shader-based, zero training data), `chatterbox-tts`, `qwen3-tts`, `kokoro-82m`, `faster-whisper`, `deepfilternet3`, `stable-diffusion-cpp`, `wan2.1-1.3b`, and opt-in `pbrify-upscaler-dat2-v1`.
+- **Blocked non-commercial, copyleft, or dataset-tainted traps:** `wav2lip`, `sadtalker`, `v-express`, `insightface-buffalo_l`, `ultralytics-yolo` (`AGPL-3.0`), `codeformer`, `gfpgan`, `rmbg-1.4` / `rmbg-2.0`, `rvm` (`GPL-3.0`), and stock `realesrgan-x4v3` / `realesrgan-x4plus-anime-6b` pretrained weights (reclassified out of default commercial profiles due to academic research datasets).
+- **Disabled unless owner overrides:** `musetalk-1.5` (`MIT`) is off by default and requires explicit owner override.
+
+:::warning
+Remotion is free for individuals and companies with up to 3 people; larger organizations require a commercial Remotion company license. Never publish, upload, or post generated videos without explicit owner approval.
+:::
+
+## ChaosEngine and shared brand assets
+
+ChaosCut delegates agent discipline, verification gates, and shared standards to ChaosEngine plus repository-level contracts:
+
+1. **Harness startup (`SKILL.md`):** Start every session with `python3 .chaos-engine/tool.py entry --full` (or the user-level ChaosEngine install) and `doctor`, then load `skills/iterative-production-loop/SKILL.md` and one Level-1 media card under `cards/media-types/`.
+2. **House numbers (`shared/house-standards.json`):** Single source of truth for loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak, `-25.0 LUFS` BGM under voice), `1080x1920` and `1920x1080` safe zones, cold-open length (`>= 3.0 s`), and B-roll limits (`max_clip_s: 3.0`).
+3. **Shared brand kits (`shared/brand/`):** Stores `brand.json`, `automatest/brand-kit.json`, and font locks verified by `doctor.py` against `models.lock.json` so Arabic text renders with connected glyphs (`Handjet`, `Cairo`, `Noto Sans Arabic`) and inline Latin terms stay isolated via `<bdi dir="ltr">`.
+4. **Portable skill export:** Package modular skills for Gemini and cross-host imports with `python3 scripts/setup/export_gemini_skills.py --out <export-dir> --target gemini --zip --verify`.
+
+## Available vs. planned roadmap
+
+| Capability | Status | Tracking issue |
+| :--- | :--- | :--- |
+| 3-mode studio (`omg-shorts`, `automatest-shorts`, `automatest-training`), `bootstrap.sh`, `fetch_models.py`, `doctor.py` | Available | Shipped in `MohabMohie/chaos-cut` (`v4.0.0`) |
+| SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `MohabMohie/chaos-cut` (`v4.0.0`) |
+| Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [MohabMohie/chaos-cut#211](https://github.com/MohabMohie/chaos-cut/issues/211) |
+| ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
+
+## Related
+
+- [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
+- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Install quickstart](/chaos/install/quickstart)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+
+---
+
+# ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/chaoshub-agui-streaming
+Markdown: https://docs.automatest.org/md/chaos/guides/chaoshub-agui-streaming.md
+
+:::note Wave 10 specification status
+This page documents the **Wave 10 (`v1.4.0`) specification contract**, not shipped release binaries. Tracking issues remain in progress across `MohabMohie/chaos-hub#116` (sub-issues `#111` to `#115`), `AutomatestHQ/chaos-terminal#114`, `AutomatestHQ/chaos-control#78`, `AutomatestHQ/shaft#8523`, and `AutomatestHQ/chaos-engine#1050`.
+:::
+
+## Scope and clean-room provenance
+
+ChaosHub On-Prem adopts the Agent-User Interaction Protocol (`AG-UI 1.0`) as a zero-dependency JSON-over-SSE wire contract served through the Go TLS 1.3 Gatekeeper (`chaoshub-gatekeeper`) and pool-free FastAPI backend (`chaoshub-core`).
+
+- **Studied source pin:** `ag-ui-protocol/ag-ui` (`main @ f79d22b`, Draft 2020-12 JSON Schema `https://ag-ui.com/spec/1.0/schema.json`, MIT License, studied 2026-12-20).
+- **Zero third-party SDK runtime dependencies:** No source lines or packages are copied or vendored. ChaosHub rejects `@copilotkit/*`, `@ag-ui/*`, `ag_ui`, `httpx_sse`, and `sseclient` dependencies in core, UI, and `mit-client/`.
+- **Rejected wire features:** Binary Protobuf (`application/vnd.ag-ui.event+proto` returns `HTTP 406`), unallowlisted `RunAgentInput.forwardedProps`, double-iframe `MCP Apps`, always-on MCP tool injection, and client-trusted `resume[]` payloads.
+- **Air-gap and pool isolation:** Zero external calls under `CHAOSHUB_AIRGAP_STRICT=true`, and zero held PostgreSQL connections (`CHAOSHUB_DB_POOL_MAX=12`) across active SSE generators. Each read or append uses a short scoped transaction.
+
+## Planned endpoints
+
+| Method and path | Purpose |
+| :--- | :--- |
+| `POST /api/v1/agui/runs` | Opens a run (`Accept: text/event-stream`), validates tenant scope and duplicate `run_id` (`HTTP 409`), and emits `id: <seq>` SSE frames. |
+| `GET /api/v1/agui/runs/{run_id}/stream` | Replays missed `agui_run_events` after `Last-Event-ID` (or `?after_seq=<seq>`) and tails live frames until `RUN_FINISHED` or `RUN_ERROR`. |
+| `GET /api/v1/agui/capabilities` | Advertises supported event types, replay TTL, and interrupt algorithms behind the same authentication guard. |
+
+## SSE watchdog parity and transport headers
+
+The docs site Cloudflare Worker (`worker/index.js`) and browser fetch consumer (`src/components/Chaos/useChaosGoogleSession.ts`) define strict idle and first-token deadlines. ChaosHub's SSE producer must emit keep-alive comments inside every downstream watchdog window (`15s < 18s < 30s`).
+
+| Layer | Constant or contract | Value | Source anchor |
+| :--- | :--- | :--- | :--- |
+| ChaosHub SSE producer | `: keep-alive\n\n` heartbeat | `<= 15 s` (`15_000 ms`) | `MohabMohie/chaos-hub#111` |
+| ChaosHub Go Gatekeeper | `GATEKEEPER_AGUI_MAX_RUN_SECONDS` | `1800 s` default (`FlushInterval: -1`) | `MohabMohie/chaos-hub#111` |
+| Cloudflare Worker (chunk idle) | `STREAM_CHUNK_IDLE_TIMEOUT_MS` | `18_000 ms` (`18 s`) | `worker/index.js:31` |
+| Cloudflare Worker (Gemini first delta) | `FIRST_VISIBLE_DELTA_DEADLINE_MS` | `12_000 ms` (`12 s`) | `worker/index.js:28` |
+| Cloudflare Worker (LLM proxy first delta) | `LLM_PROXY_FIRST_DELTA_DEADLINE_MS` | `22_000 ms` (`22 s`) | `worker/index.js:29` |
+| Cloudflare Worker (LLM proxy total budget) | `LLM_PROXY_TOTAL_FIRST_DELTA_BUDGET_MS` | `34_000 ms` (`34 s`) | `worker/index.js:30` |
+| Browser fetch consumer (inactivity) | `STREAM_INACTIVITY_TIMEOUT_MS` | `30_000 ms` (`30 s`) | `useChaosGoogleSession.ts:114` |
+| Browser fetch consumer (first token) | `FIRST_TOKEN_TIMEOUT_MS` | `40_000 ms` (`40 s`) | `useChaosGoogleSession.ts:113` |
+
+Required HTTP response headers on `text/event-stream` responses:
+
+```text
+Content-Type: text/event-stream; charset=utf-8
+Cache-Control: no-cache, no-transform
+X-Accel-Buffering: no
+```
+
+Configure `FlushInterval: -1` on the Go Gatekeeper reverse proxy and disable proxy buffering in Kubernetes Ingress or NGINX so individual SSE frames flush immediately without waiting for buffer fill. On `http.Server`, extend write deadlines per stream with `http.ResponseController` up to `GATEKEEPER_AGUI_MAX_RUN_SECONDS` while keeping tight write timeouts on REST routes.
+
+## Authentication with POST and fetch ReadableStream
+
+:::warning Never use EventSource with query-string tokens
+Do not authenticate SSE streams via `?token=` or `?access_token=` query parameters. Browser `EventSource` only supports `GET` and cannot attach `Authorization` headers, so query-string tokens leak into reverse-proxy access logs, browser history, `Referer` headers, and error reports.
+:::
+
+Use `POST` (to start runs) or `GET` (to resume replay streams) through `fetch()` and read `response.body.getReader()` as a `ReadableStream`. Send `Authorization: Bearer <token>` from volatile heap memory (never persisted query strings), and strip credential attributes (`authorization`, `cookie`, `IDENTITY_TOKEN`) before writing events into PostgreSQL replay logs or studio feeds.
+
+```ts
+const controller = new AbortController();
+const response = await fetch("https://chaoshub.example.internal/api/v1/agui/runs", {
+  method: "POST",
+  headers: {
+    Accept: "text/event-stream",
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${sessionToken}`,
+  },
+  body: JSON.stringify({ threadId, runId, messages: [] }),
+  signal: controller.signal,
+});
+if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+const reader = response.body.getReader();
+```
+
+## Custom event schemas (`chaoshub:*`)
+
+ChaosHub maps domain telemetry, audit seals, policy staging, and FinOps accounting onto AG-UI `CUSTOM` events. All five schemas prohibit raw source code, DOM dumps, prompts, and credentials in line with `INV-03`.
+
+```json
+[
+  {
+    "type": "CUSTOM",
+    "name": "chaoshub:shaft_autoheal",
+    "value": {
+      "runId": "run_01J9...",
+      "threadId": "thr_01J9...",
+      "stepName": "urn:shaft:step:sha256:9f2c...",
+      "originalLocatorHash": "sha256:1b4a...",
+      "healedLocatorHash": "sha256:7d0e...",
+      "healingStrategy": "role_normalized_text",
+      "confidenceScore": 0.94,
+      "confidenceDelta": 0.21,
+      "retryAttempt": 1,
+      "quarantineCandidate": false,
+      "elapsedMs": 142
+    }
+  },
+  {
+    "type": "CUSTOM",
+    "name": "chaoshub:worm_receipt",
+    "value": {
+      "runId": "run_01J9...",
+      "parentRunId": "run_01J8...",
+      "receiptSeq": 4092,
+      "compactedStreamSha256": "sha256:3ac8...",
+      "chainPrevHash": "sha256:0f11...",
+      "signatureAlgorithm": "Ed25519"
+    }
+  },
+  {
+    "type": "CUSTOM",
+    "name": "chaoshub:gate_verdict",
+    "value": {
+      "runId": "run_01J9...",
+      "gateType": "RELEASE_GATE",
+      "verdict": "ALLOW",
+      "commitSha": "a1b2c3d4e5f6",
+      "policyRevision": 12,
+      "signedByKeyId": "org_key_01"
+    }
+  },
+  {
+    "type": "CUSTOM",
+    "name": "chaoshub:finops_ledger",
+    "value": {
+      "runId": "run_01J9...",
+      "tier": "balanced",
+      "inputTokens": 4120,
+      "outputTokens": 680,
+      "estimatedCostUsd": 0.0084,
+      "budgetState": "NORMAL"
+    }
+  },
+  {
+    "type": "CUSTOM",
+    "name": "chaoshub:policy_diff",
+    "value": {
+      "policyId": "pol_hooks_default",
+      "fromRevision": 7,
+      "toRevision": 8,
+      "etag": "W/\"rev-8\"",
+      "changedKeysCount": 2,
+      "signatureVerified": true
+    }
+  }
+]
+```
+
+## Last-Event-ID replay and STATE_DELTA compaction
+
+ChaosHub assigns a monotonic per-run `seq` integer in `agui_run_events` and emits `id: <seq>` on each SSE frame. Clients reconnect to `GET /api/v1/agui/runs/{run_id}/stream` with the `Last-Event-ID: <seq>` header (or `?after_seq=<seq>` fallback).
+
+- **Exact delta replay:** When `last_seq` falls within retained `agui_run_events` rows (default `CHAOSHUB_AGUI_REPLAY_TTL_HOURS = 24`), the server streams every missed event with `seq > last_seq` in arrival order.
+- **Compaction fallback:** When `last_seq` precedes the latest compacted checkpoint (`agui_state_snapshots.compact_seq`), the server emits a `STATE_SNAPSHOT` at `compact_seq` followed by subsequent deltas so no state update is dropped silently.
+- **Optimistic concurrency for `STATE_DELTA`:** Incremental state updates use RFC 6902 JSON Patch operations paired with `ETag` / `base_revision` (or `scene_revision`) checks. On a `409 Conflict`, clients refetch a fresh `STATE_SNAPSHOT` and never dump tenant state payloads into browser console errors.
+- **Committed read watermarks:** Studio views filter on committed rows (`version > 0`) and monotonic `after_seq` watermarks so post-command reads do not surface uncommitted state.
+- **WORM terminal sealing:** In-flight state lives in `agui_runs` and `agui_run_events`. At `RUN_FINISHED` or `RUN_ERROR`, ChaosHub writes one atomic terminal `INSERT` into append-only `session_receipts` containing `parent_run_id` and `compacted_stream_sha256`.
+
+## Hardware-signed Interrupt-Resume (`MAX_APPROVALS = 1`)
+
+Policy-gated operations (`chaoshub:two_strike`, `chaoshub:release_gate`, `chaoshub:budget_override`, and `chaoscontrol:adr007_confirm`) pause Run 1 with `RUN_FINISHED(outcome="interrupt")` and persist a single-use challenge nonce (`expires_at = +300 s`) in `agui_pending_interrupts`.
+
+Run 2 resumes only when `ResumeEntry.metadata["chaoshub"]` carries a valid `Ed25519` or `ECDSA P-256 (ES256)` signature from an active, non-revoked key in `mobile_approval_devices`. On Android, ChaosTerminal enforces `setFilterTouchesWhenObscured(true)` and `FLAG_SECURE` (`ADR-007`). When an active ChaosControl `BatchApprovalLease` (`MAX_APPROVALS = 1`, `ADR-003`) already covers the action class within scope and TTL, ChaosHub records `metadata["chaoshub"].leaseId` without pausing mid-run. Any takeover event calling `GenerationEpochGuard.bump_takeover` invalidates superseded `interrupt_id` values.
+
+```mermaid
+sequenceDiagram
+  participant Client as "Operator Console / MIT Client"
+  participant GK as "chaoshub-gatekeeper (:8443 TLS 1.3)"
+  participant Core as "chaoshub-core (AG-UI Runtime)"
+  participant DB as "PostgreSQL 16 (WORM + Nonces)"
+  participant Device as "ChaosTerminal (ES256 / Ed25519 Keystore)"
+  Client->>GK: "POST /api/v1/agui/runs (Bearer PAT)"
+  GK->>Core: "Forward stream (FlushInterval: -1, HMAC v3)"
+  Core->>DB: "INSERT agui_pending_interrupts (nonce, args_sha256, ttl: 300s)"
+  Core-->>Client: "STATE_SNAPSHOT + RUN_FINISHED (outcome='interrupt')"
+  Note over Device: "ADR-007 un-obscured confirm (MAX_APPROVALS = 1)"
+  Device->>Core: "Sign challenge nonce (ES256 or Ed25519)"
+  Client->>GK: "POST /api/v1/agui/runs (ResumeEntry + metadata.chaoshub)"
+  GK->>Core: "Forward signed resume (no query-string token)"
+  Core->>DB: "Verify active device key + atomic FOR UPDATE nonce consume"
+  DB-->>Core: "Nonce consumed (replay rejected on reuse)"
+  Core-->>Client: "Emit RUN_STARTED, execution deltas, and RUN_FINISHED"
+  Core->>DB: "Atomic terminal INSERT session_receipts (parent_run_id, sha256)"
+```
+
+## Security checks summary
+
+- Replay nonces expire after `300 s` and fail closed with `RUN_ERROR` (`code: "interrupt_expired"`).
+- Revoked device keys, forged signatures, and replayed nonces fail closed and write `audit_security_events`.
+- Multimodal URL sources are blocked under `CHAOSHUB_AIRGAP_STRICT` and DNS-pinned SSRF checks.
+- Cross-tenant `threadId`, `runId`, and `interruptId` lookups fail closed (`HTTP 403` or `HTTP 404`).
+
+## Related
+
+- [Optional ChaosEngine add-on skill packs](/chaos/guides/addons)
+- [Configuration and environment variables](/chaos/reference/configuration-and-env)
+- [SHAFT Pulse ChaosHub integration](/shaft/integrations/chaoshub-pulse)
+
+---
+
+# ChaosTerminal operator guide
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/chaosterminal
+Markdown: https://docs.automatest.org/md/chaos/guides/chaosterminal.md
+
+**ChaosTerminal** (`AutomatestHQ/chaos-terminal`, `v4.3.1` in `src/data/project-signals.json`, MIT license) pairs an Android device (API 29..35, zero third-party AAR dependencies) directly to a Linux, macOS, or Windows workstation running a shaded Java 17 daemon (`chaos-terminal-daemon.jar`). Local Wi-Fi uses **TLS 1.3 leaf-SPKI-pinned mutual TLS**; WAN relay traffic uses **pinned ECDH P-256 + AES-256-GCM end-to-end encryption**.
+
+## Cross-OS workstation and privilege model
+
+| Platform | Terminal backend | Hardware and L2 anchor | User autostart (`scripts/install_autostart.py`) | `Allow sudo` default |
+| :--- | :--- | :--- | :--- | :--- |
+| **Linux** | `tmux` raw bridge + `posix_pty_bridge.py` | `/proc/net/arp`, `ip neigh`, `/etc/machine-id`, DMI UUID | `systemd --user` (`chaos-terminal.service`, `UMask=0077`) | OFF (`PR_SET_NO_NEW_PRIVS` + `0700` `bin-nosudo` guard) |
+| **macOS** | `tmux` + `posix_pty_bridge.py` | BSD `arp -an` (`MacNormalizer.java`) + `IOPlatformUUID` | `LaunchAgents` (`org.automatest.chaos-terminal.plist`, `Umask=63`) | OFF (`0700` `PATH` + shell rc guard) |
+| **Windows** | PowerShell / `cmd.exe` PTY + `windows_desktop_attach.ps1` | `arp -a` + `MachineGuid` registry anchor | `schtasks` (`ChaosTerminalDaemon`, `/SC ONLOGON /RL LIMITED`) | Disabled (`Not supported on connected host OS (Windows)`) |
+| **Android (API 29..35)** | Pure-Java zero-AAR APK (`chaos-terminal-vX.Y.Z-android-release-signed.apk`) | StrongBox / TEE Keystore + OIDC PKCE S256 | Foreground watch service (`TerminalWatchService.java`) | Frozen `io.shafthq.chaosterm.android` identity for zero-relogin upgrades |
+
+## Four-gate zero-trust model
+
+1. **Gate 0, Workstation hardware seal (`HostHardwareGuard.java`):** Verifies salted PBKDF2-HMAC-SHA256 identity (`>= 210,000` rounds) over physical NIC MACs, OS machine ID, and board/product anchor before opening keystores or sockets.
+2. **Gate 1, Layer-2 neighbor binding (`KernelArpMacGate.java`, `MacNormalizer.java`):** Constant-time (`MessageDigest.isEqual`) LAN IP-to-MAC verification on Linux, macOS, and Windows.
+3. **Gate 2, TLS 1.3 leaf SPKI pin and relay E2EE (`PinnedMtlsFactory.java`, `PinnedEcdhE2eeChannel.java`):** Enforces `TLSv1.3` only, `chain.length == 1`, `BasicConstraints CA:FALSE`, mutual leaf SPKI SHA-256 pinning on `/chaosterm/ws`, and HKDF-SHA256 AES-256-GCM over relays.
+4. **Gate 3, Google OIDC PKCE and hardware keystore (`GooglePkceAuthManager.java`, `PhoneDeviceGuard.java`, `GoogleOidcVerifier.java`):** RFC 8252 S256 PKCE inside hardware-backed Android Keystore with a `+/- 30s` `ClockSkewValidator.java` replay cache.
+
+## Pairing and approval ergonomics
+
+### Available workflow: Phase 1 external `0600` config
+
+ChaosTerminal currently seals devices with read-only fingerprint capture and external `0600` configuration files (`NOFOLLOW_LINKS`, failing closed with `EX_CONFIG = 78` if symlinks or group/other bits exist):
+
+```bash
+# 1. Inspect options for salted PBKDF2 hardware and phone fingerprint capture
+python3 scripts/chaos_phone_fingerprint.py --help
+
+# 2. Provision mutual TLS 1.3 PKCS#12 keystores and seal 0600 config (--config-only avoids rebuilds)
+python3 scripts/provision_and_lock.py --help
+
+# 3. Install cross-OS user-session autostart (defaults to --mode internet-tunnel via wrapper)
+bash scripts/install-chaos-autostart.sh --help
+python3 scripts/install_autostart.py --help
+```
+
+Config precedence in `BuildLockConfig`:
+
+1. `--config <path>` CLI flag
+2. `CHAOSTERM_CONFIG` environment variable
+3. `$XDG_CONFIG_HOME/chaos-terminal/chaosterm-lock.properties` (or `~/.config/chaos-terminal/chaosterm-lock.properties`)
+4. Embedded classpath `/chaosterm-lock.properties`
+
+### Operator approval and ChaosControl handoff (`ADR-006`)
+
+- **Opt-in privilege escalation:** `Allow sudo (Linux / macOS)` stays `false` until explicitly toggled in Settings, keeping interactive shell sessions unprivileged by default.
+- **Non-destructive session handoff:** Opening or closing ChaosTerminal does not terminate, mask, or restart ChaosControl `systemd` services.
+- **Monotonic takeover revocation:** Taking control via ChaosTerminal handoff increments `generation_epoch`; in-flight ChaosControl automation steps carrying a superseded epoch halt with `USER_TAKEOVER_EPOCH_REVOKED`.
+- **Zero secret leakage:** ChaosTerminal never receives raw relay secrets, signing private keys, or ambient campaign leases over unauthenticated IPC.
+
+## Build, verify, and shipped daemon flags
+
+```bash
+# Build protocol-core + chaos-server (-Werror) and run TestNG suites
+mvn -B -ntp clean package
+
+# Inspect version, run 7-gate offline self-test doctor, and print redacted fingerprint probe
+java -jar chaos-server/target/chaos-terminal-daemon.jar --version
+java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline
+java -jar chaos-server/target/chaos-terminal-daemon.jar --probe
+
+# Build zero-Gradle / zero-AAR Android API 35 APK and run pure-JVM tests
+bash android-app/build-apk.sh --run-jvm-tests
+
+# Run Python script tests and archive governance gate
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/ci_governance_gate.py --all --check-archive chaos-server/target/chaos-terminal-daemon.jar
+```
+
+Verified runtime flags in `ChaosDaemonMain.java`:
+
+| Flag | Purpose |
+| :--- | :--- |
+| `--config <path>` | Override path to `0600` `chaosterm-lock.properties` |
+| `--daemon-props <path>` | Override path to runtime daemon properties file |
+| `--port <n>`, `-p <n>` | Override mTLS listening port |
+| `--bind <host>` | Override bind interface address |
+| `--lan-only` | Restrict daemon transport to LAN |
+| `--internet-tunnel` / `--tunnel-only` | Enable Cloudflare Tunnel transport alongside LAN or exclusively |
+| `--tunnel-port <n>` | Override local tunnel relay port |
+| `--cloudflared-token-file <0600-path>` | Read tunnel token from owner-only file (zero-`argv` secret passing) |
+| `--no-beacon` / `--beacon-relay-url <url>` | Disable rendezvous beacon or set custom relay URL |
+| `--doctor [--json] [--quiet] [--offline]` | Execute 7-gate daemon self-test |
+| `--probe` | Print redacted local hardware fingerprint diagnostics |
+| `--version`, `-v`, `--help`, `-h` | Print version (`4.3.1`) or usage summary |
+
+:::warning
+`ChaosDaemonMain.java` rejects raw `--cloudflared-token` CLI arguments (`CWE-214`) and aborts startup on loopback or security-bypass flags (`--dev`, `--insecure`, `--loopback`). Always pass tokens via `--cloudflared-token-file <0600-path>` or `CHAOSTERM_CLOUDFLARED_TOKEN`.
+:::
+
+## Available vs. planned roadmap
+
+| Capability | Status | Tracking issue or doc |
+| :--- | :--- | :--- |
+| External `0600` config precedence, `--doctor`, `--probe`, opt-in sudo isolation, 4-gate zero-trust daemon | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
+| Interactive QR/SPAKE2+ pairing (`chaos-terminal pair`), `devices.json` allowlist, dual-pin rotation, pluggable OIDC | Planned / Roadmap | `docs/CONFIGURABLE-PAIRING-PLAN.md` (Phases 2-4) |
+| Unified single-QR mTLS 1.3 + SPKI pairing handshake shared with ChaosControl and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
+| AG-UI 1.0 mobile SSE run follower and hardware-keystore Ed25519/ES256 Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
+| Unified 60-second onboarding and single-QR hardware identity mesh epic | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
+| ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
+
+## Related
+
+- [ChaosHub AG-UI streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Live desktop runbooks](/chaos/guides/live-desktop-runbooks)
+- [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
+- [ChaosCut operator guide](/chaos/guides/chaoscut)
+- [Install quickstart](/chaos/install/quickstart)
+
+---
+
 # Guide for developers and architects
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/developers-and-architects
@@ -258,6 +688,259 @@ python3 .chaos-engine/tool.py architect replan --rca "Schema mismatch between wo
 - [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
 - [Hooks and lifecycle](/chaos/reference/hooks-and-lifecycle)
 - [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# Live desktop and voice setup runbooks
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/live-desktop-runbooks
+Markdown: https://docs.automatest.org/md/chaos/guides/live-desktop-runbooks.md
+
+:::info Status and shipped surface
+Commands and flags in this guide are tagged **Shipped** when present in the local `main` branches or **Planned / Roadmap** when tracked in open issues:
+
+- `chaos-control doctor --json`: **Shipped** (`scripts/chaos_control.py` checks `secrets_permissions`, `spki_and_vault`, `queue_bus`, `systemd_service`, and `path_wrapper`). Desktop capture, HUD exclusion, and voice probes are **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+- `chaos-control bench --json`: **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+- `python3 mcp_server.py` (`stdio` default, `--http --host 127.0.0.1 --port <P>`): **Shipped**. Unified 10-host `chaos-control mcp --connect`: **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79), [AutomatestHQ/chaos-engine#1072](https://github.com/AutomatestHQ/chaos-engine/issues/1072)).
+- `java -jar chaos-terminal-daemon.jar --doctor --offline`: **Shipped** (`ChaosDaemonMain.java`). Wayland hardware confirm handoff updates: **Planned / Roadmap** ([AutomatestHQ/chaos-terminal#115](https://github.com/AutomatestHQ/chaos-terminal/issues/115)).
+- `shaft doctor --desktop-bench --json`: **Planned / Roadmap** ([AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)).
+:::
+
+## Cross-OS permission and capture-exclusion matrix
+
+| Platform | Capture & input backend | HUD capture-exclusion mechanism | Operator takeover & isolation |
+| :--- | :--- | :--- | :--- |
+| Linux X11 | `MIT-SHM` + `XComposite` (**Planned**, [#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) | Excluded compositor window or border-only overlay outside capture region (**Planned**) | `Ctrl+Alt+Shift+C` (`USER_TAKEOVER_EPOCH_REVOKED`) |
+| Linux Wayland | `ScreenCast` + `RemoteDesktop` Portal + `libei` | Portal stream omits excluded client surfaces; `0600` `restore_token` | `ChaosTerminal` hardware confirm; `systemd --user` preserved |
+| macOS 14+ | `ScreenCaptureKit` + `AXUIElement` (**Planned**, [#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) | `SCContentFilter` excluding the HUD window ID (**Planned**) | `Allow sudo` off by default; `LaunchAgents` isolated |
+| Windows 10/11 | WGC / DXGI + `UIA` (**Planned** capture path, [#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) | `WDA_EXCLUDEFROMCAPTURE` window display affinity (**Planned**) | `PerMonitorV2` scaling, UIPI boundary check, RDP/OSK takeover |
+| Android 12-17+ | Shizuku `uid 2000` `VirtualDisplay` + hybrid `AccessibilityService` | Display-0 click-through `ChaosGuideOverlayManager` HUD | `OwnerPolicy` `blocked_packages` + Quick Settings pause epoch |
+| iOS | WebDriverAgent (`WDA`) Companion (`desktop-agent/ios_companion.py`) | Companion viewport frame outside host desktop capture | Explicit WDA session pairing and epoch cancellation |
+
+## OS setup and verification runbooks
+
+### Linux X11 (`MIT-SHM` and `XComposite`)
+
+These capture steps are **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). The shipped HUD check is the amber border and takeover chord below.
+
+1. Confirm both X11 extensions are active before enrolling a desktop node:
+
+```bash
+xdpyinfo | grep -E "MIT-SHM|Composite"
+echo "DISPLAY=${DISPLAY:-unset}"
+```
+
+2. Verify `GuideHudController` (`desktop-agent/guide_hud.py`) uses amber consent border color `#F59E0B` without stealing window focus (`focus_stolen: false`), and confirm your screen capture region excludes the HUD pill or captures only the target client window via `XComposite`.
+3. Press `Ctrl+Alt+Shift+C` during a dry run to verify local takeover emits `USER_TAKEOVER_EPOCH_REVOKED` and halts queued steps immediately.
+
+### Linux Wayland (`ScreenCast`, `RemoteDesktop`, `libei`, and `ChaosTerminal`)
+
+1. Verify a Wayland session and xdg-desktop-portal backend are running:
+
+```bash
+echo "WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-unset}"
+systemctl --user status xdg-desktop-portal --no-pager
+```
+
+2. Grant `ScreenCast` and `RemoteDesktop` consent once when prompted by the desktop portal. Persist the `restore_token` only in a `0600` file under the user secrets directory (never in git, env logs, or world-readable `/tmp`):
+
+```bash
+ls -l ~/.chaos-control/secrets/
+# Expect mode -rw------- (0600) on token, vault, and lock files.
+```
+
+3. Use `libei` for non-focus-stealing pointer and keyboard injection when the compositor supports it. Confirm `ChaosControl` HUD overlays stay click-through and excluded from the selected portal stream.
+4. For interactive terminal handoff, verify `ChaosTerminal` health without stopping `chaos-control-desktop.service` (`ADR-006` plane separation):
+
+```bash
+java -jar ~/chaos-terminal-bin/chaos-terminal-daemon.jar --doctor --offline
+systemctl --user is-active chaos-control-desktop.service
+```
+
+:::note Wayland hardware confirm
+Hardware-confirmed Wayland session handoff cues between `ChaosControl` and `ChaosTerminal` are tracked in [AutomatestHQ/chaos-terminal#115](https://github.com/AutomatestHQ/chaos-terminal/issues/115) (**Planned / Roadmap**).
+:::
+
+### macOS 14+ (`ScreenCaptureKit` TCC and `SCContentFilter`)
+
+`ScreenCaptureKit` capture and `SCContentFilter` HUD exclusion are **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Do not treat the grants below as a shipped operator procedure.
+
+1. Open **System Settings > Privacy & Security** and grant permissions only to the daemon runtime host:
+   - **Screen & System Audio Recording** for `ScreenCaptureKit` frame capture.
+   - **Accessibility** for `AXUIElement` background inspection and actions.
+2. Build capture streams with an explicit `SCContentFilter` excluding the `GuideHudController` window ID so amber consent chrome never feeds back into vision-language grounding loops.
+3. Verify the `ChaosTerminal` user `LaunchAgent` (`org.automatest.chaos-terminal.plist`, `Umask=63`) and daemon health:
+
+```bash
+launchctl list | grep org.automatest.chaos-terminal
+java -jar ~/chaos-terminal-bin/chaos-terminal-daemon.jar --doctor --offline
+```
+
+4. Re-check macOS TCC after major OS upgrades or runtime binary replacements, because ad-hoc signature changes revoke `ScreenCaptureKit` grants.
+
+### Windows 10/11 (`WDA_EXCLUDEFROMCAPTURE`, mixed-DPI, UIPI, and RDP/OSK)
+
+`WDA_EXCLUDEFROMCAPTURE` HUD exclusion is **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). The UIPI, RDP, and OSK checks below are operator safety limits, not a shipped capture backend.
+
+1. Apply `WDA_EXCLUDEFROMCAPTURE` (`SetWindowDisplayAffinity`) to the local Guide HUD window handle so Windows capture APIs omit the overlay without hiding it from the operator. Verify by capturing a single frame and confirming the HUD border does not appear in the image passed to OCR or VLM inspection.
+2. Enable `PerMonitorV2` DPI awareness for the desktop agent process when mixing monitors (for example `100%` external + `150%` laptop display). Confirm normalized click coordinates map to the target monitor's physical pixel rect rather than the primary monitor scale.
+3. Check UIPI (User Interface Privilege Isolation): an unelevated agent cannot inject input into elevated Administrator windows. Keep target apps at standard user integrity during automated runs instead of elevating the daemon globally.
+4. Test RDP disconnect and Windows On-Screen Keyboard (`OSK`) takeover flows. When a human opens RDP or interacts via `OSK`, advance the takeover epoch (`Ctrl+Alt+Shift+C` or Stop Guide pill) so queued steps abort with `USER_TAKEOVER_EPOCH_REVOKED`.
+
+:::warning Do not blindly filter `LLMHF_INJECTED`
+Per clean-room design finding `DeskDive#182`, Windows hooks must **not** blindly drop events flagged with `LLMHF_INJECTED`. Legitimate assistive tools, Windows `OSK`, and remote-session input carry that flag; dropping them breaks operator takeover and accessibility. Gate automation with `generation_epoch` leases and explicit takeover revocation instead.
+:::
+
+### Android (`Shizuku` / Display-0) and iOS (`WDA` Companion)
+
+- **Android 12-17+**:
+  - Start Shizuku (`uid 2000`) and confirm `org.automatest.chaoscontrol` (`v4.0.0`, `versionCode=35`) holds Shizuku authorization plus optional hybrid `AccessibilityService` fallback.
+  - Keep the Display-0 `ChaosGuideOverlayManager` HUD click-through so physical taps reach the foreground app.
+  - Enforce `OwnerPolicy` `blocked_packages` and test the Quick Settings pause tile to confirm epoch revocation stops active runs.
+  - Treat `-1` / `display_state_known: false` as unknown screen state (do not retry blindly as unlocked).
+- **iOS**:
+  - Use `desktop-agent/ios_companion.py` paired with a local or tunneled WebDriverAgent (`WDA`) Companion session.
+  - Confirm device screen capture and input actions stay scoped to the explicit WDA session URL and are torn down on campaign completion (`finally: stop_bg()`).
+
+## Zero-key `doctor`, `bench`, and 10-host `mcp --connect`
+
+### Shipped: `chaos-control doctor --json`
+
+`chaos-control doctor --json` runs read-only, zero-key local diagnostics and scrubs sensitive details before output:
+
+```bash
+./chaos-control doctor --json
+```
+
+Representative shipped output shape (`run_doctor_checks` in `scripts/chaos_control.py`):
+
+```json
+{
+  "ok": true,
+  "status": "pass",
+  "exit_reason": "ok",
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "secrets_permissions",
+      "status": "pass",
+      "detail": "Secrets directory and key files enforce 0700/0600 permissions."
+    },
+    {
+      "name": "spki_and_vault",
+      "status": "pass",
+      "detail": "Owner vault and active desktop SPKI entry verified."
+    },
+    {
+      "name": "queue_bus",
+      "status": "pass",
+      "detail": "Local Drive Queue Bus directory structure is writable."
+    },
+    {
+      "name": "systemd_service",
+      "status": "pass",
+      "detail": "Service manifest present and chaos-control-desktop.service is active."
+    },
+    {
+      "name": "path_wrapper",
+      "status": "pass",
+      "detail": "Wrapper resolves and is executable in $PATH."
+    }
+  ]
+}
+```
+
+### Planned / Roadmap: `chaos-control bench --json`
+
+Track delivery in [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79). Once shipped, `bench --json` will measure capture latency, HUD exclusion verification, DPI mapping accuracy, and zero-key local inference headroom:
+
+```bash
+# Planned / Roadmap (AutomatestHQ/chaos-control#79)
+chaos-control bench --json
+```
+
+```json
+{
+  "status": "planned",
+  "issue": "AutomatestHQ/chaos-control#79",
+  "platform": "linux-wayland",
+  "hud_excluded": true,
+  "capture_p50_ms": 0,
+  "capture_p95_ms": 0,
+  "dpi_scale": 1.0,
+  "vram_used_mib": 0
+}
+```
+
+### 10-host `mcp --connect` quickstarts
+
+Today, `mcp_server.py` is **Shipped** in fail-closed `stdio` mode (default) or loopback-only HTTP mode (`127.0.0.1`, `::1`, or `localhost`):
+
+```bash
+# Shipped today: stdio MCP server (desktop slot)
+python3 mcp_server.py --slot desktop
+
+# Shipped today: loopback-only HTTP MCP endpoint
+python3 mcp_server.py --http --host 127.0.0.1 --port 8765 --slot desktop
+```
+
+Unified single-command host wiring (`chaos-control mcp --connect <host>`) is **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79), [AutomatestHQ/chaos-engine#1072](https://github.com/AutomatestHQ/chaos-engine/issues/1072)) across all 10 supported AI hosts:
+
+```bash
+# Planned / Roadmap: one-command host registration (zero API keys stored in MCP config)
+for host in \
+  claude-code \
+  codex \
+  grok-cli \
+  github-copilot-cli \
+  opencode \
+  antigravity \
+  cursor \
+  gemini-cli \
+  grok-bot \
+  openbot
+do
+  chaos-control mcp --connect "$host" --slot desktop
+done
+```
+
+| Host label | `--connect` target | Current shipped transport |
+| :--- | :--- | :--- |
+| Claude Code | `claude-code` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| Codex | `codex` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| Grok CLI | `grok-cli` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| GitHub Copilot CLI | `github-copilot-cli` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| OpenCode | `opencode` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| Antigravity | `antigravity` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| Cursor | `cursor` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| Gemini CLI | `gemini-cli` | `python3 mcp_server.py --slot desktop` (`stdio`) |
+| Grok Bot | `grok-bot` | `python3 mcp_server.py --http --host 127.0.0.1 --port 8765` |
+| OpenBot | `openbot` | `python3 mcp_server.py --http --host 127.0.0.1 --port 8765` |
+
+## Clean-room provenance and ROG VRAM/SPDX firewall
+
+- **Clean-room reference provenance**: architecture concepts reviewed from `lymvista/DeskDive` `v0.4.1` (commit `b1b87d6e89bda2c56e8cc65ac1897bc49fd29f28`, license `MIT OR Apache-2.0`), with **0 source lines copied**.
+- **Workstation VRAM and thermal guardrails (ROG 6 GB envelope)**:
+  - Hard VRAM ceiling: `<= 4,740 MiB`.
+  - Thermal pause: `90C`; thermal abort: `95C`.
+- **Approved local perception and decision stack (SPDX-cleared)**:
+  - Deterministic/OCR chain: `OsPredicate` + `OculiX 4.0` + `Tess4J`
+  - Small local decision model: `Dexter-1-0.8B`
+  - Vision-language grounding: `Qwen3-VL-2B-Instruct`
+  - Icon detection: `OmniParser-v2.0 icon_detect_v3`
+- **Rejected or disallowed models and licenses**:
+  - `omlab/VLX-Decide-1.0-2B` (rejected)
+  - `Qwen2.5-VL-3B` (rejected)
+  - `LiquidAI/d1-2B` (rejected)
+  - Legacy `AGPL-3.0` dependencies (disallowed)
+
+## Related
+
+- [Live desktop capture and benchmark verification (SHAFT)](/shaft/guides/desktop-live-capture)
+- [Desktop architecture and safety reference](/chaos/reference/desktop-architecture-and-safety)
+- [AI host configurations and thin pointers](/chaos/agents/host-configs)
+- [ChaosEngine quickstart installation](/chaos/install/quickstart)
+- [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
 
 ---
 
@@ -516,6 +1199,108 @@ python3 .chaos-engine/install.py config show --project .
 - [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope)
 - [Host configuration details](/chaos/agents/host-configs)
 - [Add-on skill packs](/chaos/guides/addons)
+
+---
+
+# Desktop architecture, safety, and privacy
+
+Canonical HTML: https://docs.automatest.org/chaos/reference/desktop-architecture-and-safety
+Markdown: https://docs.automatest.org/md/chaos/reference/desktop-architecture-and-safety.md
+
+This reference describes the ChaosControl desktop architecture contract used by live capture nodes. Operator setup steps live in the [live desktop runbooks](/chaos/guides/live-desktop-runbooks). Commands marked **Planned / Roadmap** are not shipped CLI flags.
+
+:::info Status
+`chaos-control doctor --json` currently reports vault, SPKI, queue, service, and path-wrapper health. Desktop capture, HUD exclusion, voice probes, and `chaos-control bench --json` remain **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+:::
+
+## Routing and grounding diagram
+
+<ThemedImage
+  alt="Five-role routing pipeline above a three-tier hybrid grounding stack"
+  sources={{
+    light: '/img/diagrams/chaos-5-role-routing-light.svg',
+    dark: '/img/diagrams/chaos-5-role-routing-dark.svg',
+  }}
+  width={960}
+  height={420}
+/>
+
+## Five-role cognitive and motor routing
+
+Each live desktop turn is split across five roles so speech, planning, policy, actuation, and verification stay separable:
+
+| Role | Responsibility | Fail-closed rule |
+| :--- | :--- | :--- |
+| `speech` | Capture the operator utterance or typed instruction | Drop the turn if the transcript is empty or the capture device is unavailable |
+| `brain` | Assemble local context, prior receipts, and allowed tools | Refuse tools that are not on the active allowlist |
+| `decide` | Choose the next grounded action and required confirmation class | Escalate to `ADR-007` when the action needs a physical-origin confirm |
+| `motor` | Execute the grounded click, type, or gesture without stealing focus | Abort on takeover epoch revoke or HUD exclusion failure |
+| `verify` | Re-read the target surface and write a receipt | Mark the step failed if the post-condition is missing |
+
+```text
+speech -> brain -> decide -> motor -> verify
+```
+
+## Three-tier hybrid grounding
+
+Grounding prefers the cheapest signal that can identify the target without moving keyboard focus:
+
+1. **Tier 1, `@eN` A11y/DOM:** accessibility nodes and semantic locators.
+2. **Tier 2, `OculiX 4.0` / `Tess4J`:** deterministic OCR when the surface is pixel-only.
+3. **Tier 3, `Dexter-1-0.8B` / `Qwen3-VL-2B-Instruct`:** local decision or vision-language grounding inside the workstation VRAM envelope.
+
+The HUD overlay stays outside the capture region. Focus-stealing clicks are rejected.
+
+## ADR-003 batch leases and ADR-007 confirmation
+
+| Contract | When it applies | Operator requirement |
+| :--- | :--- | :--- |
+| `ADR-003` batch leases | Non-interactive, pre-authorized batches | A lease names the allowed package or window set and expires with the epoch |
+| `ADR-007` physical-origin confirmation | Interactive or high-impact actions | An un-obscured confirm from a paired hardware device; `MAX_APPROVALS = 1` |
+
+`ADR-003` never substitutes for `ADR-007`. A batch lease cannot approve a new interactive action, and a used approval nonce cannot be replayed.
+
+## What leaves your device
+
+| Data | Default handling | Leaves the workstation? |
+| :--- | :--- | :--- |
+| Screen frames and HUD overlays | Processed locally for the active turn | No, unless the operator exports a receipt |
+| Accessibility trees and OCR text | Kept in the local turn buffer | No |
+| Model prompts and completions | Stay on the local runtime when a local model is selected | Only if the operator configured a remote provider |
+| Device keys, restore tokens, and pairing secrets | `0600` files or hardware keystores | No |
+| Telemetry | Off unless an explicit opt-in sink is configured | Only after opt-in |
+
+## Benchmark methodology
+
+Reproducible desktop measurements use a fixed viewport, a named OS backend, and JSON receipts. Until `chaos-control bench --json` ships, record the same fields by hand:
+
+```bash
+# Planned / Roadmap: AutomatestHQ/chaos-control#79
+# chaos-control bench --json
+printf '%s\n' '{"backend":"x11","viewport":"1920x1080","tier":"a11y","latency_ms":0,"vram_mib":0}'
+```
+
+Report backend, viewport, grounding tier, end-to-end latency, peak VRAM, and whether the HUD was excluded from capture. Do not compare numbers across different OS backends.
+
+## SPDX and model firewall
+
+| Component | License posture | Status |
+| :--- | :--- | :--- |
+| `OsPredicate` + `OculiX 4.0` + `Tess4J` | `MIT` / `Apache-2.0` | Approved |
+| `SteelmanLabs/Dexter-1-0.8B` | `Apache-2.0` | Approved |
+| `Qwen/Qwen3-VL-2B-Instruct` | `Apache-2.0` | Approved |
+| `OmniParser-v2.0 icon_detect_v3` | `MIT` | Approved |
+| `omlab/VLX-Decide-1.0-2B`, `Qwen2.5-VL-3B`, `LiquidAI/d1-2B` | rejected licenses or `trust_remote_code` | Rejected |
+| Legacy `AGPL-3.0` weights | copyleft conflict | Disallowed |
+
+Clean-room note: architecture concepts were reviewed from `lymvista/DeskDive` `v0.4.1` (`MIT OR Apache-2.0`). This page copies zero source lines.
+
+## Related
+
+- [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
+- [Live desktop capture and benchmark verification](/shaft/guides/desktop-live-capture)
+- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Configuration and environment variables](/chaos/reference/configuration-and-env)
 
 ---
 
@@ -869,6 +1654,104 @@ python3 .chaos-engine/tool.py stores status
 - [Installer CLI reference](/chaos/reference/installer-cli)
 - [Upgrade, repair, and uninstall](/chaos/install/upgrade-repair-uninstall)
 - [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# Unified 60-second ecosystem onboarding
+
+Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/ecosystem-60s-onboarding
+Markdown: https://docs.automatest.org/md/chaos/walkthroughs/ecosystem-60s-onboarding.md
+
+Start from one core contract harness (`AutomatestHQ/chaos-engine`) and attach optional Automatest companion repositories only when your workflow needs test execution, mobile/desktop device control, remote terminal access, or AI video production.
+
+Current repository snapshot versions (`src/data/project-signals.json`):
+
+- **ChaosEngine:** `1.20261220.2` (`28` core skills, `10` supported hosts)
+- **SHAFT Engine:** `10.4.20261217` (Java `25`)
+- **ChaosTerminal:** `v4.3.1`
+
+## Core harness vs. optional companion repos
+
+| Component | Repository | License | Scope | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **ChaosEngine** | `AutomatestHQ/chaos-engine` | MIT | Core agent contract, hook pipeline, memory stores, and `tool.py` CLI | Available |
+| **SHAFT Engine** | `AutomatestHQ/shaft` | MIT | Optional Java `25` web, API, mobile, and CLI test automation framework | Available (`10.4.20261217`) |
+| **ChaosControl** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
+| **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.1`) |
+| **ChaosCut** | `MohabMohie/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
+
+:::info
+ChaosEngine runs offline with zero telemetry after installation. Adding SHAFT Engine, ChaosControl, ChaosTerminal, or ChaosCut is opt-in and never blocks core ChaosEngine usage.
+:::
+
+## Step 1: Install ChaosEngine (0 to 25 seconds)
+
+Run the default user-level installer so ChaosEngine protects all repositories with zero tracked git files.
+
+macOS or Linux:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+```
+
+Windows PowerShell:
+
+```powershell
+irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+```
+
+For shared team pins, CI gates, and committed hooks, append `--scope project` (`-Scope project` on PowerShell). See [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope) for tradeoffs.
+
+## Step 2: Run doctor and inspect status (25 to 40 seconds)
+
+Verify stores, host adapters, and hooks from inside your target repository.
+
+For a user-level install:
+
+```bash
+python3 ~/.local/share/chaos-engine/install.py doctor --project . --json
+python3 ~/.local/share/chaos-engine/install.py status --project . --json
+```
+
+For a project-scope install, swap the path to `.chaos-engine/install.py`.
+
+## Step 3: Attach optional companions (40 to 60 seconds)
+
+Pick only the companion repositories you need:
+
+| Goal | Shipped command or entrypoint | Deep-dive guide |
+| :--- | :--- | :--- |
+| Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run `install.sh` with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
+| Seal ChaosControl mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
+| Pair and verify ChaosTerminal daemon (`v4.3.1`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
+| Bootstrap ChaosCut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [ChaosCut operator guide](/chaos/guides/chaoscut) |
+
+## Available vs. planned roadmap
+
+Today, each companion repository uses its own shipped setup and health-check commands above. Unified cross-repo QR onboarding and mesh probes are tracked as roadmap work and are not shipped CLI flags yet.
+
+| Capability | Status | Tracking issue |
+| :--- | :--- | :--- |
+| Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`1.20261220.2`) |
+| External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
+| ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
+| Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
+| Single-QR mTLS 1.3 + SPKI pairing handshake and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
+| AG-UI 1.0 mobile SSE run follower and hardware-keystore Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
+| Phase-wrapped 60 fps loops, singleton WebGL pooler, duotone normalizer, and Tiles turn | Planned / Roadmap | [MohabMohie/chaos-cut#211](https://github.com/MohabMohie/chaos-cut/issues/211) |
+
+:::warning
+Do not script against planned commands such as `chaos-terminal pair` or `chaos-engine doctor --mesh` in CI until the linked roadmap issues close and ship in tagged releases.
+:::
+
+## Related
+
+- [Install quickstart](/chaos/install/quickstart)
+- [First 5 minutes with ChaosEngine](/chaos/walkthroughs/first-5-minutes)
+- [ChaosCut operator guide](/chaos/guides/chaoscut)
+- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Optional ChaosEngine add-on skill packs](/chaos/guides/addons)
+- [SHAFT Engine installation](/shaft/start/installation)
 
 ---
 

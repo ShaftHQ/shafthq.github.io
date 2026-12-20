@@ -283,7 +283,7 @@ SHAFT.DB db = new SHAFT.DB(
 - Test connection using SQL*Plus or SQL Developer first
 - Ensure firewall allows connections on Oracle port (default 1521)
 
-### SQLException: ORA-12505, TNS:listener does not currently know of SID
+### SQLException: ORA-12505, TNS listener does not currently know of SID
 
 **Problem:** SID or service name is incorrect.
 

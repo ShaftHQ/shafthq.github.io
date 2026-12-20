@@ -4526,6 +4526,80 @@ driver.quit();
 
 ---
 
+# Live desktop capture and benchmark verification
+
+Canonical HTML: https://docs.automatest.org/shaft/guides/desktop-live-capture
+Markdown: https://docs.automatest.org/md/shaft/guides/desktop-live-capture.md
+
+:::info Feature status
+`shaft doctor --desktop-bench --json` is **Planned / Roadmap** ([AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)) and is not yet present in `shaft-cli` or `shaft-mcp`. Today, shipped SHAFT desktop automation runs through Appium Windows UIA, SikuliX, and OCR; see [Desktop automation](/shaft/guides/desktop-automation).
+:::
+
+## Capture verification workflow
+
+Run host checks in order before executing live desktop test suites:
+
+1. Complete the OS permission and capture-exclusion steps for your workstation in [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks).
+2. Run the shipped `chaos-control doctor --json` check to confirm vault permissions, SPKI entries, queue bus writability, and daemon status without API keys:
+
+```bash
+./chaos-control doctor --json
+```
+
+3. Once [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514) ships, run `shaft doctor --desktop-bench --json` to probe the active display backend, HUD capture exclusion, DPI scaling, and frame latency percentiles before launching test sessions:
+
+```bash
+# Planned / Roadmap (AutomatestHQ/shaft#8514)
+shaft doctor --desktop-bench --json
+```
+
+4. Confirm your screenshot or frame-capture sample excludes the amber consent overlay (`#F59E0B`) and does not steal focus from the application under test.
+5. Attach baseline probe output alongside your Allure run evidence when diagnosing flaky desktop coordinates or mixed-DPI offsets.
+
+## Planned `--desktop-bench --json` output contract
+
+The JSON output below illustrates the **Planned / Roadmap** schema tracked in [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514). Fields contain zero PII, zero clipboard content, and zero API keys:
+
+```json
+{
+  "ok": true,
+  "status": "pass",
+  "planned_issue": "AutomatestHQ/shaft#8514",
+  "backend": "linux-wayland",
+  "hud_excluded": true,
+  "dpi_awareness": "PerMonitorV2",
+  "dpi_scale": 1.0,
+  "capture_p50_ms": 0,
+  "capture_p95_ms": 0,
+  "notes": [
+    "No raw screenshots, clipboard values, or credentials are emitted."
+  ]
+}
+```
+
+## Cross-OS permission matrix summary
+
+Use the ChaosControl runbooks for step-by-step setup and troubleshooting commands per platform:
+
+| OS | Key API / permission requirement | Full runbook |
+| :--- | :--- | :--- |
+| Linux X11 | `MIT-SHM` + `XComposite` extensions (**Planned**, chaos-control#79) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Linux Wayland | `ScreenCast` + `RemoteDesktop` Portal, `libei`, `0600` `restore_token`, `ChaosTerminal` confirm | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| macOS 14+ | `ScreenCaptureKit` TCC grant + `SCContentFilter` HUD exclusion (**Planned**, chaos-control#79) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Windows 10/11 | `WDA_EXCLUDEFROMCAPTURE` (**Planned**, chaos-control#79), `PerMonitorV2` mixed-DPI, UIPI check, RDP/OSK takeover | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Android / iOS | Shizuku Display-0 (`VirtualDisplay` + `OwnerPolicy`) or `WDA` Companion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+
+## Related
+
+- [Desktop automation (Windows UIA, SikuliX, and OCR)](/shaft/guides/desktop-automation)
+- [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
+- [Desktop architecture and safety reference](/chaos/reference/desktop-architecture-and-safety)
+- [Desktop and video integrations](/shaft/integrations/desktop-and-video)
+- [OCR integration guide](/shaft/integrations/ocr)
+- [Visual testing guide](/shaft/integrations/visual)
+
+---
+
 # Mobile and Flutter testing (Appium 11.1.0)
 
 Canonical HTML: https://docs.automatest.org/shaft/guides/mobile-and-flutter
@@ -4914,6 +4988,79 @@ For the SDK's runtime behavior, see
 - [Set up local infrastructure](/shaft/start/local-infrastructure/services#install-managed-browserstack-local)
 - [Visual](/shaft/integrations/visual)
 - [Desktop and video](/shaft/integrations/desktop-and-video#video-recording)
+
+---
+
+# ChaosHub Pulse (AG-UI 1.0 telemetry)
+
+Canonical HTML: https://docs.automatest.org/shaft/integrations/chaoshub-pulse
+Markdown: https://docs.automatest.org/md/shaft/integrations/chaoshub-pulse.md
+
+:::note Wave 10 specification status
+This integration documents the **Wave 10 (`v1.4.0`) specification contract** tracked in `AutomatestHQ/shaft#8523` (paired with `MohabMohie/chaos-hub#116` and `#114`), not a released Maven artifact. The emitter adds zero new Maven dependencies by using JDK `java.net.http.HttpClient` and internal JSON serialization.
+:::
+
+## Opt-in configuration
+
+ChaosHub Pulse telemetry is disabled by default. When `chaoshub.agui.enabled=false`, SHAFT allocates zero background threads, buffers, or network sockets (`0 ms` runtime overhead). When enabled, delivery is non-blocking and fails open on HTTP timeouts or `5xx` responses so sink outages never fail test suites.
+
+Add the contract properties to `src/main/resources/properties/custom.properties`:
+
+```properties
+chaoshub.agui.enabled=true
+chaoshub.agui.endpoint=https://chaoshub.example.internal/api/v1/agui/runs
+```
+
+| Property | Default | Behavior |
+| :--- | :--- | :--- |
+| `chaoshub.agui.enabled` | `false` | Enables opt-in AG-UI 1.0 emission to ChaosHub Pulse. Leave `false` for zero-allocation offline runs. |
+| `chaoshub.agui.endpoint` | unset | HTTPS endpoint routed through `chaoshub-gatekeeper` (TLS 1.3). |
+
+## `INV-03` zero-code privacy guarantee
+
+Before serializing any JSON frame, the `INV-03` sanitization gate removes source paths, raw test-method lines, DOM/HTML snapshots, credentials, and PII captured inside hooks such as `ExecutionSummaryReport.recordHealedLocator(...)`.
+
+| Category | Fields | Status |
+| :--- | :--- | :--- |
+| Stripped before wire egress | `sourceLocation` (for example `LoginTest.java:42`), raw test-method code, DOM/HTML snapshots, credentials, PII | Dropped (`0` bytes emitted) |
+| Emitted telemetry fields | `runId`, `threadId`, `stepName` (opaque URN / SHA-256 ID in strict privacy mode), `originalLocatorHash`, `healedLocatorHash`, `healingStrategy`, `confidenceScore`, `confidenceDelta`, `retryAttempt`, `quarantineCandidate`, `elapsedMs` | Permitted |
+
+## AG-UI 1.0 event mapping
+
+| SHAFT lifecycle event | AG-UI 1.0 wire event |
+| :--- | :--- |
+| Suite start and finish | `RUN_STARTED`, `RUN_FINISHED` |
+| Test or action start and finish | `STEP_STARTED`, `STEP_FINISHED` |
+| Locator healing or flake signal | `CUSTOM` with `name: "chaoshub:shaft_autoheal"` |
+
+Example sanitized `chaoshub:shaft_autoheal` frame:
+
+```json
+{
+  "type": "CUSTOM",
+  "name": "chaoshub:shaft_autoheal",
+  "value": {
+    "runId": "run_01J9...",
+    "threadId": "thr_01J9...",
+    "stepName": "urn:shaft:step:sha256:9f2c...",
+    "originalLocatorHash": "sha256:1b4a...",
+    "healedLocatorHash": "sha256:7d0e...",
+    "healingStrategy": "role_normalized_text",
+    "confidenceScore": 0.94,
+    "confidenceDelta": 0.21,
+    "retryAttempt": 1,
+    "quarantineCandidate": false,
+    "elapsedMs": 142
+  }
+}
+```
+
+For `shaft-mcp` (`HealerService`, `TraceService`) and `shaft-cli` (`SseParser`, `TriageCommand`, `HealerCommand`), stream consumption targets `GET /api/v1/agui/runs/{run_id}/stream` with `Last-Event-ID` cursor replay and `<= 15 s` keep-alive handling.
+
+## Related
+
+- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [SHAFT properties generator and configuration](/shaft/reference/properties/)
 
 ---
 
@@ -9023,7 +9170,7 @@ SHAFT.DB db = new SHAFT.DB(
 - Test connection using SQL*Plus or SQL Developer first
 - Ensure firewall allows connections on Oracle port (default 1521)
 
-### SQLException: ORA-12505, TNS:listener does not currently know of SID
+### SQLException: ORA-12505, TNS listener does not currently know of SID
 
 **Problem:** SID or service name is incorrect.
 
@@ -15803,25 +15950,46 @@ Fluent design is not just syntactic sugar — it encourages you to think about t
 Canonical HTML: https://docs.automatest.org/shaft/reference/guides/JUnit_Integration
 Markdown: https://docs.automatest.org/md/shaft/reference/guides/JUnit_Integration.md
 
-SHAFT Engine supports **JUnit (Jupiter)** as a first-class test runner alongside TestNG. All SHAFT APIs, reporting, and properties configuration work identically regardless of which test framework you choose.
+SHAFT Engine supports **JUnit 6 (Jupiter)** as a first-class test runner alongside TestNG. All SHAFT APIs, reporting, and properties configuration work identically regardless of which test framework you choose.
 
 ---
 
 ## Maven Dependency
 
-Add the JUnit Jupiter engine to your `pom.xml`:
+Import `io.github.shafthq:shaft-bom` in `<dependencyManagement>` and omit `<version>` on SHAFT and JUnit dependencies. `shaft-bom` inherits `org.junit:junit-bom` (`6.1.3`) from `shaft-parent`, so Maven aligns JUnit 6 automatically:
 
 ```xml title="pom.xml"
-<dependency>
-    <groupId>org.junit.jupiter</groupId>
-    <artifactId>junit-jupiter</artifactId>
-    <version>5.10.2</version>
-    <scope>test</scope>
-</dependency>
+<properties>
+    <shaft.version>10.4.20261217</shaft.version>
+</properties>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.shafthq</groupId>
+            <artifactId>shaft-bom</artifactId>
+            <version>${shaft.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>io.github.shafthq</groupId>
+        <artifactId>shaft-engine</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
 ```
 
 :::info
-SHAFT Engine's `pom.xml` may already include JUnit transitively. Check your dependency tree with `mvn dependency:tree` before adding it manually.
+`shaft-engine` already brings JUnit 6 (`org.junit.jupiter:junit-jupiter` and `org.junit.platform:junit-platform-launcher`, aligned at `6.1.3` via `shaft-parent`) transitively. Check your dependency tree with `mvn dependency:tree` before adding an explicit JUnit dependency, and avoid pinning an older JUnit version.
 :::
 
 ---
@@ -15916,9 +16084,9 @@ public class WebTestJUnit {
 
 ---
 
-## JUnit vs TestNG Comparison
+## JUnit 6 vs TestNG Comparison
 
-| Feature | JUnit | TestNG |
+| Feature | JUnit 6 | TestNG |
 |---|---|---|
 | Setup annotation | `@BeforeEach` | `@BeforeMethod` |
 | Teardown annotation | `@AfterEach` | `@AfterMethod` |
