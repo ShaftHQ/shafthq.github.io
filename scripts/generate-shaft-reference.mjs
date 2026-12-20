@@ -13,6 +13,7 @@ const PROJECT_SIGNALS = JSON.parse(fs.readFileSync(SIGNALS_PATH, 'utf8'));
 const PLAYWRIGHT_VERSION = PROJECT_SIGNALS.playwrightVersion || '1.66.0';
 const APPIUM_VERSION = PROJECT_SIGNALS.appiumVersion || '11.1.0';
 const JAVA_VERSION = PROJECT_SIGNALS.javaVersion || '25';
+const ALLURE_CLI_VERSION = PROJECT_SIGNALS.allureCliVersion || '3.34.1';
 
 export const SHAFT_FACADES = [
   { slug: 'web-driver', surfaceKey: 'SHAFT.GUI.WebDriver', facade: 'SHAFT.GUI.WebDriver', pkg: 'com/shaft/driver/SHAFT.GUI.WebDriver.html', surface: 'Web & Mobile', summary: 'Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().' },
@@ -34,8 +35,89 @@ export const SHAFT_FACADES = [
   { slug: 'verifications', surfaceKey: 'SHAFT.Verifications', facade: 'SHAFT.Verifications', pkg: 'com/shaft/driver/SHAFT.Validations.html#verifyThat()', surface: 'Soft Assertions', summary: 'Soft fluent verifications (verifyThat) aggregating failures cleanly at test teardown.' },
   { slug: 'test-data', surfaceKey: 'SHAFT.TestData', facade: 'SHAFT.TestData', pkg: 'com/shaft/driver/SHAFT.TestData.html', surface: 'Test Data', summary: 'Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixtures.' },
   { slug: 'properties', surfaceKey: 'SHAFT.Properties', facade: 'SHAFT.Properties', pkg: 'com/shaft/properties/internal/Properties.html', surface: 'Configuration', summary: 'Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, API, Reporting, Timeouts, Visuals, and Healenium/Heal.' },
-  { slug: 'report', surfaceKey: 'SHAFT.Report', facade: 'SHAFT.Report', pkg: 'com/shaft/driver/SHAFT.Report.html', surface: 'Reporting', summary: 'Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.' },
+  { slug: 'report', surfaceKey: 'SHAFT.Report', facade: 'SHAFT.Report', pkg: 'com/shaft/driver/SHAFT.Report.html', surface: 'Reporting', summary: `Custom Allure ${ALLURE_CLI_VERSION} step logging, attachments, ExecutionSummaryReport v2 annotations, and masked diagnostics.` },
 ];
+
+const FACADE_EXAMPLES = {
+  'web-driver': `var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.assertThat().browser().title().contains("Automatest");
+driver.quit();`,
+  playwright: `var driver = new SHAFT.GUI.Playwright();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.assertThat().browser().title().contains("Automatest");
+driver.quit();`,
+  locator: `var searchBox = SHAFT.GUI.Locator.role("searchbox", "Search");
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().type(searchBox.toBy(), "SHAFT");
+driver.quit();`,
+  'browser-actions': `var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.browser().captureScreenshot();
+driver.quit();`,
+  'element-actions': `var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().click(By.cssSelector("a"));
+driver.quit();`,
+  'touch-actions': `var driver = new SHAFT.GUI.WebDriver();
+driver.touch().tap(By.id("submit"));
+driver.touch().hideNativeKeyboard();
+driver.quit();`,
+  'alert-actions': `var driver = new SHAFT.GUI.WebDriver();
+if (driver.alert().isAlertPresent()) {
+    var message = driver.alert().getAlertText();
+    driver.alert().acceptAlert();
+}
+driver.quit();`,
+  'async-element-actions': `var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.async().element().click(By.cssSelector("a"));
+driver.quit();`,
+  'network-actions': `var driver = new SHAFT.GUI.WebDriver();
+driver.browser().network().blockUrls("*.analytics.example");
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.quit();`,
+  api: `var api = new SHAFT.API("https://httpbin.org");
+api.get("/get").addHeader("Accept", "application/json").setTargetStatusCode(200).executeRequest();
+api.assertThatResponse().extractedJsonValue("$.url").isEqualTo("https://httpbin.org/get");`,
+  'request-builder': `var api = new SHAFT.API("https://httpbin.org");
+api.get("/get")
+    .addHeader("Accept", "application/json")
+    .setTargetStatusCode(200)
+    .executeRequest();
+api.assertThatResponse().body().contains("httpbin.org");`,
+  db: `var db = SHAFT.DB.fromJdbcUrl("jdbc:h2:mem:demo", "sa", "");
+db.executeDDLStatement("CREATE TABLE users(id INT PRIMARY KEY, name VARCHAR(40))");
+db.executeInsertQuery("INSERT INTO users VALUES (1, 'SHAFT')");
+var rows = db.queryForList("SELECT name FROM users WHERE id = 1", String.class);
+db.cleanup();`,
+  cli: `var output = SHAFT.CLI.terminal().performTerminalCommand("echo shaft-ok");
+SHAFT.Validations.assertThat().object(output).contains("shaft-ok");`,
+  'terminal-actions': `var result = SHAFT.CLI.terminal().performTerminalCommand("java -version");
+SHAFT.Validations.assertThat().object(result).isNotNull();`,
+  'file-actions': `var files = SHAFT.CLI.file();
+files.createFile("target", "demo.txt");
+var exists = files.doesFileExist("target/demo.txt");
+SHAFT.Validations.assertThat().object(exists).isEqualTo(true);`,
+  validations: `SHAFT.Validations.assertThat()
+    .object("SHAFT Engine")
+    .contains("SHAFT");`,
+  verifications: `SHAFT.Validations.verifyThat()
+    .object("SHAFT Engine")
+    .contains("SHAFT");
+SHAFT.Validations.verifyThat()
+    .number(200)
+    .isEqualTo(200);`,
+  'test-data': `var json = new SHAFT.TestData.JSON("src/test/resources/testDataFiles/sample.json");
+var value = json.getTestData("key");
+SHAFT.Validations.assertThat().object(value).isNotNull();`,
+  properties: `SHAFT.Properties.web.set().headlessExecution(true);
+var target = SHAFT.Properties.web.targetBrowserName();
+SHAFT.Validations.assertThat().object(target).isNotNull();`,
+  report: `SHAFT.Report.log("Starting verification step");
+SHAFT.Report.attach("text/plain", "note", "Generated report artifact");`,
+};
 
 export function renderJavaApiIndexMarkdown() {
   const rows = SHAFT_FACADES.map(
@@ -77,6 +159,7 @@ export function renderFacadeSubpageMarkdown(facadeSpec, surfaceMap = {}) {
     methods.length > 0
       ? `## Public methods\n\n${methods.map((m) => `- \`${m}()\``).join('\n')}\n\n`
       : '';
+  const example = FACADE_EXAMPLES[facadeSpec.slug] || `var driver = new SHAFT.GUI.WebDriver();\ndriver.quit();`;
   return `---
 id: ${facadeSpec.slug}
 title: ${facadeSpec.facade} — Java ${JAVA_VERSION} API Reference
@@ -94,8 +177,7 @@ ${facadeSpec.summary}
 ${methodsSection}## Usage example
 
 \`\`\`java
-// Refer to the official JavaDoc for full fluent signatures on ${facadeSpec.facade}
-// https://automatesthq.github.io/shaft/shaft-engine/${facadeSpec.pkg}
+${example}
 \`\`\`
 
 ## Related
@@ -129,5 +211,6 @@ if (isCli) {
   for (const spec of SHAFT_FACADES) {
     fs.writeFileSync(path.join(outDir, `${spec.slug}.md`), renderFacadeSubpageMarkdown(spec, surfaceMap), 'utf8');
   }
-  console.log(`Generated ${SHAFT_FACADES.length + 1} Java API reference pages in docs-shaft/reference/java-api/.`);
+  const displayOut = path.relative(REPO_ROOT, outDir) || outDir;
+  console.log(`Generated ${SHAFT_FACADES.length + 1} Java API reference pages in ${displayOut}/.`);
 }

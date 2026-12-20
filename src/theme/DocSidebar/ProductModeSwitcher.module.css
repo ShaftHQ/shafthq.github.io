@@ -35,7 +35,7 @@
 .productBtnActive:hover {
   border-color: var(--b-accent);
   background: var(--b-accent);
-  color: var(--b-on-accent, #FFFFFF);
+  color: var(--b-on-accent);
   text-decoration: none;
 }
 

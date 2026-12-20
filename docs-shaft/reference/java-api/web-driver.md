@@ -15,8 +15,10 @@ Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.WebDriver
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.assertThat().browser().title().contains("Automatest");
+driver.quit();
 ```
 
 ## Related

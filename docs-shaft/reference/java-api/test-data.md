@@ -15,8 +15,9 @@ Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixt
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.TestData
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html
+var json = new SHAFT.TestData.JSON("src/test/resources/testDataFiles/sample.json");
+var value = json.getTestData("key");
+SHAFT.Validations.assertThat().object(value).isNotNull();
 ```
 
 ## Related

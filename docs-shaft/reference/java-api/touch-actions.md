@@ -15,8 +15,10 @@ Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom g
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on TouchActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.touch().tap(By.id("submit"));
+driver.touch().hideNativeKeyboard();
+driver.quit();
 ```
 
 ## Related

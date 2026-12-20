@@ -256,7 +256,24 @@ to `SHAFT.Properties.web.baseURL()` when the file has none) and navigates the
 fresh driver there first, since cookies cannot be added for an arbitrary
 domain before any page has loaded. This is fail-soft: a missing file, unreadable
 origin, or any other load failure is logged as a warning and never fails driver
-initialization. See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
+initialization.
+
+:::info Storage-state JSON format (SHAFT v1.0 and Playwright)
+Starting with `AutomatestHQ/shaft#8490` (PR `#8493`), `BrowserStorageStateManager.readState()`
+accepts both formats on load:
+
+- **SHAFT v1.0 (written by `saveStorageState`):** top-level `origin`,
+  `cookies[].expiry` in epoch milliseconds, and `origins[].localStorage` /
+  `origins[].sessionStorage` key-value objects.
+- **Standard Playwright JSON:** `cookies[].expires` in epoch seconds and
+  `origins[].localStorage` as `{name, value}` arrays.
+
+`PlaywrightStorageStateManager.load()` wraps runtime storage-injection errors
+with the exception class name only so raw cookie or token values do not leak in
+error messages.
+:::
+
+See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
 for the cached-login helper built on top of this property.
 
 ## Screenshots and Snapshots

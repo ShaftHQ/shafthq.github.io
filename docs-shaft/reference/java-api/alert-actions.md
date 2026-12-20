@@ -15,8 +15,12 @@ Native JavaScript alert, confirm, and prompt inspection and dismissal.
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on AlertActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html
+var driver = new SHAFT.GUI.WebDriver();
+if (driver.alert().isAlertPresent()) {
+    var message = driver.alert().getAlertText();
+    driver.alert().acceptAlert();
+}
+driver.quit();
 ```
 
 ## Related

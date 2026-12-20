@@ -13,7 +13,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--b-telem, #0B6BCB);
+  color: var(--b-telem);
   margin-bottom: 0.45rem;
 }
 .heroHeadline {
@@ -114,11 +114,11 @@
 }
 .primaryCta {
   background: var(--b-accent);
-  color: var(--b-on-accent, #FFFFFF);
+  color: var(--b-on-accent);
   text-decoration: none;
 }
 .primaryCta:hover {
-  color: var(--b-on-accent, #FFFFFF);
+  color: var(--b-on-accent);
   opacity: 0.94;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
@@ -219,7 +219,7 @@
 }
 .tabButtonActive {
   background: var(--b-accent);
-  color: var(--b-on-accent, #FFFFFF);
+  color: var(--b-on-accent);
   border-color: var(--b-accent);
 }
 .codeRow {

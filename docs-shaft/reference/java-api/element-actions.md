@@ -15,8 +15,10 @@ Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on ElementActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().click(By.cssSelector("a"));
+driver.quit();
 ```
 
 ## Related

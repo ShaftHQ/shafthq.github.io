@@ -15,8 +15,10 @@ Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console captu
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on BrowserActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.browser().captureScreenshot();
+driver.quit();
 ```
 
 ## Related

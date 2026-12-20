@@ -15,8 +15,10 @@ BiDi request/response mocking, header injection, HAR capture, and NetworkTransac
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on NetworkActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().network().blockUrls("*.analytics.example");
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.quit();
 ```
 
 ## Related

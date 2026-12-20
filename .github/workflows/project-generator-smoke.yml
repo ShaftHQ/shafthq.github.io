@@ -13,10 +13,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: project-generator-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compile-smoke:
     name: Maven & Gradle Starter Compile Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -33,6 +38,29 @@ jobs:
           gradle-version: 'current'
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Verify JSZip UNIX exec permissions (100755) on wrapper scripts
+        run: |
+          node --input-type=module <<'SCRIPT'
+          import assert from 'node:assert/strict';
+          import JSZip from 'jszip';
+          import {createDefaultConfig, generateProjectFiles} from './shared/project-generator-core.mjs';
+
+          for (const buildSystem of ['maven', 'gradle']) {
+            const cfg = {...createDefaultConfig(), buildSystem, includeWrapper: true};
+            const files = generateProjectFiles(cfg);
+            const zip = new JSZip();
+            for (const [rel, content] of Object.entries(files)) {
+              const isExec = rel === 'mvnw' || rel === 'gradlew' || rel.endsWith('.sh');
+              zip.file(rel, content, isExec ? {unixPermissions: '100755'} : undefined);
+            }
+            const buf = await zip.generateAsync({type: 'nodebuffer', platform: 'UNIX'});
+            const loaded = await JSZip.loadAsync(buf);
+            const wrapper = buildSystem === 'maven' ? 'mvnw' : 'gradlew';
+            const mode = (loaded.files[wrapper].unixPermissions ?? 0) & 0o7777;
+            assert.equal(mode, 0o755, `Expected ${wrapper} mode 0755 in UNIX zip, got ${mode.toString(8)}`);
+          }
+          console.log('Verified JSZip UNIX 100755 permissions on mvnw and gradlew.');
+          SCRIPT
       - name: Generate and compile representative Maven & Gradle starter projects
         run: |
           node --input-type=module <<'SCRIPT'

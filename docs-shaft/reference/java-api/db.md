@@ -36,8 +36,11 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html
+var db = SHAFT.DB.fromJdbcUrl("jdbc:h2:mem:demo", "sa", "");
+db.executeDDLStatement("CREATE TABLE users(id INT PRIMARY KEY, name VARCHAR(40))");
+db.executeInsertQuery("INSERT INTO users VALUES (1, 'SHAFT')");
+var rows = db.queryForList("SELECT name FROM users WHERE id = 1", String.class);
+db.cleanup();
 ```
 
 ## Related

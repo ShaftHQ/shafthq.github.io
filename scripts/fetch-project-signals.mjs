@@ -101,10 +101,16 @@ async function fetchDriverVersions(fetchImpl) {
   const seleniumVersion = pick('selenium\\.version');
   const playwrightVersion = pick('playwright\\.version');
   const appiumVersion = pick('appium\\.version');
+  const allureCliVersion = pick('allure\\.cli\\.version');
   if (!validSemver(seleniumVersion) || !validSemver(playwrightVersion) || !validSemver(appiumVersion)) {
     throw new Error('rejected pom driver versions');
   }
-  return {seleniumVersion, playwrightVersion, appiumVersion};
+  return {
+    seleniumVersion,
+    playwrightVersion,
+    appiumVersion,
+    ...(validSemver(allureCliVersion) ? {allureCliVersion} : {}),
+  };
 }
 
 export async function resolveSignals({
@@ -145,6 +151,12 @@ export async function resolveSignals({
     signals.seleniumVersion = drivers.status === 'fulfilled' ? drivers.value.seleniumVersion : current.seleniumVersion;
     signals.playwrightVersion = drivers.status === 'fulfilled' ? drivers.value.playwrightVersion : current.playwrightVersion;
     signals.appiumVersion = drivers.status === 'fulfilled' ? drivers.value.appiumVersion : current.appiumVersion;
+    if ('allureCliVersion' in current || (drivers.status === 'fulfilled' && drivers.value.allureCliVersion)) {
+      signals.allureCliVersion =
+        drivers.status === 'fulfilled' && drivers.value.allureCliVersion
+          ? drivers.value.allureCliVersion
+          : current.allureCliVersion;
+    }
     if (chaosRel.status === 'rejected') log(`project-signals: kept chaosVersion ${current.chaosVersion} (${chaosRel.reason.message})`);
     if (terminalRel.status === 'rejected') log(`project-signals: kept terminalVersion ${current.terminalVersion} (${terminalRel.reason.message})`);
     if (drivers.status === 'rejected') log(`project-signals: kept driver versions (${drivers.reason.message})`);

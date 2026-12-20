@@ -42,8 +42,8 @@ Local shell and authenticated SSH session runner with exit-code and stream evide
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on TerminalActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html
+var result = SHAFT.CLI.terminal().performTerminalCommand("java -version");
+SHAFT.Validations.assertThat().object(result).isNotNull();
 ```
 
 ## Related

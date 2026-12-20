@@ -15,8 +15,11 @@ keywords: [SHAFT.GUI.Locator, Locators, Java 25, SHAFT Engine]
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Locator
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html
+var searchBox = SHAFT.GUI.Locator.role("searchbox", "Search");
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().type(searchBox.toBy(), "SHAFT");
+driver.quit();
 ```
 
 ## Related

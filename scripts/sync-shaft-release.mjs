@@ -161,6 +161,9 @@ export async function planReleaseSync({
     if (signals.appiumVersion) {
       afterChaosCore = afterChaosCore.replace(/Appium [\d.]+ \//, `Appium ${signals.appiumVersion} /`);
     }
+    if (signals.allureCliVersion) {
+      afterChaosCore = afterChaosCore.replace(/Allure [\d.]+\./, `Allure ${signals.allureCliVersion}.`);
+    }
     if (afterChaosCore !== currentChaosCore) {
       changedFiles.push({path: 'shared/chaos-core.mjs', content: afterChaosCore});
     }

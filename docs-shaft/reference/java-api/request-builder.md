@@ -15,8 +15,12 @@ Chainable HTTP request configurator with RetryPolicy, headers, query/form params
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on RequestBuilder
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html
+var api = new SHAFT.API("https://httpbin.org");
+api.get("/get")
+    .addHeader("Accept", "application/json")
+    .setTargetStatusCode(200)
+    .executeRequest();
+api.assertThatResponse().body().contains("httpbin.org");
 ```
 
 ## Related

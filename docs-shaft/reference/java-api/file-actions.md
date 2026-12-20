@@ -41,8 +41,10 @@ Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and 
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on FileActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html
+var files = SHAFT.CLI.file();
+files.createFile("target", "demo.txt");
+var exists = files.doesFileExist("target/demo.txt");
+SHAFT.Validations.assertThat().object(exists).isEqualTo(true);
 ```
 
 ## Related

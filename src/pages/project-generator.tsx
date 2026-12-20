@@ -572,13 +572,32 @@ export default function ProjectGenerator(): React.JSX.Element {
                   </label>
                 </div>
 
-                <label className={styles.inputGroup}>
-                  <span>Base URL</span>
-                  <input
-                    value={config.properties.baseUrl}
-                    onChange={(e) => updateProps('baseUrl', e.target.value)}
-                  />
-                </label>
+                <div className={styles.threeCol}>
+                  <label className={styles.inputGroup}>
+                    <span>Execution Address</span>
+                    <select
+                      value={config.properties.executionAddress}
+                      onChange={(e) =>
+                        updateProps(
+                          'executionAddress',
+                          e.target.value as RuntimePropertiesConfig['executionAddress'],
+                        )
+                      }
+                    >
+                      <option value="local">local</option>
+                      <option value="dockerized">dockerized</option>
+                      <option value="browserstack">browserstack</option>
+                    </select>
+                  </label>
+
+                  <label className={styles.inputGroup}>
+                    <span>Base URL</span>
+                    <input
+                      value={config.properties.baseUrl}
+                      onChange={(e) => updateProps('baseUrl', e.target.value)}
+                    />
+                  </label>
+                </div>
 
                 <div className={styles.pillRow}>
                   <label className={styles.checkboxLine}>
@@ -627,9 +646,21 @@ export default function ProjectGenerator(): React.JSX.Element {
                     <input
                       type="checkbox"
                       checked={config.includeDockerGrid}
-                      onChange={(e) =>
-                        setConfig((p) => ({...p, includeDockerGrid: e.target.checked}))
-                      }
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setConfig((p) => ({
+                          ...p,
+                          includeDockerGrid: checked,
+                          properties: {
+                            ...p.properties,
+                            executionAddress: checked
+                              ? 'dockerized'
+                              : p.properties.executionAddress === 'dockerized'
+                                ? 'local'
+                                : p.properties.executionAddress,
+                          },
+                        }));
+                      }}
                     />
                     <span>Docker Selenium Grid 4 (docker-compose.yml)</span>
                   </label>

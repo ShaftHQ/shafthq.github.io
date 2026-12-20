@@ -362,7 +362,7 @@ ${depBlock}
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.3</version>
+                <version>3.7.0</version>
 ${surefireConfig}
             </plugin>
         </plugins>
@@ -447,12 +447,12 @@ set -eu
 if command -v gradle >/dev/null 2>&1; then
   exec gradle "$@"
 fi
-echo "Gradle Wrapper bootstrap: install Gradle 8.14+ or run gradle wrapper" >&2
+echo "Gradle Wrapper bootstrap: install Gradle 9.9.4+ or run gradle wrapper" >&2
 exit 1
 `,
     'gradlew.bat': `@echo off
 where gradle >nul 2>&1 && (gradle %* & exit /b %ERRORLEVEL%)
-echo Gradle Wrapper bootstrap: install Gradle 8.14+ >&2
+echo Gradle Wrapper bootstrap: install Gradle 9.9.4+ >&2
 exit /b 1
 `,
   };

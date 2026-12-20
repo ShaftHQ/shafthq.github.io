@@ -15,8 +15,12 @@ Soft fluent verifications (verifyThat) aggregating failures cleanly at test tear
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()
+SHAFT.Validations.verifyThat()
+    .object("SHAFT Engine")
+    .contains("SHAFT");
+SHAFT.Validations.verifyThat()
+    .number(200)
+    .isEqualTo(200);
 ```
 
 ## Related

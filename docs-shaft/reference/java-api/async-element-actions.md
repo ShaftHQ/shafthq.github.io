@@ -15,8 +15,10 @@ Non-blocking parallel DOM actions and event-driven synchronization.
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on AsyncElementActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.async().element().click(By.cssSelector("a"));
+driver.quit();
 ```
 
 ## Related
