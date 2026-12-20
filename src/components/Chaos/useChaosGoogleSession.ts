@@ -591,6 +591,7 @@ export function useChaosGoogleSession(opts: {
         })
         .requestAccessToken({ prompt: 'select_account' });
     } catch (err) {
+      if (discoverySeqRef.current !== seq) return;
       setAuthBusy(false);
       setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
     }
@@ -1010,7 +1011,7 @@ export function useChaosGoogleSession(opts: {
         const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`;
 
         let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
-        if (!extendPreTokenWatchdog()) return false;
+        if (!extendPreTokenWatchdog()) throw new Error('Request timed out waiting for model stream. Please retry.');
         let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
         if (!isCurrent()) return false;
 
@@ -1028,7 +1029,7 @@ export function useChaosGoogleSession(opts: {
               stripThinking: true,
               inlineSystemPrompt: /systemInstruction|Developer instruction/i.test(errText),
             });
-            if (!extendPreTokenWatchdog()) return false;
+            if (!extendPreTokenWatchdog()) throw new Error('Request timed out waiting for model stream. Please retry.');
             res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
             if (!isCurrent()) return false;
           }

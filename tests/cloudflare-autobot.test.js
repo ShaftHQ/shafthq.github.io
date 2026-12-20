@@ -1462,7 +1462,6 @@ try {
     };
     const budgetRes = await postOAuth('198.51.100.41', 'tok-match-sub', allowlistEnv);
     const budgetJson = await budgetRes.json();
-    const geminiDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000 || d === 5_000);
     // Filter out tokeninfo 5s timer (first timer) cleanly by checking tail of gemini attempt timers
     const attemptDelays = capturedDelays.slice(1);
     if (
@@ -1475,7 +1474,7 @@ try {
       attemptDelays[2] !== 4_000
     ) {
       throw new Error(
-        `Expected cascade budget to clamp hop 3 to 4s and stop with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(attemptDelays)}, all=${JSON.stringify(geminiDelays)}, body=${JSON.stringify(budgetJson)}`,
+        `Expected cascade budget to clamp hop 3 to 4s and stop with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(attemptDelays)}, body=${JSON.stringify(budgetJson)}`,
       );
     }
 
@@ -1821,8 +1820,13 @@ try {
         {},
       );
       const llmCapSse = await llmCapRes.text();
-      if (!sawLlmFirstDeltaDelay || !llmCapSse.includes('event: error') || llmCapSse.includes('event: done')) {
-        throw new Error(`Expected /api/llm-proxy 22s firstDeltaDeadline to emit event: error without done, got sawDelay=${sawLlmFirstDeltaDelay}, sse=${llmCapSse}`);
+      if (
+        !sawLlmFirstDeltaDelay ||
+        !llmCapSse.includes('event: error') ||
+        !llmCapSse.includes('Upstream model timed out before emitting answer text. Please retry.') ||
+        llmCapSse.includes('event: done')
+      ) {
+        throw new Error(`Expected /api/llm-proxy 22s firstDeltaDeadline to emit exact timeout error without done, got sawDelay=${sawLlmFirstDeltaDelay}, sse=${llmCapSse}`);
       }
     } finally {
       globalThis.setTimeout = origSetTimeoutLlm;

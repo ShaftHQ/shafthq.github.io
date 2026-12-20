@@ -27,6 +27,7 @@ const SHARED_GEMINI_CASCADE_BUDGET_MS = 18_000;
 const REQUEST_PRE_STREAM_BUDGET_MS = 20_000;
 const FIRST_VISIBLE_DELTA_DEADLINE_MS = 12_000;
 const LLM_PROXY_FIRST_DELTA_DEADLINE_MS = 22_000;
+const LLM_PROXY_TOTAL_FIRST_DELTA_BUDGET_MS = 34_000;
 const STREAM_CHUNK_IDLE_TIMEOUT_MS = 18_000;
 const USER_PROJECT_ID_PATTERN = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const MAX_REQUEST_BODY_BYTES = 262_144;
@@ -282,12 +283,12 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       );
     },
     transform(chunk, controller) {
-      if (sentErrorEvent || clientCancelled) return;
+      if (sentErrorEvent || clientCancelled || firstDeltaTimedOut) return;
       sseBuffer += decoder.decode(chunk, { stream: true });
       const lines = sseBuffer.split('\n');
       sseBuffer = lines.pop() || '';
       for (const line of lines) {
-        if (sentErrorEvent || clientCancelled) return;
+        if (sentErrorEvent || clientCancelled || firstDeltaTimedOut) return;
         processLine(line.trim(), controller, helpers);
       }
       if (!sawVisibleDelta && !sentErrorEvent && firstDeltaDeadline > 0 && Date.now() >= firstDeltaDeadline) {
@@ -777,7 +778,10 @@ export default {
         startPayload: { provider, model },
         sources,
         upstreamBody: upstream.body,
-        firstDeltaDeadline: Math.min(requestStartedAt + 34_000, Date.now() + LLM_PROXY_FIRST_DELTA_DEADLINE_MS),
+        firstDeltaDeadline: Math.min(
+          requestStartedAt + LLM_PROXY_TOTAL_FIRST_DELTA_BUDGET_MS,
+          Date.now() + LLM_PROXY_FIRST_DELTA_DEADLINE_MS,
+        ),
         processLine: (line, controller, { emitError, emitStatus, emitDelta }) => {
           if (!line.startsWith('data:')) return;
           const jsonStr = line.slice(5).trim();

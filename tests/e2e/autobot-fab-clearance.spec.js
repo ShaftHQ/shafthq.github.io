@@ -264,7 +264,8 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
 
     await dialog.getByRole('button', {name: 'Copy as Agent Prompt'}).click();
     await expect(dialog.getByRole('button', {name: 'Copied'})).toBeVisible();
-    await expect(dialog.getByText('Copied agent prompt to clipboard.')).toBeAttached();
+    const liveStatus = dialog.getByRole('status').filter({hasText: 'Copied agent prompt to clipboard.'});
+    await expect(liveStatus).toHaveAttribute('aria-live', 'polite');
 
     expect(capturedUrls[0]).toContain('/api/gemini-proxy');
     for (const h of capturedHeaders) {
