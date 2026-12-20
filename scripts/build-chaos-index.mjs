@@ -157,7 +157,7 @@ if (isCli) {
   };
   for (const t of DEFAULT_SCAN_TARGETS) walk(path.join(rootDir, t.dir), t);
   assertNonEmptyChaosIndex(chunks, DEFAULT_SCAN_TARGETS);
-  const payload = JSON.stringify({ schemaVersion: '2.0.0', assistant: 'Chaos', totalChunks: chunks.length, chunks }, null, 2) + '\n';
+  const payload = JSON.stringify({ schemaVersion: '2.0.0', assistant: 'Chaos', totalChunks: chunks.length, chunks }) + '\n';
   fs.mkdirSync(path.join(rootDir, 'static'), { recursive: true });
   fs.writeFileSync(path.join(rootDir, 'static/chaos-index.json'), payload, 'utf8');
   fs.writeFileSync(path.join(rootDir, 'static/autobot-index.json'), payload, 'utf8');

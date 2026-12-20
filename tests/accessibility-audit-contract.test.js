@@ -60,16 +60,25 @@ for (const [name, contents] of [
   );
 }
 
+assert.match(prBuild, /browsers="chromium firefox webkit"/, 'The PR gate must retain cross-browser Chromium, Firefox, and WebKit coverage.');
+assert.match(prBuild, /browsers="chromium"/, 'The PR gate must keep Chromium coverage for non-generator PRs.');
 assert.match(
   prBuild,
-  /^\s+run: yarn playwright install --with-deps chromium firefox webkit$/m,
-  'The PR gate must install Playwright\'s version-matched browsers and Linux dependencies.',
+  /if \[ "\$CACHE_HIT" = "true" \]; then\s+yarn playwright install-deps \$browsers\s+else\s+yarn playwright install --with-deps \$browsers\s+fi/,
+  'The PR gate must run install-deps on cache hit and install --with-deps on cache miss.',
 );
 assert.match(
   prBuild,
-  /^\s+run: yarn test:a11y$/m,
-  'The PR gate must run the canonical accessibility audit.',
+  /if:\s*steps\.scope\.outputs\.cross_browser == 'true'\s+run:\s*yarn test:project-generator:cross-browser/,
+  'The PR gate must gate the cross-browser suite on cross_browser scope.',
 );
+assert.match(
+  prBuild,
+  /key:\s*\$\{\{\s*runner\.os\s*\}\}-\$\{\{\s*runner\.arch\s*\}\}-playwright-\$\{\{\s*steps\.scope\.outputs\.cross_browser\s*\}\}-\$\{\{\s*hashFiles\('yarn\.lock'\)\s*\}\}/,
+  'The Playwright cache key must scope to OS, arch, cross_browser flag, and yarn.lock.',
+);
+assert.doesNotMatch(prBuild, /restore-keys:/, 'The Playwright cache must not accumulate stale revisions via restore-keys.');
+assert.match(prBuild, /^\s+run:.*tests\/e2e\/accessibility\.spec\.js/m, 'The PR gate must run the canonical accessibility audit.');
 assert.match(
   accessibilityAudit,
   /test\.beforeEach[\s\S]*page\.emulateMedia\(\{reducedMotion: 'reduce'\}\)/,
