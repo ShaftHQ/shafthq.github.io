@@ -12,11 +12,22 @@ Native JavaScript alert, confirm, and prompt inspection and dismissal.
 - **Surface:** Web
 - **JavaDoc:** [AlertActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html)
 
+## Public methods
+
+- `acceptAlert()`
+- `dismissAlert()`
+- `getAlertText()`
+- `isAlertPresent()`
+- `typeIntoPromptAlert()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on AlertActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("data:text/html,<script>alert('SHAFT')</script>");
+var message = driver.alert().getAlertText();
+driver.alert().acceptAlert();
+driver.quit();
 ```
 
 ## Related

@@ -1,22 +1,62 @@
 ---
 id: touch-actions
 title: TouchActions — Java 25 API Reference
-description: Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
+description: Appium 11.1.0 tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures.
 keywords: [TouchActions, Mobile & Flutter, Java 25, SHAFT Engine]
 ---
 
 # TouchActions
 
-Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
+Appium 11.1.0 tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures.
 
 - **Surface:** Mobile & Flutter
 - **JavaDoc:** [TouchActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html)
 
+## Public methods
+
+- `activateAppFromBackground()`
+- `activateInjectedImage()`
+- `and()`
+- `assertThat()`
+- `doubleTap()`
+- `hideNativeKeyboard()`
+- `injectMockImage()`
+- `loadAppState()`
+- `loadSessionCapabilities()`
+- `longTap()`
+- `nativeKeyboardKeyPress()`
+- `performDoubleClick()`
+- `performDragAndDrop()`
+- `performLongPress()`
+- `pinchToZoom()`
+- `pullFile()`
+- `pushFile()`
+- `rotate()`
+- `saveAppState()`
+- `saveSessionCapabilities()`
+- `sendAppToBackground()`
+- `swipeByCoordinates()`
+- `swipeByOffset()`
+- `swipeElementIntoView()`
+- `swipeToElement()`
+- `swipeToEndOfView()`
+- `tap()`
+- `tapByCoordinates()`
+- `type()`
+- `verifyThat()`
+- `waitForAbsent()`
+- `waitForVisible()`
+- `waitUntilElementIsNotVisible()`
+- `waitUntilElementIsVisible()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on TouchActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html
+// Precondition: requires an active Appium Android or iOS driver session.
+var driver = new SHAFT.GUI.WebDriver();
+driver.touch().tap(By.id("submit"));
+driver.touch().hideNativeKeyboard();
+driver.quit();
 ```
 
 ## Related

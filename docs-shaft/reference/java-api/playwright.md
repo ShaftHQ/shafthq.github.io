@@ -15,8 +15,10 @@ Playwright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html
+var driver = new SHAFT.GUI.Playwright();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.assertThat().browser().title().contains("Automatest");
+driver.quit();
 ```
 
 ## Related

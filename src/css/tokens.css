@@ -16,7 +16,7 @@ html.plugin-id-shaft[data-theme='dark'],[data-theme='dark'] [data-product='shaft
 .theme-last-updated{color:var(--b-muted)}
 .theme-code-block,.theme-code-block pre{padding-inline-end:3.25rem}
 :is(button,.button,.clean-btn,.tabs__item,.navbar__toggle,.menu__link,summary,.footer__link-item){min-height:2.75rem;min-width:2.75rem}
-[data-theme='dark'] .footer{--ifm-footer-background-color:#06080D;--ifm-footer-color:#C9D6EA;--ifm-footer-link-color:#E2ECFA;--ifm-footer-title-color:#F2F7FF;color:#C9D6EA}
+[data-theme='dark'] .footer{--ifm-footer-background-color:var(--b-void);--ifm-footer-color:var(--b-muted);--ifm-footer-link-color:var(--b-fg);--ifm-footer-title-color:var(--b-fg);color:var(--b-muted)}
 @media (max-width:576px){
 .navbar__inner{gap:.25rem;padding-inline:.5rem;padding-right:.5rem!important}
 .navbar__brand{margin-inline-end:.25rem;min-width:0}

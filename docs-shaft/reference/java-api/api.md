@@ -48,8 +48,9 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.API
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html
+var api = new SHAFT.API("https://httpbin.org");
+api.get("/get").addHeader("Accept", "application/json").setTargetStatusCode(200).executeRequest();
+api.assertThatResponse().extractedJsonValue("$.url").isEqualTo("https://httpbin.org/get");
 ```
 
 ## Related

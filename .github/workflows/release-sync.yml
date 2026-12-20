@@ -17,6 +17,7 @@ jobs:
   sync:
     name: Sync SHAFT release metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -49,7 +50,8 @@ jobs:
           git push -f origin "$branch"
           existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
           if [ -z "$existing" ]; then
+            summary=$(node -e 'const s=JSON.parse(require("node:fs").readFileSync("src/data/project-signals.json","utf8")); console.log(`SHAFT ${s.engineVersion}, Java ${s.javaVersion}, Allure ${s.allureCliVersion ?? "n/a"}, ChaosEngine ${s.chaosVersion}, ChaosTerminal ${s.terminalVersion}`);')
             gh pr create --base master --head "$branch" \
               --title "chore(release): sync SHAFT release metadata" \
-              --body "Automated metadata sync from Maven Central and AutomatestHQ/shaft."
+              --body "Automated metadata sync from Maven Central and AutomatestHQ/shaft (${summary})."
           fi

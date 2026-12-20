@@ -1,22 +1,41 @@
 ---
 id: locator
 title: SHAFT.GUI.Locator — Java 25 API Reference
-description: 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.
+description: 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder returning ShaftLocator.
 keywords: [SHAFT.GUI.Locator, Locators, Java 25, SHAFT Engine]
 ---
 
 # SHAFT.GUI.Locator
 
-3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.
+3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder returning ShaftLocator.
 
 - **Surface:** Locators
-- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html)
+- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/driver/ShaftLocator.html)
+
+## Public methods
+
+- `accessibleName()`
+- `css()`
+- `from()`
+- `role()`
+- `secondaryValue()`
+- `strategy()`
+- `text()`
+- `toBy()`
+- `toPlaywrightLocator()`
+- `toPlaywrightSelector()`
+- `toString()`
+- `value()`
+- `xpath()`
 
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Locator
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html
+var searchBox = SHAFT.GUI.Locator.role("searchbox", "Search");
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().type(searchBox.toBy(), "SHAFT");
+driver.quit();
 ```
 
 ## Related

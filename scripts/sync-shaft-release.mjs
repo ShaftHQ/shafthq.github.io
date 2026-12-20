@@ -83,9 +83,14 @@ export async function planReleaseSync({
     log,
   });
 
+  const resolvedSignals = {
+    ...signals,
+    ...('chaosVersion' in currentSignals ? {chaosVersion: currentSignals.chaosVersion} : {}),
+  };
+
   const nextReleases = {
     ...currentReleases,
-    engineVersion: signals.engineVersion,
+    engineVersion: resolvedSignals.engineVersion,
     javaVersion: resolvedJava,
   };
 
@@ -97,7 +102,7 @@ export async function planReleaseSync({
   }
 
   const beforeSignals = `${JSON.stringify(currentSignals, null, 2)}\n`;
-  const afterSignals = `${JSON.stringify(signals, null, 2)}\n`;
+  const afterSignals = `${JSON.stringify(resolvedSignals, null, 2)}\n`;
   if (beforeSignals !== afterSignals) {
     changedFiles.push({path: 'src/data/project-signals.json', content: afterSignals});
   }
@@ -161,6 +166,9 @@ export async function planReleaseSync({
     if (signals.appiumVersion) {
       afterChaosCore = afterChaosCore.replace(/Appium [\d.]+ \//, `Appium ${signals.appiumVersion} /`);
     }
+    if (signals.allureCliVersion) {
+      afterChaosCore = afterChaosCore.replace(/Allure \d+\.\d+\.\d+\./, `Allure ${signals.allureCliVersion}.`);
+    }
     if (afterChaosCore !== currentChaosCore) {
       changedFiles.push({path: 'shared/chaos-core.mjs', content: afterChaosCore});
     }
@@ -169,7 +177,7 @@ export async function planReleaseSync({
   return {
     changed: changedFiles.length > 0,
     nextReleases,
-    nextSignals: signals,
+    nextSignals: resolvedSignals,
     changedFiles,
   };
 }

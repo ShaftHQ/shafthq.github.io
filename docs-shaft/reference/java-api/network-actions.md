@@ -1,22 +1,44 @@
 ---
 id: network-actions
 title: NetworkActions — Java 25 API Reference
-description: BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.
+description: BiDi request/response mocking, throttling, blocking, HAR capture, and NetworkTransaction assertions.
 keywords: [NetworkActions, Web BiDi, Java 25, SHAFT Engine]
 ---
 
 # NetworkActions
 
-BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.
+BiDi request/response mocking, throttling, blocking, HAR capture, and NetworkTransaction assertions.
 
 - **Surface:** Web BiDi
 - **JavaDoc:** [NetworkActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html)
 
+## Public methods
+
+- `and()`
+- `assertContract()`
+- `block()`
+- `blockUrls()`
+- `capturedTransactions()`
+- `clear()`
+- `intercept()`
+- `interceptRequest()`
+- `mock()`
+- `mockResponse()`
+- `offline()`
+- `online()`
+- `replayContract()`
+- `routeFromHar()`
+- `startContractRecording()`
+- `throttle()`
+- `verifyContract()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on NetworkActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().network().blockUrls("*.analytics.example");
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.quit();
 ```
 
 ## Related

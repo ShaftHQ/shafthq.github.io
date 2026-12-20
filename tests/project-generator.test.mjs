@@ -21,6 +21,7 @@ for (const [label, src] of [
 }
 
 const {
+  buildProjectZipEntries,
   createDefaultConfig,
   DEFAULT_JAVA_VERSION,
   DEFAULT_SHAFT_VERSION,
@@ -229,6 +230,14 @@ assert.notEqual(validateVersion(''), null);
   assert.equal(parsed.properties.retryCount, 2);
   assert.equal(parsed.properties.allureReport, false);
   assert.equal(parsed.properties.shaftDashboard, false);
+
+  assert.equal(parseConfigFromQuery('?grid=0', {...cfg, includeDockerGrid: true}).includeDockerGrid, false);
+  const zipEntries = buildProjectZipEntries({...cfg, artifactId: 'zip-check'}, {
+    ...generateProjectFiles({...cfg, artifactId: 'zip-check'}),
+    'scripts/run.sh': '#!/bin/sh\necho ok\n',
+  });
+  assert.equal(zipEntries.find((e) => e.fullPath === 'zip-check/scripts/run.sh')?.unixPermissions, '100755');
+  assert.equal(zipEntries.find((e) => e.fullPath === 'zip-check/pom.xml')?.unixPermissions, undefined);
 
   const emptyCleared = parseConfigFromQuery(serializeConfigToQuery({
     ...cfg,

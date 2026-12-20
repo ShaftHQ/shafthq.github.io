@@ -13,10 +13,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: project-generator-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compile-smoke:
     name: Maven & Gradle Starter Compile Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -33,6 +38,30 @@ jobs:
           gradle-version: 'current'
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Verify JSZip UNIX exec permissions (100755) on wrapper scripts
+        run: |
+          node --input-type=module <<'SCRIPT'
+          import assert from 'node:assert/strict';
+          import JSZip from 'jszip';
+          import {buildProjectZipEntries, createDefaultConfig, generateProjectFiles} from './shared/project-generator-core.mjs';
+
+          for (const buildSystem of ['maven', 'gradle']) {
+            const cfg = {...createDefaultConfig(), buildSystem, includeWrapper: true, artifactId: `zip-${buildSystem}`};
+            const files = {...generateProjectFiles(cfg), 'scripts/helper.sh': '#!/bin/sh\necho ok\n'};
+            const zip = new JSZip();
+            for (const entry of buildProjectZipEntries(cfg, files)) {
+              zip.file(entry.fullPath, entry.content, entry.unixPermissions ? {unixPermissions: entry.unixPermissions} : undefined);
+            }
+            const buf = await zip.generateAsync({type: 'nodebuffer', platform: 'UNIX'});
+            const loaded = await JSZip.loadAsync(buf);
+            const wrapper = buildSystem === 'maven' ? 'mvnw' : 'gradlew';
+            for (const rel of [wrapper, 'scripts/helper.sh']) {
+              const mode = (loaded.files[`${cfg.artifactId}/${rel}`].unixPermissions ?? 0) & 0o7777;
+              assert.equal(mode, 0o755, `Expected ${cfg.artifactId}/${rel} mode 0755 in UNIX zip, got ${mode.toString(8)}`);
+            }
+          }
+          console.log('Verified JSZip UNIX 100755 permissions on mvnw, gradlew, and .sh via buildProjectZipEntries.');
+          SCRIPT
       - name: Generate and compile representative Maven & Gradle starter projects
         run: |
           node --input-type=module <<'SCRIPT'
