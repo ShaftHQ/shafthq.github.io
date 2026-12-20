@@ -10,7 +10,11 @@ const wcagTags = [
   'wcag22aa',
 ];
 
-const scan = (page) => new AxeBuilder({page}).withTags(wcagTags).analyze();
+const scan = (page, excludeSelectors = []) => {
+  let builder = new AxeBuilder({page}).withTags(wcagTags);
+  for (const selector of excludeSelectors) builder = builder.exclude(selector);
+  return builder.analyze();
+};
 
 test.beforeEach(async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
@@ -323,3 +327,109 @@ for (const theme of ['light', 'dark']) {
     expect(settingsScan.violations, JSON.stringify(settingsScan.violations, null, 2)).toEqual([]);
   });
 }
+
+// Expanded 390x844 mobile touch-target, horizontal-overflow, and WCAG 2.2 AA matrix.
+// #1326 follow-up routes to append when those pages land: '/maturity-assessment', '/try', '/benchmarks'.
+const MOBILE_TOUCH_AUDIT_ROUTES = [
+  '/',
+  '/chaos/install/quickstart',
+  '/shaft/reference/properties/',
+  '/project-generator',
+  '/entity',
+  '/entity/chaos-engine',
+];
+
+test.describe('mobile 390x844 touch-target, overflow, and WCAG 2.2 AA matrix', () => {
+  for (const theme of ['light', 'dark']) {
+    for (const route of MOBILE_TOUCH_AUDIT_ROUTES) {
+      test(`${route} (${theme}, 390x844) has zero overflow, >=44px controls, and no WCAG 2.2 AA violations`, async ({page}) => {
+        await page.setViewportSize({width: 390, height: 844});
+        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+        await page.goto(`${route}?docusaurus-theme=${theme}`);
+        const themeToggle = page.getByRole('button', {name: /Switch between dark and light mode/});
+        for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== theme; click += 1) {
+          if (!(await themeToggle.isVisible())) break;
+          await themeToggle.click();
+        }
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.locator('main, article').first()).toBeVisible();
+        await page.evaluate(async () => {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        await expect.poll(async () => page.evaluate(({expected, allowedColors}) =>
+          document.documentElement.dataset.theme === expected
+          && document.body !== null
+          && allowedColors.includes(getComputedStyle(document.body).color),
+        {expected: theme, allowedColors: expectedBodyColors[theme]})).toBe(true);
+
+        const viewportMetrics = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        expect(
+          viewportMetrics.scrollWidth,
+          `${route} (${theme}) overflows horizontally at 390x844: ${viewportMetrics.scrollWidth} > ${viewportMetrics.innerWidth} + 1`,
+        ).toBeLessThanOrEqual(viewportMetrics.innerWidth + 1);
+
+        // Exceptions: WCAG 2.5.8 inline-prose links inside p/li/td/dd/figcaption,
+        // code-block tokens/copy icons (pre/code/.theme-code-block), and heading .hash-link anchors.
+        // Non-icon text controls enforce height >= 44px; icon-only controls enforce both width and height >= 44px.
+        // Existing ChaosDock >= 44x44 assertions above remain unchanged.
+        const undersizedControls = await page.evaluate(() => {
+          const isVisuallyHidden = (style, rect) => {
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return true;
+            if (rect.width === 0 || rect.height === 0) return true;
+            if (rect.width <= 1 && rect.height <= 1 && style.overflow === 'hidden') return true;
+            if (style.clip === 'rect(0px, 0px, 0px, 0px)' || style.clipPath === 'inset(50%)') return true;
+            if (rect.bottom <= 0 || rect.right <= 0 || rect.left >= window.innerWidth) return true;
+            return false;
+          };
+          const failures = [];
+          for (const el of document.querySelectorAll('button, a[href], input, select, summary')) {
+            if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
+            if (el.tagName === 'INPUT' && el.type === 'hidden') continue;
+            if (el.closest('[hidden], [aria-hidden="true"], .docusaurus-mermaid-container')) continue;
+            if (el.closest('pre, code, .theme-code-block')) continue;
+            if (el.tagName === 'A' && (el.classList.contains('hash-link') || el.closest('p, li, td, dd, figcaption'))) continue;
+            if (el.classList.contains('sr-only') || el.classList.contains('visually-hidden')) continue;
+            const hitTarget =
+              el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio') && el.closest('label')
+                ? el.closest('label')
+                : el;
+            const style = getComputedStyle(hitTarget);
+            const rect = hitTarget.getBoundingClientRect();
+            if (hitTarget.getClientRects().length === 0 || isVisuallyHidden(style, rect)) continue;
+            const visibleText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            const isIconOnly = el.tagName !== 'INPUT' && el.tagName !== 'SELECT' && visibleText === '' && Boolean(el.querySelector('svg'));
+            if (rect.height < 44 || (isIconOnly && rect.width < 44)) {
+              const label = (
+                el.getAttribute('aria-label') ||
+                visibleText ||
+                el.getAttribute('name') ||
+                el.getAttribute('placeholder') ||
+                ''
+              ).slice(0, 60);
+              failures.push({
+                tag: el.tagName.toLowerCase(),
+                className: typeof el.className === 'string' ? el.className.slice(0, 60) : '',
+                label,
+                isIconOnly,
+                width: Math.round(rect.width * 10) / 10,
+                height: Math.round(rect.height * 10) / 10,
+              });
+            }
+          }
+          return failures;
+        });
+        expect(undersizedControls, JSON.stringify(undersizedControls, null, 2)).toEqual([]);
+
+        // Mermaid SVG output is third-party layout; its labels are audited by design review.
+        const {violations} = await scan(page, ['.docusaurus-mermaid-container']);
+        expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+      });
+    }
+  }
+});
+
+module.exports = {MOBILE_TOUCH_AUDIT_ROUTES};

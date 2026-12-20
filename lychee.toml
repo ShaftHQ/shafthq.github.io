@@ -17,10 +17,15 @@ max_cache_age = "3d"
 include_mail = false
 exclude_all_private = true
 exclude = [
-  # Local and placeholder hosts used in examples.
-  '^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)',
-  '^https?://([a-z0-9-]+\.)*example\.(com|org|net)',
-  '^https?://your-',
+  # Local and placeholder hosts used in code/config examples.
+  '^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)(:|/|$)',
+  '^https?://([a-z0-9-]+\.)*example\.(com|org|net)(:|/|$)',
+  # Placeholder hostnames in docs-shaft (Jira URL and remote MCP endpoint examples).
+  '^https?://your-(?:jira-instance\.atlassian\.net|shaft-mcp\.example)(?:/|$)',
+  # Placeholder values in src/data/properties-catalog.json (executionAddress, mobile app, base URL format).
+  '^https?://host:port(?:/|$)',
+  '^https?://myapp\.com/app\.ipa$',
+  '^https?:///?(?:\{\})?$',
   # Hosts that reject automated clients or need auth; verified manually.
   '^https://(www\.)?linkedin\.com/',
   '^https://(www\.)?(twitter|x)\.com/',
@@ -28,8 +33,10 @@ exclude = [
   '^https://medium\.com/',
   '^https://(www\.)?reddit\.com/',
   # The site itself (including relative links resolved against base_url):
-  # internal links and anchors are checked by the Docusaurus build.
+  # internal links/anchors are enforced by the Docusaurus build and generated
+  # llms.txt / docs_map.md links by scripts/a11y-sitewide.mjs --check-index-links.
   '^https://docs\.automatest\.org(/|$)',
+  # Legacy GitHub Pages domain kept in historical release notes and archive docs.
   '^https://shafthq\.github\.io(/|$)',
   # POST-only Worker API routes return HTTP 405 on GET/HEAD link checks.
   '^https://shaft-engine\.mohab-mohieeldeen\.workers\.dev/api/(llm-proxy|chaos-chat|gemini-proxy)(?:$|[?#])',

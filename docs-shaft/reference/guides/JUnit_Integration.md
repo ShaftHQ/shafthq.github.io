@@ -2,30 +2,51 @@
 id: JUnit_Integration
 title: JUnit Integration
 sidebar_label: JUnit Integration
-description: "Run SHAFT Engine tests with JUnit — set up test classes with @BeforeEach, @AfterEach, @Test, and @Order annotations alongside the SHAFT WebDriver."
-keywords: [SHAFT, JUnit, JUnit Jupiter, test setup, BeforeEach, AfterEach, TestMethodOrder, integration]
+description: "Run SHAFT Engine tests with JUnit 6 (Jupiter): set up test classes with @BeforeEach, @AfterEach, @Test, and @Order annotations alongside the SHAFT WebDriver."
+keywords: [SHAFT, JUnit, JUnit 6, JUnit Jupiter, test setup, BeforeEach, AfterEach, TestMethodOrder, integration]
 tags: [getting-started, junit, test-setup]
 ---
 
-SHAFT Engine supports **JUnit (Jupiter)** as a first-class test runner alongside TestNG. All SHAFT APIs, reporting, and properties configuration work identically regardless of which test framework you choose.
+SHAFT Engine supports **JUnit 6 (Jupiter)** as a first-class test runner alongside TestNG. All SHAFT APIs, reporting, and properties configuration work identically regardless of which test framework you choose.
 
 ---
 
 ## Maven Dependency
 
-Add the JUnit Jupiter engine to your `pom.xml`:
+Import `io.github.shafthq:shaft-bom` in `<dependencyManagement>` and omit `<version>` on SHAFT and JUnit dependencies. `shaft-bom` inherits `org.junit:junit-bom` (`6.1.3`) from `shaft-parent`, so Maven aligns JUnit 6 automatically:
 
 ```xml title="pom.xml"
-<dependency>
-    <groupId>org.junit.jupiter</groupId>
-    <artifactId>junit-jupiter</artifactId>
-    <version>5.10.2</version>
-    <scope>test</scope>
-</dependency>
+<properties>
+    <shaft.version>10.4.20261217</shaft.version>
+</properties>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.shafthq</groupId>
+            <artifactId>shaft-bom</artifactId>
+            <version>${shaft.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>io.github.shafthq</groupId>
+        <artifactId>shaft-engine</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
 ```
 
 :::info
-SHAFT Engine's `pom.xml` may already include JUnit transitively. Check your dependency tree with `mvn dependency:tree` before adding it manually.
+`shaft-engine` already brings JUnit 6 (`org.junit.jupiter:junit-jupiter` and `org.junit.platform:junit-platform-launcher`, aligned at `6.1.3` via `shaft-parent`) transitively. Check your dependency tree with `mvn dependency:tree` before adding an explicit JUnit dependency, and avoid pinning an older JUnit version.
 :::
 
 ---
@@ -120,9 +141,9 @@ public class WebTestJUnit {
 
 ---
 
-## JUnit vs TestNG Comparison
+## JUnit 6 vs TestNG Comparison
 
-| Feature | JUnit | TestNG |
+| Feature | JUnit 6 | TestNG |
 |---|---|---|
 | Setup annotation | `@BeforeEach` | `@BeforeMethod` |
 | Teardown annotation | `@AfterEach` | `@AfterMethod` |

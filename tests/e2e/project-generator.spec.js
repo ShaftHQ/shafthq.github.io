@@ -23,7 +23,7 @@ test('studio loads 100% offline, restores URL params, updates live preview, and 
     await expect(docsLinks.nth(i)).toHaveAttribute('href', /^\/shaft\//);
     expect(await docsLinks.nth(i).getAttribute('target')).toBeNull();
   }
-  await expect(page.getByRole('radio', {name: 'JUnit 5'})).toBeChecked();
+  await expect(page.getByRole('radio', {name: 'JUnit 6'})).toBeChecked();
   await expect(page.getByRole('radio', {name: /Gradle/})).toBeChecked();
 
   const fileTree = page.getByRole('navigation', {name: 'Generated project files'});

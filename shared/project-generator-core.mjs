@@ -188,7 +188,7 @@ export const STARTER_PRESETS = [
   {
     id: 'full-stack-gradle',
     title: 'Full-Stack Gradle Kotlin DSL',
-    description: 'JUnit 5 + Gradle Kotlin DSL for Web, API, Accessibility & Visual',
+    description: 'JUnit 6 + Gradle Kotlin DSL for Web, API, Accessibility & Visual',
     patch: {
       runner: 'junit',
       buildSystem: 'gradle',
@@ -470,6 +470,14 @@ function renderTestngXml(config) {
     </test>
 </suite>
 `;
+}
+
+function renderJunitPlatformProperties() {
+  return [
+    '# Enable automatic detection of SHAFT JUnit Jupiter extension via ServiceLoader',
+    'junit.jupiter.extensions.autodetection.enabled=true',
+    '',
+  ].join('\n');
 }
 
 function surfaceTestMethod(surface, runner, exampleLevel, baseUrl) {
@@ -931,7 +939,7 @@ Generated with [SHAFT Project Generator](https://docs.automatest.org/project-gen
 
 ## Configuration
 - **Build System:** ${config.buildSystem === 'maven' ? 'Maven' : 'Gradle (Kotlin DSL)'}
-- **Runner:** ${config.runner.toUpperCase()}
+- **Runner:** ${config.runner === 'junit' ? 'JUnit 6' : config.runner.toUpperCase()}
 - **Surfaces:** ${config.surfaces.join(', ')}
 - **Modules:** ${config.modules.length ? config.modules.join(', ') : 'Core shaft-engine'}
 
@@ -967,6 +975,8 @@ export function generateProjectFiles(rawConfig) {
 
   if (config.runner === 'testng' || config.runner === 'cucumber') {
     files['src/test/resources/testng.xml'] = renderTestngXml(config);
+  } else if (config.runner === 'junit') {
+    files['src/test/resources/junit-platform.properties'] = renderJunitPlatformProperties();
   }
 
   Object.assign(files, renderStarterTests(config));
