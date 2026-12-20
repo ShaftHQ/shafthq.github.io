@@ -19,16 +19,18 @@ Commands and flags in this guide are tagged **Shipped** when present in the loca
 
 | Platform | Capture & input backend | HUD capture-exclusion mechanism | Operator takeover & isolation |
 | :--- | :--- | :--- | :--- |
-| Linux X11 | `MIT-SHM` + `XComposite` | Excluded compositor window or border-only overlay outside capture region | `Ctrl+Alt+Shift+C` (`USER_TAKEOVER_EPOCH_REVOKED`) |
+| Linux X11 | `MIT-SHM` + `XComposite` (**Planned**, [#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) | Excluded compositor window or border-only overlay outside capture region (**Planned**) | `Ctrl+Alt+Shift+C` (`USER_TAKEOVER_EPOCH_REVOKED`) |
 | Linux Wayland | `ScreenCast` + `RemoteDesktop` Portal + `libei` | Portal stream omits excluded client surfaces; `0600` `restore_token` | `ChaosTerminal` hardware confirm; `systemd --user` preserved |
-| macOS 14+ | `ScreenCaptureKit` + `AXUIElement` | `SCContentFilter` excluding the HUD window ID | `Allow sudo` off by default; `LaunchAgents` isolated |
-| Windows 10/11 | WGC / DXGI + `UIA` | `WDA_EXCLUDEFROMCAPTURE` window display affinity | `PerMonitorV2` scaling, UIPI boundary check, RDP/OSK takeover |
+| macOS 14+ | `ScreenCaptureKit` + `AXUIElement` (**Planned**, [#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) | `SCContentFilter` excluding the HUD window ID (**Planned**) | `Allow sudo` off by default; `LaunchAgents` isolated |
+| Windows 10/11 | WGC / DXGI + `UIA` (**Planned** capture path, [#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) | `WDA_EXCLUDEFROMCAPTURE` window display affinity (**Planned**) | `PerMonitorV2` scaling, UIPI boundary check, RDP/OSK takeover |
 | Android 12-17+ | Shizuku `uid 2000` `VirtualDisplay` + hybrid `AccessibilityService` | Display-0 click-through `ChaosGuideOverlayManager` HUD | `OwnerPolicy` `blocked_packages` + Quick Settings pause epoch |
 | iOS | WebDriverAgent (`WDA`) Companion (`desktop-agent/ios_companion.py`) | Companion viewport frame outside host desktop capture | Explicit WDA session pairing and epoch cancellation |
 
 ## OS setup and verification runbooks
 
 ### Linux X11 (`MIT-SHM` and `XComposite`)
+
+These capture steps are **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). The shipped HUD check is the amber border and takeover chord below.
 
 1. Confirm both X11 extensions are active before enrolling a desktop node:
 
@@ -70,6 +72,8 @@ Hardware-confirmed Wayland session handoff cues between `ChaosControl` and `Chao
 
 ### macOS 14+ (`ScreenCaptureKit` TCC and `SCContentFilter`)
 
+`ScreenCaptureKit` capture and `SCContentFilter` HUD exclusion are **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Do not treat the grants below as a shipped operator procedure.
+
 1. Open **System Settings > Privacy & Security** and grant permissions only to the daemon runtime host:
    - **Screen & System Audio Recording** for `ScreenCaptureKit` frame capture.
    - **Accessibility** for `AXUIElement` background inspection and actions.
@@ -84,6 +88,8 @@ java -jar ~/chaos-terminal-bin/chaos-terminal-daemon.jar --doctor --offline
 4. Re-check macOS TCC after major OS upgrades or runtime binary replacements, because ad-hoc signature changes revoke `ScreenCaptureKit` grants.
 
 ### Windows 10/11 (`WDA_EXCLUDEFROMCAPTURE`, mixed-DPI, UIPI, and RDP/OSK)
+
+`WDA_EXCLUDEFROMCAPTURE` HUD exclusion is **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). The UIPI, RDP, and OSK checks below are operator safety limits, not a shipped capture backend.
 
 1. Apply `WDA_EXCLUDEFROMCAPTURE` (`SetWindowDisplayAffinity`) to the local Guide HUD window handle so Windows capture APIs omit the overlay without hiding it from the operator. Verify by capturing a single frame and confirming the HUD border does not appear in the image passed to OCR or VLM inspection.
 2. Enable `PerMonitorV2` DPI awareness for the desktop agent process when mixing monitors (for example `100%` external + `150%` laptop display). Confirm normalized click coordinates map to the target monitor's physical pixel rect rather than the primary monitor scale.

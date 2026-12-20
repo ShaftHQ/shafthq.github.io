@@ -31,7 +31,7 @@
     <text x="52" y="328" fill="#3A4556" font-size="13" font-weight="500">Semantic locators and</text>
     <text x="52" y="348" fill="#3A4556" font-size="13" font-weight="500">accessibility nodes</text>
     <rect x="340" y="244" width="280" height="140" rx="12" fill="#FFFFFF" stroke="#2F7DFF" stroke-width="2"/>
-    <text x="360" y="276" fill="#2F7DFF" font-size="13" font-weight="700">Tier 2</text>
+    <text x="360" y="276" fill="#0B6BCB" font-size="13" font-weight="700">Tier 2</text>
     <text x="360" y="302" fill="#10141C" font-size="16" font-weight="700">OculiX 4.0 / Tess4J</text>
     <text x="360" y="328" fill="#3A4556" font-size="13" font-weight="500">Deterministic OCR when</text>
     <text x="360" y="348" fill="#3A4556" font-size="13" font-weight="500">pixels are the only signal</text>

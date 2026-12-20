@@ -57,10 +57,10 @@ Use the ChaosControl runbooks for step-by-step setup and troubleshooting command
 
 | OS | Key API / permission requirement | Full runbook |
 | :--- | :--- | :--- |
-| Linux X11 | `MIT-SHM` + `XComposite` extensions | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Linux X11 | `MIT-SHM` + `XComposite` extensions (**Planned**, chaos-control#79) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
 | Linux Wayland | `ScreenCast` + `RemoteDesktop` Portal, `libei`, `0600` `restore_token`, `ChaosTerminal` confirm | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| macOS 14+ | `ScreenCaptureKit` TCC grant + `SCContentFilter` HUD exclusion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| Windows 10/11 | `WDA_EXCLUDEFROMCAPTURE`, `PerMonitorV2` mixed-DPI, UIPI check, RDP/OSK takeover | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| macOS 14+ | `ScreenCaptureKit` TCC grant + `SCContentFilter` HUD exclusion (**Planned**, chaos-control#79) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Windows 10/11 | `WDA_EXCLUDEFROMCAPTURE` (**Planned**, chaos-control#79), `PerMonitorV2` mixed-DPI, UIPI check, RDP/OSK takeover | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
 | Android / iOS | Shizuku Display-0 (`VirtualDisplay` + `OwnerPolicy`) or `WDA` Companion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
 
 ## Related
