@@ -195,7 +195,7 @@ assert.notEqual(validateVersion(''), null);
       ...createDefaultConfig().properties,
       targetBrowser: 'firefox',
       headless: false,
-      executionAddress: 'dockerGrid',
+      executionAddress: 'dockerized',
       baseUrl: 'https://staging.example.org/app',
       parallelMode: 'METHODS',
       threadCount: 4,
@@ -217,7 +217,12 @@ assert.notEqual(validateVersion(''), null);
   assert.equal(parsed.includeDependabot, false);
   assert.equal(parsed.properties.targetBrowser, 'firefox');
   assert.equal(parsed.properties.headless, false);
-  assert.equal(parsed.properties.executionAddress, 'dockerGrid');
+  assert.equal(parsed.properties.executionAddress, 'dockerized');
+  assert.equal(parseConfigFromQuery('?exec=dockerGrid').properties.executionAddress, 'dockerized');
+  const dockerizedFiles = generateProjectFiles(parsed);
+  assert.ok(dockerizedFiles['src/main/resources/properties/custom.properties'].includes('executionAddress=dockerized'));
+  assert.deepEqual(parseConfigFromQuery('?surfaces=').surfaces, ['web']);
+  assert.deepEqual(parseConfigFromQuery('?surfaces=invalid').surfaces, ['web']);
   assert.equal(parsed.properties.baseUrl, 'https://staging.example.org/app');
   assert.equal(parsed.properties.parallelMode, 'METHODS');
   assert.equal(parsed.properties.threadCount, 4);

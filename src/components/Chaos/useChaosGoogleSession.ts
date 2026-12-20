@@ -110,7 +110,7 @@ const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
 const AUTH_FETCH_TIMEOUT_MS = 15_000;
-const FIRST_TOKEN_TIMEOUT_MS = 30_000;
+const FIRST_TOKEN_TIMEOUT_MS = 40_000;
 const STREAM_INACTIVITY_TIMEOUT_MS = 30_000;
 const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';
 const DEFAULT_GEMINI_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy';
@@ -537,8 +537,10 @@ export function useChaosGoogleSession(opts: {
       return;
     }
     setAuthBusy(true);
+    const seq = ++discoverySeqRef.current;
     try {
       await ensureGisScript();
+      if (discoverySeqRef.current !== seq) return;
       const oauth2 = window.google?.accounts?.oauth2;
       if (!oauth2?.initTokenClient) throw new Error('Google Identity Services OAuth client is unavailable.');
       oauth2
@@ -546,10 +548,12 @@ export function useChaosGoogleSession(opts: {
           client_id: effectiveClientId,
           scope: IDENTITY_ONLY_SCOPES,
           error_callback: (err) => {
+            if (discoverySeqRef.current !== seq) return;
             setAuthBusy(false);
             setAuthError(`Google Sign-In cancelled or blocked (${err?.type || err?.message || 'popup_closed'}).`);
           },
           callback: async (resp: GoogleTokenResponse) => {
+            if (discoverySeqRef.current !== seq) return;
             if (resp.error || !resp.access_token) {
               setAuthBusy(false);
               setAuthError(resp.error_description || resp.error || 'Google authentication failed.');
@@ -557,7 +561,6 @@ export function useChaosGoogleSession(opts: {
             }
             const token = resp.access_token;
             const expiresAt = Date.now() + Math.max(60, Number(resp.expires_in) || 3600) * 1000;
-            const seq = ++discoverySeqRef.current;
             let email = 'Google Account';
             try {
               const uRes = await fetchJsonWithAbortTimeout(GOOGLE_USERINFO_URL, {
@@ -588,6 +591,7 @@ export function useChaosGoogleSession(opts: {
         })
         .requestAccessToken({ prompt: 'select_account' });
     } catch (err) {
+      if (discoverySeqRef.current !== seq) return;
       setAuthBusy(false);
       setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
     }
@@ -610,6 +614,11 @@ export function useChaosGoogleSession(opts: {
       if (discoverySeqRef.current !== seq) return;
       setAuthBusy(false);
       if (models.length > 0) {
+        abortRef.current?.abort();
+        abortRef.current = null;
+        inFlightRef.current = false;
+        setSending(false);
+        setStatus('');
         setVolatileKeys((prev) => ({ ...prev, [targetProv]: trimmed }));
         setApiKeyDraft('');
         if (targetProv === 'gemini') {
@@ -771,6 +780,19 @@ export function useChaosGoogleSession(opts: {
       const priorHistory = buildChaosHistory(turns, 8);
       const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
       const activeProvider = provider;
+      const useProxy = activeProvider !== 'gemini' || authMode === 'oauth';
+      const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
+      const preTokenDeadline = Date.now() + FIRST_TOKEN_TIMEOUT_MS;
+      const extendPreTokenWatchdog = () => {
+        const remainingMs = preTokenDeadline - Date.now();
+        if (remainingMs <= 0) {
+          timedOut = true;
+          controller.abort(new Error('Request timed out waiting for model stream. Please retry.'));
+          return false;
+        }
+        resetWatchdog(Math.min(FIRST_TOKEN_TIMEOUT_MS, remainingMs));
+        return true;
+      };
 
       try {
         setTurns((prev) => [
@@ -779,39 +801,42 @@ export function useChaosGoogleSession(opts: {
           { role: 'model', text: '', sources: [], model: selectedModel, provider: activeProvider },
         ]);
         setSending(true);
-        setStatus('Retrieving verified docs...');
         resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
 
-        if (!cachedChunks) {
-          const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
-          if (!isCurrent()) return false;
-          if (!idxRes.ok) throw new Error(`Unable to load docs index (HTTP ${idxRes.status}).`);
-          const parsed = await idxRes.json();
-          if (!isCurrent()) return false;
-          const chunks = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed?.chunks)
-              ? parsed.chunks
-              : null;
-          if (!chunks) throw new Error('Invalid docs index payload.');
-          cachedChunks = chunks;
+        let sources: Array<SourceItem & { text: string }> = [];
+        let activeSources: SourceItem[] = [];
+        if (!useProxy) {
+          setStatus('Retrieving verified docs...');
+          if (!cachedChunks) {
+            const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
+            if (!isCurrent()) return false;
+            if (!idxRes.ok) throw new Error(`Unable to load docs index (HTTP ${idxRes.status}).`);
+            const parsed = await idxRes.json();
+            if (!isCurrent()) return false;
+            const chunks = Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed?.chunks)
+                ? parsed.chunks
+                : null;
+            if (!chunks) throw new Error('Invalid docs index payload.');
+            cachedChunks = chunks;
+          }
+          sources = retrieveChaosEvidence(cachedChunks, {
+            message: trimmed,
+            currentRoute: pathname,
+            productScope: scope,
+          }) as Array<SourceItem & { text: string }>;
+          activeSources = sources.map(({ text, ...meta }) => ({
+            ...meta,
+            excerpt: String(text || '').slice(0, 220),
+          }));
         }
-        const sources = retrieveChaosEvidence(cachedChunks, {
-          message: trimmed,
-          currentRoute: pathname,
-          productScope: scope,
-        }) as Array<SourceItem & { text: string }>;
-        let activeSources: SourceItem[] = sources.map(({ text, ...meta }) => ({
-          ...meta,
-          excerpt: String(text || '').slice(0, 220),
-        }));
 
         const modelLabel = activeMeta?.displayName || selectedModel;
         setStatus(`Synthesizing with ${modelLabel}...`);
 
-        if (activeProvider !== 'gemini' || authMode === 'oauth') {
-          const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
-          resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
+        if (useProxy) {
+          extendPreTokenWatchdog();
           const proxyRes = await fetch(useSharedGemini ? effectiveGeminiProxyUrl : effectiveProxyUrl, {
             method: 'POST',
             headers: {
@@ -893,8 +918,10 @@ export function useChaosGoogleSession(opts: {
               const parsed = JSON.parse(jsonStr);
               if (currentEvent === 'sources' && Array.isArray(parsed?.sources) && parsed.sources.length > 0) {
                 activeSources = parsed.sources;
+                if (!emittedText && !streamDone) extendPreTokenWatchdog();
               } else if (currentEvent === 'status' && parsed?.phase === 'reasoning') {
                 setStatus(`Reasoning (${modelLabel})...`);
+                if (!emittedText && !streamDone) extendPreTokenWatchdog();
               } else if (currentEvent === 'error' && parsed?.error) {
                 streamErr = String(parsed.error);
               } else if ((currentEvent === 'delta' || !currentEvent) && typeof parsed?.text === 'string' && parsed.text) {
@@ -984,7 +1011,7 @@ export function useChaosGoogleSession(opts: {
         const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`;
 
         let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
-        resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
+        if (!extendPreTokenWatchdog()) throw new Error('Request timed out waiting for model stream. Please retry.');
         let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
         if (!isCurrent()) return false;
 
@@ -1002,7 +1029,7 @@ export function useChaosGoogleSession(opts: {
               stripThinking: true,
               inlineSystemPrompt: /systemInstruction|Developer instruction/i.test(errText),
             });
-            resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
+            if (!extendPreTokenWatchdog()) throw new Error('Request timed out waiting for model stream. Please retry.');
             res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
             if (!isCurrent()) return false;
           }
@@ -1050,7 +1077,10 @@ export function useChaosGoogleSession(opts: {
               finishReason = parsed.promptFeedback.blockReason;
             }
             const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
-            if (sawThought && !visibleText) setStatus(`Reasoning (${modelLabel})...`);
+            if (sawThought && !visibleText) {
+              setStatus(`Reasoning (${modelLabel})...`);
+              if (!emittedText && !streamDone) extendPreTokenWatchdog();
+            }
             if (visibleText && (emittedText || visibleText.trim().length > 0)) {
               emittedText = true;
               if (!streamDone) resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);

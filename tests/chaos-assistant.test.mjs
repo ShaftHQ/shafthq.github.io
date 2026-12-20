@@ -224,8 +224,8 @@ test('SHARED_FREE_TIER_GEMINI_MODELS defaults to gemini-4-hydrogen and excludes 
   assert.deepEqual(SHARED_FREE_TIER_GEMINI_MODELS, [
     'gemini-4-hydrogen',
     'gemini-3.8-flash',
-    'gemini-3.6-flash',
     'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
     'gemini-3.1-flash-lite',
   ]);
   for (const forbidden of ['gemini-4-neon', 'gemini-4-carbon', 'gemini-2.5-flash']) {
@@ -281,8 +281,26 @@ test('buildSharedGeminiCandidatePayload adapts thinkingConfig and maxOutputToken
     sources: [],
   });
   assert.equal(fallback.model, 'gemini-3.8-flash');
-  assert.equal(fallback.body.generationConfig.thinkingConfig, undefined);
+  assert.deepEqual(fallback.body.generationConfig.thinkingConfig, { thinkingLevel: 'low' });
   assert.equal(fallback.body.generationConfig.maxOutputTokens, 16384);
+
+  const liteFallback = buildSharedGeminiCandidatePayload({
+    modelId: 'gemini-3.5-flash-lite',
+    request: req,
+    sources: [],
+  });
+  assert.equal(liteFallback.model, 'gemini-3.5-flash-lite');
+  assert.deepEqual(liteFallback.body.generationConfig.thinkingConfig, { thinkingLevel: 'minimal' });
+  assert.equal(liteFallback.body.generationConfig.maxOutputTokens, 16384);
+
+  const strippedFallback = buildSharedGeminiCandidatePayload({
+    modelId: 'gemini-3.5-flash-lite',
+    request: req,
+    sources: [],
+    stripThinking: true,
+  });
+  assert.equal(strippedFallback.body.generationConfig.thinkingConfig, undefined);
+  assert.equal(strippedFallback.body.generationConfig.maxOutputTokens, 16384);
 });
 
 test('strips Gemini 4 part.thought === true from forwarded SSE answer deltas', () => {

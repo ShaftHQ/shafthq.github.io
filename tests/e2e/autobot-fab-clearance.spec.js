@@ -190,6 +190,20 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
       capturedUrls.push(route.request().url());
       capturedHeaders.push(route.request().headers());
       const sse = [
+        'event: sources',
+        'data: ' + JSON.stringify({
+          model: 'gemini-2.5-flash',
+          sources: [{
+            ref: 'S1',
+            product: 'chaosengine',
+            title: 'Quickstart',
+            heading: 'Install',
+            url: '/chaos/install/quickstart',
+            mdUrl: '/md/chaos/install/quickstart.md',
+            excerpt: 'Install ChaosEngine with install.sh.',
+          }],
+        }),
+        '',
         'event: status',
         'data: {"phase":"reasoning"}',
         '',
@@ -250,7 +264,8 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
 
     await dialog.getByRole('button', {name: 'Copy as Agent Prompt'}).click();
     await expect(dialog.getByRole('button', {name: 'Copied'})).toBeVisible();
-    await expect(dialog.getByText('Copied agent prompt to clipboard.')).toBeAttached();
+    const liveStatus = dialog.getByRole('status').filter({hasText: 'Copied agent prompt to clipboard.'});
+    await expect(liveStatus).toHaveAttribute('aria-live', 'polite');
 
     expect(capturedUrls[0]).toContain('/api/gemini-proxy');
     for (const h of capturedHeaders) {
@@ -382,6 +397,21 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
         return;
       }
       const sse = [
+        'event: sources',
+        'data: ' + JSON.stringify({
+          provider: 'grok',
+          model: body.modelId,
+          sources: [{
+            ref: 'S1',
+            product: 'chaosengine',
+            title: 'Doctor',
+            heading: 'CLI',
+            url: '/chaos/reference/installer-cli',
+            mdUrl: '/md/chaos/reference/installer-cli.md',
+            excerpt: 'Run python3 .chaos-engine/install.py doctor.',
+          }],
+        }),
+        '',
         'event: status',
         'data: {"phase":"reasoning"}',
         '',
@@ -1035,7 +1065,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     });
   }
 
-  test('ChaosDock suppresses hollow pre-token card and references, offers Stop button, and aborts stalled streams at 30s (#1291, #1311)', async ({page}) => {
+  test('ChaosDock suppresses hollow pre-token card and references, offers Stop button, and aborts stalled streams at 40s (#1291, #1311)', async ({page}) => {
     let releaseInflightStream;
     const inflightGate = new Promise((resolve) => {
       releaseInflightStream = resolve;
@@ -1082,7 +1112,28 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
         await route.fulfill({
           status: 200,
           contentType: 'text/event-stream; charset=utf-8',
-          body: 'event: delta\ndata: {"text":"Install via [S1]."}\n\nevent: done\ndata: {"model":"gemini-4-hydrogen"}\n\n',
+          body: [
+            'event: sources',
+            'data: ' + JSON.stringify({
+              model: 'gemini-4-hydrogen',
+              sources: [{
+                ref: 'S1',
+                product: 'chaosengine',
+                title: 'Quickstart',
+                heading: 'Unix Install',
+                url: '/chaos/install/quickstart#unix',
+                mdUrl: '/md/chaos/install/quickstart.md',
+                excerpt: 'Run install.sh on Unix.',
+              }],
+            }),
+            '',
+            'event: delta',
+            'data: {"text":"Install via [S1]."}',
+            '',
+            'event: done',
+            'data: {"model":"gemini-4-hydrogen"}',
+            '',
+          ].join('\n'),
         });
         return;
       }
@@ -1154,16 +1205,16 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog.getByText(/Gemini request failed: Internal upstream error/)).toBeVisible();
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
 
-    // 5. Client 30_000 ms stream inactivity watchdog surfaces clear timeout error with zero references
+    // 5. Client 40_000 ms pre-token watchdog surfaces clear timeout error with zero references
     await page.clock.install();
     await page.unroute('**/api/gemini-proxy');
     await page.route('**/api/gemini-proxy', async () => {
-      // Intentionally leave request pending indefinitely to trigger 30s watchdog
+      // Intentionally leave request pending indefinitely to trigger 40s watchdog
     });
     await textarea.fill('How do I install ChaosEngine?');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
-    await page.clock.runFor(30_100);
+    await page.clock.runFor(40_100);
     await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toBeVisible();
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
   });
@@ -1248,8 +1299,19 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     });
   }
 
-  test('non-text SSE events do not reset 30s watchdog on proxy or direct Gemini BYOK paths (#1311)', async ({page}) => {
+  test('proxy mode skips /chaos-index.json and bounded 40s pre-token watchdog caps reasoning on proxy and BYOK paths (#1311)', async ({page}) => {
     await installWatchdogSseMocks(page);
+    await page.addInitScript(() => {
+      window.__chaosIndexFetchCount = 0;
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (url.includes('/chaos-index.json')) {
+          window.__chaosIndexFetchCount += 1;
+        }
+        return origFetch(input, init);
+      };
+    });
     await page.setViewportSize({width: 390, height: 844});
     await page.clock.install();
     await page.goto('/');
@@ -1257,24 +1319,26 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     const dialog = page.getByRole('dialog', {name: /Chaos/});
     const textarea = dialog.getByPlaceholder('Ask Chaos anything...');
 
-    // Proxy path: sources, status: reasoning, keepalive, and whitespace-only delta must NOT reset 30s timeout
+    // Proxy path: skips /chaos-index.json; sources & status: reasoning keep status live up to total 40s pre-token cap
     await textarea.fill('Proxy watchdog check');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/Synthesizing with Chaos Shared/)).toBeVisible();
-    await page.clock.runFor(10_000);
+    expect(await page.evaluate(() => window.__chaosIndexFetchCount)).toBe(0);
+    await page.clock.runFor(15_000);
     await page.evaluate(() => {
       window.__pushSseChunk('event: sources\ndata: {"sources":[{"ref":"S1","product":"chaosengine","title":"Q","heading":"H","url":"/chaos","mdUrl":"/md/chaos.md"}]}\n\n');
       window.__pushSseChunk('event: status\ndata: {"phase":"reasoning"}\n\n');
     });
     await expect(dialog.getByText(/Reasoning \(Chaos Shared/)).toBeVisible();
-    await page.clock.runFor(10_000);
+    await page.clock.runFor(15_000);
     await page.evaluate(() => {
       window.__pushSseChunk(': keepalive\n\nevent: delta\ndata: {"text":"   "}\n\n');
     });
-    await page.clock.runFor(10_100);
+    await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toHaveCount(0);
+    await page.clock.runFor(10_500);
     await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toHaveCount(1);
 
-    // Direct Gemini BYOK path: thought-only and whitespace-only deltas must NOT reset 30s timeout
+    // Direct Gemini BYOK path: thought-only and whitespace-only deltas are capped at total 40s pre-token timeout
     await dialog.getByRole('button', {name: 'Chaos settings'}).click();
     await dialog.locator('summary', {hasText: 'Use personal AI Studio key'}).click();
     await dialog.getByPlaceholder('AIza...').fill('AIzaTestByokKey12345');
@@ -1284,16 +1348,17 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await textarea.fill('BYOK watchdog check');
     await dialog.getByRole('button', {name: 'Send'}).click();
     await expect(dialog.getByText(/Synthesizing with Gemini 2\.5 Flash/)).toBeVisible();
-    await page.clock.runFor(10_000);
+    await page.clock.runFor(15_000);
     await page.evaluate(() => {
       window.__pushSseChunk('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"thinking..."}]}}]}\n\n');
     });
     await expect(dialog.getByText(/Reasoning \(Gemini 2\.5 Flash/)).toBeVisible();
-    await page.clock.runFor(10_000);
+    await page.clock.runFor(15_000);
     await page.evaluate(() => {
       window.__pushSseChunk(': keepalive\n\ndata: {"candidates":[{"content":{"parts":[{"text":"   "}]}}]}\n\n');
     });
-    await page.clock.runFor(10_100);
+    await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toHaveCount(1);
+    await page.clock.runFor(10_500);
     await expect(dialog.getByText(/Request timed out waiting for model stream\. Please retry\./)).toHaveCount(2);
   });
 

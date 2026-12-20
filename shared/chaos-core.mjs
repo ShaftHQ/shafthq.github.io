@@ -619,8 +619,8 @@ export function selectUserQuotaProjects(projectsResponse) {
 export const SHARED_FREE_TIER_GEMINI_MODELS = Object.freeze([
   'gemini-4-hydrogen',
   'gemini-3.8-flash',
-  'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
   'gemini-3.1-flash-lite',
 ]);
 
@@ -714,8 +714,9 @@ function formatEvidenceXml(sources) {
 
 /**
  * Build a model-family-safe shared Gemini API payload for a given failover candidate.
- * Gemini 4 Hydrogen retains thinkingConfig + 65536 maxOutputTokens; fallback hops omit
- * Gemini-4-only fields and use maxOutputTokens: 16384.
+ * Gemini 4 Hydrogen retains thinkingConfig + 65536 maxOutputTokens; fallback hops apply
+ * low-latency thinkingConfig ('minimal' for flash-lite, 'low' for flash) and maxOutputTokens: 16384
+ * unless stripThinking is set after a 400 retry.
  * @param {{
  *   modelId?: string,
  *   request: { message: string, history?: Array<{ role: string, text: string }>, currentRoute?: string, productScope?: string, mode?: string },
@@ -753,7 +754,13 @@ export function buildSharedGeminiCandidatePayload({
       ? { maxOutputTokens: route.generationConfig.maxOutputTokens }
       : route.generationConfig;
   } else {
-    generationConfig = { maxOutputTokens: 16384 };
+    const fallbackLevel = /lite|helium/i.test(cleanModel) ? 'minimal' : 'low';
+    generationConfig = stripThinking
+      ? { maxOutputTokens: 16384 }
+      : {
+          maxOutputTokens: 16384,
+          thinkingConfig: { thinkingLevel: fallbackLevel },
+        };
   }
 
   return {

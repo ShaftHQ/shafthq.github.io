@@ -22,9 +22,14 @@ const ALLOWED_PROD_ORIGINS = new Set([
 const RETRYABLE_GEMINI_STATUSES = new Set([400, 403, 404, 408, 429, 500, 502, 503, 504]);
 const AUTH_TIMEOUT_MS = 5_000;
 const UPSTREAM_TIMEOUT_MS = 12_000;
-const GEMINI_ATTEMPT_TIMEOUT_MS = 7_000;
-const SHARED_GEMINI_CASCADE_BUDGET_MS = 24_000;
+const GEMINI_ATTEMPT_TIMEOUT_MS = 5_000;
+const SHARED_GEMINI_CASCADE_BUDGET_MS = 18_000;
+const REQUEST_PRE_STREAM_BUDGET_MS = 20_000;
+const FIRST_VISIBLE_DELTA_DEADLINE_MS = 12_000;
+const LLM_PROXY_FIRST_DELTA_DEADLINE_MS = 22_000;
+const LLM_PROXY_TOTAL_FIRST_DELTA_BUDGET_MS = 34_000;
 const STREAM_CHUNK_IDLE_TIMEOUT_MS = 18_000;
+const USER_PROJECT_ID_PATTERN = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const MAX_REQUEST_BODY_BYTES = 262_144;
 const SHARED_GEMINI_ALL_LIMITED_MSG =
   'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.';
@@ -212,7 +217,13 @@ async function parseAndValidateJson(request, headers, validator) {
   return { value: validated.value };
 }
 
-function createSseStreamResponse({ headers, startPayload, sources, processLine, upstreamBody }) {
+async function hashRateLimitKey(raw) {
+  const bytes = new TextEncoder().encode(String(raw || ''));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function createSseStreamResponse({ headers, startPayload, sources, processLine, upstreamBody, firstDeltaDeadline = 0 }) {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const reader = upstreamBody.getReader();
@@ -222,8 +233,11 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
   let clientCancelled = false;
   let streamErrored = false;
   let streamIdleTimedOut = false;
+  let firstDeltaTimedOut = false;
+  let sawVisibleDelta = false;
   let readerDone = false;
   let activeReadTimer = null;
+  let firstDeltaTimer = null;
 
   const clearActiveReadTimer = () => {
     if (activeReadTimer !== null) {
@@ -231,10 +245,18 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       activeReadTimer = null;
     }
   };
+  const clearFirstDeltaTimer = () => {
+    if (firstDeltaTimer !== null) {
+      clearTimeout(firstDeltaTimer);
+      firstDeltaTimer = null;
+    }
+  };
 
   const helpers = {
     emitError(controller, error) {
       sentErrorEvent = true;
+      clearFirstDeltaTimer();
+      clearActiveReadTimer();
       if (!readerDone) {
         void reader.cancel().catch(() => {});
       }
@@ -244,6 +266,10 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       controller.enqueue(encoder.encode(`event: status\ndata: ${JSON.stringify({ phase })}\n\n`));
     },
     emitDelta(controller, text) {
+      if (!sawVisibleDelta && String(text || '').trim().length > 0) {
+        sawVisibleDelta = true;
+        clearFirstDeltaTimer();
+      }
       fullAnswer += text;
       controller.enqueue(encoder.encode(`event: delta\ndata: ${JSON.stringify({ text })}\n\n`));
     },
@@ -257,25 +283,39 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       );
     },
     transform(chunk, controller) {
-      if (sentErrorEvent || clientCancelled) return;
+      if (sentErrorEvent || clientCancelled || firstDeltaTimedOut) return;
       sseBuffer += decoder.decode(chunk, { stream: true });
       const lines = sseBuffer.split('\n');
       sseBuffer = lines.pop() || '';
       for (const line of lines) {
-        if (sentErrorEvent || clientCancelled) return;
+        if (sentErrorEvent || clientCancelled || firstDeltaTimedOut) return;
         processLine(line.trim(), controller, helpers);
+      }
+      if (!sawVisibleDelta && !sentErrorEvent && firstDeltaDeadline > 0 && Date.now() >= firstDeltaDeadline) {
+        firstDeltaTimedOut = true;
+        helpers.emitError(controller, 'Upstream model timed out before emitting answer text. Please retry.');
       }
     },
     flush(controller) {
+      clearFirstDeltaTimer();
+      clearActiveReadTimer();
       if (clientCancelled) return;
       sseBuffer += decoder.decode();
-      if (!sentErrorEvent && sseBuffer.trim()) {
+      if (!sentErrorEvent && !firstDeltaTimedOut && !streamIdleTimedOut && !streamErrored && sseBuffer.trim()) {
         for (const line of sseBuffer.split('\n')) {
           if (sentErrorEvent || clientCancelled) return;
           processLine(line.trim(), controller, helpers);
         }
       }
       if (sentErrorEvent || clientCancelled) return;
+      if (firstDeltaTimedOut) {
+        controller.enqueue(
+          encoder.encode(
+            'event: error\ndata: {"error":"Upstream model timed out before emitting answer text. Please retry."}\n\n',
+          ),
+        );
+        return;
+      }
       if (streamIdleTimedOut) {
         controller.enqueue(
           encoder.encode('event: error\ndata: {"error":"Upstream stream timed out waiting for data. Please retry."}\n\n'),
@@ -300,6 +340,7 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
     },
     cancel() {
       clientCancelled = true;
+      clearFirstDeltaTimer();
       clearActiveReadTimer();
       void reader.cancel().catch(() => {});
     },
@@ -309,9 +350,21 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
     const writer = stream.writable.getWriter();
     void writer.closed.catch(() => {
       clientCancelled = true;
+      clearFirstDeltaTimer();
       clearActiveReadTimer();
       void reader.cancel().catch(() => {});
     });
+    if (firstDeltaDeadline > 0 && !sawVisibleDelta) {
+      const remainingFirstDelta = Math.max(0, firstDeltaDeadline - Date.now());
+      firstDeltaTimer = setTimeout(() => {
+        firstDeltaTimer = null;
+        if (!sawVisibleDelta && !sentErrorEvent && !clientCancelled) {
+          firstDeltaTimedOut = true;
+          clearActiveReadTimer();
+          void reader.cancel().catch(() => {});
+        }
+      }, remainingFirstDelta);
+    }
     const readWithIdleTimeout = () =>
       new Promise((resolve, reject) => {
         activeReadTimer = setTimeout(() => {
@@ -332,13 +385,13 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
         );
       });
     try {
-      while (!sentErrorEvent && !clientCancelled) {
+      while (!sentErrorEvent && !clientCancelled && !firstDeltaTimedOut) {
         const { value, done } = await readWithIdleTimeout();
         if (done) {
           readerDone = true;
           break;
         }
-        if (sentErrorEvent || clientCancelled) break;
+        if (sentErrorEvent || clientCancelled || firstDeltaTimedOut) break;
         if (value) {
           try {
             await writer.write(value);
@@ -349,8 +402,9 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
         }
       }
     } catch {
-      if (!clientCancelled && !streamIdleTimedOut) streamErrored = true;
+      if (!clientCancelled && !streamIdleTimedOut && !firstDeltaTimedOut) streamErrored = true;
     } finally {
+      clearFirstDeltaTimer();
       clearActiveReadTimer();
       if (!readerDone) {
         void reader.cancel().catch(() => {});
@@ -404,7 +458,7 @@ function fetchProviderModels(provider, userKey) {
   }
 }
 
-function fetchProviderChatStream(provider, userKey, bodyObj) {
+function fetchProviderChatStream(provider, userKey, bodyObj, timeoutMs = UPSTREAM_TIMEOUT_MS) {
   const headers = buildStatelessProviderHeaders(provider, userKey, true);
   const body = JSON.stringify(bodyObj);
   switch (provider) {
@@ -412,19 +466,19 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
       return fetchWithTimeout(
         'https://api.openai.com/v1/chat/completions',
         { method: 'POST', headers, body },
-        UPSTREAM_TIMEOUT_MS,
+        timeoutMs,
       );
     case 'claude':
       return fetchWithTimeout(
         'https://api.anthropic.com/v1/messages',
         { method: 'POST', headers, body },
-        UPSTREAM_TIMEOUT_MS,
+        timeoutMs,
       );
     case 'grok':
       return fetchWithTimeout(
         'https://api.x.ai/v1/chat/completions',
         { method: 'POST', headers, body },
-        UPSTREAM_TIMEOUT_MS,
+        timeoutMs,
       );
     default:
       throw new Error(`Unsupported provider: ${provider}`);
@@ -606,6 +660,7 @@ export default {
     }
 
     if (url.pathname === '/api/llm-proxy') {
+      const requestStartedAt = Date.now();
       const preflight = preflightOriginAndRateLimit(request, env, headers);
       if (preflight.response) return preflight.response;
       const { clientIp } = preflight;
@@ -673,13 +728,22 @@ export default {
         sources,
       });
 
+      const llmPreStreamDeadline = requestStartedAt + REQUEST_PRE_STREAM_BUDGET_MS;
       let upstream;
       try {
-        upstream = await fetchProviderChatStream(provider, userKey, body);
+        const remainingMs = llmPreStreamDeadline - Date.now();
+        if (remainingMs <= 0) {
+          return jsonApiResponse({ error: 'Upstream timeout' }, 504, headers);
+        }
+        upstream = await fetchProviderChatStream(provider, userKey, body, Math.min(UPSTREAM_TIMEOUT_MS, remainingMs));
         if (provider === 'openai' && upstream.status === 400) {
           const errText = await upstream.clone().text().catch(() => '');
           if (/max_completion_tokens/i.test(errText)) {
             await upstream.body?.cancel().catch(() => {});
+            const retryRemainingMs = llmPreStreamDeadline - Date.now();
+            if (retryRemainingMs <= 0) {
+              return jsonApiResponse({ error: 'Upstream timeout' }, 504, headers);
+            }
             const legacy = buildProviderChatPayload({
               provider,
               modelId: reqValue.modelId,
@@ -687,7 +751,12 @@ export default {
               sources,
               useLegacyMaxTokens: true,
             });
-            upstream = await fetchProviderChatStream(provider, userKey, legacy.body);
+            upstream = await fetchProviderChatStream(
+              provider,
+              userKey,
+              legacy.body,
+              Math.min(UPSTREAM_TIMEOUT_MS, retryRemainingMs),
+            );
           }
         }
       } catch (err) {
@@ -709,6 +778,10 @@ export default {
         startPayload: { provider, model },
         sources,
         upstreamBody: upstream.body,
+        firstDeltaDeadline: Math.min(
+          requestStartedAt + LLM_PROXY_TOTAL_FIRST_DELTA_BUDGET_MS,
+          Date.now() + LLM_PROXY_FIRST_DELTA_DEADLINE_MS,
+        ),
         processLine: (line, controller, { emitError, emitStatus, emitDelta }) => {
           if (!line.startsWith('data:')) return;
           const jsonStr = line.slice(5).trim();
@@ -734,6 +807,7 @@ export default {
     }
 
     if (url.pathname === '/api/chaos-chat' || url.pathname === '/api/gemini-proxy') {
+      const requestStartedAt = Date.now();
       const preflight = preflightOriginAndRateLimit(request, env, headers);
       if (preflight.response) return preflight.response;
       const { clientIp } = preflight;
@@ -750,18 +824,24 @@ export default {
       const bearerAuth = (request.headers.get('Authorization') || '').trim();
       const userProject = (request.headers.get('X-Goog-User-Project') || '').trim();
       const hasBearer = /^Bearer\s+\S+$/i.test(bearerAuth);
-      const useUserProjectBearer = hasBearer && /^[a-z0-9-]{4,64}$/i.test(userProject);
+      const useUserProjectBearer = hasBearer && USER_PROJECT_ID_PATTERN.test(userProject);
 
       if (!hasBearer) {
         return jsonApiResponse({ error: 'Sign in with Google or supply a Google OAuth Bearer token.' }, 401, headers);
       }
 
+      const rawBearerToken = bearerAuth.replace(/^Bearer\s+/i, '').trim();
       if (!useUserProjectBearer) {
         const identity = await verifyGoogleIdentity(bearerAuth, env);
         if (!identity) {
           return jsonApiResponse({ error: 'Invalid or expired Google sign-in token. Sign in again.' }, 401, headers);
         }
         if (!checkRateLimit(`user:${identity.sub}`)) {
+          return jsonApiResponse({ error: 'User rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
+        }
+      } else {
+        const bearerKey = await hashRateLimitKey(rawBearerToken);
+        if (!checkRateLimit(`tok:${bearerKey}`)) {
           return jsonApiResponse({ error: 'User rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
         }
       }
@@ -779,7 +859,6 @@ export default {
       const chunks = Array.isArray(indexData) ? indexData : indexData.chunks || [];
       const sources = retrieveChaosEvidence(chunks, reqValue);
 
-      const rawBearerToken = bearerAuth.replace(/^Bearer\s+/i, '').trim();
       const scrubAllSecrets = (value) =>
         scrubSecret(scrubSecret(scrubSecret(value, env?.GEMINI_API_KEY), rawBearerToken), bearerAuth);
 
@@ -811,7 +890,10 @@ export default {
       let lastStatus = 502;
       let lastErrDetail = '';
       const failedAttempts = [];
-      const cascadeDeadline = Date.now() + SHARED_GEMINI_CASCADE_BUDGET_MS;
+      const cascadeDeadline = Math.min(
+        requestStartedAt + REQUEST_PRE_STREAM_BUDGET_MS,
+        Date.now() + SHARED_GEMINI_CASCADE_BUDGET_MS,
+      );
 
       for (const candidateModel of SHARED_FREE_TIER_GEMINI_MODELS) {
         const remainingMs = cascadeDeadline - Date.now();
@@ -845,7 +927,7 @@ export default {
         let prefetchedErrText = null;
         if (res.status === 400 && candidate.body.generationConfig?.thinkingConfig) {
           prefetchedErrText = await res.clone().text().catch(() => '');
-          if (/thinkingConfig|thinkingLevel/i.test(prefetchedErrText)) {
+          if (/thinkingConfig|thinkingLevel|thinking is not supported/i.test(prefetchedErrText)) {
             await res.body?.cancel().catch(() => {});
             const retryRemainingMs = cascadeDeadline - Date.now();
             if (retryRemainingMs <= 0) {
@@ -875,7 +957,7 @@ export default {
               lastErrDetail = scrubAllSecrets(
                 err instanceof Error ? err.message : timeout ? 'Upstream timeout' : 'Upstream network error',
               ).slice(0, 120);
-              failedAttempts.push(`${candidate.model}:${timeout ? 'timeout' : 'network'}`);
+              failedAttempts.push(`${candidate.model}:400`, `${candidate.model}:${timeout ? 'timeout' : 'network'}`);
               continue;
             }
           }
@@ -930,6 +1012,10 @@ export default {
         startPayload: { model },
         sources,
         upstreamBody: upstream.body,
+        firstDeltaDeadline: Math.min(
+          requestStartedAt + REQUEST_PRE_STREAM_BUDGET_MS + FIRST_VISIBLE_DELTA_DEADLINE_MS,
+          Date.now() + FIRST_VISIBLE_DELTA_DEADLINE_MS,
+        ),
         processLine: (line, controller, { emitError, emitStatus, emitDelta }) => {
           if (!line.startsWith('data:')) return;
           const jsonStr = line.slice(5).trim();
