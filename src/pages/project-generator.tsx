@@ -49,7 +49,7 @@ const CI_OPTIONS: {id: CiProvider; label: string}[] = [
 
 const RUNNER_OPTIONS: {id: TestRunner; label: string}[] = [
   {id: 'testng', label: 'TestNG'},
-  {id: 'junit', label: 'JUnit 5'},
+  {id: 'junit', label: 'JUnit 6'},
   {id: 'cucumber', label: 'Cucumber BDD'},
 ];
 
@@ -277,7 +277,7 @@ export default function ProjectGenerator(): React.JSX.Element {
   return (
     <Layout
       title="SHAFT Project Generator"
-      description="Offline-resilient multi-surface SHAFT Engine starter studio for Maven, Gradle Kotlin DSL, TestNG, JUnit 5, Cucumber, and Agentic AI."
+      description="Offline-resilient multi-surface SHAFT Engine starter studio for Maven, Gradle Kotlin DSL, TestNG, JUnit 6, Cucumber, and Agentic AI."
     >
       <Head>
         <title>SHAFT Project Generator | Automatest</title>

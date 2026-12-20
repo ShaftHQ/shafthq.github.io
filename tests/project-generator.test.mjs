@@ -248,4 +248,80 @@ assert.notEqual(validateVersion(''), null);
   assert.deepEqual(emptyCleared.ciProviders, []);
 }
 
+// 7. JUnit 6 (Maven & Gradle, Java 25 & 21) + junit-platform.properties + Cucumber Gradle
+{
+  const fullStackPreset = STARTER_PRESETS.find((p) => p.id === 'full-stack-gradle');
+  assert.ok(fullStackPreset.description.includes('JUnit 6'), 'full-stack-gradle preset must reference JUnit 6');
+  assert.doesNotMatch(fullStackPreset.description, /JUnit 5|5\.10\.2/i);
+  assert.equal(parseConfigFromQuery('?runner=junit&build=gradle').runner, 'junit');
+
+  for (const buildSystem of ['maven', 'gradle']) {
+    for (const javaVersion of ['25', '21']) {
+      const cfg = {
+        ...createDefaultConfig(),
+        runner: 'junit',
+        buildSystem,
+        javaVersion,
+        surfaces: ['web', 'api'],
+      };
+      const files = generateProjectFiles(cfg);
+      const propsPath = 'src/test/resources/junit-platform.properties';
+      assert.ok(files[propsPath], `${buildSystem} JUnit 6 (Java ${javaVersion}) must emit ${propsPath}`);
+      assert.ok(
+        files[propsPath].includes('junit.jupiter.extensions.autodetection.enabled=true'),
+        `${propsPath} must enable Jupiter extension autodetection`,
+      );
+      assert.equal(files['src/test/resources/testng.xml'], undefined);
+      assert.ok(files['src/test/java/com/example/tests/WebSmokeTest.java'].includes('@org.junit.jupiter.api.Test'));
+      assert.ok(files['README.md'].includes('JUnit 6'));
+
+      if (buildSystem === 'maven') {
+        assert.ok(files['pom.xml'].includes('<artifactId>shaft-bom</artifactId>'));
+        assert.ok(files['pom.xml'].includes(`<maven.compiler.release>${javaVersion}</maven.compiler.release>`));
+        assert.ok(files['pom.xml'].includes('<include>**/*Test.java</include>'));
+      } else {
+        assert.ok(files['build.gradle.kts'].includes('io.github.shafthq:shaft-bom:'));
+        assert.ok(files['build.gradle.kts'].includes(`JavaLanguageVersion.of(${javaVersion})`));
+        assert.ok(files['build.gradle.kts'].includes('useJUnitPlatform()'));
+      }
+
+      for (const [relPath, content] of Object.entries(files)) {
+        assert.doesNotMatch(
+          content,
+          /JUnit 5|5\.10\.2/i,
+          `${buildSystem} JUnit 6 (Java ${javaVersion}) file ${relPath} must not contain stale JUnit 5 or 5.10.2 text`,
+        );
+      }
+    }
+  }
+
+  assert.equal(
+    generateProjectFiles({...createDefaultConfig(), runner: 'testng'})['src/test/resources/junit-platform.properties'],
+    undefined,
+  );
+  assert.equal(
+    generateProjectFiles({...createDefaultConfig(), runner: 'cucumber'})['src/test/resources/junit-platform.properties'],
+    undefined,
+  );
+
+  const cucumberGradleCfg = {
+    ...createDefaultConfig(),
+    runner: 'cucumber',
+    buildSystem: 'gradle',
+    javaVersion: '25',
+    surfaces: ['web'],
+  };
+  const cucumberGradleFiles = generateProjectFiles(cucumberGradleCfg);
+  assert.ok(cucumberGradleFiles['build.gradle.kts'].includes('useTestNG'));
+  assert.ok(cucumberGradleFiles['build.gradle.kts'].includes('suites("src/test/resources/testng.xml")'));
+  assert.ok(cucumberGradleFiles['build.gradle.kts'].includes('JavaLanguageVersion.of(25)'));
+  assert.ok(cucumberGradleFiles['src/test/resources/testng.xml'].includes('com.example.tests.*'));
+  assert.ok(cucumberGradleFiles['src/test/resources/features/Smoke.feature']);
+  assert.ok(cucumberGradleFiles['src/test/java/com/example/tests/steps/SmokeSteps.java']);
+  assert.ok(cucumberGradleFiles['src/test/java/com/example/tests/CucumberRunnerTest.java'].includes('AbstractTestNGCucumberTests'));
+  assert.ok(cucumberGradleFiles['src/main/resources/properties/cucumber.properties'].includes('cucumber.glue=com.example.tests.steps'));
+  assert.equal(cucumberGradleFiles['src/test/resources/junit-platform.properties'], undefined);
+  assert.ok(cucumberGradleFiles['README.md'].includes('./gradlew test'));
+}
+
 console.log('Project generator unit tests passed.');

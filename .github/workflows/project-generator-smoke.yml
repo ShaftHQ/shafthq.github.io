@@ -73,10 +73,28 @@ jobs:
           const outRoot = '/tmp/shaft-generator-smoke';
           fs.rmSync(outRoot, {recursive: true, force: true});
 
-          for (const preset of STARTER_PRESETS) {
+          const smokeConfigs = [
+            ...STARTER_PRESETS,
+            {
+              id: 'junit-maven-java25',
+              patch: {runner: 'junit', buildSystem: 'maven', javaVersion: '25', surfaces: ['web', 'api']},
+            },
+            {
+              id: 'cucumber-gradle-java25',
+              patch: {runner: 'cucumber', buildSystem: 'gradle', javaVersion: '25', surfaces: ['web']},
+            },
+          ];
+
+          for (const preset of smokeConfigs) {
             const cfg = {...createDefaultConfig(), ...preset.patch, artifactId: `smoke-${preset.id}`};
             const dir = path.join(outRoot, cfg.artifactId);
             const files = generateProjectFiles(cfg);
+            if (cfg.runner === 'junit') {
+              const props = files['src/test/resources/junit-platform.properties'] || '';
+              if (!props.includes('junit.jupiter.extensions.autodetection.enabled=true')) {
+                throw new Error(`Missing junit-platform.properties autodetection flag in ${cfg.artifactId}`);
+              }
+            }
             for (const [rel, content] of Object.entries(files)) {
               const target = path.join(dir, rel);
               fs.mkdirSync(path.dirname(target), {recursive: true});

@@ -9,6 +9,7 @@ module.exports = {
       collapsed: false,
       items: [
         'walkthroughs/first-5-minutes',
+        'walkthroughs/ecosystem-60s-onboarding',
         'walkthroughs/project-vs-user-scope',
         'walkthroughs/ide-and-host-tour',
       ],
@@ -31,6 +32,10 @@ module.exports = {
         'guides/product-owners',
         'guides/scrum-masters-and-leads',
         'guides/addons',
+        'guides/chaoshub-agui-streaming',
+        'guides/live-desktop-runbooks',
+        'guides/chaosterminal',
+        'guides/chaoscut',
       ],
     },
     'troubleshooting/index',
@@ -42,6 +47,7 @@ module.exports = {
     'reference/prompt-and-tool-surface',
     'reference/configuration-and-env',
     'reference/skills-catalog',
+    'reference/desktop-architecture-and-safety',
   ],
   agentsSidebar: [
     'agents/index',

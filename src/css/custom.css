@@ -643,6 +643,17 @@ input[aria-label='Search']:focus-visible {
   .navbar__search-input {
     height: 2.75rem;
   }
+
+  .navbar__brand,
+  .header-github-link,
+  .theme-edit-this-page,
+  .footer a:has(.footer__logo) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
 }
 
 /* Keep search visible as a box (not only a magnifier icon) on common phones. */
@@ -775,7 +786,7 @@ html.plugin-id-shaft[data-theme='dark'] body,
   .footer__links > .row { flex-wrap: wrap; gap: 0.5rem 0; }
   .footer__links .footer__col { flex: 1 1 10.5rem; max-width: 100%; min-width: 0; margin-bottom: 0.5rem; }
   .footer__title { margin-bottom: 0.25rem; }
-  .footer__logo { height: 48px !important; width: auto; }
+  .footer__logo { height: 48px !important; min-height: 44px; min-width: 44px; width: auto; }
   .footer__link-item { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-height: 2.25rem; padding-block: 0.25rem; overflow-wrap: anywhere; }
 }
 

@@ -5,7 +5,8 @@
 //
 // Usage: node scripts/a11y-sitewide.mjs --base http://127.0.0.1:3000 [--build build]
 //          [--out a11y-report.json] [--markdown a11y-report.md] [--max-pages N]
-// Exit code: 0 when clean, 1 when any violation or overflow is found, 2 on setup error.
+//          [--check-index-links]
+// Exit code: 0 when clean, 1 when any violation, overflow, or broken index link is found, 2 on setup error.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -112,6 +113,111 @@ export function parseSitemapUrls(sitemapXml, baseUrl) {
   return Array.from(urls).sort();
 }
 
+const GENERATED_INDEX_FILES = ['llms.txt', 'chaos/llms.txt', 'shaft/llms.txt', 'docs_map.md'];
+const DEFAULT_SITE_ORIGIN = 'https://docs.automatest.org';
+
+function stripMarkdownFences(text) {
+  const out = [];
+  let inFence = false;
+  for (const line of String(text || '').split(/\r?\n/)) {
+    if (/^\s*(`{3,}|~{3,})/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence) out.push(line);
+  }
+  return out.join('\n');
+}
+
+function isExistingFile(filePath) {
+  try {
+    return fs.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function resolvesInsideBuild(resolvedBuildDir, rawPathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(rawPathname);
+  } catch {
+    return false;
+  }
+  if (decoded.includes('\0')) return false;
+  const relPath = decoded.replace(/^\/+/, '');
+  const trimmed = relPath.replace(/\/+$/, '');
+  const candidates = trimmed === ''
+    ? [path.join(resolvedBuildDir, 'index.html')]
+    : [
+        path.join(resolvedBuildDir, relPath),
+        path.join(resolvedBuildDir, trimmed, 'index.html'),
+        ...(trimmed.endsWith('.html') ? [] : [path.join(resolvedBuildDir, `${trimmed}.html`)]),
+      ];
+  return candidates.some((candidate) => {
+    const resolved = path.resolve(candidate);
+    if (resolved !== resolvedBuildDir && !resolved.startsWith(`${resolvedBuildDir}${path.sep}`)) return false;
+    return isExistingFile(resolved);
+  });
+}
+
+/** Validate internal docs.automatest.org and root-relative links in generated llms.txt / docs_map.md files. */
+export function validateGeneratedIndexLinks(buildDir = 'build', options = {}) {
+  const siteOrigin = new URL(options.siteOrigin ?? DEFAULT_SITE_ORIGIN).origin;
+  const escapedOrigin = siteOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const bareSiteUrlRegex = new RegExp(`${escapedOrigin}(?:\\/[^\\s)>\\]"'\`]*)?`, 'g');
+  const markdownLinkRegex = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  const resolvedBuildDir = path.resolve(buildDir);
+
+  const checkedFiles = [];
+  const brokenLinks = [];
+  let checkedLinks = 0;
+
+  for (const relFile of GENERATED_INDEX_FILES) {
+    const fullPath = path.join(resolvedBuildDir, relFile);
+    if (!isExistingFile(fullPath)) continue;
+    checkedFiles.push(relFile);
+    const body = stripMarkdownFences(fs.readFileSync(fullPath, 'utf8'));
+    const seen = new Set();
+    const recordTarget = (rawTarget) => {
+      const cleaned = rawTarget.replace(/[.,;:!?]+$/, '');
+      if (!cleaned) return;
+      const isRootRelative = cleaned.startsWith('/') && !cleaned.startsWith('//');
+      const isSiteUrl = cleaned === siteOrigin || cleaned.startsWith(`${siteOrigin}/`);
+      if (!isRootRelative && !isSiteUrl) return;
+      let parsed;
+      try {
+        parsed = new URL(cleaned, siteOrigin);
+      } catch {
+        return;
+      }
+      if (parsed.origin !== siteOrigin) return;
+      if (seen.has(parsed.pathname)) return;
+      seen.add(parsed.pathname);
+      checkedLinks += 1;
+      if (!resolvesInsideBuild(resolvedBuildDir, parsed.pathname)) {
+        brokenLinks.push({ file: relFile, target: cleaned, pathname: parsed.pathname });
+      }
+    };
+
+    for (const match of body.matchAll(markdownLinkRegex)) recordTarget(match[1]);
+    for (const match of body.matchAll(bareSiteUrlRegex)) recordTarget(match[0]);
+  }
+
+  return {
+    checkedFiles,
+    checkedLinks,
+    brokenLinks,
+    ok: brokenLinks.length === 0,
+  };
+}
+
+function formatIndexLinkErrors(result) {
+  return result.brokenLinks.map(
+    ({ file, target, pathname }) => `Broken generated index link: ${file} -> ${target} (resolved pathname: ${pathname})`,
+  );
+}
+
 const isDirectRun = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirectRun) {
   const args = Object.fromEntries(
@@ -120,11 +226,28 @@ if (isDirectRun) {
       return pairs;
     }, []),
   );
+  const checkIndexLinksOnly = process.argv.includes('--check-index-links');
   const base = (args.base ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   const buildDir = args.build ?? 'build';
   const outFile = args.out ?? 'a11y-report.json';
   const markdownFile = args.markdown;
   const maxPages = args['max-pages'] ? Number.parseInt(args['max-pages'], 10) : Infinity;
+
+  if (checkIndexLinksOnly) {
+    const indexLinkResult = validateGeneratedIndexLinks(buildDir);
+    if (!indexLinkResult.ok) {
+      for (const line of formatIndexLinkErrors(indexLinkResult)) console.error(line);
+      process.exit(1);
+    }
+    console.log(
+      `Checked ${indexLinkResult.checkedLinks} internal link(s) across ${indexLinkResult.checkedFiles.length} generated index file(s).`,
+    );
+    process.exit(0);
+  }
+
+  const indexLinkResult = fs.existsSync(buildDir)
+    ? validateGeneratedIndexLinks(buildDir)
+    : { checkedFiles: [], checkedLinks: 0, brokenLinks: [], ok: true };
 
   const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
   // Mermaid renders SVG diagrams whose internal markup the site does not control.
@@ -346,6 +469,7 @@ if (isDirectRun) {
     violations: violationReport,
     overflow320: publicRecord(overflow),
     errors: publicRecord(errors),
+    indexLinks: indexLinkResult,
   };
   fs.writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`);
 
@@ -357,6 +481,7 @@ if (isDirectRun) {
     `- Violation nodes: **${totalNodes}**`,
     `- Pages with page-level horizontal scroll at 320px: **${overflow.size}**`,
     `- Pages that failed to load: **${errors.size}**`,
+    `- Broken generated index links (${indexLinkResult.checkedFiles.length} file(s), ${indexLinkResult.checkedLinks} link(s)): **${indexLinkResult.brokenLinks.length}**`,
     '',
   ];
   if (totalNodes) {
@@ -370,8 +495,9 @@ if (isDirectRun) {
   }
   for (const [p, extra] of overflow) lines.push(`- 320px overflow: \`${p}\` (+${extra}px)`);
   for (const [p, error] of errors) lines.push(`- Load error: \`${p}\`: ${error}`);
+  for (const line of formatIndexLinkErrors(indexLinkResult)) lines.push(`- ${line}`);
   const markdown = `${lines.join('\n')}\n`;
   if (markdownFile) fs.writeFileSync(markdownFile, markdown);
   console.log(markdown);
-  process.exit(totalNodes || overflow.size || errors.size ? 1 : 0);
+  process.exit(totalNodes || overflow.size || errors.size || !indexLinkResult.ok ? 1 : 0);
 }

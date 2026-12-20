@@ -1,10 +1,11 @@
 name: External link check
 
 # Weekly external-link audit (issue #1077). Internal links and anchors are
-# enforced by the Docusaurus build (onBrokenLinks/onBrokenAnchors: 'throw').
-# This job checks outbound http(s) links. It never runs on pull requests, so
-# third-party outages can't fail unrelated PRs. Failures are tracked in one
-# rolling issue labelled `broken-links`.
+# enforced by the Docusaurus build (onBrokenLinks/onBrokenAnchors: 'throw'),
+# and generated llms.txt / docs_map.md internal links by scripts/a11y-sitewide.mjs
+# (--check-index-links). This job checks outbound http(s) links. It never runs
+# on pull requests, so third-party outages can't fail unrelated PRs. Failures
+# are tracked in one rolling issue labelled `broken-links`.
 on:
   schedule:
     - cron: '17 4 * * 1' # Mondays 04:17 UTC
@@ -33,6 +34,18 @@ jobs:
           key: lychee-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lychee.toml') }}-${{ github.run_id }}
           restore-keys: lychee-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lychee.toml') }}-
 
+      - name: Include generated llms.txt indexes when present
+        id: llms
+        run: |
+          if [ ! -f static/llms.txt ] && [ -f scripts/build-dual-llms-txt.mjs ] && command -v node >/dev/null 2>&1; then
+            node scripts/build-dual-llms-txt.mjs
+          fi
+          files=""
+          for f in static/llms.txt static/chaos/llms.txt static/shaft/llms.txt; do
+            [ -f "$f" ] && files="${files:+${files} }${f}"
+          done
+          echo "files=${files}" >> "$GITHUB_OUTPUT"
+
       - name: Check links
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -44,7 +57,7 @@ jobs:
           args: >-
             --config lychee.toml
             --no-progress
-            'docs/**/*.md' 'docs/**/*.mdx' 'docs-shaft/**/*.md' 'docs-shaft/**/*.mdx' 'docs-chaos/**/*.md' 'docs-chaos/**/*.mdx' 'blog/**/*.md' 'blog/**/*.mdx' 'src/pages/**/*.tsx' 'src/components/**/*.tsx' 'src/data/*.ts' 'src/data/snippets.json' 'shared/*.mjs' docusaurus.config.js README.md CONTRIBUTING.md
+            'docs/**/*.md' 'docs/**/*.mdx' 'docs-shaft/**/*.md' 'docs-shaft/**/*.mdx' 'docs-chaos/**/*.md' 'docs-chaos/**/*.mdx' 'blog/**/*.md' 'blog/**/*.mdx' 'src/pages/**/*.tsx' 'src/components/**/*.tsx' 'src/theme/**/*.tsx' 'src/lib/**/*.ts' 'src/data/**/*.ts' 'src/data/**/*.json' 'shared/*.mjs' docusaurus.config.js README.md CONTRIBUTING.md ${{ steps.llms.outputs.files }}
           # The action passes the workflow token by default, so GitHub URLs are
           # checked with authenticated rate limits.
 

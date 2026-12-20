@@ -12,6 +12,7 @@ static/chaos-index.json
 static/search-index-docs-default-current.json
 static/llms.txt
 static/llms-full.txt
+static/docs_map.md
 static/chaos/
 static/shaft/
 static/md/
