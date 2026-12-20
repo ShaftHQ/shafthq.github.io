@@ -1576,7 +1576,7 @@ try {
   let sawFirstDeltaDelay = false;
   try {
     globalThis.setTimeout = (fn, ms, ...args) => {
-      if (ms === 12_000) {
+      if (ms > 11_000 && ms <= 12_000) {
         sawFirstDeltaDelay = true;
         return origSetTimeoutDelta(fn, 45, ...args);
       }
@@ -1656,6 +1656,25 @@ try {
       throw new Error(`Expected malformed X-Goog-User-Project "----" to fail closed via verifyGoogleIdentity, got userinfo=${hyphenUserinfo}, status=${badHyphenRes.status}`);
     }
 
+    const upperRes = await worker.fetch(
+      new Request(API_URL, {
+        method: 'POST',
+        headers: {
+          Origin: GUIDE_ORIGIN,
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '198.51.100.49',
+          Authorization: 'Bearer arbitrary-token-2',
+          'X-Goog-User-Project': 'Gen-lang-client-rate',
+        },
+        body: JSON.stringify({ message: 'Hi', history: [] }),
+      }),
+      { ASSETS: { fetch: async () => Response.json([]) } },
+      {},
+    );
+    if (upperRes.status !== 401) {
+      throw new Error(`Expected uppercase X-Goog-User-Project "Gen-lang-client-rate" to fail closed with 401, got ${upperRes.status}`);
+    }
+
     let projStatuses = [];
     for (let i = 0; i < 21; i += 1) {
       const r = await worker.fetch(
@@ -1666,7 +1685,7 @@ try {
             'Content-Type': 'application/json',
             'CF-Connecting-IP': `198.51.101.${i + 1}`,
             Authorization: 'Bearer ya29.rate_limited_proj_bearer',
-            'X-Goog-User-Project': 'gen-lang-client-rate',
+            'X-Goog-User-Project': `gen-lang-client-r${i}`,
           },
           body: JSON.stringify({ message: 'Hi', history: [] }),
         }),
@@ -1677,7 +1696,156 @@ try {
       await r.body?.cancel().catch(() => {});
     }
     if (projStatuses.slice(0, 20).some((s) => s !== 200) || projStatuses[20] !== 429) {
-      throw new Error(`Expected useUserProjectBearer to rate-limit 21st request across rotating IPs with 429, got ${JSON.stringify(projStatuses)}`);
+      throw new Error(`Expected useUserProjectBearer to rate-limit 21st request across rotating project IDs and IPs with 429, got ${JSON.stringify(projStatuses)}`);
+    }
+  }
+
+  // 17d. Unflushed sseBuffer visible line must NOT be emitted when firstDeltaTimedOut fires
+  {
+    const origSetTimeoutFlush = globalThis.setTimeout;
+    try {
+      globalThis.setTimeout = (fn, ms, ...args) => {
+        if (ms > 11_000 && ms <= 12_000) return origSetTimeoutFlush(fn, 25, ...args);
+        return origSetTimeoutFlush(fn, ms, ...args);
+      };
+      globalThis.fetch = async (url) => {
+        if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+          return Response.json({ aud: clientA, azp: clientA, sub: 'u-buffer-timeout', expires_in: '3599' });
+        }
+        const enc = new TextEncoder();
+        const stream = new ReadableStream({
+          start(controller) {
+            controller.enqueue(enc.encode('data: {"candidates":[{"content":{"parts":[{"text":"stale buffered"}]}}]}'));
+          },
+          pull() {
+            return new Promise(() => {});
+          },
+        });
+        return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      };
+      const bufTimeoutRes = await postOAuth('198.51.100.51', 'tok-match-sub', allowlistEnv);
+      const bufTimeoutSse = await bufTimeoutRes.text();
+      if (bufTimeoutSse.includes('event: delta') || !bufTimeoutSse.includes('event: error')) {
+        throw new Error(`Expected firstDeltaTimedOut to skip draining unflushed sseBuffer, got: ${bufTimeoutSse}`);
+      }
+    } finally {
+      globalThis.setTimeout = origSetTimeoutFlush;
+    }
+  }
+
+  // 17e. /api/llm-proxy OpenAI 400 max_completion_tokens retry, JSON-parsed event: sources stripping, and 22s firstDeltaDeadline
+  {
+    let openaiAttempts = 0;
+    const sampleChunk = {
+      id: 'ce-src-1',
+      product: 'chaosengine',
+      surface: 'cli',
+      status: 'current',
+      title: 'Quickstart',
+      heading: 'Install',
+      route: '/chaos/install/quickstart',
+      anchor: 'unix',
+      mdUrl: '/md/chaos/install/quickstart.md',
+      keywords: ['install'],
+      text: 'RAW_INTERNAL_SOURCE_BODY_XYZ',
+    };
+    globalThis.fetch = async (_url, init) => {
+      openaiAttempts += 1;
+      const body = JSON.parse(init?.body || '{}');
+      if (openaiAttempts === 1) {
+        if (!('max_completion_tokens' in body)) throw new Error('Expected first OpenAI call to send max_completion_tokens');
+        return new Response(JSON.stringify({ error: { message: 'Unsupported parameter: max_completion_tokens' } }), { status: 400 });
+      }
+      if (!('max_tokens' in body)) throw new Error('Expected legacy retry to send max_tokens');
+      return new Response(
+        'data: ' + JSON.stringify({ choices: [{ delta: { content: 'Legacy OK [S1].' }, finish_reason: 'stop' }] }) + '\n\n',
+        { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+      );
+    };
+    const openaiRes = await worker.fetch(
+      new Request(LLM_PROXY_URL, {
+        method: 'POST',
+        headers: { Origin: DOCS_ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.52', Authorization: 'Bearer sk-openai-test' },
+        body: JSON.stringify({ provider: 'openai', action: 'chat', modelId: 'gpt-4o', message: 'install', history: [] }),
+      }),
+      { ASSETS: { fetch: async () => Response.json([sampleChunk]) } },
+      {},
+    );
+    const openaiSse = await openaiRes.text();
+    const sourcesMatch = openaiSse.match(/event: sources\ndata: (.+)\n/);
+    const sourcesPayload = sourcesMatch ? JSON.parse(sourcesMatch[1]) : null;
+    if (
+      openaiRes.status !== 200 ||
+      openaiAttempts !== 2 ||
+      !sourcesPayload ||
+      sourcesPayload.provider !== 'openai' ||
+      sourcesPayload.model !== 'gpt-4o' ||
+      !Array.isArray(sourcesPayload.sources) ||
+      sourcesPayload.sources.length !== 1 ||
+      'text' in sourcesPayload.sources[0] ||
+      sourcesPayload.sources[0].excerpt !== 'RAW_INTERNAL_SOURCE_BODY_XYZ' ||
+      !openaiSse.includes('Legacy OK [S1].')
+    ) {
+      throw new Error(`Expected OpenAI 400 retry + stripped JSON event: sources, got attempts=${openaiAttempts}, payload=${JSON.stringify(sourcesPayload)}, sse=${openaiSse}`);
+    }
+
+    const origSetTimeoutLlm = globalThis.setTimeout;
+    let sawLlmFirstDeltaDelay = false;
+    try {
+      globalThis.setTimeout = (fn, ms, ...args) => {
+        if (ms > 18_000 && ms <= 22_000) {
+          sawLlmFirstDeltaDelay = true;
+          return origSetTimeoutLlm(fn, 25, ...args);
+        }
+        return origSetTimeoutLlm(fn, ms, ...args);
+      };
+      globalThis.fetch = async () => {
+        const enc = new TextEncoder();
+        const stream = new ReadableStream({
+          start(controller) {
+            controller.enqueue(enc.encode('data: {"choices":[{"delta":{"reasoning_content":"hmm"}}]}\n\n'));
+          },
+          pull() {
+            return new Promise(() => {});
+          },
+        });
+        return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      };
+      const llmCapRes = await worker.fetch(
+        new Request(LLM_PROXY_URL, {
+          method: 'POST',
+          headers: { Origin: DOCS_ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.53', Authorization: 'Bearer sk-openai-test' },
+          body: JSON.stringify({ provider: 'grok', action: 'chat', modelId: 'grok-4', message: 'install', history: [] }),
+        }),
+        { ASSETS: { fetch: async () => Response.json([sampleChunk]) } },
+        {},
+      );
+      const llmCapSse = await llmCapRes.text();
+      if (!sawLlmFirstDeltaDelay || !llmCapSse.includes('event: error') || llmCapSse.includes('event: done')) {
+        throw new Error(`Expected /api/llm-proxy 22s firstDeltaDeadline to emit event: error without done, got sawDelay=${sawLlmFirstDeltaDelay}, sse=${llmCapSse}`);
+      }
+    } finally {
+      globalThis.setTimeout = origSetTimeoutLlm;
+    }
+  }
+
+  // 17f. Stripped thinking retry error records :400 before :timeout/:network in failedAttempts
+  {
+    let retryErrCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-retry-err', expires_in: '3599' });
+      }
+      retryErrCalls += 1;
+      if (retryErrCalls === 1) {
+        return new Response(JSON.stringify({ error: { message: 'Thinking is not supported for this model' } }), { status: 400 });
+      }
+      throw new Error('Upstream connect timeout');
+    };
+    const retryErrRes = await postOAuth('198.51.100.54', 'tok-match-sub', allowlistEnv);
+    const retryErrJson = await retryErrRes.json();
+    if (!String(retryErrJson.detail || '').includes('gemini-4-hydrogen:400, gemini-4-hydrogen:timeout')) {
+      throw new Error(`Expected :400 recorded before :timeout on stripped retry error, got ${JSON.stringify(retryErrJson)}`);
     }
   }
 

@@ -26,9 +26,9 @@ const GEMINI_ATTEMPT_TIMEOUT_MS = 5_000;
 const SHARED_GEMINI_CASCADE_BUDGET_MS = 18_000;
 const REQUEST_PRE_STREAM_BUDGET_MS = 20_000;
 const FIRST_VISIBLE_DELTA_DEADLINE_MS = 12_000;
-const LLM_PROXY_FIRST_DELTA_DEADLINE_MS = 30_000;
+const LLM_PROXY_FIRST_DELTA_DEADLINE_MS = 22_000;
 const STREAM_CHUNK_IDLE_TIMEOUT_MS = 18_000;
-const USER_PROJECT_ID_PATTERN = /^[a-z][a-z0-9-]{4,62}[a-z0-9]$/i;
+const USER_PROJECT_ID_PATTERN = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const MAX_REQUEST_BODY_BYTES = 262_144;
 const SHARED_GEMINI_ALL_LIMITED_MSG =
   'All shared free-tier Gemini models are temporarily busy or rate-limited. Wait 60 seconds and retry, or open Chaos settings (gear icon) to connect your own free Google AI Studio key.';
@@ -300,7 +300,7 @@ function createSseStreamResponse({ headers, startPayload, sources, processLine, 
       clearActiveReadTimer();
       if (clientCancelled) return;
       sseBuffer += decoder.decode();
-      if (!sentErrorEvent && sseBuffer.trim()) {
+      if (!sentErrorEvent && !firstDeltaTimedOut && !streamIdleTimedOut && !streamErrored && sseBuffer.trim()) {
         for (const line of sseBuffer.split('\n')) {
           if (sentErrorEvent || clientCancelled) return;
           processLine(line.trim(), controller, helpers);
@@ -457,7 +457,7 @@ function fetchProviderModels(provider, userKey) {
   }
 }
 
-function fetchProviderChatStream(provider, userKey, bodyObj) {
+function fetchProviderChatStream(provider, userKey, bodyObj, timeoutMs = UPSTREAM_TIMEOUT_MS) {
   const headers = buildStatelessProviderHeaders(provider, userKey, true);
   const body = JSON.stringify(bodyObj);
   switch (provider) {
@@ -465,19 +465,19 @@ function fetchProviderChatStream(provider, userKey, bodyObj) {
       return fetchWithTimeout(
         'https://api.openai.com/v1/chat/completions',
         { method: 'POST', headers, body },
-        UPSTREAM_TIMEOUT_MS,
+        timeoutMs,
       );
     case 'claude':
       return fetchWithTimeout(
         'https://api.anthropic.com/v1/messages',
         { method: 'POST', headers, body },
-        UPSTREAM_TIMEOUT_MS,
+        timeoutMs,
       );
     case 'grok':
       return fetchWithTimeout(
         'https://api.x.ai/v1/chat/completions',
         { method: 'POST', headers, body },
-        UPSTREAM_TIMEOUT_MS,
+        timeoutMs,
       );
     default:
       throw new Error(`Unsupported provider: ${provider}`);
@@ -659,6 +659,7 @@ export default {
     }
 
     if (url.pathname === '/api/llm-proxy') {
+      const requestStartedAt = Date.now();
       const preflight = preflightOriginAndRateLimit(request, env, headers);
       if (preflight.response) return preflight.response;
       const { clientIp } = preflight;
@@ -726,13 +727,22 @@ export default {
         sources,
       });
 
+      const llmPreStreamDeadline = requestStartedAt + REQUEST_PRE_STREAM_BUDGET_MS;
       let upstream;
       try {
-        upstream = await fetchProviderChatStream(provider, userKey, body);
+        const remainingMs = llmPreStreamDeadline - Date.now();
+        if (remainingMs <= 0) {
+          return jsonApiResponse({ error: 'Upstream timeout' }, 504, headers);
+        }
+        upstream = await fetchProviderChatStream(provider, userKey, body, Math.min(UPSTREAM_TIMEOUT_MS, remainingMs));
         if (provider === 'openai' && upstream.status === 400) {
           const errText = await upstream.clone().text().catch(() => '');
           if (/max_completion_tokens/i.test(errText)) {
             await upstream.body?.cancel().catch(() => {});
+            const retryRemainingMs = llmPreStreamDeadline - Date.now();
+            if (retryRemainingMs <= 0) {
+              return jsonApiResponse({ error: 'Upstream timeout' }, 504, headers);
+            }
             const legacy = buildProviderChatPayload({
               provider,
               modelId: reqValue.modelId,
@@ -740,7 +750,12 @@ export default {
               sources,
               useLegacyMaxTokens: true,
             });
-            upstream = await fetchProviderChatStream(provider, userKey, legacy.body);
+            upstream = await fetchProviderChatStream(
+              provider,
+              userKey,
+              legacy.body,
+              Math.min(UPSTREAM_TIMEOUT_MS, retryRemainingMs),
+            );
           }
         }
       } catch (err) {
@@ -762,7 +777,7 @@ export default {
         startPayload: { provider, model },
         sources,
         upstreamBody: upstream.body,
-        firstDeltaDeadline: Date.now() + LLM_PROXY_FIRST_DELTA_DEADLINE_MS,
+        firstDeltaDeadline: Math.min(requestStartedAt + 34_000, Date.now() + LLM_PROXY_FIRST_DELTA_DEADLINE_MS),
         processLine: (line, controller, { emitError, emitStatus, emitDelta }) => {
           if (!line.startsWith('data:')) return;
           const jsonStr = line.slice(5).trim();
@@ -821,8 +836,8 @@ export default {
           return jsonApiResponse({ error: 'User rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
         }
       } else {
-        const bearerKey = await hashRateLimitKey(`${userProject}:${rawBearerToken}`);
-        if (!checkRateLimit(`proj:${bearerKey}`)) {
+        const bearerKey = await hashRateLimitKey(rawBearerToken);
+        if (!checkRateLimit(`tok:${bearerKey}`)) {
           return jsonApiResponse({ error: 'User rate limit exceeded. Try again in 60 seconds.' }, 429, headers);
         }
       }
@@ -908,7 +923,7 @@ export default {
         let prefetchedErrText = null;
         if (res.status === 400 && candidate.body.generationConfig?.thinkingConfig) {
           prefetchedErrText = await res.clone().text().catch(() => '');
-          if (/thinkingConfig|thinkingLevel/i.test(prefetchedErrText)) {
+          if (/thinkingConfig|thinkingLevel|thinking is not supported/i.test(prefetchedErrText)) {
             await res.body?.cancel().catch(() => {});
             const retryRemainingMs = cascadeDeadline - Date.now();
             if (retryRemainingMs <= 0) {
@@ -938,7 +953,7 @@ export default {
               lastErrDetail = scrubAllSecrets(
                 err instanceof Error ? err.message : timeout ? 'Upstream timeout' : 'Upstream network error',
               ).slice(0, 120);
-              failedAttempts.push(`${candidate.model}:${timeout ? 'timeout' : 'network'}`);
+              failedAttempts.push(`${candidate.model}:400`, `${candidate.model}:${timeout ? 'timeout' : 'network'}`);
               continue;
             }
           }

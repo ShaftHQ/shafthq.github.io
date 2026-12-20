@@ -537,8 +537,10 @@ export function useChaosGoogleSession(opts: {
       return;
     }
     setAuthBusy(true);
+    const seq = ++discoverySeqRef.current;
     try {
       await ensureGisScript();
+      if (discoverySeqRef.current !== seq) return;
       const oauth2 = window.google?.accounts?.oauth2;
       if (!oauth2?.initTokenClient) throw new Error('Google Identity Services OAuth client is unavailable.');
       oauth2
@@ -546,10 +548,12 @@ export function useChaosGoogleSession(opts: {
           client_id: effectiveClientId,
           scope: IDENTITY_ONLY_SCOPES,
           error_callback: (err) => {
+            if (discoverySeqRef.current !== seq) return;
             setAuthBusy(false);
             setAuthError(`Google Sign-In cancelled or blocked (${err?.type || err?.message || 'popup_closed'}).`);
           },
           callback: async (resp: GoogleTokenResponse) => {
+            if (discoverySeqRef.current !== seq) return;
             if (resp.error || !resp.access_token) {
               setAuthBusy(false);
               setAuthError(resp.error_description || resp.error || 'Google authentication failed.');
@@ -557,7 +561,6 @@ export function useChaosGoogleSession(opts: {
             }
             const token = resp.access_token;
             const expiresAt = Date.now() + Math.max(60, Number(resp.expires_in) || 3600) * 1000;
-            const seq = ++discoverySeqRef.current;
             let email = 'Google Account';
             try {
               const uRes = await fetchJsonWithAbortTimeout(GOOGLE_USERINFO_URL, {
@@ -610,6 +613,11 @@ export function useChaosGoogleSession(opts: {
       if (discoverySeqRef.current !== seq) return;
       setAuthBusy(false);
       if (models.length > 0) {
+        abortRef.current?.abort();
+        abortRef.current = null;
+        inFlightRef.current = false;
+        setSending(false);
+        setStatus('');
         setVolatileKeys((prev) => ({ ...prev, [targetProv]: trimmed }));
         setApiKeyDraft('');
         if (targetProv === 'gemini') {
@@ -776,7 +784,13 @@ export function useChaosGoogleSession(opts: {
       const preTokenDeadline = Date.now() + FIRST_TOKEN_TIMEOUT_MS;
       const extendPreTokenWatchdog = () => {
         const remainingMs = preTokenDeadline - Date.now();
-        if (remainingMs > 0) resetWatchdog(Math.min(FIRST_TOKEN_TIMEOUT_MS, remainingMs));
+        if (remainingMs <= 0) {
+          timedOut = true;
+          controller.abort(new Error('Request timed out waiting for model stream. Please retry.'));
+          return false;
+        }
+        resetWatchdog(Math.min(FIRST_TOKEN_TIMEOUT_MS, remainingMs));
+        return true;
       };
 
       try {
@@ -996,7 +1010,7 @@ export function useChaosGoogleSession(opts: {
         const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(selectedModel)}:streamGenerateContent?alt=sse`;
 
         let payload = buildUserGeminiPayload({ request: requestSpec, sources, modelId: selectedModel, modelMeta: activeMeta });
-        resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
+        if (!extendPreTokenWatchdog()) return false;
         let res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
         if (!isCurrent()) return false;
 
@@ -1014,7 +1028,7 @@ export function useChaosGoogleSession(opts: {
               stripThinking: true,
               inlineSystemPrompt: /systemInstruction|Developer instruction/i.test(errText),
             });
-            resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
+            if (!extendPreTokenWatchdog()) return false;
             res = await fetch(streamUrl, { method: 'POST', headers, body: JSON.stringify(payload.body), signal: controller.signal });
             if (!isCurrent()) return false;
           }

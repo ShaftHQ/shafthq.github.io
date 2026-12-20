@@ -947,10 +947,11 @@ Open \`target/ExecutionSummaryReport.html\` or inspect \`target/allure-results/\
 }
 
 export function generateProjectFiles(rawConfig) {
+  const surfaces = rawConfig.surfaces.length ? rawConfig.surfaces : ['web'];
   const config = {
     ...rawConfig,
-    surfaces: rawConfig.surfaces.length ? rawConfig.surfaces : ['web'],
-    modules: checkedModules(rawConfig.modules, rawConfig.surfaces),
+    surfaces,
+    modules: checkedModules(rawConfig.modules, surfaces),
   };
 
   const files = {};

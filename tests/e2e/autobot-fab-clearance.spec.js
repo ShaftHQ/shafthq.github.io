@@ -1204,7 +1204,7 @@ test.describe('ChaosDock mobile icon FAB, Google OAuth & user-quota model discov
     await expect(dialog.getByText(/Gemini request failed: Internal upstream error/)).toBeVisible();
     await expect(dialog.locator('summary', {hasText: /References/})).toHaveCount(1);
 
-    // 5. Client 30_000 ms stream inactivity watchdog surfaces clear timeout error with zero references
+    // 5. Client 40_000 ms pre-token watchdog surfaces clear timeout error with zero references
     await page.clock.install();
     await page.unroute('**/api/gemini-proxy');
     await page.route('**/api/gemini-proxy', async () => {
