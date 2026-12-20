@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title-light desc-light">
-  <title id="title-light">Five-role routing and three-tier hybrid grounding, light theme</title>
-  <desc id="desc-light">speech, brain, decide, motor, and verify roles above A11y, OCR, and local vision grounding tiers</desc>
+  <title id="title-light">ChaosControl campaign phases and three-tier playbook locators, light theme</title>
+  <desc id="desc-light">investigate, approve, execute, report, and stop_bg above A11y, OculiX, and coordinate locator tiers</desc>
   <rect width="960" height="420" fill="#F2F7FF"/>
-  <text x="32" y="40" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Five-role routing</text>
-  <text x="32" y="64" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">speech → brain → decide → motor → verify</text>
+  <text x="32" y="40" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Campaign phases</text>
+  <text x="32" y="64" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">investigate → approve → execute → report → stop_bg</text>
   <g font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="14">
     <rect x="32" y="88" width="150" height="64" rx="10" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
-    <text x="107" y="126" text-anchor="middle" fill="#10141C">speech</text>
+    <text x="107" y="126" text-anchor="middle" fill="#10141C">investigate</text>
     <rect x="214" y="88" width="150" height="64" rx="10" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
-    <text x="289" y="126" text-anchor="middle" fill="#10141C">brain</text>
+    <text x="289" y="126" text-anchor="middle" fill="#10141C">approve</text>
     <rect x="396" y="88" width="150" height="64" rx="10" fill="#FFFFFF" stroke="#C8192E" stroke-width="2"/>
-    <text x="471" y="126" text-anchor="middle" fill="#10141C">decide</text>
+    <text x="471" y="126" text-anchor="middle" fill="#10141C">execute</text>
     <rect x="578" y="88" width="150" height="64" rx="10" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
-    <text x="653" y="126" text-anchor="middle" fill="#10141C">motor</text>
+    <text x="653" y="126" text-anchor="middle" fill="#10141C">report</text>
     <rect x="760" y="88" width="168" height="64" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="2"/>
-    <text x="844" y="126" text-anchor="middle" fill="#10141C">verify</text>
+    <text x="844" y="126" text-anchor="middle" fill="#10141C">stop_bg</text>
   </g>
   <g fill="#3A4556">
     <polygon points="190,120 206,120 206,114 214,124 206,134 206,128 190,128"/>
@@ -22,23 +22,23 @@
     <polygon points="554,120 570,120 570,114 578,124 570,134 570,128 554,128"/>
     <polygon points="736,120 752,120 752,114 760,124 752,134 752,128 736,128"/>
   </g>
-  <text x="32" y="196" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Three-tier hybrid grounding</text>
-  <text x="32" y="220" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">Non-focus-stealing: A11y/DOM first, then OCR, then local vision</text>
+  <text x="32" y="196" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Three-tier playbook locators</text>
+  <text x="32" y="220" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">A11y first, then OculiX, then normalized coordinates</text>
   <g font-family="ui-sans-serif, system-ui, sans-serif">
     <rect x="32" y="244" width="280" height="140" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
     <text x="52" y="276" fill="#0B6BCB" font-size="13" font-weight="700">Tier 1</text>
-    <text x="52" y="302" fill="#10141C" font-size="16" font-weight="700">@eN A11y / DOM</text>
-    <text x="52" y="328" fill="#3A4556" font-size="13" font-weight="500">Semantic locators and</text>
-    <text x="52" y="348" fill="#3A4556" font-size="13" font-weight="500">accessibility nodes</text>
+    <text x="52" y="302" fill="#10141C" font-size="16" font-weight="700">tier1_a11y</text>
+    <text x="52" y="328" fill="#3A4556" font-size="13" font-weight="500">Accessibility locator</text>
+    <text x="52" y="348" fill="#3A4556" font-size="13" font-weight="500">stored with the playbook</text>
     <rect x="340" y="244" width="280" height="140" rx="12" fill="#FFFFFF" stroke="#2F7DFF" stroke-width="2"/>
     <text x="360" y="276" fill="#0B6BCB" font-size="13" font-weight="700">Tier 2</text>
-    <text x="360" y="302" fill="#10141C" font-size="16" font-weight="700">OculiX 4.0 / Tess4J</text>
-    <text x="360" y="328" fill="#3A4556" font-size="13" font-weight="500">Deterministic OCR when</text>
-    <text x="360" y="348" fill="#3A4556" font-size="13" font-weight="500">pixels are the only signal</text>
+    <text x="360" y="302" fill="#10141C" font-size="16" font-weight="700">tier2_oculix</text>
+    <text x="360" y="328" fill="#3A4556" font-size="13" font-weight="500">OCR anchor and template</text>
+    <text x="360" y="348" fill="#3A4556" font-size="13" font-weight="500">SHA-256 plus similarity</text>
     <rect x="648" y="244" width="280" height="140" rx="12" fill="#FFFFFF" stroke="#C8192E" stroke-width="2"/>
     <text x="668" y="276" fill="#C8192E" font-size="13" font-weight="700">Tier 3</text>
-    <text x="668" y="302" fill="#10141C" font-size="16" font-weight="700">Dexter / Qwen3-VL-2B</text>
-    <text x="668" y="328" fill="#3A4556" font-size="13" font-weight="500">Local decision and vision</text>
-    <text x="668" y="348" fill="#3A4556" font-size="13" font-weight="500">inside the VRAM envelope</text>
+    <text x="668" y="302" fill="#10141C" font-size="16" font-weight="700">tier3_norm_coords</text>
+    <text x="668" y="328" fill="#3A4556" font-size="13" font-weight="500">Normalized coordinates</text>
+    <text x="668" y="348" fill="#3A4556" font-size="13" font-weight="500">when earlier tiers miss</text>
   </g>
 </svg>

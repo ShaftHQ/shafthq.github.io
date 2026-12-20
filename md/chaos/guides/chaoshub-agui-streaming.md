@@ -161,9 +161,9 @@ ChaosHub assigns a monotonic per-run `seq` integer in `agui_run_events` and emit
 
 ## Hardware-signed Interrupt-Resume (`MAX_APPROVALS = 1`)
 
-Policy-gated operations (`chaoshub:two_strike`, `chaoshub:release_gate`, `chaoshub:budget_override`, and `chaoscontrol:adr007_confirm`) pause Run 1 with `RUN_FINISHED(outcome="interrupt")` and persist a single-use challenge nonce (`expires_at = +300 s`) in `agui_pending_interrupts`.
+Policy-gated operations (`chaoshub:two_strike`, `chaoshub:release_gate`, `chaoshub:budget_override`, and a ChaosControl confirm interrupt) pause Run 1 with `RUN_FINISHED(outcome="interrupt")` and persist a single-use challenge nonce (`expires_at = +300 s`) in `agui_pending_interrupts`.
 
-Run 2 resumes only when `ResumeEntry.metadata["chaoshub"]` carries a valid `Ed25519` or `ECDSA P-256 (ES256)` signature from an active, non-revoked key in `mobile_approval_devices`. On Android, ChaosTerminal enforces `setFilterTouchesWhenObscured(true)` and `FLAG_SECURE` (`ADR-007`). When an active ChaosControl `BatchApprovalLease` (`MAX_APPROVALS = 1`, `ADR-003`) already covers the action class within scope and TTL, ChaosHub records `metadata["chaoshub"].leaseId` without pausing mid-run. Any takeover event calling `GenerationEpochGuard.bump_takeover` invalidates superseded `interrupt_id` values.
+Run 2 resumes only when `ResumeEntry.metadata["chaoshub"]` carries a valid `Ed25519` or `ECDSA P-256 (ES256)` signature from an active, non-revoked key in `mobile_approval_devices`. On Android, ChaosTerminal `ReviewConfirmSheet` and `AguiInterruptApprovalSheet` add `FLAG_SECURE`, and `PhysicalTouchApprovalGuard` calls `setFilterTouchesWhenObscured(true)`. When an active ChaosControl `BatchApprovalLease` (`MAX_APPROVALS = 1`, `ADR-003`) already covers the action class within scope and TTL, ChaosHub records `metadata["chaoshub"].leaseId` without pausing mid-run. Any takeover event calling `GenerationEpochGuard.bump_takeover` invalidates superseded `interrupt_id` values.
 
 ```mermaid
 sequenceDiagram
@@ -176,7 +176,7 @@ sequenceDiagram
   GK->>Core: "Forward stream (FlushInterval: -1, HMAC v3)"
   Core->>DB: "INSERT agui_pending_interrupts (nonce, args_sha256, ttl: 300s)"
   Core-->>Client: "STATE_SNAPSHOT + RUN_FINISHED (outcome='interrupt')"
-  Note over Device: "ADR-007 un-obscured confirm (MAX_APPROVALS = 1)"
+  Note over Device: "FLAG_SECURE confirm (MAX_APPROVALS = 1)"
   Device->>Core: "Sign challenge nonce (ES256 or Ed25519)"
   Client->>GK: "POST /api/v1/agui/runs (ResumeEntry + metadata.chaoshub)"
   GK->>Core: "Forward signed resume (no query-string token)"
