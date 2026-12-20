@@ -48,9 +48,9 @@ jobs:
       - name: Scan every page
         id: scan
         run: |
-          yarn serve --host 127.0.0.1 --port 3000 --no-open > serve.log 2>&1 &
+          setsid yarn serve --host 127.0.0.1 --port 3000 --no-open > serve.log 2>&1 &
           SERVE_PID=$!
-          trap 'kill "$SERVE_PID" 2>/dev/null || true' EXIT
+          trap 'kill -- "-$SERVE_PID" 2>/dev/null || true' EXIT
           ready=0
           for i in $(seq 60); do
             if ! kill -0 "$SERVE_PID" 2>/dev/null; then
@@ -58,7 +58,7 @@ jobs:
               cat serve.log >&2 || true
               exit 1
             fi
-            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+            if curl -sf --max-time 2 http://127.0.0.1:3000/ > /dev/null; then
               ready=1
               break
             fi
@@ -69,10 +69,15 @@ jobs:
             cat serve.log >&2 || true
             exit 1
           fi
-          set +e
-          node scripts/a11y-sitewide.mjs --base http://127.0.0.1:3000 --build build --out a11y-report.json --markdown a11y-report.md
-          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
-          cat a11y-report.md >> "$GITHUB_STEP_SUMMARY"
+          scan_exit=0
+          node scripts/a11y-sitewide.mjs --base http://127.0.0.1:3000 --build build --out a11y-report.json --markdown a11y-report.md || scan_exit=$?
+          echo "exit_code=$scan_exit" >> "$GITHUB_OUTPUT"
+          if [ -f a11y-report.md ]; then
+            cat a11y-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$scan_exit" -gt 1 ]; then
+            exit "$scan_exit"
+          fi
 
       - name: Upload report
         if: always()
@@ -100,6 +105,10 @@ jobs:
             if [ -n "$existing" ]; then
               gh issue close "$existing" --comment "The full-site scan is clean again in ${RUN_URL}."
             fi
+            exit 0
+          fi
+          if [ "${SCAN_EXIT}" != "1" ] || [ ! -f a11y-report.md ]; then
+            echo "Skipping tracking-issue update for non-report exit (${SCAN_EXIT})."
             exit 0
           fi
           {

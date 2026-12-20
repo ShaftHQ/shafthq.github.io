@@ -245,7 +245,7 @@ for (const theme of ['light', 'dark']) {
           accessToken: 'ya29.a11y_smoke_token',
           expiresAt: Date.now() + 3600_000,
           email: 'a11y@example.com',
-          quotaMode: 'shared',
+          quotaMode: 'user-project',
         }),
       );
     });
@@ -282,6 +282,14 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('button', {name: /Ask Chaos/}).click();
     const dialog = page.getByRole('dialog', {name: /Chaos/});
     await expect(dialog).toBeVisible();
+    await page.evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await expect.poll(async () => page.evaluate(({expected, allowedColors}) => {
+      const el = document.querySelector('[role="dialog"]');
+      return document.documentElement.dataset.theme === expected && Boolean(el) && allowedColors.includes(getComputedStyle(el).color);
+    }, {expected: theme, allowedColors: expectedBodyColors[theme]})).toBe(true);
 
     await dialog.getByPlaceholder('Ask Chaos anything...').fill('How do I install?');
     await dialog.getByRole('button', {name: 'Send'}).click();
@@ -293,16 +301,22 @@ for (const theme of ['light', 'dark']) {
     const handoffBtn = dialog.getByRole('button', {name: 'Copy as Agent Prompt'});
     await expect(refsLink).toBeVisible();
     await expect(handoffBtn).toBeVisible();
-    const refsBox = await refsLink.boundingBox();
-    const handoffBox = await handoffBtn.boundingBox();
-    expect(refsBox && refsBox.height).toBeGreaterThanOrEqual(44);
-    expect(handoffBox && handoffBox.height).toBeGreaterThanOrEqual(44);
+    for (const loc of [refsSummary, refsLink, handoffBtn]) {
+      const box = await loc.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
 
     const dialogScan = await scan(page);
     expect(dialogScan.violations, JSON.stringify(dialogScan.violations, null, 2)).toEqual([]);
 
     await dialog.getByRole('button', {name: 'Chaos settings'}).click();
-    await expect(dialog.locator('#chaos-settings-panel')).toBeVisible();
+    const settingsPanel = dialog.locator('#chaos-settings-panel');
+    await expect(settingsPanel).toBeVisible();
+    const authSummary = settingsPanel.locator('summary').first();
+    if (await authSummary.count()) await authSummary.click();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const settingsScan = await scan(page);
     expect(settingsScan.violations, JSON.stringify(settingsScan.violations, null, 2)).toEqual([]);
   });

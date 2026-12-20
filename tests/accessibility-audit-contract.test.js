@@ -60,16 +60,11 @@ for (const [name, contents] of [
   );
 }
 
-assert.match(
-  prBuild,
-  /yarn playwright install --with-deps \$browsers/,
-  'The PR gate must install Playwright\'s version-matched browsers and Linux dependencies.',
-);
-assert.match(
-  prBuild,
-  /tests\/e2e\/accessibility\.spec\.js/,
-  'The PR gate must run the canonical accessibility audit.',
-);
+assert.match(prBuild, /browsers="chromium firefox webkit"/, 'The PR gate must retain cross-browser Chromium, Firefox, and WebKit coverage.');
+assert.match(prBuild, /browsers="chromium"/, 'The PR gate must keep Chromium coverage for non-generator PRs.');
+assert.match(prBuild, /yarn playwright install-deps \$browsers/, 'The PR gate must install Linux dependencies on cache hit.');
+assert.match(prBuild, /yarn playwright install --with-deps \$browsers/, 'The PR gate must install Playwright\'s version-matched browsers and Linux dependencies on cache miss.');
+assert.match(prBuild, /^\s+run:.*tests\/e2e\/accessibility\.spec\.js/m, 'The PR gate must run the canonical accessibility audit.');
 assert.match(
   accessibilityAudit,
   /test\.beforeEach[\s\S]*page\.emulateMedia\(\{reducedMotion: 'reduce'\}\)/,
