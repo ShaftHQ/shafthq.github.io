@@ -19,6 +19,7 @@ import {
   extractHeadings,
   generateDocsMapMd,
   generateHubLlmsTxt,
+  classifyCompanionDocs,
   loadSnippetsExpansionMap,
   scanForSecretsAndLocalPaths,
   stripMdxImportsForMirror,
@@ -127,6 +128,19 @@ test('build generators resolve repo root independent of cwd and fail closed on e
   } finally {
     fs.rmSync(tmpFallbackRoot, { recursive: true, force: true });
   }
+});
+
+test('classifies ChaosControl, ChaosTerminal, and ChaosCut pages out of the ChaosEngine hub bucket', () => {
+  const classified = classifyCompanionDocs([
+    {route: '/chaos/install/quickstart', title: 'Quickstart'},
+    {route: '/chaos/guides/live-desktop-runbooks', title: 'Live desktop and voice setup runbooks'},
+    {route: '/chaos/guides/chaosterminal', title: 'ChaosTerminal operator guide'},
+    {route: '/chaos/guides/chaoscut', title: 'ChaosCut operator guide'},
+  ]);
+  assert.equal(classified.chaosEngine.length, 1);
+  assert.equal(classified.control[0].route, '/chaos/guides/live-desktop-runbooks');
+  assert.equal(classified.terminal[0].route, '/chaos/guides/chaosterminal');
+  assert.equal(classified.cut[0].route, '/chaos/guides/chaoscut');
 });
 
 test('llms.txt v2 hub schema, product sections, byte cap, and token budgets', () => {

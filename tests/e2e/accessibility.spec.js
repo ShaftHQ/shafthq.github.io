@@ -393,10 +393,11 @@ test.describe('mobile 390x844 touch-target, overflow, and WCAG 2.2 AA matrix', (
             if (el.closest('pre, code, .theme-code-block')) continue;
             if (el.tagName === 'A' && (el.classList.contains('hash-link') || el.closest('p, li, td, dd, figcaption'))) continue;
             if (el.classList.contains('sr-only') || el.classList.contains('visually-hidden')) continue;
-            const hitTarget =
-              el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio') && el.closest('label')
-                ? el.closest('label')
-                : el;
+            const associatedLabel =
+              el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')
+                ? (el.labels && el.labels[0]) || el.closest('label')
+                : null;
+            const hitTarget = associatedLabel || el;
             const style = getComputedStyle(hitTarget);
             const rect = hitTarget.getBoundingClientRect();
             if (hitTarget.getClientRects().length === 0 || isVisuallyHidden(style, rect)) continue;

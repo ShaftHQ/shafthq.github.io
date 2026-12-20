@@ -116,6 +116,24 @@ async function createConfigAsync() {
         tagName: 'meta',
         attributes: { name: 'twitter:card', content: 'summary_large_image' },
       },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'alternate',
+          type: 'text/plain',
+          href: 'https://docs.automatest.org/llms.txt',
+          title: 'LLM Documentation Index',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'alternate',
+          type: 'text/markdown',
+          href: 'https://docs.automatest.org/docs_map.md',
+          title: 'Documentation Heading Map',
+        },
+      },
     ],
     markdown: {
       mermaid: true,

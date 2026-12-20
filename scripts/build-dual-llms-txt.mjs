@@ -639,6 +639,24 @@ export function assertNonEmptyCorpora(chaosDocs, shaftDocs, maintainerDocs) {
   }
 }
 
+export function classifyCompanionDocs(chaosDocs) {
+  const companion = { chaosEngine: [], control: [], terminal: [], cut: [] };
+  for (const doc of chaosDocs) {
+    const key = `${doc.route} ${doc.title}`.toLowerCase();
+    if (key.includes('chaosterminal')) companion.terminal.push(doc);
+    else if (key.includes('chaoscut')) companion.cut.push(doc);
+    else if (
+      key.includes('chaoscontrol') ||
+      key.includes('chaos-control') ||
+      key.includes('live-desktop') ||
+      key.includes('desktop-architecture')
+    ) {
+      companion.control.push(doc);
+    } else companion.chaosEngine.push(doc);
+  }
+  return companion;
+}
+
 export function buildArtifacts(rootDir = REPO_ROOT) {
   const snippetsMap = loadSnippetsExpansionMap(rootDir);
   const chaosDocs = collectCorpusDocs(rootDir, 'docs-chaos', '/chaos', snippetsMap);
@@ -651,9 +669,19 @@ export function buildArtifacts(rootDir = REPO_ROOT) {
 
   const allDocs = [...chaosDocs, ...shaftDocs, ...maintainerDocs];
   const mapDocs = [...chaosDocs, ...shaftDocs];
+  const companions = classifyCompanionDocs(chaosDocs);
 
   const artifacts = {
-    'llms.txt': toLf(generateHubLlmsTxt({ chaosDocs, shaftDocs, maintainerDocs })),
+    'llms.txt': toLf(
+      generateHubLlmsTxt({
+        chaosDocs: companions.chaosEngine,
+        shaftDocs,
+        maintainerDocs,
+        controlDocs: companions.control,
+        terminalDocs: companions.terminal,
+        cutDocs: companions.cut,
+      }),
+    ),
     'chaos/llms.txt': renderProductLlmsTxt('ChaosEngine Documentation', chaosSummary, chaosDocs),
     'shaft/llms.txt': renderProductLlmsTxt('SHAFT Engine Documentation', shaftSummary, shaftDocs),
     'docs_map.md': generateDocsMapMd(mapDocs),
