@@ -252,7 +252,26 @@ to `SHAFT.Properties.web.baseURL()` when the file has none) and navigates the
 fresh driver there first, since cookies cannot be added for an arbitrary
 domain before any page has loaded. This is fail-soft: a missing file, unreadable
 origin, or any other load failure is logged as a warning and never fails driver
-initialization. See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
+initialization.
+
+:::info Storage-state JSON format (SHAFT v1.0 and Playwright)
+Starting with `AutomatestHQ/shaft#8490` (PR `#8493`), `BrowserStorageStateManager.readState()`
+accepts both formats on load:
+
+- **SHAFT v1.0 (written by `saveStorageState`):** top-level `origin`,
+  `cookies[].expiry` in epoch milliseconds, and `origins[].localStorage` /
+  `origins[].sessionStorage` key-value objects.
+- **Standard Playwright JSON:** `cookies[].expires` in epoch seconds and
+  `origins[].localStorage` as `{name, value}` arrays.
+
+`peekOrigin()` checks top-level `origin` first and falls back to `origins[].origin`
+so Playwright JSON files without a top-level `origin` still pre-navigate cleanly.
+Both `BrowserStorageStateManager.load()` and `PlaywrightStorageStateManager.load()`
+wrap runtime storage-injection errors with the exception class name only so raw
+cookie or token values do not leak in error messages.
+:::
+
+See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
 for the cached-login helper built on top of this property.
 
 ## Screenshots and Snapshots
@@ -506,11 +525,11 @@ SHAFT provides automatic reporting for every browser action. Check the **Reporti
 
 ## Browser sub-actions {/* #browser-sub-actions */}
 
-`driver.browser()` exposes grouped sub-actions with the same API on the WebDriver and Playwright backends. Each group returns to browser actions with `and()`.
+`driver.browser()` exposes grouped sub-actions across WebDriver and Playwright (backend-specific limits are noted inline below). Each group returns to browser actions with `and()`.
 
 | Accessor | Purpose and main methods |
 | --- | --- |
-| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `mockResponse(String urlContains, int statusCode, String body)`, and `capturedTransactions()` (typed `NetworkTransaction` records; also `capturedNetworkTransactions()`). |
+| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `mockResponse(String urlContains, int statusCode, String body)`. WebDriver-only / unsupported on Playwright: `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `capturedTransactions()` (returns empty list on Playwright), and `capturedNetworkTransactions()`. |
 | `storage()` | Web storage: `local()` and `session()` return key-value controls (`get`, `set`, `remove`, `clear`); `state()` returns storage-state controls with `save(String filePath)` and `load(String filePath)`. |
 | `downloads()` | Downloads: `all()` lists captured downloads, `latest()` returns the newest one, `waitFor(Runnable trigger)` or `waitFor(Predicate<BrowserDownload>, Runnable trigger)` runs the trigger and waits for a matching download, and `clear()` resets the list. |
 | `emulation()` | Device emulation: `screen()` (viewport and screen size), `location()` (geolocation, timezone, locale), `media()` (media type, color scheme, reduced motion), and `runtime()` (user agent, scripting override). |

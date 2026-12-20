@@ -15,8 +15,8 @@ Local process and remote SSH command execution plus FileActions for PDF, Excel, 
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.CLI
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html
+var output = SHAFT.CLI.terminal().performTerminalCommand("echo shaft-ok");
+SHAFT.Validations.assertThat().object(output).contains("shaft-ok");
 ```
 
 ## Related

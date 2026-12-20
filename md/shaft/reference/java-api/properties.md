@@ -15,8 +15,9 @@ Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, AP
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Properties
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html
+SHAFT.Properties.web.set().headlessExecution(true);
+var target = SHAFT.Properties.web.targetBrowserName();
+SHAFT.Validations.assertThat().object(target).isNotNull();
 ```
 
 ## Related

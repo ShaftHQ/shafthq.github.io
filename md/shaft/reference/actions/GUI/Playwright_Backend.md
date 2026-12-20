@@ -46,7 +46,7 @@ Common browser settings continue to use the existing web properties:
 - `baseURL`
 - `browserWindowWidth`
 - `browserWindowHeight`
-- `storageStatePath` — auto-loads a storage-state JSON file on driver init (see [Auto-load storage state on driver init](/shaft/reference/actions/GUI/Browser_Actions#auto-load-storage-state-on-driver-init)); the file format is shared with the WebDriver backend
+- `storageStatePath` — auto-loads a storage-state JSON file on driver init (see [Auto-load storage state on driver init](/shaft/reference/actions/GUI/Browser_Actions#auto-load-storage-state-on-driver-init)); `readState()` accepts both SHAFT v1.0 (`localStorage` map, `expiry` ms) and standard Playwright JSON (`{name, value}` array, `expires` seconds) since `AutomatestHQ/shaft#8490` (PR `#8493`), `peekOrigin()` falls back to `origins[].origin`, `saveStorageState()` writes SHAFT v1.0 format, and both `BrowserStorageStateManager.load()` and `PlaywrightStorageStateManager.load()` scrub raw values from runtime load errors
 - mobile emulation viewport and user-agent settings
 
 Playwright-specific properties use the `playwright.` prefix:
@@ -242,7 +242,7 @@ Legend:
 | `getCurrentURL()` / `getCurrentWindowTitle()` / `getPageSource()` | Supported |
 | `getWindowHandle()` / `getWindowHandles()` | Supported as page URL handles |
 | `switchToWindow(nameOrHandle)` | Supported by URL, title, or index |
-| `getWindowPosition()` | Supported as fixed `0,0` viewport origin |
+| `getWindowPosition()` | Supported via `window.screenX` / `window.screenY` |
 | `getWindowSize()` / `getWindowWidth()` / `getWindowHeight()` | Supported from viewport |
 | `addCookie()` / `getCookie()` / `getAllCookies()` / cookie getters | Supported through `BrowserContext.cookies()` |
 | `deleteCookie()` / `deleteAllCookies()` | Supported |
@@ -346,8 +346,7 @@ same SHAFT accessibility artifacts used by WebDriver checks:
 ```java title="PlaywrightAccessibility.java"
 driver.browser()
       .accessibility()
-      .setPageName("checkout")
-      .assertNoCriticalViolations()
+      .assertNoCriticalViolations("checkout")
       .backToBrowserContract()
       .captureScreenshot();
 ```

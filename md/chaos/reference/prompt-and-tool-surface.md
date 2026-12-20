@@ -9,7 +9,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Prompt, hook, and tool surface reference
 
-Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261218.7` at `47664616941c`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
+Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261220.2` at `cc3e62ce8537`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
 
 ## Snapshot summary
 

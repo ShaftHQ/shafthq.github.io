@@ -12,11 +12,18 @@ Hard fluent assertions (assertThat) for objects, numbers, strings, collections, 
 - **Surface:** Assertions
 - **JavaDoc:** [SHAFT.Validations JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html)
 
+## Public methods
+
+- `file()`
+- `forceFail()`
+- `image()`
+- `number()`
+- `object()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Validations
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html
+SHAFT.Validations.assertThat().object("SHAFT Engine").contains("SHAFT");
 ```
 
 ## Related

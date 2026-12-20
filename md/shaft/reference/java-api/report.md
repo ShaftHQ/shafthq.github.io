@@ -15,8 +15,8 @@ Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annota
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Report
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html
+SHAFT.Report.report("Starting verification step");
+SHAFT.Report.attach("text/plain", "note", "Generated report artifact");
 ```
 
 ## Related

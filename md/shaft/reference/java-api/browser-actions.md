@@ -12,11 +12,91 @@ Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console captu
 - **Surface:** Web
 - **JavaDoc:** [BrowserActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html)
 
+## Public methods
+
+- `acceptAlert()`
+- `accessibility()`
+- `addCookie()`
+- `and()`
+- `assertContract()`
+- `assertThat()`
+- `authentication()`
+- `blockNetworkResources()`
+- `capturePageSnapshot()`
+- `captureScreenshot()`
+- `captureSnapshot()`
+- `capturedNetworkTransactions()`
+- `clearNetworkInterceptors()`
+- `closeCurrentWindow()`
+- `console()`
+- `context()`
+- `deleteAllCookies()`
+- `deleteCookie()`
+- `dialog()`
+- `dismissAlert()`
+- `downloads()`
+- `emulation()`
+- `fullScreenWindow()`
+- `generateLightHouseReport()`
+- `getAlertText()`
+- `getAllCookies()`
+- `getContext()`
+- `getContextHandles()`
+- `getCookie()`
+- `getCookieDomain()`
+- `getCookiePath()`
+- `getCookieValue()`
+- `getCurrentURL()`
+- `getCurrentWindowTitle()`
+- `getPageSource()`
+- `getWindowHandle()`
+- `getWindowHandles()`
+- `getWindowHeight()`
+- `getWindowPosition()`
+- `getWindowSize()`
+- `getWindowWidth()`
+- `goOffline()`
+- `importCookiesFrom()`
+- `importHeaderToLocalStorage()`
+- `intercept()`
+- `interceptRequest()`
+- `isAlertPresent()`
+- `loadStorageState()`
+- `maximizeWindow()`
+- `mock()`
+- `navigateBack()`
+- `navigateForward()`
+- `navigateToURL()`
+- `navigateToURLWithBasicAuthentication()`
+- `network()`
+- `openNewTab()`
+- `openNewWindow()`
+- `permissions()`
+- `refreshCurrentPage()`
+- `replayContract()`
+- `restoreNetwork()`
+- `routeFromHar()`
+- `saveStorageState()`
+- `script()`
+- `scrollToLoadAll()`
+- `setContext()`
+- `setWindowSize()`
+- `startContractRecording()`
+- `storage()`
+- `switchToWindow()`
+- `throttleNetwork()`
+- `typeIntoPromptAlert()`
+- `verifyContract()`
+- `verifyThat()`
+- `waitForLazyLoading()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on BrowserActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.browser().captureScreenshot();
+driver.quit();
 ```
 
 ## Related

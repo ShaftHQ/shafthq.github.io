@@ -9604,7 +9604,26 @@ to `SHAFT.Properties.web.baseURL()` when the file has none) and navigates the
 fresh driver there first, since cookies cannot be added for an arbitrary
 domain before any page has loaded. This is fail-soft: a missing file, unreadable
 origin, or any other load failure is logged as a warning and never fails driver
-initialization. See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
+initialization.
+
+:::info Storage-state JSON format (SHAFT v1.0 and Playwright)
+Starting with `AutomatestHQ/shaft#8490` (PR `#8493`), `BrowserStorageStateManager.readState()`
+accepts both formats on load:
+
+- **SHAFT v1.0 (written by `saveStorageState`):** top-level `origin`,
+  `cookies[].expiry` in epoch milliseconds, and `origins[].localStorage` /
+  `origins[].sessionStorage` key-value objects.
+- **Standard Playwright JSON:** `cookies[].expires` in epoch seconds and
+  `origins[].localStorage` as `{name, value}` arrays.
+
+`peekOrigin()` checks top-level `origin` first and falls back to `origins[].origin`
+so Playwright JSON files without a top-level `origin` still pre-navigate cleanly.
+Both `BrowserStorageStateManager.load()` and `PlaywrightStorageStateManager.load()`
+wrap runtime storage-injection errors with the exception class name only so raw
+cookie or token values do not leak in error messages.
+:::
+
+See [Authentication and session reuse](/shaft/reference/actions/GUI/Infrastructure_Network_And_Visual#using-cookies)
 for the cached-login helper built on top of this property.
 
 ## Screenshots and Snapshots
@@ -9858,11 +9877,11 @@ SHAFT provides automatic reporting for every browser action. Check the **Reporti
 
 ## Browser sub-actions {/* #browser-sub-actions */}
 
-`driver.browser()` exposes grouped sub-actions with the same API on the WebDriver and Playwright backends. Each group returns to browser actions with `and()`.
+`driver.browser()` exposes grouped sub-actions across WebDriver and Playwright (backend-specific limits are noted inline below). Each group returns to browser actions with `and()`.
 
 | Accessor | Purpose and main methods |
 | --- | --- |
-| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `mockResponse(String urlContains, int statusCode, String body)`, and `capturedTransactions()` (typed `NetworkTransaction` records; also `capturedNetworkTransactions()`). |
+| `network()` | Network conditions and BiDi telemetry: `offline()`, `online()`, `mockResponse(String urlContains, int statusCode, String body)`. WebDriver-only / unsupported on Playwright: `throttle(long latencyMs, long downloadKbps, long uploadKbps)`, `block(String... urlPatterns)` / `blockUrls(String... urlPatterns)`, `capturedTransactions()` (returns empty list on Playwright), and `capturedNetworkTransactions()`. |
 | `storage()` | Web storage: `local()` and `session()` return key-value controls (`get`, `set`, `remove`, `clear`); `state()` returns storage-state controls with `save(String filePath)` and `load(String filePath)`. |
 | `downloads()` | Downloads: `all()` lists captured downloads, `latest()` returns the newest one, `waitFor(Runnable trigger)` or `waitFor(Predicate<BrowserDownload>, Runnable trigger)` runs the trigger and waits for a matching download, and `clear()` resets the list. |
 | `emulation()` | Device emulation: `screen()` (viewport and screen size), `location()` (geolocation, timezone, locale), `media()` (media type, color scheme, reduced motion), and `runtime()` (user agent, scripting override). |
@@ -11925,7 +11944,7 @@ Common browser settings continue to use the existing web properties:
 - `baseURL`
 - `browserWindowWidth`
 - `browserWindowHeight`
-- `storageStatePath` — auto-loads a storage-state JSON file on driver init (see [Auto-load storage state on driver init](/shaft/reference/actions/GUI/Browser_Actions#auto-load-storage-state-on-driver-init)); the file format is shared with the WebDriver backend
+- `storageStatePath` — auto-loads a storage-state JSON file on driver init (see [Auto-load storage state on driver init](/shaft/reference/actions/GUI/Browser_Actions#auto-load-storage-state-on-driver-init)); `readState()` accepts both SHAFT v1.0 (`localStorage` map, `expiry` ms) and standard Playwright JSON (`{name, value}` array, `expires` seconds) since `AutomatestHQ/shaft#8490` (PR `#8493`), `peekOrigin()` falls back to `origins[].origin`, `saveStorageState()` writes SHAFT v1.0 format, and both `BrowserStorageStateManager.load()` and `PlaywrightStorageStateManager.load()` scrub raw values from runtime load errors
 - mobile emulation viewport and user-agent settings
 
 Playwright-specific properties use the `playwright.` prefix:
@@ -12121,7 +12140,7 @@ Legend:
 | `getCurrentURL()` / `getCurrentWindowTitle()` / `getPageSource()` | Supported |
 | `getWindowHandle()` / `getWindowHandles()` | Supported as page URL handles |
 | `switchToWindow(nameOrHandle)` | Supported by URL, title, or index |
-| `getWindowPosition()` | Supported as fixed `0,0` viewport origin |
+| `getWindowPosition()` | Supported via `window.screenX` / `window.screenY` |
 | `getWindowSize()` / `getWindowWidth()` / `getWindowHeight()` | Supported from viewport |
 | `addCookie()` / `getCookie()` / `getAllCookies()` / cookie getters | Supported through `BrowserContext.cookies()` |
 | `deleteCookie()` / `deleteAllCookies()` | Supported |
@@ -12225,8 +12244,7 @@ same SHAFT accessibility artifacts used by WebDriver checks:
 ```java title="PlaywrightAccessibility.java"
 driver.browser()
       .accessibility()
-      .setPageName("checkout")
-      .assertNoCriticalViolations()
+      .assertNoCriticalViolations("checkout")
       .backToBrowserContract()
       .captureScreenshot();
 ```
@@ -16980,18 +16998,18 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api.md
 
 | Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |
 | :--- | :--- | :--- | :--- |
-| [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat(). | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html) |
+| [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser() (incl. browser().network()), element(), alert(), touch(), mobile(), async(), and assertThat()/verifyThat(). | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html) |
 | [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html) |
-| [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html) |
+| [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder returning ShaftLocator. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/driver/ShaftLocator.html) |
 | [`BrowserActions`](/shaft/reference/java-api/browser-actions) | Web | Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html) |
 | [`ElementActions`](/shaft/reference/java-api/element-actions) | Web & Mobile | Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html) |
-| [`TouchActions`](/shaft/reference/java-api/touch-actions) | Mobile & Flutter | Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html) |
+| [`TouchActions`](/shaft/reference/java-api/touch-actions) | Mobile & Flutter | Appium 11.1.0 tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html) |
 | [`AlertActions`](/shaft/reference/java-api/alert-actions) | Web | Native JavaScript alert, confirm, and prompt inspection and dismissal. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html) |
 | [`AsyncElementActions`](/shaft/reference/java-api/async-element-actions) | Web | Non-blocking parallel DOM actions and event-driven synchronization. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html) |
-| [`NetworkActions`](/shaft/reference/java-api/network-actions) | Web BiDi | BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html) |
+| [`NetworkActions`](/shaft/reference/java-api/network-actions) | Web BiDi | BiDi request/response mocking, throttling, blocking, HAR capture, and NetworkTransaction assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html) |
 | [`SHAFT.API`](/shaft/reference/java-api/api) | API | Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2, and JSON Schema contract assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html) |
 | [`RequestBuilder`](/shaft/reference/java-api/request-builder) | API | Chainable HTTP request configurator with RetryPolicy, headers, query/form params, and cURL evidence. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html) |
-| [`SHAFT.DB`](/shaft/reference/java-api/db) | Database | Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html) |
+| [`SHAFT.DB`](/shaft/reference/java-api/db) | Database | Parameterized JDBC select/insert/update/delete queries and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html) |
 | [`SHAFT.CLI`](/shaft/reference/java-api/cli) | CLI & Files | Local process and remote SSH command execution plus FileActions for PDF, Excel, CSV, ZIP, and JSON verification. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html) |
 | [`TerminalActions`](/shaft/reference/java-api/terminal-actions) | CLI & SSH | Local shell and authenticated SSH session runner with exit-code and stream evidence. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html) |
 | [`FileActions`](/shaft/reference/java-api/file-actions) | Files | Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and directory diffs. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html) |
@@ -17030,11 +17048,22 @@ Native JavaScript alert, confirm, and prompt inspection and dismissal.
 - **Surface:** Web
 - **JavaDoc:** [AlertActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html)
 
+## Public methods
+
+- `acceptAlert()`
+- `dismissAlert()`
+- `getAlertText()`
+- `isAlertPresent()`
+- `typeIntoPromptAlert()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on AlertActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AlertActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("data:text/html,<script>alert('SHAFT')</script>");
+var message = driver.alert().getAlertText();
+driver.alert().acceptAlert();
+driver.quit();
 ```
 
 ## Related
@@ -17093,8 +17122,9 @@ Fluent REST, GraphQL (GraphQlRequestBuilder), SSE (SseEvent), multipart, OAuth2,
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.API
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.API.html
+var api = new SHAFT.API("https://httpbin.org");
+api.get("/get").addHeader("Accept", "application/json").setTargetStatusCode(200).executeRequest();
+api.assertThatResponse().extractedJsonValue("$.url").isEqualTo("https://httpbin.org/get");
 ```
 
 ## Related
@@ -17117,11 +17147,35 @@ Non-blocking parallel DOM actions and event-driven synchronization.
 - **Surface:** Web
 - **JavaDoc:** [AsyncElementActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html)
 
+## Public methods
+
+- `captureScreenshot()`
+- `clear()`
+- `click()`
+- `clickAndHold()`
+- `clickUsingJavascript()`
+- `clipboardActions()`
+- `doubleClick()`
+- `dragAndDrop()`
+- `hover()`
+- `join()`
+- `select()`
+- `setValueUsingJavaScript()`
+- `submitFormUsingJavaScript()`
+- `sync()`
+- `synchronize()`
+- `type()`
+- `typeAppend()`
+- `typeFileLocationForUpload()`
+- `typeSecure()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on AsyncElementActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/AsyncElementActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.async().element().click(By.cssSelector("a")).synchronize();
+driver.quit();
 ```
 
 ## Related
@@ -17144,11 +17198,91 @@ Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console captu
 - **Surface:** Web
 - **JavaDoc:** [BrowserActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html)
 
+## Public methods
+
+- `acceptAlert()`
+- `accessibility()`
+- `addCookie()`
+- `and()`
+- `assertContract()`
+- `assertThat()`
+- `authentication()`
+- `blockNetworkResources()`
+- `capturePageSnapshot()`
+- `captureScreenshot()`
+- `captureSnapshot()`
+- `capturedNetworkTransactions()`
+- `clearNetworkInterceptors()`
+- `closeCurrentWindow()`
+- `console()`
+- `context()`
+- `deleteAllCookies()`
+- `deleteCookie()`
+- `dialog()`
+- `dismissAlert()`
+- `downloads()`
+- `emulation()`
+- `fullScreenWindow()`
+- `generateLightHouseReport()`
+- `getAlertText()`
+- `getAllCookies()`
+- `getContext()`
+- `getContextHandles()`
+- `getCookie()`
+- `getCookieDomain()`
+- `getCookiePath()`
+- `getCookieValue()`
+- `getCurrentURL()`
+- `getCurrentWindowTitle()`
+- `getPageSource()`
+- `getWindowHandle()`
+- `getWindowHandles()`
+- `getWindowHeight()`
+- `getWindowPosition()`
+- `getWindowSize()`
+- `getWindowWidth()`
+- `goOffline()`
+- `importCookiesFrom()`
+- `importHeaderToLocalStorage()`
+- `intercept()`
+- `interceptRequest()`
+- `isAlertPresent()`
+- `loadStorageState()`
+- `maximizeWindow()`
+- `mock()`
+- `navigateBack()`
+- `navigateForward()`
+- `navigateToURL()`
+- `navigateToURLWithBasicAuthentication()`
+- `network()`
+- `openNewTab()`
+- `openNewWindow()`
+- `permissions()`
+- `refreshCurrentPage()`
+- `replayContract()`
+- `restoreNetwork()`
+- `routeFromHar()`
+- `saveStorageState()`
+- `script()`
+- `scrollToLoadAll()`
+- `setContext()`
+- `setWindowSize()`
+- `startContractRecording()`
+- `storage()`
+- `switchToWindow()`
+- `throttleNetwork()`
+- `typeIntoPromptAlert()`
+- `verifyContract()`
+- `verifyThat()`
+- `waitForLazyLoading()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on BrowserActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.browser().captureScreenshot();
+driver.quit();
 ```
 
 ## Related
@@ -17174,8 +17308,8 @@ Local process and remote SSH command execution plus FileActions for PDF, Excel, 
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.CLI
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.CLI.html
+var output = SHAFT.CLI.terminal().performTerminalCommand("echo shaft-ok");
+SHAFT.Validations.assertThat().object(output).contains("shaft-ok");
 ```
 
 ## Related
@@ -17193,7 +17327,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/db.md
 
 # SHAFT.DB
 
-Parameterized JDBC select/insert/update/delete, transactions, snapshots, and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.
+Parameterized JDBC select/insert/update/delete queries and ResultSet assertions across Postgres, MySQL, Oracle, SQL Server, Db2, and H2.
 
 - **Surface:** Database
 - **JavaDoc:** [SHAFT.DB JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html)
@@ -17222,8 +17356,11 @@ Parameterized JDBC select/insert/update/delete, transactions, snapshots, and Res
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.DB
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/db/DatabaseActions.html
+var db = SHAFT.DB.fromJdbcUrl("jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1", "sa", "");
+db.executeDDLStatement("CREATE TABLE users(id INT PRIMARY KEY, name VARCHAR(40))");
+db.executeInsertQuery("INSERT INTO users VALUES (1, 'SHAFT')");
+var name = db.queryForScalar("SELECT name FROM users WHERE id = 1", String.class);
+db.cleanup();
 ```
 
 ## Related
@@ -17246,11 +17383,57 @@ Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM
 - **Surface:** Web & Mobile
 - **JavaDoc:** [ElementActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html)
 
+## Public methods
+
+- `and()`
+- `attribute()`
+- `captureScreenshot()`
+- `clear()`
+- `click()`
+- `clickAndHold()`
+- `clickUsingJavascript()`
+- `clipboard()`
+- `copyAll()`
+- `cssValue()`
+- `cutAll()`
+- `deleteAll()`
+- `domAttribute()`
+- `domProperty()`
+- `doubleClick()`
+- `dragAndDrop()`
+- `dragAndDropByOffset()`
+- `dropFileToUpload()`
+- `executeNativeMobileCommand()`
+- `get()`
+- `hover()`
+- `isDisplayed()`
+- `isEnabled()`
+- `isSelected()`
+- `name()`
+- `originalFailure()`
+- `paste()`
+- `scrollToElement()`
+- `select()`
+- `selectedText()`
+- `setValueUsingJavaScript()`
+- `submitFormUsingJavaScript()`
+- `switchToDefaultContent()`
+- `switchToIframe()`
+- `switchToParentFrame()`
+- `text()`
+- `type()`
+- `typeAppend()`
+- `typeFileLocationForUpload()`
+- `typeSecure()`
+- `waitUntil()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on ElementActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().click(By.cssSelector("a"));
+driver.quit();
 ```
 
 ## Related
@@ -17302,8 +17485,10 @@ Cross-OS file IO, SHA-256 hashing, archive extraction, PDF text extraction, and 
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on FileActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/FileActions.html
+var files = SHAFT.CLI.file();
+files.createFile("target/", "demo.txt");
+var exists = files.doesFileExist("target/demo.txt");
+SHAFT.Validations.assertThat().object(exists).isEqualTo(true);
 ```
 
 ## Related
@@ -17321,16 +17506,35 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/locator.md
 
 # SHAFT.GUI.Locator
 
-3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder.
+3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder returning ShaftLocator.
 
 - **Surface:** Locators
-- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html)
+- **JavaDoc:** [SHAFT.GUI.Locator JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/driver/ShaftLocator.html)
+
+## Public methods
+
+- `accessibleName()`
+- `css()`
+- `from()`
+- `role()`
+- `secondaryValue()`
+- `strategy()`
+- `text()`
+- `toBy()`
+- `toPlaywrightLocator()`
+- `toPlaywrightSelector()`
+- `toString()`
+- `value()`
+- `xpath()`
 
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Locator
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/internal/locator/LocatorBuilder.html
+var searchBox = SHAFT.GUI.Locator.role("searchbox", "Search");
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.element().type(searchBox.toBy(), "SHAFT");
+driver.quit();
 ```
 
 ## Related
@@ -17348,16 +17552,38 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/network-action
 
 # NetworkActions
 
-BiDi request/response mocking, header injection, HAR capture, and NetworkTransaction assertions.
+BiDi request/response mocking, throttling, blocking, HAR capture, and NetworkTransaction assertions.
 
 - **Surface:** Web BiDi
 - **JavaDoc:** [NetworkActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html)
 
+## Public methods
+
+- `and()`
+- `assertContract()`
+- `block()`
+- `blockUrls()`
+- `capturedTransactions()`
+- `clear()`
+- `intercept()`
+- `interceptRequest()`
+- `mock()`
+- `mockResponse()`
+- `offline()`
+- `online()`
+- `replayContract()`
+- `routeFromHar()`
+- `startContractRecording()`
+- `throttle()`
+- `verifyContract()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on NetworkActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/NetworkActions.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().network().blockUrls("*.analytics.example");
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.quit();
 ```
 
 ## Related
@@ -17383,8 +17609,10 @@ Playwright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.Playwright
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html
+var driver = new SHAFT.GUI.Playwright();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.assertThat().browser().title().contains("Automatest");
+driver.quit();
 ```
 
 ## Related
@@ -17410,8 +17638,9 @@ Strongly typed runtime access and fluent overrides for Platform, Web, Mobile, AP
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Properties
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/properties/internal/Properties.html
+SHAFT.Properties.web.set().headlessExecution(true);
+var target = SHAFT.Properties.web.targetBrowserName();
+SHAFT.Validations.assertThat().object(target).isNotNull();
 ```
 
 ## Related
@@ -17437,8 +17666,8 @@ Custom Allure 3.34.1 step logging, attachments, ExecutionSummaryReport v2 annota
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Report
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Report.html
+SHAFT.Report.report("Starting verification step");
+SHAFT.Report.attach("text/plain", "note", "Generated report artifact");
 ```
 
 ## Related
@@ -17461,11 +17690,39 @@ Chainable HTTP request configurator with RetryPolicy, headers, query/form params
 - **Surface:** API
 - **JavaDoc:** [RequestBuilder JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html)
 
+## Public methods
+
+- `addCookie()`
+- `addCookies()`
+- `addHeader()`
+- `addHeaders()`
+- `appendDefaultContentCharsetToContentTypeIfUndefined()`
+- `enableUrlEncoding()`
+- `executeRequest()`
+- `perform()`
+- `performRequest()`
+- `performStream()`
+- `setAuthentication()`
+- `setContentType()`
+- `setFollowRedirects()`
+- `setParameters()`
+- `setPathParameters()`
+- `setRequestBody()`
+- `setRequestBodyFromFile()`
+- `setTargetStatusCode()`
+- `setUrlArguments()`
+- `useRelaxedHTTPSValidation()`
+- `withRetry()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on RequestBuilder
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/api/RequestBuilder.html
+var api = new SHAFT.API("https://httpbin.org");
+api.get("/get")
+    .addHeader("Accept", "application/json")
+    .setTargetStatusCode(200)
+    .executeRequest();
+api.assertThatResponse().body().contains("httpbin.org");
 ```
 
 ## Related
@@ -17518,8 +17775,8 @@ Local shell and authenticated SSH session runner with exit-code and stream evide
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on TerminalActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/cli/TerminalActions.html
+var result = SHAFT.CLI.terminal().performTerminalCommand("java -version");
+SHAFT.Validations.assertThat().object(result).isNotNull();
 ```
 
 ## Related
@@ -17542,11 +17799,45 @@ Typed readers for JSON (JSONPath), YAML, Excel (.xlsx), CSV, and Properties fixt
 - **Surface:** Test Data
 - **JavaDoc:** [SHAFT.TestData JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html)
 
+## Public methods
+
+- `SHAFT.TestData.JSON.get()`
+- `SHAFT.TestData.JSON.getTestData()`
+- `SHAFT.TestData.JSON.getTestDataAsJson()`
+- `SHAFT.TestData.JSON.getTestDataAsList()`
+- `SHAFT.TestData.JSON.getTestDataAsMap()`
+- `SHAFT.TestData.YAML.get()`
+- `SHAFT.TestData.YAML.getAs()`
+- `SHAFT.TestData.YAML.getBoolean()`
+- `SHAFT.TestData.YAML.getDate()`
+- `SHAFT.TestData.YAML.getDouble()`
+- `SHAFT.TestData.YAML.getInteger()`
+- `SHAFT.TestData.YAML.getListAs()`
+- `SHAFT.TestData.YAML.getLong()`
+- `SHAFT.TestData.YAML.getMapAs()`
+- `SHAFT.TestData.YAML.getString()`
+- `SHAFT.TestData.YAML.getTestData()`
+- `SHAFT.TestData.EXCEL.getCellData()`
+- `SHAFT.TestData.EXCEL.getColumnNameUsingRowNameAndCellData()`
+- `SHAFT.TestData.EXCEL.getLastColumnNumber()`
+- `SHAFT.TestData.CSV.getCellCount()`
+- `SHAFT.TestData.CSV.getCellData()`
+- `SHAFT.TestData.CSV.getColumns()`
+- `SHAFT.TestData.CSV.getColumnsWithData()`
+- `SHAFT.TestData.CSV.getFirstColumn()`
+- `SHAFT.TestData.CSV.getLastColumn()`
+- `SHAFT.TestData.CSV.getMaxCellValue()`
+- `SHAFT.TestData.CSV.getMinCellValue()`
+- `SHAFT.TestData.CSV.getRows()`
+- `SHAFT.TestData.CSV.getSpecificColumnData()`
+- `SHAFT.TestData.CSV.getSpecificColumnName()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.TestData
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.TestData.html
+var json = new SHAFT.TestData.JSON("src/test/resources/testDataFiles/sample.json");
+var value = json.getTestData("key");
+SHAFT.Validations.assertThat().object(value).isNotNull();
 ```
 
 ## Related
@@ -17564,16 +17855,56 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/touch-actions.
 
 # TouchActions
 
-Appium 11.1.0 tap, doubleTap, longPress, swipeElementIntoView, pinch, and zoom gestures.
+Appium 11.1.0 tap, doubleTap, longTap, performLongPress, swipeElementIntoView, and pinchToZoom gestures.
 
 - **Surface:** Mobile & Flutter
 - **JavaDoc:** [TouchActions JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html)
 
+## Public methods
+
+- `activateAppFromBackground()`
+- `activateInjectedImage()`
+- `and()`
+- `assertThat()`
+- `doubleTap()`
+- `hideNativeKeyboard()`
+- `injectMockImage()`
+- `loadAppState()`
+- `loadSessionCapabilities()`
+- `longTap()`
+- `nativeKeyboardKeyPress()`
+- `performDoubleClick()`
+- `performDragAndDrop()`
+- `performLongPress()`
+- `pinchToZoom()`
+- `pullFile()`
+- `pushFile()`
+- `rotate()`
+- `saveAppState()`
+- `saveSessionCapabilities()`
+- `sendAppToBackground()`
+- `swipeByCoordinates()`
+- `swipeByOffset()`
+- `swipeElementIntoView()`
+- `swipeToElement()`
+- `swipeToEndOfView()`
+- `tap()`
+- `tapByCoordinates()`
+- `type()`
+- `verifyThat()`
+- `waitForAbsent()`
+- `waitForVisible()`
+- `waitUntilElementIsNotVisible()`
+- `waitUntilElementIsVisible()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on TouchActions
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/TouchActions.html
+// Precondition: requires an active Appium Android or iOS driver session.
+var driver = new SHAFT.GUI.WebDriver();
+driver.touch().tap(By.id("submit"));
+driver.touch().hideNativeKeyboard();
+driver.quit();
 ```
 
 ## Related
@@ -17596,11 +17927,18 @@ Hard fluent assertions (assertThat) for objects, numbers, strings, collections, 
 - **Surface:** Assertions
 - **JavaDoc:** [SHAFT.Validations JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html)
 
+## Public methods
+
+- `file()`
+- `forceFail()`
+- `image()`
+- `number()`
+- `object()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Validations
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html
+SHAFT.Validations.assertThat().object("SHAFT Engine").contains("SHAFT");
 ```
 
 ## Related
@@ -17623,11 +17961,19 @@ Soft fluent verifications (verifyThat) aggregating failures cleanly at test tear
 - **Surface:** Soft Assertions
 - **JavaDoc:** [SHAFT.Verifications JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat())
 
+## Public methods
+
+- `file()`
+- `forceFail()`
+- `image()`
+- `number()`
+- `object()`
+
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.Verifications
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.Validations.html#verifyThat()
+SHAFT.Validations.verifyThat().object("SHAFT Engine").contains("SHAFT");
+SHAFT.Validations.verifyThat().number(200).isEqualTo(200);
 ```
 
 ## Related
@@ -17645,7 +17991,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/web-driver.md
 
 # SHAFT.GUI.WebDriver
 
-Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert(), touch(), network(), and assertThat()/verifyThat().
+Primary W3C WebDriver & BiDi session facade exposing browser() (incl. browser().network()), element(), alert(), touch(), mobile(), async(), and assertThat()/verifyThat().
 
 - **Surface:** Web & Mobile
 - **JavaDoc:** [SHAFT.GUI.WebDriver JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html)
@@ -17653,8 +17999,10 @@ Primary W3C WebDriver & BiDi session facade exposing browser(), element(), alert
 ## Usage example
 
 ```java
-// Refer to the official JavaDoc for full fluent signatures on SHAFT.GUI.WebDriver
-// https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html
+var driver = new SHAFT.GUI.WebDriver();
+driver.browser().navigateToURL("https://docs.automatest.org/");
+driver.assertThat().browser().title().contains("Automatest");
+driver.quit();
 ```
 
 ## Related
