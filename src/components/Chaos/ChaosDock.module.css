@@ -12,9 +12,9 @@
   max-width: calc(100dvw - 1.5rem);
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
-  border: 1.5px solid var(--b-accent, #C8192E);
-  background: var(--b-surf, #FFFFFF);
-  color: var(--b-fg, #10141C);
+  border: 1.5px solid var(--b-accent);
+  background: var(--b-surf);
+  color: var(--b-fg);
   font-weight: 700;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
   box-sizing: border-box;
@@ -38,7 +38,7 @@
   height: 1.35rem;
   flex-shrink: 0;
 }
-.launcherIcon { width: 1.25rem; height: 1.25rem; color: var(--b-accent, #C8192E); }
+.launcherIcon { width: 1.25rem; height: 1.25rem; color: var(--b-accent); }
 .coreDot, .coreDotReady {
   position: absolute;
   top: -1px;
@@ -46,10 +46,10 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  border: 1.5px solid var(--b-surf, #FFFFFF);
-  background: var(--b-seal, #FF3B4D);
+  border: 1.5px solid var(--b-surf);
+  background: var(--b-seal);
 }
-.coreDotReady { background: var(--b-pass, #14804A); }
+.coreDotReady { background: var(--b-pass); }
 .launcherLabel { white-space: nowrap; }
 .srOnly {
   position: absolute;
@@ -164,7 +164,7 @@
 }
 .pillActive, .sendBtn, .googleBtn {
   background: var(--b-accent);
-  color: var(--b-on-accent, #FFFFFF);
+  color: var(--b-on-accent);
   border-color: var(--b-accent);
 }
 .pill:disabled,
@@ -297,6 +297,12 @@
   border-color: var(--b-accent);
 }
 .textarea:disabled { opacity: 0.6; }
+@media (max-width: 996px), (pointer: coarse) {
+  .refsLink,
+  .turnFooter .handoffBtn {
+    min-height: 2.75rem;
+  }
+}
 @media (max-width: 996px) {
   .backdrop { display: block; position: fixed; inset: 0; z-index: 208; background: rgba(6, 8, 13, 0.52); }
   .kbd { display: none; }

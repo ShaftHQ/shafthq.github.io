@@ -272,7 +272,7 @@ try {
     }
     // Trailing SSE line without trailing newline to verify TransformStream.flush() drains sseBuffer
     const trailingSse =
-      'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Flushed via gemini-3.6-flash [S1].' }] } }] });
+      'data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Flushed via gemini-3.5-flash-lite [S1].' }] } }] });
     return new Response(trailingSse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
   };
   const sharedFailoverRes = await worker.fetch(
@@ -297,7 +297,7 @@ try {
     throw new Error(`Expected shared 429 -> 503 -> 200 failover to succeed with 200, got ${sharedFailoverRes.status}.`);
   }
   const failoverSse = await sharedFailoverRes.text();
-  if (!failoverSse.includes('Flushed via gemini-3.6-flash [S1].') || !failoverSse.includes('event: done')) {
+  if (!failoverSse.includes('Flushed via gemini-3.5-flash-lite [S1].') || !failoverSse.includes('event: done')) {
     throw new Error(`Expected flushed trailing SSE delta and done event, got: ${failoverSse}`);
   }
   if (sharedCalls.length !== 3) {
@@ -306,7 +306,7 @@ try {
   if (
     !sharedCalls[0].url.includes('/models/gemini-4-hydrogen:streamGenerateContent') ||
     !sharedCalls[1].url.includes('/models/gemini-3.8-flash:streamGenerateContent') ||
-    !sharedCalls[2].url.includes('/models/gemini-3.6-flash:streamGenerateContent')
+    !sharedCalls[2].url.includes('/models/gemini-3.5-flash-lite:streamGenerateContent')
   ) {
     throw new Error(`Unexpected failover model order: ${sharedCalls.map((c) => c.url).join(' -> ')}`);
   }
@@ -315,8 +315,14 @@ try {
       throw new Error('Expected Worker to pass GEMINI_API_KEY via x-goog-api-key header and omit ?key= query param.');
     }
   }
-  if (sharedCalls[2].body.generationConfig?.thinkingConfig !== undefined || sharedCalls[2].body.generationConfig?.maxOutputTokens !== 16384) {
-    throw new Error('Expected fallback hop to omit Gemini-4 thinkingConfig and use maxOutputTokens 16384.');
+  if (
+    sharedCalls[1].body.generationConfig?.thinkingConfig?.thinkingLevel !== 'low' ||
+    sharedCalls[2].body.generationConfig?.thinkingConfig?.thinkingLevel !== 'minimal' ||
+    sharedCalls[2].body.generationConfig?.maxOutputTokens !== 16384
+  ) {
+    throw new Error(
+      `Expected fallback hops to use low/minimal thinkingConfig and maxOutputTokens 16384, got hop2=${JSON.stringify(sharedCalls[1].body.generationConfig)}, hop3=${JSON.stringify(sharedCalls[2].body.generationConfig)}`,
+    );
   }
 
   // HTTP 400 mentioning thinkingConfig on primary retries stripped payload cleanly
@@ -1434,7 +1440,7 @@ try {
   await new Promise((r) => setTimeout(r, 20));
   if (!upstreamCancelled) throw new Error('Expected client SSE cancel to cancel upstream reader.');
 
-  // 17. SHARED_GEMINI_CASCADE_BUDGET_MS caps per-attempt timeout at 7s and clamps remaining budget (including stripThinking)
+  // 17. SHARED_GEMINI_CASCADE_BUDGET_MS (18s) & REQUEST_PRE_STREAM_BUDGET_MS (20s) cap per-attempt timeout at 5s and clamp remaining budget
   const origDateNow = Date.now;
   const origSetTimeout = globalThis.setTimeout;
   try {
@@ -1451,27 +1457,55 @@ try {
         return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget', expires_in: '3599' });
       }
       budgetCalls += 1;
-      fakeNow += 10_000;
+      fakeNow += 7_000;
       return new Response(JSON.stringify({ error: { message: 'slow 429' } }), { status: 429 });
     };
     const budgetRes = await postOAuth('198.51.100.41', 'tok-match-sub', allowlistEnv);
     const budgetJson = await budgetRes.json();
-    const geminiDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000);
+    const geminiDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000 || d === 5_000);
+    // Filter out tokeninfo 5s timer (first timer) cleanly by checking tail of gemini attempt timers
+    const attemptDelays = capturedDelays.slice(1);
     if (
       budgetRes.status !== 504 ||
       budgetCalls !== 3 ||
       !String(budgetJson.detail).includes('budget:exceeded') ||
-      geminiDelays.length !== 3 ||
-      geminiDelays[0] !== 7_000 ||
-      geminiDelays[1] !== 7_000 ||
-      geminiDelays[2] !== 4_000
+      attemptDelays.length !== 3 ||
+      attemptDelays[0] !== 5_000 ||
+      attemptDelays[1] !== 5_000 ||
+      attemptDelays[2] !== 4_000
     ) {
       throw new Error(
-        `Expected cascade budget to clamp hop 3 to 4s and stop with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(geminiDelays)}, body=${JSON.stringify(budgetJson)}`,
+        `Expected cascade budget to clamp hop 3 to 4s and stop with 504 budget:exceeded, got status=${budgetRes.status}, calls=${budgetCalls}, delays=${JSON.stringify(attemptDelays)}, all=${JSON.stringify(geminiDelays)}, body=${JSON.stringify(budgetJson)}`,
       );
     }
 
-    // stripThinking retry clamps timeout when 0 < retryRemainingMs < 7_000
+    // Slow auth consumes request-entry 20s pre-stream budget, leaving 4s for cascade
+    fakeNow = 1_700_000_020_000;
+    capturedDelays.length = 0;
+    let slowAuthCalls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        fakeNow += 16_000;
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-slow-auth', expires_in: '3599' });
+      }
+      slowAuthCalls += 1;
+      fakeNow += 5_000;
+      return new Response(JSON.stringify({ error: { message: 'slow after auth' } }), { status: 429 });
+    };
+    const slowAuthRes = await postOAuth('198.51.100.46', 'tok-match-sub', allowlistEnv);
+    const slowAuthDelays = capturedDelays.slice(1);
+    if (
+      slowAuthRes.status !== 504 ||
+      slowAuthCalls !== 1 ||
+      slowAuthDelays.length !== 1 ||
+      slowAuthDelays[0] !== 4_000
+    ) {
+      throw new Error(
+        `Expected slow auth (16s) to anchor cascadeDeadline at requestStartedAt + 20s leaving 4s, got status=${slowAuthRes.status}, calls=${slowAuthCalls}, delays=${JSON.stringify(slowAuthDelays)}`,
+      );
+    }
+
+    // stripThinking retry clamps timeout when 0 < retryRemainingMs < 5_000
     fakeNow = 1_700_000_050_000;
     capturedDelays.length = 0;
     let clampRetryCalls = 0;
@@ -1481,7 +1515,7 @@ try {
       }
       clampRetryCalls += 1;
       if (clampRetryCalls === 1) {
-        fakeNow += 20_000;
+        fakeNow += 14_000;
         return new Response(JSON.stringify({ error: { message: 'Unknown field thinkingLevel in thinkingConfig' } }), { status: 400 });
       }
       return new Response('data: {"candidates":[{"content":{"parts":[{"text":"clamped-ok"}]}}]}\n\n', {
@@ -1490,13 +1524,13 @@ try {
       });
     };
     const clampRetryRes = await postOAuth('198.51.100.45', 'tok-match-sub', allowlistEnv);
-    const clampRetryDelays = capturedDelays.filter((d) => d > 0 && d !== 5_000 && d !== 18_000);
+    const clampRetryDelays = capturedDelays.slice(1).filter((d) => d > 0 && d !== 12_000 && d !== 18_000);
     await clampRetryRes.text();
     if (
       clampRetryRes.status !== 200 ||
       clampRetryCalls !== 2 ||
       clampRetryDelays.length !== 2 ||
-      clampRetryDelays[0] !== 7_000 ||
+      clampRetryDelays[0] !== 5_000 ||
       clampRetryDelays[1] !== 4_000
     ) {
       throw new Error(
@@ -1512,7 +1546,7 @@ try {
         return Response.json({ aud: clientA, azp: clientA, sub: 'u-budget-think', expires_in: '3599' });
       }
       thinkingBudgetCalls += 1;
-      fakeNow += 24_500;
+      fakeNow += 18_500;
       return new Response(JSON.stringify({ error: { message: 'Unknown field thinkingLevel in thinkingConfig' } }), { status: 400 });
     };
     const thinkingBudgetRes = await postOAuth('198.51.100.42', 'tok-match-sub', allowlistEnv);
@@ -1534,6 +1568,117 @@ try {
   } finally {
     Date.now = origDateNow;
     globalThis.setTimeout = origSetTimeout;
+  }
+
+  // 17b. FIRST_VISIBLE_DELTA_DEADLINE_MS (12s) cancels reasoning-only SSE stream and emits event: error without done
+  const origSetTimeoutDelta = globalThis.setTimeout;
+  let reasoningCancelled = false;
+  let sawFirstDeltaDelay = false;
+  try {
+    globalThis.setTimeout = (fn, ms, ...args) => {
+      if (ms === 12_000) {
+        sawFirstDeltaDelay = true;
+        return origSetTimeoutDelta(fn, 45, ...args);
+      }
+      return origSetTimeoutDelta(fn, ms, ...args);
+    };
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+        return Response.json({ aud: clientA, azp: clientA, sub: 'u-reasoning-cap', expires_in: '3599' });
+      }
+      const enc = new TextEncoder();
+      let intervalId = null;
+      const thoughtOnlyStream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(enc.encode('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"thinking"}]}}]}\n\n'));
+          intervalId = origSetTimeoutDelta(() => {
+            try {
+              controller.enqueue(enc.encode('data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"still thinking"}]}}]}\n\n'));
+            } catch {
+              /* cancelled */
+            }
+          }, 15);
+        },
+        cancel() {
+          reasoningCancelled = true;
+          if (intervalId) clearTimeout(intervalId);
+        },
+      });
+      return new Response(thoughtOnlyStream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    };
+    const reasoningCapRes = await postOAuth('198.51.100.47', 'tok-match-sub', allowlistEnv);
+    const reasoningCapSse = await reasoningCapRes.text();
+    if (
+      !sawFirstDeltaDelay ||
+      !reasoningCancelled ||
+      !reasoningCapSse.includes('event: status') ||
+      !reasoningCapSse.includes('event: error') ||
+      !reasoningCapSse.includes('Upstream model timed out before emitting answer text. Please retry.') ||
+      reasoningCapSse.includes('event: done')
+    ) {
+      throw new Error(
+        `Expected first-delta reasoning cap (12s) to cancel stream and emit event: error without done, got sawDelay=${sawFirstDeltaDelay}, cancelled=${reasoningCancelled}, sse=${reasoningCapSse}`,
+      );
+    }
+  } finally {
+    globalThis.setTimeout = origSetTimeoutDelta;
+  }
+
+  // 17c. useUserProjectBearer rejects malformed project IDs (e.g. "----") and rate-limits by hashed bearer+project
+  {
+    let hyphenUserinfo = false;
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith('https://openidconnect.googleapis.com/v1/userinfo')) {
+        hyphenUserinfo = true;
+        return new Response('unauthorized', { status: 401 });
+      }
+      return new Response('data: {"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}\n\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    };
+    const badHyphenRes = await worker.fetch(
+      new Request(API_URL, {
+        method: 'POST',
+        headers: {
+          Origin: GUIDE_ORIGIN,
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '198.51.100.48',
+          Authorization: 'Bearer arbitrary-token-1',
+          'X-Goog-User-Project': '----',
+        },
+        body: JSON.stringify({ message: 'Hi', history: [] }),
+      }),
+      { ASSETS: { fetch: async () => Response.json([]) } },
+      {},
+    );
+    if (!hyphenUserinfo || badHyphenRes.status !== 401) {
+      throw new Error(`Expected malformed X-Goog-User-Project "----" to fail closed via verifyGoogleIdentity, got userinfo=${hyphenUserinfo}, status=${badHyphenRes.status}`);
+    }
+
+    let projStatuses = [];
+    for (let i = 0; i < 21; i += 1) {
+      const r = await worker.fetch(
+        new Request(API_URL, {
+          method: 'POST',
+          headers: {
+            Origin: GUIDE_ORIGIN,
+            'Content-Type': 'application/json',
+            'CF-Connecting-IP': `198.51.101.${i + 1}`,
+            Authorization: 'Bearer ya29.rate_limited_proj_bearer',
+            'X-Goog-User-Project': 'gen-lang-client-rate',
+          },
+          body: JSON.stringify({ message: 'Hi', history: [] }),
+        }),
+        { ASSETS: { fetch: async () => Response.json([]) } },
+        {},
+      );
+      projStatuses.push(r.status);
+      await r.body?.cancel().catch(() => {});
+    }
+    if (projStatuses.slice(0, 20).some((s) => s !== 200) || projStatuses[20] !== 429) {
+      throw new Error(`Expected useUserProjectBearer to rate-limit 21st request across rotating IPs with 429, got ${JSON.stringify(projStatuses)}`);
+    }
   }
 
   // 18. STREAM_CHUNK_IDLE_TIMEOUT_MS cancels hung upstream SSE reader and emits event: error

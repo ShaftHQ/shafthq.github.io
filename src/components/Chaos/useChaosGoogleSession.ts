@@ -110,7 +110,7 @@ const GOOGLE_USERINFO_URL = CHAOS_GIS_ENDPOINTS.connect.find((u) => u.startsWith
 const GIS_SCRIPT_SRC = CHAOS_GIS_ENDPOINTS.script[0];
 const GIS_LOAD_TIMEOUT_MS = 15_000;
 const AUTH_FETCH_TIMEOUT_MS = 15_000;
-const FIRST_TOKEN_TIMEOUT_MS = 30_000;
+const FIRST_TOKEN_TIMEOUT_MS = 40_000;
 const STREAM_INACTIVITY_TIMEOUT_MS = 30_000;
 const DEFAULT_LLM_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy';
 const DEFAULT_GEMINI_PROXY_URL = 'https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy';
@@ -771,6 +771,13 @@ export function useChaosGoogleSession(opts: {
       const priorHistory = buildChaosHistory(turns, 8);
       const activeMeta = availableModels.find((m) => m.id === selectedModel) || null;
       const activeProvider = provider;
+      const useProxy = activeProvider !== 'gemini' || authMode === 'oauth';
+      const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
+      const preTokenDeadline = Date.now() + FIRST_TOKEN_TIMEOUT_MS;
+      const extendPreTokenWatchdog = () => {
+        const remainingMs = preTokenDeadline - Date.now();
+        if (remainingMs > 0) resetWatchdog(Math.min(FIRST_TOKEN_TIMEOUT_MS, remainingMs));
+      };
 
       try {
         setTurns((prev) => [
@@ -779,39 +786,42 @@ export function useChaosGoogleSession(opts: {
           { role: 'model', text: '', sources: [], model: selectedModel, provider: activeProvider },
         ]);
         setSending(true);
-        setStatus('Retrieving verified docs...');
         resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
 
-        if (!cachedChunks) {
-          const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
-          if (!isCurrent()) return false;
-          if (!idxRes.ok) throw new Error(`Unable to load docs index (HTTP ${idxRes.status}).`);
-          const parsed = await idxRes.json();
-          if (!isCurrent()) return false;
-          const chunks = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray(parsed?.chunks)
-              ? parsed.chunks
-              : null;
-          if (!chunks) throw new Error('Invalid docs index payload.');
-          cachedChunks = chunks;
+        let sources: Array<SourceItem & { text: string }> = [];
+        let activeSources: SourceItem[] = [];
+        if (!useProxy) {
+          setStatus('Retrieving verified docs...');
+          if (!cachedChunks) {
+            const idxRes = await fetch(chaosIndexUrl, { signal: controller.signal });
+            if (!isCurrent()) return false;
+            if (!idxRes.ok) throw new Error(`Unable to load docs index (HTTP ${idxRes.status}).`);
+            const parsed = await idxRes.json();
+            if (!isCurrent()) return false;
+            const chunks = Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed?.chunks)
+                ? parsed.chunks
+                : null;
+            if (!chunks) throw new Error('Invalid docs index payload.');
+            cachedChunks = chunks;
+          }
+          sources = retrieveChaosEvidence(cachedChunks, {
+            message: trimmed,
+            currentRoute: pathname,
+            productScope: scope,
+          }) as Array<SourceItem & { text: string }>;
+          activeSources = sources.map(({ text, ...meta }) => ({
+            ...meta,
+            excerpt: String(text || '').slice(0, 220),
+          }));
         }
-        const sources = retrieveChaosEvidence(cachedChunks, {
-          message: trimmed,
-          currentRoute: pathname,
-          productScope: scope,
-        }) as Array<SourceItem & { text: string }>;
-        let activeSources: SourceItem[] = sources.map(({ text, ...meta }) => ({
-          ...meta,
-          excerpt: String(text || '').slice(0, 220),
-        }));
 
         const modelLabel = activeMeta?.displayName || selectedModel;
         setStatus(`Synthesizing with ${modelLabel}...`);
 
-        if (activeProvider !== 'gemini' || authMode === 'oauth') {
-          const useSharedGemini = activeProvider === 'gemini' && authMode === 'oauth';
-          resetWatchdog(FIRST_TOKEN_TIMEOUT_MS);
+        if (useProxy) {
+          extendPreTokenWatchdog();
           const proxyRes = await fetch(useSharedGemini ? effectiveGeminiProxyUrl : effectiveProxyUrl, {
             method: 'POST',
             headers: {
@@ -893,8 +903,10 @@ export function useChaosGoogleSession(opts: {
               const parsed = JSON.parse(jsonStr);
               if (currentEvent === 'sources' && Array.isArray(parsed?.sources) && parsed.sources.length > 0) {
                 activeSources = parsed.sources;
+                if (!emittedText && !streamDone) extendPreTokenWatchdog();
               } else if (currentEvent === 'status' && parsed?.phase === 'reasoning') {
                 setStatus(`Reasoning (${modelLabel})...`);
+                if (!emittedText && !streamDone) extendPreTokenWatchdog();
               } else if (currentEvent === 'error' && parsed?.error) {
                 streamErr = String(parsed.error);
               } else if ((currentEvent === 'delta' || !currentEvent) && typeof parsed?.text === 'string' && parsed.text) {
@@ -1050,7 +1062,10 @@ export function useChaosGoogleSession(opts: {
               finishReason = parsed.promptFeedback.blockReason;
             }
             const { visibleText, sawThought } = extractNonThoughtTextFromCandidate(candidate);
-            if (sawThought && !visibleText) setStatus(`Reasoning (${modelLabel})...`);
+            if (sawThought && !visibleText) {
+              setStatus(`Reasoning (${modelLabel})...`);
+              if (!emittedText && !streamDone) extendPreTokenWatchdog();
+            }
             if (visibleText && (emittedText || visibleText.trim().length > 0)) {
               emittedText = true;
               if (!streamDone) resetWatchdog(STREAM_INACTIVITY_TIMEOUT_MS);

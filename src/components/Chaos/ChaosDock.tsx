@@ -232,8 +232,21 @@ export default function ChaosDock(): React.JSX.Element {
     await session.sendPrompt(text, { onAccepted: () => setInput('') });
   }, [input, session]);
 
+  const announceCopy = useCallback((message: string, turnIdx: number | null) => {
+    setCopiedTurnIdx(turnIdx);
+    setCopyAnnouncement(message);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedTurnIdx(null);
+      setCopyAnnouncement('');
+    }, 2000);
+  }, []);
+
   const copyAsAgentPrompt = useCallback(async (turnIdx: number, question: string, turn: ChatTurn) => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      announceCopy('Clipboard unavailable. Select the answer text to copy.', null);
+      return;
+    }
     const mdLinks = (turn.sources || []).map((s) => `- https://docs.automatest.org${s.mdUrl} (${s.title})`).join('\n');
     try {
       await navigator.clipboard.writeText(
@@ -251,17 +264,11 @@ export default function ChaosDock(): React.JSX.Element {
           '- If SHAFT Engine: shaft-cli doctor env --stdio-ok --json && mvn test',
         ].join('\n'),
       );
-      setCopiedTurnIdx(turnIdx);
-      setCopyAnnouncement('Copied agent prompt to clipboard.');
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedTurnIdx(null);
-        setCopyAnnouncement('');
-      }, 2000);
+      announceCopy('Copied agent prompt to clipboard.', turnIdx);
     } catch {
-      /* clipboard permission denied */
+      announceCopy('Unable to copy automatically. Select the answer text to copy.', null);
     }
-  }, []);
+  }, [announceCopy]);
 
   const launcherVars = {
     ...(vvOffsets.left > 0 ? { '--vv-left': `${vvOffsets.left}px` } : {}),

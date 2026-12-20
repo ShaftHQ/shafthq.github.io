@@ -984,7 +984,7 @@ const VALID_MODULES = new Set(optionalModules.map((m) => m.artifactId));
 const VALID_CI = new Set(['github', 'gitlab', 'azure', 'jenkins']);
 const VALID_BROWSERS = new Set(['chrome', 'firefox', 'edge', 'safari']);
 const VALID_EXAMPLE_LEVELS = new Set(['minimal', 'rich']);
-const VALID_EXECUTION_ADDRESSES = new Set(['local', 'dockerGrid', 'browserstack']);
+const VALID_EXECUTION_ADDRESSES = new Set(['local', 'dockerized', 'browserstack']);
 const VALID_PARALLEL_MODES = new Set(['NONE', 'METHODS', 'CLASSES', 'TESTS']);
 
 export function serializeConfigToQuery(config) {
@@ -1082,9 +1082,12 @@ export function parseConfigFromQuery(search, fallback = createDefaultConfig()) {
         ? browserParam
         : fallback.properties.targetBrowser,
       headless: params.has('headless') ? params.get('headless') !== '0' : fallback.properties.headless,
-      executionAddress: execParam && VALID_EXECUTION_ADDRESSES.has(execParam)
-        ? execParam
-        : fallback.properties.executionAddress,
+      executionAddress: (() => {
+        const normalizedExec = execParam === 'dockerGrid' ? 'dockerized' : execParam;
+        return normalizedExec && VALID_EXECUTION_ADDRESSES.has(normalizedExec)
+          ? normalizedExec
+          : fallback.properties.executionAddress;
+      })(),
       baseUrl: baseUrlParam !== null ? baseUrlParam.replace(/\r?\n|\r/g, ' ').trim() : fallback.properties.baseUrl,
       parallelMode: parallelParam && VALID_PARALLEL_MODES.has(parallelParam)
         ? parallelParam
