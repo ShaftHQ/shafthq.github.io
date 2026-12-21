@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "source": {
     "repository": "AutomatestHQ/chaos-engine",
-    "version": "1.20261221.0",
-    "pinnedCommit": "8c123bdaacef38b58b7aa861904d13eeeed6a193"
+    "version": "2.0.0",
+    "pinnedCommit": "92e90144221081138d2163255f4ac297060684f7"
   },
   "hosts": [
     "claude",
