@@ -9,17 +9,17 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Prompt, hook, and tool surface reference
 
-Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261220.2` at `cc3e62ce8537`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
+Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261221.0` at `8c123bdaacef`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
 
 ## Snapshot summary
 
 | Surface | Count | Source |
 | :--- | :--- | :--- |
 | Lifecycle hook scripts | 9 | `hooks/*.py` |
-| Preventive matcher entries | 65 | `hooks/matchers.json` |
+| Preventive matcher entries | 66 | `hooks/matchers.json` |
 | Observational matcher entries | 73 | `hooks/matchers.json` |
 | Core portable skills | 28 | `manifests/harness-index.json` |
-| Optional add-on packs | 6 | `manifests/harness-index.json` |
+| Optional add-on packs | 7 | `manifests/harness-index.json` |
 | Vendor companions | 4 | `manifests/harness-index.json` |
 | Agent roles | 6 | `references/roles.md` |
 | Supported hosts (8 hook-wired) | 10 | `manifests/harness-index.json` |
@@ -44,7 +44,7 @@ Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chao
 | :--- | :--- | :--- | :--- |
 | Subagent dispatch | Preventive + Observational | 8 | `Task`, `Agent`, `spawn_agent`, `spawn_subagent`, `collaboration[.]spawn_agent`, `task`, +2 more |
 | Shell execution | Preventive + Observational | 16 | `Bash`, `Shell`, `PowerShell`, `shell_command`, `shellcommand`, `exec_command`, +10 more |
-| Workflow and swarm orchestration | Preventive only | 2 | `run_workflow`, `swarm` |
+| Workflow and swarm orchestration | Preventive only | 3 | `run_workflow`, `swarm`, `Monitor` |
 | File creation and edits | Preventive + Observational | 25 | `Write`, `Edit`, `StrReplace`, `search_replace`, `MultiEdit`, `NotebookEdit`, +19 more |
 | File read and search | Preventive only | 11 | `Read`, `read_file`, `read_many_files`, `view`, `view_file`, `Grep`, +5 more |
 | Single-store mutation | Preventive only | 1 | `store` |
@@ -57,9 +57,9 @@ Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chao
 
 `chaos-engine`, `work-item`, `self-improve`, `learn-from-external-harnesses`, `explore`, `kanban`, `architect`, `product-discovery`, `engineering-craft`, `incident-rca`, `sre-operations`, `data-and-ai-systems`, `technical-presentations`, `pre-done-self-review`, `docs-hygiene`, `git-cleanup`, `ci-cd`, `security-audit`, `test-engineering`, `test-env-setup`, `owner-consult`, `local-agency`, `local-runtimes`, `brain-retrieval`, `mcp-cli`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening`
 
-### Optional add-on packs (6)
+### Optional add-on packs (7)
 
-`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `secure-by-design`
+`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control`, `secure-by-design`
 
 ### Vendor companions (4)
 

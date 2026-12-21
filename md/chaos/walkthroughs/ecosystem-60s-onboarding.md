@@ -9,7 +9,7 @@ Start from one core contract harness (`AutomatestHQ/chaos-engine`) and attach op
 
 Current repository snapshot versions (`src/data/project-signals.json`):
 
-- **ChaosEngine:** `1.20261220.2` (`28` core skills, `10` supported hosts)
+- **ChaosEngine:** `1.20261221.0` (`28` core skills, `10` supported hosts)
 - **SHAFT Engine:** `10.4.20261217` (Java `25`)
 - **ChaosTerminal:** `v4.3.1`
 
@@ -75,7 +75,7 @@ Today, each companion repository uses its own shipped setup and health-check com
 
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
-| Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`1.20261220.2`) |
+| Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`1.20261221.0`) |
 | External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |

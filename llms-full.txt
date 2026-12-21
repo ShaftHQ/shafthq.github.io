@@ -202,9 +202,23 @@ Markdown: https://docs.automatest.org/md/chaos/guides/addons.md
 
 # Optional ChaosEngine add-on skill packs
 
-A default ChaosEngine install gives you the lean core only. Extra skill packs ship as opt-in add-ons and persist across upgrades until you remove them.
+A default ChaosEngine install gives you the lean 28-skill core only. ChaosEngine ships 7 built-in portable add-on packs under `addons/` (plus external SHAFT repository profiles) that stay opt-in and persist across upgrades until you remove them.
 
 ## Available add-ons
+
+### Built-in portable add-on packs (7)
+
+| Pack | Scope | Manifest |
+| :--- | :--- | :--- |
+| `design-skills` | UI direction, WCAG 2.2 contrast, motion/video cards, and `design_qc.py` gates | `addons/design-skills/SKILL.md` |
+| `chaos-control` | Single-approval (`MAX_APPROVALS = 1`) live desktop, mobile, browser, and OculiX 4.0 sessions | `addons/chaos-control/SKILL.md` |
+| `secure-by-design` | Zero-trust mTLS 1.3 + OIDC pairing, sealed CI/CD, ANR resilience, and MCP hardening | `addons/secure-by-design/SKILL.md` |
+| `artcraft-suite` | Zero-LLM ArtCraft CLI and consent-gated `craft-ai-mcp` creative workflows | `addons/artcraft-suite/SKILL.md` |
+| `course-studio` | Branch-tested technical course repo compiler and cross-chapter deck checks | `addons/course-studio/SKILL.md` |
+| `owned-channel-comms` | Branded post, reply, and inbox triage guardrails across owned channels | `addons/owned-channel-comms/SKILL.md` |
+| `job-search` | Role discovery, channel selection, and draft-only application workflows | `addons/job-search/SKILL.md` |
+
+### Installer flags and SHAFT profiles
 
 | Add-on | Purpose | POSIX Flag | PowerShell Switch |
 | :--- | :--- | :--- | :--- |
@@ -1299,17 +1313,17 @@ Markdown: https://docs.automatest.org/md/chaos/reference/prompt-and-tool-surface
 
 # Prompt, hook, and tool surface reference
 
-Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261220.2` at `cc3e62ce8537`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
+Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `1.20261221.0` at `8c123bdaacef`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
 
 ## Snapshot summary
 
 | Surface | Count | Source |
 | :--- | :--- | :--- |
 | Lifecycle hook scripts | 9 | `hooks/*.py` |
-| Preventive matcher entries | 65 | `hooks/matchers.json` |
+| Preventive matcher entries | 66 | `hooks/matchers.json` |
 | Observational matcher entries | 73 | `hooks/matchers.json` |
 | Core portable skills | 28 | `manifests/harness-index.json` |
-| Optional add-on packs | 6 | `manifests/harness-index.json` |
+| Optional add-on packs | 7 | `manifests/harness-index.json` |
 | Vendor companions | 4 | `manifests/harness-index.json` |
 | Agent roles | 6 | `references/roles.md` |
 | Supported hosts (8 hook-wired) | 10 | `manifests/harness-index.json` |
@@ -1334,7 +1348,7 @@ Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chao
 | :--- | :--- | :--- | :--- |
 | Subagent dispatch | Preventive + Observational | 8 | `Task`, `Agent`, `spawn_agent`, `spawn_subagent`, `collaboration[.]spawn_agent`, `task`, +2 more |
 | Shell execution | Preventive + Observational | 16 | `Bash`, `Shell`, `PowerShell`, `shell_command`, `shellcommand`, `exec_command`, +10 more |
-| Workflow and swarm orchestration | Preventive only | 2 | `run_workflow`, `swarm` |
+| Workflow and swarm orchestration | Preventive only | 3 | `run_workflow`, `swarm`, `Monitor` |
 | File creation and edits | Preventive + Observational | 25 | `Write`, `Edit`, `StrReplace`, `search_replace`, `MultiEdit`, `NotebookEdit`, +19 more |
 | File read and search | Preventive only | 11 | `Read`, `read_file`, `read_many_files`, `view`, `view_file`, `Grep`, +5 more |
 | Single-store mutation | Preventive only | 1 | `store` |
@@ -1347,9 +1361,9 @@ Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chao
 
 `chaos-engine`, `work-item`, `self-improve`, `learn-from-external-harnesses`, `explore`, `kanban`, `architect`, `product-discovery`, `engineering-craft`, `incident-rca`, `sre-operations`, `data-and-ai-systems`, `technical-presentations`, `pre-done-self-review`, `docs-hygiene`, `git-cleanup`, `ci-cd`, `security-audit`, `test-engineering`, `test-env-setup`, `owner-consult`, `local-agency`, `local-runtimes`, `brain-retrieval`, `mcp-cli`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening`
 
-### Optional add-on packs (6)
+### Optional add-on packs (7)
 
-`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `secure-by-design`
+`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control`, `secure-by-design`
 
 ### Vendor companions (4)
 
@@ -1464,7 +1478,7 @@ Markdown: https://docs.automatest.org/md/chaos/reference/skills-catalog.md
 
 # Core skills catalog
 
-ChaosEngine ships 28 core portable SDLC skills (plus 6 opt-in add-on packs = 34 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance.
+ChaosEngine ships 28 core portable SDLC skills (plus 7 opt-in add-on packs = 35 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance.
 
 ## Skill inventory by phase (28 core skills)
 
@@ -1476,9 +1490,9 @@ ChaosEngine ships 28 core portable SDLC skills (plus 6 opt-in add-on packs = 34 
 | **Testing & Verification** | `test-engineering`, `test-env-setup`, `mcp-cli` |
 | **Review, Security & Release** | `pre-done-self-review`, `security-audit`, `ci-cd`, `git-cleanup`, `incident-rca`, `sre-operations`, `self-improve`, `learn-from-external-harnesses`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening` |
 
-## Optional add-on packs (6)
+## Optional add-on packs (7)
 
-`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `secure-by-design`
+`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control`, `secure-by-design`
 
 ## Vendor companions (4)
 
@@ -1555,7 +1569,7 @@ Start from one core contract harness (`AutomatestHQ/chaos-engine`) and attach op
 
 Current repository snapshot versions (`src/data/project-signals.json`):
 
-- **ChaosEngine:** `1.20261220.2` (`28` core skills, `10` supported hosts)
+- **ChaosEngine:** `1.20261221.0` (`28` core skills, `10` supported hosts)
 - **SHAFT Engine:** `10.4.20261217` (Java `25`)
 - **ChaosTerminal:** `v4.3.1`
 
@@ -1621,7 +1635,7 @@ Today, each companion repository uses its own shipped setup and health-check com
 
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
-| Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`1.20261220.2`) |
+| Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`1.20261221.0`) |
 | External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
