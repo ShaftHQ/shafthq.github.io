@@ -68,7 +68,7 @@ test('rendered MDX contains zero raw hex colors, zero style tags, and complete l
   for (const event of ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStop']) {
     assert.match(mdx, new RegExp(`\\|\\s*\`${event}\``), `missing lifecycle event ${event}`);
   }
-  assert.match(mdx, /Preventive matcher entries \| 65/);
+  assert.match(mdx, /Preventive matcher entries \| 66/);
   assert.match(mdx, /Observational matcher entries \| 73/);
   assert.match(mdx, /Host hook coverage matrix/);
   assert.match(

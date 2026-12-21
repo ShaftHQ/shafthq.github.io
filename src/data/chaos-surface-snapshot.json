@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "source": {
     "repository": "AutomatestHQ/chaos-engine",
-    "version": "1.20261220.2",
-    "pinnedCommit": "cc3e62ce8537246f2b2bfc18aa5f1170e3e031cc"
+    "version": "1.20261221.0",
+    "pinnedCommit": "8c123bdaacef38b58b7aa861904d13eeeed6a193"
   },
   "hosts": [
     "claude",
@@ -88,44 +88,140 @@
       {
         "category": "Subagent dispatch",
         "policy": "Preventive + Observational",
-        "matchers": ["Task", "Agent", "spawn_agent", "spawn_subagent", "collaboration[.]spawn_agent", "task", "agent", "invoke_subagent"]
+        "matchers": [
+          "Task",
+          "Agent",
+          "spawn_agent",
+          "spawn_subagent",
+          "collaboration[.]spawn_agent",
+          "task",
+          "agent",
+          "invoke_subagent"
+        ]
       },
       {
         "category": "Shell execution",
         "policy": "Preventive + Observational",
-        "matchers": ["Bash", "Shell", "PowerShell", "shell_command", "shellcommand", "exec_command", "execcommand", "functions[.]exec", "run_shell_command", "runshellcommand", "run_in_terminal", "runinterminal", "run_command", "runcommand", "run_terminal_command", "runterminalcommand"]
+        "matchers": [
+          "Bash",
+          "Shell",
+          "PowerShell",
+          "shell_command",
+          "shellcommand",
+          "exec_command",
+          "execcommand",
+          "functions[.]exec",
+          "run_shell_command",
+          "runshellcommand",
+          "run_in_terminal",
+          "runinterminal",
+          "run_command",
+          "runcommand",
+          "run_terminal_command",
+          "runterminalcommand"
+        ]
       },
       {
         "category": "Workflow and swarm orchestration",
         "policy": "Preventive only",
-        "matchers": ["run_workflow", "swarm"]
+        "matchers": [
+          "run_workflow",
+          "swarm",
+          "Monitor"
+        ]
       },
       {
         "category": "File creation and edits",
         "policy": "Preventive + Observational",
-        "matchers": ["Write", "Edit", "StrReplace", "search_replace", "MultiEdit", "NotebookEdit", "apply_patch", "applypatch", "write_file", "writefile", "create_file", "createfile", "edit_file", "editfile", "replace", "replace_string_in_file", "replacestringinfile", "multi_replace_string_in_file", "multireplacestringinfile", "write_to_file", "writetofile", "replace_file_content", "replacefilecontent", "multi_replace_file_content", "multireplacefilecontent"]
+        "matchers": [
+          "Write",
+          "Edit",
+          "StrReplace",
+          "search_replace",
+          "MultiEdit",
+          "NotebookEdit",
+          "apply_patch",
+          "applypatch",
+          "write_file",
+          "writefile",
+          "create_file",
+          "createfile",
+          "edit_file",
+          "editfile",
+          "replace",
+          "replace_string_in_file",
+          "replacestringinfile",
+          "multi_replace_string_in_file",
+          "multireplacestringinfile",
+          "write_to_file",
+          "writetofile",
+          "replace_file_content",
+          "replacefilecontent",
+          "multi_replace_file_content",
+          "multireplacefilecontent"
+        ]
       },
       {
         "category": "File read and search",
         "policy": "Preventive only",
-        "matchers": ["Read", "read_file", "read_many_files", "view", "view_file", "Grep", "grep_search", "search", "Glob", "list_dir", "find_by_name"]
+        "matchers": [
+          "Read",
+          "read_file",
+          "read_many_files",
+          "view",
+          "view_file",
+          "Grep",
+          "grep_search",
+          "search",
+          "Glob",
+          "list_dir",
+          "find_by_name"
+        ]
       },
       {
         "category": "Single-store mutation",
         "policy": "Preventive only",
-        "matchers": ["store"]
+        "matchers": [
+          "store"
+        ]
       },
       {
         "category": "Memory and MCP store mutations",
         "policy": "Preventive + Observational",
-        "matchers": ["mcp__[^|]*memory__(?:remember_memory|save_memory_patch)", "mcp__mempalace__mempalace_(?:add_drawer|checkpoint|create_tunnel|delete_by_source|delete_drawer|delete_hallway|delete_tunnel|diary_write|kg_(?:add|invalidate|supersede)|mine|sync|update_drawer)"]
+        "matchers": [
+          "mcp__[^|]*memory__(?:remember_memory|save_memory_patch)",
+          "mcp__mempalace__mempalace_(?:add_drawer|checkpoint|create_tunnel|delete_by_source|delete_drawer|delete_hallway|delete_tunnel|diary_write|kg_(?:add|invalidate|supersede)|mine|sync|update_drawer)"
+        ]
       }
     ],
     "observationalOnly": [
       {
         "category": "Plan and checklist tracking",
         "policy": "Observational only",
-        "matchers": ["TodoWrite", "TaskCreate", "TaskUpdate", "update_plan", "todowrite", "todo_write", "write_todos", "manage_todo_list", "update_todos", "update_todo_list", "create_plan", "CreatePlan", "cursor/create_plan", "cursor/update_todos", "set_plan", "set_steps", "update_steps", "plan_write", "plan_steps", "task_boundary", "plan", "session/update"]
+        "matchers": [
+          "TodoWrite",
+          "TaskCreate",
+          "TaskUpdate",
+          "update_plan",
+          "todowrite",
+          "todo_write",
+          "write_todos",
+          "manage_todo_list",
+          "update_todos",
+          "update_todo_list",
+          "create_plan",
+          "CreatePlan",
+          "cursor/create_plan",
+          "cursor/update_todos",
+          "set_plan",
+          "set_steps",
+          "update_steps",
+          "plan_write",
+          "plan_steps",
+          "task_boundary",
+          "plan",
+          "session/update"
+        ]
       }
     ]
   },
@@ -165,6 +261,7 @@
     "design-skills",
     "course-studio",
     "artcraft-suite",
+    "chaos-control",
     "secure-by-design"
   ],
   "vendorCompanions": [
@@ -174,18 +271,56 @@
     "icm-architect"
   ],
   "roles": [
-    { "name": "orchestrator", "responsibility": "Plan, architecture, synthesis, and final verification" },
-    { "name": "implementer", "responsibility": "One bounded specification before consolidated validation" },
-    { "name": "reviewer", "responsibility": "Independent read-only adversarial review; never edit" },
-    { "name": "tester", "responsibility": "Reproduce behavior; regression and acceptance evidence" },
-    { "name": "mechanical-helper", "responsibility": "Deterministic reversible spec-exact work; stop on ambiguity" },
-    { "name": "scout", "responsibility": "Taint-isolated web-only Deep Research Scout; web search/fetch only" }
+    {
+      "name": "orchestrator",
+      "responsibility": "Plan, architecture, synthesis, and final verification"
+    },
+    {
+      "name": "implementer",
+      "responsibility": "One bounded specification before consolidated validation"
+    },
+    {
+      "name": "reviewer",
+      "responsibility": "Independent read-only adversarial review; never edit"
+    },
+    {
+      "name": "tester",
+      "responsibility": "Reproduce behavior; regression and acceptance evidence"
+    },
+    {
+      "name": "mechanical-helper",
+      "responsibility": "Deterministic reversible spec-exact work; stop on ambiguity"
+    },
+    {
+      "name": "scout",
+      "responsibility": "Taint-isolated web-only Deep Research Scout; web search/fetch only"
+    }
   ],
   "referenceLinks": [
-    { "surface": "Installer CLI", "command": "install.py", "path": "/chaos/reference/installer-cli" },
-    { "surface": "Runtime Tool CLI", "command": "tool.py", "path": "/chaos/reference/runtime-tool-cli" },
-    { "surface": "Lifecycle Hooks", "command": "hooks/*.py", "path": "/chaos/reference/hooks-and-lifecycle" },
-    { "surface": "Configuration & Env", "command": ".chaos-engine.toml", "path": "/chaos/reference/configuration-and-env" },
-    { "surface": "Skills Catalog", "command": "skills/*/SKILL.md", "path": "/chaos/reference/skills-catalog" }
+    {
+      "surface": "Installer CLI",
+      "command": "install.py",
+      "path": "/chaos/reference/installer-cli"
+    },
+    {
+      "surface": "Runtime Tool CLI",
+      "command": "tool.py",
+      "path": "/chaos/reference/runtime-tool-cli"
+    },
+    {
+      "surface": "Lifecycle Hooks",
+      "command": "hooks/*.py",
+      "path": "/chaos/reference/hooks-and-lifecycle"
+    },
+    {
+      "surface": "Configuration & Env",
+      "command": ".chaos-engine.toml",
+      "path": "/chaos/reference/configuration-and-env"
+    },
+    {
+      "surface": "Skills Catalog",
+      "command": "skills/*/SKILL.md",
+      "path": "/chaos/reference/skills-catalog"
+    }
   ]
 }
