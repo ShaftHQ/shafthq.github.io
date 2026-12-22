@@ -2572,8 +2572,8 @@ Current client references:
 
 - [Codex MCP](https://developers.openai.com/codex/mcp)
 - [Connect an MCP server to ChatGPT](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt)
-- [Claude MCP](https://docs.anthropic.com/en/shaft/claude-code/mcp)
-- [Gemini CLI MCP](https://github.com/google-gemini/gemini-cli/blob/main/shaft/tools/mcp-server.md)
+- [Claude MCP](https://docs.anthropic.com/en/docs/claude-code/mcp)
+- [Gemini CLI MCP](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md)
 - [GitHub Copilot MCP](https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/configure-mcp-servers)
 
 [Doctor invocations](/examples/shaft-pilot/mcp/doctor-analyze-invocations.json)
@@ -2850,8 +2850,8 @@ June 12, 2026:
 | ChatGPT apps/developer mode | Public HTTPS Streamable HTTP `/mcp`. See [Connect from ChatGPT](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt). | Hosted ChatGPT cannot start the local JAR; workspace plan and administrator controls apply. |
 | Codex CLI and IDE extension | Local stdio or Streamable HTTP, configured by CLI or shared `config.toml`. See [Codex MCP](https://developers.openai.com/codex/mcp). | Tool approval remains a Codex client policy. |
 | Grok CLI | Local stdio via `~/.grok/config.toml` (`[mcp_servers.shaft-mcp]`). Install with `--client grok`. Autobot ASK/PLAN stay read-only; AGENT mutates only with explicit approval and never defaults to `--yolo`. | Grok already loads `AGENTS.md` and `.agents/skills/`; do not add a second policy tree. |
-| Claude Code and Desktop | Local stdio; Claude Code also supports HTTP and can import Desktop configuration. See [Claude Code MCP](https://docs.anthropic.com/en/shaft/claude-code/mcp). | The Claude Messages API uses its separate remote [MCP connector](https://docs.anthropic.com/en/shaft/agents-and-tools/mcp-connector). |
-| Gemini CLI | Local stdio, SSE, or Streamable HTTP through `settings.json`. See [Gemini CLI MCP](https://github.com/google-gemini/gemini-cli/blob/main/shaft/tools/mcp-server.md). | Server trust and tool confirmation are controlled by Gemini CLI. |
+| Claude Code and Desktop | Local stdio; Claude Code also supports HTTP and can import Desktop configuration. See [Claude Code MCP](https://docs.anthropic.com/en/docs/claude-code/mcp). | The Claude Messages API uses its separate remote [MCP connector](https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector). |
+| Gemini CLI | Local stdio, SSE, or Streamable HTTP through `settings.json`. See [Gemini CLI MCP](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md). | Server trust and tool confirmation are controlled by Gemini CLI. |
 | GitHub Copilot | MCP-capable IDEs and CLI can use local or remote servers; cloud agent uses repository MCP configuration. See [GitHub Copilot MCP](https://docs.github.com/en/copilot/concepts/context/mcp). | Cloud agent/code review currently consume tools only, and organization policy may restrict MCP. |
 
 ## Optional providers
@@ -3107,9 +3107,9 @@ ChatGPT, Codex, Claude, Gemini, and GitHub Copilot without embedding any client
 or provider credential.
 
 Provider request mappings follow the official
-[OpenAI structured output](https://developers.openai.com/api/shaft/guides/structured-outputs),
-[Anthropic structured output](https://platform.claude.com/shaft/en/build-with-claude/structured-outputs),
-[Gemini structured output](https://ai.google.dev/gemini-api/shaft/structured-output),
+[OpenAI structured output](https://developers.openai.com/api/docs/guides/structured-outputs),
+[Anthropic structured output](https://platform.claude.com/docs/en/build-with-claude/structured-outputs),
+[Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output),
 [GitHub Models](https://docs.github.com/en/rest/models/inference),
 and [Ollama chat](https://docs.ollama.com/api/chat) contracts.
 
@@ -4954,7 +4954,7 @@ Credentials should remain in SHAFT property files, environment-backed Maven/CI
 configuration, or the selected secret store. Do not hardcode them in tests.
 
 For the SDK's runtime behavior, see
-[How BrowserStack SDK works](https://www.browserstack.com/shaft/automate/selenium/how-sdk-works).
+[How BrowserStack SDK works](https://www.browserstack.com/docs/automate/selenium/how-sdk-works).
 
 ## Related
 
@@ -6889,7 +6889,7 @@ SHAFT.Validations.verifyThat().number(responseTime).isLessThanOrEquals(10000);
 ### Get Response JSON Value
 Extracts a string value from the response body by parsing the target **JSONPath.** <br />
 _* To extract the desired value, please refer to these urls for examples: <br /> 
-You can learn the JSONPath Syntax from [the JSONPath syntax reference](https://support.smartbear.com/alertsite/shaft/monitors/api/endpoint/jsonpath.html) <br />
+You can learn the JSONPath Syntax from [the JSONPath syntax reference](https://support.smartbear.com/alertsite/docs/monitors/api/endpoint/jsonpath.html) <br />
 And test your JSONPath [on JSONPath.com](http://jsonpath.com/) *_
 ```java
 String value = api.getResponseJSONValue("$.data.name");
@@ -11340,7 +11340,7 @@ For a cleaner approach, centralize platform-specific locators in a constants fil
 - [SHAFT Locator Builder guide](/shaft/reference/actions/GUI/Locators_And_Self_Healing#shaft-locator-builder)
 - [SHAFT Locator Builder Examples](https://github.com/AutomatestHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/LocatorBuilderTest.java)
 - [Shadow DOM Examples](https://github.com/AutomatestHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/ShadowDomTest.java)
-- [Selenium By Methods Documentation](https://www.selenium.dev/selenium/shaft/api/java/org/openqa/selenium/By.html)
+- [Selenium By Methods Documentation](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/By.html)
 - [W3C WebDriver Specification](https://www.w3.org/TR/webdriver/)
 
 ---
@@ -14350,7 +14350,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/configuration/mobileCon
 SHAFT uses Appium under the hood for mobile automation. Configure the properties below to target a local Appium server or a cloud device farm.
 
 :::tip
-- Set up your Appium server following the [official Appium documentation](https://appium.io/shaft/en/latest/).
+- Set up your Appium server following the [official Appium documentation](https://appium.io/docs/en/latest/).
 - For cloud execution without managing your own devices, consider [BrowserStack](https://www.browserstack.com/) or [LambdaTest](https://www.lambdatest.com/).
 :::
 
@@ -14467,7 +14467,7 @@ baseURL=https://m.example.com
 You can learn more about the different **[property types]** and the **[full list of supported properties]** by visiting the related pages.
 :::
 
-[appium user guide]: <https://appium.io/shaft/en/latest/>
+[appium user guide]: <https://appium.io/docs/en/latest/>
 [Web GUI basic config]: /shaft/reference/configuration/webConfig
 [property types]: /shaft/reference/properties/PropertyTypes
 [full list of supported properties]: /shaft/reference/properties/PropertiesList
@@ -19364,16 +19364,16 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | Property Name                | Default Value  | Possible Values                                                                      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------- | -------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | platformName                  | ` `            | example: `Android`, `iOS`                                                            | • Raw Appium `platformName` capability. Usually derived automatically from `targetOperatingSystem`; set this to override it directly.                                                                                                                                                                                                                                                                                                                            |
-| mobile_platformVersion       | ` `            | example: `11.0, 13.0`                                                                | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| mobile_deviceName            | ` `            | example: `ANDROID_EMULATOR`                                                          | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| mobile_automationName        | `UiAutomator2` | `UiAutomator2`, `Espresso`, `XCUITest`                                               | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| mobile_udid                  | ` `            | example: `RQ3005TAQP`                                                                | • Unique device identifier of the connected physical device (leave empty if not applicable).<br/>• You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                  |  |
-| browserName                 | ` `            | `chrome`, `Chromium`, `Browser`, `Safari`, `samsung`                                 | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| MobileBrowserVersion         | ` `            | example: `83.0.4103.39`                                                              | • The WebDriver executable version compatible with the target mobile browser. Check Selenium driver requirements for browser-specific compatibility.<br/>• You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |  |
-| mobile_app                   | ` `            | `relativePath/to/myApp.apk`, `absolutePath/to/myApp.apk`, `http://myapp.com/app.ipa` | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| mobile_appPackage            | ` `            | example: `com.example.android.myApp`                                                 | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| mobile_appActivity           | ` `            | example: `.MainActivity`                                                             | • You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
-| mobile_bundleId              | ` `            | example: `com.example.ios.myApp`                                                     | • iOS bundle identifier for launching an already installed app without providing `mobile_app`.<br/>• You can add any property from the <a href="https://appium.io/shaft/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |
+| mobile_platformVersion       | ` `            | example: `11.0, 13.0`                                                                | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| mobile_deviceName            | ` `            | example: `ANDROID_EMULATOR`                                                          | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| mobile_automationName        | `UiAutomator2` | `UiAutomator2`, `Espresso`, `XCUITest`                                               | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| mobile_udid                  | ` `            | example: `RQ3005TAQP`                                                                | • Unique device identifier of the connected physical device (leave empty if not applicable).<br/>• You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                  |  |
+| browserName                 | ` `            | `chrome`, `Chromium`, `Browser`, `Safari`, `samsung`                                 | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| MobileBrowserVersion         | ` `            | example: `83.0.4103.39`                                                              | • The WebDriver executable version compatible with the target mobile browser. Check Selenium driver requirements for browser-specific compatibility.<br/>• You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |  |
+| mobile_app                   | ` `            | `relativePath/to/myApp.apk`, `absolutePath/to/myApp.apk`, `http://myapp.com/app.ipa` | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| mobile_appPackage            | ` `            | example: `com.example.android.myApp`                                                 | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| mobile_appActivity           | ` `            | example: `.MainActivity`                                                             | • You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix.                                                                                                                                                                                                                                   |
+| mobile_bundleId              | ` `            | example: `com.example.ios.myApp`                                                     | • iOS bundle identifier for launching an already installed app without providing `mobile_app`.<br/>• You can add any property from the <a href="https://appium.io/docs/en/2.0/guides/caps/">List of Appium Capabilities</a> directly to your .property files or via CLI arguments, just make sure to add `mobile_` as a prefix. |
 | mobile_flutterElementWaitTimeout | `60`       |                 | Mobile flutter element wait timeout. |
 | mobile_flutterServerLaunchTimeout | `60`      |                 | Mobile flutter server launch timeout. |
 | mobile_flutterSystemPort     | `0`            |                 | Mobile flutter system port. |
@@ -19925,7 +19925,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   
 ```properties showLineNumbers title="src/main/resources/properties/cucumber.properties"
   #############
-  # https://cucumber.io/shaft/cucumber/api/#list-configuration-options
+  # https://cucumber.io/docs/cucumber/api/#list-configuration-options
   ##############
   cucumber.ansi-colors.disabled=false
   #true or false. default: false
@@ -20581,7 +20581,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 - These properties control SHAFT's built-in integration with BrowserStack.
 - Use the canonical authentication keys `browserStack.userName` and `browserStack.accessKey`; the legacy aliases `browserStack.user` and `browserStack.key` are normalized for compatibility.
 - For native mobile apps, `browserStack.appUrl` is resolved before remote `mobile_app` values such as `bs://...`, `http://...`, or `https://...`.
-- You can find all supported Web-based (Desktop or Mobile) execution properties & values in BrowserStack's [Web Capability Generator](https://www.browserstack.com/shaft/automate/capabilities)
+- You can find all supported Web-based (Desktop or Mobile) execution properties & values in BrowserStack's [Web Capability Generator](https://www.browserstack.com/docs/automate/capabilities)
 - You can find all supported Native Mobile App execution properties & values in BrowserStack's [Appium Capability Generator](https://www.browserstack.com/app-automate/capabilities?tag=w3c)
 
 <Tabs groupId="PropertyTypes" queryString="Browserstack">
@@ -20924,7 +20924,7 @@ public void beforeClass(){
 ```
 
 :::note
-Note that per the above examples we prefer to use [AutomationName](https://javadoc.io/static/io.appium/java-client/10.1.1/io/appium/java_client/remote/AutomationName.html) and [Platform](https://www.selenium.dev/selenium/shaft/api/java/org/openqa/selenium/Platform.html) to ensure setting the relevant values correctly. You can also use [Browser](https://www.selenium.dev/selenium/shaft/api/java/org/openqa/selenium/remote/Browser.html) to set the `targetBrowserName` property programmatically.
+Note that per the above examples we prefer to use [AutomationName](https://javadoc.io/static/io.appium/java-client/10.1.1/io/appium/java_client/remote/AutomationName.html) and [Platform](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/Platform.html) to ensure setting the relevant values correctly. You can also use [Browser](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/remote/Browser.html) to set the `targetBrowserName` property programmatically.
 ```java showLineNumbers title="src/test/java/testPackage/TestClass.java"
 import org.openqa.selenium.remote.Browser;
 
@@ -21174,9 +21174,9 @@ Run the same test with another engine by changing only
 `environment.browser` value in `shaft-trace.json` before comparing archives.
 It records the active Playwright engine instead of the WebDriver default.
 
-Use the [Playwright browser guide](https://playwright.dev/java/shaft/browsers)
+Use the [Playwright browser guide](https://playwright.dev/java/docs/browsers)
 to install the matching browser binary. Use the
-[Playwright trace viewer guide](https://playwright.dev/java/shaft/trace-viewer)
+[Playwright trace viewer guide](https://playwright.dev/java/docs/trace-viewer)
 only for the native ZIP handoff; keep `SHAFT Trace Report.html` as the portable
 cross-backend view. Selenium protocol evidence follows the browser's
 [WebDriver BiDi support](https://www.selenium.dev/documentation/webdriver/bidi/).
@@ -24493,8 +24493,8 @@ Do not paste a real API key into the script, `pom.xml`, source code, or a
 checked-in properties file.
 
 When the upgraded compile fails, the script uses the
-[OpenAI Responses API](https://developers.openai.com/api/shaft/guides/text) with
-[Structured Outputs](https://developers.openai.com/api/shaft/guides/structured-outputs).
+[OpenAI Responses API](https://developers.openai.com/api/docs/guides/text) with
+[Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 The default model is `gpt-5.5`; override it with `--openai-model` when required.
 
 Each request is constrained as follows:
@@ -24913,7 +24913,7 @@ SHAFT.Properties.browserStack.set()
 </dl>
 
 See the [BrowserStack module guide](/shaft/integrations/browserstack) and
-[BrowserStack's SDK architecture](https://www.browserstack.com/shaft/automate/selenium/how-sdk-works).
+[BrowserStack's SDK architecture](https://www.browserstack.com/docs/automate/selenium/how-sdk-works).
 
 ## Video dependency boundary
 
@@ -26861,7 +26861,7 @@ driver.assertThat().mobileValues().deviceLockedValue().isFalse();
 - [Testing overview](/shaft/start/overview)
 - [Features](/shaft/features/modules)
 - [Appium Flutter Driver documentation](https://github.com/AppiumTestDistribution/appium-flutter-integration-driver)
-- [Flutter testing guide](https://flutter.dev/shaft/testing)
+- [Flutter testing guide](https://flutter.dev/docs/testing)
 - [Appium Java client](https://github.com/appium/java-client) for native `AppiumBy.flutter*` locators
 - [SHAFT Engine issues](https://github.com/AutomatestHQ/shaft/issues)
 - [SHAFT community Slack](https://join.slack.com/t/shaft-engine/shared_invite/zt-oii5i2gg-0ZGnih_Y34NjK7QqDn01Dw)

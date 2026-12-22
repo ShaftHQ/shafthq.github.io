@@ -325,7 +325,7 @@ Remove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
 Markdown: https://docs.automatest.org/md/chaos/guides/chaoscut.md
 
-**ChaosCut** (`MohabMohie/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
+**ChaosCut** (`AutomatestHQ/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
 
 ## Three production modes
 
@@ -347,7 +347,7 @@ Choose one idempotent setup profile from `docs/setup/INSTALL.md`. Every download
 | `all` | Installs every profile above | `~11.6 GB` | Full workstation setup |
 
 ```bash
-git clone https://github.com/MohabMohie/chaos-cut.git
+git clone https://github.com/AutomatestHQ/chaos-cut.git
 cd chaos-cut
 
 # Preview the install plan without modifying disk
@@ -419,9 +419,9 @@ ChaosCut delegates agent discipline, verification gates, and shared standards to
 
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
-| 3-mode studio (`omg-shorts`, `automatest-shorts`, `automatest-training`), `bootstrap.sh`, `fetch_models.py`, `doctor.py` | Available | Shipped in `MohabMohie/chaos-cut` (`v4.0.0`) |
-| SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `MohabMohie/chaos-cut` (`v4.0.0`) |
-| Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [MohabMohie/chaos-cut#211](https://github.com/MohabMohie/chaos-cut/issues/211) |
+| 3-mode studio (`omg-shorts`, `automatest-shorts`, `automatest-training`), `bootstrap.sh`, `fetch_models.py`, `doctor.py` | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
+| SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
+| Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [AutomatestHQ/chaos-cut#6 (index entry #211 / CIN-CC-S8)](https://github.com/AutomatestHQ/chaos-cut/issues/6) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 
 ## Related
@@ -1638,7 +1638,7 @@ python3 .chaos-engine/tool.py retrieve --query "security-audit" --project .
 Canonical HTML: https://docs.automatest.org/chaos/troubleshooting
 Markdown: https://docs.automatest.org/md/chaos/troubleshooting.md
 
-# ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}
+# ChaosEngine Troubleshooting & Recovery
 
 ```mermaid
 flowchart TD
@@ -1700,7 +1700,7 @@ Current repository snapshot versions (`src/data/project-signals.json`):
 | **SHAFT Engine** | `AutomatestHQ/shaft` | MIT | Optional Java `25` web, API, mobile, and CLI test automation framework | Available (`10.4.20261217`) |
 | **ChaosControl** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
 | **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.1`) |
-| **ChaosCut** | `MohabMohie/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
+| **ChaosCut** | `AutomatestHQ/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
 
 :::info
 ChaosEngine runs offline with zero telemetry after installation. Adding SHAFT Engine, ChaosControl, ChaosTerminal, or ChaosCut is opt-in and never blocks core ChaosEngine usage.
@@ -1760,7 +1760,7 @@ Today, each companion repository uses its own shipped setup and health-check com
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
 | Single-QR mTLS 1.3 + SPKI pairing handshake and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
 | AG-UI 1.0 mobile SSE run follower and hardware-keystore Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
-| Phase-wrapped 60 fps loops, singleton WebGL pooler, duotone normalizer, and Tiles turn | Planned / Roadmap | [MohabMohie/chaos-cut#211](https://github.com/MohabMohie/chaos-cut/issues/211) |
+| Phase-wrapped 60 fps loops, singleton WebGL pooler, duotone normalizer, and Tiles turn | Planned / Roadmap | [AutomatestHQ/chaos-cut#6 (index entry #211 / CIN-CC-S8)](https://github.com/AutomatestHQ/chaos-cut/issues/6) |
 
 :::warning
 Do not script against planned commands such as `chaos-terminal pair` or `chaos-engine doctor --mesh` in CI until the linked roadmap issues close and ship in tagged releases.

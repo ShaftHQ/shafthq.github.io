@@ -828,5 +828,5 @@ For a cleaner approach, centralize platform-specific locators in a constants fil
 - [SHAFT Locator Builder guide](/shaft/reference/actions/GUI/Locators_And_Self_Healing#shaft-locator-builder)
 - [SHAFT Locator Builder Examples](https://github.com/AutomatestHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/LocatorBuilderTest.java)
 - [Shadow DOM Examples](https://github.com/AutomatestHQ/shaft/blob/main/shaft-engine/src/test/java/testPackage/locator/ShadowDomTest.java)
-- [Selenium By Methods Documentation](https://www.selenium.dev/selenium/shaft/api/java/org/openqa/selenium/By.html)
+- [Selenium By Methods Documentation](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/By.html)
 - [W3C WebDriver Specification](https://www.w3.org/TR/webdriver/)

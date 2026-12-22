@@ -5,7 +5,7 @@ Diagnostic decision tree and recovery commands for ChaosEngine install, doctor, 
 Canonical HTML: https://docs.automatest.org/chaos/troubleshooting
 Hub Index: https://docs.automatest.org/llms.txt
 
-# ChaosEngine Troubleshooting & Recovery {/* #troubleshooting */}
+# ChaosEngine Troubleshooting & Recovery
 
 ```mermaid
 flowchart TD

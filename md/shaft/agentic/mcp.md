@@ -932,8 +932,8 @@ Current client references:
 
 - [Codex MCP](https://developers.openai.com/codex/mcp)
 - [Connect an MCP server to ChatGPT](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt)
-- [Claude MCP](https://docs.anthropic.com/en/shaft/claude-code/mcp)
-- [Gemini CLI MCP](https://github.com/google-gemini/gemini-cli/blob/main/shaft/tools/mcp-server.md)
+- [Claude MCP](https://docs.anthropic.com/en/docs/claude-code/mcp)
+- [Gemini CLI MCP](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md)
 - [GitHub Copilot MCP](https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/configure-mcp-servers)
 
 [Doctor invocations](/examples/shaft-pilot/mcp/doctor-analyze-invocations.json)

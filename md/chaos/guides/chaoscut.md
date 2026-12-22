@@ -1,11 +1,11 @@
 # ChaosCut operator guide
 
-Onboard MohabMohie/chaos-cut v4.0.0, a commercial-safe 3-mode AI video, animation, and voice-clone studio tuned for 6 GB VRAM workstations.
+Onboard AutomatestHQ/chaos-cut v4.0.0, a commercial-safe 3-mode AI video, animation, and voice-clone studio tuned for 6 GB VRAM workstations.
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
 Hub Index: https://docs.automatest.org/llms.txt
 
-**ChaosCut** (`MohabMohie/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
+**ChaosCut** (`AutomatestHQ/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
 
 ## Three production modes
 
@@ -27,7 +27,7 @@ Choose one idempotent setup profile from `docs/setup/INSTALL.md`. Every download
 | `all` | Installs every profile above | `~11.6 GB` | Full workstation setup |
 
 ```bash
-git clone https://github.com/MohabMohie/chaos-cut.git
+git clone https://github.com/AutomatestHQ/chaos-cut.git
 cd chaos-cut
 
 # Preview the install plan without modifying disk
@@ -99,9 +99,9 @@ ChaosCut delegates agent discipline, verification gates, and shared standards to
 
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
-| 3-mode studio (`omg-shorts`, `automatest-shorts`, `automatest-training`), `bootstrap.sh`, `fetch_models.py`, `doctor.py` | Available | Shipped in `MohabMohie/chaos-cut` (`v4.0.0`) |
-| SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `MohabMohie/chaos-cut` (`v4.0.0`) |
-| Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [MohabMohie/chaos-cut#211](https://github.com/MohabMohie/chaos-cut/issues/211) |
+| 3-mode studio (`omg-shorts`, `automatest-shorts`, `automatest-training`), `bootstrap.sh`, `fetch_models.py`, `doctor.py` | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
+| SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
+| Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [AutomatestHQ/chaos-cut#6 (index entry #211 / CIN-CC-S8)](https://github.com/AutomatestHQ/chaos-cut/issues/6) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 
 ## Related

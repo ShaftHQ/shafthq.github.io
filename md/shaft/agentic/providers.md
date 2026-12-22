@@ -162,9 +162,9 @@ ChatGPT, Codex, Claude, Gemini, and GitHub Copilot without embedding any client
 or provider credential.
 
 Provider request mappings follow the official
-[OpenAI structured output](https://developers.openai.com/api/shaft/guides/structured-outputs),
-[Anthropic structured output](https://platform.claude.com/shaft/en/build-with-claude/structured-outputs),
-[Gemini structured output](https://ai.google.dev/gemini-api/shaft/structured-output),
+[OpenAI structured output](https://developers.openai.com/api/docs/guides/structured-outputs),
+[Anthropic structured output](https://platform.claude.com/docs/en/build-with-claude/structured-outputs),
+[Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output),
 [GitHub Models](https://docs.github.com/en/rest/models/inference),
 and [Ollama chat](https://docs.ollama.com/api/chat) contracts.
 

@@ -8,7 +8,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 SHAFT uses Appium under the hood for mobile automation. Configure the properties below to target a local Appium server or a cloud device farm.
 
 :::tip
-- Set up your Appium server following the [official Appium documentation](https://appium.io/shaft/en/latest/).
+- Set up your Appium server following the [official Appium documentation](https://appium.io/docs/en/latest/).
 - For cloud execution without managing your own devices, consider [BrowserStack](https://www.browserstack.com/) or [LambdaTest](https://www.lambdatest.com/).
 :::
 
@@ -125,7 +125,7 @@ baseURL=https://m.example.com
 You can learn more about the different **[property types]** and the **[full list of supported properties]** by visiting the related pages.
 :::
 
-[appium user guide]: <https://appium.io/shaft/en/latest/>
+[appium user guide]: <https://appium.io/docs/en/latest/>
 [Web GUI basic config]: /shaft/reference/configuration/webConfig
 [property types]: /shaft/reference/properties/PropertyTypes
 [full list of supported properties]: /shaft/reference/properties/PropertiesList
