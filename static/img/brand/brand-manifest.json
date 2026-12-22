@@ -6,7 +6,7 @@
     "AutomatestHQ/shaft",
     "AutomatestHQ/chaos-engine",
     "AutomatestHQ/chaos-terminal",
-    "MohabMohie/chaos-cut"
+    "AutomatestHQ/chaos-cut"
   ],
   "brands": {
     "shaft-engine": {

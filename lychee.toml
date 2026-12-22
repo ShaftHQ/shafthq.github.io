@@ -40,6 +40,15 @@ exclude = [
   '^https://shafthq\.github\.io(/|$)',
   # POST-only Worker API routes return HTTP 405 on GET/HEAD link checks.
   '^https://shaft-engine\.mohab-mohieeldeen\.workers\.dev/api/(llm-proxy|chaos-chat|gemini-proxy)(?:$|[?#])',
+  # Bare API endpoint / CSP prefix / XML namespace URIs that reject unauthenticated GET/HEAD.
+  '^https://openidconnect\.googleapis\.com/v1/userinfo$',
+  '^https://generativelanguage\.googleapis\.com/v1beta$',
+  '^https://api\.openai\.com/v1/responses$',
+  '^https://api\.anthropic\.com/v1/messages$',
+  '^http://maven\.apache\.org/POM/4\.0\.0$',
+  # Lychee mis-parses JS escape sequences (\n and \") inside string literals as trailing path segments.
+  '^https://repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/[\d.]+/apache-maven-[\d.]+-bin\.zip/n$',
+  '^https://raw\.githubusercontent\.com/AutomatestHQ/chaos-engine/main/install\.(ps1|sh)/$',
   # Template placeholders and GitHub UI actions that need auth.
   '\{\{',
   '^https://github\.com/[^/]+/[^/]+/(new|edit|compare|settings)(/|$)',

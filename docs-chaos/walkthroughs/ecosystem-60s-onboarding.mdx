@@ -21,7 +21,7 @@ Current repository snapshot versions (`src/data/project-signals.json`):
 | **SHAFT Engine** | `AutomatestHQ/shaft` | MIT | Optional Java `25` web, API, mobile, and CLI test automation framework | Available (`10.4.20261217`) |
 | **ChaosControl** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
 | **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.1`) |
-| **ChaosCut** | `MohabMohie/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
+| **ChaosCut** | `AutomatestHQ/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
 
 :::info
 ChaosEngine runs offline with zero telemetry after installation. Adding SHAFT Engine, ChaosControl, ChaosTerminal, or ChaosCut is opt-in and never blocks core ChaosEngine usage.
@@ -81,7 +81,7 @@ Today, each companion repository uses its own shipped setup and health-check com
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
 | Single-QR mTLS 1.3 + SPKI pairing handshake and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
 | AG-UI 1.0 mobile SSE run follower and hardware-keystore Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
-| Phase-wrapped 60 fps loops, singleton WebGL pooler, duotone normalizer, and Tiles turn | Planned / Roadmap | [MohabMohie/chaos-cut#211](https://github.com/MohabMohie/chaos-cut/issues/211) |
+| Phase-wrapped 60 fps loops, singleton WebGL pooler, duotone normalizer, and Tiles turn | Planned / Roadmap | [AutomatestHQ/chaos-cut#6 (index entry #211 / CIN-CC-S8)](https://github.com/AutomatestHQ/chaos-cut/issues/6) |
 
 :::warning
 Do not script against planned commands such as `chaos-terminal pair` or `chaos-engine doctor --mesh` in CI until the linked roadmap issues close and ship in tagged releases.

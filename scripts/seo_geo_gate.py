@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Pure-stdlib SEO, GEO, redirect-chain, and media-hygiene CI gate (#1380).
+
+Emits SARIF 2.1.0 and GitHub Actions annotations without external packages.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html as html_lib
+import json
+import os
+import re
+import struct
+import sys
+import urllib.parse
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from html.parser import HTMLParser
+from pathlib import Path
+
+SITE_HOST = "docs.automatest.org"
+MANIFEST_SVG_DIRS = ("img/brand/", "img/mcp-clients/")
+INTERNAL_SKIP_PREFIXES = ("/assets/", "/api/", "/SHAFT_ENGINE/")
+GPS_IFD_TAG = 0x8825
+SVG_UNSAFE_RE = re.compile(
+    r"<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text/html",
+    re.I,
+)
+SVG_TAG_RE = re.compile(r"<svg\b([^>]*)>", re.I | re.S)
+ARCHIVE_ROUTE_RE = re.compile(r"/archive(?:/|$)")
+
+
+@dataclass(frozen=True)
+class Finding:
+    rule_id: str
+    level: str
+    file: str
+    message: str
+
+
+def escape_gha_data(value: str) -> str:
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def escape_gha_prop(value: str) -> str:
+    return escape_gha_data(value).replace(":", "%3A").replace(",", "%2C")
+
+
+class _HeadAndLinkParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.html_lang = ""
+        self.html_dir = ""
+        self.in_head = False
+        self.svg_depth = 0
+        self.in_title = False
+        self.title_parts: list[str] = []
+        self.in_jsonld = False
+        self.jsonld_buf: list[str] = []
+        self.jsonld_scripts: list[str] = []
+        self.meta_desc = ""
+        self.robots_contents: list[str] = []
+        self.refresh_content = ""
+        self.canonicals: list[str] = []
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        amap = {k.lower(): (v or "") for k, v in attrs}
+        if t == "html":
+            self.html_lang = amap.get("lang", "").strip().lower()
+            self.html_dir = amap.get("dir", "").strip().lower()
+        elif t == "head":
+            self.in_head = True
+        elif t == "svg":
+            self.svg_depth += 1
+        elif t == "title" and self.in_head and self.svg_depth == 0:
+            self.in_title = True
+        elif t == "meta" and self.in_head and self.svg_depth == 0:
+            name = amap.get("name", "").strip().lower()
+            equiv = amap.get("http-equiv", "").strip().lower()
+            content = amap.get("content", "").strip()
+            if name == "description" and content:
+                self.meta_desc = content
+            elif name == "robots" and content:
+                self.robots_contents.append(content)
+            elif equiv == "refresh" and content:
+                self.refresh_content = content
+        elif t == "link" and self.in_head and self.svg_depth == 0:
+            rel_tokens = amap.get("rel", "").lower().split()
+            if "canonical" in rel_tokens and amap.get("href"):
+                self.canonicals.append(amap["href"].strip())
+        elif t == "script":
+            stype = amap.get("type", "").split(";", 1)[0].strip().lower()
+            if stype == "application/ld+json":
+                self.in_jsonld = True
+                self.jsonld_buf = []
+        elif t == "a":
+            href = amap.get("href", "").strip()
+            if href:
+                self.hrefs.append(href)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "head":
+            self.in_head = False
+        elif t == "svg" and self.svg_depth > 0:
+            self.svg_depth -= 1
+        elif t == "title":
+            self.in_title = False
+        elif t == "script" and self.in_jsonld:
+            self.in_jsonld = False
+            self.jsonld_scripts.append("".join(self.jsonld_buf))
+
+    def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title_parts.append(data)
+        elif self.in_jsonld:
+            self.jsonld_buf.append(data)
+
+    @property
+    def title(self) -> str:
+        return "".join(self.title_parts).strip()
+
+    @property
+    def robots_tokens(self) -> set[str]:
+        tokens: set[str] = set()
+        for val in self.robots_contents:
+            tokens.update(tok.strip().lower() for tok in re.split(r"[\s,]+", val) if tok.strip())
+        return tokens
+
+    @property
+    def is_noindex(self) -> bool:
+        return "noindex" in self.robots_tokens
+
+
+def _route_for_html(build_dir: Path, html_path: Path) -> str:
+    rel = html_path.relative_to(build_dir).as_posix()
+    if rel == "index.html":
+        return "/"
+    if rel.endswith("/index.html"):
+        return "/" + rel[: -len("/index.html")]
+    if rel.endswith(".html"):
+        return "/" + rel[: -len(".html")]
+    return "/" + rel
+
+
+def _route_exists(build_dir: Path, route_path: str) -> bool:
+    clean = urllib.parse.unquote(route_path).split("?", 1)[0].split("#", 1)[0]
+    base_res = build_dir.resolve()
+    rel = clean.lstrip("/").rstrip("/")
+    candidates = ("index.html",) if not rel else (rel, f"{rel}/index.html", f"{rel}.html")
+    for cand in candidates:
+        target = (base_res / cand).resolve()
+        if target.is_relative_to(base_res) and target.is_file():
+            return True
+    return False
+
+
+def _norm_route(route_path: str) -> str:
+    clean = urllib.parse.unquote(route_path).split("?", 1)[0].split("#", 1)[0].rstrip("/")
+    return clean or "/"
+
+
+def _load_sitemap_routes(build_dir: Path) -> set[str]:
+    sm = build_dir / "sitemap.xml"
+    if not sm.is_file():
+        return set()
+    routes: set[str] = set()
+    root = ET.fromstring(sm.read_text(encoding="utf-8"))
+    for elem in root.iter():
+        if elem.tag.endswith("loc") and elem.text:
+            parsed = urllib.parse.urlsplit(elem.text.strip())
+            routes.add(_norm_route(parsed.path))
+    return routes
+
+
+def _tiff_has_gps_ifd(tiff: bytes) -> bool:
+    if len(tiff) < 8:
+        return False
+    endian = tiff[:2]
+    fmt = "<" if endian == b"II" else (">" if endian == b"MM" else "")
+    if not fmt:
+        return False
+    if struct.unpack(fmt + "H", tiff[2:4])[0] != 42:
+        return False
+    offset = struct.unpack(fmt + "I", tiff[4:8])[0]
+    if offset + 2 > len(tiff):
+        return False
+    count = struct.unpack(fmt + "H", tiff[offset : offset + 2])[0]
+    pos = offset + 2
+    for _ in range(count):
+        if pos + 12 > len(tiff):
+            break
+        if struct.unpack(fmt + "H", tiff[pos : pos + 2])[0] == GPS_IFD_TAG:
+            return True
+        pos += 12
+    return False
+
+
+def has_gps_exif(path: Path) -> bool:
+    data = path.read_bytes()
+    suffix = path.suffix.lower()
+    if suffix in (".jpg", ".jpeg"):
+        if not data.startswith(b"\xff\xd8"):
+            return False
+        pos = 2
+        while pos < len(data):
+            if data[pos] != 0xFF:
+                pos += 1
+                continue
+            while pos < len(data) and data[pos] == 0xFF:
+                pos += 1
+            if pos >= len(data):
+                break
+            marker = data[pos]
+            pos += 1
+            if marker in (0xD9, 0xDA):
+                break
+            if marker in (0x00, 0x01, 0xD8) or 0xD0 <= marker <= 0xD7:
+                continue
+            if pos + 2 > len(data):
+                break
+            length = struct.unpack(">H", data[pos : pos + 2])[0]
+            if length < 2 or pos + length > len(data):
+                break
+            payload = data[pos + 2 : pos + length]
+            if marker == 0xE1 and payload.startswith(b"Exif\x00\x00"):
+                if _tiff_has_gps_ifd(payload[6:]):
+                    return True
+            pos += length
+    elif suffix == ".png":
+        if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            return False
+        pos = 8
+        while pos + 12 <= len(data):
+            length = struct.unpack(">I", data[pos : pos + 4])[0]
+            ctype = data[pos + 4 : pos + 8]
+            chunk = data[pos + 8 : pos + 8 + length]
+            if ctype == b"eXIf" and _tiff_has_gps_ifd(chunk):
+                return True
+            if ctype == b"IEND":
+                break
+            pos += 12 + length
+    elif suffix == ".webp":
+        if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+            return False
+        pos = 12
+        while pos + 8 <= len(data):
+            ctype = data[pos : pos + 4]
+            length = struct.unpack("<I", data[pos + 4 : pos + 8])[0]
+            chunk = data[pos + 8 : pos + 8 + length]
+            if ctype == b"EXIF":
+                tiff = chunk[6:] if chunk.startswith(b"Exif\x00\x00") else chunk
+                if _tiff_has_gps_ifd(tiff):
+                    return True
+            pos += 8 + length + (length & 1)
+    return False
+
+
+def _is_valid_jsonld(raw_ld: str) -> tuple[bool, str]:
+    try:
+        doc = json.loads(raw_ld)
+    except json.JSONDecodeError as exc:
+        return False, f"Invalid JSON-LD: {exc.msg}."
+    items = doc if isinstance(doc, list) else [doc]
+    if not items:
+        return False, "JSON-LD array must not be empty."
+    for item in items:
+        if not isinstance(item, dict) or ("@context" not in item and "@graph" not in item and "@type" not in item):
+            return False, "JSON-LD items must be objects with @context/@graph/@type."
+    return True, ""
+
+
+def audit_build(build_dir: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    sitemap_routes = _load_sitemap_routes(build_dir)
+    redirects: dict[str, tuple[str, str]] = {}
+    noindex_routes: set[str] = set()
+    parsed_pages: list[tuple[str, str, _HeadAndLinkParser]] = []
+
+    for html_path in sorted(build_dir.rglob("*.html")):
+        rel = html_path.relative_to(build_dir).as_posix()
+        if re.match(r"^google[a-f0-9]+\.html$", rel, re.I):
+            continue
+        parser = _HeadAndLinkParser()
+        parser.feed(html_path.read_text(encoding="utf-8", errors="replace"))
+        route = _norm_route(_route_for_html(build_dir, html_path))
+        if parser.refresh_content:
+            m = re.search(r"url\s*=\s*['\"]?([^'\"\s;]+)", parser.refresh_content, re.I)
+            if m:
+                raw_target = m.group(1)
+                resolved = urllib.parse.urljoin(f"https://{SITE_HOST}{route}/", raw_target)
+                rp = urllib.parse.urlsplit(resolved)
+                if rp.scheme == "https" and rp.hostname == SITE_HOST:
+                    redirects[route] = (_norm_route(rp.path), f"build/{rel}")
+                    continue
+        if parser.is_noindex:
+            noindex_routes.add(route)
+        parsed_pages.append((route, f"build/{rel}", parser))
+
+    for src, (dst, file_ref) in redirects.items():
+        if src in sitemap_routes:
+            findings.append(Finding("seo/sitemap-redirect", "error", file_ref, f"Sitemap route {src} is a redirect stub."))
+        if not _route_exists(build_dir, dst):
+            findings.append(Finding("seo/broken-redirect", "error", file_ref, f"Redirect {src} -> {dst} targets missing route."))
+        elif dst in redirects:
+            findings.append(Finding("seo/redirect-chain", "error", file_ref, f"Multi-hop redirect chain: {src} -> {dst} -> {redirects[dst][0]}."))
+        elif dst in noindex_routes and not ARCHIVE_ROUTE_RE.search(dst):
+            findings.append(Finding("seo/redirect-noindex", "error", file_ref, f"Redirect {src} -> {dst} targets a noindex page."))
+
+    for route, file_ref, parser in parsed_pages:
+        if not parser.title:
+            findings.append(Finding("seo/missing-title", "error", file_ref, f"{route} missing <title>."))
+        if not parser.meta_desc:
+            findings.append(Finding("seo/missing-description", "error", file_ref, f"{route} missing <meta name='description'>."))
+        if route in ("/search", "/404") and not parser.is_noindex:
+            findings.append(Finding("seo/expected-noindex", "error", file_ref, f"{route} must emit robots noindex."))
+        if parser.is_noindex and ({"index", "all"} & parser.robots_tokens):
+            findings.append(Finding("seo/conflicting-robots", "error", file_ref, f"{route} emits conflicting noindex and index/all tokens."))
+        if route in sitemap_routes and parser.is_noindex:
+            findings.append(Finding("seo/sitemap-noindex", "error", file_ref, f"Sitemap route {route} emits noindex."))
+        if parser.html_lang.startswith("ar") and parser.html_dir != "rtl":
+            findings.append(Finding("seo/ar-missing-rtl", "error", file_ref, f"Arabic page {route} missing dir='rtl'."))
+        for canonical in parser.canonicals:
+            cp = urllib.parse.urlsplit(canonical)
+            if cp.scheme != "https" or cp.hostname != SITE_HOST:
+                findings.append(Finding("seo/invalid-canonical", "error", file_ref, f"Non-canonical host/scheme: {canonical}."))
+                continue
+            target_route = _norm_route(cp.path)
+            if target_route in redirects:
+                findings.append(Finding("seo/invalid-canonical", "error", file_ref, f"Canonical targets redirect stub: {canonical}."))
+            elif not _route_exists(build_dir, target_route) or (target_route in noindex_routes and (not parser.is_noindex or target_route != route)):
+                findings.append(Finding("seo/invalid-canonical", "error", file_ref, f"Canonical target missing or noindex: {canonical}."))
+        for raw_ld in parser.jsonld_scripts:
+            ok, msg = _is_valid_jsonld(raw_ld)
+            if not ok:
+                findings.append(Finding("seo/invalid-jsonld", "error", file_ref, msg))
+        for href in parser.hrefs:
+            if not href.startswith("/") or href.startswith("//"):
+                continue
+            clean = href.split("?", 1)[0].split("#", 1)[0]
+            if not clean or clean.startswith(INTERNAL_SKIP_PREFIXES) or (clean.startswith("/md/") and "/archive/" in clean):
+                continue
+            if not _route_exists(build_dir, clean):
+                findings.append(Finding("seo/broken-internal-link", "error", file_ref, f"Broken internal link on {route}: {href}."))
+    return findings
+
+
+def audit_media(static_dir: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    for svg_path in sorted(p for p in static_dir.rglob("*") if p.is_file() and p.suffix.lower() == ".svg"):
+        rel = svg_path.relative_to(static_dir).as_posix()
+        text = svg_path.read_text(encoding="utf-8", errors="replace")
+        if SVG_UNSAFE_RE.search(text) or SVG_UNSAFE_RE.search(html_lib.unescape(text)):
+            findings.append(Finding("media/unsafe-svg", "error", f"static/{rel}", "SVG contains unsafe script, foreignObject, on*, or executable URI."))
+        if not any(rel.startswith(prefix) for prefix in MANIFEST_SVG_DIRS):
+            match = SVG_TAG_RE.search(text)
+            attrs = match.group(1) if match else ""
+            missing = [k for k in ("width", "height", "viewBox") if not re.search(rf"(?<![\w:-]){k}\s*=", attrs)]
+            if missing:
+                findings.append(Finding("media/svg-missing-dims", "error", f"static/{rel}", f"Non-manifest SVG missing {', '.join(missing)}."))
+    for img_path in sorted(p for p in static_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")):
+        rel = img_path.relative_to(static_dir).as_posix()
+        if has_gps_exif(img_path):
+            findings.append(Finding("media/exif-gps", "error", f"static/{rel}", "Raster asset contains GPS EXIF tag 0x8825."))
+    return findings
+
+
+def to_sarif(findings: list[Finding]) -> dict:
+    rules_seen: dict[str, dict] = {}
+    results: list[dict] = []
+    for f in findings:
+        rules_seen.setdefault(f.rule_id, {"id": f.rule_id, "shortDescription": {"text": f.rule_id}})
+        results.append(
+            {
+                "ruleId": f.rule_id,
+                "level": f.level,
+                "message": {"text": f.message},
+                "locations": [{"physicalLocation": {"artifactLocation": {"uri": f.file}}}],
+            }
+        )
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "shafthq-seo-geo-gate",
+                        "version": "1.0.0",
+                        "rules": list(rules_seen.values()),
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="SEO/GEO, redirect-chain, and media hygiene gate.")
+    parser.add_argument("--build", type=Path, default=Path("build"))
+    parser.add_argument("--static", type=Path, default=Path("static"))
+    parser.add_argument("--sarif", type=Path, default=None)
+    args = parser.parse_args()
+
+    findings: list[Finding] = []
+    if args.build.is_dir():
+        findings.extend(audit_build(args.build))
+    else:
+        findings.append(Finding("seo/missing-build", "error", str(args.build), "Built site directory not found."))
+    if args.static.is_dir():
+        findings.extend(audit_media(args.static))
+
+    if args.sarif is not None:
+        args.sarif.parent.mkdir(parents=True, exist_ok=True)
+        args.sarif.write_text(json.dumps(to_sarif(findings), indent=2) + "\n", encoding="utf-8")
+
+    is_gha = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+    for f in findings:
+        if is_gha:
+            print(f"::{f.level} file={escape_gha_prop(f.file)}::{escape_gha_data(f'{f.rule_id}: {f.message}')}")
+        else:
+            print(f"[{f.level}] {f.rule_id} {f.file}: {f.message}", file=sys.stderr)
+
+    errors = sum(1 for f in findings if f.level == "error")
+    print(f"seo-geo-gate: {len(findings)} finding(s), {errors} error(s).")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

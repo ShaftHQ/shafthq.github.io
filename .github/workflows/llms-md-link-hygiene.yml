@@ -1,0 +1,78 @@
+name: llms.txt and Markdown Mirror Link Hygiene
+
+# Non-PR-blocking weekly HTTP/1.1 + text/markdown probe across /llms.txt,
+# /chaos/llms.txt, /shaft/llms.txt, and generated /md/* mirrors (#1346).
+on:
+  schedule:
+    - cron: '29 5 * * 1' # Mondays 05:29 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: llms-md-link-hygiene
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Probe llms.txt and /md/* mirrors
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Generate llms.txt and /md/* mirrors
+        run: node scripts/build-dual-llms-txt.mjs
+
+      - name: Probe live endpoints over HTTP/1.1
+        id: probe
+        continue-on-error: true
+        run: python3 scripts/check_llms_md_links.py --static static --output llms-hygiene/report.md
+
+      - name: Upload hygiene report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llms-md-link-hygiene-report
+          path: llms-hygiene/report.md
+          if-no-files-found: warn
+
+      - name: Open, update, or close living issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.probe.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          label=llms-link-hygiene
+          title='llms.txt /md/* mirror link hygiene failures (weekly check)'
+          gh label create "$label" --color D93F0B --description 'Reported by the weekly llms.txt and /md/* hygiene probe' 2>/dev/null || true
+          existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "All llms.txt and /md/* mirror links passed in ${RUN_URL}."
+            fi
+            exit 0
+          fi
+          {
+            echo "The weekly HTTP/1.1 llms.txt and \`/md/*\` link hygiene check found failures. Run: ${RUN_URL}"
+            echo
+            if [ -f llms-hygiene/report.md ]; then
+              cat llms-hygiene/report.md
+            else
+              echo "Probe exited before writing report.md."
+            fi
+          } > issue-body.md
+          head -c 60000 issue-body.md > issue-body.trimmed.md
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file issue-body.trimmed.md
+            gh issue comment "$existing" --body "Still failing in ${RUN_URL}."
+          else
+            gh issue create --title "$title" --label "$label" --body-file issue-body.trimmed.md
+          fi
