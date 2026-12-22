@@ -17,7 +17,7 @@ flowchart TD
   B -->|"Stale hook_daemon worker after upgrade"| F["Run install.py upgrade --project . (reaps POSIX/Win workers)"]
 ```
 
-<details>
+<details className="ce-plus-cross">
 <summary><strong>1. <code>graphify: stale - indexed=... requested=... (non-git fingerprint)</code></strong></summary>
 
 - **Probe:** `python3 .chaos-engine/install.py doctor --project . --json`
@@ -25,7 +25,7 @@ flowchart TD
 - **Fix:** `python3 .chaos-engine/install.py repair --project . --component graphify` (or `python3 .chaos-engine/tool.py stores refresh --if-stale`).
 </details>
 
-<details>
+<details className="ce-plus-cross">
 <summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>
 
 - **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`
