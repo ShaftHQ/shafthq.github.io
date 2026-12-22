@@ -7,6 +7,7 @@ keywords: [ChaosEngine, chaos-engine, chaosengine-harness, Automatest, Automates
 ---
 
 import { ChaosInstallCommands } from '@site/src/components/DocSnippets';
+import { ChaosInstallerGrid } from '@site/src/components/ChaosInstallerGrid';
 import { chaosEngineFaqs } from '@site/src/data/chaosengine-faqs';
 
 # ChaosEngine overview
@@ -24,6 +25,8 @@ ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993
 Run the rootless installer from your workspace or home directory:
 
 <ChaosInstallCommands />
+
+<ChaosInstallerGrid />
 
 Verify the installation with the deterministic doctor probe:
 
@@ -50,6 +53,24 @@ python3 .chaos-engine/install.py doctor --project . --json
   alt="Three-tier Automatest multi-repo context map linking ChaosEngine, ChaosControl, and ChaosHub to SHAFT Engine, ChaosTerminal, and MCP/CLI host adapters, backed by the User Guide, llms.txt indexes, and CI verification gates."
   decoding="async"
   style={{ maxWidth: '100%', height: 'auto' }}
+/>
+
+<img
+  src="/img/diagrams/chaos-ecosystem-axonometric-light.svg"
+  width="960"
+  height="540"
+  alt="Exploded 2:1 axonometric diagram of the three-tier Automatest ecosystem (light theme): ten AI coding hosts above ChaosEngine hooks and guards above runtime engines and documentation hub."
+  decoding="async"
+  className="ce-diagram-light"
+/>
+
+<img
+  src="/img/diagrams/chaos-ecosystem-axonometric-dark.svg"
+  width="960"
+  height="540"
+  alt="Exploded 2:1 axonometric diagram of the three-tier Automatest ecosystem (dark theme): ten AI coding hosts above ChaosEngine hooks and guards above runtime engines and documentation hub."
+  decoding="async"
+  className="ce-diagram-dark"
 />
 
 | Path | Responsibility | Guide |

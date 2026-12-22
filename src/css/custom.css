@@ -793,3 +793,90 @@ html.plugin-id-shaft[data-theme='dark'] body,
 /* #1128: Font Awesome injects its sizing CSS from JavaScript after hydration.
    Ship the core rule statically so server-rendered icons don't jump (CLS). */
 svg.svg-inline--fa { display: inline-block; height: 1em; overflow: visible; box-sizing: content-box; vertical-align: -0.125em; }
+
+/* #1379 UXM-DOC-E1: zero-CLS dual-theme diagram toggle, plus-to-cross, pen-underline, arrow-relay, closing-brackets. */
+.ce-diagram-light { display: block; max-width: 100%; height: auto; }
+.ce-diagram-dark { display: none; max-width: 100%; height: auto; }
+html[data-theme='dark'] .ce-diagram-light { display: none; }
+html[data-theme='dark'] .ce-diagram-dark { display: block; }
+
+details.ce-plus-cross > summary {
+  position: relative;
+  list-style: none;
+  padding-inline-end: 2.25rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+details.ce-plus-cross > summary::-webkit-details-marker {
+  display: none;
+}
+details.ce-plus-cross > summary::after {
+  content: '+' / '';
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  inset-block-start: 50%;
+  font-size: 1.2rem;
+  font-weight: var(--site-font-weight-bold);
+  line-height: 1;
+  transform: translateY(-50%) rotate(0deg);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+details.ce-plus-cross[open] > summary::after {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.table-of-contents__link {
+  position: relative;
+}
+.table-of-contents__link::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inset-block-end: -1px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[dir='rtl'] .table-of-contents__link::after {
+  transform-origin: left center;
+}
+.table-of-contents__link:where(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+[dir='rtl'] .table-of-contents__link:where(:hover, :focus-visible)::after {
+  transform-origin: right center;
+}
+
+.ce-cta-link::after {
+  content: ' \2192';
+  display: inline-block;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[dir='rtl'] .ce-cta-link::after {
+  content: ' \2190';
+}
+.ce-cta-link:where(:hover, :focus-visible)::after {
+  transform: translateX(4px);
+}
+[dir='rtl'] .ce-cta-link:where(:hover, :focus-visible)::after {
+  transform: translateX(-4px);
+}
+
+.ce-brackets:hover {
+  border-inline-start-color: var(--ifm-color-primary);
+  border-inline-end-color: var(--ifm-color-primary);
+}
+.ce-brackets:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .ce-brackets:focus-visible {
+    outline-color: Highlight;
+  }
+}
+

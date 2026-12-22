@@ -48,6 +48,7 @@ module.exports = {
     'reference/configuration-and-env',
     'reference/skills-catalog',
     'reference/desktop-architecture-and-safety',
+    'reference/security-crosswalk',
   ],
   agentsSidebar: [
     'agents/index',

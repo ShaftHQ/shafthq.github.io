@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="axo-light-title axo-light-desc">
+  <title id="axo-light-title">Automatest 3-tier ecosystem axonometric diagram (light theme)</title>
+  <desc id="axo-light-desc">Exploded 2:1 axonometric view stacking Tier 3 ten AI coding hosts, Tier 2 ChaosEngine hooks, memory stores, and preventive guards, and Tier 1 Automatest runtime engines and documentation hub.</desc>
+  <rect width="960" height="540" fill="#F2F7FF"/>
+  <text x="36" y="42" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Automatest 3-Tier Ecosystem</text>
+  <text x="36" y="66" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Exploded 2:1 axonometric stack: hosts, ChaosEngine harness, and runtime planes</text>
+
+  <!-- Vertical tier connectors -->
+  <g stroke="#0B6BCB" stroke-width="2" stroke-dasharray="5 5" opacity="0.65">
+    <line x1="300" y1="205" x2="300" y2="275"/>
+    <line x1="480" y1="245" x2="480" y2="330"/>
+    <line x1="660" y1="205" x2="660" y2="275"/>
+    <line x1="300" y1="360" x2="300" y2="425"/>
+    <line x1="480" y1="400" x2="480" y2="465"/>
+    <line x1="660" y1="360" x2="660" y2="425"/>
+  </g>
+
+  <!-- Tier 1 (Bottom): Runtime Plane -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <polygon points="480,320 790,415 480,510 170,415" fill="#DCE9FA" stroke="#0B6BCB" stroke-width="2"/>
+    <polygon points="170,415 480,510 480,524 170,429" fill="#BBD3F2" stroke="#0B6BCB" stroke-width="1.5"/>
+    <polygon points="790,415 480,510 480,524 790,429" fill="#A9C6EB" stroke="#0B6BCB" stroke-width="1.5"/>
+    <text x="480" y="388" text-anchor="middle" fill="#0858A8" font-size="13" font-weight="700">SHAFT Engine · ChaosControl</text>
+    <text x="480" y="410" text-anchor="middle" fill="#10141C" font-size="13" font-weight="600">ChaosTerminal · ChaosCut · docs.automatest.org</text>
+    <text x="480" y="434" text-anchor="middle" fill="#3A4556" font-size="11.5">Java 25 · mTLS 1.3 SPKI · 6 GB VRAM · llms.txt &amp; /md/*</text>
+    <text x="820" y="418" fill="#10141C" font-size="13" font-weight="700">Tier 1</text>
+    <text x="820" y="436" fill="#3A4556" font-size="12">Runtime Plane</text>
+  </g>
+
+  <!-- Tier 2 (Middle): ChaosEngine Core -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <polygon points="480,195 790,290 480,385 170,290" fill="#FFFFFF" stroke="#C8192E" stroke-width="2.2"/>
+    <polygon points="170,290 480,385 480,399 170,304" fill="#F8DDE1" stroke="#C8192E" stroke-width="1.5"/>
+    <polygon points="790,290 480,385 480,399 790,304" fill="#EFC3C9" stroke="#C8192E" stroke-width="1.5"/>
+    <text x="480" y="264" text-anchor="middle" fill="#C8192E" font-size="13" font-weight="700">ChaosEngine Core Harness</text>
+    <text x="480" y="286" text-anchor="middle" fill="#10141C" font-size="13" font-weight="600">Lifecycle Hooks · Preventive Guards · Leases</text>
+    <text x="480" y="310" text-anchor="middle" fill="#3A4556" font-size="11.5">Graphify AST · MemPalace · Memory · Python 3.14 stdlib</text>
+    <text x="820" y="294" fill="#C8192E" font-size="13" font-weight="700">Tier 2</text>
+    <text x="820" y="312" fill="#3A4556" font-size="12">Control Harness</text>
+  </g>
+
+  <!-- Tier 3 (Top): 10 AI Coding Hosts -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <polygon points="480,72 790,167 480,262 170,167" fill="#E8F5EE" stroke="#14804A" stroke-width="2"/>
+    <polygon points="170,167 480,262 480,276 170,181" fill="#C7E6D5" stroke="#14804A" stroke-width="1.5"/>
+    <polygon points="790,167 480,262 480,276 790,181" fill="#B1DABF" stroke="#14804A" stroke-width="1.5"/>
+    <text x="480" y="140" text-anchor="middle" fill="#0F6B3D" font-size="13" font-weight="700">10 Supported AI Coding Hosts</text>
+    <text x="480" y="162" text-anchor="middle" fill="#10141C" font-size="12.5" font-weight="600">Claude · Codex · Grok · Gemini · Copilot</text>
+    <text x="480" y="182" text-anchor="middle" fill="#10141C" font-size="12.5" font-weight="600">OpenCode · Cursor · Antigravity · Grok-Bot · OpenBot</text>
+    <text x="480" y="206" text-anchor="middle" fill="#3A4556" font-size="11.5">Thin pointers within 9,500 B budget</text>
+    <text x="820" y="170" fill="#14804A" font-size="13" font-weight="700">Tier 3</text>
+    <text x="820" y="188" fill="#3A4556" font-size="12">Agent Hosts</text>
+  </g>
+</svg>
