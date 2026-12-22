@@ -7,7 +7,7 @@ tags: [archive]
 # SHAFT MCP History Import
 
 This note records the history-preserving import requested by
-[SHAFT_ENGINE issue 2849](https://github.com/ShaftHQ/SHAFT_ENGINE/issues/2849).
+[SHAFT_ENGINE issue 2849](https://github.com/AutomatestHQ/shaft/issues/2849).
 The inventory was captured on 2026-06-11 before the import.
 
 ## Immutable provenance

@@ -103,7 +103,7 @@ Credentials should remain in SHAFT property files, environment-backed Maven/CI
 configuration, or the selected secret store. Do not hardcode them in tests.
 
 For the SDK's runtime behavior, see
-[How BrowserStack SDK works](https://www.browserstack.com/shaft/automate/selenium/how-sdk-works).
+[How BrowserStack SDK works](https://www.browserstack.com/docs/automate/selenium/how-sdk-works).
 
 ## Related
 
