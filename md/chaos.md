@@ -54,6 +54,24 @@ python3 .chaos-engine/install.py doctor --project . --json
   style={{ maxWidth: '100%', height: 'auto' }}
 />
 
+<img
+  src="/img/diagrams/chaos-ecosystem-axonometric-light.svg"
+  width="960"
+  height="540"
+  alt="Exploded 2:1 axonometric diagram of the three-tier Automatest ecosystem (light theme): ten AI coding hosts above ChaosEngine hooks and guards above runtime engines and documentation hub."
+  decoding="async"
+  className="ce-diagram-light"
+/>
+
+<img
+  src="/img/diagrams/chaos-ecosystem-axonometric-dark.svg"
+  width="960"
+  height="540"
+  alt="Exploded 2:1 axonometric diagram of the three-tier Automatest ecosystem (dark theme): ten AI coding hosts above ChaosEngine hooks and guards above runtime engines and documentation hub."
+  decoding="async"
+  className="ce-diagram-dark"
+/>
+
 | Path | Responsibility | Guide |
 | :--- | :--- | :--- |
 | `docs-chaos/walkthroughs/` | Smoke-first setup, scope comparison, and IDE/host tours | [First 5 minutes](/chaos/walkthroughs/first-5-minutes) |
