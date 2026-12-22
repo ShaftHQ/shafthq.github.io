@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SIGNALS_PATH = path.join(REPO_ROOT, 'src/data/project-signals.json');
 const PROJECT_SIGNALS = JSON.parse(fs.readFileSync(SIGNALS_PATH, 'utf8'));
-const PLAYWRIGHT_VERSION = PROJECT_SIGNALS.playwrightVersion || '1.66.0';
+const PLAYWRIGHT_VERSION = PROJECT_SIGNALS.playwrightVersion || '1.66.1';
 const APPIUM_VERSION = PROJECT_SIGNALS.appiumVersion || '11.1.0';
 const JAVA_VERSION = PROJECT_SIGNALS.javaVersion || '25';
 const ALLURE_CLI_VERSION = PROJECT_SIGNALS.allureCliVersion || '3.34.1';
