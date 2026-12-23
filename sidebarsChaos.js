@@ -54,5 +54,6 @@ module.exports = {
     'agents/index',
     'agents/host-configs',
     'agents/skill-authoring-and-sync',
+    'agents/skill-forge-and-overlays',
   ],
 };
