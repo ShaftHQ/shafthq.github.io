@@ -746,6 +746,26 @@ Verified runtime flags in `ChaosDaemonMain.java`:
 :::warning
 `ChaosDaemonMain.java` rejects raw `--cloudflared-token` CLI arguments (`CWE-214`) and aborts startup on loopback or security-bypass flags (`--dev`, `--insecure`, `--loopback`). Always pass tokens via `--cloudflared-token-file <0600-path>` or `CHAOSTERM_CLOUDFLARED_TOKEN`.
 :::
+## Mobile Sessions Drawer & Status Color Key
+
+The Android mobile sessions drawer (`AutomatestHQ/chaos-terminal#173`) separates the currently viewed session from background terminals using calm surface hierarchy and a compact, color-coded status legend.
+
+### Active vs. inactive hierarchy
+
+- **Active session (`100%` brightness):** Uses an elevated card surface, a blue selection border with a left vertical accent bar, and an explicit `ACTIVE` pill so the currently viewed terminal stands out immediately.
+- **Inactive sessions (dimmed neutral cards):** Rendered on flat neutral cards with `0.60` title opacity and `0.80` metadata opacity while maintaining at least `4.5:1` WCAG AA contrast in both Dark and Light themes.
+- **Low-noise drawer chrome:** Uses a calm `+ New Terminal` surface button and neutral monochrome preview lines so semantic color stays reserved for live session status.
+
+### 4-color semantic status key
+
+A compact status legend appears directly beneath the sessions filter bar:
+
+| Color and indicator | Status | Meaning |
+| :--- | :--- | :--- |
+| **Cyan (`● Running`)** | Running | Command or agent turn actively executing (shows active subagent count, plus `· new` when unread output arrives). |
+| **Amber (`▲ Input needed`)** | Input needed | CLI or agent paused waiting on an interactive prompt or operator confirmation. |
+| **Emerald (`✓ Done`)** | Done | Task completed (`✓ Done · new` until viewed). |
+| **Muted Slate (`○ Idle` / `○ Exited`)** | Idle / Exited | Shell prompt idle or process exited. |
 
 ## Available vs. planned roadmap
 
