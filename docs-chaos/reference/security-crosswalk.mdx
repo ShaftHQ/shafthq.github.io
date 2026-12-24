@@ -52,6 +52,7 @@ python3 .chaos-engine/install.py doctor --project . --json
 
 ## Related
 
+- [Multi-agent gateway security and mobile device leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
 - [Hooks and lifecycle reference](/chaos/reference/hooks-and-lifecycle)
 - [Desktop architecture and safety](/chaos/reference/desktop-architecture-and-safety)
 - [Troubleshooting and recovery](/chaos/troubleshooting/)

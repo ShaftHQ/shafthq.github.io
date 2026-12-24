@@ -49,6 +49,7 @@ module.exports = {
     'reference/skills-catalog',
     'reference/desktop-architecture-and-safety',
     'reference/security-crosswalk',
+    'reference/multi-agent-gateway-security-and-mobile-leases',
   ],
   agentsSidebar: [
     'agents/index',
