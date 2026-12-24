@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title-gateway-light desc-gateway-light">
+  <title id="title-gateway-light">Multi-agent gateway DPoP, PAM lease, WORM audit, and mobile streaming lifecycle, light theme</title>
+  <desc id="desc-gateway-light">Top flow shows RFC 9449 DPoP with 128-bit CSPRNG jti and replay cache, PAM Entitlement to ephemeral Grant under MAX_APPROVALS equals 1, and WORM Agent Access Audit. Bottom flow shows batch vs interactive Android codename-api catalog, getprop readiness, bounded TTL lease, and forwarder-PID stop_bg teardown.</desc>
+  <rect width="960" height="520" fill="#F2F7FF"/>
+
+  <text x="32" y="38" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700">1. Multi-Agent Gateway Security Plane (RFC 9449 DPoP + PAM + WORM)</text>
+  <text x="32" y="60" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Sender-constrained proofs, single upfront approval (MAX_APPROVALS = 1), and append-only denial audit</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="32" y="80" width="276" height="148" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
+    <text x="50" y="108" fill="#0B6BCB" font-size="12" font-weight="700">RFC 9449 DPoP PROOF BINDING</text>
+    <text x="50" y="132" fill="#10141C" font-size="15" font-weight="700">128-bit CSPRNG jti + Replay Cache</text>
+    <text x="50" y="156" fill="#3A4556" font-size="12" font-weight="500">Per-request JWT bound to htm, htu, ath</text>
+    <text x="50" y="176" fill="#3A4556" font-size="12" font-weight="500">Cache key: (jkt, jti) with +/-30s skew</text>
+    <text x="50" y="204" fill="#C8192E" font-size="12" font-weight="700">DENY: deterministic sha256(authCode)</text>
+
+    <rect x="342" y="80" width="276" height="148" rx="12" fill="#FFFFFF" stroke="#C8192E" stroke-width="2"/>
+    <text x="360" y="108" fill="#C8192E" font-size="12" font-weight="700">PAM ENTITLEMENT -> EPHEMERAL GRANT</text>
+    <text x="360" y="132" fill="#10141C" font-size="15" font-weight="700">CampaignApprovalLease Envelope</text>
+    <text x="360" y="156" fill="#3A4556" font-size="12" font-weight="500">MAX_APPROVALS = 1 (ADR-003 / ADR-005)</text>
+    <text x="360" y="176" fill="#3A4556" font-size="12" font-weight="500">MID_RUN = 0 | POST_RUN = 0 prompts</text>
+    <text x="360" y="204" fill="#10141C" font-size="12" font-weight="600">ADR-007 local hardware-origin confirm</text>
+
+    <rect x="652" y="80" width="276" height="148" rx="12" fill="#FFFFFF" stroke="#14804A" stroke-width="2"/>
+    <text x="670" y="108" fill="#14804A" font-size="12" font-weight="700">WORM AGENT ACCESS AUDIT</text>
+    <text x="670" y="132" fill="#10141C" font-size="15" font-weight="700">Append-Only Denial Layers</text>
+    <text x="670" y="156" fill="#3A4556" font-size="12" font-weight="500">Logs DPoP, grant, and policy denials</text>
+    <text x="670" y="176" fill="#3A4556" font-size="12" font-weight="500">Redacts secrets, tokens, screen text</text>
+    <text x="670" y="204" fill="#14804A" font-size="12" font-weight="700">Local stdlib-first (no vendor cloud)</text>
+  </g>
+
+  <g fill="#3A4556">
+    <polygon points="314,150 332,150 332,144 340,154 332,164 332,158 314,158"/>
+    <polygon points="624,150 642,150 642,144 650,154 642,164 642,158 624,158"/>
+  </g>
+
+  <line x1="32" y1="256" x2="928" y2="256" stroke="#C6D4E8" stroke-width="1.5"/>
+
+  <text x="32" y="294" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700">2. Mobile codename-api Catalog &amp; Streaming Lease Lifecycle</text>
+  <text x="32" y="316" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Batch SHAFT CI vs. interactive ChaosControl/ChaosTerminal streams bounded by parent lease TTL</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="32" y="336" width="204" height="152" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
+    <text x="48" y="364" fill="#0B6BCB" font-size="12" font-weight="700">STEP 1: CATALOG</text>
+    <text x="48" y="388" fill="#10141C" font-size="14" font-weight="700">codename-api Matrix</text>
+    <text x="48" y="412" fill="#3A4556" font-size="12" font-weight="500">Batch: Appium/SHAFT CI</text>
+    <text x="48" y="432" fill="#3A4556" font-size="12" font-weight="500">Interactive: live stream</text>
+    <text x="48" y="460" fill="#3A4556" font-size="12" font-weight="600">e.g. Pixel_8_API_35</text>
+
+    <rect x="262" y="336" width="204" height="152" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
+    <text x="278" y="364" fill="#0B6BCB" font-size="12" font-weight="700">STEP 2: READINESS</text>
+    <text x="278" y="388" fill="#10141C" font-size="14" font-weight="700">getprop Probes</text>
+    <text x="278" y="412" fill="#3A4556" font-size="12" font-weight="500">sys.boot_completed=1</text>
+    <text x="278" y="432" fill="#3A4556" font-size="12" font-weight="500">init.svc.bootanim=stopped</text>
+    <text x="278" y="460" fill="#3A4556" font-size="12" font-weight="600">ro.build.version.sdk</text>
+
+    <rect x="492" y="336" width="204" height="152" rx="12" fill="#FFFFFF" stroke="#C8192E" stroke-width="2"/>
+    <text x="508" y="364" fill="#C8192E" font-size="12" font-weight="700">STEP 3: BOUNDED LEASE</text>
+    <text x="508" y="388" fill="#10141C" font-size="14" font-weight="700">Parent-Capped TTL</text>
+    <text x="508" y="412" fill="#3A4556" font-size="12" font-weight="500">min(req_ttl, parent_ttl)</text>
+    <text x="508" y="432" fill="#3A4556" font-size="12" font-weight="500">0600 status file tracks</text>
+    <text x="508" y="460" fill="#10141C" font-size="11" font-weight="600">STREAMING_LEASE_STATUS</text>
+
+    <rect x="722" y="336" width="206" height="152" rx="12" fill="#FFFFFF" stroke="#14804A" stroke-width="2"/>
+    <text x="738" y="364" fill="#14804A" font-size="12" font-weight="700">STEP 4: TEARDOWN</text>
+    <text x="738" y="388" fill="#10141C" font-size="14" font-weight="700">finally: stop_bg()</text>
+    <text x="738" y="412" fill="#3A4556" font-size="12" font-weight="500">Kill forwarder PID</text>
+    <text x="738" y="432" fill="#3A4556" font-size="12" font-weight="500">Remove adb forward</text>
+    <text x="738" y="460" fill="#14804A" font-size="12" font-weight="700">State: RELEASED/REVOKED</text>
+  </g>
+
+  <g fill="#3A4556">
+    <polygon points="241,408 253,408 253,402 260,412 253,422 253,416 241,416"/>
+    <polygon points="471,408 483,408 483,402 490,412 483,422 483,416 471,416"/>
+    <polygon points="701,408 713,408 713,402 720,412 713,422 713,416 701,416"/>
+  </g>
+</svg>

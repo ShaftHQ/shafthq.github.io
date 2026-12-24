@@ -1,0 +1,142 @@
+---
+id: multi-agent-gateway-security-and-mobile-leases
+title: Multi-agent gateway security and mobile device leases
+description: Reference contract for RFC 9449 DPoP proof binding, PAM Entitlement vs. ephemeral Grant leases under MAX_APPROVALS = 1, WORM Agent Access Audit denial layers, and batch vs. interactive Android codename-api streaming leases.
+keywords: [RFC 9449, DPoP, PAM, Entitlement, Grant, WORM audit, MAX_APPROVALS, ADR-003, ADR-005, ADR-007, codename-api, CHAOSTERM_STREAMING_LEASE_STATUS_FILE, ChaosControl, ChaosTerminal]
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+# Multi-agent gateway security and mobile device leases
+
+This reference defines the local-first, provider-neutral security contract for Automatest multi-agent relays (`ChaosControl`, `ChaosTerminal`, and `SHAFT`) covering RFC 9449 DPoP sender-constrained proofs, Privileged Access Management (`Entitlement` vs. `Grant`) leases, Write-Once-Read-Many (`WORM`) access auditing, and bounded Android streaming leases.
+
+:::info Status
+`ADR-003` and `ADR-005` single-approval campaign leases (`MAX_APPROVALS = 1`, `MID_RUN_APPROVALS_ALLOWED = 0`, `POST_RUN_APPROVALS_ALLOWED = 0`) and `0600` redacted local audit logs are enforced on current `main`. The RFC 9449 DPoP relay binding, PAM `Entitlement`/`Grant` split, `ADR-007` hardware-origin `REVIEWING` confirmation, and mobile streaming lease status contract are tracked under `Wave DOC-W1` (`ShaftHQ/shafthq.github.io#1346`).
+:::
+
+## Architecture overview
+
+<ThemedImage
+  alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti, PAM Entitlement to ephemeral Grant under MAX_APPROVALS = 1, WORM Agent Access Audit) above the four-step mobile codename-api catalog, getprop readiness, parent-capped TTL lease, and stop_bg teardown flow"
+  sources={{
+    light: '/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg',
+    dark: '/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg',
+  }}
+  width={960}
+  height={520}
+/>
+
+## RFC 9449 DPoP proof binding
+
+Relay and gateway endpoints bind OAuth and session tokens to the caller's asymmetric key pair using [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) Demonstrating Proof-of-Possession (`DPoP`). Every authenticated request presents a signed `DPoP` JWT (`typ: dpop+jwt`) containing `htm`, `htu`, `iat`, `jti`, and the access-token hash `ath`.
+
+### Why deterministic `jti` is forbidden
+
+Deriving `jti` deterministically as `base64url(sha256(authCode))` (recorded in `google/skills#236`) is explicitly **forbidden**:
+
+- Any retry, redirect replay, or concurrent call reusing the same authorization code produces an identical `jti`, violating RFC 9449 Section 4.2 uniqueness.
+- Strict replay caches reject legitimate retries as false replays, while relaxed caches lose replay protection altogether.
+
+### Required `jti` and replay-cache contract
+
+1. **128-bit CSPRNG `jti`:** Generate at least 16 cryptographically random bytes per proof and encode them as unpadded base64url (22 characters).
+2. **Bounded replay cache:** Record `(jkt, jti)` in a bounded replay cache across the proof acceptance window and reject duplicates with HTTP `401` (`DENY_DPOP_REPLAY`).
+3. **Clock-skew validation:** Enforce a `+/- 30s` `iat` acceptance window aligned with `ClockSkewValidator.java`.
+
+```python
+import base64
+import os
+import time
+
+
+def mint_dpop_claims(htm: str, htu: str, ath: str) -> dict[str, object]:
+    """Build RFC 9449 DPoP claims using a fresh 128-bit CSPRNG jti."""
+    jti = base64.urlsafe_b64encode(os.urandom(16)).rstrip(b"=").decode("ascii")
+    return {
+        "htm": htm.upper(),
+        "htu": htu,
+        "iat": int(time.time()),
+        "jti": jti,
+        "ath": ath,
+    }
+```
+
+## PAM `Entitlement` vs. ephemeral `Grant` leases
+
+Multi-agent privilege escalation separates long-lived policy scope from single-run execution authority:
+
+| Primitive | Lifetime | Owner | Purpose |
+| :--- | :--- | :--- | :--- |
+| **PAM `Entitlement`** | Long-lived (declarative policy) | Workstation owner | Defines which agent principals, tools, and target resources are eligible for elevation, plus maximum TTL ceilings. Grants zero ambient execution rights. |
+| **Ephemeral `Grant` lease** | Short-lived (single campaign) | `ChaosControl` (`CampaignApprovalLease`) | Minted once from an eligible `Entitlement` during Phase 1 (`APPROVE_ONCE`) and bound to a single run epoch and TTL. |
+
+### Approval-law invariants (`ADR-003`, `ADR-005`, `ADR-007`)
+
+| Constant / Rule | Enforced Value | Meaning |
+| :--- | :--- | :--- |
+| `MAX_APPROVALS` | `1` | At most one upfront execution approval per campaign (`ADR-003`). |
+| `MID_RUN_APPROVALS_ALLOWED` | `0` | Zero mid-run interactive prompts. Unexpected privilege or target drift is denied, skipped, and recorded. |
+| `POST_RUN_APPROVALS_ALLOWED` | `0` | Zero post-run approval prompts. Teardown executes unconditionally inside `finally: stop_bg()`. |
+| `MAX_DISCOVERY_GATE_APPROVALS` | `1` | Optional read-only discovery gate (`ADR-005`, `TOTAL_CAMPAIGN_APPROVALS_MAX = 2`); execution lease stays at `MAX_APPROVALS = 1`. |
+| Local hardware-origin confirm | Required (`ADR-007`) | `REVIEWING` confirmations must originate from local physical hardware (`FLAG_SECURE` + `setFilterTouchesWhenObscured(true)` on Android; synthetic/remote confirmation bypasses fail closed with `REVIEW_CONFIRM_BYPASS_DENY`). |
+
+## WORM `Agent Access Audit` denial layers
+
+Every gateway authorization decision writes an append-only Write-Once-Read-Many (`WORM`) record to the local `Agent Access Audit` log (`0600` owner-only) with raw screen text, typed input, screenshots, bearer tokens, and private keys stripped before serialization.
+
+| Denial Layer Code | Trigger Condition |
+| :--- | :--- |
+| `DENY_DPOP_REPLAY` | Duplicate `(jkt, jti)` observed inside the replay cache window or `iat` outside `+/- 30s`. |
+| `DENY_DPOP_DETERMINISTIC_JTI` | Non-random or code-derived `jti` detected by static or runtime proof inspection. |
+| `DENY_GRANT_EXPIRED` | Ephemeral `Grant` TTL expired or revoked by `USER_TAKEOVER_EPOCH_REVOKED`. |
+| `DENY_MID_RUN_ESCALATION` | Agent requested new scope during Phase 2 (`MID_RUN_APPROVALS_ALLOWED = 0`). |
+| `DENY_SYNTHETIC_CONFIRM` | Non-hardware-origin input attempted to satisfy `REVIEWING` confirmation. |
+| `DENY_BLOCKED_APP_OR_PACKAGE` | Target matches desktop `blocked_apps.json` or Android `OwnerPolicy.blocked_packages`. |
+
+### Explicit do-not-adopt firewall
+
+Automatest rejects the following upstream cloud and security anti-patterns by design:
+
+1. **No GCP managed control planes or vendor device farms:** Reject `agentplatform`, `google.genai`, `devicerun.googleapis.com`, `devicestreaming.googleapis.com`, `policyassist.googleapis.com`, Apigee/IAP service extensions, BigQuery audit sinks, and GCS buckets. Runtime, relay, audit, and eval planes remain 100% provider-neutral and local/stdlib-first.
+2. **No telemetry attribution headers or unpinned skill installs:** Strip `X-Goog-Api-Client: ... agent-skills/1.0` and `CLOUDSDK_METRICS_REQUEST_ATTRIBUTION` injection rules. Reject unpinned `npx skills add/update` (`CE-SC11`) and mutable branch submodules in favor of immutable 40-hex commit SHAs plus SHA-256 verification.
+3. **No automatic org-admin escalation on `403` (`google/skills#239`):** HTTP `403` responses fail closed and log a denial; never auto-grant org-admin or broader IAM roles.
+4. **No dynamic string-concatenated `eval()` (`google/skills#244`):** Forbidden across hooks, guards, and CLI wrappers (`CE-MCP-EXEC-001`).
+5. **No Windows `cp1252` silent crashes (`google/skills#277`):** Always open subprocesses and stdout/stderr with explicit UTF-8 encoding so console encoding errors never masquerade as exit-`1` eval regressions.
+6. **No truthiness bugs or swallowed auth errors (`google/skills#278`, `#258`, `#281`):** Never treat numeric `0.0` pass rates as missing (`is None`), and never collapse `401`/`403` auth failures into `not found`.
+
+## Batch vs. interactive Android `codename-api` catalog and mobile streaming leases
+
+Android targets are addressed through a normalized local `codename-api` catalog (for example `Pixel_8_API_35` or `Galaxy_S24_API_34`) that separates unattended CI runs from interactive operator streams:
+
+| Dimension | Batch mode (`SHAFT` / Appium CI) | Interactive streaming mode (`ChaosControl` + `ChaosTerminal`) |
+| :--- | :--- | :--- |
+| **Selection key** | `codename-api` profile resolved against local AVD or USB device pool | `codename-api` profile bound to an active `CampaignApprovalLease` |
+| **Readiness gate** | `adb wait-for-device` + `getprop` probes before Appium session start | `getprop` probes + `OwnerPolicy.blocked_packages` check before forwarder bind |
+| **Lifetime** | Single test suite execution | Bounded TTL capped by parent `CampaignApprovalLease` |
+| **Teardown** | `driver.quit()` and emulator snapshot reset | `finally: stop_bg()` kills forwarder PID, removes `adb forward`, updates status file |
+
+### `getprop` readiness probes
+
+Before marking a device `READY`, probe Android system properties directly over `adb shell getprop`:
+
+```bash
+adb -s "$SERIAL" shell getprop sys.boot_completed     # must equal 1
+adb -s "$SERIAL" shell getprop init.svc.bootanim      # must equal stopped
+adb -s "$SERIAL" shell getprop ro.build.version.sdk   # verify expected API level (e.g. 35)
+adb -s "$SERIAL" shell getprop ro.product.device      # verify expected codename
+```
+
+### Bounded TTL and deterministic `stop_bg` teardown
+
+1. **Parent-capped TTL:** A mobile streaming lease computes `effective_ttl = min(requested_ttl, parent_lease_remaining_ttl)` so a stream can never outlive its parent `CampaignApprovalLease`.
+2. **Owner-only lease status file (`CHAOSTERM_STREAMING_LEASE_STATUS_FILE`):** Write lease metadata (`lease_id`, `device_serial`, `codename_api`, `forwarder_pid`, `expires_at`, `state`) to the `0600` path specified by `CHAOSTERM_STREAMING_LEASE_STATUS_FILE`.
+3. **Deterministic teardown (`finally: stop_bg()`):** On normal exit, TTL expiry, or `USER_TAKEOVER_EPOCH_REVOKED`, `stop_bg()` terminates `forwarder_pid`, removes the `adb forward` socket mapping, and atomically writes terminal state `RELEASED` or `REVOKED` to `CHAOSTERM_STREAMING_LEASE_STATUS_FILE`.
+
+## Related
+
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+- [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
+- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Configuration and environment variables](/chaos/reference/configuration-and-env)
+- [Mobile and Flutter testing in SHAFT](/shaft/testing/mobile)
