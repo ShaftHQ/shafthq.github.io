@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" role="img" aria-labelledby="title-gateway-light desc-gateway-light">
+  <title id="title-gateway-light">Multi-agent gateway DPoP, PAM lease, WORM audit, and mobile streaming lifecycle, light theme</title>
+  <desc id="desc-gateway-light">Top flow shows RFC 9449 DPoP with 128-bit CSPRNG jti and replay cache, PAM EntitlementProfile to ephemeral Grant under MAX_APPROVALS equals 1, and hash-chained WORM Agent Access Audit. Bottom flow shows batch vs interactive Android codename-api catalog, getprop readiness, parent-capped TTL lease, and forwarder-PID stop_bg teardown unlinking the status file.</desc>
+  <rect width="1120" height="520" fill="#F2F7FF"/>
+
+  <text x="32" y="38" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="19" font-weight="700">1. Multi-Agent Gateway Security Plane (RFC 9449 DPoP + PAM + WORM)</text>
+  <text x="32" y="60" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Sender-constrained proofs, single upfront approval (MAX_APPROVALS = 1), and hash-chained WORM denial audit</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="32" y="80" width="328" height="148" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
+    <text x="48" y="108" fill="#0B6BCB" font-size="12" font-weight="700">RFC 9449 DPoP PROOF BINDING</text>
+    <text x="48" y="132" fill="#10141C" font-size="14" font-weight="700">128-bit CSPRNG jti + ReplayCache</text>
+    <text x="48" y="156" fill="#3A4556" font-size="12" font-weight="500">Per-request JWT bound to htm, htu, ath</text>
+    <text x="48" y="176" fill="#3A4556" font-size="12" font-weight="500">±60s skew (5..300s MCP), 300s TTL</text>
+    <text x="48" y="204" fill="#C8192E" font-size="12" font-weight="700">FORBID: sha256(authCode) jti (#236)</text>
+
+    <rect x="396" y="80" width="328" height="148" rx="12" fill="#FFFFFF" stroke="#C8192E" stroke-width="2"/>
+    <text x="412" y="108" fill="#C8192E" font-size="12" font-weight="700">ENTITLEMENT PROFILE -> GRANT</text>
+    <text x="412" y="132" fill="#10141C" font-size="14" font-weight="700">ETag-Guarded Campaign Lease</text>
+    <text x="412" y="156" fill="#3A4556" font-size="12" font-weight="500">MAX_APPROVALS = 1 (ADR-003 / ADR-005)</text>
+    <text x="412" y="176" fill="#3A4556" font-size="12" font-weight="500">MID_RUN = 0 | If-Match ETag (412)</text>
+    <text x="412" y="204" fill="#10141C" font-size="12" font-weight="600">ADR-007 local confirm (403 fail-closed)</text>
+
+    <rect x="760" y="80" width="328" height="148" rx="12" fill="#FFFFFF" stroke="#14804A" stroke-width="2"/>
+    <text x="776" y="108" fill="#14804A" font-size="12" font-weight="700">WORM AGENT ACCESS AUDIT</text>
+    <text x="776" y="132" fill="#10141C" font-size="14" font-weight="700">3-Layer Hash-Chained Log</text>
+    <text x="776" y="156" fill="#3A4556" font-size="12" font-weight="500">PERIMETER_TRANSPORT / LEASE_POLICY</text>
+    <text x="776" y="176" fill="#3A4556" font-size="12" font-weight="500">CONTENT_SCANNER + sha256 chain</text>
+    <text x="776" y="204" fill="#14804A" font-size="12" font-weight="700">Local stdlib-first (no vendor cloud)</text>
+  </g>
+
+  <g fill="#3A4556">
+    <polygon points="366,150 384,150 384,144 392,154 384,164 384,158 366,158"/>
+    <polygon points="730,150 748,150 748,144 756,154 748,164 748,158 730,158"/>
+  </g>
+
+  <line x1="32" y1="256" x2="1088" y2="256" stroke="#C6D4E8" stroke-width="1.5"/>
+
+  <text x="32" y="294" fill="#10141C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="19" font-weight="700">2. Mobile codename-api Catalog &amp; Streaming Lease Lifecycle</text>
+  <text x="32" y="316" fill="#3A4556" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Batch SHAFT CI vs. interactive ChaosControl/ChaosTerminal streams bounded by parent lease TTL</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="32" y="336" width="242" height="152" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
+    <text x="48" y="364" fill="#0B6BCB" font-size="12" font-weight="700">STEP 1: CATALOG</text>
+    <text x="48" y="388" fill="#10141C" font-size="14" font-weight="700">codename-api &amp; DevicePin</text>
+    <text x="48" y="412" fill="#3A4556" font-size="12" font-weight="500">Batch: DeviceCatalogResolver</text>
+    <text x="48" y="432" fill="#3A4556" font-size="12" font-weight="500">Interactive: MobileSlotArbiter</text>
+    <text x="48" y="460" fill="#3A4556" font-size="12" font-weight="600">Rejects overlap (SLOT_BUSY)</text>
+
+    <rect x="304" y="336" width="242" height="152" rx="12" fill="#FFFFFF" stroke="#0B6BCB" stroke-width="2"/>
+    <text x="320" y="364" fill="#0B6BCB" font-size="12" font-weight="700">STEP 2: READINESS</text>
+    <text x="320" y="388" fill="#10141C" font-size="14" font-weight="700">probe_readiness()</text>
+    <text x="320" y="412" fill="#3A4556" font-size="12" font-weight="500">getprop ro.build.version.sdk</text>
+    <text x="320" y="432" fill="#3A4556" font-size="12" font-weight="500">sys.boot_completed=1</text>
+    <text x="320" y="460" fill="#3A4556" font-size="12" font-weight="600">Matches pinned sdk_int</text>
+
+    <rect x="576" y="336" width="242" height="152" rx="12" fill="#FFFFFF" stroke="#C8192E" stroke-width="2"/>
+    <text x="592" y="364" fill="#C8192E" font-size="12" font-weight="700">STEP 3: BOUNDED LEASE</text>
+    <text x="592" y="388" fill="#10141C" font-size="14" font-weight="700">renew_ttl() Parent Cap</text>
+    <text x="592" y="412" fill="#3A4556" font-size="12" font-weight="500">min(now + req_ttl, parent)</text>
+    <text x="592" y="432" fill="#3A4556" font-size="12" font-weight="500">0600 status: 3 keys (&lt;= 4 KiB)</text>
+    <text x="592" y="460" fill="#10141C" font-size="11" font-weight="600">expires_at_ms / denial_layer</text>
+
+    <rect x="848" y="336" width="240" height="152" rx="12" fill="#FFFFFF" stroke="#14804A" stroke-width="2"/>
+    <text x="864" y="364" fill="#14804A" font-size="12" font-weight="700">STEP 4: TEARDOWN</text>
+    <text x="864" y="388" fill="#10141C" font-size="14" font-weight="700">finally: stop_bg()</text>
+    <text x="864" y="412" fill="#3A4556" font-size="12" font-weight="500">SIGTERM forwarder PIDs</text>
+    <text x="864" y="432" fill="#3A4556" font-size="12" font-weight="500">Release MobileSlotArbiter</text>
+    <text x="864" y="460" fill="#14804A" font-size="12" font-weight="700">Unlink status file (clear())</text>
+  </g>
+
+  <g fill="#3A4556">
+    <polygon points="279,408 294,408 294,402 301,412 294,422 294,416 279,416"/>
+    <polygon points="551,408 566,408 566,402 573,412 566,422 566,416 551,416"/>
+    <polygon points="823,408 838,408 838,402 845,412 838,422 838,416 823,416"/>
+  </g>
+</svg>
