@@ -3,15 +3,15 @@
   <desc id="ceHeroLightDesc">Light-theme animated preview of ChaosEngine orchestrating Research, Plan, Implement, Verify, and Fresh-Context Adversarial Review across 10 AI hosts on Python 3.14.</desc>
   <defs>
     <style>
-      .bg { fill: #F2F7FF; stroke: #CBD5E1; stroke-width: 1.5; }
+      .bg { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; }
       .hdr { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; }
-      .panel { fill: #FFFFFF; stroke: #005596; stroke-width: 1.3; }
+      .panel { fill: #FFFFFF; stroke: #526378; stroke-width: 1.3; }
       .panel-red { fill: #FFFFFF; stroke: #C4162A; stroke-width: 1.4; }
       .title { fill: #00335C; font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .badge { fill: #C4162A; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .sub { fill: #005596; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sub { fill: #526378; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .txt { fill: #00335C; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .muted { fill: #3A4556; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .muted { fill: #526378; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .ok { fill: #14804A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .accent { fill: #C4162A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .bar-bg { fill: #E2E8F0; }
@@ -43,7 +43,7 @@
   <circle cx="66" cy="26" r="5.5" fill="#14804A"/>
   <g transform="translate(86 11) scale(0.028)" data-geometry="caliber-v1" data-product="chaos-engine"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#526378" d="M 332 176 H 572 V 324 H 388 L 324 388 V 496 H 176 V 332 Z"/><path fill="#00335C" d="M 176 528 H 324 V 636 L 388 700 H 640 L 672 668 V 636 H 820 V 712 L 684 848 H 332 L 176 692 Z"/><path fill="#C4162A" d="M 604 176 H 684 L 820 312 V 388 H 672 V 356 L 640 324 H 604 Z"/><path fill="#C4162A" d="M 484 416 H 572 L 624 468 V 556 L 572 608 H 484 L 432 556 V 468 Z"/><rect class="pulse-core" x="482" y="498" width="92" height="28" rx="8" fill="#FFFFFF"/></g>
   <text class="title" x="122" y="31">ChaosEngine · SDLC Agentic Harness &amp; Live Plan TUI</text>
-  <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 28 Core + 6 Add-ons · 10 Hosts</text>
+  <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 28 Core + 7 Add-ons · 10 Hosts</text>
 
   <rect class="panel-red" x="22" y="52" width="492" height="284" rx="10"/>
   <text class="sub" x="42" y="80">ACTIVE WAVE · single-mode · feat/automatest-hub</text>

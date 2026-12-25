@@ -5,21 +5,21 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --stroke: #4cc2ff;
+      --stroke: #CBD5E1;
       --accent: #22c55e;
       --warn: #fb7185;
-      --fg: #f2f7ff;
+      --fg: #FFFFFF;
       --muted: #cbd5e1;
     }
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f2f7ff;
+        --bg: #FFFFFF;
         --card: #ffffff;
-        --stroke: #005ea8;
+        --stroke: #005596;
         --accent: #14804a;
         --warn: #c4162a;
         --fg: #0f172a;
-        --muted: #3a4556;
+        --muted: #334155;
       }
     }
     .bg { fill: var(--bg); }

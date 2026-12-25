@@ -4,19 +4,19 @@
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #526378; }
     .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
     .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
   </style>
-  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[PSM-*] SHAFT Zero-Token .shaft/act-cache &amp; Fenced ARIA Snapshots</text>
   <text x="36" y="64" class="sub">g&lt;gen&gt;:f&lt;ord&gt;-e&lt;seq&gt; Refs  |  0-LLM CI Replay  |  %secret:key% Isolation  |  Modal &amp; Host Guards</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. Fenced ARIA Snapshot</text>
   <text x="52" y="144" class="meta">McpAriaSnapshotFencer.java</text>
   <text x="52" y="164" class="meta">g&lt;gen&gt;:f&lt;ord&gt;-e&lt;id&gt; + portals</text>
@@ -41,21 +41,21 @@
   <text x="114" y="322" class="meta">Reject file:// default + redact OAuth params</text>
   <text x="114" y="344" class="pass">400ms settled DOM + strict loopback cookies</text>
 
-  <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="522" y="280" class="lbl">5. Bounded Heal &amp; Team Cache Sync</text>
   <text x="522" y="302" class="meta">healStaleEntry() + PUT /api/v1/act-cache</text>
   <text x="522" y="322" class="meta">PG16 mig 014 team_act_cache (2+ confirmers)</text>
   <text x="522" y="344" class="badge">Block browser_run_code_unsafe &amp; 0.0.0.0</text>
 
   <!-- Connectors -->
-  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
-  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
-  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#3A4556" stroke-width="1.8"/>
-  <polygon points="276,254 271,246 281,246" fill="#3A4556"/>
-  <line x1="456" y1="308" x2="498" y2="308" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="504,308 496,303 496,313" fill="#3A4556"/>
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#526378"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#526378"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#526378" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#526378"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#526378" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#526378"/>
 
   <text x="36" y="394" class="sub">Shipped in AutomatestHQ/shaft (#8559 closed): Explore once -&gt; commit .shaft/act-cache -&gt; replay in CI at 0 LLM tokens.</text>
 </svg>

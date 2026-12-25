@@ -22,13 +22,81 @@ const REQUIRED_CLIENTS = [
 ];
 const PNG_SIG = Buffer.from('89504e470d0a1a0a', 'hex');
 const SIMPLE_ICONS_CDN_RE = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/i;
+const CALIBER_BANNED_HEX_RE = /#(?:06080D|10141C|161C28|F2F7FF|FF3B4D|2F7DFF|61D4FF|1B5FD6|0A6FBF|0060A8|006EC0|0162AB|00E5FF|474747|484848|083344|06B6D4|0B1220|07111F|102A31|00263F|AF0505|FFB547|FFC46B|7FD8C4|4CC2FF|8CC8FF|7CC4FA|F5FDFF|DFF5F4|0EA5E9|14B8A6)(?:[0-9a-f]{2})?(?![0-9a-f])/gi;
+const THIRD_PARTY_IMG_DIRS = new Set(['community', 'supporters', 'mcp-clients']);
+const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/;
+// psm-shaft-* is a documented cross-product ChaosEngine+SHAFT diagram (tests/wave-doc-w2-contracts.test.mjs).
+const CHAOS_ONLY_SVG_RE = /^static\/img\/(?:chaos\/(?!psm-shaft-)|brand\/chaos|animations\/chaos|walkthroughs\/chaos).*\.svg$/;
+const SVG_XSS_RE = /<(?:script|foreignObject|iframe|embed|object)\b|\bon[a-z]+\s*=|javascript\s*:|&#(?:x6a|106|x4a|74);|data\s*:\s*(?:text\/html|image\/svg\+xml)|(?:href|xlink:href)\s*=\s*["']\s*https?:\/\//i;
+const PINNED_SOCIAL_CARDS = [
+  ['static/img/shaft-social-card.png', '3be045ce4c0f99f7a867148c7c232328b87cdb04cc159782c30483c4c3b27248'],
+  ['static/img/social-card.png', 'a15b84cbfa9987282da116ce02a89fa61d6e3e7da15c75df83829f96be9c58af'],
+];
 
-function walkFiles(dir, out = []) {
+function scanCaliberColors(rootDir, errors) {
+  const dirs = [
+    path.join(rootDir, 'src', 'css'),
+    path.join(rootDir, 'src', 'components'),
+    path.join(rootDir, 'src', 'pages'),
+    path.join(rootDir, 'src', 'theme'),
+    path.join(rootDir, 'static', 'img'),
+  ];
+  for (const file of dirs.flatMap((dir) => walkFiles(dir, [], rootDir, errors))) {
+    const rel = path.relative(rootDir, file).split(path.sep).join('/');
+    const parts = rel.split('/');
+    if (parts[0] === 'static' && parts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(parts[2])) continue;
+    if (!/\.(?:css|js|jsx|ts|tsx|svg)$/i.test(file)) continue;
+    const content = fs.readFileSync(file, 'utf8');
+    const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+    if (hits.length > 0) {
+      errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
+    }
+    if (/\.svg$/i.test(file) && SVG_XSS_RE.test(content)) {
+      errors.push(`Unsafe SVG construct in ${rel}`);
+    }
+    if (CHAOS_ONLY_SVG_RE.test(rel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
+      errors.push(`Caliber v2.0 product-partition violation: #005596 in Chaos* SVG ${rel}`);
+    }
+    if (SHAFT_ONLY_SVG_RE.test(rel) && /#(?:C4162A|526378)(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
+      errors.push(`Caliber v2.0 product-partition violation: Chaos* token in SHAFT SVG ${rel}`);
+    }
+  }
+}
+
+function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set()) {
   if (!fs.existsSync(dir)) return out;
+  const realRoot = fs.realpathSync(rootDir);
+  let realDir;
+  try {
+    realDir = fs.realpathSync(dir);
+  } catch (err) {
+    if (errors) errors.push(`Unresolvable directory ${path.relative(rootDir, dir)}: ${err.message}`);
+    return out;
+  }
+  if (visited.has(realDir)) return out;
+  visited.add(realDir);
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) {
+      let target;
+      let stat;
+      try {
+        target = fs.realpathSync(full);
+        if (!target.startsWith(realRoot + path.sep)) {
+          if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, full)}`);
+          continue;
+        }
+        stat = fs.statSync(target);
+      } catch (err) {
+        if (errors) errors.push(`Broken symlink ${path.relative(rootDir, full)}: ${err.message}`);
+        continue;
+      }
+      if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited);
+      else if (stat.isFile()) out.push(target);
+      continue;
+    }
     if (entry.isDirectory()) {
-      walkFiles(full, out);
+      walkFiles(full, out, rootDir, errors, visited);
     } else if (entry.isFile()) {
       out.push(full);
     }
@@ -44,19 +112,21 @@ function validateSvg(label, rawBuf, entry, errors) {
     errors.push(`${label}: invalid SVG root/closing tag in ${entry.relative_path}`);
     return;
   }
-  const vbMatch = rootMatch[1].match(/\bviewBox=["']([^"']+)["']/i);
+  const vbMatch = rootMatch[1].match(/(?:^|\s)viewBox=["']([^"']+)["']/i);
   if (!vbMatch || vbMatch[1] !== entry.viewBox) {
     errors.push(`${label}: viewBox mismatch for ${entry.relative_path} (expected "${entry.viewBox}", got "${vbMatch?.[1] || ''}")`);
   }
   if (entry.data_geometry) {
-    const expectedAttr = `data-geometry="${entry.data_geometry}"`;
-    const expectedAttrSingle = `data-geometry='${entry.data_geometry}'`;
-    if (!text.includes(expectedAttr) && !text.includes(expectedAttrSingle)) {
-      errors.push(`${label}: missing ${expectedAttr} in ${entry.relative_path}`);
+    const dgMatch = rootMatch[1].match(/(?:^|\s)data-geometry=["']([^"']+)["']/i);
+    if (!dgMatch || dgMatch[1] !== entry.data_geometry) {
+      errors.push(`${label}: missing data-geometry="${entry.data_geometry}" on root <svg> in ${entry.relative_path}`);
     }
   }
   if (SIMPLE_ICONS_CDN_RE.test(text)) {
     errors.push(`${label}: external Simple Icons CDN reference inside ${entry.relative_path}`);
+  }
+  if (SVG_XSS_RE.test(text)) {
+    errors.push(`${label}: unsafe SVG construct inside ${entry.relative_path}`);
   }
 }
 
@@ -183,9 +253,12 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     path.join(rootDir, 'worker'),
     path.join(rootDir, 'static', 'img', 'brand'),
     path.join(rootDir, 'static', 'img', 'mcp-clients'),
+    path.join(rootDir, 'static', 'img', 'chaos'),
+    path.join(rootDir, 'static', 'img', 'animations'),
+    path.join(rootDir, 'static', 'img', 'walkthroughs'),
   ];
   const configPath = path.join(rootDir, 'docusaurus.config.js');
-  const filesToScan = scanTargets.flatMap((dir) => walkFiles(dir));
+  const filesToScan = scanTargets.flatMap((dir) => walkFiles(dir, [], rootDir, errors));
   if (fs.existsSync(configPath)) filesToScan.push(configPath);
 
   for (const file of filesToScan) {
@@ -193,6 +266,21 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     const content = fs.readFileSync(file, 'utf8');
     if (SIMPLE_ICONS_CDN_RE.test(content)) {
       errors.push(`External Simple Icons URL found in ${path.relative(rootDir, file)}`);
+    }
+  }
+
+  scanCaliberColors(rootDir, errors);
+
+  for (const [rel, expectedSha] of PINNED_SOCIAL_CARDS) {
+    const cardPath = path.join(rootDir, rel);
+    if (!fs.existsSync(cardPath)) {
+      errors.push(`Missing ${rel}`);
+      continue;
+    }
+    const raw = fs.readFileSync(cardPath);
+    const sha = crypto.createHash('sha256').update(raw).digest('hex');
+    if (sha !== expectedSha) {
+      errors.push(`Caliber v2.0 social-card mismatch for ${rel} (got ${sha})`);
     }
   }
 

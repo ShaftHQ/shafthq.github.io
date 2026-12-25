@@ -3,26 +3,26 @@
   <desc id="ceg-desc-dark">Five-stage governance architecture: stdlib relational AST rules with stopBy validation, Cedar forbid-over-permit residual evaluation with mandatory full re-check, hardened MCP gateway proxy with HTTP 421 Host/Origin guard, 3-tier repo packer, and bi-temporal valid_at/expired_at knowledge lineage across SQLite WAL and PG16.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
-    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
-    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FFFFFF; }
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[CEG-*] Structural AST Rules, Cedar Residual Policy &amp; Bi-Temporal Lineage</text>
   <text x="36" y="64" class="sub">Relational AST Guard  |  forbid &gt; permit Residual Eval  |  MCP 421 Proxy  |  valid_at/expired_at</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. Relational AST Guard</text>
   <text x="52" y="144" class="meta">scripts/ast_rules.py (stopBy)</text>
   <text x="52" y="164" class="meta">inside/has/follows/precedes</text>
   <text x="52" y="186" class="badge">addons/ast-codemod (zero LGPL)</text>
 
-  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
   <text x="358" y="122" class="lbl">2. Cedar Residual Policy</text>
   <text x="358" y="144" class="meta">policy_eval.py (forbid &gt; permit)</text>
   <text x="358" y="164" class="meta">evaluate_partial -&gt; full recheck</text>
@@ -35,7 +35,7 @@
   <text x="664" y="186" class="pass">repo_packer: full/sigs/tree_only</text>
 
   <!-- Row 2 -->
-  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="114" y="280" class="lbl">4. Bi-Temporal SQLite WAL Store</text>
   <text x="114" y="302" class="meta">GraphStore: valid_at/invalid_at + tx time</text>
   <text x="114" y="322" class="meta">delta_indexer.py: cAST chunks + 4xx break</text>

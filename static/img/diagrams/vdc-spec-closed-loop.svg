@@ -5,20 +5,20 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --fg: #f2f7ff;
+      --fg: #FFFFFF;
       --muted: #cbd5e1;
-      --accent: #4cc2ff;
+      --accent: #CBD5E1;
       --ok: #22c55e;
       --warn: #fb7185;
       --border: #334155;
     }
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f2f7ff;
+        --bg: #FFFFFF;
         --card: #ffffff;
         --fg: #0f172a;
-        --muted: #3a4556;
-        --accent: #005ea8;
+        --muted: #334155;
+        --accent: #005596;
         --ok: #14804a;
         --warn: #c4162a;
         --border: #cbd5e1;
