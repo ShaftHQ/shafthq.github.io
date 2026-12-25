@@ -64,6 +64,16 @@ module.exports = {
         'guides/policy-ast-bitemporal-memory',
       ],
     },
+    {
+      type: 'category',
+      label: 'Visual, Mobile & Media Architecture',
+      items: [
+        'guides/oculix-webgl-3d-qc-and-shot-routing',
+        'guides/android-offscreen-virtualdisplay-architecture',
+        'guides/frame-exact-otio-and-ctc-alignment',
+        'guides/commercial-safe-vector-and-ml-pipeline',
+      ],
+    },
     'troubleshooting/index',
   ],
   referenceSidebar: [
