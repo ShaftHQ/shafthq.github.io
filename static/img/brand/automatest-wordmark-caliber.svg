@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="440" viewBox="0 0 2048 440" data-geometry="caliber-v1" data-brand="automatest-wordmark" role="img" aria-label="Automa-test">
+  <rect x="4" y="4" width="2040" height="432" rx="48" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="8"/>
+  <!-- AUT (Krypton Sapphire #005596) -->
+  <g fill="none" stroke="#005596" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M 110 310 L 175 130 H 205 L 270 310 M 136 244 H 244"/>
+    <path d="M 330 130 V 280 L 360 310 H 430 L 460 280 V 130"/>
+    <path d="M 505 130 H 615 M 560 130 V 310"/>
+  </g>
+  <!-- 8-lug gear O (#005596) + inner Red/White Cyber-Octagon (#C4162A / #FFFFFF) -->
+  <path fill="#005596" d="M 768 207 L 768 233 L 748 233 L 741 248 L 756 263 L 738 281 L 723 266 L 708 273 L 708 293 L 682 293 L 682 273 L 667 266 L 652 281 L 634 263 L 649 248 L 642 233 L 622 233 L 622 207 L 642 207 L 649 192 L 634 177 L 652 159 L 667 174 L 682 167 L 682 147 L 708 147 L 708 167 L 723 174 L 738 159 L 756 177 L 741 192 L 748 207 Z"/>
+  <path fill="#FFFFFF" d="M 675 180 H 715 L 735 200 V 240 L 715 260 H 675 L 655 240 V 200 Z"/>
+  <path fill="#C4162A" d="M 681 190 H 709 L 725 206 V 234 L 709 250 H 681 L 665 234 V 206 Z"/>
+  <rect x="679" y="216" width="32" height="8" rx="3" fill="#FFFFFF"/>
+  <!-- MA (Krypton Sapphire #005596) -->
+  <g fill="none" stroke="#005596" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M 800 310 V 130 L 870 230 L 940 130 V 310"/>
+    <path d="M 995 310 L 1060 130 H 1090 L 1155 310 M 1021 244 H 1129"/>
+  </g>
+  <!-- Hyphen divider (Deep Navy #00335C) -->
+  <rect x="1195" y="212" width="54" height="22" rx="6" fill="#00335C"/>
+  <!-- TEST (Cyber Garnet #C4162A) -->
+  <g fill="none" stroke="#C4162A" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M 1295 130 H 1405 M 1350 130 V 310"/>
+    <path d="M 1455 130 V 310 M 1455 130 H 1565 M 1455 220 H 1545 M 1455 310 H 1565"/>
+    <path d="M 1730 130 H 1645 L 1620 155 V 198 L 1645 220 H 1705 L 1730 242 V 285 L 1705 310 H 1620"/>
+    <path d="M 1785 130 H 1895 M 1840 130 V 310"/>
+  </g>
+</svg>

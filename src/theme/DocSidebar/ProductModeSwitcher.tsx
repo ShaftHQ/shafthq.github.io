@@ -1,10 +1,13 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './ProductModeSwitcher.module.css';
 
 export default function ProductModeSwitcher(): React.JSX.Element {
   const { pathname } = useLocation();
+  const chaosMarkUrl = useBaseUrl('/img/brand/chaosengine-symbol-primary.svg');
+  const shaftMarkUrl = useBaseUrl('/img/brand/shaft-mark-adaptive.svg');
   const isShaft = pathname.startsWith('/shaft');
   const base = isShaft ? '/shaft' : '/chaos';
   const isRef = pathname.includes('/reference');
@@ -16,12 +19,30 @@ export default function ProductModeSwitcher(): React.JSX.Element {
         <Link
           to="/chaos/"
           className={`${styles.productBtn} ${!isShaft ? styles.productBtnActive : ''}`}>
-          ChaosEngine
+          <img
+            src={chaosMarkUrl}
+            alt=""
+            width={18}
+            height={18}
+            decoding="async"
+            aria-hidden="true"
+            className={styles.productIcon}
+          />
+          <span>ChaosEngine</span>
         </Link>
         <Link
           to="/shaft/"
           className={`${styles.productBtn} ${isShaft ? styles.productBtnActive : ''}`}>
-          SHAFT Engine
+          <img
+            src={shaftMarkUrl}
+            alt=""
+            width={18}
+            height={18}
+            decoding="async"
+            aria-hidden="true"
+            className={styles.productIcon}
+          />
+          <span>SHAFT Engine</span>
         </Link>
       </div>
       <div className={styles.modeGroup} role="navigation" aria-label="Documentation Tree Mode">

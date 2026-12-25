@@ -32,6 +32,7 @@ export default function ChaosDock(): React.JSX.Element {
   const location = useLocation();
   const { siteConfig } = useDocusaurusContext();
   const chaosIndexUrl = useBaseUrl('/chaos-index.json');
+  const chaosMarkUrl = useBaseUrl('/img/brand/chaosengine-symbol-primary.svg');
   const configuredClientId = String(siteConfig.customFields?.googleOAuthClientId || '').trim();
   const configuredQuotaMode = String(siteConfig.customFields?.googleOAuthQuotaMode || 'user-project').trim();
   const llmProxyUrl = String(
@@ -366,15 +367,14 @@ export default function ChaosDock(): React.JSX.Element {
           setOpen((v) => !v);
         }}>
         <span className={styles.launcherIconWrap} aria-hidden="true">
-          <svg className={styles.launcherIcon} viewBox="0 0 24 24" fill="none">
-            <path
-              d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9l-4.2 3.4A.5.5 0 0 1 4 19V5.5Z"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <path d="M12 6.2 13.1 8.9 15.8 10 13.1 11.1 12 13.8 10.9 11.1 8.2 10 10.9 8.9 12 6.2Z" fill="currentColor" />
-          </svg>
+          <img
+            src={chaosMarkUrl}
+            alt=""
+            width={22}
+            height={22}
+            decoding="async"
+            className={styles.launcherIcon}
+          />
           <span className={session.isAuthenticated ? styles.coreDotReady : styles.coreDot} />
         </span>
         <span className={styles.launcherLabel}>Ask Chaos</span>
@@ -398,6 +398,15 @@ export default function ChaosDock(): React.JSX.Element {
             <div className={styles.headerWrap}>
               <header className={styles.header}>
                 <div className={styles.headerTitle}>
+                  <img
+                    src={chaosMarkUrl}
+                    alt=""
+                    width={20}
+                    height={20}
+                    decoding="async"
+                    aria-hidden="true"
+                    className={styles.headerAvatar}
+                  />
                   <strong>Chaos</strong>
                   <span> · Engineering &amp; QA Architect</span>
                 </div>

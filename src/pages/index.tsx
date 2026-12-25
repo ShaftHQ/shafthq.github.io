@@ -41,7 +41,7 @@ function tunePrismTheme(base: PrismTheme, replacements: Record<string, string>):
   };
 }
 
-// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#F2F7FF / #F5FDFF light, #06080D / #07111F dark).
+// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#F2F7FF / #F5FDFF light, #0F172A / #07111F dark).
 const LIGHT_CODE_THEME = tunePrismTheme(themes.github, {
   '#999988': '#525860',
   '#e3116c': '#b50d55',
@@ -297,6 +297,7 @@ function buildPortalJsonLd() {
         license: 'https://opensource.org/licenses/MIT',
         codeRepository: 'https://github.com/AutomatestHQ/chaos-engine',
         url: 'https://docs.automatest.org/chaos/',
+        image: 'https://docs.automatest.org/img/brand/chaosengine-symbol-primary.svg',
         description: chaosDescription,
         author: orgRef,
         creator: personRef,
@@ -309,6 +310,7 @@ function buildPortalJsonLd() {
         description: chaosDescription,
         codeRepository: 'https://github.com/AutomatestHQ/chaos-engine',
         url: 'https://docs.automatest.org/chaos/',
+        image: 'https://docs.automatest.org/img/brand/chaosengine-symbol-primary.svg',
         programmingLanguage: 'Python',
         license: 'https://opensource.org/licenses/MIT',
         author: orgRef,
@@ -330,6 +332,7 @@ function buildPortalJsonLd() {
         license: 'https://opensource.org/licenses/MIT',
         codeRepository: 'https://github.com/AutomatestHQ/chaos-terminal',
         url: 'https://github.com/AutomatestHQ/chaos-terminal',
+        image: 'https://docs.automatest.org/img/brand/chaosterminal-symbol-primary.svg',
         description:
           'Hardware-bound mTLS 1.3 and SPKI-pinned Android mobile terminal companion and workstation daemon for steering remote AI coding agents.',
         author: orgRef,

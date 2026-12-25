@@ -38,7 +38,13 @@
   height: 1.35rem;
   flex-shrink: 0;
 }
-.launcherIcon { width: 1.25rem; height: 1.25rem; color: var(--b-accent); }
+.launcherIcon {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 5px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
 .coreDot, .coreDotReady {
   position: absolute;
   top: -1px;
@@ -91,7 +97,23 @@
   padding: 0.6rem 0.85rem;
   border-bottom: 1px solid var(--b-line);
 }
-.headerTitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.headerTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.headerAvatar {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
 .headerActions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
 .settingsPanel {
   position: absolute;

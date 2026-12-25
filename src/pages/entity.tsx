@@ -1,4 +1,5 @@
 import React from 'react';
+import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
@@ -15,6 +16,9 @@ export default function EntityPage(): JSX.Element {
     <Layout
       title="SHAFT Engine entity facts"
       description="Entity facts for SHAFT Engine — MIT-licensed open-source Java test automation for web, mobile, API, CLI, database, and desktop.">
+      <Head>
+        <meta property="og:image" content="https://docs.automatest.org/img/social/entity-og-1200x630.png" />
+      </Head>
       <main className="container margin-vert--lg e" data-testid="entity-main">
         <Heading as="h1">SHAFT Engine — entity facts</Heading>
         <p>

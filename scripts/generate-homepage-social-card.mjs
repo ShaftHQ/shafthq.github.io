@@ -230,26 +230,27 @@ async function generateCard(output) {
   const chaosCard = decodePng(await readFile(path.join(sources, 'chaos-tui-card.png')));
   const reportDashboard = decodePng(await readFile(path.join(sources, 'allure-passed-card.png')));
 
-  fillRect(0, 0, WIDTH, HEIGHT, [7, 17, 31, 255]);
-  fillRect(0, 0, 14, 315, [255, 59, 77, 255]);
-  fillRect(0, 315, 14, 315, [76, 194, 255, 255]);
-  fillRect(14, 0, 4, 315, [200, 25, 46, 180]);
-  fillRect(14, 315, 4, 315, [0, 110, 192, 180]);
+  fillRect(0, 0, WIDTH, HEIGHT, [15, 23, 42, 255]);
+  fillRect(0, 0, 14, 315, [196, 22, 42, 255]);
+  fillRect(0, 315, 14, 315, [0, 85, 150, 255]);
+  fillRect(14, 0, 4, 315, [82, 99, 120, 220]);
+  fillRect(14, 315, 4, 315, [0, 51, 92, 220]);
 
-  // Automatest Brand v1.1 #FFFFFF plate with >= 1h (26px) clear space on all sides
+  // Automatest Caliber v2.0 #FFFFFF Calm Canvas plate with #CBD5E1 keyline
+  roundedRect(51, 41, 244, 80, 15, [203, 213, 225, 255]);
   roundedRect(52, 42, 242, 78, 14, [255, 255, 255, 255]);
-  drawResampled(wordmark, 78, 68, 190, 26);
+  drawResampled(wordmark, 71, 59, 204, 44);
 
   drawResampled(headline, 314, 32, headline.width, headline.height);
   drawResampled(siteUrl, WIDTH - 52 - siteUrl.width, 52, siteUrl.width, siteUrl.height);
 
   // Left: ChaosEngine Live Plan TUI & 5-Stage Hook Gates
-  roundedRect(58, 184, 534, 404, 14, [3, 6, 12, 170]);
-  drawScaledContain(chaosCard, 52, 178, 534, 404, [16, 20, 28, 255]);
+  roundedRect(58, 184, 534, 404, 14, [0, 51, 92, 180]);
+  drawScaledContain(chaosCard, 52, 178, 534, 404, [15, 23, 42, 255]);
 
   // Right: SHAFT Allure 3 & ExecutionSummary v2 Evidence
-  roundedRect(620, 184, 534, 404, 14, [3, 6, 12, 170]);
-  drawScaledContain(reportDashboard, 614, 178, 534, 404, [16, 42, 49, 255]);
+  roundedRect(620, 184, 534, 404, 14, [0, 51, 92, 180]);
+  drawScaledContain(reportDashboard, 614, 178, 534, 404, [0, 51, 92, 255]);
 
   await writeFile(cardPath, encodePng(WIDTH, HEIGHT, canvas));
 }

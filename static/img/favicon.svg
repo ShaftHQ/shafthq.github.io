@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" data-geometry="caliber-v1" role="img" aria-label="Automatest Docs">
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <g transform="translate(2 2) scale(0.02734375)">
+    <path fill="#005596" d="M 164 836 V 756 H 214 L 424 184 H 628 L 676 312 H 492 L 328 756 H 368 V 836 Z"/>
+    <path fill="#00335C" d="M 552 350 H 688 L 846 756 H 886 V 836 H 690 V 756 H 728 Z"/>
+    <path fill="#C4162A" d="M 468 572 H 556 L 600 616 V 704 L 556 748 H 468 L 424 704 V 616 Z"/>
+    <rect x="464" y="648" width="96" height="24" rx="8" fill="#FFFFFF"/>
+  </g>
+</svg>

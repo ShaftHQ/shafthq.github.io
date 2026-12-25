@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="lifecycle-title lifecycle-desc">
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="lifecycle-title lifecycle-desc">
   <title id="lifecycle-title">ChaosEngine lifecycle hooks and skills loop</title>
   <desc id="lifecycle-desc">Flow diagram connecting agent lifecycle events through matchers and mechanical hooks to on-demand skills, local context stores, and verification receipts feeding back to the next agent event.</desc>
   <defs>
@@ -27,7 +27,7 @@
     </symbol>
   </defs>
 
-  <rect x="0" y="0" width="960" height="300" rx="14" fill="#07111f"/>
+  <rect x="0" y="0" width="960" height="300" rx="14" fill="#0F172A"/>
   <rect x="1" y="1" width="958" height="298" rx="13" fill="none" stroke="#244252" stroke-width="1.5"/>
 
   <text x="32" y="38" fill="#4cc2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">CHAOSENGINE LIFECYCLE HOOKS &amp; SKILLS LOOP</text>

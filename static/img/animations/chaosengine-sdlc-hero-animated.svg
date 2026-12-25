@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ceHeroTitle ceHeroDesc">
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ceHeroTitle ceHeroDesc">
   <title id="ceHeroTitle">ChaosEngine Live Plan TUI, 5 Pillars &amp; Mechanical SDLC Guardrails</title>
   <desc id="ceHeroDesc">Animated terminal preview of ChaosEngine orchestrating Research, Plan, Implement, Verify, and Fresh-Context Adversarial Review across 10 AI hosts on Python 3.14.</desc>
   <defs>
     <style>
-      .bg { fill: #06080D; stroke: #1E293B; stroke-width: 1.5; }
-      .panel { fill: #10141C; stroke: #2F7DFF; stroke-width: 1.25; }
-      .panel-red { fill: #10141C; stroke: #FF3B4D; stroke-width: 1.35; }
+      .bg { fill: #0F172A; stroke: #1E293B; stroke-width: 1.5; }
+      .panel { fill: #1E293B; stroke: #2F7DFF; stroke-width: 1.25; }
+      .panel-red { fill: #1E293B; stroke: #C4162A; stroke-width: 1.35; }
       .title { fill: #F2F7FF; font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .badge { fill: #FF3B4D; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .badge { fill: #FDA4AF; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .sub { fill: #61D4FF; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .txt { fill: #F2F7FF; font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .muted { fill: #9FB0C7; font: 400 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .ok { fill: #22C55E; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .accent { fill: #FF3B4D; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .accent { fill: #FDA4AF; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .bar-bg { fill: #1B2333; }
-      .bar-fill { fill: #FF3B4D; transform-origin: 42px 98px; }
+      .bar-fill { fill: #C4162A; transform-origin: 42px 98px; }
       @media (prefers-reduced-motion: no-preference) {
         .bar-fill { animation: barScale 7s ease-in-out infinite; }
         .s2 { animation: stepReveal2 7s infinite; }
@@ -36,15 +36,10 @@
     </style>
   </defs>
   <rect class="bg" x="1" y="1" width="958" height="358" rx="14"/>
-  <circle cx="26" cy="26" r="5.5" fill="#FF3B4D"/>
+  <circle cx="26" cy="26" r="5.5" fill="#C4162A"/>
   <circle cx="44" cy="26" r="5.5" fill="#F59E0B"/>
   <circle cx="62" cy="26" r="5.5" fill="#22C55E"/>
-  <g transform="translate(84 11) scale(0.028)" data-geometry="quantum-mandate-v4">
-    <path d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z" fill="#F2F7FF"/>
-    <path d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z" fill="#F2F7FF"/>
-    <path class="pulse-core" d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z" fill="#FF3B4D"/>
-    <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#F2F7FF"/>
-  </g>
+  <g transform="translate(84 11) scale(0.028)" data-geometry="caliber-v1" data-product="chaos-engine"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#526378" d="M 332 176 H 572 V 324 H 388 L 324 388 V 496 H 176 V 332 Z"/><path fill="#00335C" d="M 176 528 H 324 V 636 L 388 700 H 640 L 672 668 V 636 H 820 V 712 L 684 848 H 332 L 176 692 Z"/><path fill="#C4162A" d="M 604 176 H 684 L 820 312 V 388 H 672 V 356 L 640 324 H 604 Z"/><path fill="#C4162A" d="M 484 416 H 572 L 624 468 V 556 L 572 608 H 484 L 432 556 V 468 Z"/><rect class="pulse-core" x="482" y="498" width="92" height="28" rx="8" fill="#FFFFFF"/></g>
   <text class="title" x="122" y="31">ChaosEngine · SDLC Agentic Harness &amp; Live Plan TUI</text>
   <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 28 Core + 6 Add-ons · 10 Hosts</text>
 

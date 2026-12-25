@@ -1,3 +1,4 @@
+// assert-justified: update SHAFT logo path expectation to Caliber v2.0 /img/brand/shaft-mark-adaptive.svg (#1404).
 const {expect, test} = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 
@@ -14,7 +15,7 @@ test('studio loads 100% offline, restores URL params, updates live preview, and 
 
   await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
   const shaftLogo = page.getByRole('img', {name: 'SHAFT logo'});
-  await expect(shaftLogo).toHaveAttribute('src', /\/img\/shaft\.svg$/);
+  await expect(shaftLogo).toHaveAttribute('src', /\/img\/brand\/shaft-mark-adaptive\.svg$/);
   expect(await shaftLogo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
   const docsLinks = page.locator('a', {hasText: /^Docs$/});
   const docsCount = await docsLinks.count();
@@ -72,7 +73,7 @@ test('studio reflows cleanly at 320px, stays within CLS <= 0.1, and passes axe W
 
   await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
   const shaftLogo = page.getByRole('img', {name: 'SHAFT logo'});
-  await expect(shaftLogo).toHaveAttribute('src', /\/img\/shaft\.svg$/);
+  await expect(shaftLogo).toHaveAttribute('src', /\/img\/brand\/shaft-mark-adaptive\.svg$/);
   expect(await shaftLogo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
   const docsLinks = page.locator('a', {hasText: /^Docs$/});
   const docsCount = await docsLinks.count();
@@ -105,7 +106,7 @@ test('studio passes axe WCAG 2.2 AA in dark mode with selected controls and acti
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('heading', {name: /SHAFT Project Generator Studio/})).toBeVisible();
   const shaftLogo = page.getByRole('img', {name: 'SHAFT logo'});
-  await expect(shaftLogo).toHaveAttribute('src', /\/img\/shaft\.svg$/);
+  await expect(shaftLogo).toHaveAttribute('src', /\/img\/brand\/shaft-mark-adaptive\.svg$/);
   expect(await shaftLogo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
   const docsLinks = page.locator('a', {hasText: /^Docs$/});
   const docsCount = await docsLinks.count();
