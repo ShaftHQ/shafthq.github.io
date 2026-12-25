@@ -75,10 +75,47 @@ Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window
 
 ChaosEngine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. `chaos-control bench --json` remains planned.
 
+## Sandboxed capture evidence, `safe_fs`, HW fallback, and `output_identity` receipts
+
+ChaosControl ships zero-shell media evidence tooling in `desktop-agent/capture_evidence.py`, `core/safe_fs.py`, `desktop-agent/gpu_readiness.py`, and `core/receipt_journal.py`:
+
+| Surface | Phase / Approval | Security & Verification Contract |
+| :--- | :--- | :--- |
+| `desktop.capture_look` | Phase-0 `READ_ONLY` (`0` approvals) | Renders `3x2` or `4x3` (`<= 1280px`) contact sheets via `shell=False`, `-protocol_whitelist file`, and `KernelSandboxRunner` (`bwrap --unshare-net` + seccomp-bpf + `prlimit`); rejects caller-supplied raw `-vf` / `filter_complex` args |
+| `desktop.capture_trim` | Lease-gated (`MAX_APPROVALS = 1`) | Trims capture windows inside `KernelSandboxRunner` under `MALLOC_ARENA_MAX=2`, `nice -n 10`, and outer watchdog ceiling `min(300, 4 * step_timeout + 15)` s |
+| `core/safe_fs.py` | Every media read/write | `assert_safe_distinct_media_io` blocks destinations sharing `(st_dev, st_ino)` or resolved realpath with any input (`output_is_input`), symlinks, hardlinks, FIFOs, and paths outside `allowed_roots` |
+| `desktop-agent/gpu_readiness.py` | Pre-encode probe | `probe_ffmpeg_hw_encoders` and `select_ffmpeg_encoder` record hardware-encoder availability and deterministic CPU fallback telemetry |
+| `core/receipt_journal.py` | Every sealed `ChaosEnvelope v3` receipt | `compute_output_identity` (`{size}:{mtime_ns}` via `O_NOFOLLOW`) and `compute_sha256_head_tail` bind verification checks to the exact artifact written |
+
+```json
+{
+  "ok": true,
+  "cmd": "desktop.capture_look",
+  "phase0_readonly": true,
+  "mutating": false,
+  "output_path": "artifacts/look-contact-sheet.png",
+  "output_identity": "412890:1766620800123456789",
+  "output_sha256_head_tail": "a3f5c8e2...9d1b",
+  "tiles": "3x2",
+  "width": 1280,
+  "hdr_tonemapped": false,
+  "timecode_rendered": true,
+  "vdc_verification": [
+    {
+      "check": "output_identity",
+      "status": "measured",
+      "output_identity": "412890:1766620800123456789"
+    }
+  ]
+}
+```
+
 ## Related
 
+- [Connect shaft-mcp (218 tools and tiered gateway)](/shaft/agentic/mcp)
 - [Multi-agent gateway security and mobile device leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
+- [Offline zero-VRAM push-to-talk voice guide](/chaos/guides/offline-zero-vram-voice-ptt)
 - [Live desktop capture and benchmark verification](/shaft/guides/desktop-live-capture)
 - [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
 - [Configuration and environment variables](/chaos/reference/configuration-and-env)

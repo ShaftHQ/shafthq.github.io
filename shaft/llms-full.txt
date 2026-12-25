@@ -937,6 +937,8 @@ prints the port and pid; `status` prints
 
 **`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.
 
+`shaft-cli` ships **32 top-level commands** indexed in `META-INF/shaft-cli/command-index.json` matching the **218-tool** `shaft-mcp` catalog. Compact green-receipt `--json-brief` output (`<= 600 B`), parser-validated structured failure envelopes, and offline HTML evidence review (`triage review`) are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612); ChaosEngine already ships `--json-brief` and `SPEC v2` zero-drift checks via `python3 .chaos-engine/tool.py contract --json --check`.
+
 **`shaft-cli dashboard [--port <n>] [--bind <addr>] [--auth-mode loopback|token|basic|oidc] [--auth-config <path>] [--no-open] [--repo <path>] [--self-test | --list-schedules | --run-schedule <id> | --generate-allure] [--json]`** — local execution dashboard (`127.0.0.1:18765` by default) with zero MCP daemon dependency. Discovers TestNG, JUnit 5, Cucumber, Maven, and Gradle suites, inspects environment readiness and results diffs, and runs scheduled pipelines from `.shaft-dashboard/schedules.json` headlessly in CI. Non-loopback `--bind` addresses require explicit `--auth-mode` (`token`, `basic`, or `oidc`) and `--auth-config`.
 
 **`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,
@@ -1660,11 +1662,8 @@ published to Maven Central as the thin `io.github.shafthq:shaft-mcp` JAR, built
 in the SHAFT reactor, and depends on the canonical `shaft-engine` module. It
 does not add any dependency to ordinary `shaft-engine` consumers.
 
-:::warning Breaking change: 89-tool surface (was 164)
-The tool architecture sweep
-([AutomatestHQ/shaft#3866](https://github.com/AutomatestHQ/shaft/issues/3866))
-trimmed `shaft-mcp` from 164 to **89 tools**, with no back-compat shim or
-deprecation warning: calling a deleted tool name now fails immediately.
+:::warning Tool architecture & 218-tool catalog (`gateway` 4-tool default)
+`shaft-mcp` ships **218 MCP tools** (`214` domain tools across **22** domain services plus **1** `GatewayMcpService` exposing `4` lazy gateway tools = **23** services total) alongside **32 `shaft-cli` commands** (`META-INF/shaft-mcp/tool-index.json` and `META-INF/shaft-cli/command-index.json`). Earlier tool sweeps ([AutomatestHQ/shaft#3866](https://github.com/AutomatestHQ/shaft/issues/3866)) removed legacy `playwright_*`, `natural_act`, and fragmented mobile tool names with no back-compat shim: calling a removed tool name fails immediately.
 
 - `natural_act` and `mobile_natural_act` are deleted outright. The
   deterministic `SHAFT.GUI.WebDriver.act(...)` Java API these tools wrapped is
@@ -1737,6 +1736,25 @@ and all 34 `playwright_*` tools (`playwright_initialize`, `playwright_quit`,
 `playwright_healer_run_failed_test`.
 </details>
 :::
+
+## Tiered advertisement (`SHAFT_MCP_TOOLSETS`) and SPEC v2 closed loop
+
+To keep agent context budgets lean, `shaft-mcp` defaults to the 4-tool lazy gateway (`< 2 KB` compact `tools/list`) while keeping all 214 domain tools reachable on demand via `shaft_call_tool`:
+
+| Tier / Selector | Env / Property | Tools Advertised | Context Cost & Reachability |
+| :--- | :--- | :--- | :--- |
+| **Gateway (default)** | unset or `SHAFT_MCP_TOOLSETS=gateway` | `4` (`shaft_list_toolsets`, `shaft_find_tools`, `shaft_describe_tool`, `shaft_call_tool`) | `< 2 KB` `tools/list`; 100% of 214 domain tools reachable via `shaft_call_tool` |
+| **Focused preset / group** | `SHAFT_MCP_TOOLSETS=web,triage` (presets: `web`, `mobile`, `api-db`, `desktop`, `cli-file`, `triage`, `authoring`, `config`) | Scoped subset | Loads only the active task's surface schemas |
+| **Full domain catalog** | `SHAFT_MCP_TOOLSETS=all` (or `*`) | `214` domain tools | Full schema exposure for clients that require direct tool bindings |
+
+<img
+  src="/img/diagrams/vdc-spec-closed-loop.svg"
+  alt="SPEC v2 zero-drift CLI and MCP contract with VDC 3-state closed-loop verification"
+  width="960"
+  height="320"
+/>
+
+Across the Automatest family, `SPEC v2` zero-drift parser contracts (`python3 .chaos-engine/tool.py contract --json --check`) and `VDC` 3-state post-condition receipts (`measured` | `not_measured` | `unverified` bound to `{size}:{mtime_ns}` `output_identity`) keep tool metadata synchronized with runtime code. Upstream `SHAFT` additions for `core12`, `SHAFT_MCP_FULL=1`, `SHAFT_MCP_TOOLS`, and `SHAFT_MCP_READ_ONLY=1` read-only enforcement are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612).
 
 ## Count locator matches
 
@@ -2599,6 +2617,8 @@ validation and publication.
 
 - [Overview](/shaft/agentic/overview)
 - [Install SHAFT agent skills](/shaft/agentic/skills)
+- [Well-Known Agent Skills and Lockfile v2](/shaft/agentic/well-known-skills)
+- [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
 - [Pilot](/shaft/agentic/pilot)
 - [Doctor](/shaft/agentic/doctor)
 - [Providers](/shaft/agentic/providers)
@@ -3236,6 +3256,59 @@ before generating code:
 - [SHAFT CLI](/shaft/agentic/cli)
 - [IntelliJ IDEA Copilot and `shaft-mcp`](/shaft/walkthroughs/intellij-and-agentic-copilot)
 - [Agentic testing overview](/shaft/agentic/overview)
+
+---
+
+# Well-Known Agent Skills and Lockfile v2 Verification
+
+Canonical HTML: https://docs.automatest.org/shaft/agentic/well-known-skills
+Markdown: https://docs.automatest.org/md/shaft/agentic/well-known-skills.md
+
+# Well-Known Agent Skills and `skills-lock.json` v2
+
+`docs.automatest.org` serves an `agentskills.io` `discovery/0.2.0` index at `/.well-known/agent-skills/index.json` (enforced `< 1 MiB` byte budget) alongside `.claude-plugin/marketplace.json` manifests across `AutomatestHQ/chaos-engine`, `AutomatestHQ/shaft`, `AutomatestHQ/chaos-control`, and `AutomatestHQ/chaos-cut`.
+
+<img
+  src="/img/diagrams/agent-skills-wellknown-discovery.svg"
+  alt="Automatest Well-Known Agent Skills Discovery and Lockfile v2 Architecture"
+  width="880"
+  height="260"
+/>
+
+## Zero-Telemetry Installation and Offline Verification
+
+- **ChaosEngine Offline Capability Search and Lockfile Verification (`+0 B` L1 overhead):**
+  ```bash
+  python3 .chaos-engine/tool.py skill find "mobile virtualdisplay"
+  python3 .chaos-engine/tool.py skill lock --verify
+  python3 .chaos-engine/tool.py skill well-known
+  ```
+- **External `npx skills` Interoperability (Telemetry Disabled, Copy Mode on Windows):**
+  ```bash
+  DO_NOT_TRACK=1 npx skills add https://docs.automatest.org --skill shaft-developer --copy
+  ```
+- **Claude Code Marketplace and SHAFT Installer (`AutomatestHQ/shaft`):**
+  ```bash
+  claude plugin marketplace add AutomatestHQ/shaft --scope project
+  claude plugin install shaft-skills@shafthq --scope project
+  ```
+
+:::info Upstream classpath sync (`AutomatestHQ/shaft#8613`)
+Offline Maven/Gradle classpath skill synchronization and `SkillLockV2Hasher.java` parity are tracked in [AutomatestHQ/shaft#8613](https://github.com/AutomatestHQ/shaft/issues/8613). Until that release lands, install the full SHAFT skill pack and generated MCP/CLI catalogs using the [SHAFT skills installer](/shaft/agentic/skills).
+:::
+
+## Supply-Chain Hardening Over Public Skill Registries
+
+1. **Decoupled Local Security Auditing:** Setting `DO_NOT_TRACK=1` or `DISABLE_TELEMETRY=1` suppresses external install-beacon pings while keeping ChaosEngine `harness/runtime/skill_lint.py`, SHAFT `scripts/ci/skillspector_gate.py`, and ChaosControl `core/verification_harness_guard.py` active locally.
+2. **40-Hex Immutable Commit Pins and Cooldowns:** `ChaosEngine` (`harness/runtime/skills_lock_v2.py` `evaluate_commit_cooldown`) and `ChaosControl` (`MAX_APPROVALS = 1`) reject mutable branch references and enforce backdate-resistant commit-age cooldowns (`max(author_commit_ts, verification_ts)`).
+3. **Cross-OS `skills-lock.json` v2 `computedHash` Parity:** Both Python (`harness/runtime/skills_lock_v2.py`) and the portal discovery generator (`scripts/build-wellknown-skills.mjs`) normalize non-binary `CRLF -> LF` and sort paths by raw unsigned UTF-8 bytes so Windows and Linux checkouts compute identical SHA-256 digests.
+
+## Related
+
+- [Install SHAFT agent skills](/shaft/agentic/skills)
+- [Connect shaft-mcp](/shaft/agentic/mcp)
+- [Skill invocation visibility and verification harnesses](/chaos/agents/skill-invocation-and-verification)
+- [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 
 ---
 
@@ -3956,6 +4029,14 @@ Keep `shaft.flakeProfiler.failOnSevereFlakeRisk=false` while establishing a
 baseline. Turn it on only after the suite has known thresholds for slow,
 wait-heavy, stale, healed, or failing actions.
 
+## Verification-Driven Coding (VDC) receipts and visual evidence review
+
+Across the Automatest reporting and desktop capture loop, post-condition checks follow the **3-state VDC contract** (`measured` | `not_measured` | `unverified`) bound to an `O_NOFOLLOW` `{size}:{mtime_ns}` `output_identity` fingerprint (shipped in ChaosEngine `harness/runtime/vdc_verifier.py` and ChaosControl `core/receipt_journal.py` + `desktop.capture_look`):
+
+- Any `not_measured` or mismatched `output_identity` fails closed (`ok: false`, `attribution: "unresolved"`), blocking blind retries on stale artifacts.
+- `3x2` / `4x3` `1280px` `look` contact sheets compress long video recordings into a single low-token visual review image for AI triage.
+- Planned SHAFT-native `FailureVideoEvidencePostProcessor` (`shaft.video.evidencePostProcess.enabled=true`), failure-window smart cuts, `vdc-evidence.json`, and the offline `evidence-review.html` mark-and-copy page (`C1..Cn` / `F1..Fn` **"Copy Agent Fix Instruction"**) are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612).
+
 ## Related
 
 - [What's new: evidence](/shaft/features/whats-new/evidence)
@@ -4575,6 +4656,70 @@ HUD capture-exclusion for `MIT-SHM` / `XComposite`, `ScreenCaptureKit`, and `WDA
 
 ---
 
+# DOM-to-source provenance and PoC-verified DAST probes
+
+Canonical HTML: https://docs.automatest.org/shaft/guides/dom-provenance-and-dast-probes
+Markdown: https://docs.automatest.org/md/shaft/guides/dom-provenance-and-dast-probes.md
+
+# DOM-to-source provenance and PoC-verified DAST probes
+
+Debugging a failing UI selector often stalls between the rendered DOM and the React or Vue component file that emitted it. Pairing read-only DOM-to-source provenance with allowlisted, proof-of-concept security checks keeps both failure root-cause analysis and application security inside standard SHAFT TestNG/WebDriver suites with **zero extra Maven dependencies** (`+0` transitive artifacts).
+
+<img
+  src="/img/architecture/rdw11-cleanroom-stack.svg"
+  alt="Wave RD-W11 clean-room AI coding stack architecture and license, telemetry, and 19-GHSA firewall"
+  width="880"
+  height="260"
+/>
+
+## Read-only DOM-to-source AST provenance (`+0` DOM mutation)
+
+When a UI locator fails, read-only source-attribution hooks inspect framework metadata already attached in development/staging builds without modifying the page DOM:
+
+| Frontend Runtime | Read-Only Source Hook | Resolved Output |
+| :--- | :--- | :--- |
+| Instrumented JSX / Vite | `data-oid` attribute | `componentFile:line:col` |
+| React development fiber | `_debugSource` (`fileName`, `lineNumber`, `columnNumber`) | `componentFile:line:col` |
+| Vue development runtime | `__file` component metadata | `componentFile` |
+
+Because extraction is strictly read-only, it does not mutate attributes, alter hydration trees, or disturb visual regression baselines. Combine source attribution with SHAFT's shipped failure diagnostics (`shaft-diagnostics.zip` and `shaft-cli triage`) to route locator breaks straight to the owning component:
+
+```bash
+# Cluster failing tests and healed-locator diffs offline without booting shaft-mcp
+shaft-cli triage --dir target --json
+
+# Inspect a recorded trace archive for failing locator steps
+shaft-cli doctor analyze-trace tracePath=target/shaft-traces/latest/shaft-trace.json --stdio-ok --json
+```
+
+## Opt-in allowlisted PoC-verified DAST and SARIF 2.1.0 assertions
+
+Security checks inside automated test suites must never fuzz arbitrary external origins or emit unverified noise. SHAFT's security-testing contract requires three strict guardrails:
+
+1. **Explicit target allowlist:** Probes execute only against configured test origins (loopback or explicitly allowlisted staging hosts), failing closed on private-network SSRF redirects or out-of-scope hosts.
+2. **Proof-of-concept (PoC) verification:** Every reported finding (for example, broken object-level authorization across tenant roles) must include a reproducible, redacted request/response diff rather than heuristic banner matching.
+3. **SARIF 2.1.0 output:** Findings emit standard SARIF 2.1.0 JSON so GitHub Code Scanning and local CI gates consume them directly without privileged root containers.
+
+```properties title="src/test/resources/properties/custom.properties"
+# Shipped SHAFT failure evidence and locator health signals
+shaft.diagnostics.enabled=true
+shaft.locatorHealth.enabled=true
+shaft.oculix.webgl.failOnCopyleftStudioLeak=true
+```
+
+:::info Upstream delivery status (`AutomatestHQ/shaft#8611`)
+SHAFT currently ships OculiX visual/WebGL diagnostics (`WebGlDiagnosticsGate`), `shaft-diagnostics.zip`, locator health reports, and offline `shaft-cli triage`. Dedicated read-only `data-oid` / `_debugSource` / Vue `__file` AST provenance extraction and the opt-in `BolaRoleMatrixProbe` SARIF 2.1.0 DAST assertions are tracked under [AutomatestHQ/shaft#8611](https://github.com/AutomatestHQ/shaft/issues/8611) (`[RDW11-SH-E1]`).
+:::
+
+## Related
+
+- [Security crosswalk](/chaos/reference/security-crosswalk)
+- [Reporting and evidence](/shaft/features/reporting)
+- [Live desktop capture and benchmark verification](/shaft/guides/desktop-live-capture)
+- [SHAFT CLI v2 command reference](/shaft/reference/cli-commands)
+
+---
+
 # Mobile and Flutter testing (Appium 11.1.0)
 
 Canonical HTML: https://docs.automatest.org/shaft/guides/mobile-and-flutter
@@ -5077,6 +5222,10 @@ Android/iOS recording in `shaft-engine` through driver-native
 
 Remote BrowserStack, LambdaTest, Selenium Grid, Selenoid, or Moon video options
 are capabilities of those remote providers and do not require `shaft-video`.
+
+### Evidence contact sheets and VDC receipts
+
+For low-token AI failure triage over local recordings, ChaosControl ships zero-shell `desktop.capture_look` (`3x2` / `4x3` up to `1280px` contact sheets) and lease-gated `desktop.capture_trim` bound to `{size}:{mtime_ns}` `output_identity` receipts (see [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)). Opt-in `shaft-video` post-processing (`shaft.video.evidencePostProcess.enabled=true`, `FailureVideoEvidencePostProcessor`, `vdc-evidence.json`, and offline mark-and-copy `evidence-review.html`) is tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612).
 
 ## SikuliX desktop automation {/* #sikulix */}
 
@@ -14195,7 +14344,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/cli-commands.md
 
 # `shaft-cli` v2 command reference
 
-Use `--stateless` on supported in-process subcommands (`api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools`, `project init-ci`) for `< 300 ms` AppCDS execution without booting a child MCP JVM, `--stdio-ok` for one-shot MCP-backed commands (`doctor`, `healer`), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner.
+Use `--stateless` on supported in-process subcommands (`api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools`, `project init-ci`) for `< 300 ms` AppCDS execution without booting a child MCP JVM, `--stdio-ok` for one-shot MCP-backed commands (`doctor`, `healer`), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner. `shaft-cli` indexes **32 top-level commands** in `command-index.json` alongside **218 `shaft-mcp` tools** (`--json-brief` compact receipts and offline review handoff are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612)).
 
 ## Command modes
 
@@ -18163,7 +18312,15 @@ Markdown: https://docs.automatest.org/md/shaft/reference/mcp-tools.md
 
 # `shaft-mcp` v2 tools reference
 
-`shaft-mcp` v2 exposes unified 6-surface tools over Model Context Protocol (`executionMode: "headed" | "headless"`). Legacy pre-v2 tool names (`playwright_*` and `natural_act`) are removed.
+`shaft-mcp` v2 exposes **218 unified 6-surface MCP tools** (`214` domain tools across **22** domain services plus **1** `GatewayMcpService` exposing `4` lazy gateway tools = **23** services total) paired with **32 `shaft-cli` commands** over Model Context Protocol (`executionMode: "headed" | "headless"`). Legacy pre-v2 tool names (`playwright_*` and `natural_act`) are removed.
+
+## Advertisement tiers (`SHAFT_MCP_TOOLSETS`)
+
+| Mode | Selector | Advertised Count | Notes |
+| :--- | :--- | :--- | :--- |
+| Default lazy gateway | `SHAFT_MCP_TOOLSETS=gateway` (or unset) | `4` (`< 2 KB` payload) | Discover and invoke all 214 domain tools via `shaft_find_tools`, `shaft_describe_tool`, and `shaft_call_tool` |
+| Domain preset | `SHAFT_MCP_TOOLSETS=web\|mobile\|api-db\|desktop\|cli-file\|triage\|authoring\|config` | Scoped subset | Exposes only selected service groups |
+| Full domain catalog | `SHAFT_MCP_TOOLSETS=all` | `214` domain tools | Full direct tool bindings (planned `core12` / `SHAFT_MCP_FULL=1` / `SHAFT_MCP_READ_ONLY=1` extensions tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612)) |
 
 ## Core tool families
 
@@ -18203,7 +18360,9 @@ For manual JSON configuration details, see [MCP setup details](/shaft/agentic/mc
 
 ## Related
 
+- [Connect shaft-mcp](/shaft/agentic/mcp)
 - [SHAFT CLI v2 reference](/shaft/reference/cli-commands)
+- [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
 - [MCP and CLI agent playbooks](/shaft/agents/mcp-and-cli-playbooks)
 - [Single-page AI agent contract](/shaft/agents/)
 

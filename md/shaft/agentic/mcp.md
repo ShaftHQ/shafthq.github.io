@@ -20,11 +20,8 @@ published to Maven Central as the thin `io.github.shafthq:shaft-mcp` JAR, built
 in the SHAFT reactor, and depends on the canonical `shaft-engine` module. It
 does not add any dependency to ordinary `shaft-engine` consumers.
 
-:::warning Breaking change: 89-tool surface (was 164)
-The tool architecture sweep
-([AutomatestHQ/shaft#3866](https://github.com/AutomatestHQ/shaft/issues/3866))
-trimmed `shaft-mcp` from 164 to **89 tools**, with no back-compat shim or
-deprecation warning: calling a deleted tool name now fails immediately.
+:::warning Tool architecture & 218-tool catalog (`gateway` 4-tool default)
+`shaft-mcp` ships **218 MCP tools** (`214` domain tools across **22** domain services plus **1** `GatewayMcpService` exposing `4` lazy gateway tools = **23** services total) alongside **32 `shaft-cli` commands** (`META-INF/shaft-mcp/tool-index.json` and `META-INF/shaft-cli/command-index.json`). Earlier tool sweeps ([AutomatestHQ/shaft#3866](https://github.com/AutomatestHQ/shaft/issues/3866)) removed legacy `playwright_*`, `natural_act`, and fragmented mobile tool names with no back-compat shim: calling a removed tool name fails immediately.
 
 - `natural_act` and `mobile_natural_act` are deleted outright. The
   deterministic `SHAFT.GUI.WebDriver.act(...)` Java API these tools wrapped is
@@ -97,6 +94,25 @@ and all 34 `playwright_*` tools (`playwright_initialize`, `playwright_quit`,
 `playwright_healer_run_failed_test`.
 </details>
 :::
+
+## Tiered advertisement (`SHAFT_MCP_TOOLSETS`) and SPEC v2 closed loop
+
+To keep agent context budgets lean, `shaft-mcp` defaults to the 4-tool lazy gateway (`< 2 KB` compact `tools/list`) while keeping all 214 domain tools reachable on demand via `shaft_call_tool`:
+
+| Tier / Selector | Env / Property | Tools Advertised | Context Cost & Reachability |
+| :--- | :--- | :--- | :--- |
+| **Gateway (default)** | unset or `SHAFT_MCP_TOOLSETS=gateway` | `4` (`shaft_list_toolsets`, `shaft_find_tools`, `shaft_describe_tool`, `shaft_call_tool`) | `< 2 KB` `tools/list`; 100% of 214 domain tools reachable via `shaft_call_tool` |
+| **Focused preset / group** | `SHAFT_MCP_TOOLSETS=web,triage` (presets: `web`, `mobile`, `api-db`, `desktop`, `cli-file`, `triage`, `authoring`, `config`) | Scoped subset | Loads only the active task's surface schemas |
+| **Full domain catalog** | `SHAFT_MCP_TOOLSETS=all` (or `*`) | `214` domain tools | Full schema exposure for clients that require direct tool bindings |
+
+<img
+  src="/img/diagrams/vdc-spec-closed-loop.svg"
+  alt="SPEC v2 zero-drift CLI and MCP contract with VDC 3-state closed-loop verification"
+  width="960"
+  height="320"
+/>
+
+Across the Automatest family, `SPEC v2` zero-drift parser contracts (`python3 .chaos-engine/tool.py contract --json --check`) and `VDC` 3-state post-condition receipts (`measured` | `not_measured` | `unverified` bound to `{size}:{mtime_ns}` `output_identity`) keep tool metadata synchronized with runtime code. Upstream `SHAFT` additions for `core12`, `SHAFT_MCP_FULL=1`, `SHAFT_MCP_TOOLS`, and `SHAFT_MCP_READ_ONLY=1` read-only enforcement are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612).
 
 ## Count locator matches
 
@@ -959,6 +975,8 @@ validation and publication.
 
 - [Overview](/shaft/agentic/overview)
 - [Install SHAFT agent skills](/shaft/agentic/skills)
+- [Well-Known Agent Skills and Lockfile v2](/shaft/agentic/well-known-skills)
+- [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
 - [Pilot](/shaft/agentic/pilot)
 - [Doctor](/shaft/agentic/doctor)
 - [Providers](/shaft/agentic/providers)
