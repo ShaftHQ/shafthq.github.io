@@ -60,3 +60,57 @@ test('ignores sessionStorage and non-theme keys and excludes /SHAFT_ENGINE/ Java
   const xml = '<urlset><url><loc>https://shafthq.github.io/chaos/</loc></url><url><loc>https://shafthq.github.io/SHAFT_ENGINE/index.html</loc></url></urlset>';
   assert.deepEqual(parseSitemapUrls(xml, 'http://127.0.0.1:3000'), ['http://127.0.0.1:3000/chaos/']);
 });
+
+test('OS-default theme parity, dual theme-color meta tags, and Caliber v2.0 component contrast (#1425)', async () => {
+  const { default: loadConfig } = await import('../docusaurus.config.js');
+  const resolved = typeof loadConfig === 'function' ? await loadConfig() : loadConfig;
+  assert.equal(resolved.themeConfig?.colorMode?.respectPrefersColorScheme, true);
+  assert.equal(resolved.themeConfig?.colorMode?.defaultMode, 'dark');
+  const themeMetas = (resolved.headTags || []).filter(
+    (tag) => tag.tagName === 'meta' && tag.attributes?.name === 'theme-color',
+  );
+  assert.ok(
+    themeMetas.some(
+      (tag) => tag.attributes.media === '(prefers-color-scheme: light)' && tag.attributes.content === '#FFFFFF',
+    ),
+    'missing light theme-color meta tag (#FFFFFF)',
+  );
+  assert.ok(
+    themeMetas.some(
+      (tag) => tag.attributes.media === '(prefers-color-scheme: dark)' && tag.attributes.content === '#0F172A',
+    ),
+    'missing dark theme-color meta tag (#0F172A)',
+  );
+
+  const installerTsx = fs.readFileSync(
+    fileURLToPath(new URL('../src/components/ChaosInstallerGrid/index.tsx', import.meta.url)),
+    'utf8',
+  );
+  assert.ok(installerTsx.includes('https://docs.automatest.org/install'));
+  assert.match(installerTsx, /data-product="chaos"/);
+  assert.doesNotMatch(installerTsx, /raw\.githubusercontent\.com\/AutomatestHQ\/chaos-engine\/main\/install\.(sh|ps1)/);
+
+  const installerCss = fs.readFileSync(
+    fileURLToPath(new URL('../src/components/ChaosInstallerGrid/styles.module.css', import.meta.url)),
+    'utf8',
+  );
+  assert.doesNotMatch(installerCss, /--site-color-primary-rgb/, 'ChaosInstallerGrid must not leak Sapphire primary-rgb');
+  assert.doesNotMatch(installerCss, /#07111f/i, 'ChaosInstallerGrid must not fall back to SHAFT Deep Abyss');
+  assert.match(installerCss, /\.osActive\s*\{[^}]*color:\s*var\(--b-on-accent,\s*#ffffff\)/);
+  assert.match(installerCss, /\.copyBtn\s*\{[^}]*color:\s*var\(--b-on-accent,\s*#ffffff\)/);
+  assert.match(installerCss, /--b-muted/);
+
+  const propsCss = fs.readFileSync(
+    fileURLToPath(new URL('../src/components/PropertiesGenerator/styles.module.css', import.meta.url)),
+    'utf8',
+  );
+  for (const [label, re] of [
+    ['.categoryActive', /\.categoryActive\s*\{[^}]*color:\s*var\(--b-on-accent,\s*var\(--ifm-color-white\)\)/],
+    ['.categoryActive span', /\.categoryActive\s+span\s*\{[^}]*color:\s*var\(--b-on-accent,\s*var\(--ifm-color-white\)\)/],
+    ['.addIcon hover/focus', /\.propertyRow:hover\s+\.addIcon,\s*\.propertyRow:focus-visible\s+\.addIcon\s*\{[^}]*color:\s*var\(--b-on-accent,\s*var\(--ifm-color-white\)\)/],
+    ['.fileButtons button', /\.fileButtons\s+button\s*\{[^}]*color:\s*var\(--b-on-accent,\s*var\(--ifm-color-white\)\)/],
+    ['.jumpOutput', /\.jumpOutput\s*\{[^}]*color:\s*var\(--b-on-accent,\s*var\(--ifm-color-white\)\)/],
+  ]) {
+    assert.match(propsCss, re, `PropertiesGenerator ${label} must use --b-on-accent base foreground`);
+  }
+});

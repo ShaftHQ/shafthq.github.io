@@ -34,7 +34,7 @@ export const chaosEngineFaqs: ChaosEngineFaq[] = [
     lang: 'en',
     question: 'How do I install ChaosEngine?',
     answerText:
-      'From your workspace on macOS or Linux, run curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash, then verify with python3 .chaos-engine/install.py doctor --project . On Windows PowerShell, run irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex.',
+      'From your workspace on macOS or Linux, run curl -fsSL "https://docs.automatest.org/install" | sh, then verify with python3 .chaos-engine/install.py doctor --project . On Windows PowerShell, run irm "https://docs.automatest.org/install" | iex.',
   },
   {
     id: 'en-who',

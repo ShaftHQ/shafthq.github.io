@@ -18,11 +18,11 @@ Install ChaosEngine in user space or inside a project repository. The installer 
 Pass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --yes --hosts claude,codex,gemini
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --yes --hosts claude,codex,gemini
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1"))) -Yes -Hosts claude,codex -DryRun
+& ([scriptblock]::Create((irm "https://docs.automatest.org/install"))) -Yes -Hosts claude,codex -DryRun
 ```
 
 :::info
