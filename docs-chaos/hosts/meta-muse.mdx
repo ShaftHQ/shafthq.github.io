@@ -1,0 +1,87 @@
+---
+id: meta-muse
+title: Meta Muse and Muse Code host guide
+description: Run ChaosEngine, shaft-skills, and shaft-mcp in Muse Code v1.4.28 via .muse/hooks.json, muse mcp add, and muse acp stdio, and connect Meta Muse cloud VMs safely over Streamable HTTP MCP.
+keywords: [Meta Muse, Muse Code, muse.ai, .muse/hooks.json, muse mcp add, muse acp, chaos-gate-mcp, shaft-mcp, shaft-skills]
+---
+
+# Meta Muse and Muse Code host guide
+
+Run **ChaosEngine**, **shaft-skills**, and **shaft-mcp** inside both **Muse Code CLI (`v1.4.28`)** and consumer/workspace **Meta Muse (`muse.ai`)** while respecting each runtime's hook, MCP transport, and privacy boundary.
+
+## Runtime comparison
+
+| Host surface | Config artifact | Enforcement path | Recommended workload |
+| :--- | :--- | :--- | :--- |
+| `muse-code` (`Muse Code v1.4.28` CLI) | `.muse/hooks.json` + local MCP registration | Native `SessionStart` and `PreToolUse` returning `permissionDecision: "deny"` | Local repositories, CI triage, SHAFT test authoring, full ChaosEngine hook gates |
+| `muse-cloud` (`muse.ai` Secure VM) | `muse-cloud-mcp.json` | Streamable HTTP `chaos-gate-mcp` endpoint | Sandboxed non-secret demos and cloud sessions where local disk hooks are unavailable |
+
+## 1. Configure Muse Code CLI (`v1.4.28`)
+
+Emit the ChaosEngine host adapter and register `shaft-mcp` plus `chaos-gate-mcp` with `muse mcp add`:
+
+```bash
+# Emit the Muse Code hook adapter (.muse/hooks.json) and thin host pointer
+python3 .chaos-engine/tool.py host-adapters --emit muse-code
+
+# Register local stdio MCP servers in Muse Code
+muse mcp add chaos-gate-mcp -- python3 .chaos-engine/tool.py mcp-gate
+muse mcp add shaft-mcp -- shaft-cli --help
+
+# Optional: launch Muse Code over ACP stdio when bridged by an orchestrator
+muse acp --stdio
+```
+
+Verify that `.muse/hooks.json` wires both `SessionStart` (injecting the ChaosEngine entry receipt) and `PreToolUse` (returning `permissionDecision: "deny"` before unacknowledged mutations):
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 .chaos-engine/tool.py entry --full"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .chaos-engine/hooks/pre_tool_use.py --host muse-code"
+      }
+    ]
+  }
+}
+```
+
+:::info
+If a wrapper launches Muse Code in restricted mode with `-c hooks={}`, ChaosEngine's `.openbot/bin/chaos-acp-shim` detects the override in trusted workspaces and restores `.muse/hooks.json` enforcement automatically.
+:::
+
+## 2. Connect Meta Muse (`muse.ai`) over Streamable HTTP MCP
+
+Consumer and hosted **Meta Muse** sessions execute inside a remote cloud VM without access to your workstation's local filesystem hooks. Connect `chaos-gate-mcp` through the generated `muse-cloud-mcp.json` Streamable HTTP adapter:
+
+```bash
+# Emit the Streamable HTTP MCP descriptor for muse.ai Secure VM
+python3 .chaos-engine/tool.py host-adapters --emit muse-cloud
+```
+
+:::warning
+**Cloud-VM privacy and SSO boundary:** Do not upload repository secrets, production `.env` files, corporate SSO cookies, or private signing keys into consumer `muse.ai` cloud VMs. Keep credentialed SHAFT test runs, private enterprise repos, and local secret-bearing work inside local `Muse Code` CLI or self-hosted runners.
+:::
+
+## 3. Attach `shaft-skills` and verify parity
+
+Keep `shaft-skills` installed in user scope so Muse Code routes Java 25 test generation, locator self-healing, and Allure forensics through the same thin-pointer catalog without bloating the always-loaded prompt budget (`<= 9,500 B`):
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+shaft-cli doctor env --stdio-ok --json
+```
+
+## Related
+
+- [AI host configurations and thin pointers](/chaos/agents/host-configs)
+- [Skill Forge lifecycle and chaos:// overlays](/chaos/agents/skill-forge-and-overlays)
+- [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)
+- [SHAFT MCP tools reference](/shaft/reference/mcp-tools)

@@ -340,6 +340,23 @@ function buildPortalJsonLd() {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
       {
+        '@type': 'SoftwareApplication',
+        '@id': 'https://docs.automatest.org/#chaoscut',
+        name: 'ChaosCut',
+        alternateName: ['chaos-cut'],
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'Linux, macOS',
+        license: 'https://opensource.org/licenses/Apache-2.0',
+        codeRepository: 'https://github.com/AutomatestHQ/chaos-cut',
+        url: 'https://docs.automatest.org/chaos/studio/chaos-cut-overview',
+        image: 'https://docs.automatest.org/img/brand/chaoscut-symbol-primary.svg',
+        description:
+          'Brand-neutral open-source AI video, motion graphics, and narration studio combining ffmpeg, Remotion, Motion Canvas, fframes, and commercial-safe local models under a 4.8 GB VRAM stage ceiling.',
+        author: orgRef,
+        creator: personRef,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+      {
         '@type': 'VideoObject',
         '@id': 'https://docs.automatest.org/#install-video',
         name: 'ChaosEngine Clean-Account Zero-Root Install Walkthrough',
@@ -879,6 +896,40 @@ function HomeMain(): React.JSX.Element {
                 </Link>
                 <Link className={styles.secondaryCta} href="https://github.com/AutomatestHQ/chaos-terminal/releases">
                   Download Sealed APK &amp; Daemon <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+
+            <div
+              className={styles.companionCard}
+              data-product="chaos"
+              data-testid="chaoscut-companion"
+              style={{ marginTop: '1.25rem' }}>
+              <div className={styles.cardHeader}>
+                <ThemeDiagram
+                  alt="ChaosCut"
+                  lightSrc={useBaseUrl('/img/brand/chaoscut-lockup-light.svg')}
+                  darkSrc={useBaseUrl('/img/brand/chaoscut-lockup-dark.svg')}
+                  width={2400}
+                  height={1024}
+                  lazy
+                  className={styles.companionLockup}
+                />
+                <span className={styles.cardMeta}>
+                  Apache-2.0 · ffmpeg + Remotion + Motion Canvas + fframes · &lt;= 4.8 GB VRAM Ceiling
+                </span>
+              </div>
+              <p style={{ margin: 0 }}>
+                Produce commercial-safe Shorts and engineering training videos with <strong>ChaosCut</strong>, a
+                100% brand-neutral local studio backed by a 17-point <code>qa_gate.sh</code> verifier and{' '}
+                <code>CHAOSCUT_BRAND_OVERLAY_PATH</code> extensibility.
+              </p>
+              <div className={styles.ctaRow}>
+                <Link className={styles.secondaryCta} to="/chaos/studio/chaos-cut-overview">
+                  Explore ChaosCut Studio <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+                <Link className={styles.secondaryCta} href="https://github.com/AutomatestHQ/chaos-cut">
+                  ChaosCut Repository <span className={styles.ctaArrow} aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>

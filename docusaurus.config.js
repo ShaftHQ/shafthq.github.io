@@ -40,7 +40,7 @@ async function createConfigAsync() {
   /** @type {import('@docusaurus/types').Config} */
   return {
     title: 'Automatest — ChaosEngine & SHAFT Engine',
-    tagline: 'Automatest open-source engineering hub for ChaosEngine, SHAFT Engine, and ChaosTerminal.',
+    tagline: 'Automatest open-source engineering hub for ChaosEngine, SHAFT Engine, ChaosTerminal, and ChaosCut.',
     favicon: 'img/favicon.svg',
     url: SITE_URL,
     baseUrl: '/',
@@ -106,7 +106,7 @@ async function createConfigAsync() {
         attributes: {
           name: 'keywords',
           content:
-            'Automatest, AutomatestHQ, ChaosEngine, SHAFT Engine, ChaosTerminal, agentic SDLC harness, test automation framework, selenium test framework, java 25 test automation, web testing, mobile testing, api testing, appium, playwright, mcp',
+            'Automatest, AutomatestHQ, ChaosEngine, SHAFT Engine, ChaosTerminal, ChaosCut, agentic SDLC harness, test automation framework, selenium test framework, java 25 test automation, web testing, mobile testing, api testing, appium, playwright, mcp',
         },
       },
       {
@@ -363,7 +363,7 @@ async function createConfigAsync() {
           {
             name: 'description',
             content:
-              'Automatest open-source engineering hub for ChaosEngine (portable Python 3.14 SDLC agentic harness), SHAFT Engine (unified Java 25 & agentic E2E test automation engine), and ChaosTerminal.',
+              'Automatest open-source engineering hub for ChaosEngine (portable Python 3.14 SDLC agentic harness), SHAFT Engine (unified Java 25 & agentic E2E test automation engine), ChaosTerminal, and ChaosCut.',
           },
           { name: 'robots', content: 'index, follow' },
           { name: 'msvalidate.01', content: 'B2E359CCB779DC0FD19AA7831E0B82BD' },
@@ -422,6 +422,7 @@ async function createConfigAsync() {
               items: [
                 { label: 'ChaosEngine', to: '/chaos/' },
                 { label: 'SHAFT Engine', to: '/shaft/' },
+                { label: 'ChaosCut Studio', to: '/chaos/studio/chaos-cut-overview' },
                 { label: 'Project Generator', to: '/project-generator' },
                 { label: 'For AI Agents', to: '/chaos/agents/' },
                 { label: 'Connect MCP', to: '/shaft/reference/mcp-tools' },
@@ -450,6 +451,7 @@ async function createConfigAsync() {
                 { label: 'ChaosEngine GitHub', href: 'https://github.com/AutomatestHQ/chaos-engine' },
                 { label: 'SHAFT Engine GitHub', href: 'https://github.com/AutomatestHQ/shaft' },
                 { label: 'ChaosTerminal GitHub', href: 'https://github.com/AutomatestHQ/chaos-terminal' },
+                { label: 'ChaosCut GitHub', href: 'https://github.com/AutomatestHQ/chaos-cut' },
                 { label: 'Releases', href: 'https://github.com/AutomatestHQ/shaft/releases' },
                 { label: 'llms.txt', href: 'pathname:///llms.txt' },
               ],

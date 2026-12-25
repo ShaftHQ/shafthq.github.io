@@ -43,6 +43,7 @@ module.exports = {
         'guides/desktop-automation',
         'guides/desktop-live-capture',
         'guides/architecture-and-reporting',
+        'validations/audio-and-captions',
       ],
     },
     {

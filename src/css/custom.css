@@ -893,3 +893,17 @@ details.ce-plus-cross[open] > summary::after {
   }
 }
 
+.caliber-lockup-frame {
+  margin: 0 0 1.25rem;
+}
+.caliber-only-dark {
+  display: none;
+}
+[data-theme='dark'] .caliber-only-light {
+  display: none;
+}
+[data-theme='dark'] .caliber-only-dark {
+  display: inline-block;
+}
+
+
