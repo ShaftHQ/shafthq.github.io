@@ -41,8 +41,8 @@ Upstream OpenTimelineIO stores `RationalTime` as `double _value, _rate` rather t
 ```python
 from chaos_cut.timeline.exact_otio_bridge import ExactTime, frames_to_time, roundtrip_pcm_samples
 
-# 1001 frames at 30000/1001 fps = exactly 33.3666...s -> exact integer PCM samples at 48 kHz
-ntsc_cut = frames_to_time(1001, 30000, 1001)
+# 1000 frames at 30000/1001 fps = exactly 33.3666...s -> exact integer PCM samples at 48 kHz
+ntsc_cut = frames_to_time(1000, 30000, 1001)
 assert ntsc_cut.pcm_samples(48_000) == 1_601_600
 
 # Mixed 24 fps + 30 fps + 60 fps cuts sum with 0-sample drift
