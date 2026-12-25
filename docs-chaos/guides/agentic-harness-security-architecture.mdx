@@ -36,7 +36,7 @@ Trying to secure a `shell=True` command runner with regex allowlists or JavaScri
 Automatest eliminates shell interpolation at the broker boundary:
 
 - Spawn child processes strictly with `shell=False` and an explicit `argv` array.
-- Enforce static rejection of `os.system`, `os.popen`, and `subprocess(..., shell=True)` via `CE-MCP-SHELL-001`, `CE-MCP-SHELL-002` (`addons/secure-by-design/scripts/tool_server_guard.py`), and `SC12-SUBPROCESS` (`scripts/security/ce_sc12_supply_chain_lint.py`).
+- Enforce static rejection of `os.system`, `os.popen`, and `subprocess(..., shell=True)` via `CE-MCP-SHELL-001` and `CE-MCP-SHELL-002` (`addons/secure-by-design/scripts/tool_server_guard.py`), and detect unleased `subprocess.(Popen|run|call)` execution without `CampaignApprovalLease` via `SC12-SUBPROCESS` (`scripts/security/ce_sc12_supply_chain_lint.py`, closing `CVE-2026-51857`).
 
 ## 2. Broker `realpath`, role `fileRegex`, and IDE/git RCE sink firewall
 

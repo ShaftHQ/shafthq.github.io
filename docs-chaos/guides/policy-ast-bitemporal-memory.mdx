@@ -52,7 +52,7 @@ In `MohabMohie/chaos-hub`, `POST /api/v1/policy/cedar/evaluate` mirrors this con
 
 `AutomatestHQ/chaos-engine` hardens local MCP proxying in `harness/runtime/mcp_gateway.py` and bounds repository exploration in `harness/runtime/repo_packer.py`:
 
-- **`strip_authorization(headers, proxy_terminates=True)`:** Drops inbound `Authorization` headers when the proxy terminates client auth so upstream MCP servers never receive leaked bearer tokens.
+- **`strip_authorization(headers, proxy_terminates)`:** Requires an explicit `proxy_terminates` boolean (no default value); pass `proxy_terminates=True` when the proxy terminates client auth so inbound `Authorization` headers are dropped before forwarding to upstream MCP servers.
 - **`reject_path_slashes(value, allow_path_slashes=False)` & `reject_undeclared(payload, declared)`:** Rejects `/` and `%2f` path-parameter injection and undeclared query/cookie keys.
 - **`host_origin_status(host, origin)` & `reject_circular_mount(mounts)`:** Returns HTTP `421` (`Misdirected Request`) whenever `Host` or `Origin` leaves loopback (`127.0.0.1` / `localhost`) and rejects circular server mounts.
 - **3-tier `pack(root, budget_tokens)` (`repo_packer.py`):** Skips symlinks and `.git`, checks real-path containment inside `root`, and degrades cleanly from `full` -> `signatures` (`def `/`class ` headers) -> `tree_only` to stay inside `budget_tokens`.

@@ -40,7 +40,7 @@ Evaluating authorization policies before argument normalization lets percent-enc
 | Traversal gate | `deny_normalized_path_traversal()`, `PathParts()` | Scans flattened and nested strings after normalization and rejects `..`, `/etc/`, and `/proc/` with `DENY_PATH_TRAVERSAL` |
 | Fail-risky hint cache | `cache_tools_list_hints()`, `cached_hint()`, `authorize_mcp_call()` | Trusts only server-supplied `tools/list` annotations; missing hints stay `fail_risky = True` and client-forged `readOnlyHint` values on `tools/call` are ignored |
 
-In `AutomatestHQ/chaos-engine`, `harness/runtime/mcp_cli_config.py` sanitizes untrusted tool metadata through `sanitize_tool_description(text, max_chars=OVERRIDE_DESC_MAX)` (`OVERRIDE_DESC_MAX = 160`) and applies pinned `tools_override` / `toolsOverride` definitions before model exposure, while `harness/runtime/mcp_cli_lease.py` evaluates `evaluate_broker_policy()` under `MAX_APPROVALS = 1`.
+In `AutomatestHQ/chaos-engine`, `harness/runtime/mcp_cli_config.py` sanitizes untrusted tool metadata through `sanitize_tool_description(text, max_chars=OVERRIDE_DESC_MAX)` (`OVERRIDE_DESC_MAX = 160`) and applies pinned `tools_override` / `toolsOverride` definitions before model exposure. `harness/runtime/mcp_cli_lease.py` evaluates `evaluate_broker_policy()` to enforce `enableTools` / `disableTools` selectors, `assert_tool_role_allowed`, `denied_digests` sticky-deny, and canonical arg-digest HITL fencing via `approved_digests`. Upfront single-approval enforcement (`MAX_APPROVALS = 1`) lives in `AutomatestHQ/chaos-control` (`security/chaos_crypto.py` and `core/cedar_mcp_args.py`).
 
 ## 2. Host-gateway egress denial, LSP heap caps, and ChaosHub PORC PDP
 
@@ -51,9 +51,11 @@ Docker-sidecar MCP managers add two to three containers per local tool server an
 - **External PORC `httpv1` PDP (`MohabMohie/chaos-hub`):** Exposes `POST /api/v1/policy/mcp/porc` backed by PostgreSQL 16 migration `016_porc_mcp_pdp_and_cswsh_audit.sql`. Decisions write to an immutable WORM table (`porc_policy_decisions` guarded by `trg_porc_policy_decisions_immutable` and `trg_porc_policy_decisions_no_truncate`) with hash-chained verification (`verify_porc_chain`).
 
 ```bash
-# Run ChaosHub zero-pickle AST audit and ChaosEngine CE-SC12 supply-chain lint
+# in chaos-hub: run the zero-pickle AST audit
 python3 scripts/ci/check_zero_pickle.py
-python3 scripts/security/ce_sc12_supply_chain_lint.py --help
+
+# in chaos-engine: run the CE-SC12 supply-chain lint against the repo root
+python3 scripts/security/ce_sc12_supply_chain_lint.py .
 ```
 
 ## 3. Zero-pickle JDK 25 `JavacTask` overlay and Streamable-HTTP `202` ping
@@ -83,13 +85,14 @@ StreamableHttpPingCoordinator.requireAllowedStageTool("shaft_code_explore", java
 A file header claiming `MIT` is not safe to vendor if it imports utilities from a `GPL-3.0-or-later` sibling package (the cross-boundary import lesson from `solidlsp/ls.py` importing `serena.util.*`). Always audit both package-level manifests and file-level imports.
 :::
 
-`AutomatestHQ/chaos-engine` enforces four deterministic `CE-SC12` lint rules in `scripts/security/ce_sc12_supply_chain_lint.py` alongside `ChaosTerminal`'s `CompanionHudAlerts` pills (`PILL_MCP_UNPINNED`, `PILL_MCP_COPYLEFT`, `PILL_LSP_HEAP`, `PILL_SBX_BLK`):
+`AutomatestHQ/chaos-engine` enforces deterministic `CE-SC12` lint rules in `scripts/security/ce_sc12_supply_chain_lint.py` alongside `ChaosTerminal`'s `CompanionHudAlerts` pills (`PILL_MCP_UNPINNED`, `PILL_MCP_COPYLEFT`, `PILL_LSP_HEAP`, `PILL_SBX_BLK`):
 
 | Rule ID | Blocked anti-pattern |
 | :--- | :--- |
 | `SC12-MIT-GPL` | Mixed-license cross-boundary imports between permissive and `GPL`/`AGPL` modules |
 | `SC12-PICKLE` | `pickle` / `.pkl` cache deserialization (`GHSA-pp6p-xvxf-8hhx`) |
-| `SC12-UVX-GIT` | Unpinned `uvx --from git+...` or floating `@latest` MCP package execution |
+| `SC12-UVX-GIT` | Unpinned `uvx --from git+...` execution from mutable Git refs |
+| `SC12-MCP-UNPINNED` | Unpinned or floating `@latest` `npx`, `uvx`, and `bunx` MCP package execution |
 | `SC12-SHA-NONE` | Auto-downloaded runtime binaries missing SHA-256 verification (`RuntimeDependency.sha256=None`) |
 
 ## Related
