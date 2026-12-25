@@ -24,7 +24,7 @@ in the SHAFT reactor, and depends on the canonical `shaft-engine` module. It
 does not add any dependency to ordinary `shaft-engine` consumers.
 
 :::warning Tool architecture & 218-tool catalog (`gateway` 4-tool default)
-`shaft-mcp` ships **218 MCP tools** (`214` domain tools across 23 services plus `4` lazy gateway tools) alongside **32 `shaft-cli` commands** (`META-INF/shaft-mcp/tool-index.json` and `META-INF/shaft-cli/command-index.json`). Earlier tool sweeps ([AutomatestHQ/shaft#3866](https://github.com/AutomatestHQ/shaft/issues/3866)) removed legacy `playwright_*`, `natural_act`, and fragmented mobile tool names with no back-compat shim: calling a removed tool name fails immediately.
+`shaft-mcp` ships **218 MCP tools** (`214` domain tools across **22** domain services plus **1** `GatewayMcpService` exposing `4` lazy gateway tools = **23** services total) alongside **32 `shaft-cli` commands** (`META-INF/shaft-mcp/tool-index.json` and `META-INF/shaft-cli/command-index.json`). Earlier tool sweeps ([AutomatestHQ/shaft#3866](https://github.com/AutomatestHQ/shaft/issues/3866)) removed legacy `playwright_*`, `natural_act`, and fragmented mobile tool names with no back-compat shim: calling a removed tool name fails immediately.
 
 - `natural_act` and `mobile_natural_act` are deleted outright. The
   deterministic `SHAFT.GUI.WebDriver.act(...)` Java API these tools wrapped is

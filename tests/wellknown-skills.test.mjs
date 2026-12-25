@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -8,16 +8,16 @@ import {
   DISCOVERY_SCHEMA_V2,
   MAX_WELLKNOWN_INDEX_BYTES,
   OUT_BASE,
+  assertValidSkillSlug,
   buildWellKnownSkills,
   computeSkillsLockV2FileHash,
   verifyWellKnownSkills,
 } from '../scripts/build-wellknown-skills.mjs';
 
-test('computeSkillsLockV2FileHash matches skills-lock.json v2 SKILL.md reference vector', () => {
-  assert.equal(
-    computeSkillsLockV2FileHash('SKILL.md', Buffer.from('# hi\r\n', 'utf8')),
-    '93c36952d8843b33e68ae970ebabcc03e1687c9bb0dd1ecaf357060318952f55'
-  );
+test('computeSkillsLockV2FileHash matches skills-lock.json v2 SKILL.md reference vector and strips leading slash', () => {
+  const expected = '93c36952d8843b33e68ae970ebabcc03e1687c9bb0dd1ecaf357060318952f55';
+  assert.equal(computeSkillsLockV2FileHash('SKILL.md', Buffer.from('# hi\r\n', 'utf8')), expected);
+  assert.equal(computeSkillsLockV2FileHash('/SKILL.md', Buffer.from('# hi\r\n', 'utf8')), expected);
 });
 
 test('buildWellKnownSkills emits valid discovery/0.2.0 index under 1 MiB cap and verify catches drift', () => {
@@ -47,4 +47,29 @@ test('checked-in static/.well-known/agent-skills matches deterministic generator
   assert.equal(res.ok, true);
   assert.equal(res.count, 3);
   assert.ok(res.bytes < MAX_WELLKNOWN_INDEX_BYTES);
+});
+
+test('rejects invalid skill slugs and symlinked outBase or SKILL.md paths', () => {
+  for (const bad of ['../evil', 'bad--slug', '-leading', 'Upper', 'a/b', '']) {
+    assert.throws(() => assertValidSkillSlug(bad), /Invalid skill slug/);
+  }
+  const tmp = mkdtempSync(join(tmpdir(), 'vsk-symlink-'));
+  try {
+    const realDir = join(tmp, 'real');
+    const linkDir = join(tmp, 'link-out');
+    buildWellKnownSkills(realDir);
+    symlinkSync(realDir, linkDir);
+    assert.throws(() => buildWellKnownSkills(linkDir), /Symlink rejected/);
+    assert.throws(() => verifyWellKnownSkills(linkDir), /Symlink rejected/);
+
+    const outside = join(tmp, 'outside.md');
+    writeFileSync(outside, '# outside\n', 'utf8');
+    const targetMd = join(realDir, 'shaft-developer', 'SKILL.md');
+    unlinkSync(targetMd);
+    symlinkSync(outside, targetMd);
+    assert.throws(() => verifyWellKnownSkills(realDir), /Symlink rejected/);
+    assert.throws(() => buildWellKnownSkills(realDir), /Symlink rejected/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

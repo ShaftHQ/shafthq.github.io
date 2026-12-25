@@ -31,10 +31,12 @@ function BlogListPageMetadata(props: Props): ReactNode {
 
 function BlogListPageContent(props: Props): ReactNode {
   const {metadata, items, sidebar} = props;
+  const {
+    siteConfig: {title: siteTitle},
+  } = useDocusaurusContext();
+  const baseTitle = metadata.blogTitle || siteTitle;
   const heading =
-    metadata.page > 1
-      ? `${metadata.blogTitle} (Page ${metadata.page})`
-      : metadata.blogTitle;
+    metadata.page > 1 ? `${baseTitle} (Page ${metadata.page})` : baseTitle;
   return (
     <BlogLayout sidebar={sidebar}>
       <header className="margin-bottom--lg">

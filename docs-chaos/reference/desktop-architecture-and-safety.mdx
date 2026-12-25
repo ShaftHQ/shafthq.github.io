@@ -91,17 +91,24 @@ ChaosControl ships zero-shell media evidence tooling in `desktop-agent/capture_e
 
 ```json
 {
+  "ok": true,
   "cmd": "desktop.capture_look",
-  "phase": "INVESTIGATE",
-  "read_only": true,
-  "tiles": "3x2",
-  "max_width": 1280,
+  "phase0_readonly": true,
+  "mutating": false,
+  "output_path": "artifacts/look-contact-sheet.png",
   "output_identity": "412890:1766620800123456789",
-  "vdc": {
-    "status": "measured",
-    "ok": true,
-    "provenance": "independent_measurement"
-  }
+  "output_sha256_head_tail": "a3f5c8e2...9d1b",
+  "tiles": "3x2",
+  "width": 1280,
+  "hdr_tonemapped": false,
+  "timecode_rendered": true,
+  "vdc_verification": [
+    {
+      "check": "output_identity",
+      "status": "measured",
+      "output_identity": "412890:1766620800123456789"
+    }
+  ]
 }
 ```
 

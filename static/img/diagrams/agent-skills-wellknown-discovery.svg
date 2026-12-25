@@ -5,21 +5,21 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --stroke: #38bdf8;
+      --stroke: #4cc2ff;
       --accent: #22c55e;
-      --warn: #f59e0b;
-      --fg: #f8fafc;
+      --warn: #fb7185;
+      --fg: #f2f7ff;
       --muted: #cbd5e1;
     }
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f8fafc;
+        --bg: #f2f7ff;
         --card: #ffffff;
-        --stroke: #0284c7;
-        --accent: #15803d;
-        --warn: #b45309;
+        --stroke: #005ea8;
+        --accent: #14804a;
+        --warn: #c4162a;
         --fg: #0f172a;
-        --muted: #334155;
+        --muted: #3a4556;
       }
     }
     .bg { fill: var(--bg); }

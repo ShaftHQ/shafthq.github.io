@@ -5,8 +5,8 @@
  * resolves official Automatest skills with SHA-256 artifact digests and skills-lock.json v2 hashes.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -14,9 +14,34 @@ const ROOT = resolve(__dirname, '..');
 export const OUT_BASE = join(ROOT, 'static', '.well-known', 'agent-skills');
 export const DISCOVERY_SCHEMA_V2 = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 export const MAX_WELLKNOWN_INDEX_BYTES = 1024 * 1024;
+export const SKILL_SLUG_RE = /^(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+
+export function assertValidSkillSlug(name) {
+  if (typeof name !== 'string' || !SKILL_SLUG_RE.test(name)) {
+    throw new Error(`Invalid skill slug "${name}": must match ${SKILL_SLUG_RE}`);
+  }
+}
+
+function assertNotSymlink(targetPath) {
+  try {
+    if (lstatSync(targetPath).isSymbolicLink()) {
+      throw new Error(`Symlink rejected: ${targetPath}`);
+    }
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return;
+    throw err;
+  }
+}
+
+function assertContained(realBase, targetPath) {
+  const realTarget = realpathSync(targetPath);
+  if (realTarget !== realBase && !realTarget.startsWith(realBase + sep)) {
+    throw new Error(`Path escapes output root: ${targetPath}`);
+  }
+}
 
 export function computeSkillsLockV2FileHash(relPath, rawBuffer) {
-  const normalizedPath = Buffer.from(relPath.split('\\').join('/'), 'utf8');
+  const normalizedPath = Buffer.from(relPath.split('\\').join('/').replace(/^\/+/, ''), 'utf8');
   const isBinary = rawBuffer.includes(0);
   const body = !isBinary && rawBuffer.includes(Buffer.from('\r\n'))
     ? Buffer.from(rawBuffer.toString('latin1').replaceAll('\r\n', '\n'), 'latin1')
@@ -84,10 +109,11 @@ const OFFICIAL_SKILLS = [
   },
 ];
 
-export function renderWellKnownPayload() {
+export function renderWellKnownPayload(skillList = OFFICIAL_SKILLS) {
   const files = [];
   const skills = [];
-  for (const item of OFFICIAL_SKILLS) {
+  for (const item of skillList) {
+    assertValidSkillSlug(item.name);
     const buf = Buffer.from(item.body, 'utf8');
     const sha256 = createHash('sha256').update(buf).digest('hex');
     files.push({ rel: join(item.name, 'SKILL.md'), buf, name: item.name, sha256 });
@@ -113,23 +139,43 @@ export function renderWellKnownPayload() {
 
 export function buildWellKnownSkills(outBase = OUT_BASE) {
   const { files, indexDoc, indexJson } = renderWellKnownPayload();
+  assertNotSymlink(outBase);
   mkdirSync(outBase, { recursive: true });
+  assertNotSymlink(outBase);
+  const realBase = realpathSync(outBase);
   for (const file of files) {
     const skillDir = join(outBase, file.name);
+    assertNotSymlink(skillDir);
     mkdirSync(skillDir, { recursive: true });
-    writeFileSync(join(skillDir, 'SKILL.md'), file.buf);
+    assertNotSymlink(skillDir);
+    assertContained(realBase, skillDir);
+    const skillMdPath = join(skillDir, 'SKILL.md');
+    assertNotSymlink(skillMdPath);
+    writeFileSync(skillMdPath, file.buf);
+    assertNotSymlink(skillMdPath);
+    assertContained(realBase, skillMdPath);
   }
   const indexPath = join(outBase, 'index.json');
+  assertNotSymlink(indexPath);
   writeFileSync(indexPath, indexJson, 'utf8');
+  assertNotSymlink(indexPath);
+  assertContained(realBase, indexPath);
   return { indexPath, bytes: statSync(indexPath).size, count: indexDoc.skills.length, indexDoc };
 }
 
 export function verifyWellKnownSkills(outBase = OUT_BASE) {
   const { files, indexJson } = renderWellKnownPayload();
+  assertNotSymlink(outBase);
+  if (!existsSync(outBase)) {
+    throw new Error(`Missing ${outBase}`);
+  }
+  const realBase = realpathSync(outBase);
   const indexPath = join(outBase, 'index.json');
+  assertNotSymlink(indexPath);
   if (!existsSync(indexPath)) {
     throw new Error(`Missing ${indexPath}`);
   }
+  assertContained(realBase, indexPath);
   const rawIndex = readFileSync(indexPath, 'utf8');
   if (Buffer.byteLength(rawIndex, 'utf8') > MAX_WELLKNOWN_INDEX_BYTES) {
     throw new Error(`${indexPath} exceeds 1 MiB discovery cap`);
@@ -142,10 +188,18 @@ export function verifyWellKnownSkills(outBase = OUT_BASE) {
     throw new Error(`Drift detected in ${indexPath}; re-run node scripts/build-wellknown-skills.mjs`);
   }
   for (const file of files) {
+    const skillDir = join(outBase, file.name);
+    assertNotSymlink(skillDir);
+    if (!existsSync(skillDir)) {
+      throw new Error(`Missing skill dir ${skillDir}`);
+    }
+    assertContained(realBase, skillDir);
     const diskPath = join(outBase, file.rel);
+    assertNotSymlink(diskPath);
     if (!existsSync(diskPath)) {
       throw new Error(`Missing mirror ${diskPath}`);
     }
+    assertContained(realBase, diskPath);
     const diskBuf = readFileSync(diskPath);
     const actualSha = createHash('sha256').update(diskBuf).digest('hex');
     if (actualSha !== file.sha256) {

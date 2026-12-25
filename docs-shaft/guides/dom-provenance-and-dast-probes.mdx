@@ -9,6 +9,13 @@ keywords: [OculiX, DOM provenance, data-oid, _debugSource, DAST, BOLA, SARIF 2.1
 
 Debugging a failing UI selector often stalls between the rendered DOM and the React or Vue component file that emitted it. Pairing read-only DOM-to-source provenance with allowlisted, proof-of-concept security checks keeps both failure root-cause analysis and application security inside standard SHAFT TestNG/WebDriver suites with **zero extra Maven dependencies** (`+0` transitive artifacts).
 
+<img
+  src="/img/architecture/rdw11-cleanroom-stack.svg"
+  alt="Wave RD-W11 clean-room AI coding stack architecture and license, telemetry, and 19-GHSA firewall"
+  width="880"
+  height="260"
+/>
+
 ## Read-only DOM-to-source AST provenance (`+0` DOM mutation)
 
 When a UI locator fails, read-only source-attribution hooks inspect framework metadata already attached in development/staging builds without modifying the page DOM:
@@ -25,8 +32,8 @@ Because extraction is strictly read-only, it does not mutate attributes, alter h
 # Cluster failing tests and healed-locator diffs offline without booting shaft-mcp
 shaft-cli triage --dir target --json
 
-# Inspect the latest recorded trace archive for failing locator steps
-shaft-cli doctor analyze-trace --stdio-ok --json
+# Inspect a recorded trace archive for failing locator steps
+shaft-cli doctor analyze-trace tracePath=target/shaft-traces/latest/shaft-trace.json --stdio-ok --json
 ```
 
 ## Opt-in allowlisted PoC-verified DAST and SARIF 2.1.0 assertions

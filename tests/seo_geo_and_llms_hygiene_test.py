@@ -161,7 +161,7 @@ class SeoGeoGateTest(unittest.TestCase):
                 encoding="utf-8",
             )
             blocked = seo_geo_gate.audit_robots(root, "static")
-            self.assertEqual(len(blocked), 4)
+            self.assertEqual(len(blocked), 6)
             self.assertTrue(all(f.rule_id == "seo/robots-blocks-geo" for f in blocked))
 
     def test_llms_dead_route_detection(self) -> None:
@@ -195,6 +195,60 @@ class SeoGeoGateTest(unittest.TestCase):
                     ("seo/llms-dead-route", "build/shaft/llms.txt"),
                 ],
             )
+
+    def test_redos_resilience_bom_rfc9309_merge_and_hidden_h1(self) -> None:
+        # P0-1: linear robots glob & markdown link scan on adversarial inputs
+        self.assertFalse(seo_geo_gate._robots_rule_matches("*" * 20 + "z$", "/" + "a" * 200))
+        self.assertTrue(seo_geo_gate._robots_rule_matches("/*.md$", "/md/chaos.md"))
+        self.assertEqual(seo_geo_gate._extract_llms_internal_paths("[a" * 30000), [])
+
+        # P0-2 + P1-1: UTF-8 BOM, RFC 9309 group merge, byte-length specificity, /llms-full.txt & /*.md$
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "robots.txt").write_text(
+                "\ufeffUser-agent: *\nDisallow: /llms-full.txt\nDisallow: /*.md$\n\n"
+                "User-agent: gptbot\nDisallow: /llms.txt\n\n"
+                "User-agent: GPTBot\nAllow: /llms.txt\n",
+                encoding="utf-8",
+            )
+            findings = seo_geo_gate.audit_robots(root, "build")
+            msgs = [f.message for f in findings]
+            self.assertTrue(any("/llms-full.txt" in m for m in msgs))
+            self.assertTrue(any("/md/chaos.md" in m for m in msgs))
+            self.assertTrue(any("/md/shaft.md" in m for m in msgs))
+            # Merged GPTBot group allows /llms.txt (same-length Allow beats Disallow)
+            self.assertFalse(any("gptbot" in m.lower() and "/llms.txt" in m for m in msgs))
+
+        # P1-2: strip inline backtick spans; parse titled, <angle>, and bare docs.automatest.org URLs
+        md = (
+            "`[inline](/missing-inline)` ``https://docs.automatest.org/missing-code``\n"
+            '- [Titled](https://docs.automatest.org/md/chaos.md "Chaos")\n'
+            "- [Angle](<https://docs.automatest.org/md/shaft.md> 'SHAFT')\n"
+            "Bare link: https://docs.automatest.org/bare-route.\n"
+        )
+        self.assertEqual(
+            seo_geo_gate._extract_llms_internal_paths(md),
+            ["/md/chaos.md", "/md/shaft.md", "/bare-route"],
+        )
+
+        # P1-3: ignore hidden, display:none, empty, and <noscript> <h1>
+        # assert-justified: literal HTML fixture for hidden/empty/noscript H1 rules
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Path(tmp)
+            (b / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+            bad_h1_html = (
+                "<!doctype html><html lang='en'><head><title>T</title>"
+                "<meta name='description' content='d'></head><body>"
+                "<noscript><h1>NoScript</h1></noscript>"
+                "<h1 hidden>Hidden</h1>"
+                "<h1 style='display: none'>DisplayNone</h1>"
+                "<div hidden><h1>AncestorHidden</h1></div>"
+                "<h1>   </h1>"
+                "</body></html>"
+            )
+            (b / "index.html").write_text(bad_h1_html, encoding="utf-8")
+            ids = [f.rule_id for f in seo_geo_gate.audit_build(b) if f.rule_id.startswith("seo/h1-")]
+            self.assertEqual(ids, ["seo/h1-missing"])
 
 
 if __name__ == "__main__":

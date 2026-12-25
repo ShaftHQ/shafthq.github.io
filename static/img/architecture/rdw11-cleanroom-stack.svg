@@ -2,9 +2,9 @@
   <title id="rdw11-title">Wave RD-W11 Clean-Room AI Coding Stack Architecture &amp; License Firewall</title>
   <desc id="rdw11-desc">Three-column flow from 13 audited OSS coding tools through the Clean-Room License, Telemetry, and 19-GHSA Firewall into ChaosEngine, SHAFT Engine, and ChaosControl.</desc>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --ink: #f1f5f9; --muted: #cbd5e1; --accent: #38bdf8; --guard: #f43f5e; --ok: #10b981; }
+    :root { --bg: #0f172a; --card: #1e293b; --ink: #f2f7ff; --muted: #cbd5e1; --accent: #4cc2ff; --guard: #fb7185; --ok: #22c55e; }
     @media (prefers-color-scheme: light) {
-      :root { --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --accent: #0284c7; --guard: #e11d48; --ok: #059669; }
+      :root { --bg: #f2f7ff; --card: #ffffff; --ink: #0f172a; --muted: #3a4556; --accent: #005ea8; --guard: #c4162a; --ok: #14804a; }
     }
     .bg { fill: var(--bg); rx: 14px; }
     .box { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; rx: 10px; }

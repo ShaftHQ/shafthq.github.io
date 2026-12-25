@@ -5,22 +5,22 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --fg: #f8fafc;
+      --fg: #f2f7ff;
       --muted: #cbd5e1;
-      --accent: #38bdf8;
+      --accent: #4cc2ff;
       --ok: #22c55e;
-      --warn: #f59e0b;
+      --warn: #fb7185;
       --border: #334155;
     }
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f8fafc;
+        --bg: #f2f7ff;
         --card: #ffffff;
         --fg: #0f172a;
-        --muted: #334155;
-        --accent: #0284c7;
-        --ok: #15803d;
-        --warn: #b45309;
+        --muted: #3a4556;
+        --accent: #005ea8;
+        --ok: #14804a;
+        --warn: #c4162a;
         --border: #cbd5e1;
       }
     }
