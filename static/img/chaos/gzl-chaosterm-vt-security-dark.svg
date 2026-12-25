@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="gzl-title-dark gzl-desc-dark">
+  <title id="gzl-title-dark">ChaosTerminal VT Core DECSET 2026/2027, OSC 133 Copy, Stacked Panes, and Escape Security (Dark)</title>
+  <desc id="gzl-desc-dark">Five-stage ChaosTerminal VT architecture showing DECSET 2026 synchronized output with 1-second safety valve, DECSET 2027 Arabic and emoji grapheme clustering, OSC 133 command output copy and mode pop, stacked panes with read-only co-viewing tokens, and escape-sequence defenses.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[GZL-*] ChaosTerminal VT Core, OSC 133 &amp; Escape Security Model</text>
+  <text x="36" y="64" class="sub">DECSET 2026/2027  |  OSC 133 Output Copy  |  Stacked Panes &amp; Watchers  |  Zero-Trust Escapes</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="52" y="122" class="lbl">1. DECSET 2026 &amp; 2027</text>
+  <text x="52" y="144" class="meta">AnsiTerminalBuffer.java</text>
+  <text x="52" y="164" class="meta">1s sync valve + Arabic clusters</text>
+  <text x="52" y="186" class="badge">Survives RIS + DECRQM $p</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="358" y="122" class="lbl">2. OSC 133 Semantic Hooks</text>
+  <text x="358" y="144" class="meta">133;A/C/D prompt + exit markers</text>
+  <text x="358" y="164" class="meta">copyLastCommandOutput() 1-tap</text>
+  <text x="358" y="186" class="pass">Pops Kitty/mouse on 133;D</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="664" y="122" class="lbl">3. Stacked Panes &amp; Watch</text>
+  <text x="664" y="144" class="meta">SessionSummary.stackedHeader()</text>
+  <text x="664" y="164" class="meta">TYPE_SESSION_WATCH_STATE</text>
+  <text x="664" y="186" class="badge">watcher_login_tokens (no stdin)</text>
+
+  <!-- Row 2 -->
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="114" y="280" class="lbl">4. Paste, OSC 8 &amp; OSC 52 Guards</text>
+  <text x="114" y="302" class="meta">PasteSanitizer: CR/LF/C0 + @path neutralize</text>
+  <text x="114" y="322" class="meta">TerminalHyperlinkSupport: punycode + no-BiDi</text>
+  <text x="114" y="344" class="pass">Osc52ClipboardArbiter: deny ? read, 500ms dedupe</text>
+
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <text x="522" y="280" class="lbl">5. Roaming Resurrection Safety</text>
+  <text x="522" y="302" class="meta">session_scratch.folder_key() 32-hex SHA-256</text>
+  <text x="522" y="322" class="meta">attention_inbox: SESSION_RESURRECT_SUSPENDED</text>
+  <text x="522" y="344" class="warn">Never auto-exec resurrected shell commands</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#CBD5E1"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#CBD5E1"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#CBD5E1"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Shell snippets strip C0/ESC/BEL bytes from PWD (GHSA-2r63-vmw6-3m3c); OSC 8 blocks file:// and remote prefetch.</text>
+</svg>

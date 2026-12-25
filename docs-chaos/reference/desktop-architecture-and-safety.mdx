@@ -61,6 +61,12 @@ Desktop actions prefer background actuation. Guide HUD snapshots report `focus_s
 
 Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window and call `setFilterTouchesWhenObscured(true)` in `PhysicalTouchApprovalGuard`.
 
+### Two-plane action policy and reach-scoped AG-UI holds
+
+- **Structural + content policy planes (`core/risk_gate.py`):** `evaluate_action_policy()` applies fail-closed `forbid > permit` precedence (`EXPLICIT_FORBID` / `EMPTY_POLICY`), while `scan_content_arguments()` blocks credential-bearing arguments and `reject_caller_storage_overrides()` refuses caller-injected `storage_path` fields.
+- **Reach-scoped AG-UI holds (`core/agui_bridge.py`):** `AguiInterruptBridge` maps single-upfront interrupts (`MAX_APPROVALS = 1`) onto `ALLOWED_DECISIONS` (`this_action`, `this_campaign`, `this_node`, `none`, `handled`), raises `ApprovalHeldError(BaseException)` so tool wrappers cannot catch and discard pending holds, and invalidates superseded interrupts on `bump_takeover()`.
+- **Click-to-Load media hygiene:** Remote links and external images stay blocked from automatic prefetch (`TerminalHyperlinkSupport.mayPrefetch() == false` and `img-src 'self' data:`), requiring explicit operator confirmation before opening verified `http`/`https` targets.
+
 ## What stays on the workstation
 
 | Data | Shipped handling |

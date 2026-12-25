@@ -186,6 +186,15 @@ sequenceDiagram
   Core->>DB: "Atomic terminal INSERT session_receipts (parent_run_id, sha256)"
 ```
 
+## Degraded startup, reach-scoped approvals, and media anti-exfiltration
+
+Four cross-repo controls harden AG-UI 1.0 sessions across **ChaosEngine**, **ChaosControl**, **ChaosHub**, and **ChaosTerminal**:
+
+- **Degraded-startup diagnostic (`chaos.parts-not-loaded`):** When optional skills, MCP servers, or hooks fail to initialize, `chaos-engine/harness/runtime/cob_openbot.py` (`parts_not_loaded()`) emits a `CUSTOM` event named `chaos.parts-not-loaded` carrying printable-ASCII `part`, `reason`, and bounded `name` (`<= 80` chars). ChaosHub validates the envelope through `validate_parts_not_loaded_event()` in `chaoshub/services/batch_a_governance.py` so operators see an explicit degraded-startup banner instead of silent partial enforcement.
+- **Reach-scoped approval decisions & unswallowable holds (`AguiInterruptBridge`):** In `AutomatestHQ/chaos-control`, `core/agui_bridge.py` publishes `ALLOWED_DECISIONS = ("this_action", "this_campaign", "this_node", "none", "handled")` (`allow_once` -> `this_action`, `allow_campaign` -> `this_campaign`, `deny` -> `none`, `"I did it myself"` -> `handled`) while keeping `MAX_APPROVALS = 1`. Pending approval holds raise `ApprovalHeldError(BaseException)` so generic `except Exception:` tool wrappers cannot swallow an interrupt. In `AutomatestHQ/chaos-terminal`, `AguiInterruptEnvelope.ApprovalReach` renders `"this_conversation"` as `"Allow for this session"`.
+- **Two-plane structural + content action policy (`chaos-control/core/risk_gate.py`):** Plane 1 (`evaluate_action_policy`) enforces fail-closed Cedar semantics (`forbid` beats `permit`; empty policy sets return `EMPTY_POLICY`). Plane 2 (`scan_content_arguments` + `reject_caller_storage_overrides`) scans tool argument payloads for leaked credentials (`Authorization: Bearer ...`) and rejects caller-supplied `storage_path` overrides before execution.
+- **Click-to-Load external media anti-exfiltration:** External Markdown images and remote media links are never auto-fetched (`img-src 'self' data:` CSP on docs/UI surfaces, `sanitize_markdown_xss()` stripping dangerous URL schemes and raw HTML in ChaosHub shares, and `TerminalHyperlinkSupport.mayPrefetch()` returning `false` in ChaosTerminal so tracking pixels cannot leak operator IPs).
+
 ## Security checks summary
 
 - Replay nonces expire after `300 s` and fail closed with `RUN_ERROR` (`code: "interrupt_expired"`).
