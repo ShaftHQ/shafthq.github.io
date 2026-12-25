@@ -116,6 +116,17 @@ A compact status legend appears directly beneath the sessions filter bar:
 | **Muted Slate (`○ Idle` / `○ Exited`)** | Idle / Exited | Shell prompt idle or process exited. |
 
 
+### External Bubble Tea v2 and Crush CLI mobile ergonomics (`FSL-1.1-MIT` boundary)
+
+ChaosTerminal interoperates cleanly with user-installed Bubble Tea v2 terminal UIs (including external `Crush` CLI and `OpenCode`) without bundling or copying third-party source code:
+
+- **1-tap `Select` SGR mouse-capture bypass (`TerminalKeyDockController.java`):** When a TUI enables SGR mouse capture (`mouseCaptureActive() == true`), ChaosTerminal reveals a `Select` chip so mobile touch drags copy terminal text instead of forwarding mouse wheel/click escape sequences to the TUI.
+- **Verified `OSC 52` clipboard sync (`Osc52ClipboardArbiter.java`):** Accepts direct and `tmux` DCS-wrapped `OSC 52` clipboard writes with `500 ms` SHA-256 deduplication (`DEDUPE_WINDOW_NANOS`) while denying `OSC 52 ; c ; ?` clipboard reads.
+- **Portrait narrow-column layout & Crush agent detection:** `TerminalAgentStateDetector` recognizes `AgentKind.CRUSH` (`"crush"`), and portrait phone viewports (`< 100` columns) pair naturally with unified diff views rather than split side-by-side panes.
+- **Clean-room `FSL-1.1-MIT` firewall:** `Crush` is supported strictly as an external user-installed CLI running inside a PTY session—never vendored, embedded, or redistributed in Automatest artifacts.
+
+For `DECSET 2026/2027`, C0-sanitized `OSC 133` shell hooks, stacked panes, and escape-sequence defenses, see [ChaosTerminal VT fidelity, OSC 133 shell hooks, and escape security](/chaos/guides/chaosterminal-vt-and-escape-security).
+
 ## Available vs. planned roadmap
 
 | Capability | Status | Tracking issue or doc |

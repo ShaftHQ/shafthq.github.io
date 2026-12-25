@@ -65,12 +65,15 @@ Two distinct products share the **OpenBot** name. ChaosEngine ships separate, un
   - Handles ACP `opencode/compaction` `completed` events by emitting a re-anchor capsule and rotated `CE-EPOCH-<8hex>` nonce.
   - Restores trusted-workspace `.muse/hooks.json` when restricted mode passes `-c hooks={}`.
 
-### CopilotKit OpenBot `v1.2.22`
+### CopilotKit OpenBot (`--export-copilotkit-openbot`, `harness/runtime/cob_openbot.py`)
 
-Export the policy bundle with `--export-copilotkit-openbot`:
+Export the policy and tenant bundle with `--export-copilotkit-openbot` (`cob_openbot.export_tenant`):
 
-- **`chaos-entry-gate.cedar`**: Fail-closed Cedar policy blocking tool execution until session bootstrap completes.
-- **`bootstrap-skill.json`**: Entry skill record marked exempt from `evict_aged()` so long sessions do not lose the ChaosEngine entry contract.
+- **`skills.yaml`**: Declares `pure_narrowing: true` so per-skill `skill_tools` can only narrow an active catalog (`narrow_tools` intersects allowed tools when `len(catalog) > 12`, emitting `mcp.tools_narrowed`; never expands tool privilege).
+- **`agents.yaml`**: Binds `protocol: "1.0"` over `agui_stream` without proprietary `CopilotKit Intelligence` and explicitly lists `reject: [channels.allowed_groups]`.
+- **`chaos-entry-gate.cedar`**: Fail-closed Cedar policy blocking mutating tool execution until `context.chaos_session_acked` is true.
+- **`bootstrap-skill.json`**: Entry skill record (`pinned: true`, `tool.py entry --full`) marked exempt from `evict_aged()` (`AGED_TOOL_TOKENS = 150000`) so long sessions retain the ChaosEngine entry contract.
+- **Unattended & handoff caps**: `cob_openbot.py` enforces `HANDOFF_MAX_DEPTH = 3`, `HANDOFF_MAX_PER_RUN = 8`, `UNATTENDED_STEP_CAP = 100`, `RUNS_PER_HOUR = 30`, `RUNS_PER_DAY = 720`, and emits degraded-startup `chaos.parts-not-loaded` events via `parts_not_loaded()`.
 
 ## Aider (`aider`)
 
@@ -99,6 +102,8 @@ The host-exclusive `.aider.conf.yml` adapter pins ChaosEngine into Aider's read-
 
 ## Related
 
+- [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](/chaos/guides/opencode-v2-acp-and-hardening)
+- [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](/chaos/guides/codex-gemini-cli-and-ci-triage)
 - [Single-page AI agent contract](/chaos/agents/)
 - [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)

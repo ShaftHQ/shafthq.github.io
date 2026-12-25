@@ -44,6 +44,17 @@ module.exports = {
     },
     {
       type: 'category',
+      label: 'Agentic Hosts, Local Models & Eval CI',
+      items: [
+        'guides/opencode-v2-acp-and-hardening',
+        'guides/codex-gemini-cli-and-ci-triage',
+        'guides/chaosterminal-vt-and-escape-security',
+        'guides/local-models-and-subrecipes',
+        'guides/llm-gateway-episodic-dicl-and-eval-ci',
+      ],
+    },
+    {
+      type: 'category',
       label: 'PG16 ChaosHub & Agent Architecture',
       items: [
         'guides/postgres-durable-agent-workflows',

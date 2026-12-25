@@ -42,6 +42,8 @@ module.exports = {
         'guides/cli-ssh-and-files',
         'guides/desktop-automation',
         'guides/desktop-live-capture',
+        'guides/cached-ai-self-healing-and-aria-snapshots',
+        'guides/mobile-spatial-selectors-and-quiescence',
         'guides/architecture-and-reporting',
         'guides/dom-provenance-and-dast-probes',
         'validations/audio-and-captions',

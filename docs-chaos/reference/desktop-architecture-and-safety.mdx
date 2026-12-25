@@ -10,7 +10,7 @@ import ThemedImage from '@theme/ThemedImage';
 This reference describes the ChaosControl desktop contract on current `main`. Operator setup steps live in the [live desktop runbooks](/chaos/guides/live-desktop-runbooks).
 
 :::info Status
-`chaos-control doctor --json` reports vault, SPKI, queue, service, and path-wrapper health. Desktop pixel-capture exclusion and `chaos-control bench --json` remain **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Approval law on current product `main` is `ADR-003`, amended by `ADR-005`.
+`chaos-control doctor --json` reports vault, SPKI, queue, service, and path-wrapper health. HUD-excluded desktop capture (`desktop-agent/capture_driver.py`) and `chaos-control bench --json` (`core/bench_runner.py`, `scripts/chaos_control.py`) are shipped on `AutomatestHQ/chaos-control` `main` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Approval law on current product `main` is `ADR-003`, amended by `ADR-005`.
 :::
 
 ## Campaign and grounding diagram
@@ -61,6 +61,12 @@ Desktop actions prefer background actuation. Guide HUD snapshots report `focus_s
 
 Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window and call `setFilterTouchesWhenObscured(true)` in `PhysicalTouchApprovalGuard`.
 
+### Two-plane action policy and reach-scoped AG-UI holds
+
+- **Structural + content policy planes (`core/risk_gate.py`):** `evaluate_action_policy()` applies fail-closed `forbid > permit` precedence (`EXPLICIT_FORBID` / `EMPTY_POLICY`), while `scan_content_arguments()` blocks credential-bearing arguments and `reject_caller_storage_overrides()` refuses caller-injected `storage_path` fields.
+- **Reach-scoped AG-UI holds (`core/agui_bridge.py`):** `AguiInterruptBridge` maps single-upfront interrupts (`MAX_APPROVALS = 1`) onto `ALLOWED_DECISIONS` (`this_action`, `this_campaign`, `this_node`, `none`, `handled`), raises `ApprovalHeldError(BaseException)` so tool wrappers cannot catch and discard pending holds, and invalidates superseded interrupts on `bump_takeover()`.
+- **Click-to-Load media hygiene:** Remote links and external images stay blocked from automatic prefetch (`TerminalHyperlinkSupport.mayPrefetch() == false` and `img-src 'self' data:`), requiring explicit operator confirmation before opening verified `http`/`https` targets.
+
 ## What stays on the workstation
 
 | Data | Shipped handling |
@@ -75,7 +81,7 @@ Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window
 
 ## Local benchmark gate
 
-ChaosEngine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. `chaos-control bench --json` remains planned.
+ChaosEngine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. ChaosControl ships `chaos-control bench --json` (`core/bench_runner.py`, supporting `--ci-synthetic` and `--with-local-gpu`) alongside HUD-excluded capture in `desktop-agent/capture_driver.py`.
 
 ## Sandboxed capture evidence, `safe_fs`, HW fallback, and `output_identity` receipts
 
