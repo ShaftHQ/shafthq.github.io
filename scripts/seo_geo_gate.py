@@ -71,7 +71,8 @@ class _HeadAndLinkParser(HTMLParser):
         self.svg_depth = 0
         self.template_depth = 0
         self.noscript_depth = 0
-        self.hidden_stack: list[str] = []
+        self.elem_stack: list[tuple[str, bool]] = []
+        self.hidden_depth = 0
         self.in_h1 = False
         self.h1_hidden = False
         self.h1_buf: list[str] = []
@@ -105,7 +106,7 @@ class _HeadAndLinkParser(HTMLParser):
         elif t == "h1":
             if self.svg_depth == 0 and self.template_depth == 0 and self.noscript_depth == 0:
                 self.in_h1 = True
-                self.h1_hidden = is_hidden_attr or bool(self.hidden_stack)
+                self.h1_hidden = is_hidden_attr or self.hidden_depth > 0
                 self.h1_buf = []
         elif t == "title" and self.in_head and self.svg_depth == 0:
             self.in_title = True
@@ -132,8 +133,10 @@ class _HeadAndLinkParser(HTMLParser):
             href = amap.get("href", "").strip()
             if href:
                 self.hrefs.append(href)
-        if is_hidden_attr and t not in VOID_HTML_TAGS and t != "h1":
-            self.hidden_stack.append(t)
+        if t not in VOID_HTML_TAGS:
+            self.elem_stack.append((t, is_hidden_attr))
+            if is_hidden_attr:
+                self.hidden_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
@@ -156,15 +159,20 @@ class _HeadAndLinkParser(HTMLParser):
         elif t == "script" and self.in_jsonld:
             self.in_jsonld = False
             self.jsonld_scripts.append("".join(self.jsonld_buf))
-        if self.hidden_stack and self.hidden_stack[-1] == t:
-            self.hidden_stack.pop()
+        for idx in range(len(self.elem_stack) - 1, -1, -1):
+            if self.elem_stack[idx][0] == t:
+                for _, was_hidden in self.elem_stack[idx:]:
+                    if was_hidden and self.hidden_depth > 0:
+                        self.hidden_depth -= 1
+                del self.elem_stack[idx:]
+                break
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.title_parts.append(data)
         elif self.in_jsonld:
             self.jsonld_buf.append(data)
-        elif self.in_h1 and not self.h1_hidden and not self.hidden_stack:
+        elif self.in_h1 and not self.h1_hidden and self.hidden_depth == 0:
             self.h1_buf.append(data)
 
     @property
@@ -322,39 +330,51 @@ def audit_robots(root_dir: Path, label_prefix: str) -> list[Finding]:
 
 
 def _strip_inline_code_spans(line: str) -> str:
-    """Replace CommonMark inline backtick code spans with spaces in O(n) time."""
+    """Replace CommonMark inline backtick code spans with spaces in strict O(n) time."""
+    if "`" not in line:
+        return line
     n = len(line)
-    out: list[str] = []
+    runs: list[tuple[int, int, int]] = []
+    by_len: dict[int, list[int]] = {}
     i = 0
     while i < n:
         if line[i] != "`":
-            out.append(line[i])
             i += 1
             continue
-        j = i
+        j = i + 1
         while j < n and line[j] == "`":
             j += 1
-        tick_len = j - i
-        # Find next exact-length closing backtick run
-        k = j
-        found = -1
-        while k < n:
-            if line[k] != "`":
-                k += 1
-                continue
-            m = k
-            while m < n and line[m] == "`":
-                m += 1
-            if m - k == tick_len:
-                found = m
-                break
-            k = m
-        if found != -1:
-            out.append(" " * (found - i))
-            i = found
+        rlen = j - i
+        ridx = len(runs)
+        runs.append((i, j, rlen))
+        by_len.setdefault(rlen, []).append(ridx)
+        i = j
+
+    out: list[str] = []
+    cursors: dict[int, int] = {}
+    pos = 0
+    ridx = 0
+    num_runs = len(runs)
+    while ridx < num_runs:
+        start, _end, rlen = runs[ridx]
+        indices = by_len[rlen]
+        c = cursors.get(rlen, 0)
+        while c < len(indices) and indices[c] <= ridx:
+            c += 1
+        cursors[rlen] = c
+        if c < len(indices):
+            close_idx = indices[c]
+            close_end = runs[close_idx][1]
+            if start > pos:
+                out.append(line[pos:start])
+            out.append(" " * (close_end - start))
+            pos = close_end
+            cursors[rlen] = c + 1
+            ridx = close_idx + 1
         else:
-            out.append(line[i:j])
-            i = j
+            ridx += 1
+    if pos < n:
+        out.append(line[pos:])
     return "".join(out)
 
 
@@ -369,11 +389,13 @@ def _normalize_internal_url(raw: str) -> str | None:
 
 
 def _scan_line_urls(line: str) -> list[str]:
-    """Linear O(n) extractor for markdown links (with optional <...> and title) and bare site URLs."""
+    """Strict O(n) extractor for markdown links (with optional <...> and title) and bare site URLs."""
     text = _strip_inline_code_spans(line)
     n = len(text)
     found: list[str] = []
     consumed: list[tuple[int, int]] = []
+    no_more_angle = False
+    no_more_paren = False
     i = 0
     while i < n:
         if text[i] != "[":
@@ -402,13 +424,21 @@ def _scan_line_urls(line: str) -> list[str]:
         if p >= n:
             break
         if text[p] == "<":
+            if no_more_angle:
+                i = p + 1
+                continue
             end_angle = text.find(">", p + 1)
             if end_angle == -1:
+                no_more_angle = True
                 i = p + 1
                 continue
             dest = text[p + 1 : end_angle]
+            if no_more_paren:
+                i = end_angle + 1
+                continue
             close_paren = text.find(")", end_angle + 1)
             if close_paren == -1:
+                no_more_paren = True
                 i = end_angle + 1
                 continue
             found.append(dest)
@@ -429,10 +459,17 @@ def _scan_line_urls(line: str) -> list[str]:
                 paren_depth -= 1
             p += 1
         dest = text[start_dest:p]
-        close_paren = p if (p < n and text[p] == ")") else text.find(")", p)
-        if close_paren == -1:
+        if p < n and text[p] == ")":
+            close_paren = p
+        elif no_more_paren:
             i = p + 1
             continue
+        else:
+            close_paren = text.find(")", p)
+            if close_paren == -1:
+                no_more_paren = True
+                i = p + 1
+                continue
         if dest:
             found.append(dest)
             consumed.append((i, close_paren + 1))
@@ -442,6 +479,8 @@ def _scan_line_urls(line: str) -> list[str]:
     prefixes = (f"https://{SITE_HOST}/", f"http://{SITE_HOST}/")
     for pref in prefixes:
         pos = 0
+        ci = 0
+        clen = len(consumed)
         while True:
             idx = text.find(pref, pos)
             if idx == -1:
@@ -450,7 +489,9 @@ def _scan_line_urls(line: str) -> list[str]:
             while end < n and not text[end].isspace() and text[end] not in "<>\"'()[]":
                 end += 1
             pos = end
-            if any(s <= idx < e for s, e in consumed):
+            while ci < clen and consumed[ci][1] <= idx:
+                ci += 1
+            if ci < clen and consumed[ci][0] <= idx:
                 continue
             raw = text[idx:end].rstrip(".,;:!?")
             if raw:

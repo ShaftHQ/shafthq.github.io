@@ -5,6 +5,7 @@ from __future__ import annotations
 import struct
 import sys
 import tempfile
+import time
 import unittest
 import zlib
 from pathlib import Path
@@ -249,6 +250,60 @@ class SeoGeoGateTest(unittest.TestCase):
             (b / "index.html").write_text(bad_h1_html, encoding="utf-8")
             ids = [f.rule_id for f in seo_geo_gate.audit_build(b) if f.rule_id.startswith("seo/h1-")]
             self.assertEqual(ids, ["seo/h1-missing"])
+
+    def test_nested_hidden_h1_and_strict_linear_scanner_timing(self) -> None:
+        # assert-justified: literal HTML fixtures for nested/unclosed hidden ancestor H1 edge cases
+        def _wrap(body: str) -> str:
+            return (
+                "<!doctype html><html lang='en'><head><title>T</title>"
+                f"<meta name='description' content='d'></head><body>{body}</body></html>"
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Path(tmp)
+            (b / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+            # Nested non-hidden <div> inside <div hidden> must NOT clear ancestor hidden state
+            (b / "nested-div").mkdir()
+            (b / "nested-div" / "index.html").write_text(
+                _wrap("<div hidden><div></div><h1>StillHidden</h1></div>"), encoding="utf-8"
+            )
+            # Nested hidden <span> inside <h1> leaves zero visible text
+            (b / "nested-span").mkdir()
+            (b / "nested-span" / "index.html").write_text(
+                _wrap("<h1><span hidden>OnlyHidden</span></h1>"), encoding="utf-8"
+            )
+            # Unclosed <p hidden> inside <div hidden> must clear when </div> closes, leaving next <h1> visible
+            (b / "unclosed-p").mkdir()
+            (b / "unclosed-p" / "index.html").write_text(
+                _wrap("<div hidden><p hidden>Unclosed</div><h1>Visible</h1>"), encoding="utf-8"
+            )
+            h1_issues = sorted((f.rule_id, f.file) for f in seo_geo_gate.audit_build(b) if f.rule_id.startswith("seo/h1-"))
+            self.assertEqual(
+                h1_issues,
+                [
+                    ("seo/h1-missing", "build/nested-div/index.html"),
+                    ("seo/h1-missing", "build/nested-span/index.html"),
+                ],
+            )
+
+        # P1-B: strict O(n) timing assertions (< 0.2s each)
+        t0 = time.perf_counter()
+        self.assertEqual(
+            seo_geo_gate._extract_llms_internal_paths("[a](https://docs.automatest.org/x) " * 10000),
+            ["/x"],
+        )
+        self.assertLess(time.perf_counter() - t0, 0.2)
+
+        t1 = time.perf_counter()
+        self.assertEqual(
+            seo_geo_gate._extract_llms_internal_paths(" ".join("`" * k for k in range(1, 450))),
+            [],
+        )
+        self.assertLess(time.perf_counter() - t1, 0.2)
+
+        t2 = time.perf_counter()
+        self.assertEqual(seo_geo_gate._extract_llms_internal_paths("[a](x " * 40000), [])
+        self.assertLess(time.perf_counter() - t2, 0.2)
 
 
 if __name__ == "__main__":
