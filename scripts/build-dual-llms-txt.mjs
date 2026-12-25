@@ -80,6 +80,11 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/guides/multi-agent-state-lineage',
   '/chaos/guides/agent-memory-and-prompt-compilation',
   '/chaos/guides/docs-discovery-ephemeral-auth-and-triage',
+  '/chaos/guides/daemonless-mcp-policy-and-code-intel',
+  '/chaos/guides/daemonless-kernel-process-sandboxing',
+  '/chaos/guides/agentic-harness-security-architecture',
+  '/chaos/guides/coding-agent-permissions-and-checkpoints',
+  '/chaos/guides/policy-ast-bitemporal-memory',
   '/chaos/troubleshooting',
 ];
 

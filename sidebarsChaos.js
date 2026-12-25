@@ -53,6 +53,17 @@ module.exports = {
         'guides/docs-discovery-ephemeral-auth-and-triage',
       ],
     },
+    {
+      type: 'category',
+      label: 'Agentic Security & Sandboxing',
+      items: [
+        'guides/daemonless-mcp-policy-and-code-intel',
+        'guides/daemonless-kernel-process-sandboxing',
+        'guides/agentic-harness-security-architecture',
+        'guides/coding-agent-permissions-and-checkpoints',
+        'guides/policy-ast-bitemporal-memory',
+      ],
+    },
     'troubleshooting/index',
   ],
   referenceSidebar: [
