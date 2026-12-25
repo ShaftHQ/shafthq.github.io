@@ -95,3 +95,9 @@
 - [Documentation site operations](https://docs.automatest.org/md/docs/maintainers/site-operations.md)
 - [User guide usability practices](https://docs.automatest.org/md/docs/maintainers/usability-practices.md)
 - [Visual provider boundary](https://docs.automatest.org/md/docs/maintainers/visual-provider.md)
+
+## Interactive Tools & Benchmarks
+
+- [Human-to-Leviathan QA Maturity & ROI Diagnostic](https://docs.automatest.org/md/maturity-assessment.md)
+- [Try Automatest in 3 Minutes (Interactive Sandbox)](https://docs.automatest.org/md/try.md)
+- [AutomatestBench Results & Schema Explorer](https://docs.automatest.org/md/benchmarks.md)

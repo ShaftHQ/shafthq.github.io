@@ -2,6 +2,7 @@
 
 > Complete heading index for every published page in `docs-chaos/` and `docs-shaft/`.
 
+- [AutomatestBench Results & Schema Explorer](https://docs.automatest.org/benchmarks) ([md](https://docs.automatest.org/md/benchmarks.md))
 - [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://docs.automatest.org/chaos) ([md](https://docs.automatest.org/md/chaos.md))
   - [Install in one command](https://docs.automatest.org/chaos#install-in-one-command)
   - [Five pillars](https://docs.automatest.org/chaos#five-pillars)
@@ -369,6 +370,7 @@
   - [Initialize guided project configuration](https://docs.automatest.org/chaos/walkthroughs/project-vs-user-scope#initialize-guided-project-configuration)
   - [Migrate a project install to user scope](https://docs.automatest.org/chaos/walkthroughs/project-vs-user-scope#migrate-a-project-install-to-user-scope)
   - [Related](https://docs.automatest.org/chaos/walkthroughs/project-vs-user-scope#related)
+- [Human-to-Leviathan QA Maturity & ROI Diagnostic](https://docs.automatest.org/maturity-assessment) ([md](https://docs.automatest.org/md/maturity-assessment.md))
 - [SHAFT Engine — Unified Java 25 & Agentic E2E Test Automation](https://docs.automatest.org/shaft) ([md](https://docs.automatest.org/md/shaft.md))
   - [Current baseline](https://docs.automatest.org/shaft#current-baseline)
   - [Add SHAFT BOM to Maven](https://docs.automatest.org/shaft#add-shaft-bom-to-maven)
@@ -1835,3 +1837,4 @@
   - [Replace legacy coordinates](https://docs.automatest.org/shaft/walkthroughs/upgrade-existing-selenium-suite#replace-legacy-coordinates)
   - [Run the automated upgrade guide](https://docs.automatest.org/shaft/walkthroughs/upgrade-existing-selenium-suite#run-the-automated-upgrade-guide)
   - [Related](https://docs.automatest.org/shaft/walkthroughs/upgrade-existing-selenium-suite#related)
+- [Try Automatest in 3 Minutes (Interactive Sandbox)](https://docs.automatest.org/try) ([md](https://docs.automatest.org/md/try.md))
