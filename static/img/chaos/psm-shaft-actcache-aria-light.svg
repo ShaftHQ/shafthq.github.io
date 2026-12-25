@@ -20,7 +20,7 @@
   <text x="52" y="122" class="lbl">1. Fenced ARIA Snapshot</text>
   <text x="52" y="144" class="meta">McpAriaSnapshotFencer.java</text>
   <text x="52" y="164" class="meta">g&lt;gen&gt;:f&lt;ord&gt;-e&lt;id&gt; + portals</text>
-  <text x="52" y="186" class="badge">48 KiB spill + SHAFT_STALE_REF</text>
+  <text x="52" y="186" class="badge">48 KiB spill + SHAFT_STALE_SNAPSHOT_REF</text>
 
   <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
   <text x="358" y="122" class="lbl">2. Local .shaft/act-cache</text>

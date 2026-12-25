@@ -60,7 +60,7 @@ Use sovereign self-hosted **ChaosHub** + **ChaosEngine** modules directly. Never
 Running agent evaluations on every pull request burns LLM budget unless identical inputs reuse verified outputs:
 
 - **Local shard cache (`chaos-engine/evals/eval_cache.py`):** `cache_key(payload)` computes a canonical sorted-JSON SHA-256 hex digest; `run_cached(cache_dir, payload, provider)` returns `(cached_result, 0)` on hits with zero provider calls. Use per-shard directories with a 14-day TTL and never cache empty responses or provider errors.
-- **Shared team eval cache (`PUT/GET /api/v1/evals/cache`, PG16 `eval_cache_entries`):** Rejects `status_code == 0` (`HTTP 422`), rejects response envelopes containing `"error"` (`HTTP 422`), and rejects silent cache mutation with `HTTP 409` on key collision.
+- **Shared team eval cache (`PUT /api/v1/evals/cache` and `GET /api/v1/evals/cache/{cache_key}`, PG16 `eval_cache_entries`):** Rejects `status_code == 0` (`HTTP 422`), rejects response envelopes containing `"error"` (`HTTP 422`), and rejects silent cache mutation with `HTTP 409` on key collision.
 - **Static YAML safety (`chaos-engine/evals/eval_loader.py`):** Setting `CE_EVAL_SAFE_MODE=1` causes `load_eval_doc()` to reject inline `javascript:`, `python:`, `ruby:`, `!!python`, `eval(`, `exec(`, `derivedMetrics` longer than `1024` chars, and `derivedMetrics` `call:` nodes.
 - **Non-invertible `not-` assertions and exit `100` vs. `1`:** `invert_assertion(name, result, error=True)` always returns `"error"` instead of flipping a verifier crash into a false `"pass"`. `exit_code()` separates CI failures deterministically: `100` for assertion regressions, `1` for verifier/infrastructure errors, and `0` on pass.
 

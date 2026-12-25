@@ -74,13 +74,13 @@ In `MohabMohie/chaos-hub`, `POST /api/v1/security/audit-workflows` runs `audit_g
 
 | Rule ID | Severity | Blocked Workflow Anti-Pattern |
 | :--- | :---: | :--- |
-| `CVE-2026-85259-UNPINNED-ACTION` | `high` / `critical` | Action refs using mutable tags (`@v4`, `docker://alpine:latest`) instead of 40-hex commit SHAs |
+| `CVE-2026-85259-UNPINNED-ACTION` | `high` | Action refs using mutable tags (`@v4`, `docker://alpine:latest`) instead of 40-hex commit SHAs |
 | `CVE-2026-85259-PERSIST-CREDS` | `high` | `actions/checkout` omitting `persist-credentials: false` |
 | `CVE-2026-85259-PR-HEAD-CHECKOUT` | `critical` | Checking out an untrusted PR head ref inside `pull_request_target` or `workflow_run` |
-| `CVE-2026-85259-EVENT-INTERPOLATION` | `critical` | Direct `${{ github.event.* }}` interpolation inside shell `run:` commands |
+| `CVE-2026-85259-EVENT-INTERPOLATION` | `critical` | Any `${{ github.event.* }}` interpolation anywhere inside job definitions (including `env:` and `run:` blocks) under untrusted triggers |
 | `CVE-2026-85259-YOLO-INJECTION` | `critical` | Invoking Codex or Gemini CLI with `--yolo`, `--approval-mode=yolo`, or `approval_policy=never` under untrusted triggers |
 
-Use this hardened read-only triage template (explicit least-privilege permissions, SHA-pinned actions, `persist-credentials: false`, environment-bound event data, and read-only policy mode):
+Use this hardened read-only triage template (explicit least-privilege permissions, SHA-pinned actions, `persist-credentials: false`, reading `$GITHUB_EVENT_PATH` directly instead of `${{ github.event.* }}` expressions, and read-only policy mode):
 
 ```yaml
 name: Safe AI Issue Triage
@@ -97,16 +97,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (read-only, no persisted token)
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9b6831 # v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9b6831
         with:
           persist-credentials: false
 
-      - name: Audit workflow YAML against CVE-2026-85259 rules
-        env:
-          ISSUE_TITLE: ${{ github.event.issue.title }}
+      - name: Read issue title safely from GITHUB_EVENT_PATH
         run: |
-          printf '%s\n' "$ISSUE_TITLE" | head -c 512 > /tmp/issue-title.txt
-          echo "Loaded sanitized title bytes: $(wc -c < /tmp/issue-title.txt)"
+          python3 -P -c '
+          import json, os, pathlib
+          event = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+          title = str((event.get("issue") or {}).get("title") or "")[:512]
+          pathlib.Path("/tmp/issue-title.txt").write_text(title + "\n", encoding="utf-8")
+          print("Loaded sanitized title bytes:", len(title.encode("utf-8")))
+          '
 ```
 
 ## Related

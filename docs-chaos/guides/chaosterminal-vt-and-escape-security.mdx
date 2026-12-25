@@ -84,7 +84,7 @@ function prompt {
 
 ## 3. Stacked agent panes, read-only co-viewing, and Attention Inbox
 
-- **1-line stacked agent panes (`SessionSummary.stackedHeader()`):** Summarizes active agent sessions (`STATE_NEEDS_INPUT`, `CRUSH`, `OPENCODE`, `CODEX`, `GEMINI`) in compact single-line headers so mobile operators switch between concurrent agent panes without horizontal overflow.
+- **1-line stacked agent panes (`SessionSummary.stackedHeader()`):** Emits a compact `title · badge` line (`NEEDS_INPUT`, `WORKING`, `EXIT <code>`, or idle state), while the detected agent kind (`CRUSH`, `OPENCODE`, `CODEX`, `GEMINI`) is exposed separately on `SessionSummary.agentKind()` so mobile operators switch between concurrent agent panes without horizontal overflow.
 - **Per-tab mobile/desktop co-viewing (`WsEnvelope.TYPE_SESSION_WATCH_STATE`):** Broadcasts active viewer presence per tab without forcing destructive terminal resizing across attached clients.
 - **Hashed read-only watcher tokens (`MohabMohie/chaos-hub`, migration `013`):** `POST /api/v1/watcher-tokens` creates one-time login tokens stored as SHA-256 digests in `watcher_login_tokens` with a database `CHECK (allow_stdin = FALSE)` constraint (requesting `allow_stdin: true` returns `HTTP 403`). Exchanging via `POST /api/v1/watcher-tokens/{token_id}/exchange` consumes the login token atomically and sets an `HttpOnly; Secure; Path=/` session cookie (`watcher_session_tokens`); `DELETE` cascades revocation to every active watcher session.
 - **Fleet Attention Inbox (`attention_inbox_events`):** Records `NEEDS_INPUT`, `OSC_133_COMMAND_FAILED`, and `SESSION_RESURRECT_SUSPENDED` events (`<= 280` chars, pre-truncation secret scan) via `POST /api/v1/attention-inbox`.

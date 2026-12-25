@@ -17,9 +17,9 @@
 
   <!-- Row 1 -->
   <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
-  <text x="52" y="122" class="lbl">1. Dual V1/V2 Plugin</text>
-  <text x="52" y="144" class="meta">.opencode/plugins/chaos-engine</text>
-  <text x="52" y="164" class="meta">export setup() + server()</text>
+  <text x="52" y="122" class="lbl">1. OpenCode Plugin Bridge</text>
+  <text x="52" y="144" class="meta">opencode_plugin_source()</text>
+  <text x="52" y="164" class="meta">Plugin.define({ id, setup(ctx) })</text>
   <text x="52" y="186" class="badge">Zero .opencode/package.json</text>
 
   <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>

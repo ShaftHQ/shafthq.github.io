@@ -29,9 +29,9 @@ The `[OPC-*]` integration runs **OpenCode** across both the V1 (`@opencode-ai/pl
   />
 </figure>
 
-## 1. Zero-dependency V1/V2 dual-export plugin
+## 1. Zero-dependency V1/V2 plugin surface
 
-ChaosEngine keeps `AGENTS.md` as the single thin instruction pointer and installs one plain-JavaScript directory plugin at `.opencode/plugins/chaos-engine/index.js` exporting both `setup(ctx)` and `server(input)`. There is no `.opencode/package.json` and no implicit `bun install` step.
+ChaosEngine keeps `AGENTS.md` as the single thin instruction pointer and generates the OpenCode guard plugin via `opencode_plugin_source()` (`harness/runtime/hook_surfaces.py`), emitting `import { Plugin } from '@opencode/plugin'; export default Plugin.define({ id: 'chaos-engine', async setup(ctx) { ... } });` with zero `.opencode/package.json` and zero implicit `bun install` step. (In the ChaosEngine source repo, the lightweight 6-line `.opencode/plugins/chaos-engine/index.js` exporting `setup(ctx)` and `server(input)` serves strictly as a V1/V2 compatibility shim without guard hooks.)
 
 - **Blocking hooks:** `ctx.tool.hook("execute.before")` and `ctx.shell.hook("create.before")` throw when ChaosEngine guards deny a call; `ctx.session.hook("prompt")` filters admitted text and `ctx.session.hook("compaction")` supplies the active ledger summary.
 - **Load-stamp order:** Run `python3 .chaos-engine/install.py doctor --project .`, then `python3 .chaos-engine/tool.py entry --full` to refresh the 40-minute `entry-stamp` (`LOAD_STAMP_MAX_AGE`) before calling `retrieve`, `resume`, or `checkpoint`. Because `process_exit2_honored` stays `false` in OpenCode, pair hooks with `tool.py pre-done --gate` and `tool.py delete-check`.
@@ -59,8 +59,7 @@ Configure Zed, JetBrains IDEs, or Neovim to launch `opencode acp` over stdio and
   "mcp": {
     "shaft-mcp": {
       "type": "local",
-      "command": ["shaft", "mcp", "--stdio"],
-      "enabled": true
+      "command": ["shaft-mcp"]
     }
   }
 }
