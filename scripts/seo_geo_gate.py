@@ -22,6 +22,10 @@ from pathlib import Path
 SITE_HOST = "docs.automatest.org"
 MANIFEST_SVG_DIRS = ("img/brand/", "img/mcp-clients/")
 INTERNAL_SKIP_PREFIXES = ("/assets/", "/api/", "/SHAFT_ENGINE/")
+GEO_REQUIRED_PATHS = ("/llms.txt", "/shaft/llms.txt", "/chaos/llms.txt", "/md/")
+LLMS_MANIFEST_FILES = ("llms.txt", "shaft/llms.txt", "chaos/llms.txt")
+MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 GPS_IFD_TAG = 0x8825
 SVG_UNSAFE_RE = re.compile(
     r"<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text/html",
@@ -54,6 +58,8 @@ class _HeadAndLinkParser(HTMLParser):
         self.html_dir = ""
         self.in_head = False
         self.svg_depth = 0
+        self.template_depth = 0
+        self.h1_count = 0
         self.in_title = False
         self.title_parts: list[str] = []
         self.in_jsonld = False
@@ -75,6 +81,10 @@ class _HeadAndLinkParser(HTMLParser):
             self.in_head = True
         elif t == "svg":
             self.svg_depth += 1
+        elif t == "template":
+            self.template_depth += 1
+        elif t == "h1" and self.svg_depth == 0 and self.template_depth == 0:
+            self.h1_count += 1
         elif t == "title" and self.in_head and self.svg_depth == 0:
             self.in_title = True
         elif t == "meta" and self.in_head and self.svg_depth == 0:
@@ -107,6 +117,8 @@ class _HeadAndLinkParser(HTMLParser):
             self.in_head = False
         elif t == "svg" and self.svg_depth > 0:
             self.svg_depth -= 1
+        elif t == "template" and self.template_depth > 0:
+            self.template_depth -= 1
         elif t == "title":
             self.in_title = False
         elif t == "script" and self.in_jsonld:
@@ -161,6 +173,135 @@ def _route_exists(build_dir: Path, route_path: str) -> bool:
 def _norm_route(route_path: str) -> str:
     clean = urllib.parse.unquote(route_path).split("?", 1)[0].split("#", 1)[0].rstrip("/")
     return clean or "/"
+
+
+def _robots_rule_matches(pattern: str, target: str) -> bool:
+    if not pattern:
+        return False
+    end_anchored = pattern.endswith("$")
+    core = pattern[:-1] if end_anchored else pattern
+    parts = [re.escape(part) for part in core.split("*")]
+    regex = "^" + ".*".join(parts) + ("$" if end_anchored else "")
+    return re.match(regex, target) is not None
+
+
+def _robots_group_disallows(rules: list[tuple[str, str]], target: str) -> bool:
+    best_len = -1
+    best_allow = True
+    for directive, pattern in rules:
+        if not pattern:
+            continue
+        if _robots_rule_matches(pattern, target):
+            plen = len(pattern)
+            if plen > best_len or (plen == best_len and directive == "allow"):
+                best_len = plen
+                best_allow = directive == "allow"
+    return best_len >= 0 and not best_allow
+
+
+def _parse_robots_groups(text: str) -> list[tuple[list[str], list[tuple[str, str]]]]:
+    groups: list[tuple[list[str], list[tuple[str, str]]]] = []
+    agents: list[str] = []
+    rules: list[tuple[str, str]] = []
+    seen_rule = False
+    for raw_line in text.splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        key, val = line.split(":", 1)
+        k = key.strip().lower()
+        v = val.strip()
+        if k == "user-agent":
+            if seen_rule:
+                groups.append((agents, rules))
+                agents = []
+                rules = []
+                seen_rule = False
+            if v:
+                agents.append(v)
+        elif k in ("allow", "disallow"):
+            if agents:
+                rules.append((k, v))
+                seen_rule = True
+    if agents:
+        groups.append((agents, rules))
+    return groups
+
+
+def audit_robots(root_dir: Path, label_prefix: str) -> list[Finding]:
+    robots_path = root_dir / "robots.txt"
+    file_ref = f"{label_prefix}/robots.txt"
+    if not robots_path.is_file():
+        return [Finding("seo/robots-missing", "error", file_ref, f"Missing {file_ref}.")]
+    text = robots_path.read_text(encoding="utf-8", errors="replace")
+    findings: list[Finding] = []
+    for agents, rules in _parse_robots_groups(text):
+        agent_label = ", ".join(agents)
+        for geo_path in GEO_REQUIRED_PATHS:
+            if _robots_group_disallows(rules, geo_path):
+                findings.append(
+                    Finding(
+                        "seo/robots-blocks-geo",
+                        "error",
+                        file_ref,
+                        f"robots.txt group ({agent_label}) disallows GEO path {geo_path}.",
+                    )
+                )
+    return findings
+
+
+def _extract_llms_internal_paths(markdown_text: str) -> list[str]:
+    paths: list[str] = []
+    seen: set[str] = set()
+    fence: tuple[str, int] | None = None
+    for line in markdown_text.splitlines():
+        m = FENCE_RE.match(line)
+        if m:
+            ch = m.group(1)[0]
+            length = len(m.group(1))
+            rest = m.group(2)
+            if fence is None:
+                if not (ch == "`" and "`" in rest):
+                    fence = (ch, length)
+                continue
+            if ch == fence[0] and length >= fence[1] and not rest.strip():
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        for match in MD_LINK_RE.finditer(line):
+            raw = match.group(1).strip()
+            if raw.startswith("/") and not raw.startswith("//"):
+                clean = raw.split("?", 1)[0].split("#", 1)[0]
+            else:
+                parsed = urllib.parse.urlsplit(raw)
+                if parsed.scheme not in ("http", "https") or parsed.hostname != SITE_HOST:
+                    continue
+                clean = parsed.path or "/"
+            if clean and clean not in seen:
+                seen.add(clean)
+                paths.append(clean)
+    return paths
+
+
+def audit_llms_routes(build_dir: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    for rel in LLMS_MANIFEST_FILES:
+        manifest = build_dir / rel
+        if not manifest.is_file():
+            continue
+        text = manifest.read_text(encoding="utf-8", errors="replace")
+        for route_path in _extract_llms_internal_paths(text):
+            if not _route_exists(build_dir, route_path):
+                findings.append(
+                    Finding(
+                        "seo/llms-dead-route",
+                        "error",
+                        f"build/{rel}",
+                        f"Dead internal route referenced in {rel}: {route_path}.",
+                    )
+                )
+    return findings
 
 
 def _load_sitemap_routes(build_dir: Path) -> set[str]:
@@ -315,6 +456,24 @@ def audit_build(build_dir: Path) -> list[Finding]:
             findings.append(Finding("seo/missing-title", "error", file_ref, f"{route} missing <title>."))
         if not parser.meta_desc:
             findings.append(Finding("seo/missing-description", "error", file_ref, f"{route} missing <meta name='description'>."))
+        is_h1_exempt = (
+            route == "/404"
+            or route == "/search"
+            or route.startswith("/search/")
+            or parser.is_noindex
+        )
+        if not is_h1_exempt:
+            if parser.h1_count == 0:
+                findings.append(Finding("seo/h1-missing", "error", file_ref, f"{route} missing <h1>."))
+            elif parser.h1_count > 1:
+                findings.append(
+                    Finding(
+                        "seo/h1-duplicate",
+                        "error",
+                        file_ref,
+                        f"{route} declares {parser.h1_count} <h1> elements (expected 1).",
+                    )
+                )
         if route in ("/search", "/404") and not parser.is_noindex:
             findings.append(Finding("seo/expected-noindex", "error", file_ref, f"{route} must emit robots noindex."))
         if parser.is_noindex and ({"index", "all"} & parser.robots_tokens):
@@ -345,6 +504,8 @@ def audit_build(build_dir: Path) -> list[Finding]:
                 continue
             if not _route_exists(build_dir, clean):
                 findings.append(Finding("seo/broken-internal-link", "error", file_ref, f"Broken internal link on {route}: {href}."))
+    findings.extend(audit_robots(build_dir, "build"))
+    findings.extend(audit_llms_routes(build_dir))
     return findings
 
 
@@ -413,6 +574,7 @@ def main() -> int:
         findings.append(Finding("seo/missing-build", "error", str(args.build), "Built site directory not found."))
     if args.static.is_dir():
         findings.extend(audit_media(args.static))
+        findings.extend(audit_robots(args.static, "static"))
 
     if args.sarif is not None:
         args.sarif.parent.mkdir(parents=True, exist_ok=True)

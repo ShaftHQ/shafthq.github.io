@@ -9,7 +9,15 @@ import { McpApplications } from '@site/src/components/DocSnippets';
 
 # `shaft-mcp` v2 tools reference
 
-`shaft-mcp` v2 exposes unified 6-surface tools over Model Context Protocol (`executionMode: "headed" | "headless"`). Legacy pre-v2 tool names (`playwright_*` and `natural_act`) are removed.
+`shaft-mcp` v2 exposes **218 unified 6-surface MCP tools** (`214` domain tools across 23 services + `4` lazy gateway tools) paired with **32 `shaft-cli` commands** over Model Context Protocol (`executionMode: "headed" | "headless"`). Legacy pre-v2 tool names (`playwright_*` and `natural_act`) are removed.
+
+## Advertisement tiers (`SHAFT_MCP_TOOLSETS`)
+
+| Mode | Selector | Advertised Count | Notes |
+| :--- | :--- | :--- | :--- |
+| Default lazy gateway | `SHAFT_MCP_TOOLSETS=gateway` (or unset) | `4` (`< 2 KB` payload) | Discover and invoke all 214 domain tools via `shaft_find_tools`, `shaft_describe_tool`, and `shaft_call_tool` |
+| Domain preset | `SHAFT_MCP_TOOLSETS=web\|mobile\|api-db\|desktop\|cli-file\|triage\|authoring\|config` | Scoped subset | Exposes only selected service groups |
+| Full domain catalog | `SHAFT_MCP_TOOLSETS=all` | `214` domain tools | Full direct tool bindings (planned `core12` / `SHAFT_MCP_FULL=1` / `SHAFT_MCP_READ_ONLY=1` extensions tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612)) |
 
 ## Core tool families
 
@@ -33,6 +41,8 @@ For manual JSON configuration details, see [MCP setup details](/shaft/agentic/mc
 
 ## Related
 
+- [Connect shaft-mcp](/shaft/agentic/mcp)
 - [SHAFT CLI v2 reference](/shaft/reference/cli-commands)
+- [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
 - [MCP and CLI agent playbooks](/shaft/agents/mcp-and-cli-playbooks)
 - [Single-page AI agent contract](/shaft/agents/)

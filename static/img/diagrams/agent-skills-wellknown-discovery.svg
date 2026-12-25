@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="880" height="260" role="img" aria-labelledby="vsk-title vsk-desc">
+  <title id="vsk-title">Automatest Well-Known Agent Skills Discovery &amp; Lockfile v2 Architecture</title>
+  <desc id="vsk-desc">Shows zero-telemetry discovery from docs.automatest.org/.well-known/agent-skills/index.json and Git 40-hex commit pins into skills-lock.json v2 across ChaosEngine, SHAFT, and ChaosControl.</desc>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --stroke: #38bdf8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --fg: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --stroke: #0284c7;
+        --accent: #15803d;
+        --warn: #b45309;
+        --fg: #0f172a;
+        --muted: #334155;
+      }
+    }
+    .bg { fill: var(--bg); }
+    .box { fill: var(--card); stroke: var(--stroke); stroke-width: 2; rx: 10; }
+    .gate { fill: var(--card); stroke: var(--accent); stroke-width: 2.2; rx: 10; }
+    .title { fill: var(--fg); font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sub { fill: var(--muted); font: 400 12px system-ui, -apple-system, sans-serif; }
+    .badge { fill: var(--warn); font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .flow { stroke: var(--stroke); stroke-width: 2; fill: none; stroke-dasharray: 6 4; animation: pulse 2.4s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .flow { animation: none; stroke-dasharray: none; }
+    }
+    @keyframes pulse { to { stroke-dashoffset: -20; } }
+  </style>
+  <rect class="bg" x="0" y="0" width="880" height="260" rx="12"/>
+  <rect class="box" x="24" y="36" width="248" height="188"/>
+  <text class="title" x="40" y="66">1. Discovery Origins</text>
+  <text class="sub" x="40" y="94">docs.automatest.org</text>
+  <text class="sub" x="40" y="114">/.well-known/agent-skills/index.json</text>
+  <text class="sub" x="40" y="142">SHAFT Installer &amp; Marketplace</text>
+  <text class="sub" x="40" y="162">.claude-plugin/marketplace.json</text>
+  <text class="badge" x="40" y="198">discovery/0.2.0 (&lt; 1 MiB)</text>
+
+  <rect class="gate" x="316" y="36" width="248" height="188"/>
+  <text class="title" x="332" y="66">2. Zero-Telemetry Gate</text>
+  <text class="sub" x="332" y="94">40-hex Git SHA + cooldown gate</text>
+  <text class="sub" x="332" y="116">skills-lock.json v2 computedHash</text>
+  <text class="sub" x="332" y="138">CRLF-&gt;LF + UTF-8 byte sort</text>
+  <text class="sub" x="332" y="160">Local AST &amp; SkillSpector lint</text>
+  <text class="badge" x="332" y="198">DO_NOT_TRACK=1 (Audit stays ON)</text>
+
+  <rect class="box" x="608" y="36" width="248" height="188"/>
+  <text class="title" x="624" y="66">3. Runtime Enforcers</text>
+  <text class="sub" x="624" y="94">ChaosEngine (+0 B L1 = 7,086 B)</text>
+  <text class="sub" x="624" y="118">tool.py skill find | lock --verify</text>
+  <text class="sub" x="624" y="142">ChaosControl v4.1 Attestor</text>
+  <text class="sub" x="624" y="164">ChaosCut Single-Router Guard</text>
+  <text class="badge" x="624" y="198">MAX_APPROVALS = 1</text>
+
+  <path class="flow" d="M 272 130 L 316 130"/>
+  <path class="flow" d="M 564 130 L 608 130"/>
+</svg>

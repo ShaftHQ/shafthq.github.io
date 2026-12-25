@@ -9,7 +9,7 @@ import { DoctorCommand, SkillsInstallerCommands } from '@site/src/components/Doc
 
 # `shaft-cli` v2 command reference
 
-Use `--stateless` on supported in-process subcommands (`api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools`, `project init-ci`) for `< 300 ms` AppCDS execution without booting a child MCP JVM, `--stdio-ok` for one-shot MCP-backed commands (`doctor`, `healer`), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner.
+Use `--stateless` on supported in-process subcommands (`api`, `db`, `file`, `terminal`, `properties`, `visual`, `tools`, `project init-ci`) for `< 300 ms` AppCDS execution without booting a child MCP JVM, `--stdio-ok` for one-shot MCP-backed commands (`doctor`, `healer`), `--session <name>` for multi-step interactive browser and mobile work, or `shaft-cli dashboard` for the local execution web UI and headless schedule runner. `shaft-cli` indexes **32 top-level commands** in `command-index.json` alongside **218 `shaft-mcp` tools** (`--json-brief` compact receipts and offline review handoff are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612)).
 
 ## Command modes
 

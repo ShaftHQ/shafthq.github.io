@@ -172,6 +172,14 @@ Keep `shaft.flakeProfiler.failOnSevereFlakeRisk=false` while establishing a
 baseline. Turn it on only after the suite has known thresholds for slow,
 wait-heavy, stale, healed, or failing actions.
 
+## Verification-Driven Coding (VDC) receipts and visual evidence review
+
+Across the Automatest reporting and desktop capture loop, post-condition checks follow the **3-state VDC contract** (`measured` | `not_measured` | `unverified`) bound to an `O_NOFOLLOW` `{size}:{mtime_ns}` `output_identity` fingerprint (shipped in ChaosEngine `harness/runtime/vdc_verifier.py` and ChaosControl `core/receipt_journal.py` + `desktop.capture_look`):
+
+- Any `not_measured` or mismatched `output_identity` fails closed (`ok: false`, `attribution: "unresolved"`), blocking blind retries on stale artifacts.
+- `3x2` / `4x3` `1280px` `look` contact sheets compress long video recordings into a single low-token visual review image for AI triage.
+- Planned SHAFT-native `FailureVideoEvidencePostProcessor` (`shaft.video.evidencePostProcess.enabled=true`), failure-window smart cuts, `vdc-evidence.json`, and the offline `evidence-review.html` mark-and-copy page (`C1..Cn` / `F1..Fn` **"Copy Agent Fix Instruction"**) are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612).
+
 ## Related
 
 - [What's new: evidence](/shaft/features/whats-new/evidence)

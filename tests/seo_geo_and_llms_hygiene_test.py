@@ -108,6 +108,94 @@ class SeoGeoGateTest(unittest.TestCase):
         self.assertEqual(seo_geo_gate.escape_gha_data("a%b\r\nc"), "a%25b%0D%0Ac")
         self.assertEqual(seo_geo_gate.escape_gha_prop("a:b,c"), "a%3Ab%2Cc")
 
+    def test_h1_missing_duplicate_and_exemptions(self) -> None:
+        # assert-justified: literal HTML fixtures for H1 SEO check
+        def _page(body: str, extra_head: str = "") -> str:
+            return (
+                "<!doctype html><html lang='en'><head>"
+                "<title>T</title><meta name='description' content='d'>"
+                f"{extra_head}</head><body>{body}</body></html>"
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Path(tmp)
+            (b / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /assets/\n", encoding="utf-8")
+            (b / "index.html").write_text(_page("<h1>Home</h1><template><h1>Ignored</h1></template>"), encoding="utf-8")
+            (b / "no-h1").mkdir()
+            (b / "no-h1" / "index.html").write_text(_page("<p>Missing heading</p>"), encoding="utf-8")
+            (b / "dup-h1").mkdir()
+            (b / "dup-h1" / "index.html").write_text(_page("<h1>One</h1><h1>Two</h1>"), encoding="utf-8")
+            # Exempt pages: 404, search, noindex, redirect stub
+            (b / "404.html").write_text(_page("<p>Not found</p>", '<meta name="robots" content="noindex">'), encoding="utf-8")
+            (b / "search").mkdir()
+            (b / "search" / "index.html").write_text(_page("<p>Search</p>", '<meta name="robots" content="noindex">'), encoding="utf-8")
+            (b / "private").mkdir()
+            (b / "private" / "index.html").write_text(_page("<p>Noindex</p>", '<meta name="robots" content="noindex">'), encoding="utf-8")
+            (b / "redir").mkdir()
+            (b / "redir" / "index.html").write_text('<html><head><meta http-equiv="refresh" content="0; url=/"></head></html>', encoding="utf-8")
+
+            findings = seo_geo_gate.audit_build(b)
+            h1_findings = [(f.rule_id, f.file) for f in findings if f.rule_id.startswith("seo/h1-")]
+            self.assertEqual(
+                h1_findings,
+                [
+                    ("seo/h1-duplicate", "build/dup-h1/index.html"),
+                    ("seo/h1-missing", "build/no-h1/index.html"),
+                ],
+            )
+
+    def test_robots_missing_and_blocks_geo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing = seo_geo_gate.audit_robots(root, "static")
+            self.assertEqual([f.rule_id for f in missing], ["seo/robots-missing"])
+
+            (root / "robots.txt").write_text(
+                "User-agent: *\nAllow: /\nDisallow: /assets/\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(seo_geo_gate.audit_robots(root, "static"), [])
+
+            (root / "robots.txt").write_text(
+                "User-agent: *\nAllow: /\nDisallow: /md/\n\nUser-agent: GPTBot\nDisallow: /llms.txt\nDisallow: /shaft/llms.txt\nDisallow: /chaos/llms.txt\n",
+                encoding="utf-8",
+            )
+            blocked = seo_geo_gate.audit_robots(root, "static")
+            self.assertEqual(len(blocked), 4)
+            self.assertTrue(all(f.rule_id == "seo/robots-blocks-geo" for f in blocked))
+
+    def test_llms_dead_route_detection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            b = Path(tmp)
+            (b / "md" / "chaos").mkdir(parents=True)
+            (b / "md" / "chaos" / "index.md").write_text("# Chaos\n", encoding="utf-8")
+            (b / "shaft").mkdir()
+            (b / "chaos").mkdir()
+            (b / "llms.txt").write_text(
+                "# Hub\n"
+                "- [Ok](https://docs.automatest.org/md/chaos/index.md)\n"
+                "- [Dead](https://docs.automatest.org/md/chaos/missing.md)\n"
+                "- [Ext](https://example.com/nope)\n"
+                "```md\n- [Fenced](https://docs.automatest.org/md/ignored.md)\n```\n",
+                encoding="utf-8",
+            )
+            (b / "shaft" / "llms.txt").write_text(
+                "# SHAFT\n- [DeadShaft](/shaft/nonexistent)\n",
+                encoding="utf-8",
+            )
+            (b / "chaos" / "llms.txt").write_text(
+                "# Chaos\n- [Live](/md/chaos/index.md#anchor)\n",
+                encoding="utf-8",
+            )
+            findings = seo_geo_gate.audit_llms_routes(b)
+            self.assertEqual(
+                [(f.rule_id, f.file) for f in findings],
+                [
+                    ("seo/llms-dead-route", "build/llms.txt"),
+                    ("seo/llms-dead-route", "build/shaft/llms.txt"),
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

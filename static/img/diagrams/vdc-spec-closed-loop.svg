@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-labelledby="vdc-title vdc-desc">
+  <title id="vdc-title">SPEC v2 Zero-Drift Contract and VDC 3-State Closed-Loop Architecture</title>
+  <desc id="vdc-desc">Closed loop from argparse and @McpTool parsers through SPEC v2 contracts, zero-shell sandboxed execution, independent O_NOFOLLOW S:M output_identity probes, 3-state VDC receipts, and look contact-sheet review.</desc>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --fg: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --fg: #0f172a;
+        --muted: #334155;
+        --accent: #0284c7;
+        --ok: #15803d;
+        --warn: #b45309;
+        --border: #cbd5e1;
+      }
+    }
+    .bg { fill: var(--bg); }
+    .box { fill: var(--card); stroke: var(--accent); stroke-width: 1.8; rx: 10; }
+    .gate { fill: var(--card); stroke: var(--ok); stroke-width: 2; rx: 10; }
+    .review { fill: var(--card); stroke: var(--warn); stroke-width: 1.8; rx: 10; }
+    .h { fill: var(--fg); font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .b { fill: var(--muted); font: 400 11.5px system-ui, -apple-system, sans-serif; }
+    .c { fill: var(--accent); font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .arr { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .ret { stroke: var(--warn); stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
+    .foot { fill: var(--card); stroke: var(--border); stroke-width: 1.2; rx: 8; }
+  </style>
+  <rect class="bg" x="0" y="0" width="960" height="320" rx="14"/>
+  <text class="h" x="28" y="34">SPEC v2 Zero-Drift Contract &amp; Verification-Driven Coding (VDC) Closed Loop</text>
+
+  <rect class="box" x="28" y="54" width="204" height="170"/>
+  <text class="h" x="42" y="80">1. Parser &amp; SPEC v2</text>
+  <text class="b" x="42" y="104">argparse / @McpTool</text>
+  <text class="b" x="42" y="124">tool.py contract --check</text>
+  <text class="b" x="42" y="144">218 MCP / 32 CLI index</text>
+  <text class="b" x="42" y="164">gateway &lt;2 KB default</text>
+  <text class="c" x="42" y="204">zero schema drift</text>
+
+  <rect class="box" x="262" y="54" width="204" height="170"/>
+  <text class="h" x="276" y="80">2. Zero-Shell Exec</text>
+  <text class="b" x="276" y="104">shell=False confinement</text>
+  <text class="b" x="276" y="124">-protocol_whitelist file</text>
+  <text class="b" x="276" y="144">safe_fs (st_dev, st_ino)</text>
+  <text class="b" x="276" y="164">MAX_APPROVALS = 1</text>
+  <text class="c" x="276" y="204">output_is_input guard</text>
+
+  <rect class="gate" x="496" y="54" width="204" height="170"/>
+  <text class="h" x="510" y="80">3. Probe &amp; VDC Gate</text>
+  <text class="b" x="510" y="104">O_NOFOLLOW S:M id</text>
+  <text class="b" x="510" y="124">sha256_head_tail pin</text>
+  <text class="b" x="510" y="144">measured | not_measured</text>
+  <text class="b" x="510" y="164">| unverified (fail-closed)</text>
+  <text class="c" x="510" y="204">attribution=unresolved</text>
+
+  <rect class="review" x="730" y="54" width="202" height="170"/>
+  <text class="h" x="744" y="80">4. Look &amp; Review</text>
+  <text class="b" x="744" y="104">desktop.capture_look</text>
+  <text class="b" x="744" y="124">3x2 / 4x3 1280px sheet</text>
+  <text class="b" x="744" y="144">ChaosEnvelope v3 id</text>
+  <text class="b" x="744" y="164">Offline review handoff</text>
+  <text class="c" x="744" y="204">no blind retries</text>
+
+  <path class="arr" d="M 232 138 L 262 138"/>
+  <path class="arr" d="M 466 138 L 496 138"/>
+  <path class="arr" d="M 700 138 L 730 138"/>
+  <path class="ret" d="M 831 224 L 831 244 L 130 244 L 130 224"/>
+
+  <rect class="foot" x="28" y="262" width="904" height="38"/>
+  <text class="b" x="480" y="286" text-anchor="middle">ChaosEngine vdc_verifier.py + spec_contract.py  |  ChaosControl capture_evidence.py + receipt_journal.py  |  SHAFT 218-tool MCP &amp; 32-cmd CLI</text>
+</svg>
