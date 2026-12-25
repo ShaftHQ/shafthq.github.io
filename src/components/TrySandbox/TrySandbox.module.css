@@ -1,0 +1,243 @@
+.shell {
+  max-width: 1100px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 2rem 1rem 3.5rem;
+  color: var(--b-fg);
+  overflow-x: clip;
+}
+
+.shell :is(p, li) a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.shell :is(p, li) code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.hero {
+  background: var(--b-surf);
+  border: 1px solid var(--b-line);
+  border-inline-start: 4px solid var(--b-accent);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.brandRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.brandPlate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid var(--b-line);
+  border-radius: 8px;
+  padding: 0.35rem;
+  flex-shrink: 0;
+}
+
+.eyebrow {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--b-muted);
+}
+
+.lead {
+  color: var(--b-muted);
+  max-width: 72ch;
+  margin: 0.5rem 0 0;
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel {
+  background: var(--b-surf);
+  border: 1px solid var(--b-line);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.panelTitle {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  color: var(--b-fg);
+}
+
+.panelSub {
+  margin: 0 0 0.9rem;
+  color: var(--b-muted);
+  font-size: 0.92rem;
+}
+
+.pillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.choiceBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 9px;
+  border: 1px solid var(--b-line);
+  background: transparent;
+  color: var(--b-fg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.choiceBtnActive {
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  border-color: var(--b-accent);
+}
+
+.codeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.55rem 1rem;
+  border-radius: 9px;
+  border: 1px solid var(--b-accent);
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.commandBlock {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--b-line);
+  background: var(--ifm-background-color);
+  color: var(--b-fg);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.liveStatus {
+  margin: 0.65rem 0 0;
+  min-height: 1.4rem;
+  font-size: 0.88rem;
+  color: var(--b-muted);
+}
+
+.guardBox {
+  border: 1px solid var(--b-line);
+  border-inline-start: 4px solid #005596;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--b-muted);
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.stepCard {
+  background: var(--b-surf);
+  border: 1px solid var(--b-line);
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stepNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.55rem 1rem;
+  border-radius: 9px;
+  border: 1px solid var(--b-line);
+  background: var(--b-surf);
+  color: var(--b-fg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  border-color: var(--b-accent);
+  color: var(--b-fg);
+  text-decoration: none;
+}
+
+@media (max-width: 820px) {
+  .controlsGrid,
+  .stepGrid {
+    grid-template-columns: 1fr;
+  }
+}

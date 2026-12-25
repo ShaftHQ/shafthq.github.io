@@ -13,6 +13,29 @@ import { pathToFileURL } from 'node:url';
 
 const DEFAULT_THEME_STORAGE_KEY = 'theme';
 
+// Accept Infima default body colors as well as Caliber v2.0 (ChaosEngine and SHAFT) token colors from src/css/tokens.css.
+export const SETTLED_THEME_COLORS = Object.freeze({
+  light: Object.freeze(['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)']),
+  dark: Object.freeze(['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)']),
+});
+
+export const OPPOSITE_THEME_COLORS = Object.freeze({
+  light: Object.freeze([
+    'rgb(227, 227, 227)',
+    'rgb(242, 247, 255)',
+    'rgb(245, 253, 255)',
+    'rgb(185, 220, 229)',
+    'rgb(203, 213, 225)',
+  ]),
+  dark: Object.freeze([
+    'rgb(28, 30, 33)',
+    'rgb(15, 23, 42)',
+    'rgb(16, 42, 49)',
+    'rgb(44, 76, 85)',
+    'rgb(58, 69, 86)',
+  ]),
+});
+
 const DIRECT_LOCAL_STORAGE_THEME_KEY_REGEX =
   /(?:(?:\b(?:window|globalThis|self)\s*(?:(?:\?\.|\.)\s*localStorage\b|(?:\?\.\s*)?\[\s*(['"])localStorage\1\s*\]))|(?<![.\w$])localStorage\b)\s*(?:(?:\?\.|\.)\s*(?:getItem|setItem)\b|(?:\?\.\s*)?\[\s*(['"])(?:getItem|setItem)\2\s*\])\s*\(\s*(['"])(theme(?:-[A-Za-z0-9_.:-]+)?)\3(?=\s*[,)])/g;
 
@@ -250,8 +273,8 @@ if (isDirectRun) {
     : { checkedFiles: [], checkedLinks: 0, brokenLinks: [], ok: true };
 
   const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
-  // Mermaid renders SVG diagrams whose internal markup the site does not control.
-  const excluded = ['.docusaurus-mermaid-container'];
+  // Mermaid renders SVG diagrams (and temporary Mermaid 12 offscreen render nodes) whose internal markup the site does not control.
+  const excluded = ['.docusaurus-mermaid-container', 'svg[id^="mermaid-svg-"]', 'div[id^="dmermaid-svg-"]'];
   const skipPath = (p) =>
     p.startsWith('/docs/archive') ||
     p.startsWith('/shaft/archive') ||
@@ -325,16 +348,6 @@ if (isDirectRun) {
     }
   };
 
-  // Accept Infima default body colors as well as Quantum Mandate (ChaosEngine) and Atlantic Evidence (SHAFT) token colors.
-  const settledThemeColors = {
-    light: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)'],
-    dark: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)'],
-  };
-  const oppositeThemeColors = {
-    light: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(184, 199, 220)'],
-    dark: ['rgb(28, 30, 33)', 'rgb(16, 20, 28)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
-  };
-
   const safeErrorKey = (raw) => {
     try {
       return safeReportKey(raw);
@@ -360,8 +373,8 @@ if (isDirectRun) {
         ),
       {
         expected: theme,
-        expectedColors: settledThemeColors[theme],
-        oppositeColors: oppositeThemeColors[theme],
+        expectedColors: SETTLED_THEME_COLORS[theme],
+        oppositeColors: OPPOSITE_THEME_COLORS[theme],
       },
       { timeout },
     );

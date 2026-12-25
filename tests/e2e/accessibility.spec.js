@@ -330,7 +330,6 @@ for (const theme of ['light', 'dark']) {
 }
 
 // Expanded 390x844 mobile touch-target, horizontal-overflow, and WCAG 2.2 AA matrix.
-// #1326 follow-up routes to append when those pages land: '/maturity-assessment', '/try', '/benchmarks'.
 const MOBILE_TOUCH_AUDIT_ROUTES = [
   '/',
   '/chaos/install/quickstart',
@@ -338,6 +337,9 @@ const MOBILE_TOUCH_AUDIT_ROUTES = [
   '/project-generator',
   '/entity',
   '/entity/chaos-engine',
+  '/maturity-assessment',
+  '/try',
+  '/benchmarks',
 ];
 
 test.describe('mobile 390x844 touch-target, overflow, and WCAG 2.2 AA matrix', () => {

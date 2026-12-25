@@ -101,6 +101,59 @@ const CURATED_CHAOS_ROUTES = [
 
 const SHARED_SHAFT_ROUTES = ['/shaft/journeys/ci', '/shaft/features/whats-new'];
 
+export const INTERACTIVE_PORTAL_PAGES = Object.freeze([
+  Object.freeze({
+    route: '/maturity-assessment',
+    title: 'Human-to-Leviathan QA Maturity & ROI Diagnostic',
+    description:
+      'Client-side 5-dimension QA maturity assessment, transparent ROI capacity calculator, and downloadable executive action plan.',
+    htmlUrl: `${SITE_URL}/maturity-assessment`,
+    mdRel: 'maturity-assessment.md',
+    mdUrl: `${SITE_URL}/md/maturity-assessment.md`,
+    body: [
+      'Client-side interactive assessment scoring engineering organizations across five dimensions:',
+      '1. Test Architecture & Flake Resilience',
+      '2. Surface Coverage',
+      '3. Execution Velocity & CI Economics',
+      '4. Agentic Autonomy',
+      '5. Zero-Trust Governance & FinOps',
+      '',
+      'Computes stages from 1. Human through 5. Leviathan, illustrative capacity recovery, and a downloadable Markdown or print-ready action plan with zero server-side PII.',
+    ].join('\n'),
+    headings: [],
+  }),
+  Object.freeze({
+    route: '/try',
+    title: 'Try Automatest in 3 Minutes (Interactive Sandbox)',
+    description:
+      'OS and stack quickstart generator for Automatest Demo Shop, SHAFT Engine, ChaosEngine, and loopback ChaosHub evaluation compose.',
+    htmlUrl: `${SITE_URL}/try`,
+    mdRel: 'try.md',
+    mdUrl: `${SITE_URL}/md/try.md`,
+    body: [
+      'Generates verified local evaluation commands across Linux/macOS, Windows PowerShell, and Docker/Codespaces for:',
+      '- Automatest Demo Shop (Java 25 SUT) + headless SHAFT Maven execution',
+      '- ChaosEngine 10-host portable SDLC harness installation and status check',
+      '- ChaosHub loopback-only docker-compose.eval.yml evaluation sandbox (CHAOS_DEV_EVAL=1)',
+    ].join('\n'),
+    headings: [],
+  }),
+  Object.freeze({
+    route: '/benchmarks',
+    title: 'AutomatestBench Results & Schema Explorer',
+    description:
+      'Interactive explorer for automatest.bench.results/v1 schema, ABC-CBA trial matrix, and deterministic D1-D6 mutation profiles.',
+    htmlUrl: `${SITE_URL}/benchmarks`,
+    mdRel: 'benchmarks.md',
+    mdUrl: `${SITE_URL}/md/benchmarks.md`,
+    body: [
+      'Interactive explorer grounded in benchmarks/automatest-bench/schema/benchmark-results-v1.json.',
+      'Currently renders a synthetic schema preview with fail-closed status INCONCLUSIVE while live measured runs from AutomatestHQ/shaft#8511 are pending publication.',
+    ].join('\n'),
+    headings: [],
+  }),
+]);
+
 function toLf(text) {
   return String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 }
@@ -345,6 +398,7 @@ export function generateHubLlmsTxt(corpora = {}) {
     controlDocs = [],
     terminalDocs = [],
     cutDocs = [],
+    interactivePages = INTERACTIVE_PORTAL_PAGES,
   } = corpora;
 
   const lines = [
@@ -406,6 +460,18 @@ export function generateHubLlmsTxt(corpora = {}) {
   if (sharedDocs.length) {
     lines.push('', '## Shared Guides, CI & Releases', '');
     for (const doc of sharedDocs) lines.push(formatHubBullet(doc));
+  }
+
+  const interactiveDocs = [];
+  for (const page of interactivePages) {
+    const key = normalizeUrl(page.mdUrl);
+    if (seenUrls.has(key)) continue;
+    seenUrls.add(key);
+    interactiveDocs.push(page);
+  }
+  if (interactiveDocs.length) {
+    lines.push('', '## Interactive Tools & Benchmarks', '');
+    for (const page of interactiveDocs) lines.push(formatHubBullet(page));
   }
 
   return `${lines.join('\n')}\n`;
@@ -620,6 +686,7 @@ export function validateUrlsAndAnchors(contentsByName, docs) {
     `${SITE_URL}/chaos/llms-full.txt`,
     `${SITE_URL}/shaft/llms.txt`,
     `${SITE_URL}/shaft/llms-full.txt`,
+    ...INTERACTIVE_PORTAL_PAGES.flatMap((page) => [page.htmlUrl, page.mdUrl]),
   ].map(normalizeUrl));
   const anchorsByHtmlUrl = new Map();
   for (const doc of docs) {
@@ -689,7 +756,7 @@ export function buildArtifacts(rootDir = REPO_ROOT) {
   const shaftSummary = 'Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (AutomatestHQ/shaft).';
 
   const allDocs = [...chaosDocs, ...shaftDocs, ...maintainerDocs];
-  const mapDocs = [...chaosDocs, ...shaftDocs];
+  const mapDocs = [...chaosDocs, ...shaftDocs, ...INTERACTIVE_PORTAL_PAGES];
   const companions = classifyCompanionDocs(chaosDocs);
 
   const artifacts = {
@@ -701,6 +768,7 @@ export function buildArtifacts(rootDir = REPO_ROOT) {
         controlDocs: companions.control,
         terminalDocs: companions.terminal,
         cutDocs: companions.cut,
+        interactivePages: INTERACTIVE_PORTAL_PAGES,
       }),
     ),
     'chaos/llms.txt': renderProductLlmsTxt('ChaosEngine Documentation', chaosSummary, chaosDocs),
@@ -712,7 +780,7 @@ export function buildArtifacts(rootDir = REPO_ROOT) {
   };
 
   const mdMirrors = [];
-  for (const doc of allDocs) {
+  for (const doc of [...allDocs, ...INTERACTIVE_PORTAL_PAGES]) {
     const mirror = toLf([`# ${doc.title}`, '', doc.description, '', `Canonical HTML: ${doc.htmlUrl}`, `Hub Index: ${SITE_URL}/llms.txt`, '', doc.body.trim(), ''].join('\n'));
     mdMirrors.push({ rel: doc.mdRel, content: mirror });
     if (doc.aliasRel) mdMirrors.push({ rel: doc.aliasRel, content: mirror });

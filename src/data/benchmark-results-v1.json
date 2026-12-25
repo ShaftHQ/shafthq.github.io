@@ -1,0 +1,133 @@
+{
+  "schema": "automatest.bench.results/v1",
+  "status": "INCONCLUSIVE",
+  "measured": false,
+  "datasetKind": "synthetic-schema-fixture",
+  "trackingIssue": "https://github.com/AutomatestHQ/shaft/issues/8511",
+  "sourceSchema": "benchmarks/automatest-bench/schema/benchmark-results-v1.json",
+  "notice": "Synthetic schema preview fixture. Live measured runs from AutomatestBench (AutomatestHQ/shaft#8511) are pending publication; status stays INCONCLUSIVE and no performance claim is asserted.",
+  "methodology": {
+    "scheduler": "Counterbalanced ABC-CBA rotation (benchmarks/automatest-bench/scheduler/abc_cba.py)",
+    "inconclusiveRule": "Fail-closed INCONCLUSIVE when contender confidence spans overlap (benchmarks/automatest-bench/scheduler/inconclusive.py)",
+    "profilerGate": "Optional JDK 25 async-profiler v4.6 allocation gate (benchmarks/automatest-bench/profiler/async_profiler_gate.py)",
+    "sut": "Automatest Demo Shop (automatest-shop-demo v1.1.0+ deterministic mutation profiles D1-D5 and negative oracle D6)"
+  },
+  "profiles": [
+    {
+      "id": "D1",
+      "name": "d1-id-rename",
+      "description": "Post-boot id and name rename with seed-derived suffix and updated label[for] bindings."
+    },
+    {
+      "id": "D2",
+      "name": "d2-testid-drift",
+      "description": "Post-boot data-testid attribute drift using deterministic seed-derived suffixes."
+    },
+    {
+      "id": "D3",
+      "name": "d3-class-layout-wrap",
+      "description": "Additional wrapper divs and class renames (.cart-item to .basket-line, .order-row to .history-entry)."
+    },
+    {
+      "id": "D4",
+      "name": "d4-copy-label-shift",
+      "description": "Deterministic visible label, button copy, and input placeholder shifts."
+    },
+    {
+      "id": "D5",
+      "name": "d5-combined-delayed-hydration",
+      "description": "Combined D1-D4 mutations plus seed-bounded hydration delay (120-300 ms) and sticky-header offset."
+    },
+    {
+      "id": "D6",
+      "name": "d6-checkout-total-bug",
+      "description": "Composable negative oracle where placeOrder drops one unit of the first cart item price."
+    }
+  ],
+  "contenders": [
+    {
+      "id": "shaft",
+      "name": "SHAFT",
+      "category": "Java 25 + ActCache + ARIA/OculiX",
+      "measuredStatus": "pending-run",
+      "syntheticPreview": {
+        "passRatePct": 0,
+        "medianSeconds": 0,
+        "ciHalfWidthSeconds": 0,
+        "tokensPerTask": 0
+      },
+      "profileReadiness": {
+        "D1": "schema-ready",
+        "D2": "schema-ready",
+        "D3": "schema-ready",
+        "D4": "schema-ready",
+        "D5": "schema-ready",
+        "D6": "schema-ready"
+      },
+      "notes": "Evaluates cached ARIA snapshot replay, deterministic healing, and Allure evidence capture once SH-W5 publishes signed runs."
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP",
+      "category": "Accessibility-tree MCP runner",
+      "measuredStatus": "pending-run",
+      "syntheticPreview": {
+        "passRatePct": 0,
+        "medianSeconds": 0,
+        "ciHalfWidthSeconds": 0,
+        "tokensPerTask": 0
+      },
+      "profileReadiness": {
+        "D1": "schema-ready",
+        "D2": "schema-ready",
+        "D3": "schema-ready",
+        "D4": "schema-ready",
+        "D5": "schema-ready",
+        "D6": "schema-ready"
+      },
+      "notes": "Baseline MCP browser runner scheduled in counterbalanced ABC-CBA trials."
+    },
+    {
+      "id": "browser-use",
+      "name": "Browser-Use",
+      "category": "DOM + agent loop runner",
+      "measuredStatus": "pending-run",
+      "syntheticPreview": {
+        "passRatePct": 0,
+        "medianSeconds": 0,
+        "ciHalfWidthSeconds": 0,
+        "tokensPerTask": 0
+      },
+      "profileReadiness": {
+        "D1": "schema-ready",
+        "D2": "schema-ready",
+        "D3": "schema-ready",
+        "D4": "schema-ready",
+        "D5": "schema-ready",
+        "D6": "schema-ready"
+      },
+      "notes": "Agent-driven browser baseline evaluated on identical seeded D1-D6 mutations."
+    },
+    {
+      "id": "raw-vlm",
+      "name": "raw VLM",
+      "category": "Screenshot-only vision loop",
+      "measuredStatus": "pending-run",
+      "syntheticPreview": {
+        "passRatePct": 0,
+        "medianSeconds": 0,
+        "ciHalfWidthSeconds": 0,
+        "tokensPerTask": 0
+      },
+      "profileReadiness": {
+        "D1": "schema-ready",
+        "D2": "schema-ready",
+        "D3": "schema-ready",
+        "D4": "schema-ready",
+        "D5": "schema-ready",
+        "D6": "schema-ready"
+      },
+      "notes": "Vision-only baseline measuring token cost and failure detection without structured DOM snapshots."
+    }
+  ]
+}
