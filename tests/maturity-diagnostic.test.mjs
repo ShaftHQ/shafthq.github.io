@@ -103,7 +103,30 @@ test('boundary inputs, NaN, Infinity, and negatives sanitize cleanly with zero N
 
   assert.equal(formatUsd(Number.NaN), '$0');
   assert.equal(formatUsd(-500), '$0');
+  assert.equal(formatUsd(-0), '$0');
+  assert.equal(formatUsd(-0.1), '$0');
   assert.equal(formatUsd(123456), '$123,456');
+
+  // Empty, null, and boolean inputs must fall back to defaults instead of coercing to 0/1.
+  assert.deepEqual(
+    sanitizeScores({
+      architecture: null,
+      coverage: '',
+      velocity: false,
+      autonomy: true,
+      governance: undefined,
+    }),
+    DEFAULT_SCORES,
+  );
+  assert.deepEqual(
+    sanitizeRoiInputs({
+      engineers: null,
+      runsPerWeek: '',
+      minutesPerRun: false,
+      hourlyRateUsd: true,
+    }),
+    DEFAULT_ROI_INPUTS,
+  );
 });
 
 test('priorities rank lowest-scoring dimensions first and markdown export is structured and clean', () => {
@@ -207,6 +230,17 @@ test('DOC-W3 route-split pages, AutomatestBench fixture, llms registration, and 
       assert.equal(lower.includes(token), false, `Forbidden legacy token in ${rel}`);
     }
   }
+
+  // Verify TrySandbox quickstart commands stay aligned with live repos (DOC-1416-R1).
+  const trySrc = fs.readFileSync(path.join(ROOT, 'src/components/TrySandbox/TrySandbox.tsx'), 'utf8');
+  assert.equal(trySrc.includes('v1.0.0'), false, 'TrySandbox must use automatest-shop-demo v1.1.0 (D1-D6)');
+  assert.equal(trySrc.includes('127.0.0.1:18080/health'), false, 'TrySandbox must use --healthcheck, not 403ing /health');
+  assert.ok(trySrc.includes('v1.1.0/automatest-shop-demo.jar'));
+  assert.ok(trySrc.includes('Dockerfile.app'));
+  assert.ok(trySrc.includes('/app/chaoshub-server --healthcheck'));
+  assert.ok(trySrc.includes('--retry 10 --retry-delay 1 --retry-connrefused'));
+  assert.ok(trySrc.includes('~/.local/share/chaos-engine/current/install.py'));
+  assert.ok(trySrc.includes('LOCALAPPDATA\\\\chaos-engine\\\\current\\\\install.py'));
 
   // Verify llms.txt generator and accessibility matrix wire all 3 routes.
   const llmsSrc = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');

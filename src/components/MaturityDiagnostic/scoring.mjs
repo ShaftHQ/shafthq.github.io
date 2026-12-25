@@ -152,6 +152,7 @@ export const ROI_BOUNDS = Object.freeze({
 });
 
 function clampNumber(value, min, max, fallback) {
+  if (value === null || value === undefined || value === '' || typeof value === 'boolean') return fallback;
   const num = typeof value === 'number' ? value : Number(value);
   if (!Number.isFinite(num)) return fallback;
   return Math.min(max, Math.max(min, num));
@@ -210,7 +211,7 @@ export function resolveMaturityStage(totalScore) {
 }
 
 export function formatUsd(amount) {
-  const safe = Number.isFinite(amount) && amount >= 0 ? Math.round(amount) : 0;
+  const safe = Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 0;
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',

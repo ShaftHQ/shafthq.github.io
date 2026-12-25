@@ -40,9 +40,13 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
   const chaosInstall = os === 'windows' ? snippets.chaosEngineInstall.windows : snippets.chaosEngineInstall.posix;
   const chaosStatus =
     os === 'windows'
-      ? 'py -3 .chaos-engine/install.py status --project . --json'
-      : 'python3 .chaos-engine/install.py status --project . --json';
+      ? 'py -3 "$env:LOCALAPPDATA\\chaos-engine\\current\\install.py" status --project . --json'
+      : 'python3 ~/.local/share/chaos-engine/current/install.py status --project . --json';
   const shaftRun = snippets.firstRunNoOpenCommand;
+  const shopJarUrl = 'https://github.com/AutomatestHQ/automatest-shop-demo/releases/download/v1.1.0/automatest-shop-demo.jar';
+  const posixHealthRetry = 'curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/health';
+  const winHealthRetry =
+    'for ($i = 0; $i -lt 10; $i++) { try { Invoke-RestMethod http://127.0.0.1:8080/health; break } catch { Start-Sleep -Seconds 1 } }';
 
   if (stack === 'shop-shaft') {
     if (os === 'codespaces') {
@@ -53,46 +57,48 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
           'cd automatest-shop-demo',
           'docker build -t automatest-shop-demo .',
           'docker run -d --rm --name demo-app -p 127.0.0.1:8080:8080 automatest-shop-demo',
-          'curl -fsS http://127.0.0.1:8080/health',
-          `# In your SHAFT Maven project (or generate one at /project-generator):`,
+          posixHealthRetry,
+          '# In your SHAFT Maven project (or generate one at /project-generator):',
           `${shaftRun} -DheadlessExecution=true`,
         ].join('\n'),
         guard:
-          'Binds the demo shop strictly to 127.0.0.1:8080 and verifies /health before executing headless SHAFT tests.',
+          'Docker port mapping binds the demo shop strictly to 127.0.0.1:8080 (loopback-only) and retries /health before executing headless SHAFT tests.',
       };
     }
     if (os === 'windows') {
       return {
-        title: 'Windows PowerShell — Automatest Demo Shop (Java 25) + SHAFT Run',
+        title: 'Windows PowerShell — Automatest Demo Shop (Java 25, v1.1.0) + SHAFT Run',
         command: [
-          'Invoke-WebRequest -Uri "https://github.com/AutomatestHQ/automatest-shop-demo/releases/download/v1.0.0/automatest-shop-demo.jar" -OutFile "automatest-shop-demo.jar"',
+          `Invoke-WebRequest -Uri "${shopJarUrl}" -OutFile "automatest-shop-demo.jar"`,
           'Start-Process -NoNewWindow java -ArgumentList "-jar","automatest-shop-demo.jar"',
-          'Invoke-RestMethod http://127.0.0.1:8080/health',
+          winHealthRetry,
           '# In your SHAFT Maven project directory:',
           `${shaftRun} -DheadlessExecution=true`,
         ].join('\n'),
-        guard: 'Requires JDK 25+ and Maven 3.9+. Test credentials: student@automatest.org / Selenium2026!.',
+        guard:
+          'Requires JDK 25+ and Maven 3.9+. Note: java -jar binds 0.0.0.0:8080 by default (use Docker for strict 127.0.0.1 loopback binding). Test credentials: student@automatest.org / Selenium2026!.',
       };
     }
     return {
-      title: 'Linux / macOS — Automatest Demo Shop (Java 25) + SHAFT Run',
+      title: 'Linux / macOS — Automatest Demo Shop (Java 25, v1.1.0) + SHAFT Run',
       command: [
         'curl -fL -o automatest-shop-demo.jar \\',
-        '  https://github.com/AutomatestHQ/automatest-shop-demo/releases/download/v1.0.0/automatest-shop-demo.jar',
+        `  ${shopJarUrl}`,
         'java -jar automatest-shop-demo.jar &',
-        'curl -fsS http://127.0.0.1:8080/health',
+        posixHealthRetry,
         '# In your SHAFT Maven project directory:',
         `${shaftRun} -DheadlessExecution=true`,
       ].join('\n'),
-      guard: 'Requires JDK 25+ and Maven 3.9+. Demo shop runs 100% locally with zero external runtime dependencies.',
+      guard:
+        'Requires JDK 25+ and Maven 3.9+. Note: java -jar binds 0.0.0.0:8080 by default (use Docker for strict 127.0.0.1 loopback binding). v1.1.0 includes opt-in D1–D6 benchmark mutation flags.',
     };
   }
 
   if (stack === 'chaos-engine') {
     return {
-      title: `${OS_OPTIONS.find((item) => item.id === os)?.label} — ChaosEngine Quickstart`,
+      title: `${OS_OPTIONS.find((item) => item.id === os)?.label} — ChaosEngine Quickstart (User Scope)`,
       command: [chaosInstall, chaosStatus].join('\n'),
-      guard: 'Installs ChaosEngine hooks, skills, and local brain tooling with upfront approval guardrails.',
+      guard: 'Installs ChaosEngine in user scope with hooks, skills, and local brain tooling under upfront approval guardrails.',
     };
   }
 
@@ -101,11 +107,15 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
       return {
         title: 'Windows PowerShell — ChaosHub Loopback Evaluation Sandbox (docker-compose.eval.yml)',
         command: [
+          'git clone https://github.com/AutomatestHQ/chaos-hub.git; Set-Location chaos-hub',
+          '# Build eval image locally (or set $env:CHAOSHUB_EVAL_IMAGE to a signed @sha256: digest)',
+          'docker build -f Dockerfile.app -t chaoshub-app:ci .',
           '$env:CHAOS_DEV_EVAL = "1"',
           '$env:CHAOSHUB_EVAL_DB_PASSWORD = [Convert]::ToBase64String((1..24 | ForEach-Object { Get-Random -Maximum 256 }))',
           '$env:CHAOSHUB_EVAL_HMAC_KEY = [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))',
           'docker compose -f docker-compose.eval.yml up -d',
-          'Invoke-RestMethod http://127.0.0.1:18080/health',
+          'docker compose -f docker-compose.eval.yml ps',
+          'docker compose -f docker-compose.eval.yml exec eval-core /app/chaoshub-server --healthcheck',
         ].join('\n'),
         guard:
           'Strictly 127.0.0.1 loopback-only (API on 127.0.0.1:18080, Postgres on 127.0.0.1:55433). Never expose eval-db or eval-core to shared or public networks.',
@@ -114,14 +124,40 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
     return {
       title: `${OS_OPTIONS.find((item) => item.id === os)?.label} — ChaosHub Loopback Evaluation Sandbox`,
       command: [
+        'git clone https://github.com/AutomatestHQ/chaos-hub.git && cd chaos-hub',
+        '# Build eval image locally (or export CHAOSHUB_EVAL_IMAGE=<signed @sha256: digest>)',
+        'docker build -f Dockerfile.app -t chaoshub-app:ci .',
         'export CHAOS_DEV_EVAL=1',
         'export CHAOSHUB_EVAL_DB_PASSWORD="$(openssl rand -hex 24)"',
         'export CHAOSHUB_EVAL_HMAC_KEY="$(openssl rand -hex 32)"',
         'docker compose -f docker-compose.eval.yml up -d',
-        'curl -fsS http://127.0.0.1:18080/health',
+        'docker compose -f docker-compose.eval.yml ps',
+        'docker compose -f docker-compose.eval.yml exec eval-core /app/chaoshub-server --healthcheck',
       ].join('\n'),
       guard:
         'Strictly 127.0.0.1 loopback-only (API on 127.0.0.1:18080, Postgres on 127.0.0.1:55433). Guarded by CHAOS_DEV_EVAL=1; never deploy on shared or public networks.',
+    };
+  }
+
+  if (os === 'codespaces') {
+    return {
+      title: 'Docker / Codespaces — Full 3-Minute Local Stack',
+      command: [
+        '# 1. Install ChaosEngine harness (user scope)',
+        chaosInstall,
+        chaosStatus,
+        '',
+        '# 2. Build and start Automatest Demo Shop in Docker (loopback 127.0.0.1:8080)',
+        'git clone https://github.com/AutomatestHQ/automatest-shop-demo.git',
+        'docker build -t automatest-shop-demo ./automatest-shop-demo',
+        'docker run -d --rm --name demo-app -p 127.0.0.1:8080:8080 automatest-shop-demo',
+        posixHealthRetry,
+        '',
+        '# 3. Run headless SHAFT suite (generate starter project at /project-generator)',
+        `${shaftRun} -DheadlessExecution=true`,
+      ].join('\n'),
+      guard:
+        'Docker binds Demo Shop strictly to 127.0.0.1:8080. Optionally add ChaosHub docker-compose.eval.yml for loopback-only governance evaluation.',
     };
   }
 
@@ -129,38 +165,41 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
     return {
       title: 'Windows PowerShell — Full 3-Minute Local Stack',
       command: [
-        '# 1. Install ChaosEngine harness',
+        '# 1. Install ChaosEngine harness (user scope)',
         chaosInstall,
         chaosStatus,
         '',
-        '# 2. Start Automatest Demo Shop (Java 25) on 127.0.0.1:8080',
-        'Invoke-WebRequest -Uri "https://github.com/AutomatestHQ/automatest-shop-demo/releases/download/v1.0.0/automatest-shop-demo.jar" -OutFile "automatest-shop-demo.jar"',
+        '# 2. Start Automatest Demo Shop v1.1.0 (Java 25; binds 0.0.0.0:8080 by default)',
+        `Invoke-WebRequest -Uri "${shopJarUrl}" -OutFile "automatest-shop-demo.jar"`,
         'Start-Process -NoNewWindow java -ArgumentList "-jar","automatest-shop-demo.jar"',
+        winHealthRetry,
         '',
         '# 3. Run headless SHAFT suite (generate starter project at /project-generator)',
         `${shaftRun} -DheadlessExecution=true`,
       ].join('\n'),
-      guard: 'All services stay strictly local. Generate a ready-to-run Maven starter zip in /project-generator.',
+      guard:
+        'Note: java -jar binds 0.0.0.0:8080 by default (use Docker or ChaosHub eval compose for strict 127.0.0.1 loopback binding). Generate a Maven starter zip in /project-generator.',
     };
   }
 
   return {
     title: `${OS_OPTIONS.find((item) => item.id === os)?.label} — Full 3-Minute Local Stack`,
     command: [
-      '# 1. Install ChaosEngine harness',
+      '# 1. Install ChaosEngine harness (user scope)',
       chaosInstall,
       chaosStatus,
       '',
-      '# 2. Start Automatest Demo Shop (Java 25) on 127.0.0.1:8080',
+      '# 2. Start Automatest Demo Shop v1.1.0 (Java 25; binds 0.0.0.0:8080 by default)',
       'curl -fL -o automatest-shop-demo.jar \\',
-      '  https://github.com/AutomatestHQ/automatest-shop-demo/releases/download/v1.0.0/automatest-shop-demo.jar',
+      `  ${shopJarUrl}`,
       'java -jar automatest-shop-demo.jar &',
-      'curl -fsS http://127.0.0.1:8080/health',
+      posixHealthRetry,
       '',
       '# 3. Run headless SHAFT suite (generate starter project at /project-generator)',
       `${shaftRun} -DheadlessExecution=true`,
     ].join('\n'),
-    guard: 'All services stay strictly local. Optionally add docker-compose.eval.yml from ChaosHub for local governance evaluation.',
+    guard:
+      'Note: java -jar binds 0.0.0.0:8080 by default; Docker and ChaosHub docker-compose.eval.yml enforce strict 127.0.0.1 loopback-only bindings.',
   };
 }
 
@@ -196,8 +235,9 @@ export default function TrySandbox(): React.JSX.Element {
         </div>
         <Heading as="h1">Try Automatest Locally in 3 Minutes</Heading>
         <p className={styles.lead}>
-          Pick your operating system and evaluation stack to generate a verified, loopback-only local command sequence
-          for Automatest Demo Shop, SHAFT Engine, ChaosEngine, and optional ChaosHub evaluation compose.
+          Pick your operating system and evaluation stack to generate a verified local command sequence for Automatest
+          Demo Shop (<code>java -jar</code> binds <code>0.0.0.0:8080</code>; Docker binds <code>127.0.0.1:8080</code>),
+          SHAFT Engine, ChaosEngine, and loopback-only ChaosHub evaluation compose.
         </p>
       </section>
 
@@ -282,7 +322,8 @@ export default function TrySandbox(): React.JSX.Element {
               Deterministic SUT
             </Heading>
             <p className={styles.panelSub}>
-              <code>automatest-shop-demo</code> starts on <code>127.0.0.1:8080</code> with pure browser{' '}
+              <code>automatest-shop-demo</code> v1.1.0 starts on port <code>8080</code> (<code>0.0.0.0:8080</code> via{' '}
+              <code>java -jar</code>, or <code>127.0.0.1:8080</code> via Docker) with pure browser{' '}
               <code>localStorage</code> state and optional <code>D1</code>–<code>D6</code> mutation flags.
             </p>
           </div>
