@@ -37,6 +37,8 @@
 - [First 5 minutes with ChaosEngine](https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md)
 - [AI host configurations and thin pointers](https://docs.automatest.org/md/chaos/agents/host-configs.md)
 - [Skill authoring and sync](https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.md)
+- [Adaptive Residual-Failure Sieve & Portfolio Cascades](https://docs.automatest.org/md/chaos/agents/adaptive-portfolio-evolution.md)
+- [Local Inference Compositor, Cost-Law Arbitrator & XKV1 Prefix Guards](https://docs.automatest.org/md/chaos/agents/local-inference-compositor.md)
 - [Installer CLI reference (install.py)](https://docs.automatest.org/md/chaos/reference/installer-cli.md)
 - [Runtime tool CLI reference (tool.py)](https://docs.automatest.org/md/chaos/reference/runtime-tool-cli.md)
 - [Hooks and 5-stage lifecycle gates](https://docs.automatest.org/md/chaos/reference/hooks-and-lifecycle.md)
