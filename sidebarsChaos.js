@@ -36,6 +36,7 @@ module.exports = {
         'guides/live-desktop-runbooks',
         'guides/chaosterminal',
         'guides/chaoscut',
+        'studio/chaos-cut-overview',
       ],
     },
     'troubleshooting/index',
@@ -54,6 +55,7 @@ module.exports = {
   agentsSidebar: [
     'agents/index',
     'agents/host-configs',
+    'hosts/meta-muse',
     'agents/skill-authoring-and-sync',
     'agents/skill-forge-and-overlays',
   ],

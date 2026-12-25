@@ -298,6 +298,11 @@
   display: grid;
   gap: 0.8rem;
 }
+.companionLockup {
+  height: 38px;
+  width: auto;
+  border-radius: 8px;
+}
 .hostGrid {
   margin-top: 1.5rem;
   display: grid;
