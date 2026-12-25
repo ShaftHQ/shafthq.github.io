@@ -37,7 +37,7 @@
   <!-- Row 2 -->
   <rect x="120" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
   <text x="138" y="282" class="lbl">4. Zero-Pickle GEPA &amp; Citations</text>
-  <text x="138" y="304" class="meta">gepa_json_proposer.py (Pareto JSON)</text>
+  <text x="138" y="304" class="meta">skill_forge.py gepa_propose (JSON)</text>
   <text x="138" y="324" class="meta">TenantScopeAndCitationValidator</text>
   <text x="138" y="346" class="badge">Blocks CVE-2026-116575 scope hijack</text>
 

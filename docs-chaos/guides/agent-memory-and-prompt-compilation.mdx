@@ -74,14 +74,14 @@ In `MohabMohie/chaos-hub`, migration `019_budget_envelopes_temporal_memory_and_l
 :::
 
 Automatest eliminates the entire class by enforcing **zero-pickle JSON** everywhere:
-- `addons/eval-studio/scripts/gepa_json_proposer.py` in `chaos-engine` stores Pareto (`quality`, `privacy`, `cost`) prompt candidates in strict JSON with `0` `diskcache` or `pickle` usage.
+- `harness/runtime/skill_forge.py` (`gepa_propose`) in `chaos-engine` stores Pareto (`quality`, `privacy`, `cost`) prompt candidates in strict JSON with `0` `diskcache` or `pickle` usage.
 - `scripts/security/ce_sc12_supply_chain_lint.py` fails CI on `SC12-DISKCACHE`, `SC12-PICKLE`, `SC12-POSTHOG-HOST`, and `SC12-CC-BY-SA`.
 
 ## 4. Stack-3 CVE and dataset-licensing firewall
 
 | Upstream pin | Advisory / issue | Clean-room guard in Automatest |
 | :--- | :--- | :--- |
-| `stanfordnlp/dspy` (`3.5.1`) | `CVE-2025-69872`, `#10854`, `CVE-2026-72742` (`path.isfile` local file exfiltration in `image.py`/`audio.py`) | Zero-pickle JSON (`gepa_json_proposer.py`), `SC12-DISKCACHE`, and strict root-contained path validation |
+| `stanfordnlp/dspy` (`3.5.1`) | `CVE-2025-69872`, `#10854`, `CVE-2026-72742` (`path.isfile` local file exfiltration in `image.py`/`audio.py`) | Zero-pickle JSON (`harness/runtime/skill_forge.py` `gepa_propose`), `SC12-DISKCACHE`, and strict root-contained path validation |
 | `mem0ai/mem0` (`v2.2.1` / `ts-v3.3.1`) | `CVE-2026-116575` (`&`/`=` delimiter collision in `_build_session_scope`), `#3762` (module-import PostHog thread leak) | Structured PG16 tenant columns (`org_id`) + SHAFT `TenantScopeAndCitationValidator.delimiterCollisionPairs()` + `SC12-POSTHOG-HOST` |
 | `letta-ai/letta` (`0.16.8`) & `letta-code` (`v0.34.110`) | `CVE-2025-51482` (`/v1/tools/run` RCE), `#9977` (sync limit drop), cloud `/connect` telemetry | Identical `max_chars` on write and sync (`memfs_projection.py`), zero dynamic source execution, zero cloud key upload |
 | `stanford-oval/storm` (`v1.1.0`) | `#51` Wikipedia FreshWiki `CC BY-SA` share-alike relicensing trap | `SC12-CC-BY-SA` lint rule blocks unattributed `CC BY-SA` text; `TenantScopeAndCitationValidator.uncitedClaims()` verifies every claim maps to known evidence IDs |

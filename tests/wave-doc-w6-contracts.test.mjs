@@ -120,9 +120,17 @@ function stripCodeFences(md) {
 test('prefersMarkdownAccept and resolveMarkdownMirrorPath enforce RFC 9110 q-values and safe routes', () => {
   assert.equal(prefersMarkdownAccept('text/markdown'), true);
   assert.equal(prefersMarkdownAccept('text/markdown, text/html;q=0.5'), true);
+  assert.equal(prefersMarkdownAccept('text/markdown;q=1.0, */*;q=0.8'), true);
   assert.equal(prefersMarkdownAccept('text/html, text/markdown;q=0.9'), false);
   assert.equal(prefersMarkdownAccept('text/html, application/xhtml+xml, */*;q=0.8'), false);
   assert.equal(prefersMarkdownAccept('text/markdown;q=0'), false);
+  assert.equal(prefersMarkdownAccept('text/markdown;q=-1'), false);
+  assert.equal(prefersMarkdownAccept('text/markdown;q=NaN'), false);
+  assert.equal(prefersMarkdownAccept('text/markdown;q=1.5'), false);
+  assert.equal(prefersMarkdownAccept('text/markdown;q=invalid'), false);
+  assert.equal(prefersMarkdownAccept('text/markdown;q=0.1, */*;q=1.0'), false);
+  assert.equal(prefersMarkdownAccept('text/*;q=1.0, text/markdown;q=0.5'), false);
+  assert.equal(prefersMarkdownAccept(`text/markdown, ${'a/b,'.repeat(1200)}`), false);
   assert.equal(prefersMarkdownAccept(''), false);
 
   assert.equal(resolveMarkdownMirrorPath('/chaos'), '/md/chaos.md');
@@ -143,9 +151,18 @@ test('worker attaches Link/X-Llms-Txt/Vary headers on HTML and negotiates Accept
         const p = new URL(req.url).pathname;
         seenPaths.push(p);
         if (p === '/md/chaos/guides/postgres-durable-agent-workflows.md') {
+          if (req.headers.get('If-None-Match') === '"etag-w6"') {
+            return new Response(null, { status: 304, headers: { ETag: '"etag-w6"' } });
+          }
           return new Response('# PG16 Durable Workflows\n', {
             status: 200,
             headers: { 'Content-Type': 'text/plain' },
+          });
+        }
+        if (p === '/md/shaft/spa-fallback.md') {
+          return new Response('<!doctype html><html><body>fallback</body></html>', {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
           });
         }
         if (p === '/md/shaft/missing-mirror.md') {
@@ -185,6 +202,30 @@ test('worker attaches Link/X-Llms-Txt/Vary headers on HTML and negotiates Accept
   assert.equal(await mdRes.text(), '# PG16 Durable Workflows\n');
   assert.ok(seenPaths.includes('/md/chaos/guides/postgres-durable-agent-workflows.md'));
 
+  // 304 Not Modified on /md/* is preserved with discovery headers
+  const notModifiedRes = await worker.fetch(
+    new Request('https://docs.automatest.org/chaos/guides/postgres-durable-agent-workflows', {
+      headers: { Accept: 'text/markdown', 'If-None-Match': '"etag-w6"' },
+    }),
+    env,
+  );
+  assert.equal(notModifiedRes.status, 304);
+  assert.equal(notModifiedRes.headers.get('ETag'), '"etag-w6"');
+  assert.equal(notModifiedRes.headers.get('Link'), LLMS_LINK_HEADER);
+  assert.equal(notModifiedRes.headers.get('X-Llms-Txt'), X_LLMS_TXT_HEADER);
+  assert.match(notModifiedRes.headers.get('Vary') || '', /\bAccept\b/);
+
+  // 200 text/html SPA fallback from /md/* must never be relabeled as text/markdown
+  const spaFallbackRes = await worker.fetch(
+    new Request('https://docs.automatest.org/shaft/spa-fallback', {
+      headers: { Accept: 'text/markdown' },
+    }),
+    env,
+  );
+  assert.equal(spaFallbackRes.status, 200);
+  assert.match(spaFallbackRes.headers.get('Content-Type') || '', /text\/html/i);
+  assert.equal(spaFallbackRes.headers.get('X-Llms-Txt'), X_LLMS_TXT_HEADER);
+
   // Missing mirror falls back cleanly to HTML with discovery headers
   const fallbackRes = await worker.fetch(
     new Request('https://docs.automatest.org/shaft/missing-mirror', {
@@ -195,6 +236,22 @@ test('worker attaches Link/X-Llms-Txt/Vary headers on HTML and negotiates Accept
   assert.equal(fallbackRes.status, 200);
   assert.match(fallbackRes.headers.get('Content-Type') || '', /text\/html/i);
   assert.equal(fallbackRes.headers.get('X-Llms-Txt'), X_LLMS_TXT_HEADER);
+});
+
+test('wrangler.toml run_worker_first covers exact roots and subpaths for /chaos, /shaft, and /docs/maintainers', () => {
+  const wrangler = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
+  const match = wrangler.match(/^run_worker_first\s*=\s*(\[[^\]]+\])/m);
+  assert.ok(match, 'wrangler.toml missing run_worker_first array');
+  const routes = JSON.parse(match[1]);
+  assert.deepEqual(routes, [
+    '/api/*',
+    '/chaos',
+    '/chaos/*',
+    '/shaft',
+    '/shaft/*',
+    '/docs/maintainers',
+    '/docs/maintainers/*',
+  ]);
 });
 
 test('static/_headers emits Link, X-Llms-Txt, and Vary: Accept alongside security headers', () => {

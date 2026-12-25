@@ -60,7 +60,7 @@ curl -sS -X POST "https://chaoshub.example.internal/api/v1/workflows/0194b8c0-7a
   -d '{"fork_seq_no": 4, "workflow_name": "pr-verification-replay"}'
 ```
 
-In `AutomatestHQ/shaft`, browser contract and HAR replay live in `BrowserContractReplay` and `HarReplayRules`, while the `exportTestCaseJson` step-diff fixture contract (`AutomatestHQ/shaft#8580`) aligns with the ChaosHub JSON diff schema alongside remaining tracked items in `AutomatestHQ/shaft#8571`.
+In `AutomatestHQ/shaft`, browser contract and HAR replay are shipped via `BrowserContractReplay` and `HarReplayRules`. Deterministic step-diff replay fixture export (tracked in `AutomatestHQ/shaft#8580` alongside remaining open items in `AutomatestHQ/shaft#8571`) is not yet shipped as a Java API on `shaft` `main` and runs server-side through the ChaosHub JSON diff and fork endpoints above.
 
 ## 3. Static-vs-dynamic prompt-prefix caching and lossless tool spill
 

@@ -6,4 +6,4 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./build"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/chaos/*", "/shaft/*"]
+run_worker_first = ["/api/*", "/chaos", "/chaos/*", "/shaft", "/shaft/*", "/docs/maintainers", "/docs/maintainers/*"]

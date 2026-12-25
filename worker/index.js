@@ -652,31 +652,48 @@ async function loadIndex(requestUrl, env) {
   return inFlightProdIndex;
 }
 
+const MAX_ACCEPT_HEADER_LEN = 4096;
+const RFC9110_QVALUE_RE = /^(?:0(?:\.[0-9]{1,3})?|1(?:\.0{1,3})?)$/;
+
 export function prefersMarkdownAccept(acceptHeader) {
   const raw = String(acceptHeader || '').trim();
-  if (!raw) return false;
+  if (!raw || raw.length > MAX_ACCEPT_HEADER_LEN) return false;
   let markdownQ = -1;
   let htmlQ = -1;
+  let textWildcardQ = -1;
+  let anyWildcardQ = -1;
   for (const part of raw.split(',')) {
     const trimmed = part.trim();
     if (!trimmed) continue;
     const segments = trimmed.split(';').map((s) => s.trim());
     const mediaType = segments[0].toLowerCase();
     let q = 1;
+    let invalidQ = false;
     for (let i = 1; i < segments.length; i += 1) {
-      const m = segments[i].match(/^q\s*=\s*([0-9]+(?:\.[0-9]+)?)$/i);
+      const m = segments[i].match(/^q\s*=\s*(.*)$/i);
       if (m) {
-        const parsed = Number(m[1]);
-        if (Number.isFinite(parsed)) q = Math.max(0, Math.min(1, parsed));
+        const val = m[1].trim();
+        if (!RFC9110_QVALUE_RE.test(val)) {
+          invalidQ = true;
+          q = 0;
+          break;
+        }
+        q = Number(val);
       }
     }
+    if (invalidQ) continue;
     if (mediaType === 'text/markdown' || mediaType === 'text/x-markdown') {
       if (q > markdownQ) markdownQ = q;
     } else if (mediaType === 'text/html' || mediaType === 'application/xhtml+xml') {
       if (q > htmlQ) htmlQ = q;
+    } else if (mediaType === 'text/*') {
+      if (q > textWildcardQ) textWildcardQ = q;
+    } else if (mediaType === '*/*') {
+      if (q > anyWildcardQ) anyWildcardQ = q;
     }
   }
-  return markdownQ > 0 && markdownQ >= htmlQ;
+  const effectiveHtmlQ = htmlQ >= 0 ? htmlQ : (textWildcardQ >= 0 ? textWildcardQ : anyWildcardQ);
+  return markdownQ > 0 && markdownQ >= effectiveHtmlQ;
 }
 
 export function resolveMarkdownMirrorPath(pathname) {
@@ -1134,7 +1151,11 @@ export default {
         const mdRes = await env.ASSETS.fetch(
           new Request(mdUrl.toString(), { method: request.method, headers: request.headers }),
         );
-        if (mdRes.ok) {
+        if (mdRes.status === 304) {
+          return withLlmsDiscoveryHeaders(mdRes);
+        }
+        const mdContentType = (mdRes.headers.get('Content-Type') || '').toLowerCase();
+        if (mdRes.ok && !mdContentType.includes('text/html')) {
           return withLlmsDiscoveryHeaders(mdRes, { isMarkdown: true });
         }
         await mdRes.body?.cancel().catch(() => {});

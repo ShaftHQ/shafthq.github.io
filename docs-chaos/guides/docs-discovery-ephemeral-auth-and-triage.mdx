@@ -33,7 +33,7 @@ The `[GMS-*]` layer standardizes how coding agents discover `docs.automatest.org
 
 Do not commit unpinned third-party documentation MCP servers into `.mcp.json` when HTTP discovery headers and static Markdown mirrors deliver clean context at `0 B` baseline token overhead.
 
-`docs.automatest.org` emits discovery headers in both `static/_headers` and the Cloudflare Worker (`worker/index.js`, wired via `wrangler.toml` `run_worker_first = ["/api/*", "/chaos/*", "/shaft/*"]`):
+`docs.automatest.org` emits discovery headers in both `static/_headers` and the Cloudflare Worker (`worker/index.js`, wired via `wrangler.toml` `run_worker_first = ["/api/*", "/chaos", "/chaos/*", "/shaft", "/shaft/*", "/docs/maintainers", "/docs/maintainers/*"]`):
 
 - **HTML discovery headers:** Every `/shaft/*` and `/chaos/*` HTML response attaches:
   - `Link: </shaft/llms.txt>; rel="llms-txt", </chaos/llms.txt>; rel="llms-txt"`
