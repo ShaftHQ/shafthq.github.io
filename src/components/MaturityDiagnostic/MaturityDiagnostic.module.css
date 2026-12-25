@@ -1,0 +1,388 @@
+.shell {
+  max-width: 1120px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 2rem 1rem 3.5rem;
+  color: var(--b-fg);
+  overflow-x: clip;
+}
+
+.shell :is(p, li) a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.hero {
+  background: var(--b-surf);
+  border: 1px solid var(--b-line);
+  border-inline-start: 4px solid var(--b-accent);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.brandPlate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid var(--b-line);
+  border-radius: 8px;
+  padding: 0.35rem;
+  flex-shrink: 0;
+}
+
+.eyebrow {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--b-muted);
+}
+
+.lead {
+  color: var(--b-muted);
+  max-width: 72ch;
+  margin: 0.5rem 0 0;
+}
+
+.privacyNote {
+  margin-top: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--b-muted);
+}
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.card {
+  background: var(--b-surf);
+  border: 1px solid var(--b-line);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cardTitle {
+  margin: 0 0 0.45rem;
+  font-size: 1.25rem;
+  color: var(--b-fg);
+}
+
+.cardSub {
+  margin: 0 0 1rem;
+  color: var(--b-muted);
+  font-size: 0.94rem;
+}
+
+.dimensionGroup {
+  border: 1px solid var(--b-line);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+
+.dimensionGroup:last-of-type {
+  margin-bottom: 0;
+}
+
+.dimensionLegend {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--b-fg);
+  padding: 0 0.25rem;
+}
+
+.dimensionSummary {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--b-muted);
+}
+
+.levelRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.levelBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--b-line);
+  background: transparent;
+  color: var(--b-fg);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.levelBtnActive {
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  border-color: var(--b-accent);
+}
+
+.levelDesc {
+  margin: 0.65rem 0 0;
+  font-size: 0.88rem;
+  color: var(--b-muted);
+  min-height: 2.5rem;
+}
+
+.sliderGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sliderField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sliderLabelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--b-fg);
+}
+
+.sliderValue {
+  font-variant-numeric: tabular-nums;
+  color: var(--b-muted);
+}
+
+.rangeInput {
+  width: 100%;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  accent-color: var(--b-accent);
+}
+
+.stageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.stageTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.scoreMetric {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--b-fg);
+}
+
+.chartFrame {
+  width: 100%;
+  aspect-ratio: 420 / 185;
+  margin: 0.75rem 0 1rem;
+}
+
+.chartSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.kpiBox {
+  border: 1px solid var(--b-line);
+  border-radius: 10px;
+  padding: 0.8rem;
+}
+
+.kpiLabel {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--b-muted);
+}
+
+.kpiValue {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--b-fg);
+}
+
+.priorityList {
+  margin: 0.5rem 0 1rem;
+  padding-inline-start: 1.2rem;
+}
+
+.priorityList li {
+  margin-bottom: 0.6rem;
+}
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.primaryBtn,
+.secondaryBtn,
+.ctaLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryBtn {
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  border: 1px solid var(--b-accent);
+}
+
+.secondaryBtn,
+.ctaLink {
+  background: var(--b-surf);
+  color: var(--b-fg);
+  border: 1px solid var(--b-line);
+}
+
+.primaryBtn:hover {
+  opacity: 0.92;
+  color: var(--b-on-accent);
+  text-decoration: none;
+}
+
+.secondaryBtn:hover,
+.ctaLink:hover {
+  border-color: var(--b-accent);
+  color: var(--b-fg);
+  text-decoration: none;
+}
+
+.liveStatus {
+  margin: 0.65rem 0 0;
+  min-height: 1.4rem;
+  font-size: 0.88rem;
+  color: var(--b-muted);
+}
+
+.ctaCard {
+  background: var(--b-surf);
+  border: 1px solid var(--b-line);
+  border-inline-start: 4px solid #005596;
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.ctaLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.stageTrack {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.75rem 0 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.stagePill {
+  border: 1px solid var(--b-line);
+  border-radius: 8px;
+  padding: 0.45rem 0.35rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--b-muted);
+}
+
+.stagePillActive {
+  border-color: var(--b-accent);
+  background: var(--b-accent);
+  color: var(--b-on-accent);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .layoutGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sliderGrid,
+  .kpiGrid,
+  .stageTrack {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .actionBar,
+  .ctaCard {
+    display: none;
+  }
+
+  .layoutGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .card,
+  .hero {
+    break-inside: avoid;
+    border-color: #00335c;
+  }
+}

@@ -1,6 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractThemeStorageKeys, parseSitemapUrls } from '../scripts/a11y-sitewide.mjs';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import {
+  OPPOSITE_THEME_COLORS,
+  SETTLED_THEME_COLORS,
+  extractThemeStorageKeys,
+  parseSitemapUrls,
+} from '../scripts/a11y-sitewide.mjs';
+
+function hexToRgbString(hex) {
+  const clean = hex.replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const n = Number.parseInt(full, 16);
+  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+}
+
+test('a11y-sitewide settled theme colors stay synced with Caliber v2.0 tokens.css (#1415)', () => {
+  const tokensCss = fs.readFileSync(fileURLToPath(new URL('../src/css/tokens.css', import.meta.url)), 'utf8');
+  const chaosLightFg = tokensCss.match(/plugin-id-chaos:not\(\[data-theme='dark'\]\)[^}]*--b-fg:(#[0-9a-fA-F]{3,6})/)?.[1];
+  const shaftLightFg = tokensCss.match(/plugin-id-shaft:not\(\[data-theme='dark'\]\)[^}]*--b-fg:(#[0-9a-fA-F]{3,6})/)?.[1];
+  const chaosDarkFg = tokensCss.match(/plugin-id-chaos\[data-theme='dark'\][^}]*--b-fg:(#[0-9a-fA-F]{3,6})/)?.[1];
+  const chaosDarkMuted = tokensCss.match(/plugin-id-chaos\[data-theme='dark'\][^}]*--b-muted:(#[0-9a-fA-F]{3,6})/)?.[1];
+  const shaftDarkFg = tokensCss.match(/plugin-id-shaft\[data-theme='dark'\][^}]*--b-fg:(#[0-9a-fA-F]{3,6})/)?.[1];
+
+  assert.ok(chaosLightFg && shaftLightFg && chaosDarkFg && chaosDarkMuted && shaftDarkFg);
+  assert.ok(SETTLED_THEME_COLORS.light.includes(hexToRgbString(chaosLightFg)), 'light settled colors must include ChaosEngine --b-fg');
+  assert.ok(SETTLED_THEME_COLORS.light.includes(hexToRgbString(shaftLightFg)), 'light settled colors must include SHAFT --b-fg');
+  assert.ok(SETTLED_THEME_COLORS.dark.includes(hexToRgbString(chaosDarkFg)), 'dark settled colors must include ChaosEngine --b-fg');
+  assert.ok(SETTLED_THEME_COLORS.dark.includes(hexToRgbString(shaftDarkFg)), 'dark settled colors must include SHAFT --b-fg');
+  assert.ok(OPPOSITE_THEME_COLORS.light.includes(hexToRgbString(chaosDarkMuted)), 'light opposite colors must include dark ChaosEngine --b-muted');
+  assert.ok(OPPOSITE_THEME_COLORS.dark.includes(hexToRgbString(chaosLightFg)), 'dark opposite colors must include light ChaosEngine --b-fg');
+});
 
 test('extracts minified direct localStorage.getItem theme keys', () => {
   assert.deepEqual(extractThemeStorageKeys('var e=localStorage.getItem("theme-4f8c2a1");'), ['theme-4f8c2a1']);
