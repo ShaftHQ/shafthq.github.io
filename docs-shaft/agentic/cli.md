@@ -84,6 +84,8 @@ prints the port and pid; `status` prints
 
 **`shaft-cli triage [--dir <target>] [--json] [--max-clusters <n>]`** — offline failure and healed-locator triage over `execution-summary.json`, `allure-results`, and `shaft-heal` reports without starting `shaft-mcp`. Outputs ranked failure clusters, remediation hints, healed-locator patch diffs, and a deduplicated `mvn test -Dtest=...` rerun command.
 
+`shaft-cli` ships **32 top-level commands** indexed in `META-INF/shaft-cli/command-index.json` matching the **218-tool** `shaft-mcp` catalog. Compact green-receipt `--json-brief` output (`<= 600 B`), parser-validated structured failure envelopes, and offline HTML evidence review (`triage review`) are tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612); ChaosEngine already ships `--json-brief` and `SPEC v2` zero-drift checks via `python3 .chaos-engine/tool.py contract --json --check`.
+
 **`shaft-cli dashboard [--port <n>] [--bind <addr>] [--auth-mode loopback|token|basic|oidc] [--auth-config <path>] [--no-open] [--repo <path>] [--self-test | --list-schedules | --run-schedule <id> | --generate-allure] [--json]`** — local execution dashboard (`127.0.0.1:18765` by default) with zero MCP daemon dependency. Discovers TestNG, JUnit 5, Cucumber, Maven, and Gradle suites, inspects environment readiness and results diffs, and runs scheduled pipelines from `.shaft-dashboard/schedules.json` headlessly in CI. Non-loopback `--bind` addresses require explicit `--auth-mode` (`token`, `basic`, or `oidc`) and `--auth-config`.
 
 **`shaft-cli setup ...`** — diagnose local prerequisites and create an exact,

@@ -41,6 +41,10 @@ Android/iOS recording in `shaft-engine` through driver-native
 Remote BrowserStack, LambdaTest, Selenium Grid, Selenoid, or Moon video options
 are capabilities of those remote providers and do not require `shaft-video`.
 
+### Evidence contact sheets and VDC receipts
+
+For low-token AI failure triage over local recordings, ChaosControl ships zero-shell `desktop.capture_look` (`3x2` / `4x3` up to `1280px` contact sheets) and lease-gated `desktop.capture_trim` bound to `{size}:{mtime_ns}` `output_identity` receipts (see [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)). Opt-in `shaft-video` post-processing (`shaft.video.evidencePostProcess.enabled=true`, `FailureVideoEvidencePostProcessor`, `vdc-evidence.json`, and offline mark-and-copy `evidence-review.html`) is tracked in [AutomatestHQ/shaft#8612](https://github.com/AutomatestHQ/shaft/issues/8612).
+
 ## SikuliX desktop automation {/* #sikulix */}
 
 `io.github.shafthq:shaft-sikulix` adds optional SikuliX image matching for

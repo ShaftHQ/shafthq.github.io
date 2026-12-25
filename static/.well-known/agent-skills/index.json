@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "shaft-developer",
+      "type": "skill-md",
+      "description": "Use when any SHAFT testing task starts, to load exactly one specialist reference before the work.",
+      "url": "/.well-known/agent-skills/shaft-developer/SKILL.md",
+      "digest": "sha256:8dc0b2ad21c7152ba103015a61f650760355eea4b8383f21515a4b7cb13f1da4"
+    },
+    {
+      "name": "chaos-engine",
+      "type": "skill-md",
+      "description": "Portable ChaosEngine SDLC, architecture, debugging, testing, and Skill Forge entry router.",
+      "url": "/.well-known/agent-skills/chaos-engine/SKILL.md",
+      "digest": "sha256:13e37c84cd203d2265d1683fae7b841f8f5ef79a51b501d0650080ccb2a90643"
+    },
+    {
+      "name": "chaos-control",
+      "type": "skill-md",
+      "description": "Canonical ChaosControl v4.1 multi-device execution contract enforcing ChaosEnvelope v3 and Two-Gate approval (MAX_APPROVALS = 1).",
+      "url": "/.well-known/agent-skills/chaos-control/SKILL.md",
+      "digest": "sha256:f20b68671560c333c55391cbbd0096bf7af4b94166998b43c4392a13a09f5e19"
+    }
+  ]
+}

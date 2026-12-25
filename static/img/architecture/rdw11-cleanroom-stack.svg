@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" width="880" height="260" role="img" aria-labelledby="rdw11-title rdw11-desc">
+  <title id="rdw11-title">Wave RD-W11 Clean-Room AI Coding Stack Architecture &amp; License Firewall</title>
+  <desc id="rdw11-desc">Three-column flow from 13 audited OSS coding tools through the Clean-Room License, Telemetry, and 19-GHSA Firewall into ChaosEngine, SHAFT Engine, and ChaosControl.</desc>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --ink: #f2f7ff; --muted: #cbd5e1; --accent: #4cc2ff; --guard: #fb7185; --ok: #22c55e; }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #f2f7ff; --card: #ffffff; --ink: #0f172a; --muted: #3a4556; --accent: #005ea8; --guard: #c4162a; --ok: #14804a; }
+    }
+    .bg { fill: var(--bg); rx: 14px; }
+    .box { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; rx: 10px; }
+    .fw { fill: var(--card); stroke: var(--guard); stroke-width: 2; stroke-dasharray: 6 4; rx: 10px; }
+    .dst { fill: var(--card); stroke: var(--ok); stroke-width: 1.75; rx: 10px; }
+    .h { font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--ink); }
+    .b { font: 400 11px system-ui, -apple-system, sans-serif; fill: var(--muted); }
+    .arr { stroke: var(--accent); stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" x="0" y="0" width="880" height="260"/>
+  <rect class="box" x="24" y="28" width="248" height="204"/>
+  <text class="h" x="40" y="54">13 Audited OSS Stack Pins</text>
+  <text class="b" x="40" y="78">&#x2022; OpenCode v2.6.7 / Kilo v7.11.2</text>
+  <text class="b" x="40" y="98">&#x2022; Orca v1.4.321 / Zed + ACP v1.39.1</text>
+  <text class="b" x="40" y="118">&#x2022; OpenHands v1.58 / Goose v1.64</text>
+  <text class="b" x="40" y="138">&#x2022; OpenDesign v0.27 / Onlook v2.0.2</text>
+  <text class="b" x="40" y="158">&#x2022; Dyad v1.26 / Handy v0.10.3</text>
+  <text class="b" x="40" y="178">&#x2022; Strix v1.8.1 / Opengrep v2.2.0</text>
+  <text class="b" x="40" y="198">&#x2022; The-PR-Agent v0.51.0 (MIT)</text>
+  <path class="arr" d="M272 130 L310 130"/>
+  <rect class="fw" x="312" y="28" width="256" height="204"/>
+  <text class="h" x="328" y="54">Clean-Room Firewall (0 Lines)</text>
+  <text class="b" x="328" y="80">&#x2715; Zed GPL-3.0 &amp; Dyad FSL-1.1-ALv2</text>
+  <text class="b" x="328" y="102">&#x2715; Semgrep Rules v1.0 &amp; Cloud Login</text>
+  <text class="b" x="328" y="124">&#x2715; *.onorca.dev C2 WSS &amp; SaaS BYOK</text>
+  <text class="b" x="328" y="146">&#x2715; PostHog / Langfuse Default Egress</text>
+  <text class="b" x="328" y="168">&#x2715; Moonshine Non-Comm &amp; Kali Root</text>
+  <text class="b" x="328" y="190">&#x2713; 19-GHSA + SSRF + PoC Gates</text>
+  <path class="arr" d="M568 130 L606 130"/>
+  <rect class="dst" x="608" y="28" width="248" height="204"/>
+  <text class="h" x="624" y="54">Chaos &amp; SHAFT Family (+0 B L1)</text>
+  <text class="b" x="624" y="80">&#x2022; ChaosEngine: Taint AST, 2-Pass</text>
+  <text class="b" x="624" y="98">  Pre-Done, 19-GHSA Hook Guards</text>
+  <text class="b" x="624" y="122">&#x2022; SHAFT (+0 Deps): DOM-&gt;AST RCA,</text>
+  <text class="b" x="624" y="140">  PoC BOLA/DAST, JDK25 Taint Lint</text>
+  <text class="b" x="624" y="164">&#x2022; ChaosControl &amp; ChaosTerminal:</text>
+  <text class="b" x="624" y="182">  0-VRAM Voice PTT, 3-Tier Locators,</text>
+  <text class="b" x="624" y="200">  0600 Secrets &amp; Physical Guards</text>
+</svg>

@@ -22,6 +22,21 @@ from pathlib import Path
 SITE_HOST = "docs.automatest.org"
 MANIFEST_SVG_DIRS = ("img/brand/", "img/mcp-clients/")
 INTERNAL_SKIP_PREFIXES = ("/assets/", "/api/", "/SHAFT_ENGINE/")
+GEO_REQUIRED_PATHS = (
+    "/llms.txt",
+    "/llms-full.txt",
+    "/shaft/llms.txt",
+    "/chaos/llms.txt",
+    "/md/",
+    "/md/chaos.md",
+    "/md/shaft.md",
+)
+LLMS_MANIFEST_FILES = ("llms.txt", "shaft/llms.txt", "chaos/llms.txt")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+DISPLAY_NONE_RE = re.compile(r"(?:^|;)\s*display\s*:\s*none\b", re.I)
+VOID_HTML_TAGS = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+)
 GPS_IFD_TAG = 0x8825
 SVG_UNSAFE_RE = re.compile(
     r"<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text/html",
@@ -54,6 +69,14 @@ class _HeadAndLinkParser(HTMLParser):
         self.html_dir = ""
         self.in_head = False
         self.svg_depth = 0
+        self.template_depth = 0
+        self.noscript_depth = 0
+        self.elem_stack: list[tuple[str, bool]] = []
+        self.hidden_depth = 0
+        self.in_h1 = False
+        self.h1_hidden = False
+        self.h1_buf: list[str] = []
+        self.h1_count = 0
         self.in_title = False
         self.title_parts: list[str] = []
         self.in_jsonld = False
@@ -68,6 +91,7 @@ class _HeadAndLinkParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
         amap = {k.lower(): (v or "") for k, v in attrs}
+        is_hidden_attr = "hidden" in amap or bool(DISPLAY_NONE_RE.search(amap.get("style", "")))
         if t == "html":
             self.html_lang = amap.get("lang", "").strip().lower()
             self.html_dir = amap.get("dir", "").strip().lower()
@@ -75,6 +99,15 @@ class _HeadAndLinkParser(HTMLParser):
             self.in_head = True
         elif t == "svg":
             self.svg_depth += 1
+        elif t == "template":
+            self.template_depth += 1
+        elif t == "noscript":
+            self.noscript_depth += 1
+        elif t == "h1":
+            if self.svg_depth == 0 and self.template_depth == 0 and self.noscript_depth == 0:
+                self.in_h1 = True
+                self.h1_hidden = is_hidden_attr or self.hidden_depth > 0
+                self.h1_buf = []
         elif t == "title" and self.in_head and self.svg_depth == 0:
             self.in_title = True
         elif t == "meta" and self.in_head and self.svg_depth == 0:
@@ -100,6 +133,10 @@ class _HeadAndLinkParser(HTMLParser):
             href = amap.get("href", "").strip()
             if href:
                 self.hrefs.append(href)
+        if t not in VOID_HTML_TAGS:
+            self.elem_stack.append((t, is_hidden_attr))
+            if is_hidden_attr:
+                self.hidden_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
@@ -107,17 +144,36 @@ class _HeadAndLinkParser(HTMLParser):
             self.in_head = False
         elif t == "svg" and self.svg_depth > 0:
             self.svg_depth -= 1
+        elif t == "template" and self.template_depth > 0:
+            self.template_depth -= 1
+        elif t == "noscript" and self.noscript_depth > 0:
+            self.noscript_depth -= 1
+        elif t == "h1" and self.in_h1:
+            if not self.h1_hidden and "".join(self.h1_buf).strip():
+                self.h1_count += 1
+            self.in_h1 = False
+            self.h1_hidden = False
+            self.h1_buf = []
         elif t == "title":
             self.in_title = False
         elif t == "script" and self.in_jsonld:
             self.in_jsonld = False
             self.jsonld_scripts.append("".join(self.jsonld_buf))
+        for idx in range(len(self.elem_stack) - 1, -1, -1):
+            if self.elem_stack[idx][0] == t:
+                for _, was_hidden in self.elem_stack[idx:]:
+                    if was_hidden and self.hidden_depth > 0:
+                        self.hidden_depth -= 1
+                del self.elem_stack[idx:]
+                break
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.title_parts.append(data)
         elif self.in_jsonld:
             self.jsonld_buf.append(data)
+        elif self.in_h1 and not self.h1_hidden and self.hidden_depth == 0:
+            self.h1_buf.append(data)
 
     @property
     def title(self) -> str:
@@ -161,6 +217,333 @@ def _route_exists(build_dir: Path, route_path: str) -> bool:
 def _norm_route(route_path: str) -> str:
     clean = urllib.parse.unquote(route_path).split("?", 1)[0].split("#", 1)[0].rstrip("/")
     return clean or "/"
+
+
+def _robots_rule_matches(pattern: str, target: str) -> bool:
+    """RFC 9309 O(|pattern|*|target|) two-pointer glob matcher supporting * and trailing $."""
+    if not pattern:
+        return False
+    end_anchored = pattern.endswith("$")
+    pat = pattern[:-1] if end_anchored else (pattern if pattern.endswith("*") else pattern + "*")
+    # Collapse consecutive '*' to keep matching strictly linear on redundant wildcards.
+    collapsed: list[str] = []
+    for ch in pat:
+        if ch == "*" and collapsed and collapsed[-1] == "*":
+            continue
+        collapsed.append(ch)
+    pat = "".join(collapsed)
+    pi = ti = 0
+    star_pi = -1
+    star_ti = 0
+    plen, tlen = len(pat), len(target)
+    while ti < tlen:
+        if pi < plen and pat[pi] == "*":
+            star_pi = pi
+            pi += 1
+            star_ti = ti
+        elif pi < plen and pat[pi] == target[ti]:
+            pi += 1
+            ti += 1
+        elif star_pi != -1:
+            pi = star_pi + 1
+            star_ti += 1
+            ti = star_ti
+        else:
+            return False
+    while pi < plen and pat[pi] == "*":
+        pi += 1
+    return pi == plen
+
+
+def _robots_group_disallows(rules: list[tuple[str, str]], target: str) -> bool:
+    best_len = -1
+    best_allow = True
+    for directive, pattern in rules:
+        if not pattern:
+            continue
+        if _robots_rule_matches(pattern, target):
+            plen = len(pattern.encode("utf-8"))
+            if plen > best_len or (plen == best_len and directive == "allow"):
+                best_len = plen
+                best_allow = directive == "allow"
+    return best_len >= 0 and not best_allow
+
+
+def _parse_robots_groups(text: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Parse robots.txt and merge groups per case-folded User-agent (RFC 9309 §2.2.1)."""
+    clean_text = text.lstrip("\ufeff")
+    raw_groups: list[tuple[list[str], list[tuple[str, str]]]] = []
+    agents: list[str] = []
+    rules: list[tuple[str, str]] = []
+    seen_rule = False
+    for raw_line in clean_text.splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        key, val = line.split(":", 1)
+        k = key.strip().lower()
+        v = val.strip()
+        if k == "user-agent":
+            if seen_rule:
+                raw_groups.append((agents, rules))
+                agents = []
+                rules = []
+                seen_rule = False
+            if v:
+                agents.append(v)
+        elif k in ("allow", "disallow"):
+            if agents:
+                rules.append((k, v))
+                seen_rule = True
+    if agents:
+        raw_groups.append((agents, rules))
+
+    merged: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+    for group_agents, group_rules in raw_groups:
+        for agent in group_agents:
+            key = agent.casefold()
+            if key not in merged:
+                merged[key] = (agent, [])
+            merged[key][1].extend(group_rules)
+    return list(merged.values())
+
+
+def audit_robots(root_dir: Path, label_prefix: str) -> list[Finding]:
+    robots_path = root_dir / "robots.txt"
+    file_ref = f"{label_prefix}/robots.txt"
+    if not robots_path.is_file():
+        return [Finding("seo/robots-missing", "error", file_ref, f"Missing {file_ref}.")]
+    text = robots_path.read_text(encoding="utf-8-sig", errors="replace")
+    findings: list[Finding] = []
+    for agent, rules in _parse_robots_groups(text):
+        for geo_path in GEO_REQUIRED_PATHS:
+            if _robots_group_disallows(rules, geo_path):
+                findings.append(
+                    Finding(
+                        "seo/robots-blocks-geo",
+                        "error",
+                        file_ref,
+                        f"robots.txt group ({agent}) disallows GEO path {geo_path}.",
+                    )
+                )
+    return findings
+
+
+def _strip_inline_code_spans(line: str) -> str:
+    """Replace CommonMark inline backtick code spans with spaces in strict O(n) time."""
+    if "`" not in line:
+        return line
+    n = len(line)
+    runs: list[tuple[int, int, int]] = []
+    by_len: dict[int, list[int]] = {}
+    i = 0
+    while i < n:
+        if line[i] != "`":
+            i += 1
+            continue
+        j = i + 1
+        while j < n and line[j] == "`":
+            j += 1
+        rlen = j - i
+        ridx = len(runs)
+        runs.append((i, j, rlen))
+        by_len.setdefault(rlen, []).append(ridx)
+        i = j
+
+    out: list[str] = []
+    cursors: dict[int, int] = {}
+    pos = 0
+    ridx = 0
+    num_runs = len(runs)
+    while ridx < num_runs:
+        start, _end, rlen = runs[ridx]
+        indices = by_len[rlen]
+        c = cursors.get(rlen, 0)
+        while c < len(indices) and indices[c] <= ridx:
+            c += 1
+        cursors[rlen] = c
+        if c < len(indices):
+            close_idx = indices[c]
+            close_end = runs[close_idx][1]
+            if start > pos:
+                out.append(line[pos:start])
+            out.append(" " * (close_end - start))
+            pos = close_end
+            cursors[rlen] = c + 1
+            ridx = close_idx + 1
+        else:
+            ridx += 1
+    if pos < n:
+        out.append(line[pos:])
+    return "".join(out)
+
+
+def _normalize_internal_url(raw: str) -> str | None:
+    cleaned = raw.strip()
+    if cleaned.startswith("/") and not cleaned.startswith("//"):
+        return cleaned.split("?", 1)[0].split("#", 1)[0]
+    parsed = urllib.parse.urlsplit(cleaned)
+    if parsed.scheme in ("http", "https") and parsed.hostname == SITE_HOST:
+        return parsed.path or "/"
+    return None
+
+
+def _scan_line_urls(line: str) -> list[str]:
+    """Strict O(n) extractor for markdown links (with optional <...> and title) and bare site URLs."""
+    text = _strip_inline_code_spans(line)
+    n = len(text)
+    found: list[str] = []
+    consumed: list[tuple[int, int]] = []
+    no_more_angle = False
+    no_more_paren = False
+    i = 0
+    while i < n:
+        if text[i] != "[":
+            i += 1
+            continue
+        # Advance linearly to next ']' without crossing another '[' (prevents quadratic rescan).
+        j = i + 1
+        nested_open = -1
+        while j < n and text[j] != "]":
+            if text[j] == "[":
+                nested_open = j
+                break
+            if text[j] == "\\" and j + 1 < n:
+                j += 2
+                continue
+            j += 1
+        if nested_open != -1:
+            i = nested_open
+            continue
+        if j >= n or text[j] != "]" or j + 1 >= n or text[j + 1] != "(":
+            i = j + 1
+            continue
+        p = j + 2
+        while p < n and text[p] in " \t":
+            p += 1
+        if p >= n:
+            break
+        if text[p] == "<":
+            if no_more_angle:
+                i = p + 1
+                continue
+            end_angle = text.find(">", p + 1)
+            if end_angle == -1:
+                no_more_angle = True
+                i = p + 1
+                continue
+            dest = text[p + 1 : end_angle]
+            if no_more_paren:
+                i = end_angle + 1
+                continue
+            close_paren = text.find(")", end_angle + 1)
+            if close_paren == -1:
+                no_more_paren = True
+                i = end_angle + 1
+                continue
+            found.append(dest)
+            consumed.append((i, close_paren + 1))
+            i = close_paren + 1
+            continue
+        start_dest = p
+        paren_depth = 0
+        while p < n:
+            ch = text[p]
+            if ch in " \t":
+                break
+            if ch == "(":
+                paren_depth += 1
+            elif ch == ")":
+                if paren_depth == 0:
+                    break
+                paren_depth -= 1
+            p += 1
+        dest = text[start_dest:p]
+        if p < n and text[p] == ")":
+            close_paren = p
+        elif no_more_paren:
+            i = p + 1
+            continue
+        else:
+            close_paren = text.find(")", p)
+            if close_paren == -1:
+                no_more_paren = True
+                i = p + 1
+                continue
+        if dest:
+            found.append(dest)
+            consumed.append((i, close_paren + 1))
+        i = close_paren + 1
+
+    # Also scan bare https://docs.automatest.org/... and http://docs.automatest.org/... URLs outside links.
+    prefixes = (f"https://{SITE_HOST}/", f"http://{SITE_HOST}/")
+    for pref in prefixes:
+        pos = 0
+        ci = 0
+        clen = len(consumed)
+        while True:
+            idx = text.find(pref, pos)
+            if idx == -1:
+                break
+            end = idx
+            while end < n and not text[end].isspace() and text[end] not in "<>\"'()[]":
+                end += 1
+            pos = end
+            while ci < clen and consumed[ci][1] <= idx:
+                ci += 1
+            if ci < clen and consumed[ci][0] <= idx:
+                continue
+            raw = text[idx:end].rstrip(".,;:!?")
+            if raw:
+                found.append(raw)
+    return found
+
+
+def _extract_llms_internal_paths(markdown_text: str) -> list[str]:
+    paths: list[str] = []
+    seen: set[str] = set()
+    fence: tuple[str, int] | None = None
+    for line in markdown_text.splitlines():
+        m = FENCE_RE.match(line)
+        if m:
+            ch = m.group(1)[0]
+            length = len(m.group(1))
+            rest = m.group(2)
+            if fence is None:
+                if not (ch == "`" and "`" in rest):
+                    fence = (ch, length)
+                continue
+            if ch == fence[0] and length >= fence[1] and not rest.strip():
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        for raw in _scan_line_urls(line):
+            clean = _normalize_internal_url(raw)
+            if clean and clean not in seen:
+                seen.add(clean)
+                paths.append(clean)
+    return paths
+
+
+def audit_llms_routes(build_dir: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    for rel in LLMS_MANIFEST_FILES:
+        manifest = build_dir / rel
+        if not manifest.is_file():
+            continue
+        text = manifest.read_text(encoding="utf-8", errors="replace")
+        for route_path in _extract_llms_internal_paths(text):
+            if not _route_exists(build_dir, route_path):
+                findings.append(
+                    Finding(
+                        "seo/llms-dead-route",
+                        "error",
+                        f"build/{rel}",
+                        f"Dead internal route referenced in {rel}: {route_path}.",
+                    )
+                )
+    return findings
 
 
 def _load_sitemap_routes(build_dir: Path) -> set[str]:
@@ -315,6 +698,24 @@ def audit_build(build_dir: Path) -> list[Finding]:
             findings.append(Finding("seo/missing-title", "error", file_ref, f"{route} missing <title>."))
         if not parser.meta_desc:
             findings.append(Finding("seo/missing-description", "error", file_ref, f"{route} missing <meta name='description'>."))
+        is_h1_exempt = (
+            route == "/404"
+            or route == "/search"
+            or route.startswith("/search/")
+            or parser.is_noindex
+        )
+        if not is_h1_exempt:
+            if parser.h1_count == 0:
+                findings.append(Finding("seo/h1-missing", "error", file_ref, f"{route} missing <h1>."))
+            elif parser.h1_count > 1:
+                findings.append(
+                    Finding(
+                        "seo/h1-duplicate",
+                        "error",
+                        file_ref,
+                        f"{route} declares {parser.h1_count} <h1> elements (expected 1).",
+                    )
+                )
         if route in ("/search", "/404") and not parser.is_noindex:
             findings.append(Finding("seo/expected-noindex", "error", file_ref, f"{route} must emit robots noindex."))
         if parser.is_noindex and ({"index", "all"} & parser.robots_tokens):
@@ -345,6 +746,8 @@ def audit_build(build_dir: Path) -> list[Finding]:
                 continue
             if not _route_exists(build_dir, clean):
                 findings.append(Finding("seo/broken-internal-link", "error", file_ref, f"Broken internal link on {route}: {href}."))
+    findings.extend(audit_robots(build_dir, "build"))
+    findings.extend(audit_llms_routes(build_dir))
     return findings
 
 
@@ -413,6 +816,7 @@ def main() -> int:
         findings.append(Finding("seo/missing-build", "error", str(args.build), "Built site directory not found."))
     if args.static.is_dir():
         findings.extend(audit_media(args.static))
+        findings.extend(audit_robots(args.static, "static"))
 
     if args.sarif is not None:
         args.sarif.parent.mkdir(parents=True, exist_ok=True)

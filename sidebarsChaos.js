@@ -34,6 +34,7 @@ module.exports = {
         'guides/addons',
         'guides/chaoshub-agui-streaming',
         'guides/live-desktop-runbooks',
+        'guides/offline-zero-vram-voice-ptt',
         'guides/chaosterminal',
         'guides/chaoscut',
         'studio/chaos-cut-overview',
@@ -58,5 +59,6 @@ module.exports = {
     'hosts/meta-muse',
     'agents/skill-authoring-and-sync',
     'agents/skill-forge-and-overlays',
+    'agents/skill-invocation-and-verification',
   ],
 };

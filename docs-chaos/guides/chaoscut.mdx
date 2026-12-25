@@ -95,12 +95,24 @@ ChaosCut delegates agent discipline, verification gates, and shared standards to
 3. **Shared brand kits (`shared/brand/`):** Stores `brand.json`, `automatest/brand-kit.json`, and font locks verified by `doctor.py` against `models.lock.json` so Arabic text renders with connected glyphs (`Handjet`, `Cairo`, `Noto Sans Arabic`) and inline Latin terms stay isolated via `<bdi dir="ltr">`.
 4. **Portable skill export:** Package modular skills for Gemini and cross-host imports with `python3 scripts/setup/export_gemini_skills.py --out <export-dir> --target gemini --zip --verify`.
 
+## Studio VDC verification loop (`probe -> edit -> check -> look -> review`)
+
+Every rendered ChaosCut episode enforces two-pass loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak) and 4-zone speaker restoration house laws. Under the shared Automatest **SPEC v2 / VDC** contract (`harness/runtime/vdc_verifier.py` in ChaosEngine), verification steps follow a fail-closed loop:
+
+```text
+probe -> edit -> check (--expect-identity S:M) -> look (contact sheet) -> review
+```
+
+- **Independent probe & `output_identity` (`S:M`):** Measure output loudness, resolution, and duration independently after render and fail closed (`not_measured` or `attribution: "unresolved"`) if the rendered file changed or could not be probed.
+- **Upstream ChaosCut Wave FFM extensions ([AutomatestHQ/chaos-cut#32](https://github.com/AutomatestHQ/chaos-cut/issues/32)):** `spec_contract.py --json`, `--sparse` active-span Remotion-over-FFmpeg compositing (`55–75%` 2-core failover speedup), and `episode_review_page.py` (`C1..Cn` / `T1..Tn` 9:16 safe-zone mark-and-copy review snapshots) are tracked on the roadmap below.
+
 ## Available vs. planned roadmap
 
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
 | 3-mode studio (`omg-shorts`, `automatest-shorts`, `automatest-training`), `bootstrap.sh`, `fetch_models.py`, `doctor.py` | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
 | SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
+| `spec_contract.py --json`, `--sparse` active-span compositing, and `episode_review_page.py` (`[FFM-CUT-E1]`) | Planned / Roadmap | [AutomatestHQ/chaos-cut#32](https://github.com/AutomatestHQ/chaos-cut/issues/32) |
 | Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [AutomatestHQ/chaos-cut#6 (index entry #211 / CIN-CC-S8)](https://github.com/AutomatestHQ/chaos-cut/issues/6) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 

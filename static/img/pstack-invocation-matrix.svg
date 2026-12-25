@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="pst-title pst-desc">
+  <title id="pst-title">PStack Skill Invocation-Visibility Matrix</title>
+  <desc id="pst-desc">2x2 matrix comparing disable-model-invocation and user-invocable flags with Codex sidecar and Claude Code v2.1.196+ firewall guidance.</desc>
+  <style>
+    svg {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .bg { fill: #f2f7ff; fill: light-dark(#f2f7ff, #0f172a); }
+    .card { fill: #ffffff; fill: light-dark(#ffffff, #1e293b); stroke: #cbd5e1; stroke: light-dark(#cbd5e1, #334155); stroke-width: 1.5; }
+    .card-accent { fill: #eff6ff; fill: light-dark(#eff6ff, #102a31); stroke: #005ea8; stroke: light-dark(#005ea8, #4cc2ff); stroke-width: 2; }
+    .card-warn { fill: #fff1f2; fill: light-dark(#fff1f2, #3b1320); stroke: #c4162a; stroke: light-dark(#c4162a, #fb7185); stroke-width: 1.5; }
+    .title { fill: #0f172a; fill: light-dark(#0f172a, #f2f7ff); font-size: 20px; font-weight: 700; }
+    .subtitle { fill: #3a4556; fill: light-dark(#3a4556, #cbd5e1); font-size: 13px; }
+    .axis { fill: #3a4556; fill: light-dark(#3a4556, #cbd5e1); font-size: 12px; font-weight: 700; }
+    .cell-title { fill: #0f172a; fill: light-dark(#0f172a, #f2f7ff); font-size: 15px; font-weight: 700; }
+    .cell-body { fill: #3a4556; fill: light-dark(#3a4556, #cbd5e1); font-size: 12px; }
+    .code { fill: #005ea8; fill: light-dark(#005ea8, #4cc2ff); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; }
+    .footer-pill { fill: #e2e8f0; fill: light-dark(#e2e8f0, #1e293b); stroke: #94a3b8; stroke: light-dark(#94a3b8, #475569); stroke-width: 1; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="960" height="400" rx="14" />
+
+  <text class="title" x="40" y="42">Skill Invocation-Visibility Matrix (2x2)</text>
+  <text class="subtitle" x="40" y="64">Bare YAML booleans only — unquoted true / false paired with Codex agents/openai.yaml sidecar</text>
+
+  <!-- Column headers -->
+  <text class="axis" x="345" y="102" text-anchor="middle">user-invocable: true (default)</text>
+  <text class="axis" x="725" y="102" text-anchor="middle">user-invocable: false</text>
+
+  <!-- Row headers -->
+  <text class="axis" x="92" y="170" text-anchor="middle">disable-model-</text>
+  <text class="axis" x="92" y="186" text-anchor="middle">invocation: false</text>
+
+  <text class="axis" x="92" y="280" text-anchor="middle">disable-model-</text>
+  <text class="axis" x="92" y="296" text-anchor="middle">invocation: true</text>
+
+  <!-- Top-left cell -->
+  <rect class="card" x="170" y="118" width="350" height="96" rx="10" />
+  <text class="cell-title" x="192" y="148">Model-Visible &amp; User-Invocable</text>
+  <text class="cell-body" x="192" y="172">Loaded into L1 catalog for automatic routing.</text>
+  <text class="code" x="192" y="196">Use for: Primary entry routers &amp; entry skills</text>
+
+  <!-- Top-right cell -->
+  <rect class="card" x="550" y="118" width="350" height="96" rx="10" />
+  <text class="cell-title" x="572" y="148">Model-Only Background Knowledge</text>
+  <text class="cell-body" x="572" y="172">Hidden from slash picker; model may consult.</text>
+  <text class="code" x="572" y="196">Use for: internal reference conventions</text>
+
+  <!-- Bottom-left cell (highlighted manual-only pattern) -->
+  <rect class="card-accent" x="170" y="232" width="350" height="96" rx="10" />
+  <text class="cell-title" x="192" y="262">Manual-Only (Zero L1 Bloat)</text>
+  <text class="cell-body" x="192" y="286">Blocked in autonomous/scheduled/subagent_batch.</text>
+  <text class="code" x="192" y="310">Codex: allow_implicit_invocation: false</text>
+
+  <!-- Bottom-right cell -->
+  <rect class="card-warn" x="550" y="232" width="350" height="96" rx="10" />
+  <text class="cell-title" x="572" y="262">Quarantined / Disabled</text>
+  <text class="cell-body" x="572" y="286">Neither auto-triggered nor shown in picker.</text>
+  <text class="code" x="572" y="310">Use for: deprecated or retired skills</text>
+
+  <!-- Footer bar -->
+  <rect class="footer-pill" x="40" y="348" width="880" height="34" rx="8" />
+  <text class="cell-body" x="480" y="370" text-anchor="middle">Guards: Claude Code v2.1.196+ firewall  |  PID-scoped teardown (no pkill/killall/taskkill /IM)  |  SHA-256 cache-digest parity</text>
+</svg>
