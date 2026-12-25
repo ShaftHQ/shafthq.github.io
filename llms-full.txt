@@ -659,6 +659,103 @@ var uncited = TenantScopeAndCitationValidator.uncitedClaims(
 
 ---
 
+# Agentic IDE harness security: zero-shell argv, CSWSH gates, and role sandboxes
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/agentic-harness-security-architecture
+Markdown: https://docs.automatest.org/md/chaos/guides/agentic-harness-security-architecture.md
+
+The `[CRC-*]` security architecture hardens agentic IDE and CLI harnesses against the five highest-impact vulnerability classes observed across public coding-agent advisories: shell-parser auto-approve bypasses, workspace config RCE sinks, loopback WebSocket hijacking (CSWSH), fuzzy patch drift, and CI Actions cache poisoning (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/crc-harness-security-architecture-light.svg"
+    alt="Agentic IDE Harness Security Architecture: Zero-Shell argv, CSWSH Gate and Role Sandbox (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/crc-harness-security-architecture-dark.svg"
+    alt="Agentic IDE Harness Security Architecture: Zero-Shell argv, CSWSH Gate and Role Sandbox (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Zero-shell `argv` execution vs. CWE-436 parser bypasses
+
+Trying to secure a `shell=True` command runner with regex allowlists or JavaScript `shell-quote` parsers fails whenever the underlying shell grammar diverges from the validator (`CWE-436` Interpretation Conflict). Public advisories across coding harnesses demonstrate repeated bypasses through newlines (`CVE-2025-54377`), Bash indirect expansion (`CVE-2025-58370`), `zsh` validation gaps (`CVE-2025-65946`), and Bash 5.3 function-substitution or glob-drop syntax (`CVE-2026-110204`, `CVE-2026-110205`, `CVE-2026-110206`).
+
+Automatest eliminates shell interpolation at the broker boundary:
+
+- Spawn child processes strictly with `shell=False` and an explicit `argv` array.
+- Enforce static rejection of `os.system`, `os.popen`, and `subprocess(..., shell=True)` via `CE-MCP-SHELL-001` and `CE-MCP-SHELL-002` (`addons/secure-by-design/scripts/tool_server_guard.py`), and detect unleased `subprocess.(Popen|run|call)` execution without `CampaignApprovalLease` via `SC12-SUBPROCESS` (`scripts/security/ce_sc12_supply_chain_lint.py`, closing `CVE-2026-51857`).
+
+## 2. Broker `realpath`, role `fileRegex`, and IDE/git RCE sink firewall
+
+Writing directly to `.vscode/settings.json`, `*.code-workspace`, `.git/config`, or `.github/workflows/*` converts a file-edit permission into silent host code execution (`CVE-2025-53536`, `CVE-2025-58372`), and symlink escapes bypass string-prefix ignore checks (`CVE-2025-58373`, `CVE-2026-81837`).
+
+In `AutomatestHQ/chaos-engine`, `scripts/policy/role_write_sandbox.py` canonicalizes every target path with `os.path.realpath` inside `repo_root` (`OUTSIDE_REPO`), enforces per-role regex scopes (`ROLE_WRITE_REGEX`), and blocks `IDE_GIT_SINK_PATTERNS` unless explicitly unlocked by an upfront `BatchApprovalLease`:
+
+| Role (`ROLE_WRITE_REGEX`) | Allowed write pattern | Protected RCE sinks (`IDE_GIT_SINK_PATTERNS`) |
+| :--- | :--- | :--- |
+| `reviewer`, `auditor`, `groomer`, `backlog-groomer` | `None` (`READ_ONLY_ROLE`) | `.vscode/*` (`settings.json`, `tasks.json`, `launch.json`, `mcp.json`) |
+| `architect` | `^docs/.+\.mdx?$` | `*.code-workspace`, `.idea/**` |
+| `docs-writer` | `^(?:docs/.+\.mdx?\|README\.md\|CHANGELOG\.md)$` | `.git/**`, `.grok/**` |
+| `coder` | `^.+$` (sinks still blocked without lease) | `.github/workflows/*` |
+
+## 3. Loopback CSWSH and DNS-rebinding gates
+
+:::danger Never bind a loopback WebSocket server without `Host`, `Origin`, and a non-empty secret
+Binding to `127.0.0.1` does not stop a malicious browser tab from opening a cross-site WebSocket (`CSWSH`) or exploiting DNS rebinding. Missing `Origin`/`Host` validation (`GHSA-5c57-rqjx-35g2`, `CVE-2026-62678`) or permitting an empty room secret (`GHSA-3cj3-hqcr-g934`, `CVE-2026-59723`) escalates any browser visit into local MCP command execution.
+:::
+
+Three layers close this vector across the stack:
+
+- **`chaos-control/core/cswsh_origin_gate.py`:** `authorize_upgrade(host=..., origin=..., secret=..., require_origin=...)` rejects non-loopback `Host` headers, empty secrets (`reason: "empty_secret"`), non-HTTP(S) schemes, `@` userinfo tricks, and non-loopback `Origin` headers with `CSWSH_DENIED`, and bounds streaming buffers via `FrameCap(STREAM_FRAME_CAP = 64)`.
+- **`shaft/shaft-mcp` (`McpHttpHostOriginFilter.java`):** Enforces loopback `Host` and `Origin` checks on local HTTP transports.
+- **`chaos-hub` (migration `016_porc_mcp_pdp_and_cswsh_audit.sql`):** Records denials in immutable WORM table `cswsh_gate_events`.
+
+## 4. Exact-match focus-free atomic patching vs. fuzzy drift
+
+Fuzzy diff matchers (`threshold < 1.0`) silently patch the wrong block when files contain repeated boilerplate, and IDE-buffer patching steals user window focus. In `AutomatestHQ/chaos-control`, `desktop-agent/atomic_patch_applier.py` enforces exact unique replacement:
+
+- Rejects any `fuzzy_threshold < 1.0` with `PATCH_FUZZY_FORBIDDEN`.
+- Requires `text.count(old) == 1`; `0` matches return `PATCH_NOT_FOUND` and `> 1` matches return `PATCH_AMBIGUOUS`.
+- Preserves original line endings (`\r\n` vs `\n`) and writes through `atomic_write_regular_file` with `focus_disrupted: False`.
+
+## 5. CI Actions cache and release isolation (`GHSA-9ppg-jx86-fqw7`)
+
+Prompt injection embedded in GitHub issue titles or PR metadata can execute on `issues` / `pull_request_target` workflows and poison shared GitHub Actions caches used by later release jobs (`GHSA-9ppg-jx86-fqw7`, `CVE-2025-58371`). Run `ce_sc12_supply_chain_lint.py` in CI to enforce:
+
+- `SC12-UNTRUSTED-EXPR`: blocks unquoted untrusted event expressions (`issue.title`, `pull_request.title`, `comment.body`) inside shell `run:` blocks.
+- `SC12-CACHE-POISON`: blocks workflows that mix untrusted triggers (`pull_request_target`, `issues`, `issue_comment`, `discussion_comment`) with release-cache writes.
+- `SC12-ARCHIVED-CVE` and `SC12-UNLICENSED-PROMPTS`: flags archived upstream dependencies with unpatched CVEs and prompt repositories carrying `None` SPDX license metadata.
+
+```bash
+# Validate IDE/git sink and role write policies plus CE-SC12 CI workflow lint
+python3 -c '
+from scripts.policy.role_write_sandbox import validate_write
+res = validate_write("coder", ".vscode/settings.json", ".")
+assert not res.allowed and res.reason == "SINK_DENIED", res
+print("Sink blocked:", res.reason)
+'
+```
+
+## Related
+
+- [Daemonless MCP policy, Cedar arg_* flattening, and zero-pickle code intelligence](/chaos/guides/daemonless-mcp-policy-and-code-intel)
+- [Daemonless Linux namespace and seccomp-BPF sandboxing](/chaos/guides/daemonless-kernel-process-sandboxing)
+- [Per-action lease matrices, hookless shadow-git, and coding-agent firewalls](/chaos/guides/coding-agent-permissions-and-checkpoints)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
 # ChaosCut operator guide
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
@@ -1122,6 +1219,93 @@ A compact status legend appears directly beneath the sessions filter bar:
 
 ---
 
+# Per-action lease matrices, hookless shadow-git, and coding-agent firewalls
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/coding-agent-permissions-and-checkpoints
+Markdown: https://docs.automatest.org/md/chaos/guides/coding-agent-permissions-and-checkpoints.md
+
+The `[CAZ-*]` architecture layers fine-grained `(cmd_family, sub_action)` lease permissions, hookless external-`GIT_DIR` workspace checkpoints, and a 7-CVE + Polyform license firewall on top of the event-sourced loop-breaker foundation documented in [Event-sourced agent state, stuck-loop breakers, and session ownership isolation](/chaos/guides/event-sourced-agents-and-stuck-detection) (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/caz-lease-matrix-shadow-git-light.svg"
+    alt="Per-Action Lease Matrix, Hookless Shadow-Git Checkpoints and Polyform Firewall (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/caz-lease-matrix-shadow-git-dark.svg"
+    alt="Per-Action Lease Matrix, Hookless Shadow-Git Checkpoints and Polyform Firewall (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Per-action `(cmd_family, sub_action)` lease permission matrix
+
+Coarse tool-level grants let an agent authorized for `git.status` execute `git.push` or `git.reset`. In `AutomatestHQ/chaos-control`, `security/action_permission_matrix.py` enforces tuple-level permissions on every leased batch step:
+
+- `step_sub_action(step)` normalizes `(cmd_family, sub_action)` from explicit `sub_action` / `action` fields or dotted tool names (raising `ValueError("SUB_ACTION_SCHEMA")` on malformed entries).
+- `normalize_allowed(entries)` accepts `"family:sub"`, `"family.sub"`, or structured dicts `{"cmd_family": ..., "sub_action": ...}`.
+- `enforce_sub_action(step, allowed_sub_actions)` checks exact `(fam, sub)` membership (or explicit wildcards) and raises `PermissionError("SUB_ACTION_NOT_LEASED:<fam>:<sub_action>")` on any unleased sub-action.
+
+## 2. Hookless external-`GIT_DIR` shadow-git Time-Travel
+
+In-repo checkpoint branches pollute `git status`, trigger user hooks, and risk `.git_disabled` corruption. In `AutomatestHQ/chaos-engine`, `scripts/workspace/shadow_checkpoint.py` keeps workspace snapshots completely outside the repository:
+
+- **Isolated bare repo (`0700`):** Stores snapshots in `<state>/shadow.git` under `fcntl.flock` exclusion using `GIT_DIR` + `GIT_WORK_TREE`, never writing inside the target repo's `.git/` directory.
+- **Hookless and protocol-locked:** Runs every `git` command with `-c core.hooksPath=/dev/null -c protocol.allow=never` and literal pathspecs (`:(literal).`) so malicious repo hooks or glob metacharacters never execute.
+- **Symlink rejection and bounded retention:** `_reject_symlinks(work)` aborts `create()` and `restore()` with `ShadowError` if any symlink exists in the working tree. `prune(work, state, max_snaps=500, max_days=30)` trims expired `refs/snapshots/*` commits and runs `git gc --prune=now`.
+- **Mobile operator restore and budget envelopes:** `ChaosTerminal` exposes `MobileOverlayInspectors.OP_SHADOW_RESTORE` (`workspace.shadow_restore`) over pinned `mtls-1.3-spki`, while `MohabMohie/chaos-hub` migration `019_budget_envelopes_temporal_memory_and_local_otel.sql` persists per-run token and cost caps in `factory_budget_envelopes`.
+
+```bash
+# Verify per-action sub-action lease enforcement locally
+python3 -c '
+from security.action_permission_matrix import enforce_sub_action
+ok = enforce_sub_action({"cmd": "git.diff"}, ["git:diff", "git:status"])
+assert ok["enforced"] and ok["sub_action"] == "diff"
+print("Leased:", ok)
+'
+```
+
+## 3. Polyform Free Trial trap and telemetry firewall
+
+:::warning Check sub-repository licenses before assuming root MIT applies
+An open-source core repository licensed under `MIT` can sit beside an enterprise companion repository under a non-OSS time-limited license (such as the 30-day/year Polyform Free Trial License used in `OpenHands/enterprise`) or bundle default-ON client analytics (`posthog-js`).
+:::
+
+`AutomatestHQ/chaos-engine` blocks both traps at CI time via `scripts/security/ce_sc12_supply_chain_lint.py`:
+
+- `SC12-POLYFORM`: rejects Polyform non-commercial and time-limited trial dependencies from production surfaces.
+- `SC12-POSTHOG-JS`: blocks default-ON client PostHog telemetry imports.
+
+## 4. Seven-CVE coding-agent hardening matrix
+
+| Advisory / Defect | Root cause | Automatest preventive control |
+| :--- | :--- | :--- |
+| `CVE-2026-47119` (`GHSA-9pw8-7895-6wxc`) | Stored XSS in inline SVG stealing `csrf_token` | Strict CSP + static SVG sanitizer banning `<script>`, `<foreignObject>`, and `on*` handlers (`seo_geo_gate.py`) |
+| `CVE-2026-51851` | File browser `save_text_file` path traversal | Canonical `realpath` containment (`role_write_sandbox.py`, `safe_fs.contained`) |
+| `CVE-2026-4308` | Server-side PDF renderer SSRF | RFC 3986 egress URL classifier and `--unshare-net` sandbox (`egress_url_classifier.py`, `BrowserEgressPolicyGuard`) |
+| `CVE-2026-122236` | Unauthenticated landing/control endpoint | Mandatory bearer/mTLS auth on ChaosHub and ChaosControl endpoints (`CE-MCP-AUTH-001`) |
+| `CVE-2026-75482` (`GHSA-hpx7-jm9p-88gh`) | Trajectory inspector `serve_file_content` path traversal leaking secrets | Contained root resolution + redaction of raw secrets before serialization |
+| Cross-origin `postMessage` leak (`v2.15`) | Wildcard `targetOrigin` leaking session tokens to parent frames | Explicit loopback `Origin` verification (`cswsh_origin_gate.py`) |
+| Tokenless loopback OAuth & ambient A2A forwarding (`v2.16`) | Unauthenticated local OAuth callback and automatic bearer forwarding | RFC 9449 DPoP sender-constrained proofs (`security/dpop.py`) + `strip_authorization()` (`mcp_gateway.py`) |
+
+## Related
+
+- [Event-sourced agent state, stuck-loop breakers, and session ownership isolation](/chaos/guides/event-sourced-agents-and-stuck-detection)
+- [Agentic IDE harness security: zero-shell argv, CSWSH gates, and role sandboxes](/chaos/guides/agentic-harness-security-architecture)
+- [Multi-agent gateway security and mobile leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
 # Torn-paper collage explainer and SPDX plugin firewall
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/collage-explainer-and-plugin-firewall
@@ -1202,6 +1386,197 @@ Tracked in `AutomatestHQ/chaos-cut#37`, `compute_bilingual_stepper_hud` places `
 - [ChaosCut operator guide](/chaos/guides/chaoscut)
 - [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
 - [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
+# Daemonless Linux namespace and seccomp-BPF sandboxing
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/daemonless-kernel-process-sandboxing
+Markdown: https://docs.automatest.org/md/chaos/guides/daemonless-kernel-process-sandboxing.md
+
+The `[SNS-*]` sandboxing architecture confines agent subprocesses (`cli.exec_scoped`) inside unprivileged Linux namespaces plus an always-on classic-BPF `seccomp` filter and a fail-closed UNIX-socket egress proxy in `AutomatestHQ/chaos-control`, avoiding Docker daemon privileges and multi-container sidecar overhead (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/sns-kernel-bwrap-seccomp-light.svg"
+    alt="Daemonless Linux Namespace and Always-On Seccomp-BPF Sandboxing Architecture (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/sns-kernel-bwrap-seccomp-dark.svg"
+    alt="Daemonless Linux Namespace and Always-On Seccomp-BPF Sandboxing Architecture (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Layered `bwrap` namespaces and always-on `seccomp-bpf`
+
+In `AutomatestHQ/chaos-control`, `desktop-agent/kernel_sandbox_runner.py` (`KernelSandboxRunner`) builds on `SandboxProfileRunner` and refuses to fall back to unsandboxed host execution:
+
+- **Namespace isolation:** Unshares `user`, `pid`, `ipc`, `uts`, `cgroup` (when supported), and `net` namespaces with `--die-with-parent`, `--new-session`, read-only root, private `/tmp` `tmpfs`, read-write bind mounts restricted to leased roots, and `DEFAULT_RLIMITS` (`core: 0:0`, `nofile: 4096:4096`, `fsize: 4294967296:4294967296`).
+- **Always-on classic BPF (`seccomp_program()`):** Attached by file descriptor on every spawn, including when the egress proxy socket is mounted. Never disable `seccomp` when enabling a proxy socket (the regression recorded in `srt #796`).
+- **Denied syscalls (`EPERM`) and ABI enforcement:** Blocks `socket(AF_VSOCK, ...)`, `io_uring_setup`, `io_uring_enter`, `io_uring_register`, `ptrace`, `process_vm_readv`, `process_vm_writev`, `process_madvise`, `pidfd_getfd`, `kcmp`, nested `seccomp` / `prctl(PR_SET_SECCOMP)`, and `TIOCSTI` / `TIOCLINUX` `ioctl`s on both `x86_64` and `aarch64`. Foreign syscall ABIs (including `x32`) terminate the process (`SECCOMP_UNSUPPORTED_ARCH` on unsupported host architectures).
+
+## 2. Leaf `os.lstat` symlink masking, environment scrubbing, and `argv` hardening
+
+Binding `/dev/null` over a symlinked dotfile fails or leaves the link target readable (`srt #185`). `resolve_deny_masks()` inspects each entry in `DANGEROUS_HOME_ENTRIES` (`.ssh`, `.gnupg`, `.aws`, `.azure`, `.kube`, `.docker`, `.netrc`, `.npmrc`, `.pypirc`, `.git-credentials`, `.gitconfig`, `.config/gh`, `.config/gcloud`, `.chaos-control/secrets`, `.chaos-control/vault`, host config dirs) with leaf `os.lstat`, masking both the link and its resolved target as well as `MANDATORY_ABSENT_DIR_MASKS`.
+
+Before exec, `sanitize_sandbox_env()` strips `HAZARDOUS_ENV_KEYS` (`LD_PRELOAD`, `LD_AUDIT`, `LD_LIBRARY_PATH`, `BASH_ENV`, `ENV`, `PROMPT_COMMAND`, `GIT_SSH_COMMAND`, `GIT_EXTERNAL_DIFF`, `GIT_CONFIG_PARAMETERS`, `NODE_OPTIONS`, `PYTHONSTARTUP`, `PAGER`, `LESSOPEN`) and `harden_sandbox_argv()` rejects forbidden `git -c` config keys (`core.fsmonitor`, `core.sshcommand`, `core.hookspath`, `core.pager`, `core.editor`, `credential.helper`).
+
+## 3. Fail-closed network egress (`CVE-2025-66479`) and half-close proxy
+
+:::danger Empty `allowed_domains` must deny all egress
+Treating an empty `allowedDomains` list as "disable the network sandbox" creates a silent fail-open bypass (`CVE-2025-66479` / `GHSA-9gqj-5w7c-vx47`). `KernelSandboxRunner` always passes `--unshare-net` and raises `SANDBOX_NETWORK_DENIED_EMPTY_ALLOWLIST` when no allowlisted domains are configured.
+:::
+
+When an explicit domain allowlist is present, `--unshare-net` remains active and the only outbound path runs through `desktop-agent/sandbox_netns_bridge.py` (`127.0.0.1:3128` inside the private namespace) to `desktop-agent/sandbox_egress_proxy.py` (`EgressProxy`, `EgressPolicy`, `MAX_HEAD_BYTES = 16384`) over a UNIX domain socket. `relay_half_close()` forwards TCP `FIN` half-closes cleanly so HTTP `CONNECT` tunnels do not truncate trailing response bytes (`srt #756`).
+
+## 4. Ubuntu 24.04+ AppArmor `userns` profile
+
+Ubuntu 24.04 sets `kernel.apparmor_restrict_unprivileged_userns=1`, which blocks unprivileged `bwrap` user namespaces (`srt #74`, `nsjail #236`). `desktop-agent/sandbox_runner.py` reads `USERNS_SYSCTL` (`/proc/sys/kernel/apparmor_restrict_unprivileged_userns`) and raises `SANDBOX_USERNS_RESTRICTED` with remediation guidance. Install a minimal profile granting `userns` strictly to `/usr/bin/bwrap`:
+
+```bash
+# Install /etc/apparmor.d/bwrap on Ubuntu 24.04+ (keeps global userns restriction intact)
+sudo tee /etc/apparmor.d/bwrap >/dev/null <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/bwrap>
+}
+EOF
+sudo apparmor_parser -r /etc/apparmor.d/bwrap
+```
+
+## 5. Architecture comparison: `bwrap` + BPF vs. `nsjail` vs. Docker sidecars
+
+| Dimension | `bwrap` + classic BPF (`KernelSandboxRunner`) | `google/nsjail` (`3.6` + `kafel`) | Docker / Podman sidecars |
+| :--- | :--- | :--- | :--- |
+| Root daemon required | No (unprivileged `userns`) | No (unprivileged `userns`) | Yes (root or rootless daemon + containerd) |
+| Startup latency | Single-digit ms per command | Single-digit ms per command | Hundreds of ms to seconds + image pulls |
+| Seccomp policy | Embedded classic BPF via FD (`x86_64`/`aarch64`) | Compiled `kafel` policy | Default Docker seccomp profile |
+| Egress enforcement | `--unshare-net` + UNIX-socket `EgressProxy` | `--disable_clone_newnet=false` + external proxy | Bridge/sidecar containers (`dnsmasq` raw-TCP gaps) |
+| Static CI guard | `SC12-EMPTY-ALLOWLIST`, `SC12-SECCOMP-DROP` | Optional external binary | Requires `@sha256:` image pinning |
+
+## Related
+
+- [Daemonless MCP policy, Cedar arg_* flattening, and zero-pickle code intelligence](/chaos/guides/daemonless-mcp-policy-and-code-intel)
+- [Agentic IDE harness security: zero-shell argv, CSWSH gates, and role sandboxes](/chaos/guides/agentic-harness-security-architecture)
+- [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
+# Daemonless MCP policy, Cedar arg_* flattening, and zero-pickle code intelligence
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/daemonless-mcp-policy-and-code-intel
+Markdown: https://docs.automatest.org/md/chaos/guides/daemonless-mcp-policy-and-code-intel.md
+
+The `[THS-*]` security and code-intelligence architecture combines daemonless MCP policy evaluation, post-normalization Cedar `arg_*` flattening, ChaosHub PORC `httpv1` WORM auditing, and zero-pickle JDK 25 `JavacTask` AST overlays across **ChaosEngine**, **ChaosControl**, **ChaosHub**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ths-daemonless-mcp-code-intel-light.svg"
+    alt="Daemonless MCP Policy, Cedar arg_* Flattening and Zero-Pickle Code Intelligence (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/ths-daemonless-mcp-code-intel-dark.svg"
+    alt="Daemonless MCP Policy, Cedar arg_* Flattening and Zero-Pickle Code Intelligence (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Post-normalization Cedar `arg_*` and fail-risky hints
+
+Evaluating authorization policies before argument normalization lets percent-encoded paths, Unicode NFKC lookalikes, or IEEE-754 integers beyond `2^53` bypass static guards (the ordering pitfall recorded in `toolhive#6133`). In `AutomatestHQ/chaos-control`, `core/cedar_mcp_args.py` normalizes every MCP argument before Cedar evaluation:
+
+| Control | Live symbol (`chaos-control/core/cedar_mcp_args.py`) | Enforced invariant |
+| :--- | :--- | :--- |
+| Precision bound | `deny_inexact_numbers()` (`MAX_SAFE_INT = 2**53`) | Rejects integers and floats outside `[-2^53, 2^53]` or non-finite floats with `DENY_INEXACT_NUMBER` |
+| Canonical flattening | `normalize_mcp_value()`, `flatten_arg_attrs()` | Applies `unquote`, Unicode `NFKC`, slash folding, then flattens scalars to `arg_<key>` and nested structures to `arg_<key>_present` |
+| Traversal gate | `deny_normalized_path_traversal()`, `PathParts()` | Scans flattened and nested strings after normalization and rejects `..`, `/etc/`, and `/proc/` with `DENY_PATH_TRAVERSAL` |
+| Fail-risky hint cache | `cache_tools_list_hints()`, `cached_hint()`, `authorize_mcp_call()` | Trusts only server-supplied `tools/list` annotations; missing hints stay `fail_risky = True` and client-forged `readOnlyHint` values on `tools/call` are ignored |
+
+In `AutomatestHQ/chaos-engine`, `harness/runtime/mcp_cli_config.py` sanitizes untrusted tool metadata through `sanitize_tool_description(text, max_chars=OVERRIDE_DESC_MAX)` (`OVERRIDE_DESC_MAX = 160`) and applies pinned `tools_override` / `toolsOverride` definitions before model exposure. `harness/runtime/mcp_cli_lease.py` evaluates `evaluate_broker_policy()` to enforce `enableTools` / `disableTools` selectors, `assert_tool_role_allowed`, `denied_digests` sticky-deny, and canonical arg-digest HITL fencing via `approved_digests`. Upfront single-approval enforcement (`MAX_APPROVALS = 1`) lives in `AutomatestHQ/chaos-control` (`security/chaos_crypto.py` and `core/cedar_mcp_args.py`).
+
+## 2. Host-gateway egress denial, LSP heap caps, and ChaosHub PORC PDP
+
+Docker-sidecar MCP managers add two to three containers per local tool server and expose raw-TCP `dnsmasq` blind spots (`toolhive#5640`). Automatest replaces container sidecars with three lightweight local controls:
+
+- **Host-gateway and IPv6 zone denial (`chaos-control/core/host_gateway_egress.py`):** `deny_host_gateway_egress()` blocks container host-gateway aliases (`DENY_HOST_GATEWAY`) and scoped IPv6 zone identifiers (`has_ipv6_zone`, `IPV6_ZONE_DENIED`).
+- **Bounded LSP worker lifecycle (`chaos-control/core/lsp_worker_lifecycle.py`):** Pins language servers to `LSP_HEAP_CAP = "-Xmx1024m"` via `lsp_launch_env()`, serializes workspace access with `LspWorkspaceLock` (`WORKSPACE_LOCK_BUSY`), and enforces `POST_EXIT_GRACE_S = 3.0` with `StdioWorkerRetry` (`HEALTHY_RETRY_RESET_S = 60.0`) instead of `-Xmx3G` JDTLS daemons.
+- **External PORC `httpv1` PDP (`MohabMohie/chaos-hub`):** Exposes `POST /api/v1/policy/mcp/porc` backed by PostgreSQL 16 migration `016_porc_mcp_pdp_and_cswsh_audit.sql`. Decisions write to an immutable WORM table (`porc_policy_decisions` guarded by `trg_porc_policy_decisions_immutable` and `trg_porc_policy_decisions_no_truncate`) with hash-chained verification (`verify_porc_chain`).
+
+```bash
+# in chaos-hub: run the zero-pickle AST audit
+python3 scripts/ci/check_zero_pickle.py
+
+# in chaos-engine: run the CE-SC12 supply-chain lint against the repo root
+python3 scripts/security/ce_sc12_supply_chain_lint.py .
+```
+
+## 3. Zero-pickle JDK 25 `JavacTask` overlay and Streamable-HTTP `202` ping
+
+:::info Upstream tracking status
+`JdkDirtyFileSymbolOverlay`, `ShaftCodeExploreSlicer`, and `StreamableHttpPingCoordinator` are shipped on `AutomatestHQ/shaft` `main` (`+0` Maven runtime dependencies). Consolidated issue `AutomatestHQ/shaft#8571` remains open to track remaining Wave SH-W7 integration items.
+:::
+
+Instead of spawning a `~500 MB` `-Xmx3G` JDTLS server or loading `.pkl` symbol caches (which exposed `GHSA-pp6p-xvxf-8hhx`, CWE-502 untrusted-repo deserialization), `AutomatestHQ/shaft` pairs pre-indexed code graphs with in-process JDK 25 parsing:
+
+- **`JdkDirtyFileSymbolOverlay` (`shaft-mcp`):** Calls JDK `JavacTask.parse()` with `-proc:none` to extract `SymbolRange(kind, name, startLine, endLine)` spans for dirty worktree files, keyed by `(mtime, sha256, pomHash)` with zero `.pkl` files on disk.
+- **`ShaftCodeExploreSlicer` (`shaft-mcp`):** Returns token-bounded code slices (`explore(root, query, maxFiles, maxChars)`) without loading full workspace ASTs into prompt context.
+- **`StreamableHttpPingCoordinator` (`shaft-mcp`):** Correlates server-initiated Streamable-HTTP JSON-RPC pings so matching client replies return HTTP `202 Accepted` (preventing reconnect storms), sets `CACHE_CONTROL_HEADER = "private, no-store"`, and enforces dual `tools/list` + `tools/call` stage narrowing (`requireAllowedStageTool`, returning JSON-RPC `-32601` for out-of-stage direct calls).
+
+```java
+// Pure-JDK 25 dirty-file symbol parsing and dual stage narrowing (+0 Maven deps)
+var spans = JdkDirtyFileSymbolOverlay.parseSymbols(
+    "LoginFlow.java",
+    "class LoginFlow { void signIn() {} }"
+);
+StreamableHttpPingCoordinator.requireAllowedStageTool("shaft_code_explore", java.util.Set.of("shaft_code_explore"));
+```
+
+## 4. Component-SPDX cross-import audit and HUD pills
+
+:::danger Check cross-boundary imports inside mixed-license repositories
+A file header claiming `MIT` is not safe to vendor if it imports utilities from a `GPL-3.0-or-later` sibling package (the cross-boundary import lesson from `solidlsp/ls.py` importing `serena.util.*`). Always audit both package-level manifests and file-level imports.
+:::
+
+`AutomatestHQ/chaos-engine` enforces deterministic `CE-SC12` lint rules in `scripts/security/ce_sc12_supply_chain_lint.py` alongside `ChaosTerminal`'s `CompanionHudAlerts` pills (`PILL_MCP_UNPINNED`, `PILL_MCP_COPYLEFT`, `PILL_LSP_HEAP`, `PILL_SBX_BLK`):
+
+| Rule ID | Blocked anti-pattern |
+| :--- | :--- |
+| `SC12-MIT-GPL` | Mixed-license cross-boundary imports between permissive and `GPL`/`AGPL` modules |
+| `SC12-PICKLE` | `pickle` / `.pkl` cache deserialization (`GHSA-pp6p-xvxf-8hhx`) |
+| `SC12-UVX-GIT` | Unpinned `uvx --from git+...` execution from mutable Git refs |
+| `SC12-MCP-UNPINNED` | Unpinned or floating `@latest` `npx`, `uvx`, and `bunx` MCP package execution |
+| `SC12-SHA-NONE` | Auto-downloaded runtime binaries missing SHA-256 verification (`RuntimeDependency.sha256=None`) |
+
+## Related
+
+- [Daemonless Linux namespace and seccomp-BPF sandboxing](/chaos/guides/daemonless-kernel-process-sandboxing)
+- [Structural AST rules, Cedar residual policy, and bi-temporal memory](/chaos/guides/policy-ast-bitemporal-memory)
+- [Multi-agent gateway security and mobile leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+- [SHAFT MCP server guide](/shaft/agentic/mcp)
 
 ---
 
@@ -1761,6 +2136,90 @@ python3 .chaos-engine/tool.py bench --help
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
 - [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
 - [Security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
+# Structural AST rules, Cedar residual policy, and bi-temporal memory
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/policy-ast-bitemporal-memory
+Markdown: https://docs.automatest.org/md/chaos/guides/policy-ast-bitemporal-memory.md
+
+The `[CEG-*]` governance and knowledge architecture unites stdlib relational AST guard rules, Cedar-style `forbid > permit` residual authorization, hardened MCP gateway proxying, 3-tier token-bounded repository packing, and bi-temporal knowledge lineage across **ChaosEngine** and **ChaosHub** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ceg-bitemporal-policy-light.svg"
+    alt="Structural AST Rules, Cedar Residual Policy and Bi-Temporal Knowledge Lineage (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/ceg-bitemporal-policy-dark.svg"
+    alt="Structural AST Rules, Cedar Residual Policy and Bi-Temporal Knowledge Lineage (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Declarative relational AST rules and opt-in `ast-codemod`
+
+Regex lints break across multiline calls and comments, while third-party rule engines carry copyleft or proprietary-EULA constraints (`semgrep` `LGPL-2.1` + Rules License competing-SaaS ban; `gitleaks-action@v2+` proprietary EULA). In `AutomatestHQ/chaos-engine`, `scripts/ast_rules.py` implements a clean-room stdlib Python AST relational engine paired with the opt-in `addons/ast-codemod/` addon (`addons/ast-codemod/scripts/ast_codemod_ctl.py`):
+
+- **Validated relational clauses (`load_rule`):** Supports `inside`, `has`, `follows`, and `precedes` and requires every relational clause to declare an explicit `stopBy: "neighbor" | "end"` (raising `RuleLoadError` otherwise). Standalone `not:` rules without a positive `kind` or `pattern` anchor are rejected fail-closed.
+- **Safe metavariable rewrites (`apply_fix`):** Expands `$METAVAR` bindings from `Match.binds` and raises `UnboundMetavarError` if any template token was not bound during matching.
+
+## 2. Cedar-style `forbid > permit` and residual evaluation
+
+In `AutomatestHQ/chaos-engine`, `harness/runtime/policy_eval.py` implements default-deny policy evaluation with explicit `forbid` precedence and two-phase residual evaluation:
+
+| Function | Behavior | Mandatory security invariant |
+| :--- | :--- | :--- |
+| `evaluate(principal, action, resource, context, policy_set)` | Evaluates all matching `forbid` and `permit` rules; returns `Decision.DENY` on any `forbid` or on zero permits (`default-deny`) | `forbid` always overrides `permit` |
+| `evaluate_partial(...)` | Returns `Decision.DENY` immediately if a known `forbid` fires; otherwise returns `Decision.RESIDUAL` with `reasons=("reverify",)` and sorted `unknown_attributes` | `RESIDUAL` is never treated as `ALLOW`; callers must run full `evaluate()` once runtime attributes resolve |
+| `validate_schema(rows)` | Validates every policy row carries an `id` and an `effect` in `{"permit", "forbid"}` | Fails closed on malformed policy bundles |
+
+In `MohabMohie/chaos-hub`, `POST /api/v1/policy/cedar/evaluate` mirrors this contract on the control plane and records every decision in PostgreSQL 16 migration `020_bitemporal_knowledge_edges.sql` inside the WORM table `cedar_policy_decisions` (`trg_cedar_policy_decisions_immutable`, `trg_cedar_policy_decisions_no_truncate`).
+
+## 3. Hardened MCP proxy (`mcp_gateway.py`) and 3-tier repo packer
+
+`AutomatestHQ/chaos-engine` hardens local MCP proxying in `harness/runtime/mcp_gateway.py` and bounds repository exploration in `harness/runtime/repo_packer.py`:
+
+- **`strip_authorization(headers, proxy_terminates)`:** Requires an explicit `proxy_terminates` boolean (no default value); pass `proxy_terminates=True` when the proxy terminates client auth so inbound `Authorization` headers are dropped before forwarding to upstream MCP servers.
+- **`reject_path_slashes(value, allow_path_slashes=False)` & `reject_undeclared(payload, declared)`:** Rejects `/` and `%2f` path-parameter injection and undeclared query/cookie keys.
+- **`host_origin_status(host, origin)` & `reject_circular_mount(mounts)`:** Returns HTTP `421` (`Misdirected Request`) whenever `Host` or `Origin` leaves loopback (`127.0.0.1` / `localhost`) and rejects circular server mounts.
+- **3-tier `pack(root, budget_tokens)` (`repo_packer.py`):** Skips symlinks and `.git`, checks real-path containment inside `root`, and degrades cleanly from `full` -> `signatures` (`def `/`class ` headers) -> `tree_only` to stay inside `budget_tokens`.
+
+## 4. Bi-temporal knowledge lineage (SQLite WAL and PG16)
+
+Overwriting graph edges destroys historical truth when a symbol or architecture decision changes. Both `chaos-engine` and `chaos-hub` maintain bi-temporal validity (`valid_at` / `invalid_at`) alongside transaction time (`created_at` / `expired_at`):
+
+- **Local SQLite WAL (`chaos-engine/harness/runtime/bitemporal_graph.py`):** `GraphStore.add_edge()` retires contradicting active edges non-destructively by stamping `invalid_at`, `expired_at`, and `superseded_by_edge_id`. `query_graph(as_of_valid=..., as_of_tx=...)` supports point-in-time replay, and `verify_index_manifest()` prevents silent embedding-model or dimension drift.
+- **Incremental delta lineage (`chaos-engine/harness/runtime/delta_indexer.py`):** `sync_paths()` and `sync()` hash live files (`SHA-256`), chunk code deterministically with `cast_chunk_file()`, retire deleted files via `expire_subject()`, and short-circuit `NONRETRY = {400, 401, 403, 404, 422}` responses via `should_retry()` to prevent 4xx retry storms.
+- **Control-plane PG16 (`chaos-hub` migration `020_bitemporal_knowledge_edges.sql`):** Stores tenant-isolated (RLS) `knowledge_edges` (`valid_from` / `valid_to`, `tx_created_at` / `tx_expired_at`, `superseded_by`) and `knowledge_source_lineage` behind `POST /api/v1/knowledge/edges`, `POST /api/v1/knowledge/edges/search`, and `POST /api/v1/knowledge/lineage/reconcile`.
+
+```sql
+-- Point-in-time bi-temporal query against ChaosHub PG16 knowledge_edges (migration 020)
+SELECT edge_id, subject_id, predicate, object_id, fact_summary, valid_from, valid_to, tx_created_at, tx_expired_at
+FROM knowledge_edges
+WHERE group_id = 'repo:chaos-engine'
+  AND valid_from <= TIMESTAMPTZ '2026-12-22T00:00:00Z'
+  AND (valid_to IS NULL OR valid_to > TIMESTAMPTZ '2026-12-22T00:00:00Z')
+  AND tx_expired_at IS NULL
+ORDER BY valid_from DESC;
+```
+
+## Related
+
+- [Daemonless MCP policy, Cedar arg_* flattening, and zero-pickle code intelligence](/chaos/guides/daemonless-mcp-policy-and-code-intel)
+- [Agent memory architecture, bounded MemFS, and zero-pickle GEPA](/chaos/guides/agent-memory-and-prompt-compilation)
+- [PG16 JSONB durable agent workflows and typed state graphs](/chaos/guides/postgres-durable-agent-workflows)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
 
 ---
 

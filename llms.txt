@@ -47,6 +47,11 @@
 - [Multi-agent state lineage, replay fixtures, and Stack-1 SPDX/CVE firewall](https://docs.automatest.org/md/chaos/guides/multi-agent-state-lineage.md)
 - [Agent memory architecture, bounded MemFS, and zero-pickle GEPA](https://docs.automatest.org/md/chaos/guides/agent-memory-and-prompt-compilation.md)
 - [Two-tier docs discovery, 6-host mounts, ephemeral auth, and calibrated triage](https://docs.automatest.org/md/chaos/guides/docs-discovery-ephemeral-auth-and-triage.md)
+- [Daemonless MCP policy, Cedar arg_* flattening, and zero-pickle code intelligence](https://docs.automatest.org/md/chaos/guides/daemonless-mcp-policy-and-code-intel.md)
+- [Daemonless Linux namespace and seccomp-BPF sandboxing](https://docs.automatest.org/md/chaos/guides/daemonless-kernel-process-sandboxing.md)
+- [Agentic IDE harness security: zero-shell argv, CSWSH gates, and role sandboxes](https://docs.automatest.org/md/chaos/guides/agentic-harness-security-architecture.md)
+- [Per-action lease matrices, hookless shadow-git, and coding-agent firewalls](https://docs.automatest.org/md/chaos/guides/coding-agent-permissions-and-checkpoints.md)
+- [Structural AST rules, Cedar residual policy, and bi-temporal memory](https://docs.automatest.org/md/chaos/guides/policy-ast-bitemporal-memory.md)
 - [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)
 
 ## ChaosControl
