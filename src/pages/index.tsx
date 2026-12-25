@@ -41,7 +41,7 @@ function tunePrismTheme(base: PrismTheme, replacements: Record<string, string>):
   };
 }
 
-// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#F2F7FF / #F5FDFF light, #06080D / #07111F dark).
+// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#F2F7FF / #F5FDFF light, #0F172A / #07111F dark).
 const LIGHT_CODE_THEME = tunePrismTheme(themes.github, {
   '#999988': '#525860',
   '#e3116c': '#b50d55',

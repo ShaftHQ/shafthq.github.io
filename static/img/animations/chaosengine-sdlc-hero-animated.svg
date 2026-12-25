@@ -7,12 +7,12 @@
       .panel { fill: #1E293B; stroke: #2F7DFF; stroke-width: 1.25; }
       .panel-red { fill: #1E293B; stroke: #C4162A; stroke-width: 1.35; }
       .title { fill: #F2F7FF; font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .badge { fill: #C4162A; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .badge { fill: #FDA4AF; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .sub { fill: #61D4FF; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .txt { fill: #F2F7FF; font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .muted { fill: #9FB0C7; font: 400 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .ok { fill: #22C55E; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .accent { fill: #C4162A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .accent { fill: #FDA4AF; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .bar-bg { fill: #1B2333; }
       .bar-fill { fill: #C4162A; transform-origin: 42px 98px; }
       @media (prefers-reduced-motion: no-preference) {

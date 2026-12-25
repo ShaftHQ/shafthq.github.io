@@ -7,7 +7,7 @@
       .ce-card { fill: #1E293B; stroke: #C4162A; stroke-width: 1.8; }
       .sh-card { fill: #0B1B29; stroke: #4CC2FF; stroke-width: 1.8; }
       .mid-pill { fill: #111827; stroke: #334155; stroke-width: 1.2; }
-      .h-ce { fill: #C4162A; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
+      .h-ce { fill: #FDA4AF; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
       .h-sh { fill: #4CC2FF; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
       .title { fill: #F2F7FF; font: 700 15.5px Inter, Segoe UI, system-ui, sans-serif; }
       .mono { fill: #D8E4F5; font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -24,7 +24,7 @@
   </defs>
   <rect class="shell" x="1" y="1" width="958" height="308" rx="16"/>
 
-  <!-- Left: ChaosEngine Quantum Mandate Hub -->
+  <!-- Left: ChaosEngine Caliber v2.0 Hub -->
   <rect class="ce-card" x="26" y="32" width="328" height="246" rx="12"/>
   <g transform="translate(44 48) scale(0.036)" data-geometry="caliber-v1" data-product="chaos-engine"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#526378" d="M 332 176 H 572 V 324 H 388 L 324 388 V 496 H 176 V 332 Z"/><path fill="#00335C" d="M 176 528 H 324 V 636 L 388 700 H 640 L 672 668 V 636 H 820 V 712 L 684 848 H 332 L 176 692 Z"/><path fill="#C4162A" d="M 604 176 H 684 L 820 312 V 388 H 672 V 356 L 640 324 H 604 Z"/><path fill="#C4162A" d="M 484 416 H 572 L 624 468 V 556 L 572 608 H 484 L 432 556 V 468 Z"/><rect class="pulse-core" x="482" y="498" width="92" height="28" rx="8" fill="#FFFFFF"/></g>
   <text class="h-ce" x="92" y="64">CHAOSENGINE HARNESS</text>
