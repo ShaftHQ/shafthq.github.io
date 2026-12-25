@@ -1141,6 +1141,21 @@ export default {
       });
     }
 
+    if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/install' || url.pathname === '/install.sh')) {
+      if (env?.ASSETS) {
+        const instReq = new Request(new URL('/install', url.origin).toString(), { method: request.method, headers: request.headers });
+        const instRes = await env.ASSETS.fetch(instReq);
+        if (instRes.ok) {
+          const h = new Headers(instRes.headers);
+          h.set('Content-Type', 'text/plain; charset=utf-8');
+          h.set('Cache-Control', 'public, max-age=300');
+          h.set('X-Content-Type-Options', 'nosniff');
+          return new Response(request.method === 'HEAD' ? null : instRes.body, { status: 200, headers: h });
+        }
+      }
+      return Response.redirect('https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install', 302);
+    }
+
     if (!env?.ASSETS) {
       return new Response('Not Found', { status: 404 });
     }

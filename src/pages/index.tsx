@@ -72,7 +72,7 @@ const CHAOS_ROLES: TabItem[] = [
     id: 'sdet',
     label: 'Testers & SDETs',
     summary: 'Run deterministic verification suites and enforce zero-relaxation test quality with SHAFT Engine add-on skills.',
-    code: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --with-shaft-engine-users\npython3 .chaos-engine/install.py doctor --project . --json',
+    code: 'curl -fsSL https://docs.automatest.org/install | sh -s -- --with-shaft-engine-users\npython3 .chaos-engine/install.py doctor --project . --json',
     lang: 'bash',
     guideTo: '/chaos/guides/testers-and-sdet',
     guideLabel: 'Tester & SDET Guide',
@@ -658,7 +658,7 @@ function HomeMain(): React.JSX.Element {
 
   const chaosSnippets: Record<'unix' | 'win' | 'doctor', { code: string; lang: CodeLang }> = {
     unix: {
-      code: 'curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash',
+      code: 'curl -fsSL https://docs.automatest.org/install | sh',
       lang: 'bash',
     },
     win: {
