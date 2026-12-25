@@ -15,13 +15,14 @@ const DEFAULT_THEME_STORAGE_KEY = 'theme';
 
 // Accept Infima default body colors as well as Caliber v2.0 (ChaosEngine and SHAFT) token colors from src/css/tokens.css.
 export const SETTLED_THEME_COLORS = Object.freeze({
-  light: Object.freeze(['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)']),
-  dark: Object.freeze(['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)']),
+  light: Object.freeze(['rgb(28, 30, 33)', 'rgb(15, 23, 42)']),
+  dark: Object.freeze(['rgb(227, 227, 227)', 'rgb(255, 255, 255)']),
 });
 
 export const OPPOSITE_THEME_COLORS = Object.freeze({
   light: Object.freeze([
     'rgb(227, 227, 227)',
+    'rgb(255, 255, 255)',
     'rgb(242, 247, 255)',
     'rgb(245, 253, 255)',
     'rgb(185, 220, 229)',
@@ -33,6 +34,8 @@ export const OPPOSITE_THEME_COLORS = Object.freeze({
     'rgb(16, 42, 49)',
     'rgb(44, 76, 85)',
     'rgb(58, 69, 86)',
+    'rgb(82, 99, 120)',
+    'rgb(51, 65, 85)',
   ]),
 });
 

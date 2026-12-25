@@ -164,7 +164,7 @@ function decodeXmlEntities(text) {
 }
 
 test('Wave DOC-W2 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero unsafe constructs, and non-clipping card labels', () => {
-  const retiredRe = /#06080d|#10141c|#ff3b4d|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
+  const retiredRe = /#(?:06080d|10141c|161c28|f2f7ff|ff3b4d|2f7dff|61d4ff|1b5fd6|0a6fbf|0060a8|006ec0|0162ab|00e5ff|474747|484848|083344|06b6d4|0b1220|07111f|102a31|00263f|af0505|ffb547|ffc46b|7fd8c4|4cc2ff|8cc8ff|7cc4fa|f5fdff|dff5f4|0ea5e9|14b8a6)(?:[0-9a-f]{2})?(?![0-9a-f])|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
   const unsafeRe = /<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text\/html|https?:\/\/(?!www\.w3\.org\/2000\/svg(?:["'\s]|$))/i;
 
   for (const item of SHIPPED_SVGS) {
@@ -177,9 +177,11 @@ test('Wave DOC-W2 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero un
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
 
     if (item.theme === 'light') {
-      assert.ok(svg.includes('#00335C') && svg.includes('#005596') && svg.includes('#FFFFFF'), `${item.rel} missing Caliber v2.0 light tokens`);
+      assert.ok(svg.includes('#00335C') && svg.includes('#526378') && svg.includes('#FFFFFF'), `${item.rel} missing Caliber v2.0 light tokens`);
+      assert.ok(!/#005596\b/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
     } else {
-      assert.ok(svg.includes('#0F172A') && svg.includes('#1E293B') && svg.includes('#4CC2FF'), `${item.rel} missing Caliber v2.0 dark tokens`);
+      assert.ok(svg.includes('#0F172A') && svg.includes('#1E293B') && svg.includes('#CBD5E1'), `${item.rel} missing Caliber v2.0 dark tokens`);
+      assert.ok(!/#4CC2FF\b/i.test(svg), `${item.rel} must not contain legacy #4CC2FF`);
     }
 
     const host = fs.readFileSync(path.join(ROOT, item.hostDoc), 'utf8');

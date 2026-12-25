@@ -25,29 +25,28 @@ body {
 /* You can override the default Infima variables here. */
 :root {
   /* Use var(--site-*) for all new and updated UI styles. */
-  --ifm-color-primary: #005ea8;
-  --ifm-color-primary-dark: #005294;
-  --ifm-color-primary-darker: #004b87;
-  --ifm-color-primary-darkest: #003c6d;
-  --ifm-color-primary-light: #006ec0;
-  --ifm-color-primary-lighter: #147bc7;
-  --ifm-color-primary-lightest: #2585cc;
+  --ifm-color-primary: #005596;
+  --ifm-color-primary-dark: #00335c;
+  --ifm-color-primary-darker: #00335c;
+  --ifm-color-primary-darkest: #00335c;
+  --ifm-color-primary-light: #005596;
+  --ifm-color-primary-lighter: #005596;
+  --ifm-color-primary-lightest: #005596;
   --ifm-code-font-size: 95%;
   --ifm-navbar-search-input-placeholder-color: var(--ifm-color-emphasis-700);
   --docusaurus-highlighted-code-line-bg: rgba(var(--site-color-primary-rgb), 0.12);
-  --site-color-primary: #005ea8;
-  --site-color-primary-rgb: 0, 110, 192;
+  --site-color-primary: #005596;
+  --site-color-primary-rgb: 0, 85, 150;
   --site-color-on-dark-rgb: 255, 255, 255;
-  --site-color-deep: #102a31;
-  --site-color-deep-alt: #181f2a;
-  --site-color-deep-rgb: 16, 42, 49;
-  --site-color-deep-alt-rgb: 24, 31, 42;
-  --site-color-muted: #c8d6e7;
-  --site-color-muted-rgb: 200, 214, 231;
+  --site-color-deep: #0f172a;
+  --site-color-deep-alt: #162033;
+  --site-color-deep-rgb: 15, 23, 42;
+  --site-color-deep-alt-rgb: 22, 32, 51;
+  --site-color-muted: #cbd5e1;
+  --site-color-muted-rgb: 203, 213, 225;
   --site-color-on-dark: #ffffff;
-  /* #1128: the action colour on deep landing surfaces (hero, final CTA). #006ec0 is 2.86:1 against deep there. */
-  --site-hero-primary: #4cc2ff;
-  --site-hero-on-primary: #07111f;
+  --site-hero-primary: #005596;
+  --site-hero-on-primary: #ffffff;
   --site-color-pass: #14804a;
   --site-on-pass: #ffffff;
   --site-font-display: clamp(2.45rem, 5vw, 4.3rem);
@@ -86,30 +85,50 @@ body {
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ifm-color-primary: #ffffff;
+    --ifm-color-primary-dark: #cbd5e1;
+    --ifm-color-primary-darker: #cbd5e1;
+    --ifm-color-primary-darkest: #94a3b8;
+    --ifm-color-primary-light: #ffffff;
+    --ifm-color-primary-lighter: #ffffff;
+    --ifm-color-primary-lightest: #ffffff;
+    --site-color-primary: #ffffff;
+    --site-color-primary-rgb: 255, 255, 255;
+    --site-hero-primary: #ffffff;
+    --site-hero-on-primary: #0f172a;
+    --site-color-pass: #22c55e;
+    --site-on-pass: #0f172a;
+  }
+}
+
 :root[data-theme='dark'],
 body[data-theme='dark'],
 body.dark {
-  --ifm-color-primary: #4cc2ff;
-  --ifm-color-primary-dark: #2db7ff;
-  --ifm-color-primary-darker: #1db2ff;
-  --ifm-color-primary-darkest: #0098e7;
-  --ifm-color-primary-light: #6bcaff;
-  --ifm-color-primary-lighter: #7bcfff;
-  --ifm-color-primary-lightest: #a9dfff;
+  --ifm-color-primary: #ffffff;
+  --ifm-color-primary-dark: #cbd5e1;
+  --ifm-color-primary-darker: #cbd5e1;
+  --ifm-color-primary-darkest: #94a3b8;
+  --ifm-color-primary-light: #ffffff;
+  --ifm-color-primary-lighter: #ffffff;
+  --ifm-color-primary-lightest: #ffffff;
   --ifm-navbar-search-input-placeholder-color: var(--site-color-muted);
   --docusaurus-highlighted-code-line-bg: rgba(var(--site-color-primary-rgb), 0.24);
-  --site-color-primary: #4cc2ff;
-  --site-color-primary-rgb: 76, 194, 255;
-  --site-color-on-dark-rgb: 245, 253, 255;
-  --site-color-deep: #07111f;
-  --site-color-deep-alt: #102a31;
-  --site-color-deep-rgb: 7, 17, 31;
-  --site-color-deep-alt-rgb: 16, 42, 49;
-  --site-color-muted: #dff5f4;
-  --site-color-muted-rgb: 223, 245, 244;
-  --site-color-on-dark: #f5fdff;
-  --site-color-pass: #4ade80;
-  --site-on-pass: #07111f;
+  --site-color-primary: #ffffff;
+  --site-color-primary-rgb: 255, 255, 255;
+  --site-color-on-dark-rgb: 255, 255, 255;
+  --site-color-deep: #0f172a;
+  --site-color-deep-alt: #162033;
+  --site-color-deep-rgb: 15, 23, 42;
+  --site-color-deep-alt-rgb: 22, 32, 51;
+  --site-color-muted: #cbd5e1;
+  --site-color-muted-rgb: 203, 213, 225;
+  --site-color-on-dark: #ffffff;
+  --site-hero-primary: #ffffff;
+  --site-hero-on-primary: #0f172a;
+  --site-color-pass: #22c55e;
+  --site-on-pass: #0f172a;
 }
 /* Wide tables (#1076): src/plugins/rehype-table-region.js wraps every Markdown
  * table in .table-scroll. The wrapper scrolls instead of the page: the table is
@@ -729,17 +748,56 @@ html.plugin-id-chaos,
 html.plugin-id-chaos body,
 [data-product='chaos'] {
   --ifm-color-primary: var(--b-accent);
-  --ifm-color-primary-darkest: #8f0f1e;
+  --ifm-color-primary-dark: #c4162a;
+  --ifm-color-primary-darker: #c4162a;
+  --ifm-color-primary-darkest: #c4162a;
+  --ifm-color-primary-light: #c4162a;
+  --ifm-color-primary-lighter: #c4162a;
+  --ifm-color-primary-lightest: #c4162a;
   --site-color-primary: var(--b-accent);
-  --site-color-primary-rgb: 200, 25, 46;
+  --site-color-primary-rgb: 196, 22, 42;
+  --site-hero-primary: #c4162a;
+  --site-hero-on-primary: #ffffff;
   color: var(--b-fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  html.plugin-id-chaos:not([data-theme='light']),
+  html.plugin-id-chaos:not([data-theme='light']) body,
+  :root:not([data-theme='light']) [data-product='chaos'] {
+    --ifm-color-primary-dark: #cbd5e1;
+    --ifm-color-primary-darker: #cbd5e1;
+    --ifm-color-primary-darkest: #ffffff;
+    --ifm-color-primary-light: #ffffff;
+    --ifm-color-primary-lighter: #ffffff;
+    --ifm-color-primary-lightest: #ffffff;
+    --site-color-primary-rgb: 255, 255, 255;
+    --site-hero-primary: #ffffff;
+    --site-hero-on-primary: #0f172a;
+    color: var(--b-fg);
+  }
+  html.plugin-id-shaft:not([data-theme='light']),
+  html.plugin-id-shaft:not([data-theme='light']) body,
+  :root:not([data-theme='light']) [data-product='shaft'] {
+    --site-color-primary-rgb: 255, 255, 255;
+    --site-hero-primary: #ffffff;
+    --site-hero-on-primary: #0f172a;
+    color: var(--b-fg);
+  }
 }
 
 html.plugin-id-chaos[data-theme='dark'],
 html.plugin-id-chaos[data-theme='dark'] body,
 [data-theme='dark'] [data-product='chaos'] {
-  --ifm-color-primary-darkest: #ff8794;
-  --site-color-primary-rgb: 255, 92, 108;
+  --ifm-color-primary-dark: #cbd5e1;
+  --ifm-color-primary-darker: #cbd5e1;
+  --ifm-color-primary-darkest: #ffffff;
+  --ifm-color-primary-light: #ffffff;
+  --ifm-color-primary-lighter: #ffffff;
+  --ifm-color-primary-lightest: #ffffff;
+  --site-color-primary-rgb: 255, 255, 255;
+  --site-hero-primary: #ffffff;
+  --site-hero-on-primary: #0f172a;
   color: var(--b-fg);
 }
 
@@ -756,7 +814,9 @@ html.plugin-id-shaft[data-theme='dark'] body,
 [data-theme='dark'] [data-product='shaft'] {
   --ifm-color-primary: var(--b-accent);
   --site-color-primary: var(--b-accent);
-  --site-color-primary-rgb: 76, 194, 255;
+  --site-color-primary-rgb: 255, 255, 255;
+  --site-hero-primary: #ffffff;
+  --site-hero-on-primary: #0f172a;
   color: var(--b-fg);
 }
 
@@ -800,7 +860,7 @@ html.plugin-id-shaft[data-theme='dark'] body,
   .footer__links .footer__col { flex: 1 1 10.5rem; max-width: 100%; min-width: 0; margin-bottom: 0.5rem; }
   .footer__title { margin-bottom: 0.25rem; }
   .footer__logo { height: 48px !important; min-height: 44px; min-width: 44px; width: auto; }
-  .footer__link-item { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-height: 2.25rem; padding-block: 0.25rem; overflow-wrap: anywhere; }
+  .footer__link-item { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-height: 2.75rem; padding-block: 0.25rem; overflow-wrap: anywhere; }
 }
 
 /* #1128: Font Awesome injects its sizing CSS from JavaScript after hydration.

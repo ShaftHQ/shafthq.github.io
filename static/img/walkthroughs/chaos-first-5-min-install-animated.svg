@@ -1,9 +1,9 @@
 <svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" role="img" aria-label="ChaosEngine First 5 Minutes Animated Terminal Walkthrough">
   <style>
-    .term { fill: #0F172A; stroke: #2F7DFF; stroke-width: 1.4; }
-    .cmd { fill: #61D4FF; font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .w { fill: #F2F7FF; font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .d { fill: #9FB0C7; font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .term { fill: #0F172A; stroke: #526378; stroke-width: 1.4; }
+    .cmd { fill: #CBD5E1; font: 700 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .w { fill: #FFFFFF; font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .d { fill: #94A3B8; font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
     .g { fill: #22C55E; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
     @media (prefers-reduced-motion: no-preference) {
       .st1 { animation: w1 6s infinite; }

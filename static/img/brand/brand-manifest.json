@@ -34,7 +34,7 @@
         "symbol_social_circle": {
           "relative_path": "img/brand/automatest-a-social-circle.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "4697de59212a721c6d8311d3cb50359480cf438fff1a3aefaee0cec365a3be53",
+          "sha256": "043ce4ac446492199152dd22df75004f74d57cc19c22dce9354fd5da817d9c56",
           "viewBox": "0 0 1024 1024",
           "recommended_plate": "#FFFFFF",
           "min_clear_space": "0.25w",
@@ -76,7 +76,7 @@
         "symbol_social_circle_png_512": {
           "relative_path": "img/brand/png/automatest-a-social-circle-512.png",
           "mime_type": "image/png",
-          "sha256": "da9f1dbac7cb146a46df72e8ad1d679c7c9445424d4c807abd3250f6df490d6f",
+          "sha256": "d78919b7abda645fafc93f96a9e2d752936723d4962bb564ed8c66d3da66ba25",
           "width": 512,
           "height": 512,
           "recommended_plate": "#FFFFFF",
@@ -115,7 +115,7 @@
         "lockup_dark": {
           "relative_path": "img/brand/shaft-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "c920e3f5fb9b8377b3b837045f24bdac9ccbef0e13640d8f9cd49982222b6728",
+          "sha256": "6f78338b18655cfcb96080803c0259475f7a7e4c1d60ee3566416f1d1d96fae0",
           "viewBox": "0 0 2400 1024",
           "recommended_plate": "#0F172A",
           "min_clear_space": "0.5h",
@@ -282,7 +282,7 @@
         "installer_ignition_cockpit": {
           "relative_path": "img/brand/chaosengine-installer-ignition-cockpit.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "fede1cb9d9036bd0f6ad8fcd096453bdd46cd7694d3734e4013edb32a2c51d25",
+          "sha256": "6e230ed396bec6aaf7887d965cb56d037a8ea90d5848b6c49646773420312a6f",
           "viewBox": "0 0 960 320",
           "recommended_plate": "#0F172A",
           "min_clear_space": "0",
@@ -633,7 +633,7 @@
     },
     "automatest-a-social-circle.svg": {
       "path": "static/img/brand/automatest-a-social-circle.svg",
-      "sha256": "4697de59212a721c6d8311d3cb50359480cf438fff1a3aefaee0cec365a3be53",
+      "sha256": "043ce4ac446492199152dd22df75004f74d57cc19c22dce9354fd5da817d9c56",
       "bytes": 677
     },
     "automatest-wordmark-caliber.svg": {
@@ -643,8 +643,8 @@
     },
     "automatest-wordmark-clean.png": {
       "path": "static/img/brand/automatest-wordmark-clean.png",
-      "sha256": "af49f7a38748a87792afd80dd8318722868a0fd0617ad184d9712bb744ee3d2a",
-      "bytes": 27761
+      "sha256": "31abfbe9ff3bd8c114383ea85fa00b1d5d8672d4e4d33ad262527387e31268e2",
+      "bytes": 25567
     },
     "shaft-mark-adaptive.svg": {
       "path": "static/img/brand/shaft-mark-adaptive.svg",
@@ -668,7 +668,7 @@
     },
     "shaft-lockup-dark.svg": {
       "path": "static/img/brand/shaft-lockup-dark.svg",
-      "sha256": "c920e3f5fb9b8377b3b837045f24bdac9ccbef0e13640d8f9cd49982222b6728",
+      "sha256": "6f78338b18655cfcb96080803c0259475f7a7e4c1d60ee3566416f1d1d96fae0",
       "bytes": 1219
     },
     "chaosengine-symbol-primary.svg": {
@@ -783,8 +783,8 @@
     },
     "automatest-a-social-circle-512.png": {
       "path": "static/img/brand/png/automatest-a-social-circle-512.png",
-      "sha256": "da9f1dbac7cb146a46df72e8ad1d679c7c9445424d4c807abd3250f6df490d6f",
-      "bytes": 31569
+      "sha256": "d78919b7abda645fafc93f96a9e2d752936723d4962bb564ed8c66d3da66ba25",
+      "bytes": 31751
     },
     "shaft-primary-512.png": {
       "path": "static/img/brand/png/shaft-primary-512.png",

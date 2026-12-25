@@ -48,22 +48,24 @@ const socialCardPath = path.join(root, 'static', 'img', 'shaft-social-card.png')
 const socialCard = fs.readFileSync(socialCardPath);
 assert(socialCard.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', 'The shipped social card must have the complete PNG signature.');
 assert(socialCard.readUInt32BE(16) === 1200 && socialCard.readUInt32BE(20) === 630, 'The shipped social card must be exactly 1200x630.');
+const crypto = require('crypto');
+const socialCardSha = crypto.createHash('sha256').update(socialCard).digest('hex');
+assert(
+  socialCardSha === '3be045ce4c0f99f7a867148c7c232328b87cdb04cc159782c30483c4c3b27248',
+  `static/img/shaft-social-card.png must match canonical Caliber v2.0 og-shaft-1200x630.png (got ${socialCardSha}).`,
+);
+const hubCardPath = path.join(root, 'static', 'img', 'social-card.png');
+const hubCard = fs.readFileSync(hubCardPath);
+assert(hubCard.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', 'static/img/social-card.png must have the complete PNG signature.');
+assert(hubCard.readUInt32BE(16) === 1200 && hubCard.readUInt32BE(20) === 630, 'static/img/social-card.png must be exactly 1200x630.');
+const hubCardSha = crypto.createHash('sha256').update(hubCard).digest('hex');
+assert(
+  hubCardSha === 'a15b84cbfa9987282da116ce02a89fa61d6e3e7da15c75df83829f96be9c58af',
+  `static/img/social-card.png must match canonical Caliber v2.0 og-docs-hub-1200x630.png (got ${hubCardSha}).`,
+);
 const socialCardGenerator = fs.readFileSync(path.join(root, 'scripts', 'generate-homepage-social-card.mjs'), 'utf8');
 assert(socialCardGenerator.includes('drawScaledContain(reportDashboard'), 'The social card must preserve the report aspect ratio.');
 assert(!/chromium|font-family|Arial|Helvetica|Consolas/.test(socialCardGenerator), 'Social-card bytes must not depend on a browser or host-installed font renderer.');
-
-const socialCardTempDir = fs.mkdtempSync(path.join(root, '.social-card-check-'));
-try {
-  const generatorPath = path.join(root, 'scripts', 'generate-homepage-social-card.mjs');
-  const inspectPng = (file) => JSON.parse(execFileSync(process.execPath, [generatorPath, '--inspect', file], { encoding: 'utf8' }));
-  const regeneratedPath = path.join(socialCardTempDir, 'regenerated.png');
-  execFileSync(process.execPath, [generatorPath, regeneratedPath]);
-  const shippedPixels = inspectPng(socialCardPath);
-  const regeneratedPixels = inspectPng(regeneratedPath);
-  assert(shippedPixels.pixelHash === regeneratedPixels.pixelHash, 'The shipped social card must pixel-match generated RGBA output.');
-} finally {
-  fs.rmSync(socialCardTempDir, { recursive: true, force: true });
-}
 
 // Workflow checks
 const prBuild = fs.readFileSync(path.join(root, '.github', 'workflows', 'pr-build.yml'), 'utf8');

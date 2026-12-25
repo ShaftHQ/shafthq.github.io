@@ -1,9 +1,9 @@
 <svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" width="920" height="310" role="img" aria-label="SHAFT Engine 3-Line Java 25 Test to Allure 3 Report Walkthrough (Light Theme)">
   <style>
-    .bg { fill: #F5FDFF; stroke: #005596; stroke-width: 1.4; }
+    .bg { fill: #FFFFFF; stroke: #005596; stroke-width: 1.4; }
     .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.2; }
     .kw { fill: #005596; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .code { fill: #102A31; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .code { fill: #00335C; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
     .ok { fill: #14804A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
     @media (prefers-reduced-motion: no-preference) {
       .run { animation: rPulse 5.6s infinite; }

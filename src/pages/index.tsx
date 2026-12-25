@@ -41,7 +41,7 @@ function tunePrismTheme(base: PrismTheme, replacements: Record<string, string>):
   };
 }
 
-// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#F2F7FF / #F5FDFF light, #0F172A / #07111F dark).
+// WCAG 2.2 AA (>= 4.5:1) contrast-verified token maps on --b-void (#FFFFFF light, #0F172A dark).
 const LIGHT_CODE_THEME = tunePrismTheme(themes.github, {
   '#999988': '#525860',
   '#e3116c': '#b50d55',
@@ -54,8 +54,8 @@ const LIGHT_CODE_THEME = tunePrismTheme(themes.github, {
 });
 
 const DARK_CODE_THEME = tunePrismTheme(themes.dracula, {
-  'rgb(98, 114, 164)': '#9aa8cf',
-  '#6272a4': '#9aa8cf',
+  'rgb(98, 114, 164)': '#94a3b8',
+  '#6272a4': '#94a3b8',
 });
 
 const CHAOS_ROLES: TabItem[] = [

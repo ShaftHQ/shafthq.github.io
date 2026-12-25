@@ -3,15 +3,15 @@
   <desc id="btLightDesc">ChaosEngine governs planning, Graphify/MemPalace context, and coding on the left, dispatching 6-surface E2E verification to SHAFT Engine on the right and receiving Allure 3 and Doctor v2 forensic patch evidence back.</desc>
   <defs>
     <style>
-      .shell { fill: #F2F7FF; stroke: #CBD5E1; stroke-width: 1.5; }
+      .shell { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; }
       .ce-card { fill: #FFFFFF; stroke: #C4162A; stroke-width: 1.8; }
-      .sh-card { fill: #F5FDFF; stroke: #005596; stroke-width: 1.8; }
+      .sh-card { fill: #FFFFFF; stroke: #005596; stroke-width: 1.8; }
       .mid-pill { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1.2; }
       .h-ce { fill: #C4162A; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
       .h-sh { fill: #005596; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
       .title { fill: #00335C; font: 700 15.5px Inter, Segoe UI, system-ui, sans-serif; }
       .mono { fill: #1E293B; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .muted { fill: #3A4556; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .muted { fill: #334155; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
       .arc-top { fill: none; stroke: #C4162A; stroke-width: 2.5; stroke-dasharray: 8 6; }
       .arc-bot { fill: none; stroke: #005596; stroke-width: 2.5; stroke-dasharray: 8 6; }
       @media (prefers-reduced-motion: no-preference) {

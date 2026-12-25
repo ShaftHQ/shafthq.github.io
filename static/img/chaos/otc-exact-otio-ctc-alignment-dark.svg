@@ -3,20 +3,20 @@
   <desc id="otc-desc-dark">Five-stage exact NLE timeline and forced alignment architecture showing ExactTime integer fractions, pure-Java BigInteger OTIO QC, Apache-2.0 wav2vec2 CTC alignment, 300s macro-chunked gpusched runner, and CE-SC12 MMS firewall.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
-    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
-    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FFFFFF; }
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[OTC-*] Frame-Exact OTIO Rational Time &amp; Commercial CTC Alignment</text>
   <text x="36" y="64" class="sub">Zero Float Drift (Fraction / BigInteger)  |  Fail-Closed MissingReference  |  Apache-2.0 wav2vec2 CTC</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. ExactTime OTIO Bridge</text>
   <text x="52" y="144" class="meta">exact_otio_bridge.py (Fraction)</text>
   <text x="52" y="164" class="meta">FLICKS=705.6M / PCM=48000 Hz</text>
@@ -28,7 +28,7 @@
   <text x="358" y="164" class="meta">ExactRational BigInteger x-mul</text>
   <text x="358" y="186" class="pass">0-sample A/V parity + monotonic</text>
 
-  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. Commercial CTC Aligner</text>
   <text x="664" y="144" class="meta">wav2vec2-large-xlsr-53-arabic</text>
   <text x="664" y="164" class="meta">clamp_star_index + iso="ara"</text>
@@ -41,7 +41,7 @@
   <text x="114" y="322" class="meta">30s fp16 windows + 2s ctx; free CUDA/chunk</text>
   <text x="114" y="344" class="pass">Target &lt;= 2048 MiB / Cap 4740 MiB / 90C</text>
 
-  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
   <text x="522" y="280" class="lbl">5. CE-SC12 Aligner SPDX Guard</text>
   <text x="522" y="302" class="meta">SC12-MMS-NC: block CC-BY-NC-4.0 MMS-300M</text>
   <text x="522" y="322" class="meta">SC12-ALIGN-UNPINNED: AST model pin check</text>
