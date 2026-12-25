@@ -80,6 +80,7 @@ module.exports = {
       label: 'Visual, Mobile & Media Architecture',
       items: [
         'guides/oculix-webgl-3d-qc-and-shot-routing',
+        'guides/core-web-vitals-and-hybrid-e2e',
         'guides/android-offscreen-virtualdisplay-architecture',
         'guides/frame-exact-otio-and-ctc-alignment',
         'guides/commercial-safe-vector-and-ml-pipeline',
@@ -96,6 +97,7 @@ module.exports = {
     'reference/skills-catalog',
     'reference/desktop-architecture-and-safety',
     'reference/security-crosswalk',
+    'reference/open-source-ai-coding-stack-audit',
     'reference/multi-agent-gateway-security-and-mobile-leases',
   ],
   agentsSidebar: [
@@ -107,6 +109,7 @@ module.exports = {
     'agents/skill-invocation-and-verification',
     'agents/adaptive-portfolio-evolution',
     'agents/local-inference-compositor',
+    'agents/codegraph-hybrid-intelligence',
     'agents/icm-filesystem-architecture',
     'agents/contrastive-creative-qc',
     'agents/nvme-kv-tiering-and-craq',

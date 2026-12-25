@@ -75,6 +75,7 @@ const SHIPPED_SVGS = [
 
 const SHIPPED_GUIDES = [
   'guides/oculix-webgl-3d-qc-and-shot-routing',
+  'guides/core-web-vitals-and-hybrid-e2e',
   'guides/android-offscreen-virtualdisplay-architecture',
   'guides/frame-exact-otio-and-ctc-alignment',
   'guides/commercial-safe-vector-and-ml-pipeline',
@@ -82,7 +83,6 @@ const SHIPPED_GUIDES = [
 
 const OMITTED_SLUGS = [
   'programmatic-video-and-keyframe-engines',
-  'core-web-vitals-and-hybrid-e2e',
   'rvt-video-keyframe-spdx',
   'cdm-cwv-hybrid-e2e',
 ];
