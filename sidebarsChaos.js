@@ -37,6 +37,8 @@ module.exports = {
         'guides/offline-zero-vram-voice-ptt',
         'guides/chaosterminal',
         'guides/chaoscut',
+        'guides/sfx-sync-and-av-verification',
+        'guides/collage-explainer-and-plugin-firewall',
         'studio/chaos-cut-overview',
       ],
     },
