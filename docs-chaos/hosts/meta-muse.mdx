@@ -26,7 +26,7 @@ python3 .chaos-engine/tool.py host-adapters --emit muse-code
 
 # Register local stdio MCP servers in Muse Code
 muse mcp add chaos-engine-gate -- python3 .chaos-engine/tool.py mcp-gate-serve
-muse mcp add shaft-mcp -- java "@${XDG_DATA_HOME:-$HOME/.local/share}/shafthq/shaft-mcp/current/shaft-mcp.argfile"
+muse mcp add shaft-mcp -- java "@${XDG_DATA_HOME:-$HOME/.local/share}/shafthq/shaft-mcp/versions/<version>/shaft-mcp.args"
 
 # Optional: launch Muse Code over ACP stdio when bridged by an orchestrator
 muse acp --stdio

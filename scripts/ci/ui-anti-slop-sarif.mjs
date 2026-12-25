@@ -105,7 +105,7 @@ const ALLOWED_LOCAL_PATHS = new Set(['/home/runner/work/data/file.txt']);
 const RETIRED_TOKEN_CHECKS = [
   ['AS-001', /#06080[dD]\b/g],
   ['AS-002', /#10141[cC]\b/g],
-  ['AS-003', /#(?:ff3b4d|FF3B4D)\b/g],
+  ['AS-003', /#ff3b4d\b/gi],
   ['AS-004', /\bquantum-mandate\b/gi],
   ['AS-005', /\bshaft-monochrome\b/gi],
 ];
@@ -367,7 +367,7 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
 
   const simpleIconsRe = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/gi;
   const cdnUrlRe = /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm|cdnjs\.cloudflare\.com)\/[^\s"'`<>)]+/gi;
-  const gsapRe = /(?:from\s+['"]gsap(?:\/[^'"]*)?['"]|(?:require|import)\s*\(\s*['"]gsap(?:\/[^'"]*)?['"]\s*\)|https?:\/\/[^\s"'`]*\bgsap\b[^\s"'`]*)/gi;
+  const gsapRe = /(?:\bimport\s+['"]gsap(?:\/[^'"]*)?['"]|from\s+['"]gsap(?:\/[^'"]*)?['"]|(?:require|import)\s*\(\s*['"]gsap(?:\/[^'"]*)?['"]\s*\)|https?:\/\/[^\s"'`]*\bgsap\b[^\s"'`]*)/gi;
   const lottieExprRe = /\brunExpressions\s*:\s*true\b/g;
   const lottieCdnRe = /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)[^\s"'`]*lottie[^\s"'`]*/gi;
   const viewportTrapRe = /(?:user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0)?(?:[,;\s"']|$))/gi;

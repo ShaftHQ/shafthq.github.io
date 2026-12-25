@@ -35,7 +35,7 @@ test('fails closed on missing global files and detects multi-hit retired tokens,
     );
     fs.writeFileSync(
       path.join(tmp, 'src', 'css', 'tokens.css'),
-      ':root { --b-void: #06080D; --b-void-2: #06080D; --b-surf: #10141C; --b-accent: #FF3B4D; }\n.badge { text-overflow: ellipsis; }\n',
+      ':root { --b-void: #06080D; --b-void-2: #06080D; --b-surf: #10141C; --b-accent: #Ff3b4D; }\n.badge { text-overflow: ellipsis; }\n',
     );
     fs.writeFileSync(
       path.join(tmp, 'src', 'lottie-bad.tsx'),
@@ -44,6 +44,7 @@ test('fails closed on missing global files and detects multi-hit retired tokens,
         'const okPinned = "https://unpkg.com/pkg@1.2.3/dist/index.js";',
         'const badUnpinned = "https://unpkg.com/pkg/dist/index.js";',
         'const dyn = () => import("gsap");',
+        'import "gsap";',
         'export const Dot = () => <span className="status-dot" />;',
       ].join('\n'),
     );
@@ -84,9 +85,11 @@ test('fails closed on missing global files and detects multi-hit retired tokens,
     ]) {
       assert.ok(hitIds.has(expected), `Expected rule ${expected} to trigger, got: ${[...hitIds].join(', ')}`);
     }
-    // Verify multi-hit reporting (AS-001 hit twice in tokens.css + once in bad.svg = 3)
+    // Verify multi-hit reporting (AS-001 hit twice in tokens.css + once in bad.svg = 3; AS-011 hit 3x: package.json + dynamic + bare side-effect import)
     const as001Hits = report.findings.filter((f) => f.ruleId === 'AS-001');
     assert.equal(as001Hits.length, 3, `Expected 3 AS-001 hits across tokens.css and bad.svg, got ${as001Hits.length}`);
+    const as011Hits = report.findings.filter((f) => f.ruleId === 'AS-011');
+    assert.equal(as011Hits.length, 3, `Expected 3 AS-011 hits (package.json + dynamic + bare side-effect import), got ${as011Hits.length}`);
     // Verify pinned semver CDN URL was NOT flagged by AS-010 (only the unpinned one)
     const as010Hits = report.findings.filter((f) => f.ruleId === 'AS-010');
     assert.equal(as010Hits.length, 1);

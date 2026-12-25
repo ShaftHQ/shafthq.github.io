@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
+  ALLOWED_UPSTREAM_URLS,
   MAX_INSTALLER_BYTES,
   handleInstallRequest,
   onRequest,
@@ -10,7 +11,19 @@ import {
 } from '../functions/install.js';
 import { onRequestGet as onPs1Get } from '../functions/install.ps1.js';
 
-test('functions/install.js serves LF-normalized 200 response with redirect:error, SHA-256 ETag, and strict local 304', async () => {
+test('ALLOWED_UPSTREAM_URLS is an immutable frozen array', () => {
+  assert.equal(Array.isArray(ALLOWED_UPSTREAM_URLS), true);
+  assert.equal(Object.isFrozen(ALLOWED_UPSTREAM_URLS), true);
+  assert.deepEqual(ALLOWED_UPSTREAM_URLS, [
+    'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install',
+    'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1',
+  ]);
+  assert.throws(() => {
+    ALLOWED_UPSTREAM_URLS.push('https://evil.example/install');
+  }, TypeError);
+});
+
+test('functions/install.js serves LF-normalized 200 response with redirect:error, SHA-256 ETag, exact 512 KiB pass, and strict local 304', async () => {
   const origFetch = globalThis.fetch;
   const sampleScript = '#!/bin/sh\r\necho "ChaosEngine"\r\n';
   const expectedNormalized = '#!/bin/sh\necho "ChaosEngine"\n';
@@ -37,6 +50,26 @@ test('functions/install.js serves LF-normalized 200 response with redirect:error
     assert.equal(res.headers.get('ETag'), expectedEtag);
     assert.equal(res.headers.get('X-Installer-SHA256'), expectedHash);
     assert.equal(await res.text(), expectedNormalized);
+
+    // Exact 512 KiB payload passes
+    const exactMaxScript = `#!/bin/sh\n${'a'.repeat(MAX_INSTALLER_BYTES - 10)}`;
+    assert.equal(Buffer.byteLength(exactMaxScript, 'utf8'), MAX_INSTALLER_BYTES);
+    globalThis.fetch = async () =>
+      new Response(exactMaxScript, {
+        status: 200,
+        headers: { 'Content-Length': String(MAX_INSTALLER_BYTES) },
+      });
+    const exactMaxRes = await onRequestGet({
+      request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
+    });
+    assert.equal(exactMaxRes.status, 200);
+    assert.equal((await exactMaxRes.text()).length, MAX_INSTALLER_BYTES);
+
+    // Restore sampleScript mock for HEAD & 304 checks
+    globalThis.fetch = async (url, init = {}) => {
+      fetchCalls.push({ url: String(url), init });
+      return new Response(sampleScript, { status: 200, headers: { 'Content-Type': 'text/plain' } });
+    };
 
     // HEAD returns empty body with matching ETag and digest header
     const headRes = await onRequestHead({
@@ -76,7 +109,7 @@ test('functions/install.js serves LF-normalized 200 response with redirect:error
   }
 });
 
-test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, oversized bodies, HTML 200, and unsupported methods', async () => {
+test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, oversized bodies, BOM/uppercase HTML 200, streaming timeouts, and unsupported methods', async () => {
   const origFetch = globalThis.fetch;
   try {
     // Disallowed method -> 405
@@ -109,26 +142,53 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
     });
     assert.equal(redirectRes.status, 502);
 
-    // Non-200 upstream statuses (including 204, 206, 304, 404, 503) -> fail closed 502
+    // Non-200 upstream statuses (including 204, 206, 304, 404, 503) -> cancel body & fail closed 502
     for (const status of [204, 206, 304, 404, 503]) {
-      globalThis.fetch = async () => new Response(status === 204 || status === 304 ? null : 'err', { status });
+      let bodyCancelled = false;
+      const body =
+        status === 204 || status === 304
+          ? null
+          : new ReadableStream({
+              start(controller) {
+                controller.enqueue(new TextEncoder().encode('err'));
+              },
+              cancel() {
+                bodyCancelled = true;
+              },
+            });
+      globalThis.fetch = async () => new Response(body, { status });
       const res = await onRequestGet({
         request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
       });
       assert.equal(res.status, 502, `Expected 502 for upstream status ${status}, got ${res.status}`);
+      if (body !== null) {
+        assert.equal(bodyCancelled, true, `Expected non-200 (${status}) body stream to be cancelled`);
+      }
       assert.match(await res.text(), new RegExp(`HTTP ${status}.*Fail-closed`));
     }
 
-    // Oversized Content-Length -> fail closed 502
+    // Oversized Content-Length -> cancel body & fail closed 502
+    let clCancelled = false;
     globalThis.fetch = async () =>
-      new Response('tiny', {
-        status: 200,
-        headers: { 'Content-Length': String(MAX_INSTALLER_BYTES + 1) },
-      });
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('tiny'));
+          },
+          cancel() {
+            clCancelled = true;
+          },
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Length': String(MAX_INSTALLER_BYTES + 1) },
+        },
+      );
     const oversizedHeaderRes = await onRequestGet({
       request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
     });
     assert.equal(oversizedHeaderRes.status, 502);
+    assert.equal(clCancelled, true);
     assert.match(await oversizedHeaderRes.text(), /exceeds .* byte limit/);
 
     // Oversized streamed body without Content-Length -> cancels stream & fails closed 502
@@ -154,8 +214,13 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
     assert.equal(oversizedStreamRes.status, 502);
     assert.equal(streamCancelled, true);
 
-    // HTML 200 error page -> fail closed 502
-    for (const htmlBody of ['<!DOCTYPE html><html><body>Error</body></html>', '  <html lang="en"><body>Oops</body></html>']) {
+    // HTML 200 error pages including UTF-8 BOM and uppercase tags -> fail closed 502
+    for (const htmlBody of [
+      '<!DOCTYPE html><html><body>Error</body></html>',
+      '  <html lang="en"><body>Oops</body></html>',
+      '\uFEFF<!DOCTYPE HTML><HTML><BODY>Gateway Error</BODY></HTML>',
+      '\uFEFF  <HTML><BODY>Oops</BODY></HTML>',
+    ]) {
       globalThis.fetch = async () => new Response(htmlBody, { status: 200 });
       const htmlRes = await onRequestGet({
         request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
@@ -164,7 +229,7 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
       assert.match(await htmlRes.text(), /HTML instead of script text/);
     }
 
-    // Timeout AbortError -> 504
+    // Fetch timeout AbortError -> 504
     globalThis.fetch = async () => {
       const err = new Error('aborted');
       err.name = 'AbortError';
@@ -174,6 +239,35 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
       request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
     });
     assert.equal(timeoutRes.status, 504);
+
+    // Slowloris / stalled 200 streaming body -> hits outer timeout, cancels reader, returns 504
+    let stalledCancelled = false;
+    globalThis.fetch = async () => {
+      let sentFirst = false;
+      const body = new ReadableStream({
+        pull(controller) {
+          if (!sentFirst) {
+            sentFirst = true;
+            controller.enqueue(new TextEncoder().encode('#!/bin/sh\n'));
+            return undefined;
+          }
+          // Stall indefinitely until cancelled by AbortController timer
+          return new Promise(() => {});
+        },
+        cancel() {
+          stalledCancelled = true;
+        },
+      });
+      return new Response(body, { status: 200 });
+    };
+    const stalledRes = await handleInstallRequest(
+      new Request('https://docs.automatest.org/install', { method: 'GET' }),
+      ALLOWED_UPSTREAM_URLS[0],
+      { timeoutMs: 40 },
+    );
+    assert.equal(stalledRes.status, 504);
+    assert.equal(stalledCancelled, true);
+    assert.match(await stalledRes.text(), /timed out/);
 
     // install.ps1 parity shim targets allowlisted main/install.ps1
     let ps1Url = '';
