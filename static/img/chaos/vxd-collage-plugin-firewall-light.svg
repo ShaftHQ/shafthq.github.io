@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="vxd-title-light vxd-desc-light">
+  <title id="vxd-title-light">VXD Clean-Room Collage Explainer and SPDX Plugin Firewall Architecture (Light)</title>
+  <desc id="vxd-desc-light">Five-stage clean-room flow showing per-directory SPDX plugin firewall, ChaosEngine TokenWeather telemetry and bake-off QC, ChaosCut 14-arc collage explainer engine, SHAFT pure-Java 25 QC validators, and docs publishing.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #0F172A; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #0F172A; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005EA8; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[VXD-*] Clean-Room Collage Explainer &amp; SPDX Plugin Firewall</text>
+  <text x="36" y="64" class="sub">Caliber v2.0 Clean-Room Architecture  |  0 copied upstream lines  |  Dual-theme CLS = 0.000</text>
+
+  <!-- Row 1: Ingress Firewall -->
+  <rect x="36" y="96" width="268" height="110" rx="10" fill="#FFFFFF" stroke="#C4162A" stroke-width="1.6"/>
+  <text x="54" y="122" class="lbl">1. Per-Directory SPDX Firewall</text>
+  <text x="54" y="144" class="meta">MIT / Apache-2.0 / MIT-0 allow</text>
+  <text x="54" y="164" class="warn">RED: claude-security (blocked)</text>
+  <text x="54" y="184" class="warn">AMBER: doc-coauthoring (blocked)</text>
+
+  <rect x="346" y="96" width="268" height="110" rx="10" fill="#FFFFFF" stroke="#005EA8" stroke-width="1.6"/>
+  <text x="364" y="122" class="lbl">2. ChaosEngine + TokenWeather</text>
+  <text x="364" y="144" class="meta">plugin_intake_firewall.py</text>
+  <text x="364" y="164" class="meta">12-turn sparkline (&gt;= 90% alert)</text>
+  <text x="364" y="184" class="badge">BYO-tenant MCP url="" guard</text>
+
+  <rect x="656" y="96" width="268" height="110" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
+  <text x="674" y="122" class="lbl">3. Collage Engine &amp; Bake-Off</text>
+  <text x="674" y="144" class="meta">14 arcs / 10 style_world keys</text>
+  <text x="674" y="164" class="meta">12fps-on-30fps + ShadowCache</text>
+  <text x="674" y="184" class="pass">Bilingual RTL+LTR N-pill HUD</text>
+
+  <!-- Row 2: Verification & Publishing -->
+  <rect x="190" y="256" width="276" height="106" rx="10" fill="#FFFFFF" stroke="#005EA8" stroke-width="1.6"/>
+  <text x="208" y="282" class="lbl">4. SHAFT Pure-Java 25 QC</text>
+  <text x="208" y="304" class="meta">CollageExplainerQcValidator</text>
+  <text x="208" y="324" class="meta">McpTenantEndpointGuard (+0 deps)</text>
+  <text x="208" y="344" class="badge">|lipSyncLagMs| &lt;= 120.0 ms</text>
+
+  <rect x="506" y="256" width="276" height="106" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
+  <text x="524" y="282" class="lbl">5. Audio &amp; Docs Delivery</text>
+  <text x="524" y="304" class="meta">colorkey #00B140 + studio dereverb</text>
+  <text x="524" y="324" class="meta">2-pass -14.0 LUFS / -1.5 dBTP</text>
+  <text x="524" y="344" class="pass">docs.automatest.org (CLS=0.000)</text>
+
+  <!-- Connectors -->
+  <line x1="304" y1="151" x2="340" y2="151" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="346,151 338,146 338,156" fill="#3A4556"/>
+  <line x1="614" y1="151" x2="650" y2="151" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="656,151 648,146 648,156" fill="#3A4556"/>
+  <path d="M 790 206 L 790 232 L 328 232 L 328 250" fill="none" stroke="#3A4556" stroke-width="1.8"/>
+  <polygon points="328,256 323,248 333,248" fill="#3A4556"/>
+  <line x1="466" y1="309" x2="500" y2="309" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="506,309 498,304 498,314" fill="#3A4556"/>
+
+  <text x="36" y="394" class="sub">Firewalled: Atlas Cloud API lock-in, vendor watermark, volume=1.4 clipping, unpinned @latest/git+ launchers.</text>
+</svg>
