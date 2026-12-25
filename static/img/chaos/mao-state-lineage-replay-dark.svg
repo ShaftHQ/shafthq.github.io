@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="mao-title-dark mao-desc-dark">
+  <title id="mao-title-dark">Multi-Agent State Lineage, Replay Fixtures and Stack-1 Firewall (Dark)</title>
+  <desc id="mao-desc-dark">Multi-agent state lineage architecture showing explicit reads and writes slices, PG16 fork and diff endpoints, static-vs-dynamic prompt prefix caching, lossless 2000-char tool output spill and rehydration, tag-subscribed SOP routing, and Stack-1 SPDX and CVE defenses.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[MAO-*] Multi-Agent State Lineage, Replay Fixtures &amp; Stack-1 Firewall</text>
+  <text x="36" y="64" class="sub">Explicit reads/writes Slices  |  Prompt-Prefix Caching  |  Lossless &gt;2,000-Char Tool Spill</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="54" y="122" class="lbl">1. Prompt-Prefix Splitter</text>
+  <text x="54" y="144" class="meta">prompt_prefix_builder.py</text>
+  <text x="54" y="164" class="meta">canonical_tools_json + 4 BP cap</text>
+  <text x="54" y="186" class="badge">Break-even warm switch theorem</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="360" y="122" class="lbl">2. PG16 Lineage &amp; Replay (018)</text>
+  <text x="360" y="144" class="meta">parent_workflow_uuid + fork_seq_no</text>
+  <text x="360" y="164" class="meta">GET /workflows/*/diff &amp; POST /fork</text>
+  <text x="360" y="186" class="pass">sop_tag_artifacts (0 O(N^2) chat)</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="666" y="122" class="lbl">3. Lossless Tool-Output Spill</text>
+  <text x="666" y="144" class="meta">tool_output_spill.py (LIMIT=2000)</text>
+  <text x="666" y="164" class="meta">WINDOW_M=10 mark-and-sweep</text>
+  <text x="666" y="186" class="pass">DTOC rehydrate_spill by sha256</text>
+
+  <!-- Row 2 -->
+  <rect x="120" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <text x="138" y="282" class="lbl">4. Stack-1 CVE &amp; Redaction Guard</text>
+  <text x="138" y="304" class="meta">trace_redactor.py (symmetric hide)</text>
+  <text x="138" y="324" class="meta">CE-SC12: eval() / subprocess ban</text>
+  <text x="138" y="346" class="warn">Blocks CVE-2026-6110 / -51857 / -5972</text>
+
+  <rect x="500" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="518" y="282" class="lbl">5. Deterministic Fixture Replay</text>
+  <text x="518" y="304" class="meta">2,000-char MCP preview ceiling</text>
+  <text x="518" y="324" class="meta">JSON state-diff replay fixtures</text>
+  <text x="518" y="346" class="badge">MAX_APPROVALS = 1 (0 RL graph mut)</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#CBD5E1"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#CBD5E1"/>
+  <path d="M 786 210 L 786 233 L 290 233 L 290 250" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="290,256 285,248 295,248" fill="#CBD5E1"/>
+  <line x1="460" y1="309" x2="494" y2="309" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="500,309 492,304 492,314" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Studied Clean-Room (0 lines copied): apache/burr, atomic-agents, camel, MetaGPT; GPTSwarm 100% rejected.</text>
+</svg>

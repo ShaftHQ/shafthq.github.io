@@ -75,6 +75,11 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/reference/configuration-and-env',
   '/chaos/guides/developers-and-architects',
   '/chaos/guides/testers-and-sdet',
+  '/chaos/guides/postgres-durable-agent-workflows',
+  '/chaos/guides/event-sourced-agents-and-stuck-detection',
+  '/chaos/guides/multi-agent-state-lineage',
+  '/chaos/guides/agent-memory-and-prompt-compilation',
+  '/chaos/guides/docs-discovery-ephemeral-auth-and-triage',
   '/chaos/troubleshooting',
 ];
 

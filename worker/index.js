@@ -12,6 +12,10 @@ import {
 
 const ALLOWED_PROD_ORIGIN = 'https://docs.automatest.org';
 const LEGACY_PROD_ORIGIN = 'https://shafthq.github.io';
+export const LLMS_LINK_HEADER = '</shaft/llms.txt>; rel="llms-txt", </chaos/llms.txt>; rel="llms-txt"';
+export const X_LLMS_TXT_HEADER = 'https://docs.automatest.org/llms.txt';
+const SAFE_ROUTE_SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
+const ASSET_EXT_RE = /\.(?:css|js|mjs|cjs|map|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|eot|json|xml|txt|md|pdf|mp4|webm|vtt|zip)$/i;
 const ALLOWED_PROD_ORIGINS = new Set([
   'https://docs.automatest.org',
   'https://shaft.automatest.org',
@@ -648,6 +652,102 @@ async function loadIndex(requestUrl, env) {
   return inFlightProdIndex;
 }
 
+const MAX_ACCEPT_HEADER_LEN = 4096;
+const RFC9110_QVALUE_RE = /^(?:0(?:\.[0-9]{1,3})?|1(?:\.0{1,3})?)$/;
+
+export function prefersMarkdownAccept(acceptHeader) {
+  const raw = String(acceptHeader || '').trim();
+  if (!raw || raw.length > MAX_ACCEPT_HEADER_LEN) return false;
+  let markdownQ = -1;
+  let htmlQ = -1;
+  let textWildcardQ = -1;
+  let anyWildcardQ = -1;
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const segments = trimmed.split(';').map((s) => s.trim());
+    const mediaType = segments[0].toLowerCase();
+    let q = 1;
+    let invalidQ = false;
+    for (let i = 1; i < segments.length; i += 1) {
+      const m = segments[i].match(/^q\s*=\s*(.*)$/i);
+      if (m) {
+        const val = m[1].trim();
+        if (!RFC9110_QVALUE_RE.test(val)) {
+          invalidQ = true;
+          q = 0;
+          break;
+        }
+        q = Number(val);
+      }
+    }
+    if (invalidQ) continue;
+    if (mediaType === 'text/markdown' || mediaType === 'text/x-markdown') {
+      if (q > markdownQ) markdownQ = q;
+    } else if (mediaType === 'text/html' || mediaType === 'application/xhtml+xml') {
+      if (q > htmlQ) htmlQ = q;
+    } else if (mediaType === 'text/*') {
+      if (q > textWildcardQ) textWildcardQ = q;
+    } else if (mediaType === '*/*') {
+      if (q > anyWildcardQ) anyWildcardQ = q;
+    }
+  }
+  const effectiveHtmlQ = htmlQ >= 0 ? htmlQ : (textWildcardQ >= 0 ? textWildcardQ : anyWildcardQ);
+  return markdownQ > 0 && markdownQ >= effectiveHtmlQ;
+}
+
+export function resolveMarkdownMirrorPath(pathname) {
+  const raw = String(pathname || '');
+  if (!raw.startsWith('/') || raw.includes('\\') || raw.includes('\0') || ASSET_EXT_RE.test(raw)) {
+    return null;
+  }
+  const normalized = raw.replace(/\/+$/, '');
+  if (
+    normalized !== '/chaos' &&
+    !normalized.startsWith('/chaos/') &&
+    normalized !== '/shaft' &&
+    !normalized.startsWith('/shaft/') &&
+    normalized !== '/docs/maintainers' &&
+    !normalized.startsWith('/docs/maintainers/')
+  ) {
+    return null;
+  }
+  const segments = normalized.slice(1).split('/');
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..' || !SAFE_ROUTE_SEGMENT_RE.test(seg)) {
+      return null;
+    }
+  }
+  return `/md/${segments.join('/')}.md`;
+}
+
+function appendVaryHeader(headers, token) {
+  const existing = headers.get('Vary') || '';
+  const tokens = existing
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (!tokens.some((t) => t.toLowerCase() === token.toLowerCase())) {
+    tokens.push(token);
+  }
+  headers.set('Vary', tokens.join(', '));
+}
+
+function withLlmsDiscoveryHeaders(response, { isMarkdown = false } = {}) {
+  const outHeaders = new Headers(response.headers);
+  outHeaders.set('Link', LLMS_LINK_HEADER);
+  outHeaders.set('X-Llms-Txt', X_LLMS_TXT_HEADER);
+  appendVaryHeader(outHeaders, 'Accept');
+  if (isMarkdown) {
+    outHeaders.set('Content-Type', 'text/markdown; charset=utf-8');
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: outHeaders,
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1041,6 +1141,32 @@ export default {
       });
     }
 
-    return env?.ASSETS ? env.ASSETS.fetch(request) : new Response('Not Found', { status: 404 });
+    if (!env?.ASSETS) {
+      return new Response('Not Found', { status: 404 });
+    }
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const mirrorPath = resolveMarkdownMirrorPath(url.pathname);
+      if (mirrorPath && prefersMarkdownAccept(request.headers.get('Accept'))) {
+        const mdUrl = new URL(mirrorPath, url.origin);
+        const mdRes = await env.ASSETS.fetch(
+          new Request(mdUrl.toString(), { method: request.method, headers: request.headers }),
+        );
+        if (mdRes.status === 304) {
+          return withLlmsDiscoveryHeaders(mdRes);
+        }
+        const mdContentType = (mdRes.headers.get('Content-Type') || '').toLowerCase();
+        if (mdRes.ok && !mdContentType.includes('text/html')) {
+          return withLlmsDiscoveryHeaders(mdRes, { isMarkdown: true });
+        }
+        await mdRes.body?.cancel().catch(() => {});
+      }
+      const assetRes = await env.ASSETS.fetch(request);
+      const contentType = (assetRes.headers.get('Content-Type') || '').toLowerCase();
+      if ((mirrorPath || url.pathname === '/' || url.pathname === '/index.html') && contentType.includes('text/html')) {
+        return withLlmsDiscoveryHeaders(assetRes);
+      }
+      return assetRes;
+    }
+    return env.ASSETS.fetch(request);
   },
 };
