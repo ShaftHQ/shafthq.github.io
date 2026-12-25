@@ -119,7 +119,7 @@ async function createConfigAsync() {
       },
       {
         tagName: 'meta',
-        attributes: { property: 'og:image', content: siteAsset('/img/shaft-social-card.png') },
+        attributes: { property: 'og:image', content: siteAsset('/img/social-card.png') },
       },
       {
         tagName: 'meta',

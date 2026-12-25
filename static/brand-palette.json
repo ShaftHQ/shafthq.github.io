@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "2026.12-caliber-v2",
+  "designSystem": "Caliber Design System v2.0",
+  "geometry": "caliber-v1",
+  "portal": "Automatest Open-Source Engineering Hub",
+  "tokens": {
+    "calmCanvas": "#FFFFFF",
+    "calmKeyline": "#CBD5E1",
+    "deepNavy": "#00335C",
+    "kryptonSapphire": "#005596",
+    "cyberGarnet": "#C4162A",
+    "anodizedTitanium": "#526378",
+    "stealthObsidian": "#0F172A"
+  },
+  "brands": {
+    "automatest": {
+      "codename": "Caliber Design System v2.0",
+      "geometry": "caliber-v1",
+      "surfacePlate": "#FFFFFF",
+      "keyline": "#CBD5E1",
+      "primary": "#005596",
+      "structural": "#00335C",
+      "accent": "#C4162A"
+    },
+    "chaosengine": {
+      "codename": "Caliber Design System v2.0",
+      "geometry": "caliber-v1",
+      "tile": "#FFFFFF",
+      "titanium": "#526378",
+      "structural": "#00335C",
+      "accent": "#C4162A"
+    },
+    "shaft_engine": {
+      "codename": "Caliber Design System v2.0",
+      "geometry": "caliber-v1",
+      "tile": "#FFFFFF",
+      "structural": "#00335C",
+      "primary": "#005596"
+    }
+  }
+}
