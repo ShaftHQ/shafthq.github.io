@@ -96,10 +96,27 @@ with tarfile.open(src, "r:gz") as tf:
             os.chmod(out, 0o755)
 ' "$ce_stage/src.tgz" "$ce_stage"; then
       if [ -f "$ce_stage/installer/bootstrap.py" ]; then
+        if [ -z "${CHAOS_ENGINE_DERIVED_VERSION:-}" ] && [ "${CHAOS_ENGINE_OFFLINE:-0}" != "1" ] && [ -f "$ce_stage/harness/runtime/version_resolver.py" ]; then
+          ce_ver="$("$ce_py" -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+from version_resolver import derive_remote_commit_version
+v = derive_remote_commit_version(sys.argv[2], sys.argv[3])
+if v:
+    print(v)
+' "$ce_stage/harness/runtime" "$ce_repo" "$ce_ref" 2>/dev/null || true)"
+          case "$ce_ver" in
+            *[!0-9.]*|"") ;;
+            [1-9]*.[0-9]*.[0-9]*)
+              CHAOS_ENGINE_DERIVED_VERSION="$ce_ver"
+              export CHAOS_ENGINE_DERIVED_VERSION
+              ;;
+          esac
+        fi
         if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then
-          "$ce_py" "$ce_stage/installer/bootstrap.py" --scope user --source "$ce_stage" "$@" </dev/tty
+          "$ce_py" "$ce_stage/installer/bootstrap.py" --repository "$ce_repo" --scope user --source "$ce_stage" "$@" </dev/tty
         else
-          "$ce_py" "$ce_stage/installer/bootstrap.py" --scope user --source "$ce_stage" "$@"
+          "$ce_py" "$ce_stage/installer/bootstrap.py" --repository "$ce_repo" --scope user --source "$ce_stage" "$@"
         fi
         exit $?
       fi
