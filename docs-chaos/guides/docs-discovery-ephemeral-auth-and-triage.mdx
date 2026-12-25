@@ -77,7 +77,7 @@ In `AutomatestHQ/chaos-control`, `core/ephemeral_token_broker.py` mints short-li
 
 ## 4. ChaosTerminal server-mediated Live WS voice companion
 
-In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` and `chaos-server/.../LiveCompanionSessionBridge.java` enforce the zero-AAR companion contract (originally frozen at `versionCode = 27` during `#144`, now shipping on `v4.3.4` / `versionCode = 30`):
+In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` and `chaos-server/.../LiveCompanionSessionBridge.java` enforce the zero-AAR companion contract (originally frozen at `versionCode = 27` during `#144`, now shipping on `v4.3.5` / `versionCode = 31`):
 
 - **Bounded frame budget:** `MAX_FRAME_BYTES = 48 * 1024` (`48 KiB`) rejects oversized audio/image frames before transmission.
 - **Zero-data-retention (ZDR) resumption guard:** `mayPersistResumption(boolean zdrMode)` returns `false` whenever `zdrMode` is enabled so session resumption tokens are never persisted under ZDR.
