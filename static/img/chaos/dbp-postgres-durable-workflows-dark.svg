@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="dbp-title-dark dbp-desc-dark">
+  <title id="dbp-title-dark">PG16 Strict-JSONB Durable Agent Workflows and Typed State Graph (Dark)</title>
+  <desc id="dbp-desc-dark">End-to-end durable workflow execution showing ChaosEngine typed finite-state nodes and monotonic UsageLimits, ChaosHub PG16 migration 018 strict-JSONB journal with branch-keyed steps and conditional SKIP LOCKED queue, ChaosControl linear JWT scrubbing and IPv6 zone-ID guard, SHAFT ComposableMcpToolset and BoundedStreamReader, and ChaosTerminal DLQ/QUOTA HUD pills.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[DBP-*] PG16 Strict-JSONB Durable Workflows &amp; Typed State Graph</text>
+  <text x="36" y="64" class="sub">Zero-Pickle Law (CWE-502 banned)  |  Branch-Keyed Parallel Gather (#688)  |  Monotonic UsageLimits (#17485)</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="270" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="54" y="122" class="lbl">1. Typed State Graph &amp; Quota</text>
+  <text x="54" y="144" class="meta">typed_state_graph.py (allowed_next)</text>
+  <text x="54" y="164" class="meta">usage_budget_ledger.py (child clamp)</text>
+  <text x="54" y="186" class="badge">allow_nan=False  |  SC12-PICKLE ban</text>
+
+  <rect x="345" y="96" width="270" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="363" y="122" class="lbl">2. PG16 Journal (Migration 018)</text>
+  <text x="363" y="144" class="meta">durable_workflow_status (36B UUID)</text>
+  <text x="363" y="164" class="meta">durable_operation_outputs (seq,branch)</text>
+  <text x="363" y="186" class="pass">serialization: "jsonb_v1" (0 pickle)</text>
+
+  <rect x="654" y="96" width="270" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="672" y="122" class="lbl">3. Rate-Cap Queue &amp; DLQ</text>
+  <text x="672" y="144" class="meta">durable_queues (SKIP LOCKED)</text>
+  <text x="672" y="164" class="meta">Global cap disables SKIP LOCKED</text>
+  <text x="672" y="186" class="pass">/api/v1/workflows/queues/*/claim</text>
+
+  <!-- Row 2 -->
+  <rect x="120" y="256" width="330" height="108" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <text x="138" y="282" class="lbl">4. Control &amp; SHAFT CVE Defenses</text>
+  <text x="138" y="304" class="meta">linear_jwt_scrubber.py (O(N) anti-ReDoS)</text>
+  <text x="138" y="324" class="meta">BoundedStreamReader + ComposableMcpToolset</text>
+  <text x="138" y="346" class="warn">IPv6 %zone_id + CVE-2026-107294 / -107291</text>
+
+  <rect x="510" y="256" width="330" height="108" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="528" y="282" class="lbl">5. Operator HUD &amp; Recovery</text>
+  <text x="528" y="304" class="meta">CompanionHudAlerts: PILL_DLQ, PILL_QUOTA</text>
+  <text x="528" y="324" class="meta">Zero-SIGWINCH burn-rate &amp; DLQ telemetry</text>
+  <text x="528" y="346" class="badge">Explicit UUID blocks #759 ghost-forking</text>
+
+  <!-- Connectors -->
+  <line x1="306" y1="153" x2="339" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="345,153 337,148 337,158" fill="#CBD5E1"/>
+  <line x1="615" y1="153" x2="648" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="654,153 646,148 646,158" fill="#CBD5E1"/>
+  <path d="M 789 210 L 789 233 L 285 233 L 285 250" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="285,256 280,248 290,248" fill="#CBD5E1"/>
+  <line x1="450" y1="310" x2="504" y2="310" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="510,310 502,305 502,315" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Firewalled: DBOS py_pickle DefaultSerializer (CWE-502), DBOS Conductor SaaS, and Logfire global OTel hooks.</text>
+</svg>

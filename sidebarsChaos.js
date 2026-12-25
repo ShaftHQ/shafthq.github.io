@@ -42,6 +42,17 @@ module.exports = {
         'studio/chaos-cut-overview',
       ],
     },
+    {
+      type: 'category',
+      label: 'PG16 ChaosHub & Agent Architecture',
+      items: [
+        'guides/postgres-durable-agent-workflows',
+        'guides/event-sourced-agents-and-stuck-detection',
+        'guides/multi-agent-state-lineage',
+        'guides/agent-memory-and-prompt-compilation',
+        'guides/docs-discovery-ephemeral-auth-and-triage',
+      ],
+    },
     'troubleshooting/index',
   ],
   referenceSidebar: [
