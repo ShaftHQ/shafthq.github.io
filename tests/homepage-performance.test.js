@@ -42,7 +42,7 @@ assert(!/infinite/.test(styles), 'index.module.css must not use infinite CSS ani
 assert(!/library\.add\(\s*fa[sb]/.test(chaosDock + mdxComponents), 'No component may register the whole Font Awesome icon set.');
 
 // #1075 / social card integrity
-assert(config.includes("content: siteAsset('/img/shaft-social-card.png')"), 'Open Graph metadata must use the deterministic social card.');
+assert(config.includes("content: siteAsset('/img/social-card.png')"), 'Open Graph metadata must use the Caliber docs social card.');
 assert(!fs.existsSync(path.join(root, '.imgbotconfig')), 'ImgBot was removed (#1075); do not reintroduce an image-rewriting bot config.');
 const socialCardPath = path.join(root, 'static', 'img', 'shaft-social-card.png');
 const socialCard = fs.readFileSync(socialCardPath);
