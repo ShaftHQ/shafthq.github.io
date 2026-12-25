@@ -19904,6 +19904,8 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | hideKeyboardAfterTyping | `false` | `true`, `false` | • When `true`, hides the native soft keyboard after a successful mobile-native `type()`. |
 | iosObserveBlankHittableTapEffect | `false` | `true`, `false` | • Observe blank hittable tap effects on iOS elements before retrying interactions. |
 | execution.circuitBreaker.maxConsecutiveSameCause | `0` | Non-negative integer (`0` disables) | • Maximum consecutive TestNG test failures or skips sharing the same normalized root-cause signature before tripping the fail-fast circuit breaker. |
+| chaoshub.agui.enabled | `false` | `true`, `false` | • Opt-in AG-UI 1.0 emission to [ChaosHub Pulse](/shaft/integrations/chaoshub-pulse) (Wave 10 `v1.4.0` spec). Leave `false` for zero-allocation offline runs. |
+| chaoshub.agui.endpoint | `` | HTTPS URL | • HTTPS endpoint routed through `chaoshub-gatekeeper` (TLS 1.3) when `chaoshub.agui.enabled=true` (Wave 10 `v1.4.0` spec). |
 
   </TabItem>
 </Tabs>
@@ -20870,7 +20872,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   nodeLtsVersion=26.15.0
   appiumServerVersion=4.1.0
   appiumInspectorPluginVersion=2026.12.1
-  appiumUiAutomator2DriverVersion=10.8.6
+  appiumUiAutomator2DriverVersion=10.8.7
   appiumXcuitestDriverVersion=13.11.1
   androidCommandLineToolsVersion=17093898
   androidEmulatorApiLevel=36
@@ -20893,7 +20895,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | nodeLtsVersion                      | `26.15.0`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
 | appiumServerVersion                 | `4.1.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
 | appiumInspectorPluginVersion        | `2026.12.1`   | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
-| appiumUiAutomator2DriverVersion     | `10.8.6`      | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
+| appiumUiAutomator2DriverVersion     | `10.8.7`      | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
 | appiumXcuitestDriverVersion         | `13.11.1`     | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
 | androidCommandLineToolsVersion      | `17093898`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
 | androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |
@@ -21117,7 +21119,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   appender.console.name=STDOUT
   appender.console.layout.type=PatternLayout
   appender.console.layout.disableAnsi=false
-  appender.console.layout.pattern=%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#0060a8 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%m }%style{| %-logger}{bright_black} %style{- %-thread}{bright_black} %style{- %d{hh:mm:ss a}}{bright_black} %n
+  appender.console.layout.pattern=%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%m }%style{| %-logger}{bright_black} %style{- %-thread}{bright_black} %style{- %d{hh:mm:ss a}}{bright_black} %n
   appender.console.filter.threshold.type=ThresholdFilter
   appender.console.filter.threshold.level=info
   property.logFilePath=${sys:shaft.log.file:-target/logs/log4j.log}
@@ -21149,7 +21151,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | appender.console.layout.disableAnsi     | `false`                                                                                                                                                                                | `true`, `false`                          | Disables ANSI color codes in console log output.                                                                                |
 | appender.console.layout.noConsoleNoAnsi | `false`                                                                                                                                                                                | `true`, `false`                          | Automatically disables ANSI colors when output isn't attached to a real console (e.g. redirected to a file).                    |
 | appender.console.layout.charset         | `UTF-8`                                                                                                                                                                                |                                          | Character encoding used when writing console log output.                                                                        |
-| appender.console.layout.pattern         | `%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#0060a8 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%d{HH:mm:ss}}{bright_black} %style{\|}{bright_black} %m%n` |                                          | [Log4j2 pattern layout reference](https://logging.apache.org/log4j/2.x/manual/layouts.html#pattern-layout) |
+| appender.console.layout.pattern         | `%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%d{HH:mm:ss}}{bright_black} %style{\|}{bright_black} %m%n` |                                          | [Log4j2 pattern layout reference](https://logging.apache.org/log4j/2.x/manual/layouts.html#pattern-layout) |
 | appender.console.filter.threshold.type  | `ThresholdFilter`                                                                                                                                                                      |                                          | Log4j2 filter type applied to the console appender (`ThresholdFilter`).                                                         |
 | appender.console.filter.threshold.level | `info`                                                                                                                                                                                 | `fatal, error, warn, info, debug, trace` | Minimum log level written to the console; messages below this level are suppressed. |
 | appender.file.type                      | `File`                                                                                                                                                                                 |                                          | Log4j2 appender type for the rolling log file (`RollingFile`).                                                                  |

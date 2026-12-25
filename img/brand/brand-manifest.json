@@ -10,7 +10,7 @@
     "AutomatestHQ/chaos-control",
     "AutomatestHQ/chaos-terminal",
     "AutomatestHQ/chaos-cut",
-    "AutomatestHQ/chaos-hub"
+    "MohabMohie/chaos-hub"
   ],
   "brands": {
     "automatest": {
@@ -818,28 +818,78 @@
     },
     "portal-og-1200x630.png": {
       "path": "static/img/social/portal-og-1200x630.png",
-      "sha256": "3a8c36191b69c6e130918d8c883322f4f75eae0982ef68bc02858924c5f5e07e",
-      "bytes": 45471
+      "sha256": "f1c60f1f83df3ba6848960b4144de6e4dff8068cb518dc027cd35b04c16e028f",
+      "bytes": 39991
     },
     "shaft-og-1200x630.png": {
       "path": "static/img/social/shaft-og-1200x630.png",
-      "sha256": "71fbad4deb97109fec18df5c186b5e5c2309f11d6ea89758e90d673e5b2366dd",
-      "bytes": 38677
+      "sha256": "041ed64f09909adb0cdd98f1a3a28197dbb3c9bae04632de2650ca4a6598ade6",
+      "bytes": 33861
     },
     "chaos-og-1200x630.png": {
       "path": "static/img/social/chaos-og-1200x630.png",
-      "sha256": "b1c3d49ec88e8c762f4847b9888515d00eb785755f0731d4cc9b9c4a7add3698",
-      "bytes": 39448
+      "sha256": "b2ab9cc275316e52f480e7ae69773387ef436b43bba8a42f2596d11fe767d065",
+      "bytes": 31928
     },
     "chaosterminal-og-1200x630.png": {
       "path": "static/img/social/chaosterminal-og-1200x630.png",
-      "sha256": "27431387766efec57ad86964b3482bb3ae718700b5d69713d6f067bd5811e8c3",
-      "bytes": 40430
+      "sha256": "b2ab9cc275316e52f480e7ae69773387ef436b43bba8a42f2596d11fe767d065",
+      "bytes": 31928
     },
     "entity-og-1200x630.png": {
       "path": "static/img/social/entity-og-1200x630.png",
-      "sha256": "9c7fcce278c169121e3aa202ce677b6f4572ca5090b38075707a3f5f9e7d1b62",
-      "bytes": 47598
+      "sha256": "f1c60f1f83df3ba6848960b4144de6e4dff8068cb518dc027cd35b04c16e028f",
+      "bytes": 39991
+    },
+    "chaosengine-symbol-monochrome-black.svg": {
+      "path": "static/img/brand/chaosengine-symbol-monochrome-black.svg",
+      "sha256": "0cf12830412c64a828850099a0b859ab82f6eaae291134f8bdec6f9dd2efe30d",
+      "bytes": 896
+    },
+    "chaosengine-symbol-monochrome-white.svg": {
+      "path": "static/img/brand/chaosengine-symbol-monochrome-white.svg",
+      "sha256": "b1fb8cec69b3a0c67d2c26fc5f581798e56a5454ad7de07b7e1d4880f54f68b6",
+      "bytes": 914
+    },
+    "chaosengine-favicon-dark.svg": {
+      "path": "static/img/brand/chaosengine-favicon-dark.svg",
+      "sha256": "8b2e55ea8815e1db5efc28b45dea640c687ca4d4636de5746128d6e6e03bbdaa",
+      "bytes": 951
+    },
+    "chaosengine-favicon-light.svg": {
+      "path": "static/img/brand/chaosengine-favicon-light.svg",
+      "sha256": "d99c90124a3ff65c35100621c104bfd833a7c57257b0aadb818de8d1e15578d7",
+      "bytes": 1001
+    },
+    "chaosengine-favicon-16-dark.svg": {
+      "path": "static/img/brand/chaosengine-favicon-16-dark.svg",
+      "sha256": "8ed5320ad89b87bac8d0aa0d4fa9c619311d47b3b74be19f8ad651d807fd7cff",
+      "bytes": 942
+    },
+    "chaosengine-favicon-16-light.svg": {
+      "path": "static/img/brand/chaosengine-favicon-16-light.svg",
+      "sha256": "3d1e1682369325899ee1024889c8e1a81867db5f6fd1bca21f5e9c560cf45778",
+      "bytes": 853
+    },
+    "chaosengine-specimen.svg": {
+      "path": "static/img/brand/chaosengine-specimen.svg",
+      "sha256": "a4aa528ef93640868430883da1c2882f5e3cd2f71f185b20943b6a1932707466",
+      "bytes": 3363
+    },
+    "chaosengine-installer-ignition-cockpit.svg": {
+      "path": "static/img/brand/chaosengine-installer-ignition-cockpit.svg",
+      "sha256": "6e230ed396bec6aaf7887d965cb56d037a8ea90d5848b6c49646773420312a6f",
+      "bytes": 2536
+    },
+    "chaos-lockup-light.svg": {
+      "path": "static/img/brand/chaos-lockup-light.svg",
+      "sha256": "a115f4e765f8e0c40ca8252e0461ab1d78ab214b703c83d490e51407d07fef44",
+      "bytes": 1840
+    },
+    "chaos-lockup-dark.svg": {
+      "path": "static/img/brand/chaos-lockup-dark.svg",
+      "sha256": "b9aa4fe01af8d3bd1e7ef516e6e7ad3fadabd9d4b390743a6b1d65403d8db66b",
+      "bytes": 1828
     }
   }
 }
