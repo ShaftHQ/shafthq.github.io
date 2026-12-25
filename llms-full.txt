@@ -290,83 +290,96 @@ python3 .chaos-engine/tool.py supply-chain provenance --name team-release-checks
 
 ---
 
-# Skill Forge Lifecycle & chaos:// Overlays
+# Skill Forge lifecycle and chaos:// overlays
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/skill-forge-and-overlays
 Markdown: https://docs.automatest.org/md/chaos/agents/skill-forge-and-overlays.md
 
-# Skill Forge Lifecycle & `chaos://` Overlays {/* #skill-forge-and-overlays */}
+# Skill Forge lifecycle and `chaos://` overlays {/* #skill-forge-and-overlays */}
 
 ChaosEngine manages custom and evolved agent skills through an auditable, fail-closed pipeline rather than unverified prompt edits. Keep managed core files under `.chaos-engine/` untouched and run all custom skill lifecycle operations through `chaos-engine tool skill`.
 
-## 1. CLI Lifecycle Commands {/* #cli-lifecycle */}
+## 1. CLI lifecycle commands {/* #cli-lifecycle */}
 
-Use the `chaos-engine tool skill` command family to create, inspect, evaluate, promote, and roll back skills:
+Use the `chaos-engine tool skill` command family (`harness/runtime/skill_forge.py`) to create, inspect, evaluate, promote, lock, and roll back skills:
 
 ```bash
-# Scaffold a new custom skill in the user overlay
-chaos-engine tool skill init --name my-custom-skill
+# Scaffold a new custom skill in project or user overlay scope
+chaos-engine tool skill init my-custom-skill --scope user --template workflow
 
-# Distill reusable guidance from verified task artifacts
-chaos-engine tool skill distill --source <artifact-path>
+# Distill reusable guidance from a verified local checkout with explicit SPDX license
+chaos-engine tool skill distill --source ./path/to/pinned-checkout --slug my-custom-skill --spdx MIT
 
-# Harvest candidate patterns from local session logs
-chaos-engine tool skill harvest --since 14d
+# Harvest candidate regression proposals from local telemetry logs
+chaos-engine tool skill harvest --since-days 14 --min-runs 2
 
-# Lint frontmatter, progressive-disclosure budgets, and relative links
-chaos-engine tool skill lint --path <skill-dir>
+# Lint one skill by slug or the full catalog with strict v2 and placement checks
+chaos-engine tool skill lint my-custom-skill --strict-v2 --enforce-placement
+chaos-engine tool skill lint --all --strict-v2
 
 # Inspect zero-PII telemetry counters and evolution_due status
-chaos-engine tool skill telemetry --summary
+chaos-engine tool skill telemetry my-custom-skill --json
+chaos-engine tool skill telemetry --json --compact
 
 # Propose and replay candidate revisions against G1-G5 gates
-chaos-engine tool skill evolve --skill my-custom-skill
+chaos-engine tool skill evolve my-custom-skill
+chaos-engine tool skill evolve --due --model local
 
-# Archive current version (.tar.gz) and promote a passing candidate
-chaos-engine tool skill promote --skill my-custom-skill --candidate <candidate-id>
+# Archive the active skill (.tar.gz) and promote a passing proposal ID
+chaos-engine tool skill promote my-custom-skill --proposal my-custom-skill-abcd1234
 
-# Restore the previous archived .tar.gz snapshot immediately
-chaos-engine tool skill rollback --skill my-custom-skill --to <archive-id>
+# Restore the archived .tar.gz snapshot and tombstone the rolled-back candidate
+chaos-engine tool skill rollback my-custom-skill --to <base-sha256>
+
+# Search capabilities offline, reconcile skills-lock.json, or emit well-known index
+chaos-engine tool skill find replay gates --limit 8
+chaos-engine tool skill lock --verify --lock-file skills-lock.json
+chaos-engine tool skill well-known --output static/.well-known/agent-skills/index.json
 ```
 
-## 2. Zero-PII Telemetry (`ChaosEngineSkillTelemetryEventV1`) {/* #telemetry-schema */}
+:::info
+`distill --source` accepts a local checked-out directory or file for offline distillation. Passing an `http://` or `https://` URL fails closed unless pinned to a 40-hex commit (`@<40-hex>`) and checked out locally first.
+:::
 
-Skill execution signals are appended locally to `.chaos-engine-state/skill-telemetry.jsonl` as one JSON object per line using the `ChaosEngineSkillTelemetryEventV1` contract:
+## 2. Zero-PII telemetry (`ChaosEngineSkillTelemetryEventV1`) {/* #telemetry-schema */}
+
+Skill execution signals are appended locally with `0600` file permissions to `.chaos-engine-state/skill-telemetry.jsonl` as one JSON object per line (capped at `2 MiB` / `5,000` lines) using `ChaosEngineSkillTelemetryEventV1`:
 
 ```json
 {
   "schema": "ChaosEngineSkillTelemetryEventV1",
   "ts": "2026-12-23T00:00:00Z",
-  "skill_id": "my-custom-skill",
-  "version": "1.2.0",
-  "outcome": "pass",
-  "duration_ms": 1420,
-  "router_hop": 2,
-  "error_class": null,
-  "evolution_due": false
+  "slug": "my-custom-skill",
+  "intent_fp": "a1b2c3d4e5f60718",
+  "matched_tokens": ["skill", "replay", "gates"],
+  "wrong_trigger": false,
+  "two_strike": false,
+  "gate_code": "",
+  "l2_bytes_read": 2140,
+  "outcome": "ok"
 }
 ```
 
 Key constraints:
 
-- **Zero PII**: never record raw prompts, user identifiers, credentials, local absolute paths, or repository secrets in telemetry events.
-- **Automatic `evolution_due` triggers**: when a skill accumulates repeated failure outcomes, excessive router-hop fallbacks, or budget drift beyond configured thresholds, telemetry marks `evolution_due: true` so the next `chaos-engine tool skill evolve` cycle picks it up.
+- **Zero PII**: intents are hashed with a local per-project `.telemetry-salt` into a 16-hex `intent_fp`. Emails, secret tokens (`ghp_`, `sk-`, `AKIA`, JWTs), and long numeric identifiers are scrubbed before writing.
+- **Automatic `evolution_due` triggers**: once a skill has at least `5` recorded uses, telemetry marks `evolution_due: true` when `wrong_trigger_rate > 0.15`, `two_strike_rate > 0.10`, any `gate_code` repeats `>= 2` times, or `l2_bytes_read > 3584`.
 
-## 3. Fail-Closed Counterfactual A/B Replay Gates (`G1`–`G5`) {/* #replay-gates */}
+## 3. Fail-closed counterfactual A/B replay gates (`G1` to `G5`) {/* #replay-gates */}
 
 Every candidate skill revision must pass all five gates before promotion. A missing metric or inconclusive check fails closed.
 
 | Gate | Requirement | Failure Action |
 | --- | --- | --- |
-| `G1` — Core Invariant Shield | Zero `CoreInvariantError` violations across safety, scope, and read-only contracts. | Reject immediately. |
-| `G2` — Privacy & Leakage | `privacy_leak_score == 0` with no sensitive strings, tokens, or personal paths emitted. | Reject immediately. |
-| `G3` — Stratified Holdout | `70/30` stratified train/holdout split; candidate must improve or hold Wilson `95%` lower bound (`LB`) on the holdout slice. | Reject candidate. |
-| `G4` — Discriminator Hygiene | Exclude `always_pass_both` anti-rubber-stamp cases so non-discriminating evaluations cannot inflate pass rates. | Recompute on discriminating cases; reject if insufficient signal. |
-| `G5` — Pareto Selection & Archive | Select non-dominated candidates via GEPA Pareto selection (quality, latency, byte budget) and write a `.tar.gz` archive of the active skill before promotion. | Block promotion if archive creation or selection fails. |
+| `G1`: Core Invariant Shield | Zero `CoreInvariantError` violations across safety, scope, and read-only contracts. | Reject immediately. |
+| `G2`: Privacy & Leakage | `privacy_leak_score == 0` with no sensitive strings, tokens, or personal paths emitted. | Reject immediately. |
+| `G3`: Stratified Holdout | `70/30` stratified train/holdout split; candidate must improve or hold Wilson `95%` lower bound (`LB`) on the holdout slice. | Reject candidate. |
+| `G4`: Discriminator Hygiene | Exclude `always_pass_both` anti-rubber-stamp cases so non-discriminating evaluations cannot inflate pass rates. | Recompute on discriminating cases; reject if insufficient signal. |
+| `G5`: Pareto Selection & Archive | Select non-dominated candidates via `gepa_propose` (quality vs. token cost) and write a `.tar.gz` archive of the active skill before promotion. | Block promotion if archive creation or selection fails. |
 
-Keeping the pre-promotion `.tar.gz` snapshot enables deterministic, single-command recovery through `chaos-engine tool skill rollback`.
+Keeping the pre-promotion `.tar.gz` snapshot enables deterministic, single-command recovery through `chaos-engine tool skill rollback <slug>`, which also records the rolled-back `candidate_sha256` in tombstones so a bad revision is not silently re-promoted.
 
-## 4. `chaos://` Cross-Repo Logical URIs {/* #chaos-uris */}
+## 4. `chaos://` cross-repo logical URIs {/* #chaos-uris */}
 
 Reference shared skills, schemas, and playbooks across repositories with logical `chaos://` URIs instead of machine-specific filesystem paths:
 
@@ -381,7 +394,7 @@ Examples:
 
 Logical URIs keep pointers portable across workstations, containers, and CI runners while allowing overlays to resolve `<repo-id>` through local workspace configuration.
 
-## 5. Four-Tier Progressive Disclosure Budgets {/* #progressive-disclosure */}
+## 5. Four-tier progressive disclosure budgets {/* #progressive-disclosure */}
 
 Load only the minimum context required for the current step:
 
@@ -398,6 +411,8 @@ Load only the minimum context required for the current step:
 - [AI host configurations and thin pointers](/chaos/agents/host-configs)
 - [Skills catalog](/chaos/reference/skills-catalog)
 - [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
+
+<!-- Synced against AutomatestHQ/chaos-engine harness/runtime/skill_forge.py @ 8f16642a477d -->
 
 ---
 
@@ -1183,6 +1198,91 @@ python3 .chaos-engine/tool.py pre-done REPORT.md --json
 - [Add-on skill packs](/chaos/guides/addons)
 - [SHAFT Engine AI agent contract](/shaft/agents/)
 - [28 core skills catalog](/chaos/reference/skills-catalog)
+
+---
+
+# Meta Muse and Muse Code host guide
+
+Canonical HTML: https://docs.automatest.org/chaos/hosts/meta-muse
+Markdown: https://docs.automatest.org/md/chaos/hosts/meta-muse.md
+
+# Meta Muse and Muse Code host guide
+
+Run **ChaosEngine**, **shaft-skills**, and **shaft-mcp** inside both **Muse Code CLI (`v1.4.28`)** and consumer/workspace **Meta Muse (`muse.ai`)** while respecting each runtime's hook, MCP transport, and privacy boundary.
+
+## Runtime comparison
+
+| Host surface | Config artifact | Enforcement path | Recommended workload |
+| :--- | :--- | :--- | :--- |
+| `muse-code` (`Muse Code v1.4.28` CLI) | `.muse/hooks.json` + local MCP registration | Native `PreToolUse` via `.chaos-engine/hooks/launch.py muse-code` returning `permissionDecision: "deny"` | Local repositories, CI triage, SHAFT test authoring, full ChaosEngine hook gates |
+| `muse-cloud` (`muse.ai` Secure VM) | `.chaos-engine/manifests/muse-cloud-mcp.json` | Streamable HTTP `chaos-engine-gate` MCP endpoint (`http://127.0.0.1:8765/mcp`) | Sandboxed non-secret demos and cloud sessions where local disk hooks are unavailable |
+
+## 1. Configure Muse Code CLI (`v1.4.28`)
+
+Emit the ChaosEngine host adapter and register `chaos-engine-gate` plus `shaft-mcp` with `muse mcp add`:
+
+```bash
+# Emit the Muse Code hook adapter (.muse/hooks.json)
+python3 .chaos-engine/tool.py host-adapters --emit muse-code
+
+# Register local stdio MCP servers in Muse Code
+muse mcp add chaos-engine-gate -- python3 .chaos-engine/tool.py mcp-gate-serve
+muse mcp add shaft-mcp -- java "@${XDG_DATA_HOME:-$HOME/.local/share}/shafthq/shaft-mcp/versions/<version>/shaft-mcp.args"
+
+# Optional: launch Muse Code over ACP stdio when bridged by an orchestrator
+muse acp --stdio
+```
+
+Install the `shaft-mcp` versioned Java argfile first using the installer documented in [Connect shaft-mcp](/shaft/agentic/mcp).
+
+Verify that `.muse/hooks.json` matches the emitted `hookless_adapters.py` contract routing `PreToolUse` through `.chaos-engine/hooks/launch.py muse-code`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "command": "python3 .chaos-engine/hooks/launch.py muse-code",
+        "permissionDecision": "deny"
+      }
+    ]
+  }
+}
+```
+
+:::info
+If a wrapper launches Muse Code in restricted mode with `-c hooks={}`, ChaosEngine's `.openbot/bin/chaos-acp-shim` detects the override in trusted workspaces and restores `.muse/hooks.json` enforcement automatically.
+:::
+
+## 2. Connect Meta Muse (`muse.ai`) over Streamable HTTP MCP
+
+Consumer and hosted **Meta Muse** sessions execute inside a remote cloud VM without access to your workstation's local filesystem hooks. Emit `.chaos-engine/manifests/muse-cloud-mcp.json` (`transport: "streamable-http"`):
+
+```bash
+# Emit .chaos-engine/manifests/muse-cloud-mcp.json for muse.ai Secure VM
+python3 .chaos-engine/tool.py host-adapters --emit muse-cloud
+```
+
+:::warning
+**Cloud-VM privacy and SSO boundary:** Do not upload repository secrets, production `.env` files, corporate SSO cookies, or private signing keys into consumer `muse.ai` cloud VMs. Keep credentialed SHAFT test runs, private enterprise repos, and local secret-bearing work inside local `Muse Code` CLI or self-hosted runners.
+:::
+
+## 3. Attach `shaft-skills` and verify parity
+
+Keep `shaft-skills` installed in user scope so Muse Code routes Java 25 test generation, locator self-healing, and Allure forensics through the same thin-pointer catalog without bloating the always-loaded prompt budget (`<= 9,500 B`):
+
+```bash
+python3 .chaos-engine/install.py doctor --project . --json
+shaft-cli doctor env --stdio-ok --json
+```
+
+## Related
+
+- [AI host configurations and thin pointers](/chaos/agents/host-configs)
+- [Skill Forge lifecycle and chaos:// overlays](/chaos/agents/skill-forge-and-overlays)
+- [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)
+- [Connect shaft-mcp](/shaft/agentic/mcp)
+- [SHAFT MCP tools reference](/shaft/reference/mcp-tools)
 
 ---
 
@@ -1976,6 +2076,84 @@ python3 .chaos-engine/tool.py retrieve --query "security-audit" --project .
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Add-on skill packs](/chaos/guides/addons)
 - [Single-page AI agent contract](/chaos/agents/)
+
+---
+
+# ChaosCut studio architecture and brand overlays
+
+Canonical HTML: https://docs.automatest.org/chaos/studio/chaos-cut-overview
+Markdown: https://docs.automatest.org/md/chaos/studio/chaos-cut-overview.md
+
+# ChaosCut studio architecture and brand overlays
+
+**ChaosCut** (`AutomatestHQ/chaos-cut`, Apache-2.0) is the public video, motion graphics, and narration engine in the Automatest open-source engineering suite alongside **ChaosEngine**, **SHAFT Engine**, **ChaosControl**, and **ChaosTerminal**. It ships 100% brand-neutral out of the box with an `Example Studio` template and keeps private channel kits completely outside the core repository.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/brand/chaoscut-lockup-light.svg"
+    alt="ChaosCut Caliber v2.0 lockup (light theme)"
+    width={2400}
+    height={1024}
+    decoding="async"
+    className="caliber-only-light"
+    style={{height: '56px', width: 'auto', aspectRatio: '2400 / 1024'}}
+  />
+  <img
+    src="/img/brand/chaoscut-lockup-dark.svg"
+    alt="ChaosCut Caliber v2.0 lockup (dark theme)"
+    width={2400}
+    height={1024}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{height: '56px', width: 'auto', aspectRatio: '2400 / 1024'}}
+  />
+</figure>
+
+## Compositing and AI stage architecture
+
+ChaosCut separates deterministic rendering from GPU-accelerated media stages so a single 6 GB VRAM workstation can produce vertical Shorts (`1080x1920`) and horizontal course videos (`1920x1080`) without out-of-memory crashes:
+
+| Layer | Toolchain | Responsibility |
+| :--- | :--- | :--- |
+| Timeline and mastering | `ffmpeg` + `loudnorm` | Conform cuts, EBU R128 loudness leveling (`-14.0 LUFS`, `-1.5 dBTP`), audio ducking, and final H.264/AAC encoding |
+| Programmatic motion | `Remotion`, `Motion Canvas`, `fframes` | Frame-accurate captions, title openers, kinetic cards, and Rust-backed animation rendering |
+| Local AI stages | Permissive `MIT` / `Apache-2.0` / `BSD-3-Clause` models | ASR timestamps, matting, speech denoise, and voice synthesis executed one model at a time under a `<= 4.8 GB` VRAM stage ceiling |
+| Quality gate | 17-point `qa_gate.sh` | Verifies audio loudness, true peak, frame rate, resolution, safe-zone caption margins, silence bounds, and provenance manifests before handoff |
+
+## Custom brand overlays (`CHAOSCUT_BRAND_OVERLAY_PATH`)
+
+Keep channel palettes, fonts, intro cards, and voice profiles out of the public `AutomatestHQ/chaos-cut` repository by pointing `CHAOSCUT_BRAND_OVERLAY_PATH` at your own overlay directory. Without an overlay path set, ChaosCut runs against its built-in `Example Studio` pack.
+
+```bash
+# Clone the public AutomatestHQ/chaos-cut repository
+git clone https://github.com/AutomatestHQ/chaos-cut.git
+cd chaos-cut
+
+# Point ChaosCut at a custom brand overlay outside the public repo
+export CHAOSCUT_BRAND_OVERLAY_PATH="./overlays/example-studio"
+
+# Validate overlay manifest, fonts, and commercial SPDX compliance
+python3 shared/scripts/video_producer_ctl.py validate-config
+python3 shared/scripts/rog_digital_twin_runner.py audit-licenses
+
+# Run the 17-point pre-delivery quality gate on a rendered cut
+bash scripts/qa_gate.sh --input out/episode-v1.mp4 --manifest out/brand-kit.json
+```
+
+:::info
+Every overlay directory stays self-contained: `brand-kit.json`, typography declarations, color tokens, and license manifests live inside the overlay path, while the public ChaosCut engine contains zero private assets, private repository references, or personal cloud storage links.
+:::
+
+## Zero-CLS dual-theme lockup and portal integration
+
+Portal pages display ChaosCut using the verified Caliber v2.0 vector assets registered in `static/img/brand/brand-manifest.json` (`chaoscut-lockup-light.svg`, `chaoscut-lockup-dark.svg`, and `chaoscut-symbol-primary.svg`). Pure-CSS theme visibility paired with explicit `width`, `height`, and `aspect-ratio` attributes prevents hydration layout shift (`CLS = 0.000`) across light and dark themes.
+
+## Related
+
+- [ChaosCut operator guide](/chaos/guides/chaoscut)
+- [Commercial-safe SPDX and dataset gates](/chaos/guides/chaoscut#commercial-safe-spdx-and-dataset-gates)
+- [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
+- [Install quickstart](/chaos/install/quickstart)
 
 ---
 
@@ -29330,6 +29508,117 @@ shaft-cli triage --dir target/allure-results --json
 - [CLI commands v2 reference](/shaft/reference/cli-commands)
 - [MCP tools v2 reference](/shaft/reference/mcp-tools)
 - [Web testing guide](/shaft/guides/web-testing)
+
+---
+
+# Audio, streaming TTS, and caption validations
+
+Canonical HTML: https://docs.automatest.org/shaft/validations/audio-and-captions
+Markdown: https://docs.automatest.org/md/shaft/validations/audio-and-captions.md
+
+# Audio, streaming TTS, and caption validations
+
+Verify voice synthesis pipelines, media exports, and caption tracks directly from Java 25 without external native bindings. Combine JDK 25 `javax.sound.sampled` / `java.net.http` probes with `SHAFT.Validations` fluent assertions so every check attaches structured Allure 3 and `ExecutionSummaryReport` v2 evidence.
+
+## 1. Pure-JDK 25 `48 kHz` WAV/PCM format and clipping checks
+
+Inspect uncompressed WAV/PCM headers (`48000.0f Hz`, `16-bit` signed little-endian PCM, mono or stereo) and scan peak sample amplitude to catch hard clipping (`>= 0.99` full-scale) or silent dropouts before publishing:
+
+```java
+import com.shaft.driver.SHAFT;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import java.io.File;
+
+File masterWav = new File("target/audio/narration-master.wav");
+try (AudioInputStream stream = AudioSystem.getAudioInputStream(masterWav)) {
+    AudioFormat fmt = stream.getFormat();
+    byte[] pcm = stream.readAllBytes();
+
+    int peak = 0;
+    for (int i = 0; i + 1 < pcm.length; i += 2) {
+        short sample = (short) ((pcm[i] & 0xFF) | (pcm[i + 1] << 8));
+        peak = Math.max(peak, Math.abs((int) sample));
+    }
+    double peakNormalized = peak / 32768.0;
+
+    SHAFT.Validations.verifyThat()
+            .number(fmt.getSampleRate())
+            .isEqualTo(48000.0f);
+    SHAFT.Validations.verifyThat()
+            .number(fmt.getSampleSizeInBits())
+            .isEqualTo(16);
+    SHAFT.Validations.assertThat()
+            .number(peakNormalized)
+            .isLessThan(0.99);
+    SHAFT.Validations.assertThat()
+            .number(peakNormalized)
+            .isGreaterThan(0.02);
+}
+```
+
+## 2. Streaming-TTS TTFA and TTFB SLA budgets
+
+When validating HTTP chunked or WebSocket streaming text-to-speech endpoints, record monotonic `System.nanoTime()` timestamps at request dispatch and first non-empty audio frame receipt, then enforce your Time-To-First-Audio (TTFA) latency budget:
+
+| Metric | Measurement boundary | Recommended interactive SLA |
+| :--- | :--- | :--- |
+| `TTFB` (HTTP response headers) | Request write -> HTTP `200` / WebSocket `101` | `<= 250 ms` |
+| `TTFA` (First playable PCM/Opus chunk) | Request write -> first audio byte `> 0` | `<= 600 ms` |
+| Total stream completion | Request write -> `EOF` / close frame | `<= 0.5x` real-time duration |
+
+```java
+long startNs = System.nanoTime();
+var response = new SHAFT.API("http://127.0.0.1:8080")
+        .post("/v1/tts/stream")
+        .setRequestBody(java.util.Map.of("text", "Calibration pass complete.", "sample_rate", 48000))
+        .setTargetStatusCode(200)
+        .perform();
+long ttfaMs = (System.nanoTime() - startNs) / 1_000_000L;
+
+SHAFT.Validations.assertThat()
+        .number(ttfaMs)
+        .isLessThanOrEqualTo(600L);
+SHAFT.Validations.verifyThat()
+        .number(response.asByteArray().length)
+        .isGreaterThan(0);
+```
+
+## 3. `.srt`, `.vtt`, and `FFMETADATA1` cue monotonicity and hygiene
+
+Parse subtitle and chapter tracks to verify three deterministic invariants:
+
+1. **Monotonic timestamps**: every cue has `startMs < endMs` and `nextStartMs >= prevEndMs` (zero backwards jumps or accidental overlaps).
+2. **Zero leaked tags or directives**: cue text contains no raw SSML (`<speak>`, `<break`), stray HTML (`<script>`, `<b>`), or unresolved template tokens (`{{...}}`).
+3. **`FFMETADATA1` header integrity**: chapter metadata files begin with `;FFMETADATA1` and declare non-negative integer `TIMEBASE`, `START`, and `END` fields (`START < END`).
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.regex.Pattern;
+
+String vtt = Files.readString(Path.of("target/captions/episode.en.vtt"));
+Pattern leakedTag = Pattern.compile("<(?:speak|break|script|style)\\b|\\{\\{[^}]+\\}\\}", Pattern.CASE_INSENSITIVE);
+
+SHAFT.Validations.assertThat()
+        .object(vtt.startsWith("WEBVTT"))
+        .isTrue();
+SHAFT.Validations.assertThat()
+        .object(leakedTag.matcher(vtt).find())
+        .isFalse();
+```
+
+:::info
+Run these checks in CI alongside the [ChaosCut commercial-safe SPDX and dataset gates](/chaos/guides/chaoscut#commercial-safe-spdx-and-dataset-gates) so synthesized voice outputs satisfy both acoustic quality SLAs and commercial license compliance.
+:::
+
+## Related
+
+- [API testing guide](/shaft/guides/api-testing)
+- [CLI, SSH, and file testing guide](/shaft/guides/cli-ssh-and-files)
+- [Java 25 fluent API reference](/shaft/reference/java-api/)
+- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
 
 ---
 
