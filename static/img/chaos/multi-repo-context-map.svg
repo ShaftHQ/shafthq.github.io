@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ctx-title ctx-desc">
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ctx-title ctx-desc">
   <title id="ctx-title">Automatest multi-repo context map</title>
   <desc id="ctx-desc">Three-tier architecture diagram linking ChaosEngine, ChaosControl, and ChaosHub in the control plane to SHAFT Engine, ChaosTerminal, and MCP/CLI host adapters in execution, backed by the User Guide, llms.txt indexes, and CI verification gates.</desc>
   <defs>
@@ -18,7 +18,7 @@
     </symbol>
   </defs>
 
-  <rect x="0" y="0" width="960" height="360" rx="14" fill="#07111f"/>
+  <rect x="0" y="0" width="960" height="360" rx="14" fill="#0F172A"/>
   <rect x="1" y="1" width="958" height="358" rx="13" fill="none" stroke="#244252" stroke-width="1.5"/>
 
   <text x="32" y="38" fill="#4cc2ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">AUTOMATEST MULTI-REPO CONTEXT MAP</text>

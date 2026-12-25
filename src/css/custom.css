@@ -552,8 +552,17 @@ input[aria-label='Search']:focus-visible {
   text-decoration-thickness: 2px;
 }
 
+.navbar__logo {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+}
+
 .navbar__logo img {
-  border-radius: 6px;
+  height: 30px;
+  width: auto;
+  border-radius: 7px;
+  background: #ffffff;
 }
 
 /* Navbar: slightly heavier labels and an unmistakable current-section marker. */
@@ -775,7 +784,11 @@ html.plugin-id-shaft[data-theme='dark'] body,
 
 /* #1128 / #1225 / #1231 / #1233: clear Ask Chaos FAB at all widths, keep drawer above floating UI, compact mobile footer. */
 .footer { padding-bottom: 4.5rem; }
-.footer__logo { border-radius: 14px; }
+.footer__logo {
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
 
 @media (max-width: 996px) {
   .navbar-sidebar__backdrop { z-index: 1; }

@@ -1,22 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1024 1024" role="img" aria-label="Chaos Architect Animated Seal (dark)">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1024 1024" data-geometry="caliber-v1" data-product="chaos-engine" role="img" aria-label="Chaos Architect Animated Seal (dark)">
   <style>
-    .orb-bg { fill: #06080D; stroke: #FF3B4D; stroke-width: 26; }
-    .orb-armor { fill: #F2F7FF; }
-    .orb-core { fill: #FF3B4D; transform-origin: 548px 486px; }
-    .orb-ring { fill: none; stroke: #FF3B4D; stroke-width: 16; opacity: 0.38; transform-origin: 548px 486px; }
+    .orb-canvas { fill: #0F172A; }
+    .orb-plate { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 14; }
+    .orb-ring { fill: none; stroke: #C4162A; stroke-width: 18; opacity: 0.36; transform-origin: 528px 512px; }
+    .orb-slit { fill: #FFFFFF; transform-origin: 528px 512px; }
     @media (prefers-reduced-motion: no-preference) {
-      .orb-core { animation: corePulse 2.4s ease-in-out infinite; }
+      .orb-slit { animation: slitPulse 2.4s ease-in-out infinite; }
       .orb-ring { animation: ringWave 2.4s ease-out infinite; }
     }
-    @keyframes corePulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.13); opacity: 0.88; } }
-    @keyframes ringWave { 0% { transform: scale(0.85); opacity: 0.65; } 100% { transform: scale(1.9); opacity: 0; } }
+    @keyframes slitPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.68; } }
+    @keyframes ringWave { 0% { transform: scale(0.86); opacity: 0.55; } 100% { transform: scale(1.75); opacity: 0; } }
   </style>
-  <rect class="orb-bg" x="24" y="24" width="976" height="976" rx="220"/>
-  <circle class="orb-ring" cx="548" cy="486" r="108"/>
-  <g data-geometry="quantum-mandate-v4">
-    <path class="orb-armor" d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z"/>
-    <path class="orb-armor" d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z"/>
-    <path class="orb-core" d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z"/>
-    <path class="orb-armor" d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z"/>
+  <rect class="orb-canvas" width="1024" height="1024" rx="220"/>
+  <rect class="orb-plate" x="64" y="64" width="896" height="896" rx="196"/>
+  <circle class="orb-ring" cx="528" cy="512" r="112"/>
+  <g data-geometry="caliber-v1" data-product="chaos-engine">
+    <path fill="#526378" d="M 332 176 H 572 V 324 H 388 L 324 388 V 496 H 176 V 332 Z"/>
+    <path fill="#00335C" d="M 176 528 H 324 V 636 L 388 700 H 640 L 672 668 V 636 H 820 V 712 L 684 848 H 332 L 176 692 Z"/>
+    <path fill="#C4162A" d="M 604 176 H 684 L 820 312 V 388 H 672 V 356 L 640 324 H 604 Z"/>
+    <path fill="#C4162A" d="M 484 416 H 572 L 624 468 V 556 L 572 608 H 484 L 432 556 V 468 Z"/>
+    <rect class="orb-slit" x="482" y="498" width="92" height="28" rx="8"/>
   </g>
 </svg>

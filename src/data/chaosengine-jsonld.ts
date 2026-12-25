@@ -36,6 +36,7 @@ const chaosEngineJsonLd = {
       operatingSystem: 'Windows, macOS, Linux',
       description: DESCRIPTION,
       url: PAGE,
+      image: 'https://docs.automatest.org/img/brand/chaosengine-symbol-primary.svg',
       codeRepository: SOURCE,
       license: 'https://opensource.org/licenses/MIT',
       softwareVersion: CHAOSENGINE_VERSION,

@@ -69,7 +69,7 @@ export default function ProjectGenerator(): React.JSX.Element {
   const [actionStatus, setActionStatus] = useState('');
   const [hydratedQuery, setHydratedQuery] = useState(false);
   const feedbackRef = useRef<HTMLElement>(null);
-  const shaftLogoUrl = useBaseUrl('/img/shaft.svg');
+  const shaftLogoUrl = useBaseUrl('/img/brand/shaft-mark-adaptive.svg');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {

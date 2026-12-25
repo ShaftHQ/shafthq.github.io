@@ -7,7 +7,8 @@ export const SHAFT_ORGANIZATION = {
   name: 'Automatest',
   alternateName: ['AutomatestHQ', 'ShaftHQ'],
   url: 'https://docs.automatest.org/',
-  logo: 'https://docs.automatest.org/img/brand/automatest-wordmark-clean.png',
+  logo: 'https://docs.automatest.org/img/brand/automatest-a-primary.svg',
+  image: 'https://docs.automatest.org/img/brand/automatest-wordmark-caliber.svg',
   description:
     'Open-source engineering organization behind ChaosEngine, SHAFT Engine, and ChaosTerminal — MIT-licensed agentic SDLC governance and multi-surface test automation.',
   sameAs: [
@@ -51,6 +52,7 @@ export const SHAFT_SOFTWARE_APPLICATION = {
   description:
     'Open-source Java 25 and MCP/CLI test automation engine for web, mobile, API, CLI, database, and desktop, with Allure 3 and ExecutionSummary v2 evidence on every run.',
   url: 'https://docs.automatest.org/shaft/',
+  image: 'https://docs.automatest.org/img/brand/shaft-mark-adaptive.svg',
   codeRepository: 'https://github.com/AutomatestHQ/shaft',
   license: 'https://opensource.org/licenses/MIT',
   downloadUrl: 'https://central.sonatype.com/artifact/io.github.shafthq/shaft-engine',

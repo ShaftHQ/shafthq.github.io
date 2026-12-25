@@ -19,6 +19,7 @@ export default function ChaosEngineEntityPage(): JSX.Element {
   return (
     <Layout title="ChaosEngine — entity facts" description={LEAD}>
       <Head>
+        <meta property="og:image" content="https://docs.automatest.org/img/social/chaos-og-1200x630.png" />
         <script type="application/ld+json">{JSON.stringify(chaosEngineJsonLd)}</script>
       </Head>
       <main className="container margin-vert--lg e" style={{maxWidth: 820}}>

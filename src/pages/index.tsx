@@ -297,6 +297,7 @@ function buildPortalJsonLd() {
         license: 'https://opensource.org/licenses/MIT',
         codeRepository: 'https://github.com/AutomatestHQ/chaos-engine',
         url: 'https://docs.automatest.org/chaos/',
+        image: 'https://docs.automatest.org/img/brand/chaosengine-symbol-primary.svg',
         description: chaosDescription,
         author: orgRef,
         creator: personRef,
@@ -309,6 +310,7 @@ function buildPortalJsonLd() {
         description: chaosDescription,
         codeRepository: 'https://github.com/AutomatestHQ/chaos-engine',
         url: 'https://docs.automatest.org/chaos/',
+        image: 'https://docs.automatest.org/img/brand/chaosengine-symbol-primary.svg',
         programmingLanguage: 'Python',
         license: 'https://opensource.org/licenses/MIT',
         author: orgRef,
@@ -330,6 +332,7 @@ function buildPortalJsonLd() {
         license: 'https://opensource.org/licenses/MIT',
         codeRepository: 'https://github.com/AutomatestHQ/chaos-terminal',
         url: 'https://github.com/AutomatestHQ/chaos-terminal',
+        image: 'https://docs.automatest.org/img/brand/chaosterminal-symbol-primary.svg',
         description:
           'Hardware-bound mTLS 1.3 and SPKI-pinned Android mobile terminal companion and workstation daemon for steering remote AI coding agents.',
         author: orgRef,

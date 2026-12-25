@@ -9,10 +9,20 @@ documentation portal for the **Automatest** open-source engineering ecosystem:
 - **[SHAFT Engine](https://github.com/AutomatestHQ/shaft)** (`/shaft/`) —
   unified Java 25, `shaft-cli`, and `shaft-mcp` v2 E2E test automation engine across
   Web, Mobile, API, Database, CLI, and Desktop ([JavaDocs](https://automatesthq.github.io/shaft/)).
+- **[ChaosControl](https://github.com/AutomatestHQ/chaos-control)** —
+  multi-device desktop and mobile automation bridge with campaign leases and A11y/OculiX locators.
 - **[ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal)** —
   zero-trust mTLS 1.3 mobile and workstation terminal companion for live agentic sessions.
+- **[ChaosCut](https://github.com/AutomatestHQ/chaos-cut)** —
+  local-first Remotion and FFmpeg vertical Short production pipeline.
+- **[ChaosHub](https://github.com/AutomatestHQ)** —
+  local CI/CD and routine coordination hub across the Automatest stack.
 - **[Automatest](https://www.automatest.org/)** —
   hands-on SDET & agentic engineering masterclasses, workshops, and enterprise advisory.
+
+All first-party marks, favicons, OpenGraph cards, and diagrams follow the
+**Caliber Design System v2.0** (`data-geometry="caliber-v1"`), pinned by SHA-256 in
+`static/img/brand/brand-manifest.json`.
 
 ## Local Development
 

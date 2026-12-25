@@ -41,7 +41,7 @@ async function createConfigAsync() {
   return {
     title: 'Automatest — ChaosEngine & SHAFT Engine',
     tagline: 'Automatest open-source engineering hub for ChaosEngine, SHAFT Engine, and ChaosTerminal.',
-    favicon: 'img/brand/chaos-favicon-16-dark.svg',
+    favicon: 'img/favicon.svg',
     url: SITE_URL,
     baseUrl: '/',
     organizationName: 'AutomatestHQ',
@@ -77,6 +77,30 @@ async function createConfigAsync() {
       },
     },
     headTags: [
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          href: '/img/favicon.svg',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'icon',
+          href: '/img/favicon.ico',
+          sizes: 'any',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'apple-touch-icon',
+          sizes: '180x180',
+          href: '/img/apple-touch-icon.png',
+        },
+      },
       {
         tagName: 'meta',
         attributes: {
@@ -348,11 +372,13 @@ async function createConfigAsync() {
           theme: { light: 'neutral', dark: 'dark' },
         },
         navbar: {
-          title: 'Automatest',
+          title: '',
           logo: {
-            alt: 'Automatest',
-            src: 'img/brand/chaos-favicon-16-light.svg',
-            srcDark: 'img/brand/chaos-favicon-16-dark.svg',
+            alt: 'Automa-test',
+            src: 'img/brand/automatest-wordmark-caliber.svg',
+            srcDark: 'img/brand/automatest-wordmark-caliber.svg',
+            width: 140,
+            height: 30,
           },
           items: [
             { to: '/chaos/', label: 'ChaosEngine', position: 'left' },
@@ -432,8 +458,8 @@ async function createConfigAsync() {
           logo: {
             style: { height: '72px' },
             alt: 'Automatest Open-Source Hub',
-            src: '/img/brand/shaft-symbol-light.svg',
-            srcDark: '/img/brand/shaft-symbol-dark.svg',
+            src: '/img/brand/automatest-a-primary.svg',
+            srcDark: '/img/brand/automatest-a-primary.svg',
             width: 72,
             height: 72,
             href: 'https://github.com/AutomatestHQ',
