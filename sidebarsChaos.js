@@ -107,5 +107,9 @@ module.exports = {
     'agents/skill-invocation-and-verification',
     'agents/adaptive-portfolio-evolution',
     'agents/local-inference-compositor',
+    'agents/icm-filesystem-architecture',
+    'agents/contrastive-creative-qc',
+    'agents/nvme-kv-tiering-and-craq',
+    'agents/local-voice-dubbing-and-provenance',
   ],
 };
