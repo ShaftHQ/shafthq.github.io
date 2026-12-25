@@ -3,20 +3,20 @@
   <desc id="ths-desc-dark">Five-stage defense combining tools_override description sanitization, post-normalization Cedar arg_* flattening with 2^53 numeric bounds and fail-risky hint cache, ChaosHub PORC httpv1 WORM PDP, SHAFT JDK 25 JavacTask dirty-file symbol overlay, and CE-SC12 component-SPDX cross-import auditing.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
-    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
-    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FFFFFF; }
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[THS-*] Daemonless MCP Policy, Cedar arg_* &amp; Zero-Pickle Code Intel</text>
   <text x="36" y="64" class="sub">Post-Normalization Authz  |  PORC httpv1 WORM PDP  |  JDK 25 JavacTask Dirty Overlay</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. Sanitize &amp; Normalize MCP</text>
   <text x="52" y="144" class="meta">sanitize_tool_description (160ch)</text>
   <text x="52" y="164" class="meta">NFKC + unquote + flatten arg_*</text>
@@ -28,14 +28,14 @@
   <text x="358" y="164" class="meta">POST /api/v1/policy/mcp/porc</text>
   <text x="358" y="186" class="pass">WORM porc_policy_decisions (016)</text>
 
-  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. Host-Gateway &amp; LSP Cap</text>
   <text x="664" y="144" class="meta">DENY_HOST_GATEWAY / IPv6 zone</text>
   <text x="664" y="164" class="meta">LSP_HEAP_CAP = -Xmx1024m</text>
   <text x="664" y="186" class="warn">LspWorkspaceLock + 3s exit grace</text>
 
   <!-- Row 2 -->
-  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="114" y="280" class="lbl">4. SHAFT JDK 25 Overlay &amp; Ping 202</text>
   <text x="114" y="302" class="meta">JdkDirtyFileSymbolOverlay (JavacTask)</text>
   <text x="114" y="322" class="meta">StreamableHttpPingCoordinator (202/-32601)</text>

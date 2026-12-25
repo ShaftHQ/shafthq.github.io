@@ -4,19 +4,19 @@
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #526378; }
     .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
     .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
   </style>
-  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[TZP-*] PG16 (&lt;100 RPS) Episodic DICL, OTel Privacy &amp; Eval-Driven CI</text>
   <text x="36" y="64" class="sub">Migration 015 RLS  |  UUIDv7 Feedback  |  include_content=false  |  0-Token Eval Cache &amp; Exit 100</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. PG16 Episodic Store</text>
   <text x="52" y="144" class="meta">episodic_inferences (UUIDv7)</text>
   <text x="52" y="164" class="meta">episodic_feedback_events</text>
@@ -41,21 +41,21 @@
   <text x="114" y="322" class="meta">SHA-256 key, skip status=0/errors, 409 lock</text>
   <text x="114" y="344" class="pass">Repeat CI hits issue 0 provider calls</text>
 
-  <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="522" y="280" class="lbl">5. SAFE_MODE &amp; Exit 100 vs 1</text>
-  <text x="522" y="302" class="meta">CE_EVAL_SAFE_MODE=1 + non-invertible not-</text>
+  <text x="522" y="302" class="meta">CE_EVAL_SAFE_MODE=1 + non-invertible not-*</text>
   <text x="522" y="322" class="meta">exit 100 (assert fail) vs exit 1 (infra err)</text>
   <text x="522" y="344" class="badge">heal_ci_bench_verdicts + OWASP ASI01-ASI10</text>
 
   <!-- Connectors -->
-  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
-  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
-  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#3A4556" stroke-width="1.8"/>
-  <polygon points="276,254 271,246 281,246" fill="#3A4556"/>
-  <line x1="456" y1="308" x2="498" y2="308" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="504,308 496,303 496,313" fill="#3A4556"/>
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#526378"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#526378"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#526378" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#526378"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#526378" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#526378"/>
 
   <text x="36" y="394" class="sub">Single-store PG16 eliminates ClickHouse under 100 RPS; never deploy archived TensorZero binaries or hosted Promptfoo Cloud.</text>
 </svg>

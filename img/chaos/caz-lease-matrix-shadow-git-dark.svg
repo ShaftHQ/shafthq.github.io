@@ -3,20 +3,20 @@
   <desc id="caz-desc-dark">Five-stage defense for coding agents: per-action (cmd_family, sub_action) lease matrix, hookless external-GIT_DIR shadow-git checkpoints with symlink rejection and 500-snapshot 30-day pruning, PG16 factory budget envelopes, Polyform and PostHog license firewall, and 7-CVE coding-agent hardening.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
-    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
-    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FFFFFF; }
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[CAZ-*] Per-Action Lease Matrix, Shadow-Git Time-Travel &amp; Polyform Firewall</text>
   <text x="36" y="64" class="sub">(cmd_family, sub_action) Leases  |  Hookless External GIT_DIR  |  7-CVE Coding-Agent Matrix</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. Sub-Action Lease Matrix</text>
   <text x="52" y="144" class="meta">step_sub_action(step) -&gt; tuple</text>
   <text x="52" y="164" class="meta">enforce_sub_action(step, allow)</text>
@@ -28,14 +28,14 @@
   <text x="358" y="164" class="meta">_reject_symlinks + :(literal).</text>
   <text x="358" y="186" class="pass">prune(max_snaps=500, max_days=30)</text>
 
-  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. Polyform &amp; Telemetry Gate</text>
   <text x="664" y="144" class="meta">SC12-POLYFORM (30-day trial ban)</text>
   <text x="664" y="164" class="meta">SC12-POSTHOG-JS client block</text>
   <text x="664" y="186" class="warn">OpenHands/enterprise firewalled</text>
 
   <!-- Row 2 -->
-  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="114" y="280" class="lbl">4. Budget Envelopes &amp; Mobile Restore</text>
   <text x="114" y="302" class="meta">PG16 factory_budget_envelopes (mig 019)</text>
   <text x="114" y="322" class="meta">ChaosTerminal OP_SHADOW_RESTORE (mTLS)</text>

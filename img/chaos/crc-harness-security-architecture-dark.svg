@@ -3,26 +3,26 @@
   <desc id="crc-desc-dark">Five defensive IDE harness layers: shell=False argv execution eliminating CWE-436 shell-parser CVEs, broker realpath plus role fileRegex and IDE/git sink protection, loopback CSWSH Origin/Host/secret gate with 64-frame cap, exact-match focus-free atomic patching, and CI Actions cache and OIDC release isolation.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
-    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
     .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
-    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FFFFFF; }
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[CRC-*] Agentic IDE Harness Security: Zero-Shell argv, CSWSH &amp; Role Sandbox</text>
   <text x="36" y="64" class="sub">CWE-436 Elimination  |  Realpath + fileRegex Sink Guard  |  Loopback CSWSH &amp; Exact Patching</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. Zero-Shell argv Exec</text>
   <text x="52" y="144" class="meta">shell=False + CE-MCP-SHELL-001/2</text>
   <text x="52" y="164" class="meta">SC12-SUBPROCESS static lint</text>
   <text x="52" y="186" class="badge">Ends CWE-78/436 parser bypasses</text>
 
-  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
   <text x="358" y="122" class="lbl">2. Role fileRegex &amp; Sinks</text>
   <text x="358" y="144" class="meta">role_write_sandbox.py realpath</text>
   <text x="358" y="164" class="meta">Blocks .vscode/.git/.workflows</text>
@@ -35,7 +35,7 @@
   <text x="664" y="186" class="pass">Blocks CVE-2026-59723 / 62678</text>
 
   <!-- Row 2 -->
-  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="114" y="280" class="lbl">4. Exact-Match Atomic Patcher</text>
   <text x="114" y="302" class="meta">apply_exact_patch (fuzzy_threshold=1.0)</text>
   <text x="114" y="322" class="meta">PATCH_FUZZY_FORBIDDEN / PATCH_AMBIGUOUS</text>

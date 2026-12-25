@@ -1,30 +1,30 @@
 <svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" role="img" aria-label="SHAFT ExecutionSummary v2 and Allure 3 Evidence (light theme)">
-  <rect width="880" height="320" rx="14" fill="#F5FDFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect width="880" height="320" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <rect x="18" y="16" width="844" height="48" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
   <g transform="translate(30 24) scale(0.031)" data-geometry="caliber-v1" data-product="shaft"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#00335C" d="M 288 256 L 368 176 H 748 L 840 268 V 356 H 696 V 316 H 392 Z"/><path fill="#00335C" d="M 736 768 L 656 848 H 276 L 184 756 V 668 H 328 V 708 H 632 Z"/><path fill="#005596" d="M 184 352 L 256 280 L 840 618 V 672 L 768 744 L 184 406 Z"/></g>
-  <text x="74" y="45" fill="#102A31" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">SHAFT ExecutionSummary v2 · Allure 3 Evidence Bundle</text>
+  <text x="74" y="45" fill="#00335C" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">SHAFT ExecutionSummary v2 · Allure 3 Evidence Bundle</text>
   <rect x="698" y="26" width="146" height="28" rx="14" fill="#DCFCE7"/>
   <text x="771" y="44" text-anchor="middle" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">12 / 12 PASSED</text>
 
   <rect x="18" y="78" width="496" height="224" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
   <text x="36" y="104" fill="#005596" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">STEP TIMELINE · CheckoutFlowTest.verifyOrderReceipt (1.84s)</text>
   <text x="36" y="134" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
-  <text x="92" y="134" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Browser.navigateToURL("https://shop.example/cart")</text>
+  <text x="92" y="134" fill="#00335C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Browser.navigateToURL("https://shop.example/cart")</text>
   <text x="36" y="164" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
-  <text x="92" y="164" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Element.click(hasRole(BUTTON).and.hasText("Pay"))</text>
+  <text x="92" y="164" fill="#00335C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Element.click(hasRole(BUTTON).and.hasText("Pay"))</text>
   <text x="36" y="194" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
-  <text x="92" y="194" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">API.graphQL(ORDER_QUERY).assertStatusCode(200)</text>
+  <text x="92" y="194" fill="#00335C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">API.graphQL(ORDER_QUERY).assertStatusCode(200)</text>
   <text x="36" y="224" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">[PASS]</text>
-  <text x="92" y="224" fill="#102A31" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Validations.assertThat().element(receipt).exists()</text>
-  <text x="36" y="278" fill="#47596A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Attached: BiDi HAR · Playwright Trace · DOM Snapshot · Video</text>
+  <text x="92" y="224" fill="#00335C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5">Validations.assertThat().element(receipt).exists()</text>
+  <text x="36" y="278" fill="#334155" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Attached: BiDi HAR · Playwright Trace · DOM Snapshot · Video</text>
 
   <rect x="530" y="78" width="332" height="224" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
   <text x="548" y="104" fill="#005596" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">HEALER v2 · EXPLAINABLE PATCH CARD</text>
   <rect x="548" y="118" width="296" height="96" rx="8" fill="#F1F5F9"/>
-  <text x="560" y="144" fill="#C4162A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">- By.id("legacy-submit-btn")</text>
+  <text x="560" y="144" fill="#B91C1C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">- By.id("legacy-submit-btn")</text>
   <text x="560" y="170" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">+ SHAFT.GUI.Locator.hasRole("button")</text>
   <text x="560" y="192" fill="#14804A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5">    .hasAccessibleName("Pay Now")</text>
   <rect x="548" y="228" width="296" height="54" rx="8" fill="#EFF6FF"/>
-  <text x="562" y="250" fill="#102A31" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">Confidence: 0.98 (ARIA + Visual ROI)</text>
-  <text x="562" y="270" fill="#47596A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Triage: shaft-cli triage --dir target</text>
+  <text x="562" y="250" fill="#00335C" font-family="Inter,Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">Confidence: 0.98 (ARIA + Visual ROI)</text>
+  <text x="562" y="270" fill="#334155" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Triage: shaft-cli triage --dir target</text>
 </svg>

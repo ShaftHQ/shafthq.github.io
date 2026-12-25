@@ -5,15 +5,15 @@
     <style>
       .shell { fill: #0F172A; stroke: #1E293B; stroke-width: 1.5; }
       .ce-card { fill: #1E293B; stroke: #C4162A; stroke-width: 1.8; }
-      .sh-card { fill: #0B1B29; stroke: #4CC2FF; stroke-width: 1.8; }
-      .mid-pill { fill: #111827; stroke: #334155; stroke-width: 1.2; }
-      .h-ce { fill: #FDA4AF; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
-      .h-sh { fill: #4CC2FF; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
-      .title { fill: #F2F7FF; font: 700 15.5px Inter, Segoe UI, system-ui, sans-serif; }
-      .mono { fill: #D8E4F5; font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .muted { fill: #9FB0C7; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .sh-card { fill: #0F172A; stroke: #CBD5E1; stroke-width: 1.8; }
+      .mid-pill { fill: #162033; stroke: #334155; stroke-width: 1.2; }
+      .h-ce { fill: #CBD5E1; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
+      .h-sh { fill: #CBD5E1; font: 700 13.5px Inter, Segoe UI, system-ui, sans-serif; letter-spacing: 0.04em; }
+      .title { fill: #FFFFFF; font: 700 15.5px Inter, Segoe UI, system-ui, sans-serif; }
+      .mono { fill: #CBD5E1; font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .muted { fill: #94A3B8; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, monospace; }
       .arc-top { fill: none; stroke: #C4162A; stroke-width: 2.5; stroke-dasharray: 8 6; }
-      .arc-bot { fill: none; stroke: #4CC2FF; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .arc-bot { fill: none; stroke: #CBD5E1; stroke-width: 2.5; stroke-dasharray: 8 6; }
       @media (prefers-reduced-motion: no-preference) {
         .arc-top { animation: flowRight 1.5s linear infinite; }
         .arc-bot { animation: flowLeft 1.5s linear infinite; }
@@ -45,7 +45,7 @@
 
   <!-- Center Bottom Conduit + Clear Pill Below It -->
   <path class="arc-bot" d="M 606 192 C 530 218, 430 218, 354 192"/>
-  <polygon points="354,192 367,201 365,187" fill="#4CC2FF"/>
+  <polygon points="354,192 367,201 365,187" fill="#CBD5E1"/>
   <rect class="mid-pill" x="386" y="230" width="188" height="46" rx="8"/>
   <text class="h-sh" x="480" y="250" text-anchor="middle" font-size="11">2. RETURN EVIDENCE</text>
   <text class="muted" x="480" y="266" text-anchor="middle">Allure 3 · Doctor · Heal Diff</text>

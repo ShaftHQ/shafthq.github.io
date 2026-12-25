@@ -4,19 +4,19 @@
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #526378; }
     .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
     .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
   </style>
-  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[GMS-*] Two-Tier Docs Discovery, 6-Host Mounts &amp; Ephemeral Auth</text>
   <text x="36" y="64" class="sub">Link / X-Llms-Txt + Accept: text/markdown  |  7,086 B L1 Budget (0 B .mcp.json)  |  Calibrated Triage</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="54" y="122" class="lbl">1. Edge Discovery (Worker)</text>
   <text x="54" y="144" class="meta">Link rel="llms-txt" + X-Llms-Txt</text>
   <text x="54" y="164" class="meta">Accept: text/markdown -&gt; /md/*.md</text>
@@ -35,7 +35,7 @@
   <text x="666" y="186" class="warn">finally: billing-stop teardown</text>
 
   <!-- Row 2 -->
-  <rect x="120" y="256" width="340" height="106" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="120" y="256" width="340" height="106" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="138" y="282" class="lbl">4. ChaosTerminal Live WS Bridge</text>
   <text x="138" y="304" class="meta">LiveCompanionConfig (48 KiB cap)</text>
   <text x="138" y="324" class="meta">mayPersistResumption(!zdrMode)</text>
@@ -48,14 +48,14 @@
   <text x="518" y="346" class="pass">0-token rules + 7-class redaction</text>
 
   <!-- Connectors -->
-  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
-  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
-  <path d="M 786 210 L 786 233 L 290 233 L 290 250" fill="none" stroke="#3A4556" stroke-width="1.8"/>
-  <polygon points="290,256 285,248 295,248" fill="#3A4556"/>
-  <line x1="460" y1="309" x2="494" y2="309" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="500,309 492,304 492,314" fill="#3A4556"/>
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#526378"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#526378"/>
+  <path d="M 786 210 L 786 233 L 290 233 L 290 250" fill="none" stroke="#526378" stroke-width="1.8"/>
+  <polygon points="290,256 285,248 295,248" fill="#526378"/>
+  <line x1="460" y1="309" x2="494" y2="309" stroke="#526378" stroke-width="2"/>
+  <polygon points="500,309 492,304 492,314" fill="#526378"/>
 
   <text x="36" y="394" class="sub">Firewalled: unpinned third-party docs MCP servers, query-string ?key= leaks, zombie detach() audio streams.</text>
 </svg>

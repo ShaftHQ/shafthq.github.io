@@ -4,19 +4,19 @@
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #526378; }
     .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
     .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
   </style>
-  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[SCS-*] Non-Root Android 14-16 VirtualDisplay &amp; Chunked Binder IPC</text>
   <text x="36" y="64" class="sub">API 31-36 Flag Ladder  |  Detached SIGKILL Watchdog  |  256 KiB CRC32 Framing  |  Zero Display 0 Steal</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. API 31-36 Flag Ladder</text>
   <text x="52" y="144" class="meta">VirtualDisplayFlagNegotiator</text>
   <text x="52" y="164" class="meta">ADD_TRUSTED_DISPLAY fallback</text>
@@ -28,14 +28,14 @@
   <text x="358" y="164" class="meta">chaos-vd-* orphanSweep()</text>
   <text x="358" y="186" class="pass">Restore IME + release on EOF</text>
 
-  <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. 256 KiB Binder Framing</text>
   <text x="664" y="144" class="meta">ShizukuBinderTransport (CB v1)</text>
   <text x="664" y="164" class="meta">256 KiB + 20 B hdr + CRC32</text>
   <text x="664" y="186" class="badge">250ms..4000ms rebind backoff</text>
 
   <!-- Row 2 -->
-  <rect x="96" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="114" y="280" class="lbl">4. SHAFT VirtualDisplay Doctor</text>
   <text x="114" y="302" class="meta">AndroidVirtualDisplayDoctor (+0 Maven deps)</text>
   <text x="114" y="322" class="meta">findOrphanVirtualDisplays / negotiateFlags</text>
@@ -48,14 +48,14 @@
   <text x="522" y="344" class="warn">SC12-FLAG-SECURE / MOBILE-MIRROR / PIN</text>
 
   <!-- Connectors -->
-  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
-  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
-  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#3A4556" stroke-width="1.8"/>
-  <polygon points="276,254 271,246 281,246" fill="#3A4556"/>
-  <line x1="456" y1="308" x2="498" y2="308" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="504,308 496,303 496,313" fill="#3A4556"/>
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#526378"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#526378"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#526378" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#526378"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#526378" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#526378"/>
 
   <text x="36" y="394" class="sub">Firewalled: FLAG_SECURE bypasses, unpinned helper mirrors, &gt; 256 KiB Binder payloads, foreground Display 0 fallback.</text>
 </svg>

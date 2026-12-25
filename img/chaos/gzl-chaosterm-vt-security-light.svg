@@ -4,19 +4,19 @@
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #526378; }
     .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
-    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
-    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #526378; }
     .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
     .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
   </style>
-  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[GZL-*] ChaosTerminal VT Core, OSC 133 &amp; Escape Security Model</text>
   <text x="36" y="64" class="sub">DECSET 2026/2027  |  OSC 133 Output Copy  |  Stacked Panes &amp; Watchers  |  Zero-Trust Escapes</text>
 
   <!-- Row 1 -->
-  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. DECSET 2026 &amp; 2027</text>
   <text x="52" y="144" class="meta">AnsiTerminalBuffer.java</text>
   <text x="52" y="164" class="meta">1s sync valve + Arabic clusters</text>
@@ -28,7 +28,7 @@
   <text x="358" y="164" class="meta">copyLastCommandOutput() 1-tap</text>
   <text x="358" y="186" class="pass">Pops Kitty/mouse on 133;D</text>
 
-  <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. Stacked Panes &amp; Watch</text>
   <text x="664" y="144" class="meta">SessionSummary.stackedHeader()</text>
   <text x="664" y="164" class="meta">TYPE_SESSION_WATCH_STATE</text>
@@ -48,14 +48,14 @@
   <text x="522" y="344" class="warn">Never auto-exec resurrected shell commands</text>
 
   <!-- Connectors -->
-  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
-  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
-  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#3A4556" stroke-width="1.8"/>
-  <polygon points="276,254 271,246 281,246" fill="#3A4556"/>
-  <line x1="456" y1="308" x2="498" y2="308" stroke="#3A4556" stroke-width="2"/>
-  <polygon points="504,308 496,303 496,313" fill="#3A4556"/>
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#526378"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#526378" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#526378"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#526378" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#526378"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#526378" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#526378"/>
 
   <text x="36" y="394" class="sub">Shell snippets strip C0/ESC/BEL bytes from PWD (GHSA-2r63-vmw6-3m3c); OSC 8 blocks file:// and remote prefetch.</text>
 </svg>

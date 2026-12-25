@@ -2,8 +2,8 @@
   <circle cx="512" cy="512" r="512" fill="#00335C"/>
   <g transform="translate(512 512) scale(0.76) translate(-512 -512)">
     <path fill="#FFFFFF" d="M 164 836 V 756 H 214 L 424 184 H 628 L 676 312 H 492 L 328 756 H 368 V 836 Z"/>
-    <path fill="#8CC8FF" d="M 552 350 H 688 L 846 756 H 886 V 836 H 690 V 756 H 728 Z"/>
-    <path fill="#E11D48" d="M 468 572 H 556 L 600 616 V 704 L 556 748 H 468 L 424 704 V 616 Z"/>
+    <path fill="#CBD5E1" d="M 552 350 H 688 L 846 756 H 886 V 836 H 690 V 756 H 728 Z"/>
+    <path fill="#C4162A" d="M 468 572 H 556 L 600 616 V 704 L 556 748 H 468 L 424 704 V 616 Z"/>
     <rect x="464" y="648" width="96" height="24" rx="8" fill="#FFFFFF"/>
   </g>
 </svg>
