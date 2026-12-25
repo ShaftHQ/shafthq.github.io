@@ -35,8 +35,8 @@ chaos-engine tool skill telemetry --json --compact
 chaos-engine tool skill evolve my-custom-skill
 chaos-engine tool skill evolve --due --model local
 
-# Archive the active skill (.tar.gz) and promote a passing proposal
-chaos-engine tool skill promote my-custom-skill --proposal .chaos-engine-state/skill-proposals/my-custom-skill-abcd1234
+# Archive the active skill (.tar.gz) and promote a passing proposal ID
+chaos-engine tool skill promote my-custom-skill --proposal my-custom-skill-abcd1234
 
 # Restore the archived .tar.gz snapshot and tombstone the rolled-back candidate
 chaos-engine tool skill rollback my-custom-skill --to <base-sha256>
@@ -122,4 +122,4 @@ Load only the minimum context required for the current step:
 - [Skills catalog](/chaos/reference/skills-catalog)
 - [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)
 
-<!-- Synced against AutomatestHQ/chaos-engine harness/runtime/skill_forge.py @ 3979a28d4d13 -->
+<!-- Synced against AutomatestHQ/chaos-engine harness/runtime/skill_forge.py @ 8f16642a477d -->

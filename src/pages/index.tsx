@@ -563,9 +563,9 @@ export default function HomePage(): React.JSX.Element {
   return (
     <Layout
       title="ChaosEngine & SHAFT Engine"
-      description="Automatest Open-Source Engineering Ecosystem — ChaosEngine, SHAFT Engine, and ChaosTerminal">
+      description="Automatest Open-Source Engineering Ecosystem — ChaosEngine, SHAFT Engine, ChaosTerminal, and ChaosCut">
       <Head>
-        <script type="application/ld+json">{JSON.stringify(buildPortalJsonLd())}</script>
+        <script type="application/ld+json">{JSON.stringify(buildPortalJsonLd()).replace(/</g, '\\u003c')}</script>
       </Head>
       <HomeMain />
     </Layout>

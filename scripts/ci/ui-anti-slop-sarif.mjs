@@ -29,7 +29,7 @@ export const RULES = Object.freeze([
   { id: 'AS-007', priority: 'P1', level: 'error', title: 'src/css/tokens.css must declare required Caliber v2.0 --b-* tokens' },
   { id: 'AS-008', priority: 'P0', level: 'error', title: 'static/img/brand/brand-manifest.json must exist with stand_ins_allowed: false' },
   { id: 'AS-009', priority: 'P0', level: 'error', title: 'External Simple Icons CDN references forbidden' },
-  { id: 'AS-010', priority: 'P1', level: 'error', title: 'Unpinned external JS/CSS CDN script tags forbidden in source' },
+  { id: 'AS-010', priority: 'P1', level: 'error', title: 'Unpinned external JS/CSS CDN script URLs without @semver forbidden in source' },
   { id: 'AS-011', priority: 'P0', level: 'error', title: 'Non-OSI GSAP animation library bundling forbidden' },
   { id: 'AS-012', priority: 'P1', level: 'error', title: 'DESIGN.md hierarchical Caliber v2.0 token contract must exist' },
 
@@ -61,7 +61,7 @@ export const RULES = Object.freeze([
   { id: 'AS-035', priority: 'P1', level: 'error', title: 'Global stylesheet must cap running prose measure (max-width: 75ch)' },
   { id: 'AS-036', priority: 'P1', level: 'error', title: 'docusaurus.config.js must register rehypeTableRegion for accessible table scroll' },
   { id: 'AS-037', priority: 'P2', level: 'warning', title: 'Color-only status dot without accessible text or aria-label' },
-  { id: 'AS-038', priority: 'P2', level: 'warning', title: 'Undisclosable chip truncation without title or full disclosure mechanism' },
+  { id: 'AS-038', priority: 'P2', level: 'warning', title: 'Undisclosable chip/badge/pill/tag truncation without full disclosure mechanism' },
 
   // 4. Documentation Anti-Slop & Prose Hygiene (AS-039..AS-052)
   { id: 'AS-039', priority: 'P1', level: 'error', title: 'Inflated AI-slop praise word (seamless/robust/comprehensive/leverage/essential)' },
@@ -102,6 +102,14 @@ const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'build', '.docusaurus', '
 const MANIFEST_SVG_PREFIXES = ['img/brand/', 'img/mcp-clients/'];
 const ALLOWED_LOCAL_PATHS = new Set(['/home/runner/work/data/file.txt']);
 
+const RETIRED_TOKEN_CHECKS = [
+  ['AS-001', /#06080[dD]\b/g],
+  ['AS-002', /#10141[cC]\b/g],
+  ['AS-003', /#(?:ff3b4d|FF3B4D)\b/g],
+  ['AS-004', /\bquantum-mandate\b/gi],
+  ['AS-005', /\bshaft-monochrome\b/gi],
+];
+
 function walkFiles(dir, exts, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -120,8 +128,44 @@ function lineOf(text, index) {
   return text.slice(0, Math.max(0, index)).split('\n').length;
 }
 
-function blankFences(md) {
-  return md.replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, ' '));
+function stepFenceState(line, fence) {
+  const m = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+  if (!m) return { fence, toggled: false };
+  const marker = m[1];
+  const rest = m[2];
+  const ch = marker[0];
+  const len = marker.length;
+  if (!fence) {
+    if (ch === '`' && rest.includes('`')) return { fence: null, toggled: false };
+    return { fence: { ch, len }, toggled: true };
+  }
+  if (ch === fence.ch && len >= fence.len && /^\s*$/.test(rest)) {
+    return { fence: null, toggled: true };
+  }
+  return { fence, toggled: false };
+}
+
+function parseFencesAndProse(md) {
+  const lines = md.split('\n');
+  const proseLines = [];
+  let fence = null;
+  let openFenceLine = 1;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const wasOpen = Boolean(fence);
+    const step = stepFenceState(line, fence);
+    fence = step.fence;
+    if (!wasOpen && fence) openFenceLine = i + 1;
+    if (step.toggled || fence) {
+      proseLines.push('');
+    } else {
+      proseLines.push(line);
+    }
+  }
+  return {
+    prose: proseLines.join('\n'),
+    unbalancedFenceLine: fence ? openFenceLine : 0,
+  };
 }
 
 function blankTables(md) {
@@ -144,11 +188,37 @@ function addFinding(findings, ruleId, file, line, message) {
   });
 }
 
+function scanAllMatches(findings, ruleId, re, text, relPath, formatMsg) {
+  const globalRe = re.global ? re : new RegExp(re.source, `${re.flags}g`);
+  globalRe.lastIndex = 0;
+  let m;
+  while ((m = globalRe.exec(text)) !== null) {
+    addFinding(
+      findings,
+      ruleId,
+      relPath,
+      lineOf(text, m.index),
+      formatMsg ? formatMsg(m) : `${RULE_MAP.get(ruleId).title} (${m[0]}).`,
+    );
+    if (m[0].length === 0) globalRe.lastIndex += 1;
+  }
+}
+
+function isUnpinnedCdnUrl(url) {
+  if (/^https?:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/[^/]+\/(?:latest|[^0-9])/i.test(url)) {
+    return true;
+  }
+  const npmCdn = url.match(/^https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/((?:@[^/\s"'`]+\/)?[^/@\s"'`]+)(?:@([^/\s"'`]+))?/i);
+  if (!npmCdn) return false;
+  const version = npmCdn[2] || '';
+  return !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version);
+}
+
 export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   const findings = [];
   const rel = (p) => path.relative(rootDir, p).replace(/\\/g, '/');
 
-  // --- Global contract checks ---
+  // --- Global contract checks (all fail closed when required artifacts are absent) ---
   const tokensPath = path.join(rootDir, 'src', 'css', 'tokens.css');
   if (fs.existsSync(tokensPath)) {
     const tokens = fs.readFileSync(tokensPath, 'utf8');
@@ -196,7 +266,9 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   }
 
   const customCssPath = path.join(rootDir, 'src', 'css', 'custom.css');
-  if (fs.existsSync(customCssPath)) {
+  if (!fs.existsSync(customCssPath)) {
+    addFinding(findings, 'AS-025', 'src/css/custom.css', 1, 'Missing required global stylesheet src/css/custom.css.');
+  } else {
     const customCss = fs.readFileSync(customCssPath, 'utf8');
     if (!/prefers-reduced-motion\s*:\s*reduce/.test(customCss)) {
       addFinding(findings, 'AS-025', 'src/css/custom.css', 1, 'Missing prefers-reduced-motion: reduce rule.');
@@ -215,10 +287,7 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   const indexCssPath = path.join(rootDir, 'src', 'pages', 'index.module.css');
   if (fs.existsSync(indexCssPath)) {
     const idxCss = fs.readFileSync(indexCssPath, 'utf8');
-    const infMatch = idxCss.match(/\binfinite\b/);
-    if (infMatch) {
-      addFinding(findings, 'AS-026', 'src/pages/index.module.css', lineOf(idxCss, infMatch.index), 'Homepage CSS contains infinite animation.');
-    }
+    scanAllMatches(findings, 'AS-026', /\binfinite\b/g, idxCss, 'src/pages/index.module.css', () => 'Homepage CSS contains infinite animation.');
   }
 
   const indexTsxPath = path.join(rootDir, 'src', 'pages', 'index.tsx');
@@ -230,7 +299,9 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   }
 
   const configPath = path.join(rootDir, 'docusaurus.config.js');
-  if (fs.existsSync(configPath)) {
+  if (!fs.existsSync(configPath)) {
+    addFinding(findings, 'AS-058', 'docusaurus.config.js', 1, 'Missing required docusaurus.config.js.');
+  } else {
     const cfg = fs.readFileSync(configPath, 'utf8');
     if (!cfg.includes('rehypeTableRegion')) {
       addFinding(findings, 'AS-036', 'docusaurus.config.js', 1, 'Missing rehypeTableRegion plugin.');
@@ -247,7 +318,9 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   }
 
   const headersPath = path.join(rootDir, 'static', '_headers');
-  if (fs.existsSync(headersPath)) {
+  if (!fs.existsSync(headersPath)) {
+    addFinding(findings, 'AS-060', 'static/_headers', 1, 'Missing required static/_headers security header policy.');
+  } else {
     const hdrs = fs.readFileSync(headersPath, 'utf8');
     if (!/X-Content-Type-Options:\s*nosniff/i.test(hdrs)) {
       addFinding(findings, 'AS-060', 'static/_headers', 1, 'Missing X-Content-Type-Options: nosniff.');
@@ -258,10 +331,28 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   }
 
   const robotsPath = path.join(rootDir, 'static', 'robots.txt');
-  if (fs.existsSync(robotsPath)) {
+  if (!fs.existsSync(robotsPath)) {
+    addFinding(findings, 'AS-062', 'static/robots.txt', 1, 'Missing required static/robots.txt.');
+  } else {
     const robots = fs.readFileSync(robotsPath, 'utf8');
     if (!robots.includes('Sitemap: https://docs.automatest.org/sitemap.xml')) {
       addFinding(findings, 'AS-062', 'static/robots.txt', 1, 'robots.txt missing canonical Sitemap declaration.');
+    }
+  }
+
+  // package.json GSAP dependency firewall (AS-011)
+  const pkgPath = path.join(rootDir, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+      for (const sec of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+        const deps = pkg?.[sec];
+        if (deps && typeof deps === 'object' && Object.keys(deps).some((k) => /^gsap(?:$|\/|-)/i.test(k))) {
+          addFinding(findings, 'AS-011', 'package.json', 1, `Non-OSI GSAP dependency declared in ${sec}.`);
+        }
+      }
+    } catch {
+      // Malformed package.json fails separately in build/install.
     }
   }
 
@@ -274,50 +365,53 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
   if (fs.existsSync(configPath)) codeFiles.push(configPath);
   if (fs.existsSync(designMdPath)) codeFiles.push(designMdPath);
 
-  const simpleIconsRe = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/i;
-  const unpinnedCdnRe = /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm|cdnjs\.cloudflare\.com)\/[a-z0-9@._/-]+(?:latest|\/dist\/)/i;
-  const gsapRe = /(?:from\s+['"]gsap(?:\/[^'"]*)?['"]|require\(['"]gsap(?:\/[^'"]*)?['"]\)|cdnjs\.cloudflare\.com\/ajax\/libs\/gsap)/i;
-  const lottieExprRe = /\brunExpressions\s*:\s*true\b/;
-  const lottieCdnRe = /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)[^\s"'`]*lottie/i;
-  const viewportTrapRe = /(?:user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0)?(?:[,;\s"']|$))/i;
-  const evalRe = /\b(?:eval\s*\(|new\s+Function\s*\()/;
-  const docWriteRe = /\bdocument\.write\s*\(/;
-  const secretRe = /\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
+  const simpleIconsRe = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/gi;
+  const cdnUrlRe = /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm|cdnjs\.cloudflare\.com)\/[^\s"'`<>)]+/gi;
+  const gsapRe = /(?:from\s+['"]gsap(?:\/[^'"]*)?['"]|(?:require|import)\s*\(\s*['"]gsap(?:\/[^'"]*)?['"]\s*\)|https?:\/\/[^\s"'`]*\bgsap\b[^\s"'`]*)/gi;
+  const lottieExprRe = /\brunExpressions\s*:\s*true\b/g;
+  const lottieCdnRe = /https?:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)[^\s"'`]*lottie[^\s"'`]*/gi;
+  const viewportTrapRe = /(?:user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0)?(?:[,;\s"']|$))/gi;
+  const evalRe = /\b(?:eval\s*\(|new\s+Function\s*\()/g;
+  const docWriteRe = /\bdocument\.write\s*\(/g;
+  const secretRe = /\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/g;
+  const statusDotRe = /<span\b[^>]*(?:className\s*=\s*(?:\{[^}]*(?:statusDot|status-dot)[^}]*\}|["'][^"']*(?:statusDot|status-dot)[^"']*["']))[^>]*(?:\/>|>\s*<\/span>)/gi;
 
   for (const file of codeFiles) {
     const text = fs.readFileSync(file, 'utf8');
     const relPath = rel(file);
     const checks = [
-      ['AS-001', /#06080[dD]\b/],
-      ['AS-002', /#10141[cC]\b/],
-      ['AS-003', /#(?:ff3b4d|FF3B4D)\b/],
-      ['AS-004', /\bquantum-mandate\b/i],
-      ['AS-005', /\bshaft-monochrome\b/i],
+      ...RETIRED_TOKEN_CHECKS,
       ['AS-009', simpleIconsRe],
-      ['AS-010', unpinnedCdnRe],
       ['AS-011', gsapRe],
       ['AS-013', lottieExprRe],
       ['AS-014', lottieCdnRe],
       ['AS-031', viewportTrapRe],
-      ['AS-051', /mohabmohie\/(?:chaos-cut|video-producer)/i],
+      ['AS-051', /mohabmohie\/(?:chaos-cut|video-producer)/gi],
       ['AS-053', evalRe],
       ['AS-054', docWriteRe],
       ['AS-055', secretRe],
     ];
     for (const [ruleId, re] of checks) {
-      const m = re.exec(text);
-      if (m) {
-        addFinding(findings, ruleId, relPath, lineOf(text, m.index), `${RULE_MAP.get(ruleId).title} (${m[0]}).`);
+      scanAllMatches(findings, ruleId, re, text, relPath);
+    }
+
+    // AS-010: Unpinned external CDN URLs (allows explicit @x.y.z semver pins)
+    cdnUrlRe.lastIndex = 0;
+    let cm;
+    while ((cm = cdnUrlRe.exec(text)) !== null) {
+      if (isUnpinnedCdnUrl(cm[0])) {
+        addFinding(findings, 'AS-010', relPath, lineOf(text, cm.index), `Unpinned external CDN URL (${cm[0]}).`);
       }
     }
+
     if (/\.(?:js|jsx|ts|tsx)$/.test(relPath)) {
-      const faAll = /library\.add\(\s*fa[sb]\b/.exec(text);
-      if (faAll) {
-        addFinding(findings, 'AS-063', relPath, lineOf(text, faAll.index), 'Whole Font Awesome pack registered.');
-      }
-      const colorOnlyDot = /className=\{[^}]*statusDot[^}]*\}[^>]*>\s*<\/span>/i.exec(text);
-      if (colorOnlyDot && !/aria-label=|srOnly|sr-only/.test(colorOnlyDot[0])) {
-        addFinding(findings, 'AS-037', relPath, lineOf(text, colorOnlyDot.index), 'Color-only status dot missing accessible label.');
+      scanAllMatches(findings, 'AS-063', /library\.add\(\s*fa[sb]\b/g, text, relPath, () => 'Whole Font Awesome pack registered.');
+      statusDotRe.lastIndex = 0;
+      let sm;
+      while ((sm = statusDotRe.exec(text)) !== null) {
+        if (!/aria-label=|aria-hidden=|srOnly|sr-only/.test(sm[0])) {
+          addFinding(findings, 'AS-037', relPath, lineOf(text, sm.index), 'Color-only status dot missing accessible label.');
+        }
       }
     }
     if (relPath.endsWith('.css')) {
@@ -327,15 +421,15 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
           addFinding(findings, 'AS-032', relPath, lineOf(text, m.index), 'outline: none without visible focus replacement.');
         }
       }
-      for (const m of text.matchAll(/\.chip[^{]*\{[^}]*text-overflow\s*:\s*ellipsis/gi)) {
+      for (const m of text.matchAll(/(?:\.(?:chip|badge|pill|tag)|\[class\*=["'](?:chip|badge|pill|tag)["']\])[^{]*\{[^}]*text-overflow\s*:\s*ellipsis[^}]*\}/gi)) {
         if (!/white-space\s*:\s*normal|overflow\s*:\s*visible/.test(m[0])) {
-          addFinding(findings, 'AS-038', relPath, lineOf(text, m.index), 'Truncated chip without disclosure expansion.');
+          addFinding(findings, 'AS-038', relPath, lineOf(text, m.index), 'Truncated chip/badge/pill/tag without disclosure expansion.');
         }
       }
     }
   }
 
-  // --- Scan static SVGs ---
+  // --- Scan static SVGs (including retired token scan AS-001..AS-005) ---
   const staticDir = path.join(rootDir, 'static');
   const svgFiles = walkFiles(staticDir, new Set(['.svg']));
   const svgTagRe = /<svg\b([^>]*)>/is;
@@ -344,11 +438,14 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
     const relStatic = path.relative(staticDir, svgFile).replace(/\\/g, '/');
     const relPath = `static/${relStatic}`;
 
-    if (/<script\b/i.test(text)) addFinding(findings, 'AS-015', relPath, 1, 'Inline <script> tag inside SVG.');
-    if (/\bon[a-z]+\s*=/i.test(text)) addFinding(findings, 'AS-016', relPath, 1, 'Inline on* event handler inside SVG.');
-    if (/<foreignObject\b/i.test(text)) addFinding(findings, 'AS-017', relPath, 1, '<foreignObject> inside SVG.');
-    if (/javascript\s*:|data\s*:\s*text\/html/i.test(text)) addFinding(findings, 'AS-018', relPath, 1, 'Executable URI inside SVG.');
-    if (simpleIconsRe.test(text)) addFinding(findings, 'AS-009', relPath, 1, 'External Simple Icons CDN URL inside SVG.');
+    for (const [ruleId, re] of RETIRED_TOKEN_CHECKS) {
+      scanAllMatches(findings, ruleId, re, text, relPath);
+    }
+    scanAllMatches(findings, 'AS-015', /<script\b/gi, text, relPath, () => 'Inline <script> tag inside SVG.');
+    scanAllMatches(findings, 'AS-016', /\bon[a-z]+\s*=/gi, text, relPath, (m) => `Inline event handler (${m[0]}) inside SVG.`);
+    scanAllMatches(findings, 'AS-017', /<foreignObject\b/gi, text, relPath, () => '<foreignObject> inside SVG.');
+    scanAllMatches(findings, 'AS-018', /javascript\s*:|data\s*:\s*text\/html/gi, text, relPath, () => 'Executable URI inside SVG.');
+    scanAllMatches(findings, 'AS-009', simpleIconsRe, text, relPath, () => 'External Simple Icons CDN URL inside SVG.');
 
     if (!MANIFEST_SVG_PREFIXES.some((p) => relStatic.startsWith(p))) {
       const m = svgTagRe.exec(text);
@@ -365,15 +462,15 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
     ...walkFiles(path.join(rootDir, 'docs-shaft'), new Set(['.md', '.mdx'])),
   ];
 
-  const inflatedRe = /\b(seamless(?:ly)?|robust|comprehensive|leverage|essential)\b/i;
-  const hypeRe = /\b(delve|tapestry|game-changer|revolutionary|unleash|supercharge)\b/i;
+  const inflatedRe = /\b(seamless(?:ly)?|robust|comprehensive|leverage|essential)\b/gi;
+  const hypeRe = /\b(delve|tapestry|game-changer|revolutionary|unleash|supercharge)\b/gi;
   const emojiRe = /\p{Extended_Pictographic}/u;
   const bareLinks = new Set(['here', 'click here', 'this', 'link']);
   const allowedAdmonitions = new Set(['tip', 'note', 'info', 'warning', 'danger']);
   const genericAlts = new Set(['image', 'screenshot', 'img']);
   const standaloneNavRe = /^\s*\[[^\]]+\]\([^)]+\)(?:\s*·\s*\[[^\]]+\]\([^)]+\)){1,}\s*$/;
-  const retiredShaftRe = /github\.com\/ShaftHQ\/SHAFT_ENGINE\/(?:blob|tree)\/master\/|\b(?:ShaftHQ\/)?(?:testng-archetype|using_SHAFT_Engine)\b/i;
-  const unmeasuredRankRe = /\b(guaranteed\s+#?1\s+ranking|100%\s+ai\s+citation|instant\s+seo\s+boost)\b/i;
+  const retiredShaftRe = /github\.com\/ShaftHQ\/SHAFT_ENGINE\/(?:blob|tree)\/master\/|\b(?:ShaftHQ\/)?(?:testng-archetype|using_SHAFT_Engine)\b/gi;
+  const unmeasuredRankRe = /\b(guaranteed\s+#?1\s+ranking|100%\s+ai\s+citation|instant\s+seo\s+boost)\b/gi;
   const localPathRes = [
     /\/Users\/[^\s`'"),;|<>]*/g,
     /\/home\/[^\s`'"),;|<>]*/g,
@@ -392,52 +489,51 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
       addFinding(findings, 'AS-049', relPath, 1, 'Missing non-empty YAML frontmatter description.');
     }
 
-    // Balanced code fences
-    const fences = raw.match(/^ {0,3}```/gm) || [];
-    if (fences.length % 2 !== 0) {
-      addFinding(findings, 'AS-046', relPath, 1, 'Unbalanced fenced code block.');
+    // Whole-file retired token + security/leak checks
+    for (const [ruleId, re] of RETIRED_TOKEN_CHECKS) {
+      scanAllMatches(findings, ruleId, re, raw, relPath);
     }
-
-    // Admonitions
-    for (const m of raw.matchAll(/^:::([a-zA-Z]+)/gm)) {
-      const kind = m[1].toLowerCase();
-      if (kind === 'caution') {
-        addFinding(findings, 'AS-044', relPath, lineOf(raw, m.index), 'Legacy :::caution admonition detected.');
-      } else if (!allowedAdmonitions.has(kind)) {
-        addFinding(findings, 'AS-045', relPath, lineOf(raw, m.index), `Unsupported admonition :::${m[1]}.`);
-      }
-    }
-
-    // Whole-file checks
-    const secM = secretRe.exec(raw);
-    if (secM) addFinding(findings, 'AS-055', relPath, lineOf(raw, secM.index), 'Secret token detected in documentation.');
-    const privM = /mohabmohie\/(?:chaos-cut|video-producer)/i.exec(raw);
-    if (privM) addFinding(findings, 'AS-051', relPath, lineOf(raw, privM.index), `Private repo reference: ${privM[0]}.`);
-    const retM = retiredShaftRe.exec(raw);
-    if (retM) addFinding(findings, 'AS-050', relPath, lineOf(raw, retM.index), `Retired SHAFT reference: ${retM[0]}.`);
-    const wipM = /Work In Progress/i.exec(raw);
-    if (wipM) addFinding(findings, 'AS-041', relPath, lineOf(raw, wipM.index), 'Work In Progress placeholder found.');
-    const rankM = unmeasuredRankRe.exec(raw);
-    if (rankM) addFinding(findings, 'AS-052', relPath, lineOf(raw, rankM.index), `Unmeasured ranking claim: ${rankM[0]}.`);
+    scanAllMatches(findings, 'AS-055', secretRe, raw, relPath, () => 'Secret token detected in documentation.');
+    scanAllMatches(findings, 'AS-051', /mohabmohie\/(?:chaos-cut|video-producer)/gi, raw, relPath, (m) => `Private repo reference: ${m[0]}.`);
+    scanAllMatches(findings, 'AS-050', retiredShaftRe, raw, relPath, (m) => `Retired SHAFT reference: ${m[0]}.`);
+    scanAllMatches(findings, 'AS-041', /Work In Progress/gi, raw, relPath, () => 'Work In Progress placeholder found.');
+    scanAllMatches(findings, 'AS-052', unmeasuredRankRe, raw, relPath, (m) => `Unmeasured ranking claim: ${m[0]}.`);
     for (const lpRe of localPathRes) {
       lpRe.lastIndex = 0;
-      for (const lp of raw.matchAll(lpRe)) {
+      let lp;
+      while ((lp = lpRe.exec(raw)) !== null) {
         if (!ALLOWED_LOCAL_PATHS.has(lp[0])) {
           addFinding(findings, 'AS-056', relPath, lineOf(raw, lp.index), `Hardcoded local path: ${lp[0]}.`);
         }
       }
     }
 
-    // Prose-only checks (strip frontmatter + fenced code)
-    const body = fmMatch ? ' '.repeat(fmMatch[0].length).replace(/ /g, (c, i) => (fmMatch[0][i] === '\n' ? '\n' : ' ')) + raw.slice(fmMatch[0].length) : raw;
-    const prose = blankFences(body);
+    // Strip frontmatter (preserving line numbers) and parse backtick + tilde fences
+    const body = fmMatch
+      ? fmMatch[0].replace(/[^\n]/g, ' ') + raw.slice(fmMatch[0].length)
+      : raw;
+    const { prose, unbalancedFenceLine } = parseFencesAndProse(body);
+
+    if (unbalancedFenceLine > 0) {
+      addFinding(findings, 'AS-046', relPath, unbalancedFenceLine, 'Unbalanced fenced code block.');
+    }
+
+    // Admonitions (scanned on prose outside code fences)
+    for (const m of prose.matchAll(/^:::([a-zA-Z]+)/gm)) {
+      const kind = m[1].toLowerCase();
+      if (kind === 'caution') {
+        addFinding(findings, 'AS-044', relPath, lineOf(prose, m.index), 'Legacy :::caution admonition detected.');
+      } else if (!allowedAdmonitions.has(kind)) {
+        addFinding(findings, 'AS-045', relPath, lineOf(prose, m.index), `Unsupported admonition :::${m[1]}.`);
+      }
+    }
 
     // Heading hierarchy + multiple H1 + emoji in headings
     let prevLevel = 1;
     let h1Count = 0;
     for (const hm of prose.matchAll(/^(#{1,6})\s+(.+)$/gm)) {
       const level = hm[1].length;
-      const lineNo = lineOf(raw, hm.index);
+      const lineNo = lineOf(prose, hm.index);
       if (level === 1) {
         h1Count += 1;
         if (h1Count > 1) addFinding(findings, 'AS-030', relPath, lineNo, 'Multiple H1 headings in doc.');
@@ -454,28 +550,30 @@ export function runAntiSlopAudit(rootDir = DEFAULT_ROOT) {
     // Markdown images alt text
     for (const im of prose.matchAll(/!\[([^\]]*)\]\([^)]*\)/g)) {
       const alt = im[1].trim().toLowerCase();
-      if (!alt) addFinding(findings, 'AS-022', relPath, lineOf(raw, im.index), 'Markdown image has empty alt text.');
-      else if (genericAlts.has(alt)) addFinding(findings, 'AS-023', relPath, lineOf(raw, im.index), `Generic image alt text "${im[1]}".`);
+      if (!alt) addFinding(findings, 'AS-022', relPath, lineOf(prose, im.index), 'Markdown image has empty alt text.');
+      else if (genericAlts.has(alt)) addFinding(findings, 'AS-023', relPath, lineOf(prose, im.index), `Generic image alt text "${im[1]}".`);
     }
 
     // Bare link text
     for (const lm of prose.matchAll(/\[([^\]]+)\]\([^)]*\)/g)) {
       if (bareLinks.has(lm[1].trim().toLowerCase())) {
-        addFinding(findings, 'AS-043', relPath, lineOf(raw, lm.index), `Non-descriptive link text "${lm[1].trim()}".`);
+        addFinding(findings, 'AS-043', relPath, lineOf(prose, lm.index), `Non-descriptive link text "${lm[1].trim()}".`);
       }
     }
 
-    // Standalone inline nav line
+    // Standalone inline nav line + inflated/hype prose words (all occurrences)
     for (const [idx, ln] of prose.split('\n').entries()) {
       if (standaloneNavRe.test(ln)) {
         addFinding(findings, 'AS-048', relPath, idx + 1, 'Standalone dot-separated inline nav line.');
       }
-      const inf = inflatedRe.exec(ln);
-      if (inf) {
+      inflatedRe.lastIndex = 0;
+      let inf;
+      while ((inf = inflatedRe.exec(ln)) !== null) {
         addFinding(findings, 'AS-039', relPath, idx + 1, `Inflated vocabulary word "${inf[0]}".`);
       }
-      const hyp = hypeRe.exec(ln);
-      if (hyp) {
+      hypeRe.lastIndex = 0;
+      let hyp;
+      while ((hyp = hypeRe.exec(ln)) !== null) {
         addFinding(findings, 'AS-040', relPath, idx + 1, `AI hype filler word "${hyp[0]}".`);
       }
     }
@@ -511,6 +609,7 @@ export function toSarif(report) {
             rules: RULES.map((r) => ({
               id: r.id,
               shortDescription: { text: r.title },
+              defaultConfiguration: { level: r.level },
               properties: { priority: r.priority },
             })),
           },

@@ -1,82 +1,170 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { onRequest, onRequestGet, onRequestHead } from '../functions/install.js';
+import {
+  MAX_INSTALLER_BYTES,
+  handleInstallRequest,
+  onRequest,
+  onRequestGet,
+  onRequestHead,
+} from '../functions/install.js';
 import { onRequestGet as onPs1Get } from '../functions/install.ps1.js';
 
-test('functions/install.js serves LF-normalized 200 response with SHA-256 ETag and security headers', async () => {
+test('functions/install.js serves LF-normalized 200 response with redirect:error, SHA-256 ETag, and strict local 304', async () => {
   const origFetch = globalThis.fetch;
   const sampleScript = '#!/bin/sh\r\necho "ChaosEngine"\r\n';
   const expectedNormalized = '#!/bin/sh\necho "ChaosEngine"\n';
   const expectedHash = crypto.createHash('sha256').update(expectedNormalized, 'utf8').digest('hex');
+  const expectedEtag = `"sha256-${expectedHash}"`;
 
   try {
-    let seenUrl = '';
-    globalThis.fetch = async (url) => {
-      seenUrl = String(url);
+    const fetchCalls = [];
+    globalThis.fetch = async (url, init = {}) => {
+      fetchCalls.push({ url: String(url), init });
       return new Response(sampleScript, { status: 200, headers: { 'Content-Type': 'text/plain' } });
     };
 
     const res = await onRequestGet({
       request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
     });
-    assert.equal(seenUrl, 'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install');
+    assert.equal(fetchCalls[0].url, 'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install');
+    assert.equal(fetchCalls[0].init.redirect, 'error');
+    assert.equal(fetchCalls[0].init.headers['If-None-Match'], undefined);
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('Content-Type'), 'text/plain; charset=utf-8');
     assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
     assert.equal(res.headers.get('Cache-Control'), 'no-store, max-age=0');
-    assert.equal(res.headers.get('ETag'), `"sha256-${expectedHash}"`);
+    assert.equal(res.headers.get('ETag'), expectedEtag);
     assert.equal(res.headers.get('X-Installer-SHA256'), expectedHash);
     assert.equal(await res.text(), expectedNormalized);
 
-    // HEAD returns empty body with matching ETag
+    // HEAD returns empty body with matching ETag and digest header
     const headRes = await onRequestHead({
       request: new Request('https://docs.automatest.org/install', { method: 'HEAD' }),
     });
     assert.equal(headRes.status, 200);
-    assert.equal(headRes.headers.get('ETag'), `"sha256-${expectedHash}"`);
+    assert.equal(headRes.headers.get('ETag'), expectedEtag);
+    assert.equal(headRes.headers.get('X-Installer-SHA256'), expectedHash);
     assert.equal(await headRes.text(), '');
 
-    // If-None-Match matching computed SHA-256 ETag returns 304
+    // Exact matching strict SHA-256 If-None-Match returns local 304 without forwarding header upstream
     const notModRes = await onRequestGet({
       request: new Request('https://docs.automatest.org/install', {
         method: 'GET',
-        headers: { 'If-None-Match': `"sha256-${expectedHash}"` },
+        headers: { 'If-None-Match': expectedEtag },
       }),
     });
+    assert.equal(fetchCalls.at(-1).init.headers['If-None-Match'], undefined);
     assert.equal(notModRes.status, 304);
-    assert.equal(notModRes.headers.get('ETag'), `"sha256-${expectedHash}"`);
+    assert.equal(notModRes.headers.get('ETag'), expectedEtag);
+    assert.equal(notModRes.headers.get('X-Installer-SHA256'), expectedHash);
+
+    // Spoofed/malformed If-None-Match is never forwarded upstream and never reflected
+    for (const spoofed of ['"evil-etag"', `W/${expectedEtag}`, '*', `${expectedEtag}, "other"`]) {
+      const spoofRes = await onRequestGet({
+        request: new Request('https://docs.automatest.org/install', {
+          method: 'GET',
+          headers: { 'If-None-Match': spoofed },
+        }),
+      });
+      assert.equal(fetchCalls.at(-1).init.headers['If-None-Match'], undefined);
+      assert.equal(spoofRes.status, 200);
+      assert.equal(spoofRes.headers.get('ETag'), expectedEtag);
+    }
   } finally {
     globalThis.fetch = origFetch;
   }
 });
 
-test('functions/install.js honors upstream 304, rejects POST with 405, and fails closed on 404/5xx/abort', async () => {
+test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, oversized bodies, HTML 200, and unsupported methods', async () => {
   const origFetch = globalThis.fetch;
   try {
+    // Disallowed method -> 405
     const postRes = await onRequest({
       request: new Request('https://docs.automatest.org/install', { method: 'POST' }),
     });
     assert.equal(postRes.status, 405);
     assert.equal(postRes.headers.get('Allow'), 'GET, HEAD');
 
-    globalThis.fetch = async () => new Response(null, { status: 304, headers: { ETag: '"upstream-etag"' } });
-    const upstream304 = await onRequestGet({
-      request: new Request('https://docs.automatest.org/install', {
-        method: 'GET',
-        headers: { 'If-None-Match': '"upstream-etag"' },
-      }),
-    });
-    assert.equal(upstream304.status, 304);
-    assert.equal(upstream304.headers.get('ETag'), '"upstream-etag"');
+    // Disallowed upstreamUrl -> 500 without calling fetch
+    let calledOnInvalid = false;
+    globalThis.fetch = async () => {
+      calledOnInvalid = true;
+      return new Response('ok', { status: 200 });
+    };
+    const badUpstream = await handleInstallRequest(
+      new Request('https://docs.automatest.org/install', { method: 'GET' }),
+      'https://evil.example/install',
+    );
+    assert.equal(badUpstream.status, 500);
+    assert.equal(calledOnInvalid, false);
 
-    globalThis.fetch = async () => new Response('Server Error', { status: 503 });
-    const upstream5xx = await onRequestGet({
+    // Redirect rejected under redirect:'error' -> 502
+    globalThis.fetch = async (_url, init) => {
+      assert.equal(init.redirect, 'error');
+      throw new TypeError('Failed to fetch: redirect mode is error');
+    };
+    const redirectRes = await onRequestGet({
       request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
     });
-    assert.equal(upstream5xx.status, 502);
-    assert.match(await upstream5xx.text(), /HTTP 503.*Fail-closed/);
+    assert.equal(redirectRes.status, 502);
 
+    // Non-200 upstream statuses (including 204, 206, 304, 404, 503) -> fail closed 502
+    for (const status of [204, 206, 304, 404, 503]) {
+      globalThis.fetch = async () => new Response(status === 204 || status === 304 ? null : 'err', { status });
+      const res = await onRequestGet({
+        request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
+      });
+      assert.equal(res.status, 502, `Expected 502 for upstream status ${status}, got ${res.status}`);
+      assert.match(await res.text(), new RegExp(`HTTP ${status}.*Fail-closed`));
+    }
+
+    // Oversized Content-Length -> fail closed 502
+    globalThis.fetch = async () =>
+      new Response('tiny', {
+        status: 200,
+        headers: { 'Content-Length': String(MAX_INSTALLER_BYTES + 1) },
+      });
+    const oversizedHeaderRes = await onRequestGet({
+      request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
+    });
+    assert.equal(oversizedHeaderRes.status, 502);
+    assert.match(await oversizedHeaderRes.text(), /exceeds .* byte limit/);
+
+    // Oversized streamed body without Content-Length -> cancels stream & fails closed 502
+    let streamCancelled = false;
+    globalThis.fetch = async () => {
+      const chunk = new Uint8Array(128 * 1024).fill(65);
+      let emitted = 0;
+      const body = new ReadableStream({
+        pull(controller) {
+          emitted += 1;
+          controller.enqueue(chunk);
+          if (emitted >= 8) controller.close();
+        },
+        cancel() {
+          streamCancelled = true;
+        },
+      });
+      return new Response(body, { status: 200 });
+    };
+    const oversizedStreamRes = await onRequestGet({
+      request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
+    });
+    assert.equal(oversizedStreamRes.status, 502);
+    assert.equal(streamCancelled, true);
+
+    // HTML 200 error page -> fail closed 502
+    for (const htmlBody of ['<!DOCTYPE html><html><body>Error</body></html>', '  <html lang="en"><body>Oops</body></html>']) {
+      globalThis.fetch = async () => new Response(htmlBody, { status: 200 });
+      const htmlRes = await onRequestGet({
+        request: new Request('https://docs.automatest.org/install', { method: 'GET' }),
+      });
+      assert.equal(htmlRes.status, 502);
+      assert.match(await htmlRes.text(), /HTML instead of script text/);
+    }
+
+    // Timeout AbortError -> 504
     globalThis.fetch = async () => {
       const err = new Error('aborted');
       err.name = 'AbortError';
@@ -87,7 +175,7 @@ test('functions/install.js honors upstream 304, rejects POST with 405, and fails
     });
     assert.equal(timeoutRes.status, 504);
 
-    // install.ps1 parity shim targets main/install.ps1
+    // install.ps1 parity shim targets allowlisted main/install.ps1
     let ps1Url = '';
     globalThis.fetch = async (url) => {
       ps1Url = String(url);

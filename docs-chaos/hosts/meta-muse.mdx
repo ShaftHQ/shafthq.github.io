@@ -2,7 +2,7 @@
 id: meta-muse
 title: Meta Muse and Muse Code host guide
 description: Run ChaosEngine, shaft-skills, and shaft-mcp in Muse Code v1.4.28 via .muse/hooks.json, muse mcp add, and muse acp stdio, and connect Meta Muse cloud VMs safely over Streamable HTTP MCP.
-keywords: [Meta Muse, Muse Code, muse.ai, .muse/hooks.json, muse mcp add, muse acp, chaos-gate-mcp, shaft-mcp, shaft-skills]
+keywords: [Meta Muse, Muse Code, muse.ai, .muse/hooks.json, muse mcp add, muse acp, mcp-gate-serve, shaft-mcp, shaft-skills]
 ---
 
 # Meta Muse and Muse Code host guide
@@ -13,40 +13,36 @@ Run **ChaosEngine**, **shaft-skills**, and **shaft-mcp** inside both **Muse Code
 
 | Host surface | Config artifact | Enforcement path | Recommended workload |
 | :--- | :--- | :--- | :--- |
-| `muse-code` (`Muse Code v1.4.28` CLI) | `.muse/hooks.json` + local MCP registration | Native `SessionStart` and `PreToolUse` returning `permissionDecision: "deny"` | Local repositories, CI triage, SHAFT test authoring, full ChaosEngine hook gates |
-| `muse-cloud` (`muse.ai` Secure VM) | `muse-cloud-mcp.json` | Streamable HTTP `chaos-gate-mcp` endpoint | Sandboxed non-secret demos and cloud sessions where local disk hooks are unavailable |
+| `muse-code` (`Muse Code v1.4.28` CLI) | `.muse/hooks.json` + local MCP registration | Native `PreToolUse` via `.chaos-engine/hooks/launch.py muse-code` returning `permissionDecision: "deny"` | Local repositories, CI triage, SHAFT test authoring, full ChaosEngine hook gates |
+| `muse-cloud` (`muse.ai` Secure VM) | `.chaos-engine/manifests/muse-cloud-mcp.json` | Streamable HTTP `chaos-engine-gate` MCP endpoint (`http://127.0.0.1:8765/mcp`) | Sandboxed non-secret demos and cloud sessions where local disk hooks are unavailable |
 
 ## 1. Configure Muse Code CLI (`v1.4.28`)
 
-Emit the ChaosEngine host adapter and register `shaft-mcp` plus `chaos-gate-mcp` with `muse mcp add`:
+Emit the ChaosEngine host adapter and register `chaos-engine-gate` plus `shaft-mcp` with `muse mcp add`:
 
 ```bash
-# Emit the Muse Code hook adapter (.muse/hooks.json) and thin host pointer
+# Emit the Muse Code hook adapter (.muse/hooks.json)
 python3 .chaos-engine/tool.py host-adapters --emit muse-code
 
 # Register local stdio MCP servers in Muse Code
-muse mcp add chaos-gate-mcp -- python3 .chaos-engine/tool.py mcp-gate
-muse mcp add shaft-mcp -- shaft-cli --help
+muse mcp add chaos-engine-gate -- python3 .chaos-engine/tool.py mcp-gate-serve
+muse mcp add shaft-mcp -- java "@${XDG_DATA_HOME:-$HOME/.local/share}/shafthq/shaft-mcp/current/shaft-mcp.argfile"
 
 # Optional: launch Muse Code over ACP stdio when bridged by an orchestrator
 muse acp --stdio
 ```
 
-Verify that `.muse/hooks.json` wires both `SessionStart` (injecting the ChaosEngine entry receipt) and `PreToolUse` (returning `permissionDecision: "deny"` before unacknowledged mutations):
+Install the `shaft-mcp` versioned Java argfile first using the installer documented in [Connect shaft-mcp](/shaft/agentic/mcp).
+
+Verify that `.muse/hooks.json` matches the emitted `hookless_adapters.py` contract routing `PreToolUse` through `.chaos-engine/hooks/launch.py muse-code`:
 
 ```json
 {
   "hooks": {
-    "SessionStart": [
-      {
-        "type": "command",
-        "command": "python3 .chaos-engine/tool.py entry --full"
-      }
-    ],
     "PreToolUse": [
       {
-        "type": "command",
-        "command": "python3 .chaos-engine/hooks/pre_tool_use.py --host muse-code"
+        "command": "python3 .chaos-engine/hooks/launch.py muse-code",
+        "permissionDecision": "deny"
       }
     ]
   }
@@ -59,10 +55,10 @@ If a wrapper launches Muse Code in restricted mode with `-c hooks={}`, ChaosEngi
 
 ## 2. Connect Meta Muse (`muse.ai`) over Streamable HTTP MCP
 
-Consumer and hosted **Meta Muse** sessions execute inside a remote cloud VM without access to your workstation's local filesystem hooks. Connect `chaos-gate-mcp` through the generated `muse-cloud-mcp.json` Streamable HTTP adapter:
+Consumer and hosted **Meta Muse** sessions execute inside a remote cloud VM without access to your workstation's local filesystem hooks. Emit `.chaos-engine/manifests/muse-cloud-mcp.json` (`transport: "streamable-http"`):
 
 ```bash
-# Emit the Streamable HTTP MCP descriptor for muse.ai Secure VM
+# Emit .chaos-engine/manifests/muse-cloud-mcp.json for muse.ai Secure VM
 python3 .chaos-engine/tool.py host-adapters --emit muse-cloud
 ```
 
@@ -84,4 +80,5 @@ shaft-cli doctor env --stdio-ok --json
 - [AI host configurations and thin pointers](/chaos/agents/host-configs)
 - [Skill Forge lifecycle and chaos:// overlays](/chaos/agents/skill-forge-and-overlays)
 - [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)
+- [Connect shaft-mcp](/shaft/agentic/mcp)
 - [SHAFT MCP tools reference](/shaft/reference/mcp-tools)
