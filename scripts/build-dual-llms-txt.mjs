@@ -72,6 +72,7 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/agents/skill-authoring-and-sync',
   '/chaos/agents/adaptive-portfolio-evolution',
   '/chaos/agents/local-inference-compositor',
+  '/chaos/agents/codegraph-hybrid-intelligence',
   '/chaos/agents/icm-filesystem-architecture',
   '/chaos/agents/contrastive-creative-qc',
   '/chaos/agents/nvme-kv-tiering-and-craq',
