@@ -39,6 +39,7 @@
 - [Skill authoring and sync](https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.md)
 - [Adaptive Residual-Failure Sieve & Portfolio Cascades](https://docs.automatest.org/md/chaos/agents/adaptive-portfolio-evolution.md)
 - [Local Inference Compositor, Cost-Law Arbitrator & XKV1 Prefix Guards](https://docs.automatest.org/md/chaos/agents/local-inference-compositor.md)
+- [Clean-Room CodeGraph & ChaosBrain Hybrid Intelligence](https://docs.automatest.org/md/chaos/agents/codegraph-hybrid-intelligence.md)
 - [ICM filesystem architecture across Chaos and SHAFT](https://docs.automatest.org/md/chaos/agents/icm-filesystem-architecture.md)
 - [Contrastive creative seeding and deterministic SVG QC](https://docs.automatest.org/md/chaos/agents/contrastive-creative-qc.md)
 - [NVMe KV tiering, 3FSK slots and CRAQ consistency](https://docs.automatest.org/md/chaos/agents/nvme-kv-tiering-and-craq.md)
