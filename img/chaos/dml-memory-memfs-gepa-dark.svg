@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="dml-title-dark dml-desc-dark">
+  <title id="dml-title-dark">Agent Memory Architecture: Bounded MemFS, 3-Way Temporal Fusion and Zero-Pickle GEPA (Dark)</title>
+  <desc id="dml-desc-dark">Agent memory and prompt compilation stack combining bounded Git-backed MemFS blocks, 3-way hybrid temporal retrieval with weighted RRF, MMR and CRAG disk verification, PG16 migration 019 temporal memory and Co-STORM mindmaps, zero-pickle GEPA prompt proposals, and Stack-3 CVE firewalls.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[DML-*] Bounded MemFS, 3-Way Temporal Fusion &amp; Zero-Pickle GEPA</text>
+  <text x="36" y="64" class="sub">Identical Write/Sync max_chars  |  RRF + MMR + CRAG Verification  |  4-Way restrict_pickle Bypass Ban</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="54" y="122" class="lbl">1. Bounded Git-Backed MemFS</text>
+  <text x="54" y="144" class="meta">memfs_projection.py (write/sync)</text>
+  <text x="54" y="164" class="meta">max_chars + sha256 on both paths</text>
+  <text x="54" y="186" class="badge">Closes Letta #9977 sync bypass</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="360" y="122" class="lbl">2. 3-Way Hybrid Temporal RRF</text>
+  <text x="360" y="144" class="meta">hybrid_temporal_retriever.py</text>
+  <text x="360" y="164" class="meta">SYMBOL | BLAST_RADIUS | WHY</text>
+  <text x="360" y="186" class="pass">MMR diversity + CRAG disk hash</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="666" y="122" class="lbl">3. PG16 Memory &amp; Co-STORM (019)</text>
+  <text x="666" y="144" class="meta">temporal_hybrid_memories</text>
+  <text x="666" y="164" class="meta">agent_snapshots + costorm_mindmaps</text>
+  <text x="666" y="186" class="pass">Strict JSON + write receipts (#7066)</text>
+
+  <!-- Row 2 -->
+  <rect x="120" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="138" y="282" class="lbl">4. Zero-Pickle GEPA &amp; Citations</text>
+  <text x="138" y="304" class="meta">skill_forge.py gepa_propose (JSON)</text>
+  <text x="138" y="324" class="meta">TenantScopeAndCitationValidator</text>
+  <text x="138" y="346" class="badge">Blocks CVE-2026-116575 scope hijack</text>
+
+  <rect x="500" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <text x="518" y="282" class="lbl">5. Stack-3 CVE &amp; SPDX Firewall</text>
+  <text x="518" y="304" class="meta">SC12-DISKCACHE / SC12-POSTHOG-HOST</text>
+  <text x="518" y="324" class="meta">DSPy #10854: 4x restrict_pickle bypass</text>
+  <text x="518" y="346" class="warn">Blocks CVE-2025-69872 / -51482 / -72742</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#CBD5E1"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#CBD5E1"/>
+  <path d="M 786 210 L 786 233 L 290 233 L 290 250" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="290,256 285,248 295,248" fill="#CBD5E1"/>
+  <line x1="460" y1="309" x2="494" y2="309" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="500,309 492,304 492,314" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Firewalled: diskcache pickle, PostHog import telemetry (#3762), Letta cloud /connect, unattributed CC BY-SA (#51).</text>
+</svg>

@@ -42,6 +42,11 @@
 - [Configuration and environment variables](https://docs.automatest.org/md/chaos/reference/configuration-and-env.md)
 - [Guide for developers and architects](https://docs.automatest.org/md/chaos/guides/developers-and-architects.md)
 - [Guide for testers and SDETs](https://docs.automatest.org/md/chaos/guides/testers-and-sdet.md)
+- [PG16 JSONB durable agent workflows and typed state graphs](https://docs.automatest.org/md/chaos/guides/postgres-durable-agent-workflows.md)
+- [Event-sourced agent state, stuck-loop breakers, and session ownership isolation](https://docs.automatest.org/md/chaos/guides/event-sourced-agents-and-stuck-detection.md)
+- [Multi-agent state lineage, replay fixtures, and Stack-1 SPDX/CVE firewall](https://docs.automatest.org/md/chaos/guides/multi-agent-state-lineage.md)
+- [Agent memory architecture, bounded MemFS, and zero-pickle GEPA](https://docs.automatest.org/md/chaos/guides/agent-memory-and-prompt-compilation.md)
+- [Two-tier docs discovery, 6-host mounts, ephemeral auth, and calibrated triage](https://docs.automatest.org/md/chaos/guides/docs-discovery-ephemeral-auth-and-triage.md)
 - [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)
 
 ## ChaosControl

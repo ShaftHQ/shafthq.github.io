@@ -3,4 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Link: </shaft/llms.txt>; rel="llms-txt", </chaos/llms.txt>; rel="llms-txt"
+  X-Llms-Txt: https://docs.automatest.org/llms.txt
+  Vary: Accept
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://openidconnect.googleapis.com/v1/userinfo https://generativelanguage.googleapis.com/v1beta/ https://accounts.google.com https://shaft-engine.mohab-mohieeldeen.workers.dev/api/gemini-proxy https://shaft-engine.mohab-mohieeldeen.workers.dev/api/llm-proxy; frame-src 'self' https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'

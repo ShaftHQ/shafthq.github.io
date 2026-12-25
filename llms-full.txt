@@ -556,6 +556,109 @@ Remove an add-on with `--without-<name>` (or `-Without<Name>` on Windows).
 
 ---
 
+# Agent memory architecture, bounded MemFS, and zero-pickle GEPA
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/agent-memory-and-prompt-compilation
+Markdown: https://docs.automatest.org/md/chaos/guides/agent-memory-and-prompt-compilation.md
+
+The `[DML-*]` architecture unites bounded Git-backed `MemFS` files, three-way hybrid temporal retrieval, zero-pickle `GEPA` prompt optimization, and Co-STORM citation verification across **ChaosEngine**, **ChaosHub**, and **SHAFT** while closing the Stack-3 security and dataset-licensing failure modes (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/dml-memory-memfs-gepa-light.svg"
+    alt="Agent Memory Architecture: Bounded MemFS, 3-Way Temporal Fusion and Zero-Pickle GEPA (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/dml-memory-memfs-gepa-dark.svg"
+    alt="Agent Memory Architecture: Bounded MemFS, 3-Way Temporal Fusion and Zero-Pickle GEPA (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Bounded Git-backed MemFS (`memfs_projection.py`)
+
+In `AutomatestHQ/chaos-engine`, `scripts/memory/memfs_projection.py` projects long-lived agent memory into Markdown files with YAML frontmatter (`block_id`, `max_chars`, `sha256`, `valid_from`, `superseded_at`). Both `write_block()` and `sync_block()` enforce the exact same `max_chars` ceiling and SHA-256 digest verification so out-of-band Git edits cannot silently blow past prompt budgets (closing the regression seen in `letta-code #9977`).
+
+```python
+from pathlib import Path
+from scripts.memory.memfs_projection import sync_block, write_block
+
+block_path = Path("memory/project-invariants.md")
+write_block(
+    block_path,
+    block_id="project-invariants",
+    body="Enforce Java 25 LTS and +0 Maven runtime dependencies.\n",
+    max_chars=512,
+    valid_from="2026-12-22T00:00:00Z",
+)
+meta = sync_block(block_path)
+print(meta["block_id"], meta["sha256"])
+```
+
+## 2. Three-way hybrid temporal fusion (RRF, MMR, and CRAG)
+
+In `AutomatestHQ/chaos-engine`, `scripts/memory/hybrid_temporal_retriever.py` classifies each query and blends lexical, graph, and semantic ranks with Reciprocal Rank Fusion (`rrf`), Maximal Marginal Relevance (`mmr_select`, `lam = 0.70`), and Corrective RAG disk verification (`crag_verify_chunks`):
+
+| Query class | Weights (lexical, graph, semantic) | Typical trigger |
+| :--- | :---: | :--- |
+| `SYMBOL_EXACT` | `(0.55, 0.30, 0.15)` | File paths, `::`, `snake_case`, `camelCase`, extensions |
+| `BLAST_RADIUS` | `(0.25, 0.55, 0.20)` | `caller`, `affected`, `impact`, `depends`, `who calls` |
+| `CONCEPTUAL_WHY` | `(0.20, 0.30, 0.50)` | Architectural rationale and cross-cutting decisions |
+
+Before returning retrieved code chunks, `crag_verify_chunks()` checks real-path containment (blocking symlinks and `..` traversal) and re-hashes the live file slice on disk so stale chunks are marked `Incorrect` or `Ambiguous`. Non-commercial rerankers (`jina-reranker`) are rejected via `_BLOCKED_RERANKERS`.
+
+In `MohabMohie/chaos-hub`, migration `019_budget_envelopes_temporal_memory_and_local_otel.sql` (plus `020_bitemporal_knowledge_edges.sql`) backs single-pass `ADD`-only temporal memory with strict write receipts (`#7066`), JSON agent snapshots (`agent_snapshots`), and hierarchical Co-STORM citation trees (`costorm_mindmaps`) via `/api/v1/memory/temporal`, `/api/v1/memory/temporal/search`, `/api/v1/memory/agent-snapshots`, and `/api/v1/research/costorm`.
+
+## 3. Why `restrict_pickle=True` still fails four ways (`DSPy #10854`)
+
+:::danger Never rely on restricted unpicklers for cache or prompt artifacts
+`CVE-2025-69872` (`GHSA-w8v5-vhqr-4h9v`, CVSS 9.8) showed remote code execution via `diskcache 5.6.3` pickle caches. Upstream `DSPy Issue #10854` demonstrated that setting `restrict_pickle=True` is still bypassed four ways:
+1. Reachable `builtins.eval` gadgets exposed through allowlisted `openai.types.*` namespaces.
+2. Unchecked pickle deserialization on the SQLite cache-key column.
+3. Forged NumPy array headers triggering native `SIGSEGV` crashes.
+4. Tampered `filename` fields causing arbitrary local file deletion on cache eviction.
+:::
+
+Automatest eliminates the entire class by enforcing **zero-pickle JSON** everywhere:
+- `harness/runtime/skill_forge.py` (`gepa_propose`) in `chaos-engine` stores Pareto (`quality`, `privacy`, `cost`) prompt candidates in strict JSON with `0` `diskcache` or `pickle` usage.
+- `scripts/security/ce_sc12_supply_chain_lint.py` fails CI on `SC12-DISKCACHE`, `SC12-PICKLE`, `SC12-POSTHOG-HOST`, and `SC12-CC-BY-SA`.
+
+## 4. Stack-3 CVE and dataset-licensing firewall
+
+| Upstream pin | Advisory / issue | Clean-room guard in Automatest |
+| :--- | :--- | :--- |
+| `stanfordnlp/dspy` (`3.5.1`) | `CVE-2025-69872`, `#10854`, `CVE-2026-72742` (`path.isfile` local file exfiltration in `image.py`/`audio.py`) | Zero-pickle JSON (`harness/runtime/skill_forge.py` `gepa_propose`), `SC12-DISKCACHE`, and strict root-contained path validation |
+| `mem0ai/mem0` (`v2.2.1` / `ts-v3.3.1`) | `CVE-2026-116575` (`&`/`=` delimiter collision in `_build_session_scope`), `#3762` (module-import PostHog thread leak) | Structured PG16 tenant columns (`org_id`) + SHAFT `TenantScopeAndCitationValidator.delimiterCollisionPairs()` + `SC12-POSTHOG-HOST` |
+| `letta-ai/letta` (`0.16.8`) & `letta-code` (`v0.34.110`) | `CVE-2025-51482` (`/v1/tools/run` RCE), `#9977` (sync limit drop), cloud `/connect` telemetry | Identical `max_chars` on write and sync (`memfs_projection.py`), zero dynamic source execution, zero cloud key upload |
+| `stanford-oval/storm` (`v1.1.0`) | `#51` Wikipedia FreshWiki `CC BY-SA` share-alike relicensing trap | `SC12-CC-BY-SA` lint rule blocks unattributed `CC BY-SA` text; `TenantScopeAndCitationValidator.uncitedClaims()` verifies every claim maps to known evidence IDs |
+
+```java
+// Pure-Java 25 scope-collision fuzzing & Co-STORM citation check (SHAFT)
+var pairs = TenantScopeAndCitationValidator.delimiterCollisionPairs();
+var uncited = TenantScopeAndCitationValidator.uncitedClaims(
+    Map.of("claim-1", List.of("ev-101")),
+    Set.of("ev-101")
+); // empty list when every claim resolves to known evidence
+```
+
+## Related
+
+- [Multi-agent state lineage and replay fixtures](/chaos/guides/multi-agent-state-lineage)
+- [PG16 JSONB durable agent workflows and typed state graphs](/chaos/guides/postgres-durable-agent-workflows)
+- [Two-tier docs discovery, 6-host mounts, and ephemeral auth](/chaos/guides/docs-discovery-ephemeral-auth-and-triage)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
 # ChaosCut operator guide
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
@@ -1134,6 +1237,211 @@ python3 .chaos-engine/tool.py architect replan --rca "Schema mismatch between wo
 
 ---
 
+# Two-tier docs discovery, 6-host mounts, ephemeral auth, and calibrated triage
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/docs-discovery-ephemeral-auth-and-triage
+Markdown: https://docs.automatest.org/md/chaos/guides/docs-discovery-ephemeral-auth-and-triage.md
+
+The `[GMS-*]` layer standardizes how coding agents discover `docs.automatest.org` without `.mcp.json` context bloat, mount ChaosEngine across six plugin channels and remote `.agents` workspaces, mint short-lived credentials safely in **ChaosControl**, bridge server-mediated Live audio in **ChaosTerminal**, and classify failures deterministically in **SHAFT** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/gms-discovery-auth-triage-light.svg"
+    alt="Two-Tier Docs Discovery, 6-Host Mounts, Ephemeral Auth and Calibrated Triage Architecture (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/gms-discovery-auth-triage-dark.svg"
+    alt="Two-Tier Docs Discovery, 6-Host Mounts, Ephemeral Auth and Calibrated Triage Architecture (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Two-tier `Docs-MCP -> llms.txt` edge discovery
+
+Do not commit unpinned third-party documentation MCP servers into `.mcp.json` when HTTP discovery headers and static Markdown mirrors deliver clean context at `0 B` baseline token overhead.
+
+`docs.automatest.org` emits discovery headers in both `static/_headers` and the Cloudflare Worker (`worker/index.js`, wired via `wrangler.toml` `run_worker_first = ["/api/*", "/chaos", "/chaos/*", "/shaft", "/shaft/*", "/docs/maintainers", "/docs/maintainers/*"]`):
+
+- **HTML discovery headers:** Every `/shaft/*` and `/chaos/*` HTML response attaches:
+  - `Link: </shaft/llms.txt>; rel="llms-txt", </chaos/llms.txt>; rel="llms-txt"`
+  - `X-Llms-Txt: https://docs.automatest.org/llms.txt`
+  - `Vary: Accept`
+- **`Accept: text/markdown` content negotiation:** When a coding agent requests a canonical `/shaft/*` or `/chaos/*` route with `Accept: text/markdown` (at a higher or equal `q`-weight than `text/html`), `worker/index.js` serves the matching `/md/<route>.md` mirror with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`. Browser requests sending `Accept: text/html, */*;q=0.8` continue to receive HTML unchanged.
+
+```bash
+# 1. Inspect Link and X-Llms-Txt discovery headers on any canonical docs route
+curl -sSI https://docs.automatest.org/chaos/install/quickstart \
+  | grep -iE '^(content-type|link|x-llms-txt|vary):'
+
+# 2. Negotiate the clean Markdown mirror directly without scraping HTML
+curl -sS -H "Accept: text/markdown" \
+  https://docs.automatest.org/chaos/install/quickstart | head -n 20
+```
+
+## 2. Six-host plugin marketplace and `.agents` workspace mount matrix
+
+ChaosEngine (`2.0.0`, `src/data/chaos-surface-snapshot.json`) keeps always-loaded context at `7,086 B` (`<= 9,500 B` cap) with `0 B` mandatory `.mcp.json` bloat across six distribution channels plus remote managed-agent mounts:
+
+| Channel / Host | Entry surface | L1 budget & hook model |
+| :--- | :--- | :--- |
+| **Claude Code** | `.claude-plugin/marketplace.json` + `CLAUDE.md` thin pointer | Native `SessionStart` / `PreToolUse` / `PostToolUse` / `Stop` / `SubagentStop` hooks (`7,086 B` L1) |
+| **OpenAI Codex** | `AGENTS.md` thin pointer + Codex hook profile | Native hook lifecycle + repo-scoped skill discovery |
+| **Cursor** | `.cursor/rules/` thin pointer + Cursor hook config | Native hook lifecycle + thin pointer |
+| **Antigravity (`agy`)** | `agy plugin` + native Antigravity hook integration | Native hook lifecycle + `GEMINI.md` / thin pointer |
+| **Vercel `skills` / Context7 `ctx7`** | Portable `agentskills.io` `SKILL.md` frontmatter | On-demand skill loading (`+0 B` idle context) |
+| **Remote Managed-Agent `.agents` mount** | Mounted `.agents/` workspace directory | Read-only thin pointer + `/llms.txt` two-tier fallback (`0 B` `.mcp.json`) |
+
+For the full 12-host adapter table (including `crush`, `goose`, `openbot`, `aider`, `grok-bot`, `muse-code`, and `muse-cloud`), see [AI host configurations and thin pointers](/chaos/agents/host-configs).
+
+## 3. ChaosControl ephemeral auth broker and billing-stop teardown
+
+In `AutomatestHQ/chaos-control`, `core/ephemeral_token_broker.py` mints short-lived interaction-scoped tokens without exposing long-lived API keys to remote workers or logs:
+
+- **Hard TTL ceiling:** `MAX_TOKEN_TTL_MS = 900_000` (15 minutes maximum).
+- **Header-only credential transport:** Sends `x-goog-api-key` in request headers and raises `RuntimeError` if `key=` ever appears in the mint URL query string.
+- **Private ledger permissions:** Writes the local token ledger atomically with `LEDGER_MODE = 0o600`.
+- **Mandatory `finally:` teardown:** Always close media tracks and streaming sessions inside a `finally:` block rather than relying on `detach()` or `track.enabled = false`, which leaves zombie streams billing upstream.
+
+## 4. ChaosTerminal server-mediated Live WS voice companion
+
+In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` and `chaos-server/.../LiveCompanionSessionBridge.java` enforce the zero-AAR companion contract (originally frozen at `versionCode = 27` during `#144`, now shipping on `v4.3.4` / `versionCode = 30`):
+
+- **Bounded frame budget:** `MAX_FRAME_BYTES = 48 * 1024` (`48 KiB`) rejects oversized audio/image frames before transmission.
+- **Zero-data-retention (ZDR) resumption guard:** `mayPersistResumption(boolean zdrMode)` returns `false` whenever `zdrMode` is enabled so session resumption tokens are never persisted under ZDR.
+- **Surface-specific `thinking_level` normalization:** Emits lowercase (`minimal`/`low`/`medium`/`high`) on `LiveInteractions` and uppercase on `BidiGenerateContent`.
+- **PCM prefix hygiene:** `stripLeadingZeroPcm()` removes up to `MAX_ZERO_PCM_PREFIX = 4` dead-silence preamble frames while sending `KEEPALIVE_INTERVAL_MS = 250` ms keepalives (`audio/pcm;rate=16000`).
+
+## 5. SHAFT deterministic failure triage and 7-class error scrubbing
+
+- **Zero-token deterministic trust scoring (`AutomatestHQ/shaft`, `shaft-doctor`):** `DeterministicTrustScorer` ranks root causes in a clamped `5..95` band from rule confidence (`HIGH = 75`, `MEDIUM = 55`, `LOW = 35`), cited evidence bonuses (`+5` per item, capped at `+15`), precedence position, and disjoint contradiction penalties (`-10` per contradiction) with zero LLM tokens or network calls.
+- **Layered gateway triage (`GatewayTriageTable`):** Classifies HTTP/MCP gateway failures deterministically into `TLS_SPKI_MISMATCH`, `DPOP_JTI_REPLAY`, `TOOL_TIMEOUT_120S`, `AUTH_BEARER_OR_DPOP`, `POLICY_OR_ALLOWLIST_DENIED`, and `RATE_LIMITED`. Remaining consolidated `AutomatestHQ/shaft#8571` items stay tracked/open on `AutomatestHQ/shaft`.
+- **7-class error scrubber (`AutomatestHQ/chaos-engine`, `harness/runtime/error_scrubber.py`):** `scrub_sensitive_error()` collapses HTML error pages to a 240-char summary and redacts authorization/cookie/API-key headers, `AIza*` keys, `AQ.*` session tokens, `ya29.*` OAuth tokens, `Bearer`/`Basic` credentials, secret query parameters, and RFC 1918 / `.internal` hostnames before any error reaches an agent prompt.
+
+## Related
+
+- [AI host configurations and thin pointers](/chaos/agents/host-configs)
+- [Prompt, hook, and tool surface reference](/chaos/reference/prompt-and-tool-surface)
+- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [SHAFT Doctor failure triage guide](/shaft/agentic/doctor)
+
+---
+
+# Event-sourced agent state, stuck-loop breakers, and session ownership isolation
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/event-sourced-agents-and-stuck-detection
+Markdown: https://docs.automatest.org/md/chaos/guides/event-sourced-agents-and-stuck-detection.md
+
+The `[OHS-*]` architecture pairs append-only execution logs with a deterministic five-pattern stuck-loop breaker and immutable sandbox-session ownership pins across **ChaosEngine**, **ChaosHub**, **ChaosControl**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ohs-event-sourced-stuck-breakers-light.svg"
+    alt="Event-Sourced Agent State and 5-Pattern Stuck-Loop Breakers Architecture (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/ohs-event-sourced-stuck-breakers-dark.svg"
+    alt="Event-Sourced Agent State and 5-Pattern Stuck-Loop Breakers Architecture (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Five deterministic stuck-loop signatures
+
+In `AutomatestHQ/chaos-engine`, `scripts/orchestration/stuck_loop_detector.py` evaluates trailing `EventRecord` entries against five cycle signatures using losslessly serialized `StuckThresholds` (`to_json` / `from_json`, preventing silent threshold loss across API boundaries as seen in `#6242`):
+
+| Pattern | Default threshold | Trigger condition |
+| :--- | :---: | :--- |
+| Identical action-observation repeat | `identical_repeat_limit = 3` | Same action and `observation_hash` repeated consecutively with zero state delta |
+| Repeating error streak | `error_streak_limit = 3` | Same `error_class` repeated consecutively without a productive intermediate step |
+| Assistant monologue | `monologue_limit = 3` | Consecutive assistant messages with `tool_calls == 0` |
+| `A-B-A-B` ping-pong cycle | `ping_pong_cycles = 2` | Alternating two-action oscillation across four trailing events |
+| Condensation stall | `condensation_stall_limit = 2` | Repeated context compaction events with zero productive work between them (`#6105`/`#6215`) |
+
+### Monotonic edit-test progress exemption
+
+Legitimate debugging loops edit code and re-run tests several times in a row. When `exempt_monotonic_edit_test` is `true`, `_is_edit_test_progress` checks that `diff_hash` values advance and `failing_assertions` drop monotonically across the window, exempting genuine convergence from false-positive loop halts. Before issuing a hard halt, the breaker permits at most `max_recovery_nudges = 1` diagnostic pivot.
+
+```python
+from scripts.orchestration.stuck_loop_detector import EventRecord, StuckThresholds
+
+thresholds = StuckThresholds.from_json(StuckThresholds().to_json())
+window = [
+    EventRecord(kind="tool", action="edit", diff_hash="d1", failing_assertions=4, tool_calls=1),
+    EventRecord(kind="tool", action="test", diff_hash="d2", failing_assertions=1, tool_calls=1),
+]
+print(thresholds.to_dict(), len(window))
+```
+
+## 2. PG16 FIFO resource leases and WORM loop alerts
+
+In `MohabMohie/chaos-hub`, event-sourced concurrency and telemetry are backed by PostgreSQL 16 tables with zero pickle state:
+
+- **`resource_fifo_leases` (migration `018`):** `POST /api/v1/locks/fifo` acquires named resource locks in strict lexicographic order (up to `MAX_FIFO_RESOURCES = 64`) to prevent deadlocks across parallel subagents.
+- **`loop_breaker_alerts` (migration `019`):** Persists stuck-loop and token-burn verdicts behind a PostgreSQL `forbid_loop_breaker_alerts_mutation` trigger so alert history remains append-only (WORM).
+- **Per-workflow `stuck_thresholds`:** Stored inside `durable_workflow_status` (`durable_workflow.v1.json`) so custom thresholds survive worker restarts and API round-trips.
+
+## 3. Sandbox-session ownership firewall (`GHSA-f55r-3mcp-7vvh`)
+
+:::danger Never downgrade a sandbox-owned session onto the outer host
+Resuming a session that was created inside a sandbox directly on the outer host breaks isolation (`GHSA-f55r-3mcp-7vvh`), and routing new gateway sessions around the sandbox creates an immediate host-escape path (`GHSA-h7m4-392w-vpjj`). Similarly, binding an agent server to `0.0.0.0` without mandatory session credentials exposes unauthenticated root RCE (`CVE-2026-112346`).
+:::
+
+In `AutomatestHQ/chaos-control`, `desktop-agent/session_resurrection.py` pins every session record in SQLite (`sessions`) with an immutable isolation tier and an HMAC integrity tag (`tier_mac`):
+
+| Tier | Rank | Resume rule |
+| :--- | :---: | :--- |
+| `host` | `0` | May be upgraded to `sandbox` or `kernel_sandbox`; never used to resume a sandbox-owned session |
+| `sandbox` | `1` | Default tier (`DEFAULT_ISOLATION_TIER`); blocks downgrade to `host` |
+| `kernel_sandbox` | `2` | Strongest tier; blocks downgrade to `sandbox` or `host` |
+
+Any attempt to tamper with `isolation_tier` in SQLite fails `tier_mac` verification before process resurrection, and `ChaosTerminal` displays live state via `CompanionHudAlerts.PILL_STUCK` and `PILL_TIER`.
+
+## 4. SHAFT MCP oscillation guard and advisory ATR taint tagging
+
+In `AutomatestHQ/shaft` (`shaft-mcp`, shipped via PR `#8602`; consolidated `AutomatestHQ/shaft#8571` tracks remaining Wave SH-W7 items), two pure-Java 25 guards protect browser and API automation loops with `+0` Maven runtime dependencies:
+
+- **`McpSessionStuckDetector`:** Maintains a 12-slot `ArrayDeque` ring buffer of `StepSignature(tool, argsHash, axDigest)`. Detects 3x identical dead-clicks and `A-B-A-B` redirect oscillation while allowing monotonic pagination where `axDigest` changes.
+- **`ObservationTaintTagger`:** Marks external observations `untrustedSource = true` and records deterministic advisory matches (`ATR_IGNORE_INSTRUCTIONS`, `ATR_SYSTEM_OVERRIDE`, `ATR_EXFIL_CMD`) without ever replacing deterministic policy gates.
+
+```java
+McpSessionStuckDetector detector = new McpSessionStuckDetector();
+var step = new McpSessionStuckDetector.StepSignature("browser_click", "h1", "ax_001");
+boolean stuck = detector.recordAndCheckStuck(step)
+    || detector.recordAndCheckStuck(step)
+    || detector.recordAndCheckStuck(step); // true on 3rd identical dead-click
+```
+
+## 5. Firewalled upstream patterns
+
+ChaosEngine's `CE-SC12` supply-chain linter (`SC12-HOSTED-TRACE`) rejects hosted SaaS cloud condensers (`app.all-hands.dev`) and external OTLP trace exporters (`LMNR_PROJECT_API_KEY`). All event logs, loop-breaker alerts, and session indices stay local or inside tenant-controlled PG16.
+
+## Related
+
+- [PG16 JSONB durable agent workflows and typed state graphs](/chaos/guides/postgres-durable-agent-workflows)
+- [Multi-agent gateway security and mobile leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+- [Desktop control architecture and safety invariants](/chaos/reference/desktop-architecture-and-safety)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
 # Live desktop and voice setup runbooks
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/live-desktop-runbooks
@@ -1294,6 +1602,109 @@ ChaosEngine `harness/runtime/bench_gate.py` enforces a `4,740 MiB` VRAM ceiling,
 
 ---
 
+# Multi-agent state lineage, replay fixtures, and Stack-1 SPDX/CVE firewall
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/multi-agent-state-lineage
+Markdown: https://docs.automatest.org/md/chaos/guides/multi-agent-state-lineage.md
+
+The `[MAO-*]` architecture brings deterministic state-slice lineage, prompt-prefix cache stability, lossless tool-output spilling, and tag-subscribed SOP routing to **ChaosEngine**, **ChaosHub**, and **SHAFT**, backed by a five-repository clean-room SPDX and CVE firewall (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/mao-state-lineage-replay-light.svg"
+    alt="Multi-Agent State Lineage, Replay Fixtures and Stack-1 Firewall Architecture (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/mao-state-lineage-replay-dark.svg"
+    alt="Multi-Agent State Lineage, Replay Fixtures and Stack-1 Firewall Architecture (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Stack-1 clean-room disposition and SPDX/CVE firewall
+
+Five multi-agent orchestration repositories were audited statically in clean-room mode before selecting the patterns adopted into Automatest:
+
+| Studied upstream pin | License | Verdict | Adopted pattern / rejected trap |
+| :--- | :--- | :--- | :--- |
+| `apache/burr` (`v0.43.0-incubating @ ab3a8f24f21d`) | `Apache-2.0` | Adopted patterns | Explicit `reads`/`writes` state slices, `fork_seq_no` lineage, state diffs, and `2,000`-char preview cap; unauthenticated loopback `/mcp` rejected |
+| `Eigenwise/atomic-agents` (`v2.16.3 @ 5aaa1f0c0efb`) | `MIT` | Adopted patterns | Static-vs-dynamic prompt-prefix split and `v2.16.1` symmetric trace redaction; `litellm`/`instructor`/`textual` dependencies rejected |
+| `camel-ai/camel` (`v0.2.90 @ 7e3ff3b41f71`) | `Apache-2.0` | Adopted patterns + firewall | Subtask failure-recovery metadata and lossless spill (`#3376`); unapproved `CodeExecutionToolkit`/`SubprocessInterpreter` RCE (`CVE-2026-51857`) blocked |
+| `FoundationAgents/MetaGPT` (`v0.8.1 @ 11cdf466d042`) | `MIT` | Adopted patterns + firewall | Tag-subscribed typed SOP artifact routing; `Terminal.run_command` injection (`CVE-2026-5972`) and unpatched `eval()` injection (`CVE-2026-6110`) blocked |
+| `metauto-ai/GPTSwarm` (`v0.1.0 @ c23a827f561c`) | `MIT` | **100% Rejected** | `numpy 1.x` bit-rot and stochastic RL `EdgeOptimizer` runtime graph mutation violate deterministic `MAX_APPROVALS = 1` execution |
+
+## 2. Explicit `reads`/`writes` lineage and PG16 fork/diff replay
+
+In `MohabMohie/chaos-hub` (`migrations/018_durable_workflows_locks_and_lineage.sql` and `chaoshub/api/batch_b.py`), every durable workflow step records its declared `reads`, `writes`, and `state_snapshot` in `durable_operation_outputs`. Operators inspect state evolution and fork deterministic replays from any sequence point:
+
+- **`GET /api/v1/workflows/{workflow_uuid}/diff`:** Computes RFC 6902 state diffs across step sequences with a hard `MAX_PREVIEW_CHARS = 2000` preview cap (`chaoshub/services/batch_b_w6.py`).
+- **`POST /api/v1/workflows/{workflow_uuid}/fork`:** Creates a child workflow linked via `parent_workflow_uuid` and `fork_seq_no` so regression fixtures replay from an exact historical checkpoint without mutating parent history.
+- **`POST /api/v1/sop/artifacts` & `GET /api/v1/sop/artifacts`:** Routes typed SOP artifacts by subscribed tag in `sop_tag_artifacts`, replacing chatty `O(N^2)` multi-agent broadcasts.
+
+```bash
+# Inspect state diffs for a workflow run and fork a deterministic replay at seq_no=4
+curl -sS "https://chaoshub.example.internal/api/v1/workflows/0194b8c0-7a1d-7f2a-9c41-2d8e4b6a1f00/diff?from_seq=1&to_seq=4" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}"
+
+curl -sS -X POST "https://chaoshub.example.internal/api/v1/workflows/0194b8c0-7a1d-7f2a-9c41-2d8e4b6a1f00/fork" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"fork_seq_no": 4, "workflow_name": "pr-verification-replay"}'
+```
+
+In `AutomatestHQ/shaft`, browser contract and HAR replay are shipped via `BrowserContractReplay` and `HarReplayRules`. Deterministic step-diff replay fixture export (tracked in `AutomatestHQ/shaft#8580` alongside remaining open items in `AutomatestHQ/shaft#8571`) is not yet shipped as a Java API on `shaft` `main` and runs server-side through the ChaosHub JSON diff and fork endpoints above.
+
+## 3. Static-vs-dynamic prompt-prefix caching and lossless tool spill
+
+Two `AutomatestHQ/chaos-engine` orchestration modules prevent cache thrashing and lossy truncation:
+
+- **Static-vs-dynamic prompt splitting (`scripts/orchestration/prompt_prefix_builder.py`):**
+  - `build()` concatenates static sections and alphabetically sorted `canonical_tools_json(tools)` before appending `## dynamic`, returning a stable `prefix_sha256`.
+  - `lint_prefix_determinism()` flags volatile ISO timestamps, UUIDs, `/tmp/` paths, `pid=` counters, and unsigned thought blocks that bust prompt caches.
+  - `lint_cache_breakpoints()` enforces at most `4` `cache_control` breakpoints, a `20`-block lookback window, per-family token floors (`haiku: 4096`, `gemini: 2048`, `sonnet`/`opus`/`gpt: 1024`), and `5m` vs `1h` TTL selection.
+  - `evaluate_warm_prefix_switch()` applies the break-even theorem before switching a warm loop to a cheaper model.
+- **Lossless tool-output spill (`scripts/orchestration/tool_output_spill.py`):**
+  - Keeps the trailing `WINDOW_M = 10` turns byte-immutable for cache hits, spilling outputs over `LIMIT = 2000` characters to private SHA-256 files (`0600`) with a 160-char preview (`PREVIEW = 160`) and head/tail pointers.
+  - `rehydrate_spill(spill_dir, digest, start_line, max_lines)` slices spilled outputs back on demand under strict 64-hex and symlink containment checks, avoiding the lossy truncation regression documented in `camel #3376`.
+
+```python
+from pathlib import Path
+from scripts.orchestration.prompt_prefix_builder import Section, build
+from scripts.orchestration.tool_output_spill import rehydrate_spill
+
+assembled = build(
+    [Section("policy", "Enforce MAX_APPROVALS = 1 and strict JSON state.")],
+    dynamic_context="Current task: verify workflow diff endpoint",
+)
+print(assembled["prefix_sha256"])
+```
+
+## 4. Symmetric trace redaction and RCE firewalls
+
+:::warning Symmetric redaction on failed tool calls
+When `hide_inputs=True` and `hide_outputs=False`, returning an exception trace from a failed tool call can echo hidden input arguments back into logs (`atomic-agents v2.16.1`). Run `scripts/security/trace_redactor.py` symmetrically across both success and exception paths.
+:::
+
+`scripts/security/ce_sc12_supply_chain_lint.py` scans Python orchestration code via AST checks (`_eval_exec_model`) so `eval()` / `exec()` code injection (`CVE-2026-6110`) and unapproved subprocess execution bridges (`CVE-2026-51857`, `CVE-2026-5972`) fail CI before merge.
+
+## Related
+
+- [PG16 JSONB durable agent workflows and typed state graphs](/chaos/guides/postgres-durable-agent-workflows)
+- [Agent memory architecture, bounded MemFS, and zero-pickle GEPA](/chaos/guides/agent-memory-and-prompt-compilation)
+- [Event-sourced agent state and 5-pattern stuck-loop breakers](/chaos/guides/event-sourced-agents-and-stuck-detection)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
 # Offline zero-VRAM push-to-talk voice guide
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/offline-zero-vram-voice-ptt
@@ -1350,6 +1761,129 @@ python3 .chaos-engine/tool.py bench --help
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
 - [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
 - [Security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
+# PG16 JSONB durable agent workflows and typed state graphs
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/postgres-durable-agent-workflows
+Markdown: https://docs.automatest.org/md/chaos/guides/postgres-durable-agent-workflows.md
+
+The `[DBP-*]` architecture replaces external workflow servers and unsafe Python pickle serializers with a daemonless PostgreSQL 16 strict-`JSONB` step journal in **ChaosHub** (`migrations/018_durable_workflows_locks_and_lineage.sql`), paired with typed finite-state transitions and monotonic quota enforcement across **ChaosEngine**, **ChaosControl**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/dbp-postgres-durable-workflows-light.svg"
+    alt="PG16 Strict-JSONB Durable Agent Workflows and Typed State Graph Architecture (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/dbp-postgres-durable-workflows-dark.svg"
+    alt="PG16 Strict-JSONB Durable Agent Workflows and Typed State Graph Architecture (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+:::danger Zero-pickle serialization law (`CWE-502`)
+ChaosHub forbids Python `pickle`, `dill`, `cloudpickle`, and `DefaultSerializer` (`py_pickle`) across all workflow checkpoints and queue payloads. Every durable record enforces `serialization: "jsonb_v1"` in `chaoshub/schemas/durable_workflow.v1.json`, and `scripts/security/ce_sc12_supply_chain_lint.py` (`SC12-PICKLE`, `SC12-CONDUCTOR-KEY`, `SC12-LOGFIRE`) fails CI if pickle loaders or external SaaS hooks appear.
+:::
+
+## 1. PG16 JSONB journal vs external workflow servers
+
+Running durable agent workflows inside PostgreSQL 16 removes separate Temporal, Redis, and Kafka clusters while keeping transactional step checkpoints alongside tenant Row-Level Security (`org_id`).
+
+| Design dimension | PG16 strict-JSONB (`ChaosHub` migration `018`) | External workflow server / `py_pickle` default |
+| :--- | :--- | :--- |
+| Serialization contract | Strict `JSONB` (`jsonb_v1`, `allow_nan=False`), `0` binary pickle | Default `py_pickle` deserialization (`CWE-502` RCE surface) |
+| Parallel `gather` replay | Keyed by `(seq_no, branch_key)` in `durable_operation_outputs` | Positional step counters loop on non-deterministic `asyncio.gather` completion (`#688`) |
+| Workflow identity | Explicit 36-char UUID required (`workflow_uuid`) | Empty `workflow_uuid` ghost-forks duplicate runs on recovery (`#759`) |
+| Queue claiming under rate caps | `durable_queues` disables `FOR UPDATE SKIP LOCKED` when global rate/concurrency caps apply | Blind `SKIP LOCKED` oversubscribes global rate ceilings |
+| Control plane footprint | Single PG16 store with existing `app.org_id` isolation | Separate workflow server, SaaS conductor (`conductor_key`), and global OTel monkey-patching |
+
+## 2. Live PG16 schema and FastAPI workflow endpoints
+
+Migration `018_durable_workflows_locks_and_lineage.sql` in `MohabMohie/chaos-hub` creates `durable_workflow_status`, `durable_operation_outputs`, `durable_queues`, `resource_fifo_leases`, `zdr_interaction_bridges`, and `sop_tag_artifacts`. The `chaoshub/api/batch_b.py` router exposes strict-JSONB workflow and queue endpoints:
+
+```bash
+# 1. Start a durable workflow with an explicit 36-char UUID (prevents #759 ghost-forking)
+curl -sS -X POST "https://chaoshub.example.internal/api/v1/workflows" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "workflow_uuid": "0194b8c0-7a1d-7f2a-9c41-2d8e4b6a1f00",
+    "workflow_name": "pr-verification-graph",
+    "serialization": "jsonb_v1",
+    "isolation_tier": "sandboxed",
+    "input": {"repo": "AutomatestHQ/shaft", "pr": 8602}
+  }'
+
+# 2. Record a branch-keyed parallel step output (deterministic across gather order)
+curl -sS -X POST "https://chaoshub.example.internal/api/v1/workflows/0194b8c0-7a1d-7f2a-9c41-2d8e4b6a1f00/steps" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "seq_no": 2,
+    "branch_key": "spotbugs-shard-1",
+    "action_name": "run_static_gate",
+    "reads": ["repo", "pr"],
+    "writes": {"spotbugs_clean": true}
+  }'
+
+# 3. Claim queued work with rate-cap-aware locking and move terminal faults to DEAD_LETTER
+curl -sS -X POST "https://chaoshub.example.internal/api/v1/workflows/queues/ci-verify/claim" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"worker_id": "worker-01", "global_rate_cap": 4}'
+```
+
+When a scheduled or queued job fails deserialization or exhausts retries, `POST /api/v1/workflows/queues/tasks/{task_id}/fail` parks that single item in `DEAD_LETTER` without halting the global scheduler (`#930`/`#931`).
+
+## 3. Typed state graphs and monotonic child UsageLimits
+
+In `AutomatestHQ/chaos-engine`, `scripts/orchestration/typed_state_graph.py` and `scripts/orchestration/usage_budget_ledger.py` enforce explicit graph transitions and hierarchical quotas:
+
+- **`TypedStateGraph` (`BaseNode.allowed_next`):** Every node declares its legal outgoing target types (`allowed_next`). Returning an undeclared node raises `InvalidTransitionError`, and exceeding `max_steps` raises `MaxStepsExceededError`.
+- **Strict JSON state validation (`validate_json_state`):** Rejects `NaN`, `Infinity`, booleans masquerading as integers, missing required keys, and unexpected fields when `additionalProperties` is `false`.
+- **Child-propagated `UsageLimits` (`UsageBudgetLedger`):** Clamps child subagent limits (`request_limit`, `tool_calls_limit`, `total_tokens_limit`, `cost_limit`, `unmeasured_requests_limit`) to the parent's remaining budget so delegated workers cannot escape quota ceilings (`#17485`).
+- **Preserved partial responses (`UsageExceededError`):** Retains `partial_records` when a step crosses a limit so operators never lose diagnostic output (`#11480`).
+
+```python
+from scripts.orchestration.usage_budget_ledger import UsageBudgetLedger, UsageLimits
+
+parent = UsageBudgetLedger(
+    limits=UsageLimits(request_limit=20, tool_calls_limit=40, total_tokens_limit=120_000),
+    agent_id="orchestrator",
+)
+# Remaining budget clamps any child subagent ledger monotonically
+print(parent.remaining())
+```
+
+## 4. Cross-repo CVE defenses and operator HUD
+
+Clean-room defenses studied from `pydantic-ai` advisories and `dbos-transact-py` failure modes span all four sibling runtimes:
+
+| Component | Shipped / tracked module | Defense enforced |
+| :--- | :--- | :--- |
+| **ChaosEngine** | `scripts/security/ce_sc12_supply_chain_lint.py` (live) | Blocks `pickle.load`/`DefaultSerializer` (`CWE-502`), `conductor_key`, and `logfire.configure` |
+| **ChaosControl** | `core/linear_jwt_scrubber.py` (live) | `scrub_jwts_linear` redacts JWTs in `O(N)` time, closing quadratic ReDoS (`GHSA-5m5q-5qj4-gx9h`) |
+| **ChaosControl** | `relay-server/ssrf_and_oauth_guard.py` & `core/lease_verifier.py` (live) | Rejects IPv6 `%zone_id` metadata SSRF (`CVE-2026-107289`) and validates leases before deferral |
+| **SHAFT** | `ComposableMcpToolset` & `BoundedStreamReader` (shipped via PR `#8602`; consolidated `AutomatestHQ/shaft#8571` remains tracked/open) | Pure-Java 25 filtered/prefixed MCP toolsets, hard-byte HTTP cap ignoring forged `Content-Length` (`CVE-2026-107294`), and scrubbed exception spans (`CVE-2026-107291`) |
+| **ChaosTerminal** | `CompanionHudAlerts` (`PILL_DLQ`, `PILL_QUOTA`, `PILL_ACP_QUOTA`, live) | Zero-SIGWINCH dead-letter and quota burn-rate HUD pills |
+
+## Related
+
+- [Event-sourced agent state and 5-pattern stuck-loop breakers](/chaos/guides/event-sourced-agents-and-stuck-detection)
+- [Multi-agent state lineage and replay fixtures](/chaos/guides/multi-agent-state-lineage)
+- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
 
 ---
 
