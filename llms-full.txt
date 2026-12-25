@@ -211,12 +211,15 @@ Two distinct products share the **OpenBot** name. ChaosEngine ships separate, un
   - Handles ACP `opencode/compaction` `completed` events by emitting a re-anchor capsule and rotated `CE-EPOCH-<8hex>` nonce.
   - Restores trusted-workspace `.muse/hooks.json` when restricted mode passes `-c hooks={}`.
 
-### CopilotKit OpenBot `v1.2.22`
+### CopilotKit OpenBot (`--export-copilotkit-openbot`, `harness/runtime/cob_openbot.py`)
 
-Export the policy bundle with `--export-copilotkit-openbot`:
+Export the policy and tenant bundle with `--export-copilotkit-openbot` (`cob_openbot.export_tenant`):
 
-- **`chaos-entry-gate.cedar`**: Fail-closed Cedar policy blocking tool execution until session bootstrap completes.
-- **`bootstrap-skill.json`**: Entry skill record marked exempt from `evict_aged()` so long sessions do not lose the ChaosEngine entry contract.
+- **`skills.yaml`**: Declares `pure_narrowing: true` so per-skill `skill_tools` can only narrow an active catalog (`narrow_tools` intersects allowed tools when `len(catalog) > 12`, emitting `mcp.tools_narrowed`; never expands tool privilege).
+- **`agents.yaml`**: Binds `protocol: "1.0"` over `agui_stream` without proprietary `CopilotKit Intelligence` and explicitly lists `reject: [channels.allowed_groups]`.
+- **`chaos-entry-gate.cedar`**: Fail-closed Cedar policy blocking mutating tool execution until `context.chaos_session_acked` is true.
+- **`bootstrap-skill.json`**: Entry skill record (`pinned: true`, `tool.py entry --full`) marked exempt from `evict_aged()` (`AGED_TOOL_TOKENS = 150000`) so long sessions retain the ChaosEngine entry contract.
+- **Unattended & handoff caps**: `cob_openbot.py` enforces `HANDOFF_MAX_DEPTH = 3`, `HANDOFF_MAX_PER_RUN = 8`, `UNATTENDED_STEP_CAP = 100`, `RUNS_PER_HOUR = 30`, `RUNS_PER_DAY = 720`, and emits degraded-startup `chaos.parts-not-loaded` events via `parts_not_loaded()`.
 
 ## Aider (`aider`)
 
@@ -245,6 +248,8 @@ The host-exclusive `.aider.conf.yml` adapter pins ChaosEngine into Aider's read-
 
 ## Related
 
+- [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](/chaos/guides/opencode-v2-acp-and-hardening)
+- [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](/chaos/guides/codex-gemini-cli-and-ci-triage)
 - [Single-page AI agent contract](/chaos/agents/)
 - [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
@@ -282,9 +287,15 @@ description: Verify release checklist and changelog links before tagging.
 python3 .chaos-engine/tool.py supply-chain provenance --name team-release-checks --origin internal --trust team-reviewed
 ```
 
+## Pure-narrowing `skills.yaml` export and SHA-256 spoke catalogs
+
+- **CopilotKit OpenBot tenant export (`harness/runtime/cob_openbot.py`):** `export_tenant(out_dir, skills)` writes `skills.yaml` with `pure_narrowing: true` and per-skill `skill_tools` intersections alongside `agents.yaml`, `chaos-entry-gate.cedar`, and `bootstrap-skill.json`. A skill's `skill_tools` list only narrows the base tool catalog and never adds ungranted capabilities.
+- **Federated spoke skill index (`harness/runtime/skill_federation.py`):** `write_index(skills_dir, dest)` computes a 64-hex SHA-256 digest of each skill's `SKILL.md` bytes plus an aggregate `index_sha256`. Sync spoke catalogs into **ChaosHub** via `POST /api/v1/registry/spoke-index` (`spoke_skill_catalogs`, PG16 migration `014_skill_recipe_registries_actcache_and_access_audit.sql`).
+
 ## Related
 
 - [Host configuration details](/chaos/agents/host-configs)
+- [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](/chaos/guides/local-models-and-subrecipes)
 - [Skills catalog](/chaos/reference/skills-catalog)
 - [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope)
 
@@ -1159,6 +1170,15 @@ sequenceDiagram
   Core->>DB: "Atomic terminal INSERT session_receipts (parent_run_id, sha256)"
 ```
 
+## Degraded startup, reach-scoped approvals, and media anti-exfiltration
+
+Four cross-repo controls harden AG-UI 1.0 sessions across **ChaosEngine**, **ChaosControl**, **ChaosHub**, and **ChaosTerminal**:
+
+- **Degraded-startup diagnostic (`chaos.parts-not-loaded`):** When optional skills, MCP servers, or hooks fail to initialize, `chaos-engine/harness/runtime/cob_openbot.py` (`parts_not_loaded()`) emits a `CUSTOM` event named `chaos.parts-not-loaded` carrying printable-ASCII `part`, `reason`, and bounded `name` (`<= 80` chars). ChaosHub validates the envelope through `validate_parts_not_loaded_event()` in `chaoshub/services/batch_a_governance.py` so operators see an explicit degraded-startup banner instead of silent partial enforcement.
+- **Reach-scoped approval decisions & unswallowable holds (`AguiInterruptBridge`):** In `AutomatestHQ/chaos-control`, `core/agui_bridge.py` publishes `ALLOWED_DECISIONS = ("this_action", "this_campaign", "this_node", "none", "handled")` (`allow_once` -> `this_action`, `allow_campaign` -> `this_campaign`, `deny` -> `none`, `"I did it myself"` -> `handled`) while keeping `MAX_APPROVALS = 1`. Pending approval holds raise `ApprovalHeldError(BaseException)` so generic `except Exception:` tool wrappers cannot swallow an interrupt. In `AutomatestHQ/chaos-terminal`, `AguiInterruptEnvelope.ApprovalReach` renders `"this_conversation"` as `"Allow for this session"`.
+- **Two-plane structural + content action policy (`chaos-control/core/risk_gate.py`):** Plane 1 (`evaluate_action_policy`) enforces fail-closed Cedar semantics (`forbid` beats `permit`; empty policy sets return `EMPTY_POLICY`). Plane 2 (`scan_content_arguments` + `reject_caller_storage_overrides`) scans tool argument payloads for leaked credentials (`Authorization: Bearer ...`) and rejects caller-supplied `storage_path` overrides before execution.
+- **Click-to-Load external media anti-exfiltration:** External Markdown images and remote media links are never auto-fetched (`img-src 'self' data:` CSP on docs/UI surfaces, `sanitize_markdown_xss()` stripping dangerous URL schemes and raw HTML in ChaosHub shares, and `TerminalHyperlinkSupport.mayPrefetch()` returning `false` in ChaosTerminal so tracking pixels cannot leak operator IPs).
+
 ## Security checks summary
 
 - Replay nonces expire after `300 s` and fail closed with `RUN_ERROR` (`code: "interrupt_expired"`).
@@ -1289,6 +1309,17 @@ A compact status legend appears directly beneath the sessions filter bar:
 | **Emerald (`✓ Done`)** | Done | Task completed (`✓ Done · new` until viewed). |
 | **Muted Slate (`○ Idle` / `○ Exited`)** | Idle / Exited | Shell prompt idle or process exited. |
 
+### External Bubble Tea v2 and Crush CLI mobile ergonomics (`FSL-1.1-MIT` boundary)
+
+ChaosTerminal interoperates cleanly with user-installed Bubble Tea v2 terminal UIs (including external `Crush` CLI and `OpenCode`) without bundling or copying third-party source code:
+
+- **1-tap `Select` SGR mouse-capture bypass (`TerminalKeyDockController.java`):** When a TUI enables SGR mouse capture (`mouseCaptureActive() == true`), ChaosTerminal reveals a `Select` chip so mobile touch drags copy terminal text instead of forwarding mouse wheel/click escape sequences to the TUI.
+- **Verified `OSC 52` clipboard sync (`Osc52ClipboardArbiter.java`):** Accepts direct and `tmux` DCS-wrapped `OSC 52` clipboard writes with `500 ms` SHA-256 deduplication (`DEDUPE_WINDOW_NANOS`) while denying `OSC 52 ; c ; ?` clipboard reads.
+- **Portrait narrow-column layout & Crush agent detection:** `TerminalAgentStateDetector` recognizes `AgentKind.CRUSH` (`"crush"`), and portrait phone viewports (`< 100` columns) pair naturally with unified diff views rather than split side-by-side panes.
+- **Clean-room `FSL-1.1-MIT` firewall:** `Crush` is supported strictly as an external user-installed CLI running inside a PTY session—never vendored, embedded, or redistributed in Automatest artifacts.
+
+For `DECSET 2026/2027`, C0-sanitized `OSC 133` shell hooks, stacked panes, and escape-sequence defenses, see [ChaosTerminal VT fidelity, OSC 133 shell hooks, and escape security](/chaos/guides/chaosterminal-vt-and-escape-security).
+
 ## Available vs. planned roadmap
 
 | Capability | Status | Tracking issue or doc |
@@ -1308,6 +1339,235 @@ A compact status legend appears directly beneath the sessions filter bar:
 - [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
 - [ChaosCut operator guide](/chaos/guides/chaoscut)
 - [Install quickstart](/chaos/install/quickstart)
+
+---
+
+# ChaosTerminal VT fidelity, OSC 133 shell hooks, and escape security
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/chaosterminal-vt-and-escape-security
+Markdown: https://docs.automatest.org/md/chaos/guides/chaosterminal-vt-and-escape-security.md
+
+The `[GZL-*]` terminal engine in `AutomatestHQ/chaos-terminal` (`v4.3.4`, `protocol-core` + `chaos-server` + zero-AAR Android APK) combines tear-free `DECSET 2026/2027` rendering, `OSC 133` semantic command-output copy, stacked agent panes, read-only mobile/desktop co-viewing, and fail-closed VT escape defenses (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/gzl-chaosterm-vt-security-light.svg"
+    alt="ChaosTerminal VT Core DECSET 2026/2027, OSC 133 Copy, Stacked Panes, and Escape Security (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/gzl-chaosterm-vt-security-dark.svg"
+    alt="ChaosTerminal VT Core DECSET 2026/2027, OSC 133 Copy, Stacked Panes, and Escape Security (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. `DECSET 2026`, `DECSET 2027`, and `OSC 133` in `AnsiTerminalBuffer`
+
+`protocol-core/src/main/java/io/shafthq/chaosterm/core/AnsiTerminalBuffer.java` implements deterministic byte-by-byte VT state handling (`feedBytes` matches bulk `appendAnsi` byte-for-byte):
+
+- **`DECSET 2026` synchronized output (`1s` safety valve):** `\e[?2026h` freezes frame publication so full-screen Bubble Tea v2 and agent TUI redraws never tear mid-frame. If a misbehaving program forgets `\e[?2026l`, `expirePendingFreezeIfDue()` force-flushes after `SYNC_OUTPUT_TIMEOUT_NANOS` (`1` second).
+- **`DECSET 2027` grapheme clustering (Arabic + emoji width alignment):** Enabled by default (`graphemeClusteringMode() == true`), survives full terminal reset (`RIS`, `\ec`), and advertises support over `DECRQM` (`\e[?2026$p` and `\e[?2027$p`) so mixed Arabic Harakat, ZWJ emoji, and TUI box borders stay column-aligned.
+- **`OSC 133` semantic prompt/output markers (`133;A/C/D`):**
+  - `133;A` marks prompt start so resize reflow clears only the active prompt line without corrupting scrollback history.
+  - `133;C` and `133;D;<exit>` bracket command output, powering 1-tap `TerminalCopyFormatter.copyLastCommandOutput(buf)` and capturing `lastCommandExitCode()` (ignoring unpaired trailing `133;D`).
+  - Exiting a child command (`133;D`) pops leaked Kitty keyboard flags (`kittyKeyboardFlags()`) and mouse tracking modes (`mouseTrackingMode()`) back to the parent shell state.
+- **Remote SSH `terminfo` fallback:** In `AutomatestHQ/chaos-engine`, `harness/runtime/proc_utils.py` (`term_fallback("xterm-ghostty", terminfo_ok=False)`) falls back cleanly to `xterm-256color` when a remote SSH host lacks `xterm-ghostty` terminfo entries.
+
+## 2. C0-safe `OSC 133` shell integration snippets (`GHSA-2r63-vmw6-3m3c`)
+
+:::warning Never emit unsanitized `$PWD` into `OSC 7` or `OSC 2`
+A cloned directory whose name contains raw `ESC` (`\x1b`) or `BEL` (`\x07`) bytes can break out of an `OSC 7`/`OSC 2` sequence and inject arbitrary escape commands (`GHSA-2r63-vmw6-3m3c`). Always strip C0 control bytes (`0x00–0x1F`, `0x7F`) before printing prompt hooks, and use `print -r` in `zsh`.
+:::
+
+```bash
+# Bash (~/.bashrc): C0-sanitized OSC 133 + OSC 7 prompt hooks
+__ct_osc133_prompt() {
+  local ec=$?
+  local clean_pwd
+  clean_pwd=$(printf '%s' "$PWD" | tr -d '\000-\037\177')
+  printf '\033]133;D;%d\007\033]7;file://%s%s\007\033]133;A\007' "$ec" "${HOSTNAME:-localhost}" "$clean_pwd"
+}
+PROMPT_COMMAND='__ct_osc133_prompt'
+PS0='\033]133;C\007'
+```
+
+```zsh
+# Zsh (~/.zshrc): print -r avoids backslash escape interpretation
+__ct_precmd() {
+  local ec=$?
+  local clean_pwd=${PWD//[$'\x00'-$'\x1f'$'\x7f']/}
+  print -rn -- $'\e]133;D;'"${ec}"$'\a\e]7;file://'"${HOST}${clean_pwd}"$'\a\e]133;A\a'
+}
+__ct_preexec() { print -rn -- $'\e]133;C\a'; }
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd __ct_precmd
+add-zsh-hook preexec __ct_preexec
+```
+
+```powershell
+# PowerShell 7 ($PROFILE): strip C0/DEL control characters from provider path
+function prompt {
+  $ec = if ($?) { 0 } else { 1 }
+  $cleanPwd = ($PWD.ProviderPath -replace '[\x00-\x1F\x7F]', '')
+  [Console]::Write("`e]133;D;$ec`a`e]7;file:///$cleanPwd`a`e]133;A`a")
+  return "PS $cleanPwd> "
+}
+```
+
+## 3. Stacked agent panes, read-only co-viewing, and Attention Inbox
+
+- **1-line stacked agent panes (`SessionSummary.stackedHeader()`):** Emits a compact `title · badge` line (`NEEDS_INPUT`, `WORKING`, `EXIT <code>`, or idle state), while the detected agent kind (`CRUSH`, `OPENCODE`, `CODEX`, `GEMINI`) is exposed separately on `SessionSummary.agentKind()` so mobile operators switch between concurrent agent panes without horizontal overflow.
+- **Per-tab mobile/desktop co-viewing (`WsEnvelope.TYPE_SESSION_WATCH_STATE`):** Broadcasts active viewer presence per tab without forcing destructive terminal resizing across attached clients.
+- **Hashed read-only watcher tokens (`MohabMohie/chaos-hub`, migration `013`):** `POST /api/v1/watcher-tokens` creates one-time login tokens stored as SHA-256 digests in `watcher_login_tokens` with a database `CHECK (allow_stdin = FALSE)` constraint (requesting `allow_stdin: true` returns `HTTP 403`). Exchanging via `POST /api/v1/watcher-tokens/{token_id}/exchange` consumes the login token atomically and sets an `HttpOnly; Secure; Path=/` session cookie (`watcher_session_tokens`); `DELETE` cascades revocation to every active watcher session.
+- **Fleet Attention Inbox (`attention_inbox_events`):** Records `NEEDS_INPUT`, `OSC_133_COMMAND_FAILED`, and `SESSION_RESURRECT_SUSPENDED` events (`<= 280` chars, pre-truncation secret scan) via `POST /api/v1/attention-inbox`.
+
+## 4. VT escape and roaming resurrection security model
+
+Every untrusted byte crossing the PTY, clipboard, hyperlink, or session-restore boundary passes a fail-closed check in `protocol-core`:
+
+| Attack Surface | Shipped Guard Class | Enforced Defense |
+| :--- | :--- | :--- |
+| CR/LF & C0 paste injection (`GHSA-4hwh-wx3w-3fqg`) | `PasteSanitizer.java` + `TerminalKeyEncoder.java` | `requiresPasteConfirmation()` flags `\r`, `\n`, and C0 controls (`< 0x20`, excluding `\t`); unbracketed paste converts `\r`/`\r\n` to `\n`; `neutralizeAtPathTokens()` rewrites `@/etc/passwd` and `@../secret` to `@ /...` for Gemini/Codex while keeping Java `@Test` intact |
+| `OSC 8` deceptive hyperlinks & media prefetch | `TerminalHyperlinkSupport.java` | `classifyForOpen()` allows only absolute `http`/`https` (`MAX_URI_CHARS = 2048`), rejects `file:`, `javascript:`, `data:`, relative paths, and hidden/BiDi chars (`U+202A..202E`, `U+2066..2069`, `U+200B..200F`); `previewForConfirmation()` converts hosts to lowercase ASCII punycode; `mayPrefetch()` always returns `false` |
+| `OSC 52 ?` clipboard read exfiltration | `Osc52ClipboardArbiter.java` + `AnsiTerminalBuffer.java` | Silently denies `OSC 52 ; c ; ?` clipboard reads; accepts direct and `tmux` DCS-wrapped writes (`\ePtmux;...\e\\`) through a bounded `MAX_PENDING_WRITES = 16` queue with `DEDUPE_WINDOW_NANOS = 500 ms` SHA-256 deduplication |
+| Session scratch path traversal (`CVE-2026-138334`) | `chaos-engine/harness/hooks/session_scratch.py` | `folder_key(session_id)` hashes raw session identifiers to a 32-character lowercase hex SHA-256 prefix, stripping `../` traversal before creating state directories |
+| Resurrected command auto-execution | `attention_inbox_events` (`SESSION_RESURRECT_SUSPENDED`) | Reconnected roaming sessions restore as suspended read-only scrollback with an Attention Inbox alert; ChaosTerminal never auto-executes captured command lines on reconnect |
+
+## Related
+
+- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](/chaos/guides/opencode-v2-acp-and-hardening)
+- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Multi-agent gateway security and mobile device leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+
+---
+
+# OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/codex-gemini-cli-and-ci-triage
+Markdown: https://docs.automatest.org/md/chaos/guides/codex-gemini-cli-and-ci-triage.md
+
+The `[CGC-*]` host and CI architecture configures **OpenAI Codex** and **Google Gemini CLI** as first-party Automatest clients with deterministic preflight checks (`host_preflight.py`), cross-OS kernel sandbox carveouts, hook-safe `git` invocation (`git_safe.py`), and static `CVE-2026-85259` GitHub Actions workflow auditing in **ChaosHub** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/cgc-codex-gemini-sandbox-ci-light.svg"
+    alt="Codex and Gemini CLI Host Setup, Cross-OS Sandbox Carveouts, and CVE-2026-85259 CI Triage (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/cgc-codex-gemini-sandbox-ci-dark.svg"
+    alt="Codex and Gemini CLI Host Setup, Cross-OS Sandbox Carveouts, and CVE-2026-85259 CI Triage (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. First-party OpenAI Codex and Google Gemini CLI setup
+
+Both hosts share `AGENTS.md` as the thin router entry point while enforcing host-specific layout and transport contracts:
+
+| Host Surface | Entry & Discovery Files | Stdio / ACP Profile (`acp_worker_mux.py`) | Preflight Guard (`host_preflight.doctor_issues`) |
+| :--- | :--- | :--- | :--- |
+| **OpenAI Codex** (`codex`) | `AGENTS.md`, `.agents/skills/chaos-engine/SKILL.md`, `.codex/hooks.json`, `.agents/plugins/marketplace.json` | `PROFILES["codex"]`: `codex app-server` (`thread/start`, `thread/resume`, `turn/start`) | Flags empty `AGENTS.override.md` shadowing `AGENTS.md`, enforces cumulative `DOC_CAP = 32768` B (`32 KiB`), validates local/git marketplace sources |
+| **Google Gemini CLI** (`gemini`) | `./GEMINI.md` (`@AGENTS.md` import), `gemini-extension.json`, `.gemini/settings.json` (`telemetry.logPrompts: false`) | `PROFILES["gemini"]`: `gemini --acp` (`session/new`, `session/load`, `session/prompt`), mapped exit codes `41/42/44/52/53` | Rejects underscores in `.mcp.json` server names (hyphen-only `shaft-mcp` prevents `mcp_<server>_<tool>` split ambiguity) |
+
+Key operator gotchas verified by live runtime checks:
+
+- **Codex `/hooks` trust requirement:** Generating `.codex/hooks.json` configures hooks without activating them until the operator reviews and trusts that exact definition in `/hooks`. Any edit to `.codex/hooks.json` requires re-trusting; keep `plugins/chaos-engine/hooks/hooks.json` empty so Codex desktop never runs duplicate hooks.
+- **Codex exit-2 stderr requirement:** Codex CLI honors hook `exit 2` only when `stderr` carries a non-empty plain-text reason; ChaosEngine emits both the plain-text stderr reason and stdout deny JSON.
+- **Gemini CLI exit-code classification:** `chaos-control/desktop-agent/acp_worker_mux.py` maps non-zero Gemini exits via `GEMINI_EXIT_CODES`: `41` (`GEMINI_AUTH_FAILED`), `42` (`GEMINI_INPUT_ERROR`), `44` (`GEMINI_SANDBOX_ERROR`), `52` (`GEMINI_CONFIG_ERROR`), and `53` (`GEMINI_TURN_LIMIT_EXCEEDED`).
+- **`.env` home-override defense (`CVE-2026-13745`):** `harness/hooks/_secret_sandbox_guard.py` (`_HOME_OVERRIDE_RE`) blocks `.env` writes or shell exports setting `GEMINI_CLI_HOME`, `GEMINI_HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `OPENCODE_CONFIG_DIR`, or `CHAOS_ENGINE_HOME`.
+
+## 2. Cross-OS sandbox carveouts and `git` execution safety
+
+Kernel sandboxing stays mandatory across Linux, macOS, and Windows without loosening repository integrity:
+
+- **Linux (`bwrap` + `seccomp-bpf` on Ubuntu 24.04+):** See [Daemonless Linux namespace and seccomp-BPF sandboxing](/chaos/guides/daemonless-kernel-process-sandboxing) for the Ubuntu 24.04 AppArmor `userns` profile, leaf `os.lstat` symlink masks, and `--unshare-net` fail-closed egress proxy.
+- **macOS (Seatbelt read-only carveouts):** Mount the active worktree writable while keeping `.git/`, `.git/hooks/`, `.agents/`, `.codex/`, and `.gemini/` read-only inside the Seatbelt profile so an agent cannot rewrite hook definitions or Git config inside its own writable checkout.
+- **Windows (Job Objects + `pwsh`):** Run isolated subprocesses under Windows Job Objects and PowerShell 7 (`pwsh`) with restricted environment scrubbing (`STRIPPED_EXEC_ENV_KEYS`). Never run `icacls /setintegritylevel Low` across working repositories, which corrupts NTFS ACLs and breaks local TLS/tooling outside the session.
+- **Hookless and `fsmonitor`-free Git (`CVE-2026-19592`):** `chaos-engine/harness/runtime/git_safe.py` (`git_safe_argv`) prepends `-c core.fsmonitor=false -c core.hooksPath=/dev/null -c protocol.file.allow=never` to every `git` invocation and injects `--no-ext-diff` on `diff`, `show`, and `log`.
+
+```python
+from runtime.git_safe import git_safe_argv
+from runtime.host_preflight import doctor_issues
+from pathlib import Path
+
+assert "core.fsmonitor=false" in git_safe_argv("git", "status")
+issues = doctor_issues(Path("."))
+print("Preflight issues:", len(issues))
+```
+
+## 3. `CVE-2026-85259` safe GitHub Actions AI-triage runbook
+
+:::danger Never pair untrusted GitHub events with `--yolo` or `approval_policy = 'never'`
+Interpolating untrusted `github.event.issue.title`, `github.event.issue.body`, or `github.event.comment.body` into a shell `run:` step—or checking out untrusted pull-request heads under `workflow_run` / `pull_request_target` with persisted credentials—enables prompt-injection RCE (`CVE-2026-85259`).
+:::
+
+In `MohabMohie/chaos-hub`, `POST /api/v1/security/audit-workflows` runs `audit_github_workflow_yaml()` (zero-PyYAML strict YAML parser) and persists findings into `workflow_ai_audit_findings` (PG16 migration `013_session_vault_watcher_tokens_and_otlp_drift.sql` with `FORCE ROW LEVEL SECURITY`):
+
+| Rule ID | Severity | Blocked Workflow Anti-Pattern |
+| :--- | :---: | :--- |
+| `CVE-2026-85259-UNPINNED-ACTION` | `high` | Action refs using mutable tags (`@v4`, `docker://alpine:latest`) instead of 40-hex commit SHAs |
+| `CVE-2026-85259-PERSIST-CREDS` | `high` | `actions/checkout` omitting `persist-credentials: false` |
+| `CVE-2026-85259-PR-HEAD-CHECKOUT` | `critical` | Checking out an untrusted PR head ref inside `pull_request_target` or `workflow_run` |
+| `CVE-2026-85259-EVENT-INTERPOLATION` | `critical` | Any `${{ github.event.* }}` interpolation anywhere inside job definitions (including `env:` and `run:` blocks) under untrusted triggers |
+| `CVE-2026-85259-YOLO-INJECTION` | `critical` | Invoking Codex or Gemini CLI with `--yolo`, `--approval-mode=yolo`, or `approval_policy=never` under untrusted triggers |
+
+Use this hardened read-only triage template (explicit least-privilege permissions, SHA-pinned actions, `persist-credentials: false`, reading `$GITHUB_EVENT_PATH` directly instead of `${{ github.event.* }}` expressions, and read-only policy mode):
+
+```yaml
+name: Safe AI Issue Triage
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (read-only, no persisted token)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9b6831
+        with:
+          persist-credentials: false
+
+      - name: Read issue title safely from GITHUB_EVENT_PATH
+        run: |
+          python3 -P -c '
+          import json, os, pathlib
+          event = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+          title = str((event.get("issue") or {}).get("title") or "")[:512]
+          pathlib.Path("/tmp/issue-title.txt").write_text(title + "\n", encoding="utf-8")
+          print("Loaded sanitized title bytes:", len(title.encode("utf-8")))
+          '
+```
+
+## Related
+
+- [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](/chaos/guides/opencode-v2-acp-and-hardening)
+- [Daemonless Linux namespace and seccomp-BPF sandboxing](/chaos/guides/daemonless-kernel-process-sandboxing)
+- [Per-action lease matrices, hookless shadow-git, and coding-agent firewalls](/chaos/guides/coding-agent-permissions-and-checkpoints)
+- [AI host configurations and thin pointers](/chaos/agents/host-configs)
 
 ---
 
@@ -2236,6 +2496,208 @@ ChaosEngine `harness/runtime/bench_gate.py` enforces a `4,740 MiB` VRAM ceiling,
 
 ---
 
+# Self-hosted PG16 LLM gateway, episodic DICL, and eval-driven CI
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/llm-gateway-episodic-dicl-and-eval-ci
+Markdown: https://docs.automatest.org/md/chaos/guides/llm-gateway-episodic-dicl-and-eval-ci.md
+
+The `[TZP-*]` control plane runs episodic inference tracking, tenant-scoped Dynamic In-Context Learning (DICL), privacy-first OTel export, and content-addressed eval-driven CI directly on **PostgreSQL 16** inside **ChaosHub** (`migrations/015_episodic_dicl_eval_cache_and_bench_verdicts.sql`) and **ChaosEngine** (`evals/eval_cache.py`, `evals/eval_loader.py`) with zero ClickHouse sidecars and zero hosted SaaS gateways (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/tzp-pg16-dicl-eval-ci-light.svg"
+    alt="PG16 Episodic Feedback, Tenant-Scoped DICL, CVE-2026-54457 Hardening, and Content-Addressed Eval CI (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/tzp-pg16-dicl-eval-ci-dark.svg"
+    alt="PG16 Episodic Feedback, Tenant-Scoped DICL, CVE-2026-54457 Hardening, and Content-Addressed Eval CI (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. PG16 (`< 100 RPS`) vs. ClickHouse sizing and episodic DICL
+
+Under `100` requests per second, operating a dedicated ClickHouse analytics cluster duplicates backup, RBAC, and tenant isolation complexity already solved by PostgreSQL 16 with `FORCE ROW LEVEL SECURITY` scoped by `app.org_id`.
+
+| Sizing Dimension | Single-Store PG16 (`ChaosHub` migration `015`) | Separate ClickHouse Cluster |
+| :--- | :--- | :--- |
+| Target throughput | `< 100 RPS` org gateways and CI fleets | High-volume (`> 500 RPS`) multi-billion-row telemetry |
+| Tenant isolation | Native `FORCE ROW LEVEL SECURITY` (`org_id = current_setting('app.org_id')`) | Application-enforced tenant filters |
+| Episodic lineage | Composite PK `(org_id, inference_id)` + UUIDv7 `episode_id` | Separate cross-store join against control-plane auth |
+| Operational footprint | Reuses existing `CHAOSHUB_DB_POOL_MAX=12` pool and `015` up/down migrations | Additional stateful cluster, Zookeeper/Keeper, and replication ops |
+
+Live FastAPI endpoints in `MohabMohie/chaos-hub` (`chaoshub/api/batch_a.py`):
+
+- **`POST /api/v1/episodic/inferences` (`episodic_inferences`):** Records UUIDv7 `inference_id`, `episode_id`, `model_id`, token counters (`>= 0`), and `include_content = FALSE` (cross-org reuse of the same `inference_id` stays isolated by `(org_id, inference_id)`).
+- **`POST /api/v1/episodic/feedback` (`episodic_feedback_events`):** Attaches typed feedback (`feedback_type IN ('boolean', 'float', 'comment', 'demonstration')`) to an org-owned inference. When `feedback_type == "demonstration"`, ChaosHub promotes a secret-scrubbed exemplar into `dicl_examples` (`input_summary <= 1024` chars).
+- **`GET /api/v1/episodic/dicl?task_key=<key>` (`dicl_examples`):** Retrieves tenant-scoped scrubbed demonstrations for few-shot prompt injection without leaking cross-tenant context.
+
+## 2. Privacy-first OTel (`include_content=false`) and `CVE-2026-54457` hardening
+
+:::danger Do not deploy archived `tensorzero/tensorzero` binaries or hosted Promptfoo Cloud
+Use sovereign self-hosted **ChaosHub** + **ChaosEngine** modules directly. Never expose unauthenticated `/internal/*` override routes or export raw prompt/completion bodies to third-party OTel collectors by default.
+:::
+
+- **Bounded async telemetry queue (`BoundedTelemetryWriter`):** In `chaoshub/services/batch_a_governance.py`, `BoundedTelemetryWriter(capacity=..., include_content=False)` drops overflow records deterministically rather than exhausting RAM, and `_strip_content_keys()` strips prompt/completion bodies whenever `include_content` is `false` (enforced as the control-plane default on `episodic_inferences`).
+- **Config-override SSRF firewall (`CVE-2026-54457`):** `assert_no_internal_path_override()` recursively inspects request payloads and raises `BatchAGovernanceError("internal_path_override_forbidden")` if any caller supplies `storage_path` or internal endpoint override keys targeting `/internal/*`.
+
+## 3. Zero-cost content-addressed eval cache and `CE_EVAL_SAFE_MODE`
+
+Running agent evaluations on every pull request burns LLM budget unless identical inputs reuse verified outputs:
+
+- **Local shard cache (`chaos-engine/evals/eval_cache.py`):** `cache_key(payload)` computes a canonical sorted-JSON SHA-256 hex digest; `run_cached(cache_dir, payload, provider)` returns `(cached_result, 0)` on hits with zero provider calls. Use per-shard directories with a 14-day TTL and never cache empty responses or provider errors.
+- **Shared team eval cache (`PUT /api/v1/evals/cache` and `GET /api/v1/evals/cache/{cache_key}`, PG16 `eval_cache_entries`):** Rejects `status_code == 0` (`HTTP 422`), rejects response envelopes containing `"error"` (`HTTP 422`), and rejects silent cache mutation with `HTTP 409` on key collision.
+- **Static YAML safety (`chaos-engine/evals/eval_loader.py`):** Setting `CE_EVAL_SAFE_MODE=1` causes `load_eval_doc()` to reject inline `javascript:`, `python:`, `ruby:`, `!!python`, `eval(`, `exec(`, `derivedMetrics` longer than `1024` chars, and `derivedMetrics` `call:` nodes.
+- **Non-invertible `not-` assertions and exit `100` vs. `1`:** `invert_assertion(name, result, error=True)` always returns `"error"` instead of flipping a verifier crash into a false `"pass"`. `exit_code()` separates CI failures deterministically: `100` for assertion regressions, `1` for verifier/infrastructure errors, and `0` on pass.
+
+```python
+import tempfile
+from pathlib import Path
+from evals.eval_cache import run_cached
+from evals.eval_loader import exit_code, invert_assertion, load_eval_doc
+
+assert invert_assertion("not-contains", "fail", error=True) == "error"
+assert exit_code(assertion_failed=True, verifier_error=False) == 100
+assert exit_code(assertion_failed=False, verifier_error=True) == 1
+
+with tempfile.TemporaryDirectory() as td:
+    first, calls1 = run_cached(Path(td), {"suite": "smoke", "q": 1}, lambda p: {"ok": True})
+    second, calls2 = run_cached(Path(td), {"suite": "smoke", "q": 1}, lambda p: {"ok": True})
+    assert calls1 == 1 and calls2 == 0 and first == second
+```
+
+## 4. Statistical gating, Heal-CI RSS/VRAM breakers, and OWASP `ASI01–ASI10`
+
+- **Heal-CI memory/VRAM verdict gate (`POST /api/v1/heal-ci/receipts`, PG16 `heal_ci_bench_verdicts`):** Enforces finite non-negative RSS/VRAM checks (`base_peak_rss_mib`, `cand_peak_rss_mib`, `peak_vram_mib`), blocks `MEM_OVER_LIMIT` (including `base_peak_rss_mib == 0` with positive candidate RSS), `INCONCLUSIVE`, and `ORACLE_INSENSITIVE` verdicts, and verifies `assertion_weakening_ok` as a strict boolean.
+- **Variant gating (`mean ± margin (n=N)`):** Compare prompt or model variants across repeated trials and promote only when the candidate's lower confidence bound clears the baseline without violating token/RSS/VRAM caps.
+- **Offline OWASP Agentic (`ASI01–ASI10`) self-audits:** Combine static workflow audits (`POST /api/v1/security/audit-workflows`), secret/path firewalls (`_secret_sandbox_guard.py`), and bounded eval suites offline. The full 30-scenario cross-surface benchmark suite (`AutomatestBench`) remains tracked in open epic [AutomatestHQ/shaft#8511](https://github.com/AutomatestHQ/shaft/issues/8511).
+
+```bash
+# Wire exit 100 (assertion regression) vs exit 1 (verifier infra error) in CI
+CE_EVAL_SAFE_MODE=1 python3 -c '
+from evals.eval_loader import exit_code
+raise SystemExit(exit_code(assertion_failed=False, verifier_error=False))
+'
+```
+
+## Related
+
+- [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](/chaos/guides/local-models-and-subrecipes)
+- [PG16 JSONB durable agent workflows and typed state graphs](/chaos/guides/postgres-durable-agent-workflows)
+- [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](/chaos/guides/codex-gemini-cli-and-ci-triage)
+- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+
+---
+
+# Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/local-models-and-subrecipes
+Markdown: https://docs.automatest.org/md/chaos/guides/local-models-and-subrecipes.md
+
+The `[AGB-*]` local-model and recipe architecture keeps quantized `7B–32B` `llama.cpp` and Ollama coding runs reliable within `<= 4,740 MiB` workstation VRAM by enforcing `n_ctx >= 8192`, routing small models to `whole`/`method` edits instead of fragile unified diffs, separating `Architect -> Editor` stages, and validating signed non-nesting sub-recipes before spawn (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/agb-local-models-subrecipes-light.svg"
+    alt="Local-Model Edit-Format Routing, n_ctx 8192 Law, Architect-Editor Isolation, and Signed Sub-Recipes (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/agb-local-models-subrecipes-dark.svg"
+    alt="Local-Model Edit-Format Routing, n_ctx 8192 Law, Architect-Editor Isolation, and Signed Sub-Recipes (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. The `n_ctx >= 8192` law (preventing silent truncation)
+
+Default `2,048`-token Ollama and `llama.cpp` context windows silently drop system instructions and tool schemas as soon as a file read or test log enters the prompt. Both **ChaosEngine** and **SHAFT** enforce an `8,192`-token floor fail-closed:
+
+- **ChaosEngine (`harness/runtime/local_writer_health.py`):** `MIN_N_CTX = 8192` and `require_n_ctx(n_ctx)` raise `ValueError("CE_LOCAL_CTX_TOO_SMALL")` below `8,192`. `select_rung(fixture)` also escalates to the `paid` rung when generation speed drops below half of `benchmark_tok_s` or `swap_free < 0.10`.
+- **SHAFT MCP (`shaft-mcp/.../LocalModelEditPolicy.java`):** `requireContextWindow(int configuredNumCtx)` throws `IllegalStateException` when `configuredNumCtx < MIN_NUM_CTX` (`8_192`).
+
+:::info Upstream SHAFT tracking status
+`LocalModelEditPolicy.java` is shipped on `AutomatestHQ/shaft` `main` (`+0` Maven runtime dependencies), while broader Wave SH-W4 Autobot router wiring remains tracked in open epic [AutomatestHQ/shaft#8541](https://github.com/AutomatestHQ/shaft/issues/8541).
+:::
+
+## 2. Quantized `7B–32B` edit-format routing matrix
+
+Small quantized models frequently corrupt unified diff line numbers on short files. `LocalModelEditPolicy.selectEditFormat(int modelBillions, int targetLineCount)` routes edits deterministically, while `ChaosEngine` guards diff application and `ChaosHub` tracks first-pass lint yield:
+
+| Model Class | Target File Length | Routed Format | Backing Enforcement |
+| :--- | :--- | :---: | :--- |
+| Local quantized `<= 32B` (`7B`, `14B`, `32B`) | `<= 350` lines (`MAX_WHOLE_FILE_LINES`) | `whole` | Full-file replacement avoids line-offset drift |
+| Local quantized `<= 32B` | `> 350` lines | `method` | Scoped method/block edit keeps output inside KV budget |
+| Frontier / `> 32B` | Any | `diff` | Unified patch checked by `harness/runtime/safe_patch.py` (`AmbiguousHunk` raises `CE_AMBIGUOUS_HUNK` if a hunk matches `!= 1` location) |
+
+Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through ChaosHub `POST /api/v1/telemetry/edit-format` (`edit_format_yield_metrics` table in PG16 migration `014_skill_recipe_registries_actcache_and_access_audit.sql`, `CHECK (edit_format IN ('whole', 'udiff', 'diff'))`).
+
+## 3. `Architect -> Editor` isolation, import-diff firewall, and `python3 -P`
+
+:::warning Reject mid-session `LeadWorker` turn-counter model switching
+Swapping models mid-thread on a fixed turn counter (`Goose#8221`) busts prompt-prefix KV caches and leaks planning prose into patch generation. Always run **Architect** (planning/spec) and **Editor** (bounded file mutation) as separate isolated stages.
+:::
+
+Three deterministic guards harden the Editor stage:
+
+- **Import-diff firewall (`Aider#5058`, `LocalModelEditPolicy.unauthorizedNewImports`):** Compares imports before and after a generated Java edit. Newly added `java.lang.Runtime`, `java.lang.ProcessBuilder`, `java.lang.reflect`, or `javax.script` imports are denied unconditionally; only safe JDK packages (`java.util`, `java.time`, `java.math`, `java.nio.charset`, `java.util.regex`), `com.shaft.*`, and caller-supplied `allowedPrefixes` pass static preflight. (Static guard only—never replaces OS sandboxing.)
+- **ACP `json_schema` preflight (`Goose#11296`, `LocalModelEditPolicy.supportsJsonSchema`):** Fails fast on turn 1 if an ACP bridge does not advertise `json_schema` capability rather than burning retries on malformed structured output.
+- **CWD-decoy-proof Python linters (`Aider#6057`, `harness/runtime/proc_utils.py`):** `python_safe_argv()` and `python_safe_env()` launch Python linters and tools with `-P` (`PYTHONSAFEPATH=1`) so an untrusted repository containing a malicious `./json.py` or `./typing.py` cannot hijack stdlib imports during lint checks.
+
+```python
+from runtime.local_writer_health import require_n_ctx, select_rung
+
+assert require_n_ctx(8192) == 8192
+assert select_rung({"n_ctx": 4096})["rung"] == "paid"
+print("Local n_ctx gate verified")
+```
+
+## 4. Signed non-nesting declarative `sub_recipes` and pre-spawn security
+
+Declarative workflow recipes stay flat and verified before any subprocess spawns:
+
+- **Non-nesting depth cap (`signed_recipes`, PG16 migration `014`):** `POST /api/v1/recipes` enforces `sub_recipes_depth BETWEEN 0 AND 1` (at most one level of declarative sub-recipes; recursive nesting is rejected), requires an Ed25519 signature (`signature_b64`, failing `HTTP 503` if no policy signer is configured), and binds the recipe to its `bundle_sha256`.
+- **Pre-spawn manifest scanner (`Goose#10325`, `chaoshub/services/batch_a_governance.py`):** `_scan_recipe_manifest()` walks every extension entry and `retry.on_failure` hook (bounded by `_MAX_RECIPE_WALK_DEPTH`), returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
+
+```bash
+# Publish and verify a signed declarative recipe in ChaosHub
+curl -sS -X POST "https://chaoshub.example.internal/api/v1/recipes" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "manifest": {
+      "name": "shaft-unit-repair",
+      "sub_recipes": [{"name": "compile-check", "command": "mvn -B -ntp test-compile"}]
+    }
+  }'
+```
+
+## Related
+
+- [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](/chaos/guides/opencode-v2-acp-and-hardening)
+- [Self-hosted PG16 LLM gateway, episodic DICL, and eval-driven CI](/chaos/guides/llm-gateway-episodic-dicl-and-eval-ci)
+- [Zero-token cached AI self-healing and generation-fenced ARIA snapshots](/shaft/guides/cached-ai-self-healing-and-aria-snapshots)
+- [Daemonless MCP policy, Cedar arg_* flattening, and zero-pickle code intelligence](/chaos/guides/daemonless-mcp-policy-and-code-intel)
+
+---
+
 # Multi-agent state lineage, replay fixtures, and Stack-1 SPDX/CVE firewall
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/multi-agent-state-lineage
@@ -2529,6 +2991,119 @@ python3 .chaos-engine/tool.py bench --help
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
 - [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
 - [Security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
+# OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/opencode-v2-acp-and-hardening
+Markdown: https://docs.automatest.org/md/chaos/guides/opencode-v2-acp-and-hardening.md
+
+The `[OPC-*]` integration runs **OpenCode** across both the V1 (`@opencode-ai/plugin`) and V2 (`@opencode/plugin`) plugin generations with zero npm dependencies, zero open TCP ports over `opencode acp`, strict Zero-Data-Retention (ZDR) model gates, and ChaosHub Share Vault transcript redaction (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/opc-opencode-acp-hardening-light.svg"
+    alt="OpenCode V1/V2 Dual-Plugin, Zero-Port ACP Stdio, ZDR Policy, and Share Vault (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/opc-opencode-acp-hardening-dark.svg"
+    alt="OpenCode V1/V2 Dual-Plugin, Zero-Port ACP Stdio, ZDR Policy, and Share Vault (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Zero-dependency V1/V2 plugin surface
+
+ChaosEngine keeps `AGENTS.md` as the single thin instruction pointer and generates the OpenCode guard plugin via `opencode_plugin_source()` (`harness/runtime/hook_surfaces.py`), emitting `import { Plugin } from '@opencode/plugin'; export default Plugin.define({ id: 'chaos-engine', async setup(ctx) { ... } });` with zero `.opencode/package.json` and zero implicit `bun install` step. (In the ChaosEngine source repo, the lightweight 6-line `.opencode/plugins/chaos-engine/index.js` exporting `setup(ctx)` and `server(input)` serves strictly as a V1/V2 compatibility shim without guard hooks.)
+
+- **Blocking hooks:** `ctx.tool.hook("execute.before")` and `ctx.shell.hook("create.before")` throw when ChaosEngine guards deny a call; `ctx.session.hook("prompt")` filters admitted text and `ctx.session.hook("compaction")` supplies the active ledger summary.
+- **Load-stamp order:** Run `python3 .chaos-engine/install.py doctor --project .`, then `python3 .chaos-engine/tool.py entry --full` to refresh the 40-minute `entry-stamp` (`LOAD_STAMP_MAX_AGE`) before calling `retrieve`, `resume`, or `checkpoint`. Because `process_exit2_honored` stays `false` in OpenCode, pair hooks with `tool.py pre-done --gate` and `tool.py delete-check`.
+- **Protected manifest guard:** In `AutomatestHQ/chaos-engine`, `harness/hooks/_secret_sandbox_guard.py` lists `.opencode/package.json` in `PROTECTED_WORKTREE_CONFIG_RELPATHS` (`DENY_PROTECTED_WORKTREE_CONFIG`) so agent edits cannot sneak transitive package installs into the plugin directory.
+
+## 2. Zero-port `opencode acp` stdio integration
+
+In `AutomatestHQ/chaos-control`, `desktop-agent/acp_worker_mux.py` drives `opencode acp` (`PROFILES["opencode"]`, dialect `"acp"`, methods `session/new`, `session/load`, `session/prompt`) strictly over subprocess pipes (`stdin`/`stdout` NDJSON) spawned inside `SandboxProfileRunner`. Zero TCP listeners open on the workstation, and every permission request resolves against the upfront `BatchLease` (`MAX_APPROVALS = 1`); out-of-lease requests park as `AWAITING_UPFRONT_SEAL`.
+
+Configure Zed, JetBrains IDEs, or Neovim to launch `opencode acp` over stdio and wire `shaft-mcp` in `.opencode/opencode.json` over stdio so Java 25 test authoring and self-healing run with zero exposed ports:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "disabled",
+  "permission": {
+    "external_directory": "deny",
+    "read": {
+      ".netrc": "deny",
+      ".git-credentials": "deny",
+      ".env": "deny",
+      ".env.*": "deny"
+    }
+  },
+  "mcp": {
+    "shaft-mcp": {
+      "type": "local",
+      "command": ["shaft-mcp"]
+    }
+  }
+}
+```
+
+:::info Upstream SHAFT tracking status
+`shaft-mcp` stdio mode is shipped on `AutomatestHQ/shaft` `main`, while consolidated 10-host scaffolding (`init_agents` `.opencode/` generation) continues under tracked open epic [AutomatestHQ/shaft#8541](https://github.com/AutomatestHQ/shaft/issues/8541).
+:::
+
+## 3. Enterprise ZDR and `local-agency` free-model policy matrix
+
+Hosted third-party consoles often mix Zero-Data-Retention endpoints with free tiers that retain prompts for model training (`may-train`) or non-ZDR batch queues. Enforcing ZDR requires separating local/BYOK direct endpoints from hosted consoles:
+
+| Endpoint / Routing Mode | ZDR Posture | Required Guard |
+| :--- | :--- | :--- |
+| Local `llama.cpp` / Ollama (`127.0.0.1`) | Data never leaves workstation | Enforce `n_ctx >= 8192` and `<= 4,740 MiB` VRAM cap |
+| Direct enterprise BYOK provider API | Contractual ZDR on synchronous endpoints | Never store BYOK API keys in hosted third-party consoles; keep Batch API off for regulated repos |
+| Hosted free-tier models (e.g., `tidepool-alpha`) | `may-train` retention risk | Set `OPENCODE_DISABLE_FREE_MODELS=1` and enforce `GET /api/v1/finops/models/policy` (`blocked_free_may_train_models`) in `MohabMohie/chaos-hub` |
+
+When delegating local or free-tier edits through `harness/skills/local-agency/scripts/dispatch.py`, prompts pass strictly via `stdin=subprocess.PIPE` (`proc.stdin.write`) rather than process `argv` so credentials and source excerpts never leak into `ps` listings (`#64750`).
+
+## 4. Workstation hardening and ChaosHub Share Vault migration
+
+:::danger Unsupported anti-patterns
+Never expose `opencode serve --mdns`, `opencode web` bound to `0.0.0.0` without `OPENCODE_SERVER_PASSWORD`, public `/share` URLs (`https://opencode.ai/s/*`), or repository-defined `"formatter"` hooks in untrusted workspaces.
+:::
+
+Three layers enforce workstation hardening across the ecosystem:
+
+- **PreToolUse config firewall (`chaos-engine/harness/hooks/_secret_sandbox_guard.py`):** `_OPENCODE_UNSAFE_RE` blocks writes or shell commands introducing `"formatter":`, `{file:~/.ssh/`, `"external_directory": "allow"`, `--allowed-hosts *`, or `--host 0.0.0.0` inside `opencode.json`, `opencode.jsonc`, or `.mcp.json`.
+- **Passive viewport alert (`chaos-terminal/.../TerminalSecurityWarningDetector.java`):** Scans PTY text with zero network I/O and surfaces `WarningKind.UNAUTH_OPENCODE_LISTENER` when `opencode serve`/`web` binds `0.0.0.0`/`--mdns` or reports `OPENCODE_SERVER_PASSWORD is not set`, and `WarningKind.PUBLIC_SHARE_URL` whenever `https://opencode.ai/s/*` appears.
+- **Internal Share Vault (`MohabMohie/chaos-hub`, migration `013_session_vault_watcher_tokens_and_otlp_drift.sql`):** Keep `"share": "disabled"` in OpenCode and publish internal transcripts through `POST /api/v1/sessions/shares` (table `session_shares` with `FORCE ROW LEVEL SECURITY` by `app.org_id`). ChaosHub scrubs secrets and strips XSS tags via `sanitize_markdown_xss()`, enforces `visibility IN ('tenant', 'team', 'incident_ttl')`, and supports exact turn-sequence forking via `POST /api/v1/sessions/shares/{share_id}/fork` alongside signed host policy bundles at `GET /api/v1/policies/agent-bundle?host=opencode`.
+
+```bash
+# 1. Verify ChaosEngine OpenCode plugin and host preflight hygiene
+python3 .chaos-engine/install.py doctor --project .
+
+# 2. Keep free may-train models disabled in shell profiles
+export OPENCODE_DISABLE_FREE_MODELS=1
+
+# 3. Fetch signed organization policy bundle for OpenCode from ChaosHub
+curl -sS "https://chaoshub.example.internal/api/v1/policies/agent-bundle?host=opencode" \
+  -H "Authorization: Bearer ${CHAOSHUB_TOKEN}"
+```
+
+## Related
+
+- [AI host configurations and thin pointers](/chaos/agents/host-configs)
+- [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](/chaos/guides/codex-gemini-cli-and-ci-triage)
+- [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](/chaos/guides/local-models-and-subrecipes)
+- [ChaosTerminal VT fidelity and escape security model](/chaos/guides/chaosterminal-vt-and-escape-security)
 
 ---
 
@@ -3234,7 +3809,7 @@ Markdown: https://docs.automatest.org/md/chaos/reference/desktop-architecture-an
 This reference describes the ChaosControl desktop contract on current `main`. Operator setup steps live in the [live desktop runbooks](/chaos/guides/live-desktop-runbooks).
 
 :::info Status
-`chaos-control doctor --json` reports vault, SPKI, queue, service, and path-wrapper health. Desktop pixel-capture exclusion and `chaos-control bench --json` remain **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Approval law on current product `main` is `ADR-003`, amended by `ADR-005`.
+`chaos-control doctor --json` reports vault, SPKI, queue, service, and path-wrapper health. HUD-excluded desktop capture (`desktop-agent/capture_driver.py`) and `chaos-control bench --json` (`core/bench_runner.py`, `scripts/chaos_control.py`) are shipped on `AutomatestHQ/chaos-control` `main` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Approval law on current product `main` is `ADR-003`, amended by `ADR-005`.
 :::
 
 ## Campaign and grounding diagram
@@ -3285,6 +3860,12 @@ Desktop actions prefer background actuation. Guide HUD snapshots report `focus_s
 
 Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window and call `setFilterTouchesWhenObscured(true)` in `PhysicalTouchApprovalGuard`.
 
+### Two-plane action policy and reach-scoped AG-UI holds
+
+- **Structural + content policy planes (`core/risk_gate.py`):** `evaluate_action_policy()` applies fail-closed `forbid > permit` precedence (`EXPLICIT_FORBID` / `EMPTY_POLICY`), while `scan_content_arguments()` blocks credential-bearing arguments and `reject_caller_storage_overrides()` refuses caller-injected `storage_path` fields.
+- **Reach-scoped AG-UI holds (`core/agui_bridge.py`):** `AguiInterruptBridge` maps single-upfront interrupts (`MAX_APPROVALS = 1`) onto `ALLOWED_DECISIONS` (`this_action`, `this_campaign`, `this_node`, `none`, `handled`), raises `ApprovalHeldError(BaseException)` so tool wrappers cannot catch and discard pending holds, and invalidates superseded interrupts on `bump_takeover()`.
+- **Click-to-Load media hygiene:** Remote links and external images stay blocked from automatic prefetch (`TerminalHyperlinkSupport.mayPrefetch() == false` and `img-src 'self' data:`), requiring explicit operator confirmation before opening verified `http`/`https` targets.
+
 ## What stays on the workstation
 
 | Data | Shipped handling |
@@ -3299,7 +3880,7 @@ Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window
 
 ## Local benchmark gate
 
-ChaosEngine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. `chaos-control bench --json` remains planned.
+ChaosEngine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. ChaosControl ships `chaos-control bench --json` (`core/bench_runner.py`, supporting `--ci-synthetic` and `--with-local-gpu`) alongside HUD-excluded capture in `desktop-agent/capture_driver.py`.
 
 ## Sandboxed capture evidence, `safe_fs`, HW fallback, and `output_identity` receipts
 
@@ -8753,6 +9334,102 @@ allure serve target/allure-results
 
 ---
 
+# Zero-token cached AI self-healing and generation-fenced ARIA snapshots
+
+Canonical HTML: https://docs.automatest.org/shaft/guides/cached-ai-self-healing-and-aria-snapshots
+Markdown: https://docs.automatest.org/md/shaft/guides/cached-ai-self-healing-and-aria-snapshots.md
+
+The `[PSM-*]` architecture (shipped on `AutomatestHQ/shaft` `main` via closed epic [#8559](https://github.com/AutomatestHQ/shaft/issues/8559) with `+0` Maven runtime dependencies) turns interactive `shaft-mcp` exploration into deterministic, **zero-LLM-token CI execution** via local `.shaft/act-cache/` JSON files, execution-only `%secret:key%` / `%SECRET_KEY%` binding, generation-fenced ARIA YAML snapshots, and non-blocking compound modal queues.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/psm-shaft-actcache-aria-light.svg"
+    alt="SHAFT Zero-Token Act Cache, Generation-Fenced ARIA Snapshots, and Secret Isolation (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/psm-shaft-actcache-aria-dark.svg"
+    alt="SHAFT Zero-Token Act Cache, Generation-Fenced ARIA Snapshots, and Secret Isolation (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+:::info Upstream tracking status
+`McpActionCache`, `ActCacheStore`, `McpAriaSnapshotFencer`, `GenerationFencedAriaSnapshot`, and `McpBrowserSecurityGuard` are shipped on `AutomatestHQ/shaft` `main` (`#8559` closed). Adjacent consolidated waves ([AutomatestHQ/shaft#8537](https://github.com/AutomatestHQ/shaft/issues/8537), [#8541](https://github.com/AutomatestHQ/shaft/issues/8541), [#8569](https://github.com/AutomatestHQ/shaft/issues/8569), and [#8571](https://github.com/AutomatestHQ/shaft/issues/8571)) remain tracked/open for their broader cross-module deliverables.
+:::
+
+## 1. Compile-once `.shaft/act-cache/` and zero-LLM CI replay
+
+Two complementary classes implement local zero-LLM caching in `AutomatestHQ/shaft`:
+
+- **Suite-level Git-versionable cache (`shaft-mcp/.../McpActionCache.java`):** Stores confirmed locator chains (`ShaftLocatorChain` JSON + generated SHAFT Java code) in `.shaft/act-cache/<suite>.json`, keyed by `SHA-256(normalizedUrl \0 actionVerb \0 instructionHash \0 scopeHash)`. `normalizeUrl()` strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `dclid`, `msclkid`, `mc_cid`, `mc_eid`, `_ga`, `_gl`), drops `userinfo@`/fragments, and redacts OAuth tokens. Once `confirmationCount >= confirmationThreshold`, `lookup()` returns `CacheStatus.HIT` with `llmCallsUsed = 0`. When a UI change breaks a cached selector, `healStaleEntry()` atomically replaces the stale entry after bounded healing.
+- **Engine-level content-addressed store (`shaft-engine/.../ActCacheStore.java`):** Persists individual `<keyHex>.json` files under `.shaft/act-cache/` with atomic `0600` POSIX permissions, UTC `expiresAtEpochSeconds` TTL eviction, and structural AXTree hash keying (`SHA-256(urlOrigin \0 intent \0 axStructuralHash)`).
+- **Optional team cache sync (`MohabMohie/chaos-hub`, migration `014`):** Sync verified entries across CI runners via `PUT /api/v1/act-cache/{project_id}` (`team_act_cache` table). ChaosHub requires **distinct confirming principals** (`threshold >= 2`) before promoting an entry to `HIT` and rejects any payload containing `%SECRET%` or inline credential keys (`HTTP 422`).
+
+```java
+// Zero-LLM lookup and execution-only secret binding (+0 Maven runtime deps)
+var cache = new com.shaft.mcp.McpActionCache(java.nio.file.Path.of("."), "checkout", 2);
+var result = cache.lookup(
+    "https://shop.example.com/cart?utm_source=ci",
+    "click",
+    "Proceed to checkout",
+    null,
+    null
+);
+// Confirmed entries return CacheStatus.HIT with llmCallsUsed() == 0
+String secretValue = com.shaft.gui.internal.actcache.ActCacheStore.resolveSecretsForExecution(
+    "%secret:checkout_pin%",
+    key -> System.getenv("SHAFT_VAULT_" + key.toUpperCase(java.util.Locale.ROOT))
+);
+```
+
+## 2. `%secret:key%` and `%SECRET_KEY%` prompt-blind isolation
+
+:::danger Never cache credential-bound actions or expose raw secrets to LLMs
+Both `McpActionCache.lookup()` and `recordVerified()` return `CacheStatus.DISABLED` whenever any argument contains a `%SECRET_KEY%` or `%secret:key%` placeholder. `ActCacheStore.put()` throws `IllegalArgumentException` if any value in `forbiddenSecretValues` appears in `actionTemplate` or `locatorValue`.
+:::
+
+- Placeholders (`%secret:key%`, `%SECRET_KEY%`, and ChaosEngine's `%CE_SECRET:key%` in `mcp_cli_transport.py`) stay opaque in prompts, transcripts, and cache metadata.
+- `resolveSecretsForExecution()` expands placeholders strictly in memory immediately before browser input and throws `IllegalStateException` if a referenced vault key is missing.
+- Never enable `browser_run_code_unsafe`, `--allowed-hosts *`, or `--host 0.0.0.0` on browser MCP servers; `chaos-engine/harness/runtime/host_preflight.py` (`mcp_browser_lint`) and `harness/hooks/_secret_sandbox_guard.py` fail closed if any of those appear in `.mcp.json`.
+
+## 3. Generation-fenced ARIA snapshots and `48 KiB` spill pagination
+
+Small LLMs frequently drop frame prefixes or replay stale element IDs after navigation. `McpAriaSnapshotFencer.java` (`shaft-mcp`) and `GenerationFencedAriaSnapshot.java` (`shaft-engine`) close both failure modes:
+
+| Mechanism | `McpAriaSnapshotFencer` (`shaft-mcp`) | `GenerationFencedAriaSnapshot` (`shaft-engine`) |
+| :--- | :--- | :--- |
+| Composite ref grammar | `g<gen>:f<frameOrd>-e<nodeSeq>` (`isCompositeRef`) | `gen=<N>:<rawRef>` (`formatRef`) |
+| Stale/malformed fail-fast | `SHAFT_STALE_SNAPSHOT_REF` / `SHAFT_MALFORMED_SNAPSHOT_REF` | `IllegalStateException` on generation mismatch |
+| Inline size cap & spill | `DEFAULT_MAX_INLINE_BYTES = 48 * 1024` -> `.shaft/mcp-output/page-g<gen>.yml` (confined by `Path.toRealPath()`) | `DEFAULT_MAX_INLINE_CHARS = 16_000` -> `aria-gen-<gen>-<sha12>.yaml` (`0600`) |
+| Portal & iframe coverage | Traverses `<dialog>`, `[popover]`, `.cdk-overlay-container`, `.MuiModal-root`, `.MuiPopover-root`, `[data-radix-popper-content-wrapper]` + `accumulateIframeBox()` | Preserves ordered `FrameFragment(framePath, yaml, refs)` across iframes and portals |
+| Token-noise stripping | `stripCursorPointerNoise()` removes `[cursor=pointer]` decorations | Bounded inline truncation with SHA-256 digest suffix |
+
+## 4. Compound modal queue and loopback security guards
+
+`McpBrowserSecurityGuard.java` prevents browser sessions from deadlocking or leaking tokens:
+
+- **Non-blocking `ModalQueue`:** Enqueues stacked `ModalKind.DIALOG` and `ModalKind.FILE_CHOOSER` events and drains them FIFO via `drainAll(maxModals)` so an `alert -> filechooser` sequence never hangs the action loop.
+- **Navigation scheme & OAuth redaction:** `validateNavigationUrl()` allows only `http`, `https`, and `about:blank` (`file://` is rejected unless `-Dshaft.mcp.allowFileUrls=true`); `redactUrlParams()` masks `userinfo@` and OAuth query/fragment parameters (`access_token`, `id_token`, `refresh_token`, `code`, `token`, `state`, `api_key`, `client_secret`, `password`).
+- **Strict loopback cookies & settled DOM:** `isSecureLoopbackCookieHost()` validates strict RFC 3986 loopback authorities (`localhost`, `*.localhost`, `127.0.0.0/8`, `[::1]`) and `DEFAULT_SETTLED_DOM_MS = 400` sets the MutationObserver settle window.
+
+## Related
+
+- [Mobile spatial selectors and sub-500ms quiescence](/shaft/guides/mobile-spatial-selectors-and-quiescence)
+- [Connect shaft-mcp (218 tools and tiered gateway)](/shaft/agentic/mcp)
+- [Self-healing locators in SHAFT](/shaft/agentic/heal)
+- [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](/chaos/guides/local-models-and-subrecipes)
+
+---
+
 # CLI, SSH, and file verification
 
 Canonical HTML: https://docs.automatest.org/shaft/guides/cli-ssh-and-files
@@ -8998,6 +9675,82 @@ driver.quit();
 - [Local and cloud infrastructure](/shaft/install/local-and-cloud-infra)
 - [Web testing](/shaft/guides/web-testing)
 - [Desktop automation](/shaft/guides/desktop-automation)
+
+---
+
+# Mobile spatial selectors and sub-500ms quiescence
+
+Canonical HTML: https://docs.automatest.org/shaft/guides/mobile-spatial-selectors-and-quiescence
+Markdown: https://docs.automatest.org/md/shaft/guides/mobile-spatial-selectors-and-quiescence.md
+
+`MobileSpatialQuiescenceBarrier` (`AutomatestHQ/shaft`, `shaft-engine/src/main/java/com/shaft/gui/internal/mobile/MobileSpatialQuiescenceBarrier.java`, shipped via closed epic [#8559](https://github.com/AutomatestHQ/shaft/issues/8559)) replaces fixed `Thread.sleep` waits and `2.5s` UIAutomator idle penalties with a deterministic sub-500ms two-digest quiescence barrier paired with Euclidean spatial relative selectors (`+0` Maven runtime dependencies).
+
+## 1. Sub-500ms two-digest quiescence barrier
+
+UIAutomator's default accessibility idle check frequently stalls for `2.5` seconds or more on screens with pulsing indicators, media carousels, or Android `starting_reveal` splash leashes. `MobileSpatialQuiescenceBarrier.awaitQuiescence()` polls the normalized accessibility tree snapshot until two consecutive polls produce the exact same SHA-256 layout digest or `DEFAULT_BUDGET_MS` (`500L` ms) elapses:
+
+- **Input:** `Supplier<String> snapshotSupplier`, `long budgetMs` (default `500L`), `long pollIntervalMs`.
+- **Output:** `SettleResult(boolean settled, int polls, long elapsedMs, String layoutDigest)`.
+- **Interrupt hygiene:** Restores `Thread.currentThread().interrupt()` and returns `settled = false` cleanly if interrupted mid-poll.
+
+```java
+import com.shaft.gui.internal.mobile.MobileSpatialQuiescenceBarrier;
+import com.shaft.gui.internal.mobile.MobileSpatialQuiescenceBarrier.Bounds;
+import java.util.List;
+
+var settle = MobileSpatialQuiescenceBarrier.awaitQuiescence(
+    () -> "<hierarchy><node id='total' text='$42.00'/></hierarchy>",
+    MobileSpatialQuiescenceBarrier.DEFAULT_BUDGET_MS,
+    25L
+);
+
+var label = new Bounds("price-label", 40, 200, 120, 32);
+var candidates = List.of(
+    new Bounds("price-value", 180, 200, 90, 32),
+    new Bounds("checkout-btn", 40, 260, 240, 48)
+);
+
+var priceRight = MobileSpatialQuiescenceBarrier.rightOf(label, candidates);
+var buttonBelow = MobileSpatialQuiescenceBarrier.below(label, candidates);
+```
+
+## 2. Relative spatial selectors (`Bounds` geometry)
+
+When mobile views lack stable `resource-id` or `accessibility-id` attributes—or when localized RTL/LTR labels sit next to unlabeled toggles—resolve elements geometrically over `Bounds(id, x, y, width, height)` using Euclidean center distance (`Math.hypot(a.centerX() - b.centerX(), a.centerY() - b.centerY())`):
+
+| Helper Method | Geometric Filter Relative to `anchor` | Tie-Breaker |
+| :--- | :--- | :--- |
+| `above(anchor, candidates)` | `c.bottom() <= anchor.y()` (excludes `anchor.id()`) | Nearest center distance |
+| `below(anchor, candidates)` | `c.y() >= anchor.bottom()` (excludes `anchor.id()`) | Nearest center distance |
+| `leftOf(anchor, candidates)` | `c.right() <= anchor.x()` (excludes `anchor.id()`) | Nearest center distance |
+| `rightOf(anchor, candidates)` | `c.x() >= anchor.right()` (excludes `anchor.id()`) | Nearest center distance |
+| `near(anchor, candidates, maxDistancePx)` | `distance(anchor, c) <= maxDistancePx` | Nearest center distance |
+
+Combine `MobileAccessibilityTreeConverter` (`shaft-engine/src/main/java/com/shaft/gui/internal/aria/MobileAccessibilityTreeConverter.java`) with `MobileSpatialQuiescenceBarrier` so agent-authored selectors remain resilient across dynamic list orderings and screen densities.
+
+## 3. Android animation-leash and iOS simulator diagnostics
+
+Use these targeted checks when mobile layout quiescence does not converge within `500 ms`:
+
+- **Android 14–16 splash/animation leashes and `VirtualDisplay`:** Disable window/transition/animator scale (`0.0`) on CI emulators and run `AndroidVirtualDisplayDoctor` (`shaft-engine/src/main/java/com/shaft/gui/internal/mobile/AndroidVirtualDisplayDoctor.java`) to detect headless `VirtualDisplay` surface readiness issues. See [Android 14-16 offscreen VirtualDisplay and Binder capture architecture](/chaos/guides/android-offscreen-virtualdisplay-architecture) for the full ADB and Binder diagnostic flow.
+- **iOS `WKWebView` context switching and simulator architecture (`arm64` vs. `x86_64`):** Confirm that the built `.app` binary slice matches the booted Xcode simulator architecture (`lipo -info MyApp.app/MyApp`) before launching XCUITest/Appium; mismatched slices cause immediate launch-time crashes that masquerade as quiescence timeouts. For hybrid `WKWebView` screens, switch cleanly to the webview context before requesting DOM/ARIA snapshots.
+
+```bash
+# 1. Disable Android emulator animations for deterministic sub-500ms quiescence
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+
+# 2. Verify iOS simulator binary architecture matches the host runner
+lipo -info path/to/MyApp.app/MyApp
+```
+
+## Related
+
+- [Zero-token cached AI self-healing and generation-fenced ARIA snapshots](/shaft/guides/cached-ai-self-healing-and-aria-snapshots)
+- [Mobile and Flutter testing guide](/shaft/guides/mobile-and-flutter)
+- [Android 14-16 offscreen VirtualDisplay and Binder capture architecture](/chaos/guides/android-offscreen-virtualdisplay-architecture)
+- [Connect shaft-mcp (218 tools and tiered gateway)](/shaft/agentic/mcp)
 
 ---
 

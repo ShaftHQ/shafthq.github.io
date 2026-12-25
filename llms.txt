@@ -16,6 +16,8 @@
 - [Agentic testing](https://docs.automatest.org/md/shaft/agentic/overview.md)
 - [shaft-cli command line](https://docs.automatest.org/md/shaft/agentic/cli.md)
 - [Connect shaft-mcp](https://docs.automatest.org/md/shaft/agentic/mcp.md)
+- [Zero-token cached AI self-healing and generation-fenced ARIA snapshots](https://docs.automatest.org/md/shaft/guides/cached-ai-self-healing-and-aria-snapshots.md)
+- [Mobile spatial selectors and sub-500ms quiescence](https://docs.automatest.org/md/shaft/guides/mobile-spatial-selectors-and-quiescence.md)
 - [Web testing](https://docs.automatest.org/md/shaft/testing/web.md)
 - [API testing](https://docs.automatest.org/md/shaft/testing/api.md)
 - [Mobile and Flutter testing](https://docs.automatest.org/md/shaft/testing/mobile.md)
@@ -42,6 +44,10 @@
 - [Configuration and environment variables](https://docs.automatest.org/md/chaos/reference/configuration-and-env.md)
 - [Guide for developers and architects](https://docs.automatest.org/md/chaos/guides/developers-and-architects.md)
 - [Guide for testers and SDETs](https://docs.automatest.org/md/chaos/guides/testers-and-sdet.md)
+- [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](https://docs.automatest.org/md/chaos/guides/opencode-v2-acp-and-hardening.md)
+- [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](https://docs.automatest.org/md/chaos/guides/codex-gemini-cli-and-ci-triage.md)
+- [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](https://docs.automatest.org/md/chaos/guides/local-models-and-subrecipes.md)
+- [Self-hosted PG16 LLM gateway, episodic DICL, and eval-driven CI](https://docs.automatest.org/md/chaos/guides/llm-gateway-episodic-dicl-and-eval-ci.md)
 - [PG16 JSONB durable agent workflows and typed state graphs](https://docs.automatest.org/md/chaos/guides/postgres-durable-agent-workflows.md)
 - [Event-sourced agent state, stuck-loop breakers, and session ownership isolation](https://docs.automatest.org/md/chaos/guides/event-sourced-agents-and-stuck-detection.md)
 - [Multi-agent state lineage, replay fixtures, and Stack-1 SPDX/CVE firewall](https://docs.automatest.org/md/chaos/guides/multi-agent-state-lineage.md)
@@ -66,6 +72,7 @@
 ## ChaosTerminal
 
 - [ChaosTerminal operator guide](https://docs.automatest.org/md/chaos/guides/chaosterminal.md)
+- [ChaosTerminal VT fidelity, OSC 133 shell hooks, and escape security](https://docs.automatest.org/md/chaos/guides/chaosterminal-vt-and-escape-security.md)
 
 ## ChaosCut
 

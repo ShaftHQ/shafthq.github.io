@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="opc-title-light opc-desc-light">
+  <title id="opc-title-light">OpenCode V1/V2 Dual-Plugin, Zero-Port ACP Stdio, ZDR Policy, and Share Vault (Light)</title>
+  <desc id="opc-desc-light">Five-stage OpenCode integration showing dual-export setup and server plugin with zero package.json, zero-port opencode acp stdio routing to shaft-mcp, ZDR free-model blocklist, ChaosHub Share Vault migration, and workstation hardening guards.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[OPC-*] OpenCode V1/V2 Dual-Plugin, Zero-Port ACP &amp; ZDR Hardening</text>
+  <text x="36" y="64" class="sub">Zero-Dep JS Bridge  |  Stdio-Only ACP Pipes  |  ZDR Model Policy  |  Share Vault (mig 013)</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <text x="52" y="122" class="lbl">1. OpenCode Plugin Bridge</text>
+  <text x="52" y="144" class="meta">opencode_plugin_source()</text>
+  <text x="52" y="164" class="meta">Plugin.define({ id, setup(ctx) })</text>
+  <text x="52" y="186" class="badge">Zero .opencode/package.json</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
+  <text x="358" y="122" class="lbl">2. Zero-Port ACP Stdio</text>
+  <text x="358" y="144" class="meta">opencode acp &lt;-&gt; shaft-mcp</text>
+  <text x="358" y="164" class="meta">acp_worker_mux.py NDJSON pipes</text>
+  <text x="358" y="186" class="pass">0 open TCP ports / MAX_APPROVALS=1</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <text x="664" y="122" class="lbl">3. ZDR &amp; Free-Model Gate</text>
+  <text x="664" y="144" class="meta">OPENCODE_DISABLE_FREE_MODELS=1</text>
+  <text x="664" y="164" class="meta">GET /api/v1/finops/models/policy</text>
+  <text x="664" y="186" class="badge">Blocks may-train &amp; Batch API</text>
+
+  <!-- Row 2 -->
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
+  <text x="114" y="280" class="lbl">4. ChaosHub Share Vault (mig 013)</text>
+  <text x="114" y="302" class="meta">POST /api/v1/sessions/shares (share: disabled)</text>
+  <text x="114" y="322" class="meta">Secret scrub + sanitize_markdown_xss + RLS</text>
+  <text x="114" y="344" class="pass">Tenant/team/incident_ttl visibility + fork</text>
+
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#C4162A" stroke-width="1.6"/>
+  <text x="522" y="280" class="lbl">5. Workstation &amp; Viewport Firewall</text>
+  <text x="522" y="302" class="meta">_secret_sandbox_guard.py + dispatch.py stdin</text>
+  <text x="522" y="322" class="meta">TerminalSecurityWarningDetector.scan()</text>
+  <text x="522" y="344" class="warn">Deny serve --mdns, formatter, opencode.ai/s/*</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#3A4556" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#3A4556"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#3A4556"/>
+
+  <text x="36" y="394" class="sub">Zero open ports: Zed, JetBrains, and Neovim connect via stdio ACP pipes while ChaosHub enforces ZDR and share vaulting.</text>
+</svg>
