@@ -6,7 +6,7 @@
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://docs.automatest.org/blog"/>
     <subtitle>Automatest — ChaosEngine &amp; SHAFT Engine Blog</subtitle>
-    <icon>https://docs.automatest.org/img/brand/chaos-favicon-16-dark.svg</icon>
+    <icon>https://docs.automatest.org/img/favicon.svg</icon>
     <entry>
         <title type="html"><![CDATA[🚀 SHAFT 10.3.20260727: What's New and Why You Should Upgrade Today]]></title>
         <id>https://docs.automatest.org/blog/release-10.3.20260727</id>

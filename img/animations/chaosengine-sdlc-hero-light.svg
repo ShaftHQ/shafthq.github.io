@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ceHeroLightTitle ceHeroLightDesc">
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="ceHeroLightTitle ceHeroLightDesc">
   <title id="ceHeroLightTitle">ChaosEngine Live Plan TUI, 5 Pillars &amp; Mechanical SDLC Guardrails (Light Theme)</title>
   <desc id="ceHeroLightDesc">Light-theme animated preview of ChaosEngine orchestrating Research, Plan, Implement, Verify, and Fresh-Context Adversarial Review across 10 AI hosts on Python 3.14.</desc>
   <defs>
     <style>
       .bg { fill: #F2F7FF; stroke: #CBD5E1; stroke-width: 1.5; }
       .hdr { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; }
-      .panel { fill: #FFFFFF; stroke: #0B6BCB; stroke-width: 1.3; }
-      .panel-red { fill: #FFFFFF; stroke: #C8192E; stroke-width: 1.4; }
-      .title { fill: #10141C; font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .badge { fill: #C8192E; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .sub { fill: #0B6BCB; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .txt { fill: #10141C; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .panel { fill: #FFFFFF; stroke: #005596; stroke-width: 1.3; }
+      .panel-red { fill: #FFFFFF; stroke: #C4162A; stroke-width: 1.4; }
+      .title { fill: #00335C; font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .badge { fill: #C4162A; font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sub { fill: #005596; font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .txt { fill: #00335C; font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .muted { fill: #3A4556; font: 500 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .ok { fill: #14804A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .accent { fill: #C8192E; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .accent { fill: #C4162A; font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .bar-bg { fill: #E2E8F0; }
-      .bar-fill { fill: #C8192E; transform-origin: 42px 98px; }
+      .bar-fill { fill: #C4162A; transform-origin: 42px 98px; }
       @media (prefers-reduced-motion: no-preference) {
         .bar-fill { animation: barScale 7s ease-in-out infinite; }
         .s2 { animation: stepReveal2 7s infinite; }
@@ -38,15 +38,10 @@
   </defs>
   <rect class="bg" x="1" y="1" width="958" height="358" rx="14"/>
   <rect class="hdr" x="14" y="9" width="932" height="34" rx="9"/>
-  <circle cx="30" cy="26" r="5.5" fill="#C8192E"/>
+  <circle cx="30" cy="26" r="5.5" fill="#C4162A"/>
   <circle cx="48" cy="26" r="5.5" fill="#D97706"/>
   <circle cx="66" cy="26" r="5.5" fill="#14804A"/>
-  <g transform="translate(86 11) scale(0.028)" data-geometry="quantum-mandate-v4">
-    <path d="M332 116H600V260H410L282 388V636L410 764H600V908H332L126 702V322Z" fill="#10141C"/>
-    <path d="M690 160L812 184 900 272V362H770L690 288ZM690 420H838V500H690ZM690 548H838V628H690ZM690 686H900V778L810 868H690V754H760L800 714H690Z" fill="#10141C"/>
-    <path class="pulse-core" d="M478 456 518 416H578L618 456V516L578 556H518L478 516Z" fill="#C8192E"/>
-    <path d="M612 82 662 32V344L716 398V610L662 664V944L612 994V640L666 586V422L612 368Z" fill="#10141C"/>
-  </g>
+  <g transform="translate(86 11) scale(0.028)" data-geometry="caliber-v1" data-product="chaos-engine"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#526378" d="M 332 176 H 572 V 324 H 388 L 324 388 V 496 H 176 V 332 Z"/><path fill="#00335C" d="M 176 528 H 324 V 636 L 388 700 H 640 L 672 668 V 636 H 820 V 712 L 684 848 H 332 L 176 692 Z"/><path fill="#C4162A" d="M 604 176 H 684 L 820 312 V 388 H 672 V 356 L 640 324 H 604 Z"/><path fill="#C4162A" d="M 484 416 H 572 L 624 468 V 556 L 572 608 H 484 L 432 556 V 468 Z"/><rect class="pulse-core" x="482" y="498" width="92" height="28" rx="8" fill="#FFFFFF"/></g>
   <text class="title" x="122" y="31">ChaosEngine · SDLC Agentic Harness &amp; Live Plan TUI</text>
   <text class="badge" x="936" y="31" text-anchor="end">Python 3.14 · 28 Core + 6 Add-ons · 10 Hosts</text>
 

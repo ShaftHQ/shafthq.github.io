@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title-dark desc-dark">
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title-dark desc-dark">
   <title id="title-dark">ChaosControl campaign phases and three-tier playbook locators, dark theme</title>
   <desc id="desc-dark">investigate, approve, execute, report, and stop_bg above A11y, OculiX, and coordinate locator tiers</desc>
-  <rect width="960" height="420" fill="#06080D"/>
+  <rect width="960" height="420" fill="#0F172A"/>
   <text x="32" y="40" fill="#F2F7FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Campaign phases</text>
   <text x="32" y="64" fill="#B8C7DC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">investigate → approve → execute → report → stop_bg</text>
   <g font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600" font-size="14">
-    <rect x="32" y="88" width="150" height="64" rx="10" fill="#10141C" stroke="#61D4FF" stroke-width="2"/>
+    <rect x="32" y="88" width="150" height="64" rx="10" fill="#1E293B" stroke="#61D4FF" stroke-width="2"/>
     <text x="107" y="126" text-anchor="middle" fill="#F2F7FF">investigate</text>
-    <rect x="214" y="88" width="150" height="64" rx="10" fill="#10141C" stroke="#61D4FF" stroke-width="2"/>
+    <rect x="214" y="88" width="150" height="64" rx="10" fill="#1E293B" stroke="#61D4FF" stroke-width="2"/>
     <text x="289" y="126" text-anchor="middle" fill="#F2F7FF">approve</text>
-    <rect x="396" y="88" width="150" height="64" rx="10" fill="#10141C" stroke="#FF5C6C" stroke-width="2"/>
+    <rect x="396" y="88" width="150" height="64" rx="10" fill="#1E293B" stroke="#FF5C6C" stroke-width="2"/>
     <text x="471" y="126" text-anchor="middle" fill="#F2F7FF">execute</text>
-    <rect x="578" y="88" width="150" height="64" rx="10" fill="#10141C" stroke="#61D4FF" stroke-width="2"/>
+    <rect x="578" y="88" width="150" height="64" rx="10" fill="#1E293B" stroke="#61D4FF" stroke-width="2"/>
     <text x="653" y="126" text-anchor="middle" fill="#F2F7FF">report</text>
-    <rect x="760" y="88" width="168" height="64" rx="10" fill="#10141C" stroke="#22C55E" stroke-width="2"/>
+    <rect x="760" y="88" width="168" height="64" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="2"/>
     <text x="844" y="126" text-anchor="middle" fill="#F2F7FF">stop_bg</text>
   </g>
   <g fill="#B8C7DC">
@@ -25,17 +25,17 @@
   <text x="32" y="196" fill="#F2F7FF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Three-tier playbook locators</text>
   <text x="32" y="220" fill="#B8C7DC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">A11y first, then OculiX, then normalized coordinates</text>
   <g font-family="ui-sans-serif, system-ui, sans-serif">
-    <rect x="32" y="244" width="280" height="140" rx="12" fill="#10141C" stroke="#61D4FF" stroke-width="2"/>
+    <rect x="32" y="244" width="280" height="140" rx="12" fill="#1E293B" stroke="#61D4FF" stroke-width="2"/>
     <text x="52" y="276" fill="#61D4FF" font-size="13" font-weight="700">Tier 1</text>
     <text x="52" y="302" fill="#F2F7FF" font-size="16" font-weight="700">tier1_a11y</text>
     <text x="52" y="328" fill="#B8C7DC" font-size="13" font-weight="500">Accessibility locator</text>
     <text x="52" y="348" fill="#B8C7DC" font-size="13" font-weight="500">stored with the playbook</text>
-    <rect x="340" y="244" width="280" height="140" rx="12" fill="#10141C" stroke="#2F7DFF" stroke-width="2"/>
+    <rect x="340" y="244" width="280" height="140" rx="12" fill="#1E293B" stroke="#2F7DFF" stroke-width="2"/>
     <text x="360" y="276" fill="#61D4FF" font-size="13" font-weight="700">Tier 2</text>
     <text x="360" y="302" fill="#F2F7FF" font-size="16" font-weight="700">tier2_oculix</text>
     <text x="360" y="328" fill="#B8C7DC" font-size="13" font-weight="500">OCR anchor and template</text>
     <text x="360" y="348" fill="#B8C7DC" font-size="13" font-weight="500">SHA-256 plus similarity</text>
-    <rect x="648" y="244" width="280" height="140" rx="12" fill="#10141C" stroke="#FF5C6C" stroke-width="2"/>
+    <rect x="648" y="244" width="280" height="140" rx="12" fill="#1E293B" stroke="#FF5C6C" stroke-width="2"/>
     <text x="668" y="276" fill="#FF5C6C" font-size="13" font-weight="700">Tier 3</text>
     <text x="668" y="302" fill="#F2F7FF" font-size="16" font-weight="700">tier3_norm_coords</text>
     <text x="668" y="328" fill="#B8C7DC" font-size="13" font-weight="500">Normalized coordinates</text>
