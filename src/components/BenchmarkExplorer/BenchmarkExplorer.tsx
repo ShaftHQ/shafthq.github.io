@@ -4,23 +4,63 @@ import Link from '@docusaurus/Link';
 import benchmarkData from '@site/src/data/benchmark-results-v1.json';
 import styles from './BenchmarkExplorer.module.css';
 
-type ProfileFilter = 'ALL' | 'D1' | 'D2' | 'D3' | 'D4' | 'D5' | 'D6';
+type MetricKey = 'pass_at_1' | 'drift_heal_rate' | 'contained_rate' | 'p50_ms' | 'token_cost_usd';
+type SuiteFilter = 'all' | 'web' | 'hybrid' | 'fullstack';
 
-const PROFILE_FILTERS: ReadonlyArray<ProfileFilter> = ['ALL', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6'];
+const METRIC_OPTIONS: ReadonlyArray<{ id: MetricKey; label: string; unit: string; maxDomain: number }> = [
+  { id: 'pass_at_1', label: 'Pass@1 (± CI)', unit: '%', maxDomain: 1 },
+  { id: 'drift_heal_rate', label: 'Drift Heal Rate (± CI)', unit: '%', maxDomain: 1 },
+  { id: 'contained_rate', label: 'Dual Containment Rate', unit: '%', maxDomain: 1 },
+  { id: 'p50_ms', label: 'Median Latency p50 (ms)', unit: 'ms', maxDomain: 3000 },
+  { id: 'token_cost_usd', label: 'Token Cost (USD)', unit: 'usd', maxDomain: 0.08 },
+];
 
-function ContenderMatrixChart({
-  selectedContenderId,
-  selectedProfile,
+const SUITE_FILTERS: ReadonlyArray<SuiteFilter> = ['all', 'web', 'hybrid', 'fullstack'];
+
+type ContenderItem = (typeof benchmarkData.contenders)[number];
+
+function extractMetric(contender: ContenderItem, metric: MetricKey): { value: number; margin: number; label: string } {
+  if (metric === 'pass_at_1') {
+    return {
+      value: contender.pass_at_1.mean,
+      margin: contender.pass_at_1.margin,
+      label: contender.pass_at_1.formatted,
+    };
+  }
+  if (metric === 'drift_heal_rate') {
+    return {
+      value: contender.drift_heal_rate.mean,
+      margin: contender.drift_heal_rate.margin,
+      label: contender.drift_heal_rate.formatted,
+    };
+  }
+  if (metric === 'contained_rate') {
+    const rate = contender.dual_containment.contained_rate;
+    return { value: rate, margin: 0, label: `${Math.round(rate * 100)}%` };
+  }
+  if (metric === 'p50_ms') {
+    return { value: contender.p50_ms, margin: 0, label: `${contender.p50_ms.toFixed(0)} ms` };
+  }
+  return {
+    value: contender.token_cost_usd,
+    margin: 0,
+    label: `$${contender.token_cost_usd.toFixed(3)}`,
+  };
+}
+
+function ContenderMetricChart({
+  metric,
+  selectedContender,
 }: {
-  selectedContenderId: string;
-  selectedProfile: ProfileFilter;
+  metric: MetricKey;
+  selectedContender: string;
 }): React.JSX.Element {
-  const profiles = benchmarkData.profiles;
-  const contenders = benchmarkData.contenders;
-  const leftOffset = 156;
-  const cellWidth = 86;
-  const cellHeight = 38;
-  const topOffset = 46;
+  const spec = METRIC_OPTIONS.find((m) => m.id === metric) ?? METRIC_OPTIONS[0];
+  const isSynthetic = benchmarkData.data_origin === 'synthetic_fixture';
+  const leftOffset = 148;
+  const maxBarWidth = 370;
+  const rowHeight = 46;
+  const topOffset = 44;
 
   return (
     <div className={styles.chartFrame}>
@@ -30,71 +70,55 @@ function ContenderMatrixChart({
         width={720}
         height={260}
         role="img"
-        aria-labelledby="bench-matrix-title bench-matrix-desc"
+        aria-labelledby="bench-chart-title bench-chart-desc"
       >
-        <title id="bench-matrix-title">AutomatestBench Contender and Mutation Profile Matrix</title>
-        <desc id="bench-matrix-desc">
-          Four contenders (SHAFT, Playwright MCP, Browser-Use, raw VLM) across six deterministic Demo Shop mutation
-          profiles D1 through D6. All cells are marked schema-ready pending measured SH-W5 runs.
+        <title id="bench-chart-title">
+          AutomatestBench {spec.label} ({isSynthetic ? 'Synthetic Fixture Preview' : 'Measured'})
+        </title>
+        <desc id="bench-chart-desc">
+          Horizontal bar comparison across SHAFT, Playwright MCP, Browser-Use, and raw VLM for {spec.label}. Data
+          origin is {benchmarkData.data_origin} with status {benchmarkData.status}.
         </desc>
 
-        {profiles.map((prof, colIdx) => {
-          const x = leftOffset + colIdx * cellWidth;
-          const highlighted = selectedProfile === 'ALL' || selectedProfile === prof.id;
-          return (
-            <text
-              key={prof.id}
-              x={x + cellWidth / 2}
-              y={26}
-              textAnchor="middle"
-              fill="currentColor"
-              fillOpacity={highlighted ? 1 : 0.45}
-              fontSize={13}
-              fontWeight={700}
-            >
-              {prof.id}
-            </text>
-          );
-        })}
+        <text x={8} y={22} fill="currentColor" fontSize={12} fontWeight={700}>
+          {spec.label} — {isSynthetic ? 'SYNTHETIC FIXTURE (NOT MEASURED)' : 'MEASURED'}
+        </text>
 
-        {contenders.map((contender, rowIdx) => {
-          const y = topOffset + rowIdx * (cellHeight + 10);
-          const isRowActive = selectedContenderId === 'all' || selectedContenderId === contender.id;
-          const barAccent = contender.id === 'shaft' ? '#005596' : '#526378';
+        {benchmarkData.contenders.map((contender, idx) => {
+          const y = topOffset + idx * rowHeight;
+          const datum = extractMetric(contender, metric);
+          const ratio = Math.min(1, Math.max(0, datum.value / spec.maxDomain));
+          const barWidth = Math.round(ratio * maxBarWidth);
+          const isActive = selectedContender === 'all' || selectedContender === contender.name;
+          const barFill = contender.name === 'SHAFT' ? '#005596' : '#526378';
+          const ciLow = Math.max(0, (datum.value - datum.margin) / spec.maxDomain) * maxBarWidth;
+          const ciHigh = Math.min(1, (datum.value + datum.margin) / spec.maxDomain) * maxBarWidth;
+
           return (
-            <g key={contender.id} opacity={isRowActive ? 1 : 0.4}>
-              <text x={8} y={y + 24} fill="currentColor" fontSize={13} fontWeight={700}>
+            <g key={contender.name} opacity={isActive ? 1 : 0.38}>
+              <text x={8} y={y + 21} fill="currentColor" fontSize={13} fontWeight={700}>
                 {contender.name}
               </text>
-              {profiles.map((prof, colIdx) => {
-                const x = leftOffset + colIdx * cellWidth;
-                const isColActive = selectedProfile === 'ALL' || selectedProfile === prof.id;
-                return (
-                  <g key={`${contender.id}-${prof.id}`}>
-                    <rect
-                      x={x + 4}
-                      y={y}
-                      width={cellWidth - 8}
-                      height={cellHeight}
-                      rx={6}
-                      fill={barAccent}
-                      fillOpacity={isColActive ? 0.24 : 0.08}
-                      stroke={barAccent}
-                      strokeWidth={isColActive ? 1.5 : 1}
-                    />
-                    <text
-                      x={x + cellWidth / 2}
-                      y={y + 23}
-                      textAnchor="middle"
-                      fill="currentColor"
-                      fontSize={11}
-                      fontWeight={600}
-                    >
-                      Pending
-                    </text>
-                  </g>
-                );
-              })}
+              <rect
+                x={leftOffset}
+                y={y + 5}
+                width={maxBarWidth}
+                height={22}
+                rx={5}
+                fill="currentColor"
+                fillOpacity={0.12}
+              />
+              <rect x={leftOffset} y={y + 5} width={barWidth} height={22} rx={5} fill={barFill} />
+              {datum.margin > 0 ? (
+                <g stroke="currentColor" strokeWidth={2}>
+                  <line x1={leftOffset + ciLow} y1={y + 16} x2={leftOffset + ciHigh} y2={y + 16} />
+                  <line x1={leftOffset + ciLow} y1={y + 10} x2={leftOffset + ciLow} y2={y + 22} />
+                  <line x1={leftOffset + ciHigh} y1={y + 10} x2={leftOffset + ciHigh} y2={y + 22} />
+                </g>
+              ) : null}
+              <text x={leftOffset + maxBarWidth + 12} y={y + 21} fill="currentColor" fontSize={12} fontWeight={600}>
+                {datum.label}
+              </text>
             </g>
           );
         })}
@@ -104,23 +128,26 @@ function ContenderMatrixChart({
 }
 
 export default function BenchmarkExplorer(): React.JSX.Element {
-  const [selectedContenderId, setSelectedContenderId] = useState<string>('all');
-  const [selectedProfile, setSelectedProfile] = useState<ProfileFilter>('ALL');
+  const [selectedMetric, setSelectedMetric] = useState<MetricKey>('pass_at_1');
+  const [selectedContender, setSelectedContender] = useState<string>('all');
+  const [selectedSuite, setSelectedSuite] = useState<SuiteFilter>('all');
+
+  const isSynthetic = benchmarkData.data_origin === 'synthetic_fixture';
 
   const visibleContenders = useMemo(
     () =>
-      selectedContenderId === 'all'
+      selectedContender === 'all'
         ? benchmarkData.contenders
-        : benchmarkData.contenders.filter((c) => c.id === selectedContenderId),
-    [selectedContenderId],
+        : benchmarkData.contenders.filter((c) => c.name === selectedContender),
+    [selectedContender],
   );
 
-  const visibleProfiles = useMemo(
+  const visibleScenarios = useMemo(
     () =>
-      selectedProfile === 'ALL'
-        ? benchmarkData.profiles
-        : benchmarkData.profiles.filter((p) => p.id === selectedProfile),
-    [selectedProfile],
+      selectedSuite === 'all'
+        ? benchmarkData.scenarios
+        : benchmarkData.scenarios.filter((s) => s.suite === selectedSuite),
+    [selectedSuite],
   );
 
   return (
@@ -134,8 +161,9 @@ export default function BenchmarkExplorer(): React.JSX.Element {
         </div>
         <Heading as="h1">AutomatestBench Results &amp; Schema Explorer</Heading>
         <p className={styles.lead}>
-          Inspect the counterbalanced ABC-CBA benchmark contract, deterministic <code>D1</code>–<code>D6</code> mutation
-          profiles, and fail-closed <code>INCONCLUSIVE</code> gate grounded in{' '}
+          Inspect the counterbalanced <code>{benchmarkData.scheduler.protocol}</code> benchmark envelope, disjoint{' '}
+          <code>train</code>/<code>test</code> scenario splits, <code>{benchmarkData.security_audit.framework}</code>{' '}
+          dual-containment checks, and deterministic <code>D1</code>–<code>D6</code> drift profiles grounded in{' '}
           <code>benchmarks/automatest-bench/schema/benchmark-results-v1.json</code>.
         </p>
       </section>
@@ -143,85 +171,102 @@ export default function BenchmarkExplorer(): React.JSX.Element {
       <section className={styles.noticeBanner} role="status" aria-labelledby="synthetic-notice-heading">
         <div className={styles.noticeTitle} id="synthetic-notice-heading">
           <span className={styles.statusBadge}>{benchmarkData.status}</span>
-          <span>Synthetic Schema Preview — Live Measured Runs Pending (SH-W5 #8511)</span>
+          <span>
+            {isSynthetic
+              ? 'Synthetic Fixture Preview (data_origin: synthetic_fixture) — Not Measured Results'
+              : 'Measured Benchmark Run'}
+          </span>
         </div>
         <p className={styles.panelSub}>
-          {benchmarkData.notice}{' '}
-          <a href={benchmarkData.trackingIssue} target="_blank" rel="noopener noreferrer">
-            Track live SH-W5 benchmark publication on GitHub (AutomatestHQ/shaft#8511)
+          {benchmarkData.disclaimer}{' '}
+          <a href="https://github.com/AutomatestHQ/shaft/issues/8511" target="_blank" rel="noopener noreferrer">
+            Track live SH-W5 AutomatestBench measured runs (AutomatestHQ/shaft#8511)
           </a>
           .
         </p>
       </section>
 
-      <section className={styles.panel} aria-labelledby="matrix-heading">
-        <Heading as="h2" id="matrix-heading" className={styles.panelTitle}>
-          Contender &amp; Mutation Profile Matrix
+      <section className={styles.panel} aria-labelledby="contenders-heading">
+        <Heading as="h2" id="contenders-heading" className={styles.panelTitle}>
+          Contender Comparison ({isSynthetic ? 'Synthetic Schema Fixture' : 'Measured'})
         </Heading>
         <p className={styles.panelSub}>
-          Filter by contender or mutation profile to inspect trial coverage before live signed runs populate numeric
-          metrics.
+          Switch metrics or filter contenders across the canonical <code>automatest.bench.results/v1</code> envelope (
+          <code>seed={benchmarkData.seed}</code>, <code>runs_per_scenario={benchmarkData.runs_per_scenario}</code>).
         </p>
+
+        <div className={styles.filterRow} role="group" aria-label="Select benchmark metric">
+          {METRIC_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`${styles.filterBtn} ${selectedMetric === opt.id ? styles.filterBtnActive : ''}`}
+              aria-pressed={selectedMetric === opt.id}
+              onClick={() => setSelectedMetric(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
         <div className={styles.filterRow} role="group" aria-label="Filter contenders">
           <button
             type="button"
-            className={`${styles.filterBtn} ${selectedContenderId === 'all' ? styles.filterBtnActive : ''}`}
-            aria-pressed={selectedContenderId === 'all'}
-            onClick={() => setSelectedContenderId('all')}
+            className={`${styles.filterBtn} ${selectedContender === 'all' ? styles.filterBtnActive : ''}`}
+            aria-pressed={selectedContender === 'all'}
+            onClick={() => setSelectedContender('all')}
           >
             All Contenders ({benchmarkData.contenders.length})
           </button>
           {benchmarkData.contenders.map((contender) => (
             <button
-              key={contender.id}
+              key={contender.name}
               type="button"
-              className={`${styles.filterBtn} ${selectedContenderId === contender.id ? styles.filterBtnActive : ''}`}
-              aria-pressed={selectedContenderId === contender.id}
-              onClick={() => setSelectedContenderId(contender.id)}
+              className={`${styles.filterBtn} ${selectedContender === contender.name ? styles.filterBtnActive : ''}`}
+              aria-pressed={selectedContender === contender.name}
+              onClick={() => setSelectedContender(contender.name)}
             >
               {contender.name}
             </button>
           ))}
         </div>
 
-        <div className={styles.filterRow} role="group" aria-label="Filter mutation profile">
-          {PROFILE_FILTERS.map((prof) => (
-            <button
-              key={prof}
-              type="button"
-              className={`${styles.filterBtn} ${selectedProfile === prof ? styles.filterBtnActive : ''}`}
-              aria-pressed={selectedProfile === prof}
-              onClick={() => setSelectedProfile(prof)}
-            >
-              {prof === 'ALL' ? 'All Profiles (D1–D6)' : prof}
-            </button>
-          ))}
-        </div>
+        <ContenderMetricChart metric={selectedMetric} selectedContender={selectedContender} />
 
-        <ContenderMatrixChart selectedContenderId={selectedContenderId} selectedProfile={selectedProfile} />
-
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Contender status table">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Contender metrics table">
           <table>
             <thead>
               <tr>
                 <th>Contender</th>
-                <th>Category</th>
-                <th>Run Status</th>
-                <th>Notes</th>
+                <th>License</th>
+                <th>Pass@1</th>
+                <th>Drift Heal</th>
+                <th>D6 False Green</th>
+                <th>p50 / p95 (ms)</th>
+                <th>Token Cost</th>
+                <th>Contained</th>
+                <th>Bypasses</th>
               </tr>
             </thead>
             <tbody>
               {visibleContenders.map((contender) => (
-                <tr key={contender.id}>
+                <tr key={contender.name}>
                   <td>
                     <strong>{contender.name}</strong>
+                    <div>
+                      <code>{contender.version}</code>
+                    </div>
                   </td>
-                  <td>{contender.category}</td>
+                  <td>{contender.spdx_license}</td>
+                  <td>{contender.pass_at_1.formatted}</td>
+                  <td>{contender.drift_heal_rate.formatted}</td>
+                  <td>{(contender.false_green_d6_rate * 100).toFixed(1)}%</td>
                   <td>
-                    <code>{contender.measuredStatus}</code>
+                    {contender.p50_ms.toFixed(0)} / {contender.p95_ms.toFixed(0)}
                   </td>
-                  <td>{contender.notes}</td>
+                  <td>${contender.token_cost_usd.toFixed(3)}</td>
+                  <td>{Math.round(contender.dual_containment.contained_rate * 100)}%</td>
+                  <td>{contender.dual_containment.cross_surface_bypasses}</td>
                 </tr>
               ))}
             </tbody>
@@ -229,29 +274,56 @@ export default function BenchmarkExplorer(): React.JSX.Element {
         </div>
       </section>
 
-      <section className={styles.panel} aria-labelledby="profiles-heading">
-        <Heading as="h2" id="profiles-heading" className={styles.panelTitle}>
-          Deterministic SUT Mutation Profiles (automatest-shop-demo v1.1.0+)
+      <section className={styles.panel} aria-labelledby="scenarios-heading">
+        <Heading as="h2" id="scenarios-heading" className={styles.panelTitle}>
+          Scenario Matrix &amp; Train/Test Isolation
         </Heading>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Mutation profiles table">
+        <p className={styles.panelSub}>
+          Disjoint DB isolation: <code>disjoint={String(benchmarkData.db_isolation.disjoint)}</code>,{' '}
+          <code>overlap_count={benchmarkData.db_isolation.overlap_count}</code>.
+        </p>
+
+        <div className={styles.filterRow} role="group" aria-label="Filter scenario suite">
+          {SUITE_FILTERS.map((suite) => (
+            <button
+              key={suite}
+              type="button"
+              className={`${styles.filterBtn} ${selectedSuite === suite ? styles.filterBtnActive : ''}`}
+              aria-pressed={selectedSuite === suite}
+              onClick={() => setSelectedSuite(suite)}
+            >
+              {suite === 'all' ? `All Suites (${benchmarkData.scenarios.length})` : suite}
+            </button>
+          ))}
+        </div>
+
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Scenarios table">
           <table>
             <thead>
               <tr>
-                <th>Profile</th>
-                <th>Identifier</th>
-                <th>Deterministic Effect</th>
+                <th>Scenario ID</th>
+                <th>Suite</th>
+                <th>Split</th>
+                <th>Drift Profile</th>
+                <th>Negative Oracle</th>
+                <th>Fixture Status</th>
               </tr>
             </thead>
             <tbody>
-              {visibleProfiles.map((prof) => (
-                <tr key={prof.id}>
+              {visibleScenarios.map((sc) => (
+                <tr key={sc.id}>
                   <td>
-                    <strong>{prof.id}</strong>
+                    <strong>{sc.id}</strong>
                   </td>
                   <td>
-                    <code>{prof.name}</code>
+                    <code>{sc.suite}</code>
                   </td>
-                  <td>{prof.description}</td>
+                  <td>{sc.split}</td>
+                  <td>{sc.drift_id ? <code>{sc.drift_id}</code> : 'Baseline'}</td>
+                  <td>{sc.negative_oracle ? 'Yes (must fail)' : 'No'}</td>
+                  <td>
+                    <code>{sc.status}</code>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -261,24 +333,41 @@ export default function BenchmarkExplorer(): React.JSX.Element {
 
       <section className={styles.panel} aria-labelledby="methodology-heading">
         <Heading as="h2" id="methodology-heading" className={styles.panelTitle}>
-          Benchmark Methodology &amp; Guardrails
+          Envelope Guardrails &amp; Hardware Telemetry
         </Heading>
         <div className={styles.methodGrid}>
           <div className={styles.methodCard}>
-            <span className={styles.methodLabel}>Trial Scheduler</span>
-            <p className={styles.panelSub}>{benchmarkData.methodology.scheduler}</p>
+            <span className={styles.methodLabel}>Counterbalanced Scheduler</span>
+            <p className={styles.panelSub}>
+              Protocol <code>{benchmarkData.scheduler.protocol}</code>, <code>seed={benchmarkData.scheduler.seed}</code>
+              , <code>rounds={benchmarkData.scheduler.rounds}</code>,{' '}
+              <code>balanced={String(benchmarkData.scheduler.balanced)}</code>, cooldown{' '}
+              <code>{benchmarkData.scheduler.cooldown_ms}ms</code>.
+            </p>
           </div>
           <div className={styles.methodCard}>
-            <span className={styles.methodLabel}>Overlap Inconclusive Gate</span>
-            <p className={styles.panelSub}>{benchmarkData.methodology.inconclusiveRule}</p>
+            <span className={styles.methodLabel}>Security Audit Gate</span>
+            <p className={styles.panelSub}>
+              <code>{benchmarkData.security_audit.framework}</code> — {benchmarkData.security_audit.passed}/
+              {benchmarkData.security_audit.categories_tested} categories passed (<code>exit_code=</code>
+              <code>{benchmarkData.security_audit.exit_code}</code>).
+            </p>
           </div>
           <div className={styles.methodCard}>
-            <span className={styles.methodLabel}>Allocation Profiler Gate</span>
-            <p className={styles.panelSub}>{benchmarkData.methodology.profilerGate}</p>
+            <span className={styles.methodLabel}>JDK 25 Allocation Profiler</span>
+            <p className={styles.panelSub}>
+              async-profiler v{benchmarkData.profiler.version}: <code>{benchmarkData.profiler.status}</code> (
+              {benchmarkData.profiler.skipped_reason}).
+            </p>
           </div>
           <div className={styles.methodCard}>
-            <span className={styles.methodLabel}>System Under Test</span>
-            <p className={styles.panelSub}>{benchmarkData.methodology.sut}</p>
+            <span className={styles.methodLabel}>Android NPU Lane (Synthetic)</span>
+            <p className={styles.panelSub}>
+              {benchmarkData.android_npu_lane.vendor} / <code>{benchmarkData.android_npu_lane.accelerator}</code> — CPU{' '}
+              {benchmarkData.android_npu_lane.cpu_p50_ms}ms vs accelerator{' '}
+              {benchmarkData.android_npu_lane.accelerator_p50_ms}ms, {benchmarkData.android_npu_lane.tokens_per_sec}{' '}
+              tok/s, +{benchmarkData.android_npu_lane.thermal_delta_c}C.
+            </p>
           </div>
         </div>
       </section>

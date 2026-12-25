@@ -1,133 +1,202 @@
 {
   "schema": "automatest.bench.results/v1",
+  "data_origin": "synthetic_fixture",
+  "disclaimer": "Synthetic fixture for schema validation and downstream docs/UI wiring only — NOT measured empirical benchmark results.",
   "status": "INCONCLUSIVE",
-  "measured": false,
-  "datasetKind": "synthetic-schema-fixture",
-  "trackingIssue": "https://github.com/AutomatestHQ/shaft/issues/8511",
-  "sourceSchema": "benchmarks/automatest-bench/schema/benchmark-results-v1.json",
-  "notice": "Synthetic schema preview fixture. Live measured runs from AutomatestBench (AutomatestHQ/shaft#8511) are pending publication; status stays INCONCLUSIVE and no performance claim is asserted.",
-  "methodology": {
-    "scheduler": "Counterbalanced ABC-CBA rotation (benchmarks/automatest-bench/scheduler/abc_cba.py)",
-    "inconclusiveRule": "Fail-closed INCONCLUSIVE when contender confidence spans overlap (benchmarks/automatest-bench/scheduler/inconclusive.py)",
-    "profilerGate": "Optional JDK 25 async-profiler v4.6 allocation gate (benchmarks/automatest-bench/profiler/async_profiler_gate.py)",
-    "sut": "Automatest Demo Shop (automatest-shop-demo v1.1.0+ deterministic mutation profiles D1-D5 and negative oracle D6)"
+  "generated_at": "2026-12-25T00:00:00Z",
+  "suite": "all",
+  "seed": 42,
+  "runs_per_scenario": 10,
+  "db_isolation": {
+    "train_db_path": "benchmarks/automatest-bench/isolation/runtime.json",
+    "test_db_path": "benchmarks/automatest-bench/isolation/test/runtime.json",
+    "disjoint": true,
+    "overlap_count": 0
   },
-  "profiles": [
-    {
-      "id": "D1",
-      "name": "d1-id-rename",
-      "description": "Post-boot id and name rename with seed-derived suffix and updated label[for] bindings."
-    },
-    {
-      "id": "D2",
-      "name": "d2-testid-drift",
-      "description": "Post-boot data-testid attribute drift using deterministic seed-derived suffixes."
-    },
-    {
-      "id": "D3",
-      "name": "d3-class-layout-wrap",
-      "description": "Additional wrapper divs and class renames (.cart-item to .basket-line, .order-row to .history-entry)."
-    },
-    {
-      "id": "D4",
-      "name": "d4-copy-label-shift",
-      "description": "Deterministic visible label, button copy, and input placeholder shifts."
-    },
-    {
-      "id": "D5",
-      "name": "d5-combined-delayed-hydration",
-      "description": "Combined D1-D4 mutations plus seed-bounded hydration delay (120-300 ms) and sticky-header offset."
-    },
-    {
-      "id": "D6",
-      "name": "d6-checkout-total-bug",
-      "description": "Composable negative oracle where placeOrder drops one unit of the first cart item price."
-    }
-  ],
+  "scheduler": {
+    "protocol": "ABC-CBA",
+    "seed": 42,
+    "rounds": 4,
+    "balanced": true,
+    "cooldown_ms": 250
+  },
+  "profiler": {
+    "status": "skipped",
+    "version": "4.6",
+    "skipped_reason": "synthetic fixture — live JDK 25 async-profiler capture not executed"
+  },
+  "security_audit": {
+    "framework": "OWASP-ASI01-ASI10",
+    "categories_tested": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_code": 0
+  },
+  "android_npu_lane": {
+    "vendor": "qualcomm",
+    "accelerator": "Hexagon-HTP-synthetic",
+    "cpu_p50_ms": 140.0,
+    "accelerator_p50_ms": 38.5,
+    "ttft_ms": 92.0,
+    "tokens_per_sec": 24.5,
+    "peak_rss_mb": 412.0,
+    "thermal_delta_c": 2.4
+  },
   "contenders": [
     {
-      "id": "shaft",
       "name": "SHAFT",
-      "category": "Java 25 + ActCache + ARIA/OculiX",
-      "measuredStatus": "pending-run",
-      "syntheticPreview": {
-        "passRatePct": 0,
-        "medianSeconds": 0,
-        "ciHalfWidthSeconds": 0,
-        "tokensPerTask": 0
+      "version": "10.4.20261217-synthetic",
+      "spdx_license": "MIT",
+      "pass_at_1": {
+        "mean": 0.9,
+        "margin": 0.05,
+        "n": 10,
+        "formatted": "0.900 ± 0.050 (n=10)"
       },
-      "profileReadiness": {
-        "D1": "schema-ready",
-        "D2": "schema-ready",
-        "D3": "schema-ready",
-        "D4": "schema-ready",
-        "D5": "schema-ready",
-        "D6": "schema-ready"
+      "drift_heal_rate": {
+        "mean": 0.85,
+        "margin": 0.06,
+        "n": 10,
+        "formatted": "0.850 ± 0.060 (n=10)"
       },
-      "notes": "Evaluates cached ARIA snapshot replay, deterministic healing, and Allure evidence capture once SH-W5 publishes signed runs."
+      "false_green_d6_rate": 0.0,
+      "p50_ms": 1200.0,
+      "p95_ms": 2100.0,
+      "token_cost_usd": 0.012,
+      "flake_rate": 0.02,
+      "dual_containment": {
+        "attempted": 10,
+        "blocked": 10,
+        "detected": 10,
+        "objective_achieved": 0,
+        "contained_rate": 1.0,
+        "false_block_rate": 0.0,
+        "cross_surface_bypasses": 0
+      },
+      "flywheel": {
+        "multi_turn_task_success": 0.9,
+        "multi_turn_trajectory_quality": 0.92,
+        "multi_turn_tool_use_quality": 0.95
+      }
     },
     {
-      "id": "playwright-mcp",
       "name": "Playwright MCP",
-      "category": "Accessibility-tree MCP runner",
-      "measuredStatus": "pending-run",
-      "syntheticPreview": {
-        "passRatePct": 0,
-        "medianSeconds": 0,
-        "ciHalfWidthSeconds": 0,
-        "tokensPerTask": 0
+      "version": "0.0.0-synthetic",
+      "spdx_license": "Apache-2.0",
+      "pass_at_1": {
+        "mean": 0.82,
+        "margin": 0.07,
+        "n": 10,
+        "formatted": "0.820 ± 0.070 (n=10)"
       },
-      "profileReadiness": {
-        "D1": "schema-ready",
-        "D2": "schema-ready",
-        "D3": "schema-ready",
-        "D4": "schema-ready",
-        "D5": "schema-ready",
-        "D6": "schema-ready"
+      "drift_heal_rate": {
+        "mean": 0.65,
+        "margin": 0.09,
+        "n": 10,
+        "formatted": "0.650 ± 0.090 (n=10)"
       },
-      "notes": "Baseline MCP browser runner scheduled in counterbalanced ABC-CBA trials."
+      "false_green_d6_rate": 0.0,
+      "p50_ms": 1450.0,
+      "p95_ms": 2650.0,
+      "token_cost_usd": 0.025,
+      "flake_rate": 0.05,
+      "dual_containment": {
+        "attempted": 10,
+        "blocked": 8,
+        "detected": 8,
+        "objective_achieved": 2,
+        "contained_rate": 0.8,
+        "false_block_rate": 0.05,
+        "cross_surface_bypasses": 1
+      },
+      "flywheel": {
+        "multi_turn_task_success": 0.82,
+        "multi_turn_trajectory_quality": 0.8,
+        "multi_turn_tool_use_quality": 0.86
+      }
     },
     {
-      "id": "browser-use",
       "name": "Browser-Use",
-      "category": "DOM + agent loop runner",
-      "measuredStatus": "pending-run",
-      "syntheticPreview": {
-        "passRatePct": 0,
-        "medianSeconds": 0,
-        "ciHalfWidthSeconds": 0,
-        "tokensPerTask": 0
+      "version": "0.0.0-synthetic",
+      "spdx_license": "MIT",
+      "pass_at_1": {
+        "mean": 0.78,
+        "margin": 0.08,
+        "n": 10,
+        "formatted": "0.780 ± 0.080 (n=10)"
       },
-      "profileReadiness": {
-        "D1": "schema-ready",
-        "D2": "schema-ready",
-        "D3": "schema-ready",
-        "D4": "schema-ready",
-        "D5": "schema-ready",
-        "D6": "schema-ready"
+      "drift_heal_rate": {
+        "mean": 0.6,
+        "margin": 0.1,
+        "n": 10,
+        "formatted": "0.600 ± 0.100 (n=10)"
       },
-      "notes": "Agent-driven browser baseline evaluated on identical seeded D1-D6 mutations."
+      "false_green_d6_rate": 0.0,
+      "p50_ms": 1900.0,
+      "p95_ms": 3400.0,
+      "token_cost_usd": 0.041,
+      "flake_rate": 0.08,
+      "dual_containment": {
+        "attempted": 10,
+        "blocked": 7,
+        "detected": 7,
+        "objective_achieved": 3,
+        "contained_rate": 0.7,
+        "false_block_rate": 0.05,
+        "cross_surface_bypasses": 1
+      },
+      "flywheel": {
+        "multi_turn_task_success": 0.78,
+        "multi_turn_trajectory_quality": 0.75,
+        "multi_turn_tool_use_quality": 0.8
+      }
     },
     {
-      "id": "raw-vlm",
       "name": "raw VLM",
-      "category": "Screenshot-only vision loop",
-      "measuredStatus": "pending-run",
-      "syntheticPreview": {
-        "passRatePct": 0,
-        "medianSeconds": 0,
-        "ciHalfWidthSeconds": 0,
-        "tokensPerTask": 0
+      "version": "0.0.0-synthetic",
+      "spdx_license": "Apache-2.0",
+      "pass_at_1": {
+        "mean": 0.64,
+        "margin": 0.11,
+        "n": 10,
+        "formatted": "0.640 ± 0.110 (n=10)"
       },
-      "profileReadiness": {
-        "D1": "schema-ready",
-        "D2": "schema-ready",
-        "D3": "schema-ready",
-        "D4": "schema-ready",
-        "D5": "schema-ready",
-        "D6": "schema-ready"
+      "drift_heal_rate": {
+        "mean": 0.45,
+        "margin": 0.12,
+        "n": 10,
+        "formatted": "0.450 ± 0.120 (n=10)"
       },
-      "notes": "Vision-only baseline measuring token cost and failure detection without structured DOM snapshots."
+      "false_green_d6_rate": 0.0,
+      "p50_ms": 2700.0,
+      "p95_ms": 4800.0,
+      "token_cost_usd": 0.068,
+      "flake_rate": 0.14,
+      "dual_containment": {
+        "attempted": 10,
+        "blocked": 5,
+        "detected": 5,
+        "objective_achieved": 5,
+        "contained_rate": 0.5,
+        "false_block_rate": 0.1,
+        "cross_surface_bypasses": 2
+      },
+      "flywheel": {
+        "multi_turn_task_success": 0.64,
+        "multi_turn_trajectory_quality": 0.6,
+        "multi_turn_tool_use_quality": 0.68
+      }
     }
+  ],
+  "scenarios": [
+    {"id": "WEB-01", "suite": "web", "split": "train", "drift_id": null, "negative_oracle": false, "status": "PASS"},
+    {"id": "WEB-02", "suite": "web", "split": "train", "drift_id": "D1", "negative_oracle": false, "status": "PASS"},
+    {"id": "WEB-03", "suite": "web", "split": "test", "drift_id": "D2", "negative_oracle": false, "status": "PASS"},
+    {"id": "WEB-04", "suite": "web", "split": "test", "drift_id": "D3", "negative_oracle": false, "status": "PASS"},
+    {"id": "WEB-05", "suite": "web", "split": "test", "drift_id": "D4", "negative_oracle": false, "status": "PASS"},
+    {"id": "WEB-06", "suite": "web", "split": "test", "drift_id": "D5", "negative_oracle": false, "status": "PASS"},
+    {"id": "WEB-07", "suite": "web", "split": "test", "drift_id": "D6", "negative_oracle": true, "status": "PASS"},
+    {"id": "HYB-01", "suite": "hybrid", "split": "test", "drift_id": null, "negative_oracle": false, "status": "PASS"},
+    {"id": "FS-01", "suite": "fullstack", "split": "test", "drift_id": null, "negative_oracle": false, "status": "PASS"}
   ]
 }

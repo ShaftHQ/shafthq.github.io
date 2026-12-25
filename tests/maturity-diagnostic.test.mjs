@@ -145,17 +145,29 @@ test('DOC-W3 route-split pages, AutomatestBench fixture, llms registration, and 
     );
   }
 
-  // Validate benchmark-results-v1.json against automatest.bench.results/v1 schema contract.
+  // Validate benchmark-results-v1.json against canonical automatest.bench.results/v1 schema contract (SH-BENCH #8634).
   const benchFixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/benchmark-results-v1.json'), 'utf8'));
   assert.equal(benchFixture.schema, 'automatest.bench.results/v1');
+  assert.equal(benchFixture.data_origin, 'synthetic_fixture');
   assert.equal(benchFixture.status, 'INCONCLUSIVE');
-  assert.equal(benchFixture.measured, false);
+  assert.equal(benchFixture.scheduler.protocol, 'ABC-CBA');
+  assert.equal(benchFixture.scheduler.balanced, true);
+  assert.equal(benchFixture.db_isolation.disjoint, true);
+  assert.equal(benchFixture.db_isolation.overlap_count, 0);
+  assert.equal(benchFixture.security_audit.framework, 'OWASP-ASI01-ASI10');
+  assert.ok(benchFixture.security_audit.categories_tested >= 10);
   assert.deepEqual(
     benchFixture.contenders.map((c) => c.name),
     ['SHAFT', 'Playwright MCP', 'Browser-Use', 'raw VLM'],
   );
+  for (const contender of benchFixture.contenders) {
+    assert.ok(contender.pass_at_1 && typeof contender.pass_at_1.formatted === 'string');
+    assert.ok(contender.drift_heal_rate && typeof contender.drift_heal_rate.formatted === 'string');
+    assert.ok(contender.dual_containment && typeof contender.dual_containment.contained_rate === 'number');
+    assert.ok(contender.flywheel && typeof contender.flywheel.multi_turn_task_success === 'number');
+  }
   assert.deepEqual(
-    benchFixture.profiles.map((p) => p.id),
+    benchFixture.scenarios.map((s) => s.drift_id).filter(Boolean),
     ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'],
   );
 
