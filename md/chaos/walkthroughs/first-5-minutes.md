@@ -16,11 +16,11 @@ Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor heal
 Run the installer for your operating system:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 ## Step 2: Run the smoke check (`doctor`)

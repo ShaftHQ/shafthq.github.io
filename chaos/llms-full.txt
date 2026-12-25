@@ -24,11 +24,11 @@ ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993
 Run the rootless installer from your workspace or home directory:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 Verify the installation with the deterministic doctor probe:
@@ -114,10 +114,10 @@ ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` st
 
 ```bash
 # macOS / Linux (default user scope; protects every workspace without git pollution)
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --yes
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --yes
 
 # Windows PowerShell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 
 # Deterministic JSON health probe (expect status == "healthy", 20/20 checks)
 python3 ~/.local/share/chaos-engine/install.py doctor --project . --json
@@ -813,7 +813,7 @@ A default ChaosEngine install gives you the lean 28-skill core only. ChaosEngine
 ## Install and inspect add-ons
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --with-design-skills --with-shaft-engine-users
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --with-design-skills --with-shaft-engine-users
 python3 .chaos-engine/install.py addons --project . --json
 ```
 
@@ -3793,7 +3793,7 @@ ChaosEngine treats tests as behavioral contracts: agents are blocked from weaken
 Install the optional `shaft-engine-users` add-on for guided E2E, API, mobile, and locator authoring:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --with-shaft-engine-users
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --with-shaft-engine-users
 ```
 
 ## Run the mechanical done gate
@@ -3939,21 +3939,21 @@ Install ChaosEngine in user space or inside a project repository. The installer 
 ## Run the installer
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 Pass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --yes --hosts claude,codex,gemini
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --yes --hosts claude,codex,gemini
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1"))) -Yes -Hosts claude,codex -DryRun
+& ([scriptblock]::Create((irm "https://docs.automatest.org/install"))) -Yes -Hosts claude,codex -DryRun
 ```
 
 :::info
@@ -4839,7 +4839,7 @@ flowchart TD
 <summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>
 
 - **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`
-- **Fix:** Re-run `irm https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1 | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
+- **Fix:** Re-run `irm https://docs.automatest.org/install | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
 </details>
 
 ## Run diagnostics
@@ -4891,13 +4891,13 @@ Run the default user-level installer so ChaosEngine protects all repositories wi
 macOS or Linux:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 For shared team pins, CI gates, and committed hooks, append `--scope project` (`-Scope project` on PowerShell). See [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope) for tradeoffs.
@@ -4921,7 +4921,7 @@ Pick only the companion repositories you need:
 
 | Goal | Shipped command or entrypoint | Deep-dive guide |
 | :--- | :--- | :--- |
-| Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run `install.sh` with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
+| Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run the installer (`docs.automatest.org/install`) with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
 | Seal ChaosControl mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
 | Pair and verify ChaosTerminal daemon (`v4.3.1`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
 | Bootstrap ChaosCut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [ChaosCut operator guide](/chaos/guides/chaoscut) |
@@ -4971,11 +4971,11 @@ Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor heal
 Run the installer for your operating system:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 ## Step 2: Run the smoke check (`doctor`)

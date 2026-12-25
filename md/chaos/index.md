@@ -20,11 +20,11 @@ ChaosEngine is an SDLC engineering harness for coding agents. It is not the 1993
 Run the rootless installer from your workspace or home directory:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 Verify the installation with the deterministic doctor probe:

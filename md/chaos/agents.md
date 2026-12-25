@@ -13,10 +13,10 @@ ChaosEngine (`AutomatestHQ/chaos-engine`) is a provider-neutral Python `3.14` st
 
 ```bash
 # macOS / Linux (default user scope; protects every workspace without git pollution)
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash -s -- --yes
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --yes
 
 # Windows PowerShell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 
 # Deterministic JSON health probe (expect status == "healthy", 20/20 checks)
 python3 ~/.local/share/chaos-engine/install.py doctor --project . --json
