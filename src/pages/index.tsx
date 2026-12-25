@@ -662,7 +662,7 @@ function HomeMain(): React.JSX.Element {
       lang: 'bash',
     },
     win: {
-      code: 'irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex',
+      code: 'irm "https://docs.automatest.org/install" | iex',
       lang: 'bash',
     },
     doctor: {

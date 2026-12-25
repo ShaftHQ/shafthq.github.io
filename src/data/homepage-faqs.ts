@@ -30,7 +30,7 @@ export function getPortalFaqs(signals: PortalSignalFaqInput): HomepageFaq[] {
     {
       question: 'What is ChaosEngine, and how do I install it without polluting git history?',
       answerText:
-        'ChaosEngine is an MIT-licensed Python 3.14 SDLC agentic engineering harness (not the 1993 Bitmap Brothers video game and not fault-injection chaos engineering). Run the rootless user-scope installer from AutomatestHQ/chaos-engine (install.sh or install.ps1) to provision uv-managed Python 3.14, Graphify, MemPalace, Memory, and thin host adapters outside your git commits.',
+        'ChaosEngine is an MIT-licensed Python 3.14 SDLC agentic engineering harness (not the 1993 Bitmap Brothers video game and not fault-injection chaos engineering). Run the rootless user-scope installer from https://docs.automatest.org/install (AutomatestHQ/chaos-engine) to provision uv-managed Python 3.14, Graphify, MemPalace, Memory, and thin host adapters outside your git commits.',
     },
     {
       question: 'What is the current SHAFT Engine Maven BOM coordinate?',

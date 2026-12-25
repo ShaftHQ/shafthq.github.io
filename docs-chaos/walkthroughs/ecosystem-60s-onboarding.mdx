@@ -34,13 +34,13 @@ Run the default user-level installer so ChaosEngine protects all repositories wi
 macOS or Linux:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh" | bash
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 For shared team pins, CI gates, and committed hooks, append `--scope project` (`-Scope project` on PowerShell). See [Project scope vs. user scope](/chaos/walkthroughs/project-vs-user-scope) for tradeoffs.
@@ -64,7 +64,7 @@ Pick only the companion repositories you need:
 
 | Goal | Shipped command or entrypoint | Deep-dive guide |
 | :--- | :--- | :--- |
-| Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run `install.sh` with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
+| Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run the installer (`docs.automatest.org/install`) with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
 | Seal ChaosControl mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
 | Pair and verify ChaosTerminal daemon (`v4.3.1`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
 | Bootstrap ChaosCut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [ChaosCut operator guide](/chaos/guides/chaoscut) |
