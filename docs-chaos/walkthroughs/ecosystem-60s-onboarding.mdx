@@ -11,7 +11,7 @@ Current repository snapshot versions (`src/data/project-signals.json`):
 
 - **ChaosEngine:** `2.0.0` (`28` core skills, `10` supported hosts)
 - **SHAFT Engine:** `10.4.20261217` (Java `25`)
-- **ChaosTerminal:** `v4.3.1`
+- **ChaosTerminal:** `v4.3.5`
 
 ## Core harness vs. optional companion repos
 
@@ -20,7 +20,7 @@ Current repository snapshot versions (`src/data/project-signals.json`):
 | **ChaosEngine** | `AutomatestHQ/chaos-engine` | MIT | Core agent contract, hook pipeline, memory stores, and `tool.py` CLI | Available |
 | **SHAFT Engine** | `AutomatestHQ/shaft` | MIT | Optional Java `25` web, API, mobile, and CLI test automation framework | Available (`10.4.20261217`) |
 | **ChaosControl** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
-| **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.1`) |
+| **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.5`) |
 | **ChaosCut** | `AutomatestHQ/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
 
 :::info
@@ -66,7 +66,7 @@ Pick only the companion repositories you need:
 | :--- | :--- | :--- |
 | Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run the installer (`docs.automatest.org/install`) with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
 | Seal ChaosControl mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
-| Pair and verify ChaosTerminal daemon (`v4.3.1`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
+| Pair and verify ChaosTerminal daemon (`v4.3.5`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
 | Bootstrap ChaosCut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [ChaosCut operator guide](/chaos/guides/chaoscut) |
 
 ## Available vs. planned roadmap
@@ -76,7 +76,7 @@ Today, each companion repository uses its own shipped setup and health-check com
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
 | Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`2.0.0`) |
-| External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
+| External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.5`) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
 | Single-QR mTLS 1.3 + SPKI pairing handshake and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |

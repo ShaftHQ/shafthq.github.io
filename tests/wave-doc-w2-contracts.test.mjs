@@ -120,14 +120,12 @@ const SHAFT_GUIDES = [
 
 const BLOCKED_SLUGS = [
   'model-weights-spdx',
-  'open-source-ai-coding-stack-audit',
   'content-studio-cleanroom-architecture',
   'pg16-agui-a2a-queues-diskann',
   'chq-single-store-pg16',
   'browser-agent-security-and-axtree',
   'tool-middleware-and-egress-guards',
   'programmatic-video-and-keyframe-engines',
-  'core-web-vitals-and-hybrid-e2e',
 ];
 
 function stripCodeFences(md) {

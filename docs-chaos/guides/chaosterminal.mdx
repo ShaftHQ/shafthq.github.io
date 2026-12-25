@@ -1,11 +1,11 @@
 ---
 id: chaosterminal
 title: ChaosTerminal operator guide
-description: Operator onboarding for AutomatestHQ/chaos-terminal v4.3.1 covering the 4-gate zero-trust model, opt-in sudo isolation, pairing scripts, and ChaosControl handoff.
+description: Operator onboarding for AutomatestHQ/chaos-terminal v4.3.5 covering the 4-gate zero-trust model, opt-in sudo isolation, pairing scripts, and ChaosControl handoff.
 keywords: [ChaosTerminal, mTLS, TLS 1.3, SPKI, OIDC PKCE, tmux, ConPTY, ChaosControl, pairing, operator guide]
 ---
 
-**ChaosTerminal** (`AutomatestHQ/chaos-terminal`, `v4.3.1` in `src/data/project-signals.json`, MIT license) pairs an Android device (API 29..35, zero third-party AAR dependencies) directly to a Linux, macOS, or Windows workstation running a shaded Java 17 daemon (`chaos-terminal-daemon.jar`). Local Wi-Fi uses **TLS 1.3 leaf-SPKI-pinned mutual TLS**; WAN relay traffic uses **pinned ECDH P-256 + AES-256-GCM end-to-end encryption**.
+**ChaosTerminal** (`AutomatestHQ/chaos-terminal`, `v4.3.5` in `src/data/project-signals.json`, MIT license) pairs an Android device (API 29..35, zero third-party AAR dependencies) directly to a Linux, macOS, or Windows workstation running a shaded Java 17 daemon (`chaos-terminal-daemon.jar`). Local Wi-Fi uses **TLS 1.3 leaf-SPKI-pinned mutual TLS**; WAN relay traffic uses **pinned ECDH P-256 + AES-256-GCM end-to-end encryption**.
 
 ## Cross-OS workstation and privilege model
 
@@ -89,7 +89,7 @@ Verified runtime flags in `ChaosDaemonMain.java`:
 | `--no-beacon` / `--beacon-relay-url <url>` | Disable rendezvous beacon or set custom relay URL |
 | `--doctor [--json] [--quiet] [--offline]` | Execute 7-gate daemon self-test |
 | `--probe` | Print redacted local hardware fingerprint diagnostics |
-| `--version`, `-v`, `--help`, `-h` | Print version (`4.3.1`) or usage summary |
+| `--version`, `-v`, `--help`, `-h` | Print version (`4.3.5`) or usage summary |
 
 :::warning
 `ChaosDaemonMain.java` rejects raw `--cloudflared-token` CLI arguments (`CWE-214`) and aborts startup on loopback or security-bypass flags (`--dev`, `--insecure`, `--loopback`). Always pass tokens via `--cloudflared-token-file <0600-path>` or `CHAOSTERM_CLOUDFLARED_TOKEN`.
@@ -131,7 +131,7 @@ For `DECSET 2026/2027`, C0-sanitized `OSC 133` shell hooks, stacked panes, and e
 
 | Capability | Status | Tracking issue or doc |
 | :--- | :--- | :--- |
-| External `0600` config precedence, `--doctor`, `--probe`, opt-in sudo isolation, 4-gate zero-trust daemon | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
+| External `0600` config precedence, `--doctor`, `--probe`, opt-in sudo isolation, 4-gate zero-trust daemon | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.5`) |
 | Interactive QR/SPAKE2+ pairing (`chaos-terminal pair`), `devices.json` allowlist, dual-pin rotation, pluggable OIDC | Planned / Roadmap | `docs/CONFIGURABLE-PAIRING-PLAN.md` (Phases 2-4) |
 | Unified single-QR mTLS 1.3 + SPKI pairing handshake shared with ChaosControl and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
 | AG-UI 1.0 mobile SSE run follower and hardware-keystore Ed25519/ES256 Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
