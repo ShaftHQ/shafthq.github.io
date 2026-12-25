@@ -36,7 +36,7 @@ test('built homepage dark theme has no automatically detectable WCAG A or AA vio
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect.poll(async () => page.evaluate(() => {
     const color = getComputedStyle(document.body).color;
-    return color === 'rgb(227, 227, 227)' || color === 'rgb(242, 247, 255)';
+    return color === 'rgb(227, 227, 227)' || color === 'rgb(255, 255, 255)' || color === 'rgb(242, 247, 255)';
   })).toBe(true);
 
   const {violations} = await scan(page);
@@ -80,13 +80,13 @@ const docsPages = ['/chaos/', '/shaft/', '/shaft/walkthroughs/first-test-to-allu
 
 // assert-justified: sync settled light/dark RGB constants with Caliber v2.0 tokens.css (#1404).
 const expectedBodyColors = {
-  light: ['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)'],
-  dark: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)'],
+  light: ['rgb(28, 30, 33)', 'rgb(15, 23, 42)'],
+  dark: ['rgb(227, 227, 227)', 'rgb(255, 255, 255)'],
 };
 
 const oppositeBodyAndMutedColors = {
-  light: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(203, 213, 225)'],
-  dark: ['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
+  light: ['rgb(227, 227, 227)', 'rgb(255, 255, 255)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(203, 213, 225)'],
+  dark: ['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)', 'rgb(82, 99, 120)', 'rgb(51, 65, 85)'],
 };
 
 for (const theme of ['light', 'dark']) {

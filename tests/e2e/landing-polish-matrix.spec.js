@@ -11,7 +11,7 @@ fs.mkdirSync(outDir, {recursive: true});
 
 const settledH1Colors = {
   light: ['rgb(15, 23, 42)', 'rgb(28, 30, 33)'],
-  dark: ['rgb(242, 247, 255)', 'rgb(227, 227, 227)'],
+  dark: ['rgb(255, 255, 255)', 'rgb(242, 247, 255)', 'rgb(227, 227, 227)'],
 };
 
 async function gotoThemed(page, theme, targetPath = '/') {

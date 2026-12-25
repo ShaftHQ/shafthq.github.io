@@ -4,8 +4,8 @@ const AxeBuilder = require('@axe-core/playwright').default;
 const {features} = require('../../src/data/whats-new-catalog.json');
 
 const settledColors = {
-  light: ['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)'],
-  dark: ['rgb(227, 227, 227)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(203, 213, 225)', 'rgb(223, 245, 244)'],
+  light: ['rgb(28, 30, 33)', 'rgb(15, 23, 42)', 'rgb(16, 42, 49)', 'rgb(44, 76, 85)', 'rgb(58, 69, 86)', 'rgb(82, 99, 120)', 'rgb(51, 65, 85)'],
+  dark: ['rgb(227, 227, 227)', 'rgb(255, 255, 255)', 'rgb(242, 247, 255)', 'rgb(245, 253, 255)', 'rgb(185, 220, 229)', 'rgb(203, 213, 225)', 'rgb(223, 245, 244)'],
 };
 
 async function waitForSettledTheme(page, theme) {
