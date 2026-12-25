@@ -5,7 +5,7 @@ Reference for ChaosTerminal DECSET 2026 synchronized output, DECSET 2027 Arabic 
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaosterminal-vt-and-escape-security
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[GZL-*]` terminal engine in `AutomatestHQ/chaos-terminal` (`v4.3.4`, `protocol-core` + `chaos-server` + zero-AAR Android APK) combines tear-free `DECSET 2026/2027` rendering, `OSC 133` semantic command-output copy, stacked agent panes, read-only mobile/desktop co-viewing, and fail-closed VT escape defenses (`0` upstream source lines copied).
+The `[GZL-*]` terminal engine in `AutomatestHQ/chaos-terminal` (`v4.3.5`, `protocol-core` + `chaos-server` + zero-AAR Android APK) combines tear-free `DECSET 2026/2027` rendering, `OSC 133` semantic command-output copy, stacked agent panes, read-only mobile/desktop co-viewing, and fail-closed VT escape defenses (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img

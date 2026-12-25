@@ -1705,7 +1705,7 @@ Four cross-repo controls harden AG-UI 1.0 sessions across **ChaosEngine**, **Cha
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaosterminal
 Markdown: https://docs.automatest.org/md/chaos/guides/chaosterminal.md
 
-**ChaosTerminal** (`AutomatestHQ/chaos-terminal`, `v4.3.1` in `src/data/project-signals.json`, MIT license) pairs an Android device (API 29..35, zero third-party AAR dependencies) directly to a Linux, macOS, or Windows workstation running a shaded Java 17 daemon (`chaos-terminal-daemon.jar`). Local Wi-Fi uses **TLS 1.3 leaf-SPKI-pinned mutual TLS**; WAN relay traffic uses **pinned ECDH P-256 + AES-256-GCM end-to-end encryption**.
+**ChaosTerminal** (`AutomatestHQ/chaos-terminal`, `v4.3.5` in `src/data/project-signals.json`, MIT license) pairs an Android device (API 29..35, zero third-party AAR dependencies) directly to a Linux, macOS, or Windows workstation running a shaded Java 17 daemon (`chaos-terminal-daemon.jar`). Local Wi-Fi uses **TLS 1.3 leaf-SPKI-pinned mutual TLS**; WAN relay traffic uses **pinned ECDH P-256 + AES-256-GCM end-to-end encryption**.
 
 ## Cross-OS workstation and privilege model
 
@@ -1789,7 +1789,7 @@ Verified runtime flags in `ChaosDaemonMain.java`:
 | `--no-beacon` / `--beacon-relay-url <url>` | Disable rendezvous beacon or set custom relay URL |
 | `--doctor [--json] [--quiet] [--offline]` | Execute 7-gate daemon self-test |
 | `--probe` | Print redacted local hardware fingerprint diagnostics |
-| `--version`, `-v`, `--help`, `-h` | Print version (`4.3.1`) or usage summary |
+| `--version`, `-v`, `--help`, `-h` | Print version (`4.3.5`) or usage summary |
 
 :::warning
 `ChaosDaemonMain.java` rejects raw `--cloudflared-token` CLI arguments (`CWE-214`) and aborts startup on loopback or security-bypass flags (`--dev`, `--insecure`, `--loopback`). Always pass tokens via `--cloudflared-token-file <0600-path>` or `CHAOSTERM_CLOUDFLARED_TOKEN`.
@@ -1830,7 +1830,7 @@ For `DECSET 2026/2027`, C0-sanitized `OSC 133` shell hooks, stacked panes, and e
 
 | Capability | Status | Tracking issue or doc |
 | :--- | :--- | :--- |
-| External `0600` config precedence, `--doctor`, `--probe`, opt-in sudo isolation, 4-gate zero-trust daemon | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
+| External `0600` config precedence, `--doctor`, `--probe`, opt-in sudo isolation, 4-gate zero-trust daemon | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.5`) |
 | Interactive QR/SPAKE2+ pairing (`chaos-terminal pair`), `devices.json` allowlist, dual-pin rotation, pluggable OIDC | Planned / Roadmap | `docs/CONFIGURABLE-PAIRING-PLAN.md` (Phases 2-4) |
 | Unified single-QR mTLS 1.3 + SPKI pairing handshake shared with ChaosControl and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
 | AG-UI 1.0 mobile SSE run follower and hardware-keystore Ed25519/ES256 Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
@@ -1853,7 +1853,7 @@ For `DECSET 2026/2027`, C0-sanitized `OSC 133` shell hooks, stacked panes, and e
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaosterminal-vt-and-escape-security
 Markdown: https://docs.automatest.org/md/chaos/guides/chaosterminal-vt-and-escape-security.md
 
-The `[GZL-*]` terminal engine in `AutomatestHQ/chaos-terminal` (`v4.3.4`, `protocol-core` + `chaos-server` + zero-AAR Android APK) combines tear-free `DECSET 2026/2027` rendering, `OSC 133` semantic command-output copy, stacked agent panes, read-only mobile/desktop co-viewing, and fail-closed VT escape defenses (`0` upstream source lines copied).
+The `[GZL-*]` terminal engine in `AutomatestHQ/chaos-terminal` (`v4.3.5`, `protocol-core` + `chaos-server` + zero-AAR Android APK) combines tear-free `DECSET 2026/2027` rendering, `OSC 133` semantic command-output copy, stacked agent panes, read-only mobile/desktop co-viewing, and fail-closed VT escape defenses (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -2327,6 +2327,48 @@ python3 addons/design-skills/scripts/design_qc.py harakat ./captions-ar.txt
 
 ---
 
+# Automated Core Web Vitals and cached hybrid E2E
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/core-web-vitals-and-hybrid-e2e
+Markdown: https://docs.automatest.org/md/chaos/guides/core-web-vitals-and-hybrid-e2e.md
+
+# Automated Core Web Vitals and cached hybrid E2E
+
+Visual regressions and layout shifts break both human reading comfort and AI coordinate targeting. SHAFT pairs deterministic **Core Web Vitals (`CLS`, `LCP`, `INP`) culprit attribution** with **model-keyed cached DOM/visual replay** so suites catch regressions fast without flaky vision calls on every run.
+
+## Core Web Vitals gate invariants
+
+| Metric | Production Target | Common Root Cause | Deterministic Fix |
+| :--- | :--- | :--- | :--- |
+| **`CLS`** | `0.000` (hard cap `<= 0.1`) | Unsized `<img>` / `<svg>`, hydration theme swaps (`useIsBrowser()`), late font swap | Explicit `width`, `height`, and `aspect-ratio`; pure-CSS light/dark diagram toggles |
+| **`LCP`** | `<= 2.5s` | Eager large hero bundles, blocking CSS/JS, uncached OG/diagram media | Lazy-load non-critical widgets (`SearchBar`), compress primary JS under `195 KiB` gz |
+| **`INP`** | `<= 200ms` | Blocking main-thread hydration or heavy scroll/resize listeners | `ResizeObserver` batching, `passive: true` listeners, bounded tab/search work |
+
+## DPR coordinate normalization and cached hybrid replay
+
+- **Device-pixel-ratio (`DPR`) scaling:** Always normalize visual coordinates against `window.devicePixelRatio` and viewport CSS pixels before clicking or cropping screenshot masks.
+- **Model-keyed locator caches:** Key cached DOM/ARIA/visual selectors by page route + DOM fingerprint + model version so stale hints invalidate cleanly when the page changes rather than clicking the wrong target.
+- **Service-Worker egress guard:** Block untrusted Service-Worker registration and intercept egress paths during headless audits to prevent cached cross-origin bypasses (`GHSA-xfxg-8r4q-wj4v` class risks).
+
+## Verify portal budgets locally
+
+```bash
+# Check JS/CSS gzip budgets and missing /img/ references after production build
+node scripts/check-web-budgets.mjs
+
+# Run static token-budget, JSON-LD, media, and social-card homepage contracts
+node tests/homepage-performance.test.js
+```
+
+## Related
+
+- [OculiX WebGL 3D QC and shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
+- [Cached AI self-healing and ARIA snapshots](/shaft/guides/cached-ai-self-healing-and-aria-snapshots)
+- [Agentic harness security architecture](/chaos/guides/agentic-harness-security-architecture)
+- [ChaosEngine first 5 minutes](/chaos/walkthroughs/first-5-minutes)
+
+---
+
 # Daemonless Linux namespace and seccomp-BPF sandboxing
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/daemonless-kernel-process-sandboxing
@@ -2626,7 +2668,7 @@ In `AutomatestHQ/chaos-control`, `core/ephemeral_token_broker.py` mints short-li
 
 ## 4. ChaosTerminal server-mediated Live WS voice companion
 
-In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` and `chaos-server/.../LiveCompanionSessionBridge.java` enforce the zero-AAR companion contract (originally frozen at `versionCode = 27` during `#144`, now shipping on `v4.3.4` / `versionCode = 30`):
+In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` and `chaos-server/.../LiveCompanionSessionBridge.java` enforce the zero-AAR companion contract (originally frozen at `versionCode = 27` during `#144`, now shipping on `v4.3.5` / `versionCode = 31`):
 
 - **Bounded frame budget:** `MAX_FRAME_BYTES = 48 * 1024` (`48 KiB`) rejects oversized audio/image frames before transmission.
 - **Zero-data-retention (ZDR) resumption guard:** `mayPersistResumption(boolean zdrMode)` returns `false` whenever `zdrMode` is enabled so session resumption tokens are never persisted under ZDR.
@@ -4710,6 +4752,56 @@ adb -s "$SERIAL" shell getprop sys.boot_completed     # must equal 1 (DeviceCata
 
 ---
 
+# Open-source AI coding stack clean-room audit
+
+Canonical HTML: https://docs.automatest.org/chaos/reference/open-source-ai-coding-stack-audit
+Markdown: https://docs.automatest.org/md/chaos/reference/open-source-ai-coding-stack-audit.md
+
+# Open-source AI coding stack clean-room audit
+
+Wave `RD-W11` audited 13 open-source AI coding tools (`0` copied lines) to separate reusable engineering patterns from copyleft subtrees, default-ON telemetry, and workstation security vulnerabilities.
+
+<img
+  src="/img/architecture/rdw11-cleanroom-stack.svg"
+  alt="Three-column flow from 13 audited open-source AI coding tools through license, telemetry, and 19-GHSA firewalls into ChaosEngine, SHAFT Engine, and ChaosControl"
+  width="880"
+  height="260"
+  decoding="async"
+  style={{width: '100%', maxWidth: '880px', height: 'auto', aspectRatio: '880 / 260', display: 'block'}}
+/>
+
+## Key license splits and telemetry firewalls
+
+| Domain / Tool Studied | Verified License / Telemetry Finding | Clean-Room Adoption / Firewall |
+| :--- | :--- | :--- |
+| **Zed crates (`ACP` / `Zeta`)** | Editor crates carry `GPL-3.0-or-later`; `ACP` / `Zeta` specs are `Apache-2.0` | Protocol study only; keep `GPL-3.0-or-later` editor code out of MIT repos |
+| **`dyad`** | Subtree `dyad/src/pro` uses `FSL-1.1-ALv2` (non-OSS source-available) | Firewall `src/pro` subtree; never mix into permissive packages |
+| **`semgrep-rules` vs `opengrep`** | `semgrep-rules` v1.0 carries competing-use restrictions | Invoke `opengrep` as an external subprocess with in-house rules only |
+| **`The-PR-Agent/pr-agent`** | Transitioned to `MIT` on `2026-07-09` | Verify pinned commit SHA license before consuming patterns |
+| **`cjpais/Handy` / Speech** | `MIT` wrapper + `CC-BY-4.0` `Parakeet TDT 0.6B v3` vs non-commercial legacy Moonshine | CPU-pinned `Silero VAD v6.2` + `Parakeet v3` (`0 MiB` GPU VRAM); reject NC weights |
+| **Telemetry traps (`open-design`, `orca`, `kilocode`)** | Default-ON outbound telemetry / analytics | Enforce `DO_NOT_TRACK=1` and zero outbound phone-home in CI and local runs |
+
+## Workstation hardening (19-GHSA posture)
+
+- Never run unverified third-party installer pipes (`curl | sh`) or auto-trust untrusted repository MCP servers.
+- Keep `0 MiB` GPU VRAM footprint for offline voice dictation (`ADR-007` physical push-to-talk gating) so shared 6 GB workstations stay safe.
+- Pair failed UI locators with read-only DOM-to-source provenance (`data-oid` / `_debugSource` / Vue `__file`) and opt-in SARIF 2.1.0 security probes inside **SHAFT**.
+
+```bash
+# Run the portal static hygiene and brand-asset checks
+node scripts/verify_brand_manifest.mjs
+node scripts/ci/ui-anti-slop-sarif.mjs --check
+```
+
+## Related
+
+- [Offline zero-VRAM voice push-to-talk](/chaos/guides/offline-zero-vram-voice-ptt)
+- [Security crosswalk](/chaos/reference/security-crosswalk)
+- [Commercial-safe vector and ML pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
+- [Skill invocation and verification](/chaos/agents/skill-invocation-and-verification)
+
+---
+
 # Prompt, hook, and tool surface reference
 
 Canonical HTML: https://docs.automatest.org/chaos/reference/prompt-and-tool-surface
@@ -5114,7 +5206,7 @@ Current repository snapshot versions (`src/data/project-signals.json`):
 
 - **ChaosEngine:** `2.0.0` (`28` core skills, `10` supported hosts)
 - **SHAFT Engine:** `10.4.20261217` (Java `25`)
-- **ChaosTerminal:** `v4.3.1`
+- **ChaosTerminal:** `v4.3.5`
 
 ## Core harness vs. optional companion repos
 
@@ -5123,7 +5215,7 @@ Current repository snapshot versions (`src/data/project-signals.json`):
 | **ChaosEngine** | `AutomatestHQ/chaos-engine` | MIT | Core agent contract, hook pipeline, memory stores, and `tool.py` CLI | Available |
 | **SHAFT Engine** | `AutomatestHQ/shaft` | MIT | Optional Java `25` web, API, mobile, and CLI test automation framework | Available (`10.4.20261217`) |
 | **ChaosControl** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
-| **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.1`) |
+| **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.5`) |
 | **ChaosCut** | `AutomatestHQ/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
 
 :::info
@@ -5169,7 +5261,7 @@ Pick only the companion repositories you need:
 | :--- | :--- | :--- |
 | Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run the installer (`docs.automatest.org/install`) with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
 | Seal ChaosControl mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
-| Pair and verify ChaosTerminal daemon (`v4.3.1`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
+| Pair and verify ChaosTerminal daemon (`v4.3.5`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
 | Bootstrap ChaosCut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [ChaosCut operator guide](/chaos/guides/chaoscut) |
 
 ## Available vs. planned roadmap
@@ -5179,7 +5271,7 @@ Today, each companion repository uses its own shipped setup and health-check com
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
 | Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`2.0.0`) |
-| External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.1`) |
+| External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.5`) |
 | ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
 | Single-QR mTLS 1.3 + SPKI pairing handshake and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
@@ -5210,7 +5302,24 @@ Markdown: https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md
 
 Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.
 
-![ChaosEngine 5-minute install animated terminal walkthrough](/img/walkthroughs/chaos-first-5-min-install-animated.svg)
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/walkthroughs/chaos-first-5-min-install-light.svg"
+    alt="ChaosEngine 5-minute install animated terminal walkthrough (light theme)"
+    width="920"
+    height="330"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '920px', height: 'auto', aspectRatio: '920 / 330', display: 'block'}}
+  />
+  <img
+    src="/img/walkthroughs/chaos-first-5-min-install-animated.svg"
+    alt="ChaosEngine 5-minute install animated terminal walkthrough (dark theme)"
+    width="920"
+    height="330"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '920px', height: 'auto', aspectRatio: '920 / 330', display: 'block'}}
+  />
+</figure>
 
 ## Step 1: Run the installer
 
