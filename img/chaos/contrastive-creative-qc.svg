@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="268" viewBox="0 0 780 268" role="img" aria-labelledby="t d">
+<title id="t">Contrastive Creative Seeding and Deterministic QC</title>
+<desc id="d">Thin prompt to Two-Gate lease, locked 0600 seed ledger, and SVG legibility gate.</desc>
+<style>
+:root{color-scheme:light dark}
+.bg{fill:light-dark(#FFFFFF,#0F172A);stroke:#526378;stroke-width:1}
+.c{fill:light-dark(#FFFFFF,#0F172A);stroke:light-dark(#00335C,#FFFFFF);stroke-width:1.5}
+.r{fill:#C4162A}.n{fill:#00335C}
+.h{fill:light-dark(#00335C,#FFFFFF);font:700 15px system-ui,sans-serif}
+.l{fill:light-dark(#0F172A,#FFFFFF);font:600 13px system-ui,sans-serif}
+.s{fill:light-dark(#526378,#FFFFFF);font:400 11px system-ui,sans-serif}
+.w{fill:#FFFFFF;font:700 11px system-ui,sans-serif}
+.e{stroke:light-dark(#526378,#FFFFFF);stroke-width:1.5;fill:none}
+@media(prefers-reduced-motion:reduce){*{transition:none;animation:none}}
+</style>
+<rect class="bg" x="1" y="1" width="778" height="266" rx="10"/>
+<text class="h" x="28" y="34">Contrastive Anti-Mode-Collapse &amp; Deterministic Visual QC</text>
+<text class="s" x="28" y="54">Caliber v2.0 dual-theme · ADR-005 MAX_APPROVALS = 1 · stdlib-only (no cairosvg)</text>
+<rect class="c" x="28" y="84" width="160" height="106" rx="8"/>
+<rect class="n" x="28" y="84" width="160" height="24" rx="8"/>
+<text class="w" x="108" y="100" text-anchor="middle">1 · GATE 1 / GATE 2</text>
+<text class="l" x="108" y="132" text-anchor="middle">Thin-Prompt Plan</text>
+<text class="s" x="108" y="152" text-anchor="middle">0–1 scope question</text>
+<text class="s" x="108" y="169" text-anchor="middle">SHA-256 sealed lease</text>
+<line class="e" x1="188" y1="137" x2="216" y2="137"/><polygon class="r" points="216,132 226,137 216,142"/>
+<rect class="c" x="226" y="84" width="168" height="106" rx="8"/>
+<rect class="r" x="226" y="84" width="168" height="24" rx="8"/>
+<text class="w" x="310" y="100" text-anchor="middle">2 · SEED LEDGER</text>
+<text class="l" x="310" y="132" text-anchor="middle">0600 flock Guard</text>
+<text class="s" x="310" y="152" text-anchor="middle">O_NOFOLLOW + fsync</text>
+<text class="s" x="310" y="169" text-anchor="middle">Corrupt-line quarantine</text>
+<line class="e" x1="394" y1="137" x2="422" y2="137"/><polygon class="r" points="422,132 432,137 422,142"/>
+<rect class="c" x="432" y="84" width="162" height="106" rx="8"/>
+<rect class="n" x="432" y="84" width="162" height="24" rx="8"/>
+<text class="w" x="513" y="100" text-anchor="middle">3 · GENERATOR</text>
+<text class="l" x="513" y="132" text-anchor="middle">Axis-Seeded Draft</text>
+<text class="s" x="513" y="152" text-anchor="middle">Non-cliché selection</text>
+<text class="s" x="513" y="169" text-anchor="middle">0 mid-run prompts</text>
+<line class="e" x1="594" y1="137" x2="622" y2="137"/><polygon class="r" points="622,132 632,137 622,142"/>
+<rect class="c" x="632" y="84" width="120" height="106" rx="8"/>
+<rect class="r" x="632" y="84" width="120" height="24" rx="8"/>
+<text class="w" x="692" y="100" text-anchor="middle">4 · SVG QC</text>
+<text class="l" x="692" y="132" text-anchor="middle">Legibility Gate</text>
+<text class="s" x="692" y="152" text-anchor="middle">Clip + occlusion</text>
+<text class="s" x="692" y="169" text-anchor="middle">&lt; 200 KB · WCAG</text>
+<rect class="n" x="28" y="216" width="724" height="30" rx="6"/>
+<text class="w" x="390" y="236" text-anchor="middle">No LGPL-3.0 cairosvg · Clamped halo-ring contrast · Fail-visible quarantine · Pure Chaos Caliber v2.0</text>
+</svg>

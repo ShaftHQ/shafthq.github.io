@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="272" viewBox="0 0 780 272" role="img" aria-labelledby="t d">
+<title id="t">Clean-Room Local Voice, Dubbing and Provenance Architecture</title>
+<desc id="d">Four-stage Caliber v2.0 pipeline: Vulkan GGUF and SPDX gate, lexicon and measured-rate autofit, SHA-256 chapter cache and lease, producer watermark and QA.</desc>
+<defs>
+<g id="k"><rect class="c" width="170" height="164" rx="10"/><rect class="a" x="12" y="12" width="146" height="22" rx="5"/></g>
+</defs>
+<style>
+:root{color-scheme: light dark}
+.bg{fill:light-dark(#FFFFFF,#0F172A)}
+.c{fill:light-dark(#FFFFFF,#0F172A);stroke:light-dark(#00335C,#FFFFFF);stroke-width:1.75}
+.a{fill:#C4162A}
+.n{fill:light-dark(#00335C,#FFFFFF);font-family:system-ui,sans-serif}
+.m{fill:light-dark(#526378,#FFFFFF);font-family:system-ui,sans-serif;font-size:11px}
+.b{fill:#FFFFFF;font-family:system-ui,sans-serif;font-weight:700;font-size:11px}
+.f{stroke:#C4162A;stroke-width:2;stroke-dasharray:5 4;fill:none;animation:p 4s linear infinite}
+@keyframes p{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion: reduce){.f{animation:none;stroke-dasharray:none}}
+</style>
+<rect class="bg" width="780" height="272" rx="12"/>
+<text class="n" x="24" y="34" font-size="16" font-weight="700">LOCAL VOICE, DUBBING &amp; PROVENANCE PIPELINE (CALIBER v2.0)</text>
+<text class="m" x="24" y="54">Zero-AGPL clean-room governance across ChaosEngine, ChaosCut, ChaosControl, SHAFT, ChaosTerminal &amp; ChaosHub</text>
+<path class="f" d="M192 158h16M382 158h16M572 158h16"/>
+<g transform="translate(20,76)"><use href="#k"/>
+<text class="b" x="85" y="27" text-anchor="middle">1 · GGUF &amp; SPDX GATE</text>
+<text class="n" x="14" y="56" font-size="12" font-weight="700">Vulkan &amp; License Guard</text>
+<text class="m" x="14" y="78">• BF16 vs Q8_0 probe</text><text class="m" x="14" y="98">• SPDX commercial gate</text><text class="m" x="14" y="118">• 4,740 MiB VRAM cap</text><text class="m" x="14" y="138">• 40-hex lock pin</text>
+</g>
+<g transform="translate(210,76)"><use href="#k"/>
+<text class="b" x="85" y="27" text-anchor="middle">2 · LEXICON &amp; AUTOFIT</text>
+<text class="n" x="14" y="56" font-size="12" font-weight="700">Timing &amp; Phoneme Fit</text>
+<text class="m" x="14" y="78">• Atomic lexicon/IPA</text><text class="m" x="14" y="98">• O(N) currency norm</text><text class="m" x="14" y="118">• Measured rate fit</text><text class="m" x="14" y="138">• 0.88x–1.15x tempo</text>
+</g>
+<g transform="translate(400,76)"><use href="#k"/>
+<text class="b" x="85" y="27" text-anchor="middle">3 · CHAPTER &amp; LEASE</text>
+<text class="n" x="14" y="56" font-size="12" font-weight="700">Resumable Studio Bus</text>
+<text class="m" x="14" y="78">• SHA-256 chapter cache</text><text class="m" x="14" y="98">• False-heading wrap guard</text><text class="m" x="14" y="118">• MAX_APPROVALS = 1 lease</text><text class="m" x="14" y="138">• -16 LUFS stem / -14 bus</text>
+</g>
+<g transform="translate(590,76)"><use href="#k"/>
+<text class="b" x="85" y="27" text-anchor="middle">4 · PROVENANCE &amp; QA</text>
+<text class="n" x="14" y="56" font-size="12" font-weight="700">Seal, HUD &amp; Oracles</text>
+<text class="m" x="14" y="78">• Producer watermark</text><text class="m" x="14" y="98">• LAN PIN &amp; CORS block</text><text class="m" x="14" y="118">• RIFF/RMS/TTFA gate</text><text class="m" x="14" y="138">• 0600 4-color HUD</text>
+</g>
+</svg>

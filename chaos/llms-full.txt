@@ -277,6 +277,62 @@ var mode = isPromotion ? AdaptiveResidualSieve.EvalMode.PROMOTION_GATE
 
 ---
 
+# Contrastive creative seeding and deterministic SVG QC
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/contrastive-creative-qc
+Markdown: https://docs.automatest.org/md/chaos/agents/contrastive-creative-qc.md
+
+# Contrastive creative seeding and deterministic SVG QC
+
+Automated test-data generation and agent-authored diagrams often collapse onto repetitive defaults (`Jane Doe`, `test@example.com`, `Acme Corp`, or clipped monochrome layouts). This clean-room architecture adapts anti-mode-collapse axis seeding and visual QC across SHAFT and Chaos without introducing `LGPL-3.0` (`cairosvg`) dependencies or breaking `MAX_APPROVALS = 1`.
+
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/chaos/contrastive-creative-qc.svg"
+    alt="Contrastive creative seeding and deterministic SVG QC pipeline showing Two-Gate lease, locked 0600 seed ledger, axis-seeded draft, and legibility gate."
+    width="780"
+    height="268"
+    style={{width: '100%', maxWidth: '780px', height: 'auto', display: 'block'}}
+  />
+</figure>
+
+## Architecture components
+
+| Repository | Module | Responsibility | Runtime dependencies |
+| --- | --- | --- | --- |
+| `AutomatestHQ/chaos-engine` | `addons/design-skills/scripts/creative_divergence_qc.py` | Anti-slop cliche-swap checks (`CLICHE_SWAP_PATTERNS`), locked brand marker protection (`EXIT_BRAND_PROTECTED`), and SVG weight enforcement (`SVG_MAX_BYTES`) | Python stdlib |
+| `AutomatestHQ/shaft` | `scripts/ci/svg_visual_legibility_gate.py` | Deterministic SVG edge-clip, text-under-shape occlusion, halo-ring WCAG contrast, `< 200 KB` default weight cap (`SVG_MAX_BYTES_DEFAULT`), `shaft-2tone` / `chaos-strict` profile checks (`VALID_BRAND_PROFILES`), and `ContrastiveSeedLedger` | Python stdlib (`+0` Maven deps) |
+| `AutomatestHQ/chaos-control` | `core/exploratory_seed_guard.py` | Concurrency-safe `0600` `O_NOFOLLOW` JSONL anti-repeat history via `core.safe_fs`, full critical-section `fcntl.flock(LOCK_EX)`, fail-visible `.quarantine` handling, and `ADR-005` Two-Gate `CampaignApprovalLease` / `TwoGatePlan` | Python stdlib + `core.safe_fs` |
+| `AutomatestHQ/chaos-cut` | `shared/scripts/creative_move_gate.py` | Cross-episode hook and thumbnail legibility gate for Shorts (`SHORT_WIDTH` / `SHORT_HEIGHT`) and thumbnails (`THUMB_WIDTH` / `THUMB_HEIGHT`) with `LOCKED_TOKENS` and `EXIT_BRAND_PROTECTED` | Python stdlib |
+| `ShaftHQ/shafthq.github.io` | `static/img/chaos/contrastive-creative-qc.svg` | Zero-CLS dual-theme Caliber v2.0 diagram (`780x268`, `< 3.5 KB`, `prefers-reduced-motion: reduce`, `0%` `#005596`) | Static SVG |
+
+## Security and concurrency fixes over upstream `history.py`
+
+1. **Private atomic writes (`0600`)**: Replaces default-umask temporary writes with `core.safe_fs.atomic_write_regular_file(self.state_path, payload, mode=0o600, parent_mode=0o700)`.
+2. **Full critical-section locking**: Replaces lockless reads and stale-mtime lockfile unlinking with a sidecar lock protected by `fcntl.flock(LOCK_EX)` spanning the read-avoid-append-rename sequence.
+3. **Fail-visible quarantine**: Replaces silent JSON corruption skipping with a sibling `.quarantine` log (`0600`) and an explicit quarantined-line counter.
+
+## ADR-005 Two-Gate thin-prompt contract
+
+- **Gate 1 (optional)**: Emits at most `MAX_GATE1_QUESTIONS` scope confirmation question only when ambiguity materially affects cost or irreversibility.
+- **Gate 2 (`MAX_APPROVALS = 1`)**: Seals the campaign plan under a SHA-256 `CampaignApprovalLease` with zero mid-run and post-run prompts.
+
+## Run the SVG legibility gate
+
+Run `AutomatestHQ/shaft`'s gate script against a static Chaos diagram in `ShaftHQ/shafthq.github.io` using the `chaos-strict` Caliber v2.0 profile and a `3,584 B` ceiling:
+
+```bash
+python3 /path/to/shaft/scripts/ci/svg_visual_legibility_gate.py --brand-profile chaos-strict --max-bytes 3584 --json static/img/chaos/contrastive-creative-qc.svg
+```
+
+## Related
+
+- [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
+- [NVMe KV tiering and CRAQ](/chaos/agents/nvme-kv-tiering-and-craq)
+- [Local voice and dubbing](/chaos/agents/local-voice-dubbing-and-provenance)
+
+---
+
 # AI host configurations and thin pointers
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/host-configs
@@ -385,6 +441,67 @@ The host-exclusive `.aider.conf.yml` adapter pins ChaosEngine into Aider's read-
 - [Hooks and 5-stage lifecycle gates](/chaos/reference/hooks-and-lifecycle)
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Configuration and environment](/chaos/reference/configuration-and-env)
+
+---
+
+# ICM filesystem architecture across Chaos and SHAFT
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/icm-filesystem-architecture
+Markdown: https://docs.automatest.org/md/chaos/agents/icm-filesystem-architecture.md
+
+# ICM filesystem architecture across Chaos and SHAFT
+
+The **Interpretable Context Methodology (ICM)** (`arXiv:2603.16021v2`, MIT) treats the filesystem itself as the agent orchestration runtime. Instead of forwarding opaque chat histories between agents, every workflow step reads a bounded `CONTEXT.md` (`<= 8,000` tokens), writes artifacts into `stages/NN_*/output/`, and terminates with a verifiable `check.md` whose first non-empty line is `pass` or `fail: <why>`.
+
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/chaos/icm-five-layer-pipeline.svg"
+    alt="ICM five-layer filesystem pipeline from L0 orientation through L4 disk-only check.md verification, capped at 8,000 tokens per step."
+    width="780"
+    height="272"
+    style={{width: '100%', maxWidth: '780px', height: 'auto', display: 'block'}}
+  />
+</figure>
+
+## Five-layer contract
+
+| Layer | Canonical path | Responsibility | Token and safety invariant |
+| --- | --- | --- | --- |
+| L0 Orientation | `CLAUDE.md` / `AGENTS.md` | High-level workspace map and routing | Read-only entry point |
+| L1 Shared rules | `_shared/` | Factory rules (Caliber v2.0 brand, voice, policies) | Immutable from stage outputs |
+| L2 Stage spec | `stages/NN_*/CONTEXT.md` | Exact inputs, constraints, and step goal | `<= 8,000` tokens per step |
+| L3 Product artifacts | `stages/NN_*/output/` | Per-run deliverables and human-edit gate files | Never writes into `_shared/` |
+| L4 Verification | `stages/NN_*/check.md` | Deterministic first-line verdict (`pass` \| `fail: <why>`) | Disk-only source of truth |
+
+## Cross-repository integration
+
+- **ChaosEngine** (`harness/skills/explore/scripts/icm_workspace_engine.py`): Validates stage contracts (`verify_stage_contract(..., max_step_tokens=8000)`), detects write-scope overlaps (`check_write_scope_overlaps`), runs bounded cold-walk checks (`run_cold_walk_test`), verifies links and source quotes, and plans backup-gated restructures.
+- **SHAFT** (`shaft-engine/src/main/java/com/shaft/tools/internal/icm/IcmWorkspaceContractValidator.java`): Enforces `MAX_AGENTS_LINES = 60`, `MAX_STAGE_TOKENS = 8_000`, `MAX_FILE_BYTES = 1024 * 1024`, `@AGENTS.md` pointer checks, and `Universe` classification (`LIVE`, `LEFTOVER`, `GHOST`) with `CheckVerdict` and `StageReport` records.
+- **ChaosControl** (`core/icm_stage_gate_guard.py`): Enforces `MAX_APPROVALS = 1`, `MAX_STAGE_TOKENS`, `STAGE_CHECK_FAILED_HALT`, `STAGE_WRITE_SCOPE_VIOLATION`, `DO_NOT_LOAD_VIOLATION`, and `RESTRUCTURE_BACKUP_REQUIRED`.
+- **ChaosTerminal** (`scripts/icm_pipeline_probe.py` with `scripts/_seqlock_probe_io.py`): Inspects ICM workspaces or `0600` even-`seq` seqlock snapshots with `O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC` bounded reads (`MAX_SEQLOCK_LOADS = 5`, zero `SIGWINCH`), emitting 4-color mobile HUD badges (`GREEN_PIPELINE_PASS`, `BLUE_STAGE_IN_PROGRESS`, `AMBER_HUMAN_EDIT_GATE`, `RED_CHECK_FAILED`).
+- **ChaosCut** (`shared/scripts/icm_episode_bundle_gate.py`): Enforces `_shared/` factory isolation versus per-episode `stages/NN_*/output/`, bilingual Arabic and English Unicode normalization (`normalize_bilingual`), reversed/non-finite timestamp-range rejection, EN/AR ellipsis-cut negation-drop detection, and `_meta/keep-out.txt` blocking.
+- **ChaosHub** (`chaoshub/services/icm_telemetry.py`): Scores Context-Map process cards (`VALID_AI_LEVELS`: `L0`..`L3`, `value: 1..5`, `pain: 1..5`, `PILOT_SCORE_THRESHOLD = 8`), validates `consumes` / `produces` data-asset DAG acyclicity via Kahn's algorithm, and projects disk-backed `check.md` verdicts into **AG-UI 1.0** run-state snapshots.
+
+## Run a local pipeline probe
+
+Inspect an ICM workspace directory or a `0600` seqlock snapshot from ChaosTerminal:
+
+```bash
+python3 scripts/icm_pipeline_probe.py --workspace ./my-icm-workspace --status-json
+python3 scripts/icm_pipeline_probe.py --snapshot /run/user/$(id -u)/chaos-icm.seqlock --status-json
+```
+
+## Upstream clean-room provenance
+
+- `RinDig/icm-architect` (`main @ 8bc2f5610d3843b3ffa31a142effe6b6337fef3c`, MIT): workspace and process-map design methodology.
+- `RinDig/Interpretable-Context-Methodology` (`main @ 02ba5d85c7871b75c7c702a2d8da6524723d53d4`, `arXiv:2603.16021v2`, MIT): reference filesystem specification.
+
+## Related
+
+- [Local inference compositor](/chaos/agents/local-inference-compositor)
+- [Contrastive creative QC](/chaos/agents/contrastive-creative-qc)
+- [NVMe KV tiering and CRAQ](/chaos/agents/nvme-kv-tiering-and-craq)
+- [Local voice and dubbing](/chaos/agents/local-voice-dubbing-and-provenance)
 
 ---
 
@@ -514,6 +631,135 @@ python3 scripts/ci/inference_compositor_oracle.py --report ./abba-report.json
 - [Host configuration details](/chaos/agents/host-configs)
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Skill Forge and overlays](/chaos/agents/skill-forge-and-overlays)
+
+---
+
+# Local voice synthesis, dubbing autofit and provenance governance
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/local-voice-dubbing-and-provenance
+Markdown: https://docs.automatest.org/md/chaos/agents/local-voice-dubbing-and-provenance.md
+
+# Local voice synthesis, dubbing autofit and provenance governance
+
+Use this guide to run local voice generation, dubbing autofit, and provenance checks across ChaosEngine, ChaosCut, ChaosControl, SHAFT, ChaosTerminal, and ChaosHub without copying AGPL source code.
+
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/chaos/voicestudio-cleanroom-pipeline.svg"
+    alt="Clean-room local voice, dubbing, and provenance four-stage pipeline covering GGUF and SPDX gating, lexicon and autofit, chapter cache and lease, and provenance QA."
+    width="780"
+    height="272"
+    style={{width: '100%', maxWidth: '780px', height: 'auto', display: 'block'}}
+  />
+</figure>
+
+## Cross-repository architecture surface
+
+| Repository | Module | Core responsibility | Hard guardrail |
+| :--- | :--- | :--- | :--- |
+| `AutomatestHQ/chaos-engine` | `harness/skills/local-runtimes/scripts/voicestudio_runtime_governor.py` | `skills-lock.json` verification (`verify_skills_lock_manifest`), PyTorch-free Vulkan/APU quant arbitration (`arbitrate_gguf_speech_quant`: `BF16` / `Q8_0` / `Q4_K_M`), checksum-first install checks, and file-backed MCP audio externalization (`output_mode="files"`) | `MAX_SHARED_WORKSTATION_VRAM_MIB = 4740`, `HF_HUB_OFFLINE=1` test isolation |
+| `AutomatestHQ/chaos-cut` | `shared/scripts/voicestudio_dub_and_narration.py` | Commercial SPDX allowlist (`_COMMERCIAL_SPDX_ALLOWLIST` / `_is_commercial_spdx_allowed`), measured per-voice dubbing autofit (`0.88x`..`1.15x`), pronunciation lexicon and currency verbalizer, SHA-256 chapter cache, producer-only watermark rule | `VOCAL_STEM_TARGET_LUFS = -16.0`, master loudness from house standards (`loudness.integrated_lufs`) |
+| `AutomatestHQ/chaos-control` | `core/voice_worker_and_mcp_guard.py` | Single-approval `VoiceBatchDubLease`, cleartext LAN PIN (`CLEARTEXT_LAN_PIN_FORBIDDEN`) and wildcard-CORS `tts-server` (`WILDCARD_CORS_TTS_SERVER_FORBIDDEN`) blocks, proxy admin guard, install-dir data wipe prevention (`STORAGE_INSIDE_INSTALL_DIR_FORBIDDEN`), stale progress eviction | `MAX_APPROVALS = 1` (`ADR-003` / `ADR-005`), `0600` `O_NOFOLLOW` |
+| `AutomatestHQ/shaft` | `scripts/ci/voice_media_contract_oracle.py` | PCM16 RIFF/WAV, SHA-256, quiet-speech RMS (`MIN_QUIET_SPEECH_RMS_DBFS = -52.0`), multi-speaker timeline non-overlap, streaming TTFA window (`MAX_STREAM_FIRST_AUDIO_CHARS = 240`, `MAX_STREAM_TTFA_MS = 1500.0`), `sys.modules` world-purge isolation | `+0` Maven runtime dependencies (`pom.xml` untouched) |
+| `AutomatestHQ/chaos-terminal` | `scripts/voice_dictation_and_dub_mesh_probe.py` | `<= 5`-load `0600` seqlock probe emitting `GREEN_VOICE_READY`, `GREEN_STT_PARKED`, `AMBER_DUB_RESUMABLE`, and `RED_VOICE_QUARANTINED` mobile HUD badges | `MAX_VRAM_MIB = 4740`, `versionCode="31"` frozen, zero `SIGWINCH` |
+| `MohabMohie/chaos-hub` | `chaoshub/services/voice_studio_governance.py` | Per-agent voice identity binding, commercial SPDX (`ALLOWED_COMMERCIAL_SPDX` / `is_spdx_commercial_cleared`) and 64-hex `consent_receipt_sha256` ledger, failure dedupe, and 6-stage **AG-UI 1.0** dubbing projector (`upload`, `transcribe`, `translate`, `generate`, `qc`, `export`) | Validated through `chaoshub.services.agui_codec.validate_event` |
+
+## Audit quant arbitration and voice mesh state
+
+Evaluate a GGUF quant request and inspect a workstation seqlock snapshot:
+
+```bash
+python3 harness/skills/local-runtimes/scripts/voicestudio_runtime_governor.py --quant-json '{"probe_tier": "vulkaninfo_full", "dedicated_vram_mib": 6144, "bf16_shader_native": false}'
+python3 scripts/voice_dictation_and_dub_mesh_probe.py --snapshot /run/user/$(id -u)/chaos-voice.seqlock
+```
+
+## Six firewalled upstream hazards
+
+1. **App license vs. weight license split**: Permissive or commercial app licenses never re-license non-commercial default speech weights. Commercial renders fail closed unless both engine and weights pass SPDX allowlist checks and speaker consent verification.
+2. **Unverified `BF16` Vulkan support**: GPUs at or above `GGUF_BF16_VRAM_FLOOR_MIB = 12288` without native `bf16_shader_native` support (or on `vulkaninfo_summary` probes) select `Q8_0` (`945` MiB weight estimate) over `BF16` (`1600` MiB) to avoid emulated bfloat16 slowdowns.
+3. **Cleartext LAN PIN and wildcard-CORS servers**: Plain-HTTP `X-OmniVoice-Pin` shares, wildcard-CORS resident `tts-server` ports, and unauthenticated proxy admin routes are rejected fail-closed.
+4. **Install-directory data wipes**: Voice profiles, project files, and model caches inside `app_install_dir` are blocked upfront so upgrades or uninstalls never delete user assets.
+5. **Producer-only synthetic watermarking**: Pure audio transcoders never stamp synthetic watermarks onto human presenter takes, while synthetic producer routes fail closed if the offline embedder is unavailable.
+6. **Inline base64 audio context bloat**: Voice MCP tools externalize generated audio to confined workspace files (`output_mode="files"` or `"both"`) instead of streaming base64 WAV payloads into agent transcripts.
+
+## Related
+
+- [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
+- [Contrastive creative QC](/chaos/agents/contrastive-creative-qc)
+- [NVMe KV tiering and CRAQ](/chaos/agents/nvme-kv-tiering-and-craq)
+
+---
+
+# NVMe KV tiering, 3FSK slots and CRAQ consistency
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/nvme-kv-tiering-and-craq
+Markdown: https://docs.automatest.org/md/chaos/agents/nvme-kv-tiering-and-craq.md
+
+# NVMe KV tiering, 3FSK slots and CRAQ consistency
+
+Single-GPU workstations reuse long repository and episode prefixes fastest when cold prefill is spilled to **4 KiB-aligned `3FSK` NVMe slots** instead of running a cluster-scale `hf3fs` RDMA/FUSE daemon. This page documents the clean-room architecture (`deepseek-ai/3FS`, MIT) adopted across SHAFT and Chaos.
+
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/chaos/nvme-kv-tiering-3fs.svg"
+    alt="Three-tier 3FSK NVMe KV tiering pipeline showing 256-token chunks, NVMe crossover and TBW firewall, and CRAQ clean/dirty reader routing with USRBIO batch ring."
+    width="800"
+    height="272"
+    style={{width: '100%', maxWidth: '800px', height: 'auto', display: 'block'}}
+  />
+</figure>
+
+## Active repository surface
+
+| Repository | Module / script | Role | Hard guardrail |
+| :--- | :--- | :--- | :--- |
+| `AutomatestHQ/chaos-engine` | `harness/skills/local-runtimes/scripts/nvme_kv_tiering.py` | Clean-room `3FSK` header verifier, daily TBW planner (`DEFAULT_MAX_DAILY_WRITE_MIB`), and `llama.cpp` / `vLLM` / `Ollama` KV planner | Stdlib-only, fail-closed validation |
+| `AutomatestHQ/shaft` | `scripts/ci/nvme_kv_slot_oracle.py` | Cold-vs-warm selector parity, CRAQ thread check, crossover gate (`CROSSOVER_MIN_TOKENS = 16384`, `CROSSOVER_MIN_SPEEDUP = 5.0`), and `3FSK` CRC-32 verifier | `+0` Maven deps, quarantine `q4_0` drift when fidelity `< 1.0` |
+| `AutomatestHQ/chaos-control` | `core/nvme_kv_slot_guard.py` | Single-approval NVMe KV-slot persistence guard (`MAX_APPROVALS = 1`) | `O_NOFOLLOW`, `MIN_FREE_NVME_BYTES`, `CLUSTER_3FS_SINGLE_NODE_FORBIDDEN`, `NVME_TBW_BUDGET_EXCEEDED` |
+| `AutomatestHQ/chaos-terminal` | `scripts/nvme_kv_mesh_probe.py` | Non-blocking `<= 5`-load `0600` `O_NOFOLLOW` seqlock probe | `RED_KV_QUARANTINED` on `SINGLE_PC_HF3FS_MOUNT_FORBIDDEN`, `SYMLINKED_SLOT_DIR_FORBIDDEN`, or `< 16,384 MiB` free NVMe |
+| `AutomatestHQ/chaos-cut` | `shared/scripts/nvme_episode_kv_store.py` | Content-addressed `3FSK` 256-token (`CHUNK_TOKENS = 256`), 4 KiB-aligned (`BLOCK_ALIGN_BYTES = 4096`) chunk spill/restore around full-VRAM media stages | `MAX_SHARED_VRAM_MIB` from house standards, `MAX_BOUNCE_RAM_MIB = 256`, `MIN_NVME_SCRATCH_FREE_MIB = 24576`, `< 0.5s` restore |
+| `ShaftHQ/shafthq.github.io` | `docs-chaos/agents/nvme-kv-tiering-and-craq.mdx` | Architecture reference and engine truth table | Zero-CLS `800x272` dual-theme SVG (`< 3,584 B`) |
+
+## PCIe-vs-prefill crossover equation
+
+Warm NVMe restoration only beats cold prefill when prompt compute exceeds PCIe/NVMe transfer latency:
+
+```text
+speedup = t_cold_prefill / t_warm_restore >= 5.0   when prompt_tokens >= 16,384
+```
+
+Short prompts (`< 16,384` tokens) are flagged `SUB_CROSSOVER_SHORT_PROMPT` and routed compute-direct (`GREEN_COMPUTE_DIRECT`).
+
+## Single-GPU engine configuration truth table
+
+| Engine | NVMe / prefix persistence | KV quantization rule | Recommended single-PC posture |
+| :--- | :--- | :--- | :--- |
+| **llama.cpp** | `--slot-save-path` on local NVMe with `0700` dir | Avoid `-ctv q4_0` on selector-healing prompts | Explicit `--n-gpu-layers`, `<= 4,740 MiB` VRAM |
+| **vLLM-LMCache** | Local disk tier with 256-token chunking | Match descriptor SHA-256 across workers | CRAQ clean-version reads only; cap bounce RAM |
+| **Ollama** | Keep-alive slot pinning; no cluster FUSE | Planner defaults to `OLLAMA_KV_CACHE_TYPE=q8_0` (override to `f16` if parity drifts) | Unload before full-VRAM ASR/TTS/Remotion stages |
+
+## Probe and verify a slot report
+
+Run the ChaosTerminal workstation probe or SHAFT CI oracle against a local snapshot or report JSON:
+
+```bash
+python3 scripts/nvme_kv_mesh_probe.py --snapshot /run/user/$(id -u)/chaos-nvme-kv.seqlock
+python3 scripts/ci/nvme_kv_slot_oracle.py --report ./nvme-kv-report.json
+```
+
+## Five firewalled hazards
+
+1. **Single-PC `hf3fs` RDMA/FUSE mounts**: Do not mount cluster `hf3fs` on a single workstation (`SINGLE_PC_HF3FS_MOUNT_FORBIDDEN` / `CLUSTER_3FS_SINGLE_NODE_FORBIDDEN`).
+2. **Symlinked slot directories**: Reject symlinked paths and symlink ancestors via `O_NOFOLLOW` (`SYMLINKED_SLOT_DIR_FORBIDDEN`).
+3. **NVMe exhaustion and SSD wear**: Enforce `>= 16,384 MiB` free reserve on workstation probes (`>= 24,576 MiB` render scratch in ChaosCut) and daily TBW write budgets (`AMBER_TBW_OR_DIRTY`).
+4. **KV quantization drift**: Quarantine `-ctv q4_0` slots whenever selector-healing fidelity drops below `1.0` (`KV_QUANT_DRIFT_QUARANTINED`).
+5. **Dirty or stale CRAQ reads**: Parallel readers may only consume the latest `CLEAN` committed version (`DIRTY_READ_OBSERVED` / `STALE_VERSION_READ`).
+
+## Related
+
+- [Local inference compositor](/chaos/agents/local-inference-compositor)
+- [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
+- [Local voice and dubbing](/chaos/agents/local-voice-dubbing-and-provenance)
 
 ---
 
