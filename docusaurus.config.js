@@ -104,6 +104,22 @@ async function createConfigAsync() {
       {
         tagName: 'meta',
         attributes: {
+          name: 'theme-color',
+          media: '(prefers-color-scheme: light)',
+          content: '#FFFFFF',
+        },
+      },
+      {
+        tagName: 'meta',
+        attributes: {
+          name: 'theme-color',
+          media: '(prefers-color-scheme: dark)',
+          content: '#0F172A',
+        },
+      },
+      {
+        tagName: 'meta',
+        attributes: {
           name: 'keywords',
           content:
             'Automatest, AutomatestHQ, ChaosEngine, SHAFT Engine, ChaosTerminal, ChaosCut, agentic SDLC harness, test automation framework, selenium test framework, java 25 test automation, web testing, mobile testing, api testing, appium, playwright, mcp',
@@ -119,7 +135,7 @@ async function createConfigAsync() {
       },
       {
         tagName: 'meta',
-        attributes: { property: 'og:image', content: siteAsset('/img/shaft-social-card.png') },
+        attributes: { property: 'og:image', content: siteAsset('/img/social-card.png') },
       },
       {
         tagName: 'meta',

@@ -24,14 +24,13 @@ const HOSTS: readonly HostCard[] = [
   {id: 'openbot', label: 'OpenBot', tier: 'instruction'},
 ];
 
-const INSTALL_SH_URL = 'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.sh';
-const INSTALL_PS1_URL = 'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1';
+const INSTALL_URL = 'https://docs.automatest.org/install';
 
 function buildCommand(hostId: string, platform: PlatformId): string {
   if (platform === 'windows') {
-    return `& ([scriptblock]::Create((irm "${INSTALL_PS1_URL}"))) -Hosts ${hostId}`;
+    return `& ([scriptblock]::Create((irm "${INSTALL_URL}"))) -Hosts ${hostId}`;
   }
-  return `curl -fsSL "${INSTALL_SH_URL}" | bash -s -- --hosts ${hostId}`;
+  return `curl -fsSL "${INSTALL_URL}" | sh -s -- --hosts ${hostId}`;
 }
 
 function legacyCopy(text: string): boolean {
@@ -132,7 +131,7 @@ export function ChaosInstallerGrid(): React.JSX.Element {
   const copied = copyState === 'copied';
 
   return (
-    <section className={styles.wrapper} aria-label="ChaosEngine 10-host installer">
+    <section className={styles.wrapper} data-product="chaos" aria-label="ChaosEngine 10-host installer">
       <div className={styles.headerRow}>
         <div
           ref={toggleRef}
