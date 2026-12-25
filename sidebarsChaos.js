@@ -105,5 +105,7 @@ module.exports = {
     'agents/skill-authoring-and-sync',
     'agents/skill-forge-and-overlays',
     'agents/skill-invocation-and-verification',
+    'agents/adaptive-portfolio-evolution',
+    'agents/local-inference-compositor',
   ],
 };

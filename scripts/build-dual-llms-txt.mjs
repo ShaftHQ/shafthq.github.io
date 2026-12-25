@@ -70,6 +70,8 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/walkthroughs/first-5-minutes',
   '/chaos/agents/host-configs',
   '/chaos/agents/skill-authoring-and-sync',
+  '/chaos/agents/adaptive-portfolio-evolution',
+  '/chaos/agents/local-inference-compositor',
   '/chaos/reference/installer-cli',
   '/chaos/reference/runtime-tool-cli',
   '/chaos/reference/hooks-and-lifecycle',
