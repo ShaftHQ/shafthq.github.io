@@ -7,7 +7,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
-const REQUIRED_BRANDS = ['shaft-engine', 'chaosengine', 'chaosterminal', 'automatest'];
+const REQUIRED_BRANDS = [
+  'shaft-engine',
+  'chaosengine',
+  'chaoscontrol',
+  'chaosterminal',
+  'chaoscut',
+  'chaoshub',
+  'automatest',
+];
 const REQUIRED_CLIENTS = [
   'claude-code',
   'codex',
@@ -59,6 +67,45 @@ function scanCaliberColors(rootDir, errors) {
     }
     if (SHAFT_ONLY_SVG_RE.test(rel) && /#(?:C4162A|526378)(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
       errors.push(`Caliber v2.0 product-partition violation: Chaos* token in SHAFT SVG ${rel}`);
+    }
+  }
+  const realRoot = fs.realpathSync(rootDir);
+  for (const rel of ['src/data/properties-catalog.json']) {
+    const candidate = path.join(rootDir, rel);
+    if (!fs.existsSync(candidate)) {
+      let broken = false;
+      try {
+        fs.lstatSync(candidate);
+        broken = true;
+      } catch (err) {
+        if (err?.code !== 'ENOENT') {
+          errors.push(`Unresolvable file ${rel}: ${err.message}`);
+        }
+      }
+      if (broken) errors.push(`Broken symlink ${rel}`);
+      continue;
+    }
+    let realFile;
+    let stat;
+    try {
+      realFile = fs.realpathSync(candidate);
+      if (!realFile.startsWith(realRoot + path.sep)) {
+        errors.push(`Symlink escapes repository root: ${rel}`);
+        continue;
+      }
+      stat = fs.statSync(realFile);
+    } catch (err) {
+      errors.push(`Unresolvable file ${rel}: ${err.message}`);
+      continue;
+    }
+    if (!stat.isFile()) {
+      errors.push(`Expected regular file for Caliber scan: ${rel}`);
+      continue;
+    }
+    const content = fs.readFileSync(realFile, 'utf8');
+    const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+    if (hits.length > 0) {
+      errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
     }
   }
 }
@@ -229,6 +276,95 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     for (const [assetKey, entry] of Object.entries(assets)) {
       validateEntry(`brands.${brandId}.${assetKey}`, entry, staticDir, errors);
       verifiedCount += 1;
+    }
+  }
+
+  if (manifest?.files !== undefined) {
+    if (!manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files)) {
+      errors.push('manifest.files must be an object');
+    } else {
+      const realRoot = fs.realpathSync(rootDir);
+      const realStatic = fs.existsSync(staticDir) ? fs.realpathSync(staticDir) : path.join(realRoot, 'static');
+      for (const [key, entry] of Object.entries(manifest.files)) {
+        const label = `files.${key}`;
+        if (!entry || typeof entry !== 'object') {
+          errors.push(`${label}: entry must be an object`);
+          continue;
+        }
+        if (typeof entry.path !== 'string') {
+          errors.push(`${label}: path must be a string`);
+          continue;
+        }
+        const rel = entry.path.trim();
+        if (!rel || path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) {
+          errors.push(`${label}: invalid path "${rel}"`);
+          continue;
+        }
+        const candidate = path.resolve(rootDir, rel);
+        if (!candidate.startsWith(path.resolve(staticDir) + path.sep)) {
+          errors.push(`${label}: path escapes static/: ${rel}`);
+          continue;
+        }
+        let realFile;
+        let stat;
+        try {
+          realFile = fs.realpathSync(candidate);
+          if (!realFile.startsWith(realStatic + path.sep)) {
+            errors.push(`${label}: symlink escapes static/: ${rel}`);
+            continue;
+          }
+          stat = fs.statSync(realFile);
+        } catch (err) {
+          errors.push(`${label}: missing or unresolvable file ${rel}: ${err.message}`);
+          continue;
+        }
+        if (!stat.isFile()) {
+          errors.push(`${label}: expected regular file for ${rel}`);
+          continue;
+        }
+        const raw = fs.readFileSync(realFile);
+        const actualSha = crypto.createHash('sha256').update(raw).digest('hex');
+        if (actualSha !== entry.sha256) {
+          errors.push(`${label}: sha256 mismatch for ${rel} (expected ${entry.sha256}, got ${actualSha})`);
+        }
+        if (entry.bytes !== undefined && raw.length !== entry.bytes) {
+          errors.push(`${label}: byte size mismatch for ${rel} (expected ${entry.bytes}, got ${raw.length})`);
+        }
+        const relExt = path.extname(rel).toLowerCase();
+        const realExt = path.extname(realFile).toLowerCase();
+        if (relExt !== realExt) {
+          errors.push(`${label}: extension mismatch for ${rel} -> ${path.relative(realRoot, realFile)}`);
+        }
+        if (relExt === '.svg' || realExt === '.svg') {
+          const text = raw.toString('utf8');
+          const trimmed = text.replace(/^\s*<\?xml[^>]*\?>\s*/i, '').trim();
+          if (!/^<svg\b[^>]*>/i.test(trimmed) || !/<\/svg>\s*$/i.test(trimmed)) {
+            errors.push(`${label}: invalid SVG root/closing tag in ${rel}`);
+          }
+          if (SIMPLE_ICONS_CDN_RE.test(text)) {
+            errors.push(`${label}: external Simple Icons CDN reference inside ${rel}`);
+          }
+          if (SVG_XSS_RE.test(text)) {
+            errors.push(`${label}: unsafe SVG construct inside ${rel}`);
+          }
+          const hexHits = [...new Set((text.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+          if (hexHits.length > 0) {
+            errors.push(`${label}: Caliber v2.0 banned legacy hex(es) in ${rel}: ${hexHits.join(', ')}`);
+          }
+          const normRel = rel.split(/[\\/]/).join('/');
+          if (CHAOS_ONLY_SVG_RE.test(normRel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(text)) {
+            errors.push(`${label}: Caliber v2.0 product-partition violation: #005596 in Chaos* SVG ${rel}`);
+          }
+          if (SHAFT_ONLY_SVG_RE.test(normRel) && /#(?:C4162A|526378)(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(text)) {
+            errors.push(`${label}: Caliber v2.0 product-partition violation: Chaos* token in SHAFT SVG ${rel}`);
+          }
+        } else if (relExt === '.png' || realExt === '.png') {
+          if (raw.length < 24 || !raw.subarray(0, 8).equals(PNG_SIG) || raw.subarray(12, 16).toString('ascii') !== 'IHDR') {
+            errors.push(`${label}: invalid PNG signature/IHDR in ${rel}`);
+          }
+        }
+        verifiedCount += 1;
+      }
     }
   }
 

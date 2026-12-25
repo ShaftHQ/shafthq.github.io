@@ -1063,6 +1063,24 @@
     "description": "Enable telemetry data collection for SHAFT usage analytics."
   },
   {
+    "section": "Flags",
+    "key": "chaoshub.agui.enabled",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Opt-in AG-UI 1.0 emission to ChaosHub Pulse (Wave 10 v1.4.0 spec). Leave false for zero-allocation offline runs."
+  },
+  {
+    "section": "Flags",
+    "key": "chaoshub.agui.endpoint",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "",
+    "possibleValues": "HTTPS URL",
+    "description": "HTTPS endpoint routed through chaoshub-gatekeeper (TLS 1.3) when chaoshub.agui.enabled=true (Wave 10 v1.4.0 spec)."
+  },
+  {
     "section": "Reporting",
     "key": "captureElementName",
     "targetFile": "custom.properties",
@@ -3401,7 +3419,7 @@
     "key": "appiumUiAutomator2DriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.8.6",
+    "defaultValue": "10.8.7",
     "possibleValues": "Appium driver version",
     "description": "Appium UiAutomator2 driver version used by SHAFT MCP for Android."
   },
@@ -4207,7 +4225,7 @@
     "key": "appender.console.layout.pattern",
     "targetFile": "log4j2.properties",
     "type": "text",
-    "defaultValue": "%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#0060a8 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%d{HH:mm:ss}}{bright_black} %style{|}{bright_black} %m%n",
+    "defaultValue": "%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%d{HH:mm:ss}}{bright_black} %style{|}{bright_black} %m%n",
     "possibleValues": "",
     "description": "Log4j2 pattern layout reference"
   },
