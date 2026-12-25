@@ -756,6 +756,98 @@ print("Sink blocked:", res.reason)
 
 ---
 
+# Non-root Android 14-16 VirtualDisplay and chunked Binder IPC
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/android-offscreen-virtualdisplay-architecture
+Markdown: https://docs.automatest.org/md/chaos/guides/android-offscreen-virtualdisplay-architecture.md
+
+The `[SCS-*]` off-screen mobile architecture enables non-root background Android 14–16 automation across **ChaosControl**, **SHAFT**, **ChaosHub**, and **ChaosEngine** (`0` upstream source lines copied). It neutralizes API 34–36 `ADD_TRUSTED_DISPLAY` exceptions, orphaned virtual displays after `SIGKILL`, `1 MB` Binder `TransactionTooLargeException` drops, and `FLAG_SECURE` blackout misclassifications.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/scs-android-virtualdisplay-binder-light.svg"
+    alt="SCS Non-Root Android 14-16 Off-Screen VirtualDisplay, Watchdog Reaping, and 256 KiB Chunked Binder IPC (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/scs-android-virtualdisplay-binder-dark.svg"
+    alt="SCS Non-Root Android 14-16 Off-Screen VirtualDisplay, Watchdog Reaping, and 256 KiB Chunked Binder IPC (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Progressive API 31–36 VirtualDisplay Flag Ladder
+
+Android 14 (`API 34`) retired `SurfaceControl.createDisplay` in favor of `DisplayManager.createVirtualDisplay`, while Android 15–16 tightened `ADD_TRUSTED_DISPLAY` checks on trusted and own-display-group flags. `AutomatestHQ/chaos-control` handles this cleanly in `android-app/src/main/java/org/automatest/chaoscontrol/VirtualDisplayFlagNegotiator.java`:
+
+| Ladder Rung | SDK Eligibility | Flag Combination | Fallback Trigger |
+| :---: | :---: | :--- | :--- |
+| `0` | `API >= 34` | `baseFlags(sdk) \| FLAG_TRUSTED \| FLAG_OWN_DISPLAY_GROUP \| FLAG_ALWAYS_UNLOCKED \| FLAG_OWN_FOCUS \| FLAG_STEAL_TOP_FOCUS_DISABLED` | `SecurityException` (`TRUSTED_DISPLAY_DENIED` / `SECURITY_DENIED`) |
+| `1` | `API >= 33` | `baseFlags(sdk) \| FLAG_TRUSTED \| FLAG_OWN_DISPLAY_GROUP \| FLAG_ALWAYS_UNLOCKED` | `SecurityException` |
+| `2` | `API >= 33` | `baseFlags(sdk) \| FLAG_TRUSTED` | `SecurityException` |
+| `3` | `API >= 31` | `FLAG_PUBLIC \| FLAG_OWN_CONTENT_ONLY \| FLAG_SUPPORTS_TOUCH \| FLAG_ROTATES_WITH_CONTENT \| FLAG_DESTROY_CONTENT_ON_REMOVAL` (`+ FLAG_TOUCH_FEEDBACK_DISABLED` on `API >= 33`) | Raises `NegotiationException(NO_VIRTUAL_DISPLAY)` |
+
+- **Android 16 idle-display keepalive**: `needsIdleKeepalive(sdk, trusted)` returns `true` for `sdk >= 36 || trusted` so untrusted Android 16 virtual displays do not stall on idle frames.
+- **`FLAG_SECURE` blackout classification (zero Display 0 fallback)**: `classifyFrame(argb, width, height)` samples the frame and returns `SECURE_SURFACE_PROTECTED` when all sampled pixels are near-black (`<= 8` per RGB channel) rather than silently stealing foreground Display 0.
+
+## 2. Detached Client-Death Watchdog and SHAFT Preflight Doctor
+
+Because the Shizuku `uid 2000` user service outlives the client app process, an abrupt `SIGKILL` or ADB disconnect can strand `chaos-vd-*` virtual displays and modified IME settings. Two layers close that lifecycle gap:
+
+- **`VirtualDisplayWatchdog.java` (`AutomatestHQ/chaos-control`)**:
+  - Names managed displays with `NAME_PREFIX = "chaos-vd-"` and detects leaked peer displays on startup via `orphanSweep(displays, owned)`.
+  - Tracks the active requesting PID via `noteClient(pid)` and probes liveness (`Os.kill(pid, 0)`) on every `tick(hasDisplays)`.
+  - When the client dies, `onClientEof()` runs atomically once: restores the IME policy inside a `try` block and unconditionally releases every virtual display inside `finally`.
+- **`AndroidVirtualDisplayDoctor.java` (`AutomatestHQ/shaft`)**:
+  - Pure-Java 25 preflight utility in `com.shaft.gui.internal.mobile` (broader Wave `SH-W6` integration tracked in open issue `AutomatestHQ/shaft#8569`).
+  - `findOrphanVirtualDisplays(dumpsysDisplay)` extracts orphaned `mDisplayId=<id>` virtual display IDs from `adb shell dumpsys display`.
+  - `negotiateFlags(int apiLevel)` returns an API-level `DisplayFlagPlan` dropping `VIRTUAL_DISPLAY_FLAG_PUBLIC` on `API >= 34` in favor of `VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY|VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR`.
+  - `isFlagSecureBlackFrame(BufferedImage, dumpsysWindow)` correlates `FLAG_SECURE` window declarations with uniformly black captured frames.
+
+```java
+import com.shaft.gui.internal.mobile.AndroidVirtualDisplayDoctor;
+
+var plan = AndroidVirtualDisplayDoctor.negotiateFlags(35);
+// plan.recommendedFlags() => "VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY|VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR"
+
+var orphans = AndroidVirtualDisplayDoctor.findOrphanVirtualDisplays(dumpsysDisplayOutput);
+boolean secureBlank = AndroidVirtualDisplayDoctor.isFlagSecureBlackFrame(frameImage, dumpsysWindowOutput);
+```
+
+## 3. 256 KiB Chunked Binder IPC and Rebind Backoff
+
+Android Binder enforces a shared `1 MB` per-process transaction buffer; sending an unchunked accessibility hierarchy or PNG screenshot throws `TransactionTooLargeException`. `ShizukuBinderTransport.java` (`AutomatestHQ/chaos-control`) frames every large payload:
+
+| Parameter / Symbol | Contract Value | Purpose |
+| :--- | :--- | :--- |
+| `MAX_DATA_BYTES` | `262,144` (`256 KiB`) | Keeps each Binder transaction well below the `1 MB` process buffer |
+| `HEADER_BYTES` / `MAGIC` / `VERSION` | `20 B` / `0x4342` (`CB`) / `1` | Carries `msgId`, `seq`, `total`, `len`, and whole-payload `CRC32` |
+| `MAX_FRAMES` | `64` (`<= 16 MiB` total) | Bounds memory per reassembled message in `Reassembler` |
+| `backoffMs(attempt)` | `250 ms * 2^attempt`, cap `4,000 ms` | Rebinds via `RebindState` strictly below Shizuku's `5 s` `CountDownLatch` timeout (`#475`) |
+| `classifyError(Throwable)` | `TRANSACTION_TOO_LARGE`, `BINDER_DIED`, `SELINUX_DENIED`, `SHIZUKU_TIMEOUT` | Surfaces Android 16 SELinux `UserService` denials (`#2633`) explicitly |
+
+## 4. PG16 Compatibility Matrix and Supply-Chain Pins
+
+- **Control-plane compatibility registry (`MohabMohie/chaos-hub`)**: migration `017_browser_sandbox_selector_mobile_registries.sql` creates `mobile_bridge_compat_entries` (`FORCE ROW LEVEL SECURITY` scoped by `org_id`) storing verified per-OEM `(sdk_int, manufacturer, rom_family)` combinations with `CHECK (sdk_int BETWEEN 31 AND 40)`, `CHECK (binder_chunk_bytes > 0 AND binder_chunk_bytes <= 262144)`, and a 64-hex `helper_apk_sha256` digest pin.
+- **Static security rules (`AutomatestHQ/chaos-engine`)**: `scripts/security/ce_sc12_supply_chain_lint.py` blocks `FLAG_SECURE` bypass attempts (`SC12-FLAG-SECURE`), rejects unofficial `shizuku*.apk` / `scrcpy-server*` download mirrors (`SC12-MOBILE-MIRROR`, allowing only `RikkaApps/Shizuku/releases/` and `Genymobile/scrcpy/releases/`), and requires a 64-hex SHA-256 digest pin alongside every release URL (`SC12-MOBILE-PIN`).
+
+## Related
+
+- [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
+- [Multi-agent gateway security and mobile leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+- [Live desktop runbooks](/chaos/guides/live-desktop-runbooks)
+- [SHAFT mobile testing reference](/shaft/testing/mobile)
+
+---
+
 # ChaosCut operator guide
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
@@ -1389,6 +1481,86 @@ Tracked in `AutomatestHQ/chaos-cut#37`, `compute_bilingual_stepper_hud` places `
 
 ---
 
+# Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/commercial-safe-vector-and-ml-pipeline
+Markdown: https://docs.automatest.org/md/chaos/guides/commercial-safe-vector-and-ml-pipeline.md
+
+The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU vector typography, `<= 4,740 MiB` presenter matting, zero-`torchaudio` ONNX voice gating, unmodified `MPL-2.0` WebCodecs preview muxing, and PG16 triple-SPDX provenance across **ChaosCut**, **ChaosEngine**, and **ChaosHub** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ccm-pipeline-spdx-light.svg"
+    alt="CCM Zero-Chromium Typst and vello_cpu Vector Pipeline, BiRefNet and BEN2 Matting, Silero-VAD ONNX, and PG16 Triple-SPDX Ledger (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/ccm-pipeline-spdx-dark.svg"
+    alt="CCM Zero-Chromium Typst and vello_cpu Vector Pipeline, BiRefNet and BEN2 Matting, Silero-VAD ONNX, and PG16 Triple-SPDX Ledger (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Zero-Chromium `Typst 0.15.1` and `vello_cpu` Vector Plates
+
+- **Hermetic Typst compilation (`chaos-cut/src/chaos_cut/vector/typst_compiler.py`)**: invokes `typst compile` with `--root`, `--font-path`, `--ignore-system-fonts`, `--ignore-embedded-fonts`, `--package-path`, and `--input payload=<json>` (`shell=False`, `0 MiB` GPU), maintaining symmetric `1080x1920` geometry (`CENTER = (540, 960)`) and a stationary caption slot at `(80, 1640)`.
+- **CPU RGBA8 FFmpeg streaming (`chaos-cut/src/chaos_cut/vector/vello_pipe.py` + `rust/cc-vello-pipe`)**: `rust/cc-vello-pipe` (`Apache-2.0`) currently ships a pure-stdlib CPU RGBA8 plate writer (`vello_gpu` stays disabled; `vello_cpu`-only target) paired with `vello_pipe.py`'s `spawn_ffmpeg_rawvideo()` (`ffmpeg -f rawvideo -pix_fmt rgba -i -`) and process-group cleanup (`reap_process_group()`).
+- **Arabic Harakat shaping defense (`typst #7955`)**: `chaos-cut/src/chaos_cut/vector/harakat_guard.py` (`assert_unbroken_arabic_clusters`, `split_breaks_harakat`) and `chaos-engine/scripts/design_qc_pkg/arabic_harakat_lint.py` (`design_qc.py harakat`) fail closed whenever markup, color spans, or delimiters separate an Arabic base letter (`U+0621..U+064A` / `U+0671..U+06D3`) from its combining Harakat (`U+064B..U+065F`, `U+0670`).
+
+## 2. `<= 4,740 MiB` Presenter Matting and Triple-SPDX Firewall
+
+`chaos-cut/PROVENANCE.md` and `src/chaos_cut/matting/model_gate.py` (`assert_model_allowed`, `trust_remote_code=False`, allowlist `status == "allowed"`, optional 40-hex `revision`, `VRAM_CAP_MIB = 4740`, `NonPermissiveBackboneOrVramCapError`) enforce runtime matting admission, while triple-SPDX (`code_spdx`, `weights_spdx`, `backbone_spdx`) provenance and `.ckpt`/`.pth` pickle rejection are enforced by `chaos-engine/scripts/supply_chain_guard.py` (`SC12-TRIPLE-SPDX`, `SC12-PICKLE-WEIGHTS`) with `harness/contracts/commercial_model_allowlist.json` and by PG16 `media_model_registry` (`024_media_provenance_ledger.sql`):
+
+| Model / Repository | Pinned 40-Hex HF Revision | License / Backbone Finding | Peak VRAM | Verdict |
+| :--- | :--- | :--- | :---: | :---: |
+| `ZhengPeng7/BiRefNet_lite-matting` | `7eb42d5a026708c6e032cf862a071c81aaf5fbdc` | `MIT` (`safetensors`) | `2,048 MiB` | **Allowed** (default in `birefnet_runner.py`) |
+| `ZhengPeng7/BiRefNet-matting` (`1024px`) | `0dcc78392cd6f4b4f67d0d144a8459e1e2060223` | `MIT` (`safetensors`) | `3,277 MiB` | **Allowed** |
+| `PramaLLC/BEN2` | `e48a20765fb421d19dcdb0bf3cc61e802ca5ec8f` | `MIT` (`safetensors`) | `1,800 MiB` | **Allowed** |
+| `PramaLLC/BEN3` + `facebookresearch/dinov3` | Blocked | Bundles Meta custom **DINO License** backbone + excludes closed `MHFNet` | n/a | **Firewalled** (`SC12-BEN3`) |
+| `ZhengPeng7/BiRefNet_HR-matting` (`2048px`) | Blocked | `MIT` weights, exceeds `4,740 MiB` ROG VRAM ceiling | `5,110 MiB` | **Firewalled** (`SC12-BIREFNET-HR`, `SC12-VRAM`) |
+| `SWivid/F5-TTS`, `spotify/pedalboard`, `espeak-ng`, `LivePortrait`, `MuseTalk`, `LatentSync` | Blocked | `CC-BY-NC` Emilia weights / `GPL-3.0` / NC InsightFace / weight ambiguity | n/a | **Firewalled** (`scripts/supply_chain_guard.py`) |
+
+- **Two-pass blur-fusion decontamination (`src/chaos_cut/matting/fg_decontaminate.py`)**: `decontaminate_foreground()` removes background color spill across semi-transparent alpha edges (`0.05 < alpha < 0.95`) using resolution-scaled box-blur passes (`r1 = 90`, `r2 = 6` at `1920px` height) and quantifies residual color bleed with `halo_spill_score()`.
+- **Motion-gated temporal alpha deflicker (`src/chaos_cut/matting/temporal_alpha.py`)**: `temporal_ema()` applies `beta_static = 0.35` EMA smoothing strictly on low-motion edge pixels (`0.03 < alpha < 0.97` and `|delta| < 0.02`), preserving crisp silhouette motion while lowering static hair-edge `temporal_variance()`.
+
+## 3. Zero-`torchaudio` Silero-VAD ONNX, De-Reverb, and Unmodified `mediabunny`
+
+- **Zero-`torchaudio` ONNX VAD (`src/chaos_cut/audio/silero_onnx_vad.py`)**: runs `Silero-VAD` v5+ (`MIT` code + `MIT` ONNX weights) on `CPUExecutionProvider` (`intra_op_num_threads = 1`, `0 MiB` GPU) after SHA-256 verification (`load_onnx_session`). Uses `16,000 Hz` PCM, `512`-sample windows plus `64`-sample context, recurrent state `float32[2, 1, 128]`, and hysteresis thresholds (`THRESHOLD = 0.50`, `NEG_THRESHOLD = 0.35`, `MIN_SPEECH_MS = 220`, `MIN_SILENCE_MS = 120`, `SPEECH_PAD_MS = 35`).
+- **MIT-allowlisted 50% Hann overlap-add de-reverb (`src/chaos_cut/audio/vocal_dereverb.py`)**: `assert_commercial_mit_audio_checkpoint()` verifies `licence == "MIT"`, allowlist membership, non-symlink regular file status, `.onnx`-only extension (rejecting pickle suffixes), and 64-hex SHA-256 digests, while `assert_vram_budget()` enforces `VRAM_CAP_MIB = 3200`. `hann_overlap_add()` / `process_identity_ola()` guarantee unity-gain seams while keeping production mastering on the locked two-pass linear `-14.0 LUFS` / `-1.50 dBTP` chain (`-25 LUFS` ducked BGM pocket).
+- **Unmodified `MPL-2.0` WebCodecs muxer (`web/studio-muxer/src/mux_preview.ts`)**: consumes `mediabunny@1.66.8` unmodified via npm (never vendored or patched), exposing `createPreviewMuxSession()` over `Mp4OutputFormat({ fastStart: "in-memory" | "reserve" })`, `CanvasSource`, and `AudioBufferSource`.
+
+## 4. PG16 Triple-SPDX Registry and WORM Render Receipt Ledger
+
+`MohabMohie/chaos-hub` migration `024_media_provenance_ledger.sql` enforces database-level compliance with `FORCE ROW LEVEL SECURITY` scoped by `app.org_id`:
+
+- **`media_model_registry`**: enforces HTTPS URLs, `40`-hex `hf_commit_sha40`, `64`-hex `artifact_sha256`, `artifact_format IN ('safetensors', 'onnx', 'pure_code')`, regex blocks against `ben3|dinov3|f5tts` and `.pt/.pth/.ckpt/.pkl/.pickle/.dill/.joblib`, explicit permissive allowlist regexes on `code_spdx`, `weights_spdx`, and `backbone_spdx` (including unmodified `MPL-2.0`), and `max_vram_mib <= 4740`.
+- **`media_render_receipts`**: append-only WORM table (`BEFORE UPDATE OR DELETE` and `BEFORE TRUNCATE` triggers raising exceptions) recording `output_sha256`, `models_used`, `fonts_sha256`, `stage_kind` (`media_cpu_prep` / `media_gpu_lease`), `peak_vram_mib <= 4740`, `integrated_lufs`, `true_peak_dbtp <= -1.50`, `center_x`, `center_y`, `harakat_ligature_qc_pass`, and hash-chained `prev_hash` / `entry_hash`.
+
+```bash
+# Audit ChaosEngine commercial media allowlist and CE-SC12 rules
+python3 scripts/supply_chain_guard.py harness/contracts/commercial_model_allowlist.json
+
+# Lint Arabic Harakat clusters before Typst plate compilation
+python3 addons/design-skills/scripts/design_qc.py harakat ./captions-ar.txt
+```
+
+## Related
+
+- [Frame-exact OpenTimelineIO rational time and commercial CTC alignment](/chaos/guides/frame-exact-otio-and-ctc-alignment)
+- [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
+- [Torn-paper collage explainer and SPDX plugin firewall](/chaos/guides/collage-explainer-and-plugin-firewall)
+- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+
+---
+
 # Daemonless Linux namespace and seccomp-BPF sandboxing
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/daemonless-kernel-process-sandboxing
@@ -1817,6 +1989,93 @@ ChaosEngine's `CE-SC12` supply-chain linter (`SC12-HOSTED-TRACE`) rejects hosted
 
 ---
 
+# Frame-exact OpenTimelineIO rational time and commercial CTC alignment
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/frame-exact-otio-and-ctc-alignment
+Markdown: https://docs.automatest.org/md/chaos/guides/frame-exact-otio-and-ctc-alignment.md
+
+The `[OTC-*]` timeline and caption-alignment architecture eliminates floating-point audio/video drift in OpenTimelineIO (`.otio`) pipelines and firewalls `CC-BY-NC-4.0` forced-alignment weights across **ChaosCut**, **SHAFT**, **ChaosControl**, and **ChaosEngine** (`0` upstream source lines copied).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/otc-exact-otio-ctc-alignment-light.svg"
+    alt="OTC Frame-Exact Rational Time OTIO Interchange, Pure-Java QC, and Commercial Apache-2.0 CTC Alignment (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/otc-exact-otio-ctc-alignment-dark.svg"
+    alt="OTC Frame-Exact Rational Time OTIO Interchange, Pure-Java QC, and Commercial Apache-2.0 CTC Alignment (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. Why `double`-Backed `RationalTime` Drifts vs Exact Integer Math
+
+Upstream OpenTimelineIO stores `RationalTime` as `double _value, _rate` rather than exact `int64` / arbitrary-precision integer fractions. Rescaling cuts repeatedly across `24`, `30000/1001` (`29.97`), `30`, `60` fps, and `48,000 Hz` PCM audio accumulates floating-point rounding drift and silent sample slips.
+
+`AutomatestHQ/chaos-cut` enforces exact rational arithmetic in `src/chaos_cut/timeline/exact_otio_bridge.py`:
+
+- **`ExactTime(ticks, rate_num, rate_den=1)`**: computes exact seconds via `fractions.Fraction(ticks * rate_den, rate_num)`, exposes `PCM_HZ = 48_000` and `FLICKS_PER_SECOND = 705_600_000`, converts strictly when exact (`to_ticks()`, `pcm_samples()`), and sums heterogeneous rates via LCM integer denominators (`concat_cuts()`, `roundtrip_pcm_samples()`).
+- **Fail-closed `.otio` export (`export_otio(clips)`)**: raises `MissingReferenceError` if any clip carries `MissingReference.1` or an empty `target_url`, emits standard `Timeline.1` / `Clip.2` / `ExternalReference.1` JSON, and records lossless integer `start_ticks`, `start_rate_num`, `start_rate_den`, `duration_ticks`, `duration_rate_num`, and `duration_rate_den` under `metadata.chaoscut`.
+
+```python
+from chaos_cut.timeline.exact_otio_bridge import ExactTime, frames_to_time, roundtrip_pcm_samples
+
+# 1000 frames at 30000/1001 fps = exactly 33.3666...s -> exact integer PCM samples at 48 kHz
+ntsc_cut = frames_to_time(1000, 30000, 1001)
+assert ntsc_cut.pcm_samples(48_000) == 1_601_600
+
+# Mixed 24 fps + 30 fps + 60 fps cuts sum with 0-sample drift
+total_samples = roundtrip_pcm_samples([(24, 24, 1), (30, 30, 1), (60, 60, 1)])
+assert total_samples == 144_000
+```
+
+## 2. Pure-Java 25 OTIO and Caption QC (`OtioTimelineQcValidator`)
+
+`AutomatestHQ/shaft` validates exported `.otio` files and word-caption manifests in `com.shaft.validation.internal.media.OtioTimelineQcValidator` (`+0` Maven runtime dependencies):
+
+- **`ExactRational(BigInteger numerator, BigInteger denominator)`**: parses JSON numbers, decimal strings, and `"30000/1001"` rational strings into GCD-reduced fractions and compares track sums via exact integer cross-multiplication (`num1 * den2 == num2 * den1`).
+- **`validate(otioJson, captionManifestJson)`** enforces:
+  - `OTIO_SCHEMA == "Timeline.1"` and zero `MissingReference*` nodes up to `MAX_SCAN_DEPTH = 64`.
+  - Exact video-to-audio track duration equality when an `Audio` track is present.
+  - Non-negative, strictly positive, monotonically ordered word spans in `captionManifestJson`.
+  - Permissive aligner provenance (`ALLOWED_LICENSES = APACHE-2.0, MIT, BSD-2-CLAUSE, BSD-3-CLAUSE`) and hard denial of `BANNED_PROVENANCE_TOKENS` (`CC-BY-NC`, `AGPL`, `GPL-3.0`, `MMS-300M`).
+
+```java
+import com.shaft.validation.internal.media.OtioTimelineQcValidator;
+
+var report = OtioTimelineQcValidator.validate(otioJson, captionManifestJson);
+assertTrue(report.passed(), () -> String.join("; ", report.violations()));
+assertEquals(0, report.missingReferenceCount());
+```
+
+## 3. Commercial-Safe Multilingual CTC Forced Alignment
+
+Upstream `ctc-forced-aligner` (`BSD-2-Clause` code) defaults to `MahmoudAshraf/mms-300m-1130-forced-aligner`, whose weights inherit **`CC-BY-NC-4.0`** from `facebook/mms-300m`, while `WhisperX` introduces `BSD-4-Clause` advertising-clause constraints. Automatest locks commercial alignment across three repositories:
+
+| Repository & Module | Enforced Commercial & Memory Guardrails |
+| :--- | :--- |
+| `chaos-cut/src/chaos_cut/captions/commercial_safe_ctc_aligner.py` | Allowlists `Apache-2.0` `jonatasgrosman/wav2vec2-large-xlsr-53-arabic` and `facebook/wav2vec2-large-xlsr-53`; blocks `mms-300m` and `whisperx` (`NonCommercialAlignerError`); enforces `clamp_star_index()` (`#75` `<star>` OOB fix), `require_iso_ara("ara")` (`#81` ISO-639-3 code), and `preserve_display_tokens()` for mixed Arabic + inline English text |
+| `chaos-control/desktop-agent/gpusched_ctc_runner.py` | `CtcAlignmentRunner` splits long voice-overs at FFmpeg `silencedetect` midpoints into `<= 300 s` `MacroChunk`s, runs `30 s` `float16` `EmissionWindow`s with `2 s` context (`PEAK_VRAM_TARGET_MIB = 2048`, hard cap `VRAM_BUDGET_MIB = 4740`, `nice -n 10`, `MAX_CPU_THREADS = 7`, `THERMAL_PAUSE_C = 90.0`, `THERMAL_ABORT_C = 95.0`), and frees CUDA cache after every chunk |
+| `chaos-engine/scripts/security/ce_sc12_supply_chain_lint.py` | Static `SC12-MMS-NC` rejects `facebook/mms-*` and `*mms-300m*`; AST rule `SC12-ALIGN-UNPINNED` flags any Python call to `load_alignment_model()` that omits an explicit `model_path` / `model_name` / `model` override |
+
+## Related
+
+- [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
+- [Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
+- [Perceptual SFX sync-point and AV cue verification](/chaos/guides/sfx-sync-and-av-verification)
+- [ChaosCut operator guide](/chaos/guides/chaoscut)
+
+---
+
 # Live desktop and voice setup runbooks
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/live-desktop-runbooks
@@ -2077,6 +2336,140 @@ When `hide_inputs=True` and `hide_outputs=False`, returning an exception trace f
 - [Agent memory architecture, bounded MemFS, and zero-pickle GEPA](/chaos/guides/agent-memory-and-prompt-compilation)
 - [Event-sourced agent state and 5-pattern stuck-loop breakers](/chaos/guides/event-sourced-agents-and-stuck-detection)
 - [Six-framework security crosswalk](/chaos/reference/security-crosswalk)
+
+---
+
+# OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/oculix-webgl-3d-qc-and-shot-routing
+Markdown: https://docs.automatest.org/md/chaos/guides/oculix-webgl-3d-qc-and-shot-routing.md
+
+The `[AMS-*]` clean-room architecture spans **SHAFT**, **ChaosEngine**, **ChaosControl**, and **ChaosCut** (`0` upstream source lines copied). It couples deterministic WebGL and `<model-viewer>` E2E verification with `0 MiB` VRAM 3D asset QC, 7-engine shot routing, upfront `<= 4,740 MiB` VRAM leases, and static SPDX/socket confinement.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ams-oculix-webgl-3d-qc-light.svg"
+    alt="AMS OculiX 4.0 WebGL Visual Gates, 3D Asset QC, 7-Engine Shot Routing, and SPDX Confinement (Light)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-light"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+  <img
+    src="/img/chaos/ams-oculix-webgl-3d-qc-dark.svg"
+    alt="AMS OculiX 4.0 WebGL Visual Gates, 3D Asset QC, 7-Engine Shot Routing, and SPDX Confinement (Dark)"
+    width={960}
+    height={420}
+    decoding="async"
+    className="caliber-only-dark"
+    style={{width: '100%', height: 'auto', aspectRatio: '960 / 420', borderRadius: '12px'}}
+  />
+</figure>
+
+## 1. OculiX 4.0 WebGL, Three.js, and `<model-viewer>` Visual Gates
+
+Core pure-Java 25 gate classes (`+0` Maven runtime dependencies) are implemented in `AutomatestHQ/shaft` under `shaft-engine/src/main/java/com/shaft/validation/internal/webgl/` (while broader Wave `SH-W6` integration remains tracked in open issue `AutomatestHQ/shaft#8569`):
+
+- **`WebGlFrameClockInjector`**:
+  - `preloadShimScript()` wraps `HTMLCanvasElement.prototype.getContext` for `webgl`, `webgl2`, and `experimental-webgl` with `preserveDrawingBuffer: true`, overrides `performance.now` and `window.requestAnimationFrame`, and installs `window.__shaftSetFrameTime(tMs)` and `window.__shaftRenderAtFrame(idx, fps)`.
+  - `stepToFrameScript(frameIndex, fps)` advances the virtual clock to `frameIndex * (1000 / fps)` and calls `gl.finish()` on every `<canvas>` before capture.
+  - `nonBidiFallbackStepScript(frameIndex, fps)` combines shim injection and stepping into a single classic `JavascriptExecutor` call for browsers without WebDriver BiDi preload support (such as macOS SafariDriver).
+- **`ModelViewerSettleBarrier`**:
+  - `browserReadyProbeScript()` confirms every `<model-viewer>` reports `loaded !== false` and flushes `gl.finish()` on active WebGL contexts.
+  - `awaitSettle(readyProbe, timeoutMs, pollIntervalMs)` requires two consecutive idle probe passes before returning `SettleStatus(settled, checks, elapsedMs)` — eliminating arbitrary fixed waits.
+- **`WebGlDiagnosticsGate`**:
+  - `probeScript()` reads `window.__shaftWebGlContextLost`, `window.__shaftWebGlShaderErrors`, and `window.__TheatreJS_StudioBundle`.
+  - `evaluate(snapshot, failOnCopyleftStudioLeak)` fails fast on lost contexts, GLSL shader compile/link errors, or production `window.__TheatreJS_StudioBundle` leaks when `shaft.oculix.webgl.failOnCopyleftStudioLeak` (`STUDIO_LEAK_PROPERTY`) is set.
+
+```java
+import com.shaft.validation.internal.webgl.ModelViewerSettleBarrier;
+import com.shaft.validation.internal.webgl.WebGlDiagnosticsGate;
+import com.shaft.validation.internal.webgl.WebGlFrameClockInjector;
+import org.openqa.selenium.JavascriptExecutor;
+import java.util.List;
+import java.util.Map;
+
+// 1. Preload via BiDi on Chromium/Edge, or step directly on SafariDriver via fallback
+JavascriptExecutor js = (JavascriptExecutor) driver;
+js.executeScript(WebGlFrameClockInjector.nonBidiFallbackStepScript(24, 30.0));
+
+// 2. Wait for <model-viewer> and WebGL quiescence (two consecutive idle probes)
+var status = ModelViewerSettleBarrier.awaitSettle(
+    () -> Boolean.TRUE.equals(js.executeScript(ModelViewerSettleBarrier.browserReadyProbeScript())),
+    5_000L,
+    50L);
+assertTrue(status.settled());
+
+// 3. Fail closed on context loss, GLSL errors, or copyleft Studio bundle leaks
+@SuppressWarnings("unchecked")
+Map<String, Object> raw = (Map<String, Object>) js.executeScript(WebGlDiagnosticsGate.probeScript());
+var snapshot = new WebGlDiagnosticsGate.WebGlSnapshot(
+    Boolean.TRUE.equals(raw.get("contextLost")),
+    (List<String>) raw.getOrDefault("shaderErrors", List.of()),
+    Boolean.TRUE.equals(raw.get("copyleftStudioBundleDetected")));
+var verdict = WebGlDiagnosticsGate.evaluate(
+    snapshot,
+    Boolean.getBoolean(WebGlDiagnosticsGate.STUDIO_LEAK_PROPERTY));
+assertTrue(verdict.passed(), () -> String.join("; ", verdict.violations()));
+```
+
+### 3-OS Headless CI Configuration
+
+| Runner OS | Browser Engine | Recommended GPU / Rasterizer Flags |
+| :--- | :--- | :--- |
+| Linux (`ubuntu-latest`) | Chromium | `--headless=new --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` |
+| Windows (`windows-latest`) | Microsoft Edge / Chromium | `--headless=new --use-gl=angle --use-angle=warp` (D3D11 WARP) |
+| macOS (`macos-latest`) | WebKit / SafariDriver | Metal software/hardware pipeline with `nonBidiFallbackStepScript(frameIndex, fps)` |
+
+## 2. `0 MiB` VRAM 3D Mesh and 3DGS Splat QC
+
+`AutomatestHQ/chaos-engine` implements pure-Python stdlib 3D quality gates in `addons/design-skills/scripts/design_qc_pkg/three_d_qc.py` exposed through `design_qc.py mesh-glb-qc` and `design_qc.py splat-qc` with `0 MiB` GPU allocation:
+
+| Profile (`PROFILES_3D`) | Max Triangles | Max Draw Calls | Max Texture Edge | Max Size | Watertight Required |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `web_hero` | `100,000` | `16` | `2048 px` | `10.0 MiB` | No |
+| `remotion_insert` | `250,000` | `32` | `4096 px` | `25.0 MiB` | No |
+| `mobile_ar` | `50,000` | `8` | `2048 px` | `5.0 MiB` | No |
+| `cad_solid` | `500,000` | `64` | `4096 px` | `50.0 MiB` | Yes |
+
+- **10 Mesh Gates (`mesh-glb-qc` for `.glb`, `.gltf`, binary `.stl`)**: container integrity (`HB_3D_CONTAINER`), path-traversal and remote URI firewall (`HB_3D_URI`), acyclic scene DAG (`HB_3D_SCENE_DAG`), negative-determinant mirrored scale (`HB_3D_NEG_SCALE`), unit normals (`HB_3D_NORMALS`), finite UVs and `[0, 1]` PBR factors (`HB_3D_UV_PBR`), finite vertices (`HB_3D_NAN_GEOM`), bounding extents (`HB_3D_BOUNDS`), half-edge manifold/sliver/open-edge topology (`HB_3D_TOPOLOGY`), and profile budgets (`HB_3D_BUDGET`).
+- **7 Streaming Splat Gates (`splat-qc` for `.ply`, `.splat`, `.spz`)**: streams `65,536`-row chunks checking SPDX provenance (`HB_SPLAT_SPDX`), binary header integrity (`HB_SPLAT_HEADER`), finite unit quaternions (`HB_SPLAT_NAN_QUAT`), anisotropy ratio (`HB_SPLAT_ANISOTROPY`), dead-alpha ratio (`HB_SPLAT_DEAD_ALPHA`), floating outliers (`HB_SPLAT_FLOATERS`), and workstation VRAM projection against `ROG_MAX_VRAM_MIB = 4740.0` (`HB_SPLAT_VRAM`).
+
+```bash
+python3 addons/design-skills/scripts/design_qc.py mesh-glb-qc ./hero.glb --profile web_hero
+python3 addons/design-skills/scripts/design_qc.py mesh-glb-qc ./part.stl --profile cad_solid
+python3 addons/design-skills/scripts/design_qc.py splat-qc ./scene.ply --provenance-json ./prov.json
+```
+
+## 3. Deterministic 7-Engine Shot Router (`route-beat/v1`)
+
+`AutomatestHQ/chaos-cut` routes every storyboard beat in `shared/scripts/shot_router.py` (`SCHEMA_VERSION = "route-beat/v1"`) across seven locked commercial-safe engines (`LOCKED_ENGINES`):
+
+| Engine ID | Primary Role | Preflight Hook / Rule |
+| :--- | :--- | :--- |
+| `fframes-1.4.4` | Zero-text `60 fps` ambient/rig plates | Reroutes to `remotion-4.0.550` if text or logos are present |
+| `remotion-4.0.550` | React composition and Arabic-English RTL captions | Pinned `< 5.0.0` (`HOLD_REMOTION_5_LICENSE_REVIEW`) |
+| `motion-canvas-mc-launch` | `16:9` code diffs, state traces, architecture flows | Reroutes to `remotion-4.0.550` when Arabic RTL is detected |
+| `manim-ce-headless` | Math proofs, graph derivations, tensor diagrams | Reroutes to `remotion-4.0.550` when Arabic RTL is detected |
+| `solidcraft-cadquery-manifold` | Watertight CAD cutaway `.glb` compilation | `design_qc.py mesh-glb-qc --profile cad_solid` |
+| `threejs-headless-framelock` | Frame-locked `.glb`/`.gltf` 3D inserts | `design_qc.py mesh-glb-qc --profile remotion_insert` |
+| `gsplat-turntable` | Permissive `Apache-2.0` 3DGS `.ply`/`.splat`/`.spz` turntables | `design_qc.py splat-qc` + `rog_gpu_job.sh` VRAM lease |
+
+The router rejects banned upstream tools (`HB_ROUTER_BANNED_TOOL`), enforces mentioned-only logos against `spoken_transcript` (`HB_LOGO_UNMENTIONED`), floors frame boundaries (`math.floor(t * fps + 1e-9)`), and auto-splits `9:16` B-roll clips longer than channel limits (`4.0 s` on `retro-shorts` / `omg-shorts`).
+
+## 4. Upfront 3D Lease Admission and Supply-Chain Firewall
+
+- **Upfront VRAM and SPDX Admission (`AutomatestHQ/chaos-control`)**: `core/three_d_lease.py` (`ThreeDLeasePreflightValidator`, `MAX_APPROVALS = 1`) enforces `VRAM_BUDGET_MIB = 4740`, `CPU_NICE_MIN = 10`, `MAX_THREADS = 7`, `THERMAL_PAUSE_C = 90`, `THERMAL_ABORT_C = 95`, and allowlisted permissive templates (`triposr_fp16_chunked` under `MIT` and `gsplat_turntable` under `Apache-2.0`), returning `DENY_NON_PERMISSIVE_3D_OR_AUDIO` or `DENY_VRAM_BUDGET_EXCEEDED` before execution.
+- **MCP Raw-Exec Socket Confinement (`AutomatestHQ/chaos-control`)**: `core/mcp_exec_guard.py` (`McpSocketExecPolicyGuard`, `DENY_MCP_RAW_EXEC_SOCKET`) blocks unauthenticated TCP port `:9876` bridges, raw eval tools (`execute_blender_code`, `execute_code`, `eval_script`, `run_python_code`), unpinned `uvx`, `npx --yes` / `skills update`, and `uv pip install --system`, and requires `DISABLE_TELEMETRY=1`, `--background`, `--factory-startup`, and a `safe_fs` / `workspace_root` boundary for headless DCC invocations.
+- **Static SPDX Firewall (`AutomatestHQ/chaos-engine`)**: `scripts/security/ce_sc12_supply_chain_lint.py` catches altered `LICENSE` files resolving to GitHub `NOASSERTION` (`SC12-LICENSE-NOASSERTION`), nested GPL/copyleft or NC subtrees behind an `MIT` root (`SC12-SUBTREE-LICENSE`), remote `skills update` (`SC12-SKILLS-UPDATE`), host-mutating `uv pip install --system` (`SC12-UV-SYSTEM`), raw-exec `:9876` bridges (`SC12-EXEC-BRIDGE`), and unpinned MCP launchers (`SC12-MCP-UNPINNED`). Non-commercial or RCE-prone upstream tools (`TRELLIS`, `InstantMesh`, `Hunyuan3D-2`, `graphdeco-inria/gaussian-splatting`, `Wan2.2`, `lygia`, `AudioCraft`, `Fish Speech`, `mcp-for-blender`, and `Remotion 5.0` above `4.0.550`) stay firewalled.
+
+## Related
+
+- [Frame-exact OpenTimelineIO rational time and commercial CTC alignment](/chaos/guides/frame-exact-otio-and-ctc-alignment)
+- [Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
+- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+- [SHAFT web testing reference](/shaft/testing/web)
 
 ---
 

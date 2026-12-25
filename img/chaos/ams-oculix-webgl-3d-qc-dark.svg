@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="ams-title-dark ams-desc-dark">
+  <title id="ams-title-dark">AMS OculiX 4.0 WebGL Visual Gates, 3D QC, 7-Engine Shot Routing, and SPDX Confinement (Dark)</title>
+  <desc id="ams-desc-dark">Five-stage clean-room architecture showing SHAFT OculiX WebGL frame-clock and settle barrier, 0 MiB VRAM 3D mesh and splat QC, 7-engine ChaosCut shot routing, ChaosControl upfront 4740 MiB VRAM leases, and CE-SC12 supply-chain firewall.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[AMS-*] OculiX 4.0 WebGL Gates, 0 MiB 3D QC &amp; 7-Engine Shot Routing</text>
+  <text x="36" y="64" class="sub">Deterministic WebGL Clock  |  mesh-glb-qc &amp; splat-qc  |  route-beat/v1  |  &lt;= 4,740 MiB Lease</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="52" y="122" class="lbl">1. OculiX 4.0 WebGL Gates</text>
+  <text x="52" y="144" class="meta">WebGlFrameClockInjector</text>
+  <text x="52" y="164" class="meta">ModelViewerSettleBarrier</text>
+  <text x="52" y="186" class="badge">BiDi + SafariDriver fallback</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="358" y="122" class="lbl">2. 0 MiB VRAM 3D Asset QC</text>
+  <text x="358" y="144" class="meta">three_d_qc.py (stdlib only)</text>
+  <text x="358" y="164" class="meta">mesh-glb-qc (10) / splat-qc (7)</text>
+  <text x="358" y="186" class="pass">4 PROFILES_3D + 65k streaming</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="664" y="122" class="lbl">3. 7-Engine Shot Router</text>
+  <text x="664" y="144" class="meta">shot_router.py (route-beat/v1)</text>
+  <text x="664" y="164" class="meta">fframes/Remotion/MC/Manim/3D</text>
+  <text x="664" y="186" class="badge">RTL reroute + 4.0s B-roll split</text>
+
+  <!-- Row 2 -->
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="114" y="280" class="lbl">4. ChaosControl Upfront 3D Lease</text>
+  <text x="114" y="302" class="meta">three_d_lease.py: &lt;= 4740 MiB, nice 10, &lt;= 7t</text>
+  <text x="114" y="322" class="meta">mcp_exec_guard.py: deny :9876 &amp; raw eval</text>
+  <text x="114" y="344" class="pass">MAX_APPROVALS = 1 (TripoSR FP16 / gsplat)</text>
+
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <text x="522" y="280" class="lbl">5. CE-SC12 SPDX &amp; Socket Firewall</text>
+  <text x="522" y="302" class="meta">SC12-LICENSE-NOASSERTION / SUBTREE-LICENSE</text>
+  <text x="522" y="322" class="meta">SC12-SKILLS-UPDATE / UV-SYSTEM / EXEC-BRIDGE</text>
+  <text x="522" y="344" class="warn">Remotion &lt; 5.0.0 hold + NC 3D/audio denied</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#CBD5E1"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#CBD5E1"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#CBD5E1"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Firewalled: TRELLIS, InstantMesh, Hunyuan3D-2, graphdeco-inria, AudioCraft, Fish Speech, mcp-for-blender :9876.</text>
+</svg>

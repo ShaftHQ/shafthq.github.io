@@ -52,6 +52,10 @@
 - [Agentic IDE harness security: zero-shell argv, CSWSH gates, and role sandboxes](https://docs.automatest.org/md/chaos/guides/agentic-harness-security-architecture.md)
 - [Per-action lease matrices, hookless shadow-git, and coding-agent firewalls](https://docs.automatest.org/md/chaos/guides/coding-agent-permissions-and-checkpoints.md)
 - [Structural AST rules, Cedar residual policy, and bi-temporal memory](https://docs.automatest.org/md/chaos/guides/policy-ast-bitemporal-memory.md)
+- [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](https://docs.automatest.org/md/chaos/guides/oculix-webgl-3d-qc-and-shot-routing.md)
+- [Non-root Android 14-16 VirtualDisplay and chunked Binder IPC](https://docs.automatest.org/md/chaos/guides/android-offscreen-virtualdisplay-architecture.md)
+- [Frame-exact OpenTimelineIO rational time and commercial CTC alignment](https://docs.automatest.org/md/chaos/guides/frame-exact-otio-and-ctc-alignment.md)
+- [Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline](https://docs.automatest.org/md/chaos/guides/commercial-safe-vector-and-ml-pipeline.md)
 - [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)
 
 ## ChaosControl
