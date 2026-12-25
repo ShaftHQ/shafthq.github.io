@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.automatest.org/schemas/ce-sfx-manifest-v1.schema.json",
+  "title": "ce-sfx-manifest/v1",
+  "description": "Clean-room SFX manifest schema covering both single-asset metadata entries (schema_version) and timeline cue-list manifests validated by ChaosEngine sfx_manifest_qc.py (schema + cues[]), separating 5-point acoustic envelopes from perceptual sync points, loudness calibration, speech ducking, low-band masking guards, and provenance.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/singleAsset" },
+    { "$ref": "#/$defs/timelineCueList" }
+  ],
+  "$defs": {
+    "envelope5Point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audible_start", "onset", "peak", "body_end", "audible_end"],
+      "properties": {
+        "audible_start": { "type": "number", "minimum": 0 },
+        "onset": { "type": "number", "minimum": 0 },
+        "peak": { "type": "number", "minimum": 0 },
+        "body_end": { "type": "number", "minimum": 0 },
+        "audible_end": { "type": "number", "minimum": 0 }
+      }
+    },
+    "syncPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "meets"],
+      "properties": {
+        "at": { "type": "number", "minimum": 0 },
+        "meets": {
+          "type": "string",
+          "enum": ["instant", "action-start", "move-peak", "arrival", "release"]
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "singleAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "category",
+        "sha256",
+        "spdx_license",
+        "timing",
+        "sync",
+        "loudness"
+      ],
+      "properties": {
+        "schema_version": { "const": "ce-sfx-manifest/v1" },
+        "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "category": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "spdx_license": { "type": "string", "enum": ["CC0-1.0"] },
+        "sample_rate_hz": { "type": "integer", "enum": [48000] },
+        "bit_depth": { "type": "integer", "enum": [24] },
+        "channels": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "timing": { "$ref": "#/$defs/envelope5Point" },
+        "sync": { "$ref": "#/$defs/syncPoint" },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "at", "role"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "at": { "type": "number", "minimum": 0 },
+              "role": {
+                "type": "string",
+                "enum": ["attack", "transient", "body", "tail", "release"]
+              }
+            }
+          }
+        },
+        "loudness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["short_150ms_max_lufs", "true_peak_dbtp"],
+          "properties": {
+            "short_150ms_max_lufs": { "type": "number", "minimum": -32.0, "maximum": -17.0 },
+            "true_peak_dbtp": { "type": "number", "minimum": -120.0, "maximum": -3.0 },
+            "stereo_correlation_min": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+          }
+        },
+        "under_voiceover_db": { "type": "number", "minimum": -8.0, "maximum": -1.0 },
+        "low_band_guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cutoff_hz", "max_energy_db"],
+          "properties": {
+            "cutoff_hz": { "type": "number", "const": 110 },
+            "max_energy_db": { "type": "number", "minimum": -120.0, "maximum": -3.0 },
+            "highpass_recommended": { "type": "boolean" }
+          }
+        },
+        "adapt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min_playback_rate": { "type": "number", "exclusiveMinimum": 0 },
+            "max_playback_rate": { "type": "number", "exclusiveMinimum": 0 },
+            "time_stretch_safe": { "type": "boolean" }
+          }
+        },
+        "tuning": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pitch_semitones_range": {
+              "type": "array",
+              "prefixItems": [{ "type": "number" }, { "type": "number" }],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "fundamental_hz": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "timelineCueList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "cues"],
+      "properties": {
+        "schema": { "const": "ce-sfx-manifest/v1" },
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "duration_s", "timing", "sync"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+              "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+              "timing": { "$ref": "#/$defs/envelope5Point" },
+              "sync": { "$ref": "#/$defs/syncPoint" },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["at"],
+                  "properties": {
+                    "label": { "type": "string", "minLength": 1 },
+                    "at": { "type": "number", "minimum": 0 },
+                    "role": {
+                      "type": "string",
+                      "enum": ["attack", "transient", "body", "tail", "release"]
+                    }
+                  }
+                }
+              },
+              "playback_rate": { "type": "number", "exclusiveMinimum": 0 },
+              "adapt": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rate": {
+                    "type": "array",
+                    "prefixItems": [
+                      { "type": "number", "exclusiveMinimum": 0 },
+                      { "type": "number", "exclusiveMinimum": 0 }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "tuning": { "type": "string", "minLength": 1 },
+              "pitch_preserved": { "type": "boolean" },
+              "transpose_semitones": { "type": "number" },
+              "visual_s": { "type": "number", "minimum": 0 },
+              "first_transient_s": { "type": "number" },
+              "under_voiceover_db": { "type": "number", "minimum": -12.0, "maximum": -1.0 },
+              "sub_bass_db": { "type": "number", "minimum": -120.0, "maximum": 0.0 },
+              "low_shelf_duck_db": { "type": "number", "minimum": -60.0, "maximum": 0.0 },
+              "file": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "license": {
+                "type": "string",
+                "enum": ["CC0-1.0", "MIT", "Apache-2.0", "BSD-3-Clause", "CC-BY-4.0"]
+              },
+              "spdx": {
+                "type": "string",
+                "enum": ["CC0-1.0", "MIT", "Apache-2.0", "BSD-3-Clause", "CC-BY-4.0"]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
