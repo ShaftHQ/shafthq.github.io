@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="otc-title-dark otc-desc-dark">
+  <title id="otc-title-dark">OTC Frame-Exact OpenTimelineIO Rational Time and Commercial CTC Alignment (Dark)</title>
+  <desc id="otc-desc-dark">Five-stage exact NLE timeline and forced alignment architecture showing ExactTime integer fractions, pure-Java BigInteger OTIO QC, Apache-2.0 wav2vec2 CTC alignment, 300s macro-chunked gpusched runner, and CE-SC12 MMS firewall.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #F2F7FF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #4CC2FF; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FB7185; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[OTC-*] Frame-Exact OTIO Rational Time &amp; Commercial CTC Alignment</text>
+  <text x="36" y="64" class="sub">Zero Float Drift (Fraction / BigInteger)  |  Fail-Closed MissingReference  |  Apache-2.0 wav2vec2 CTC</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="52" y="122" class="lbl">1. ExactTime OTIO Bridge</text>
+  <text x="52" y="144" class="meta">exact_otio_bridge.py (Fraction)</text>
+  <text x="52" y="164" class="meta">FLICKS=705.6M / PCM=48000 Hz</text>
+  <text x="52" y="186" class="badge">Fail on MissingReference.1</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="358" y="122" class="lbl">2. SHAFT Pure-Java OTIO QC</text>
+  <text x="358" y="144" class="meta">OtioTimelineQcValidator</text>
+  <text x="358" y="164" class="meta">ExactRational BigInteger x-mul</text>
+  <text x="358" y="186" class="pass">0-sample A/V parity + monotonic</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#4CC2FF" stroke-width="1.6"/>
+  <text x="664" y="122" class="lbl">3. Commercial CTC Aligner</text>
+  <text x="664" y="144" class="meta">wav2vec2-large-xlsr-53-arabic</text>
+  <text x="664" y="164" class="meta">clamp_star_index + iso="ara"</text>
+  <text x="664" y="186" class="badge">Apache-2.0 mixed AR+EN tokens</text>
+
+  <!-- Row 2 -->
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="114" y="280" class="lbl">4. Bounded Macro-Chunk gpusched</text>
+  <text x="114" y="302" class="meta">gpusched_ctc_runner.py: &lt;= 300s chunks</text>
+  <text x="114" y="322" class="meta">30s fp16 windows + 2s ctx; free CUDA/chunk</text>
+  <text x="114" y="344" class="pass">Target &lt;= 2048 MiB / Cap 4740 MiB / 90C</text>
+
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#FB7185" stroke-width="1.6"/>
+  <text x="522" y="280" class="lbl">5. CE-SC12 Aligner SPDX Guard</text>
+  <text x="522" y="302" class="meta">SC12-MMS-NC: block CC-BY-NC-4.0 MMS-300M</text>
+  <text x="522" y="322" class="meta">SC12-ALIGN-UNPINNED: AST model pin check</text>
+  <text x="522" y="344" class="warn">Deny MMS-300M &amp; BSD-4-Clause WhisperX</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#CBD5E1"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#CBD5E1"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#CBD5E1"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Firewalled: double-backed RationalTime drift, silent MissingReference, facebook/mms-300m (CC-BY-NC-4.0), WhisperX.</text>
+</svg>

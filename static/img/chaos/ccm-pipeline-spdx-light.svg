@@ -1,0 +1,61 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="ccm-title-light ccm-desc-light">
+  <title id="ccm-title-light">CCM Zero-DOM Typst and vello_cpu Pipeline, BiRefNet and BEN2 Matting, Silero-VAD ONNX, and PG16 Ledger (Light)</title>
+  <desc id="ccm-desc-light">Five-stage commercial ChaosCut media pipeline showing hermetic Typst and vello_cpu RGBA8 streaming with Harakat lint, BiRefNet 1024px and BEN2 matting under 4740 MiB VRAM, zero-torchaudio Silero-VAD ONNX and Hann OLA de-reverb, unmodified MPL-2.0 mediabunny muxing, and PG16 triple-SPDX WORM receipts.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #3A4556; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #00335C; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #3A4556; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #005596; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #14804A; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #C4162A; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#F2F7FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[CCM-*] Zero-DOM Typst + vello_cpu, BiRefNet/BEN2 &amp; Silero-VAD Pipeline</text>
+  <text x="36" y="64" class="sub">0 MiB GPU Vector Plates  |  &lt;= 4,740 MiB MIT Matting  |  CPU ONNX VAD  |  Triple-SPDX PG16 Ledger</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <text x="52" y="122" class="lbl">1. Typst + vello_cpu Plates</text>
+  <text x="52" y="144" class="meta">typst --ignore-system-fonts</text>
+  <text x="52" y="164" class="meta">cc-vello-pipe -&gt; FFmpeg RGBA8</text>
+  <text x="52" y="186" class="badge">Harakat unbroken cluster lint</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
+  <text x="358" y="122" class="lbl">2. BiRefNet &amp; BEN2 Matting</text>
+  <text x="358" y="144" class="meta">1024px MIT safetensors only</text>
+  <text x="358" y="164" class="meta">2-pass blur-fusion (r=90,r=6)</text>
+  <text x="358" y="186" class="pass">temporal_ema + &lt;= 4740 MiB</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#005596" stroke-width="1.6"/>
+  <text x="664" y="122" class="lbl">3. Silero-VAD &amp; De-Reverb</text>
+  <text x="664" y="144" class="meta">silero_onnx_vad (0 torchaudio)</text>
+  <text x="664" y="164" class="meta">50% Hann OLA (.onnx SHA-256)</text>
+  <text x="664" y="186" class="badge">2-pass -14 LUFS / -1.5 dBTP</text>
+
+  <!-- Row 2 -->
+  <rect x="96" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
+  <text x="114" y="280" class="lbl">4. WebCodecs &amp; PG16 WORM Ledger</text>
+  <text x="114" y="302" class="meta">mediabunny@1.66.8 (unmodified MPL-2.0 npm)</text>
+  <text x="114" y="322" class="meta">mig 024: media_model_registry + receipts</text>
+  <text x="114" y="344" class="pass">RLS + hash-chained WORM (true_peak &lt;= -1.5)</text>
+
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#C4162A" stroke-width="1.6"/>
+  <text x="522" y="280" class="lbl">5. Triple-SPDX Backbone Firewall</text>
+  <text x="522" y="302" class="meta">code_spdx + weights_spdx + backbone_spdx</text>
+  <text x="522" y="322" class="meta">supply_chain_guard.py + model_gate.py</text>
+  <text x="522" y="344" class="warn">Deny BEN3/dinov3, HR@2048, F5-TTS, pickle</text>
+
+  <!-- Connectors -->
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#3A4556"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#3A4556"/>
+  <path d="M 786 210 L 786 232 L 276 232 L 276 248" fill="none" stroke="#3A4556" stroke-width="1.8"/>
+  <polygon points="276,254 271,246 281,246" fill="#3A4556"/>
+  <line x1="456" y1="308" x2="498" y2="308" stroke="#3A4556" stroke-width="2"/>
+  <polygon points="504,308 496,303 496,313" fill="#3A4556"/>
+
+  <text x="36" y="394" class="sub">Firewalled: BEN3/dinov3 (Meta DINO License), BiRefNet_HR@2048 (5110 MiB), F5-TTS, pedalboard, espeak-ng, .ckpt/.pth.</text>
+</svg>

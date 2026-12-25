@@ -85,6 +85,10 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/guides/agentic-harness-security-architecture',
   '/chaos/guides/coding-agent-permissions-and-checkpoints',
   '/chaos/guides/policy-ast-bitemporal-memory',
+  '/chaos/guides/oculix-webgl-3d-qc-and-shot-routing',
+  '/chaos/guides/android-offscreen-virtualdisplay-architecture',
+  '/chaos/guides/frame-exact-otio-and-ctc-alignment',
+  '/chaos/guides/commercial-safe-vector-and-ml-pipeline',
   '/chaos/troubleshooting',
 ];
 
