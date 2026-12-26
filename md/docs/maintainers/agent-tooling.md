@@ -317,11 +317,11 @@ closed if its Java 25 probe cannot run.
 Normal installation needs no preinstalled Python or Node:
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 ```sh
-url="https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url"
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 Client inference and the explicit `--hosts` / `-Hosts` / `CHAOS_ENGINE_HOST`
@@ -331,13 +331,13 @@ forms are under
 Install Maven Tools on POSIX:
 
 ```sh
-url="https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url" --with-maven-tools
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --with-maven-tools
 ```
 
 Install Maven Tools from PowerShell:
 
 ```powershell
-$installer = irm "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.ps1"; & ([scriptblock]::Create($installer)) -WithMavenTools
+& ([scriptblock]::Create((irm "https://docs.automatest.org/install"))) -WithMavenTools
 ```
 
 The capture below is a real `--with-maven-tools` install in a throwaway

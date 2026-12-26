@@ -405,6 +405,151 @@ python3 /path/to/shaft/scripts/ci/svg_visual_legibility_gate.py --brand-profile 
 
 ---
 
+# CVE Threat-Intelligence Governor & Federated Estate Watchtower
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/cve-threat-intel-and-estate-watchtower
+Markdown: https://docs.automatest.org/md/chaos/agents/cve-threat-intel-and-estate-watchtower.md
+
+# CVE Threat-Intelligence Governor & Federated Estate Watchtower
+
+Wave `CVE` assimilates clean-room threat-intelligence correlation, CISA KEV/SSVC v2.1 deployer decisioning, and MCP tool-surface attestation across the 7-repository Automatest & SHAFT estate — with **zero copied upstream lines** (`mukul975/cve-mcp-server @ 43c3395`, `enabled404/cvestate @ 10de5e0`) and **zero new third-party runtime dependencies** across JDK 17 and Python stdlib spokes. The Tier 1 Python stdlib governor lives at `addons/secure-by-design/scripts/cve_triage_and_ssvc_governor.py`.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/cve-watchtower-architecture-dark.svg"
+    alt="Federated 7-Repo CVE Watchtower and Threat-Intelligence Governor Architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/cve-watchtower-architecture-light.svg"
+    alt="Federated 7-Repo CVE Watchtower and Threat-Intelligence Governor Architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Core Risk & Governance Contracts
+
+| Layer | Repository | Primary Contract |
+| :--- | :--- | :--- |
+| Master Governor | `AutomatestHQ/chaos-engine` | `[CVE-CE-E1]` `cve_triage_and_ssvc_governor.py` (`chaos-cve-risk-v1.0`), Admiralty `[A-F][1-6]` source ranks, SSVC v2.1 deployer SLAs, `manifest://tool-hash` auditing, and SARIF reporting |
+| Hub Index | `MohabMohie/chaos-hub` | `[CVE-CH-E1]` Cross-repo Watchtower snapshot registry and waiver index |
+| Java / MCP Auditor | `AutomatestHQ/shaft` | `[CVE-SH-E1]` XXE-hardened Maven `pom.xml` PURL extraction, composite risk, SSVC v2.1 (`Act \| Attend \| Track* \| Track`), `manifest://tool-hash`, and no-`sampling` gate |
+| Egress & Cache Guard | `AutomatestHQ/chaos-control` | `[CVE-CTL-E1]` `ThreatIntelTriageLease` (`MAX_APPROVALS = 1`, `max_cves <= 50`), pinned-IPv4 HTTPS allowlist, DNS-rebinding & SSRF firewall, HIBP 5-hex SHA-1 k-anonymity range-only guard, `0600` `O_NOFOLLOW` SQLite WAL TTL cache (`cve=3600s`, `epss=21600s`, `kev=86400s`), prompt-injection/secret scrubber |
+| Mobile Brief Inspector | `AutomatestHQ/chaos-terminal` | `[CVE-CT-E1]` Read-only mTLS 1.3 ops (`sec.watch_brief`, `sec.triage_summary`, `sec.manifest_verify`), `<= 48 KiB` UTF-8-safe frames, Cyber Garnet `#C4162A` severity keys, `toolExecutionTriggered == false` |
+| Media Supply-Chain Gate | `AutomatestHQ/chaos-cut` | `[CVE-CUT-E1]` `package-lock.json` / `uv.lock` / `requirements.txt` / FFmpeg PURL Watchtower gate and XML/SVG/TTML/XMP XXE & active-content firewall |
+| Docs Portal | `ShaftHQ/shafthq.github.io` | `[CVE-DOC-E1]` Zero-CLS Caliber v2.0 dual-theme architecture guide and SVGs |
+
+## Composite Risk, Admiralty Ranks & SSVC v2.1 Scoring
+
+```text
+SCORING_VERSION = "chaos-cve-risk-v1.0"
+score = round((0.20 * (CVSS / 10) + 0.35 * EPSS + 0.30 * KEV + 0.15 * PoC) * 100, 2)
+if in_kev and score < 76.0: score = 76.0  # mandatory CRITICAL override
+
+# CISA SSVC v2.1 Deployer SLA hours (evaluate_ssvc_deployer)
+Act: 24h | Attend: 72h | Track*: 336h | Track: 720h
+
+# Admiralty [A-F][1-6] source reliability (ADMIRALTY_SOURCE_RANKS)
+A1: cisa_kev, nist_nvd, first_epss
+A2: vulncheck_nvdpp, osv_dev, circl_hashlookup
+B2: github_ghsa   |   C3: public_poc
+
+# MCP tool-surface caps (audit_mcp_security_surface)
+MAX_EAGER_TOOLS = 4 | MAX_EAGER_SCHEMA_TOKENS = 1800
+```
+
+Pin-hold waivers (such as `#7423` and `#7751` in `shaft-mcp`) evaluate deterministically against `asOfDate` (`WAIVER_ACTIVE` vs `WAIVER_EXPIRED` vs `NO_WAIVER`).
+
+## Defense-in-Depth Guardrails
+
+1. **Zero Secret Egress**: Outbound checks against `api.pwnedpasswords.com` require `/range/<5-hex-chars>`; full SHA-1 or plaintext secrets raise `HIBP_FULL_SECRET_EGRESS_FORBIDDEN`.
+2. **Zero DNS-Rebinding TOCTOU**: Resolved IPv4 addresses must match the pinned public IPv4 address verbatim; RFC1918, loopback, link-local, and `::ffff:` mapped addresses are rejected.
+3. **Zero Unsanitized XML/SVG**: `assert_safe_xml_payload` rejects `<!DOCTYPE` and `<!ENTITY` declarations across Maven `pom.xml`, brand SVGs, caption sidecars (TTML/XML), and XMP blocks; `sanitize_untrusted_intel_text` strips bidi overrides, ANSI escapes, and prompt-injection tags/lines.
+4. **Zero Unbounded Mobile Frames**: `chaos-server` caps read-only watch briefs at `49,152` bytes with UTF-8 continuation-byte-safe truncation and secret redaction.
+
+## Related
+
+- [Security crosswalk](/chaos/reference/security-crosswalk)
+- [Tool middleware and egress guards](/chaos/guides/tool-middleware-and-egress-guards)
+- [Undo, swarm leases and BYOK parity](/chaos/agents/forge-cli-undo-swarm-and-headless-governance)
+
+---
+
+# Clean-Room Undo, Swarm Isolation & Headless Governance
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/forge-cli-undo-swarm-and-headless-governance
+Markdown: https://docs.automatest.org/md/chaos/agents/forge-cli-undo-swarm-and-headless-governance.md
+
+# Clean-Room Undo, Swarm Isolation & Headless Governance
+
+Wave `FRG` assimilates lessons from `omkar87796-sudo/forge-cli` (`75a519eda807d1be667f69fc0ca8b9561c1bdcf3`, MIT, `0` copied lines) across seven Chaos repositories. The Tier 1 Python stdlib contract lives at `harness/skills/architect/scripts/forge_undo_swarm_and_plan_guard.py`.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/frg-undo-swarm-headless-dark.svg"
+    alt="Wave FRG off-index undo, isolated swarm leases, and BYOK parity architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/frg-undo-swarm-headless-light.svg"
+    alt="Wave FRG off-index undo, isolated swarm leases, and BYOK parity architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Seven-Repository Matrix
+
+| Repository | Scope | Hardening |
+| :--- | :--- | :--- |
+| `chaos-engine` | `[FRG-CE-E1]` | Off-index `0600` `BashAwareShadowUndo`, `PlanAndHeadlessGuard`, `SwarmWorktreeGuard`, and `AtomicSessionCheckpointer` (`O_NOFOLLOW`, no `git add -A` secret/binary leak). |
+| `chaos-control` | `[FRG-CTL-E1]` | `ForgeBatchDiffAndSwarmLease` (`MAX_APPROVALS = 1`, no `--yes`). |
+| `shaft` | `[FRG-SH-E1]` | Pure-JDK 17 headless `--yes` bounds and BiDi `/swarm` port/profile gate. |
+| `chaos-terminal` | `[FRG-CT-E1]` | Secret-scrubbed `<= 48 KiB` mTLS 1.3 diff/undo/swarm drawer and `SIGINT` (`130`). |
+| `chaos-cut` | `[FRG-CUT-E1]` | Media-safe off-index undo and `0 B` read-only asset `/swarm` render planner. |
+| `chaos-hub` | `[FRG-CH-E1]` | Pure-stdlib BYOK normalizer (`ollama :18080`, `openrouter`, `openai`, `anthropic`, `deepseek`) and AG-UI 1.0 projector. |
+| `shafthq.github.io` | `[FRG-DOC-E1]` | Zero-CLS Caliber v2.0 dual-theme guide and SVGs. |
+
+## Core Contract Surfaces (`chaos-engine`)
+
+```text
+harness/skills/architect/scripts/forge_undo_swarm_and_plan_guard.py
+  Constants: MAX_BLOB_BYTES = 8 * 1024 * 1024, SECRET_NAME_GLOBS, SKIP_DIRS, CACHE_DIRS
+  Helpers:   atomic_write_0600(target, data), redact_secrets(text)
+  Classes:   BashAwareShadowUndo.snapshot() / .rollback()
+             PlanAndHeadlessGuard.classify_command() / .check_tool_call()
+             SwarmWorktreeGuard.validate_launch() / .detect_collisions() / .safe_cleanup_plan()
+             AtomicSessionCheckpointer.path_for() / .write() / .load() / .install_sigint_handler()
+```
+
+## Core Invariants
+
+1. **Off-Index `0600` Undo**: Snapshots stay outside `.git/objects`, skip `SECRET_NAME_GLOBS` and `SKIP_DIRS`, enforce `O_NOFOLLOW` and `MAX_BLOB_BYTES` (`8 MiB`), and unlink post-snapshot untracked files on rollback.
+2. **Single-Approval Lease & Bounded Headless Policy**: `chaos-control` enforces `ForgeBatchDiffAndSwarmLease` (`MAX_APPROVALS = 1`); in `chaos-engine`, `HeadlessPolicy`, `PolicyDecision`, and `RunBudgetState` enforce `allowed_globs`, `max_files_touched`, and path-escape blocking instead of unbounded `--yes` runs.
+3. **MCP `plan`-Mode Purity**: `mcp__*` calls fail closed in read-only `plan` mode alongside mechanical shell/git classifiers (`_MUTATING_BINS`, `_GIT_MUTATING_SUBS`, `_DESTRUCTIVE_GIT_RX`).
+4. **Isolated `/swarm` Worktrees**: `SwarmTask(task_id, branch, owned_globs)` and `SwarmWorktreeGuard.validate_launch()` enforce primary-worktree launch (`must_launch_from_primary_worktree`), concurrency caps, `500 MiB` / `10,000`-inode floors, and reject `duplicate_task_id`, `branch_collision`, and `overlapping_glob`; `detect_collisions()` checks line-range hunk and untracked conflicts, and `safe_cleanup_plan()` preserves dirty or unmerged worktrees.
+5. **`SIGINT` (`exit 130`) Checkpoints**: `AtomicSessionCheckpointer.install_sigint_handler()` sets `cancel_requested = True` and invokes an optional `on_cancel()` callback so callers flush a redacted `0600` fsynced envelope (`frg-ce-e1.session-checkpoint.v1` with `CE-EPOCH-*` nonce) before exiting `130`.
+6. **BYOK Parity**: Preserves `tool_use`/`tool_result` pairs, attaches `cache_control: ephemeral`, merges `message_start` + `message_delta` tokens, binds `DEEPSEEK_API_KEY` strictly per backend, and enforces loopback-only HTTP for `ollama` (`127.0.0.1:18080`).
+
+## Related
+
+- [Coding agent permissions and checkpoints](/chaos/guides/coding-agent-permissions-and-checkpoints)
+- [CVE Watchtower and SSVC v2.1](/chaos/agents/cve-threat-intel-and-estate-watchtower)
+- [Stateless review and PoC security](/chaos/agents/stateless-review-poc-security-and-reach)
+
+---
+
 # AI host configurations and thin pointers
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/host-configs
@@ -4890,7 +5035,26 @@ Markdown: https://docs.automatest.org/md/chaos/install/quickstart.md
 
 # Install quickstart
 
-Install ChaosEngine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `AutomatestHQ/chaos-engine`, and runs `doctor`.
+Install Chaos Engine in user space or inside a project repository. The installer provisions rootless `uv`-managed Python `3.14`, downloads the verified release payload from `AutomatestHQ/chaos-engine`, and runs `doctor`.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/caliber-installer-pipeline-dark.svg"
+    alt="Chaos Engine zero-drift installer pipeline from docs.automatest.org to codeload tarball and VERSION parity (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/caliber-installer-pipeline-light.svg"
+    alt="Chaos Engine zero-drift installer pipeline from docs.automatest.org to codeload tarball and VERSION parity (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
 
 ## Run the installer
 
@@ -4901,6 +5065,8 @@ curl -fsSL "https://docs.automatest.org/install" | sh
 ```powershell
 irm "https://docs.automatest.org/install" | iex
 ```
+
+Legacy `/install.sh` and `/install.ps1` endpoints stay live as zero-drift trampolines until sunset on `2027-01-23`; prefer `https://docs.automatest.org/install` for both POSIX shells and Windows PowerShell. Single-stream launches pass `CHAOS_ENGINE_STAGE_DIR` so bootstrap reuses the verified tarball without extra HTTP fetches, and set `CHAOS_ENGINE_FORCE_TTY=1` when stdout or stderr is attached to a terminal.
 
 Pass non-interactive flags or select hosts explicitly when automating setup (`--hosts` on macOS/Linux, `-Hosts` on Windows PowerShell). Add `--dry-run` (`-DryRun`) to preview planned writes (`; updated files:` summary) without modifying disk:
 
@@ -4913,7 +5079,7 @@ curl -fsSL "https://docs.automatest.org/install" | sh -s -- --yes --hosts claude
 ```
 
 :::info
-Even with `--scope project`, ChaosEngine stores rootless `uv` toolchains and offline payload caches outside the repository under `~/.cache/chaos-engine` and `~/.local/share/chaos-engine` on Linux, `~/Library/Caches/chaos-engine` and `~/Library/Application Support/chaos-engine` on macOS, or `%LOCALAPPDATA%\chaos-engine` and `%APPDATA%\chaos-engine` on Windows.
+Even with `--scope project`, Chaos Engine stores rootless `uv` toolchains and offline payload caches outside the repository under `~/.cache/chaos-engine` and `~/.local/share/chaos-engine` on Linux, `~/Library/Caches/chaos-engine` and `~/Library/Application Support/chaos-engine` on macOS, or `%LOCALAPPDATA%\chaos-engine` and `%APPDATA%\chaos-engine` on Windows.
 :::
 
 ## Inspect status and explain hooks
@@ -34189,11 +34355,11 @@ closed if its Java 25 probe cannot run.
 Normal installation needs no preinstalled Python or Node:
 
 ```powershell
-irm "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.ps1" | iex
+irm "https://docs.automatest.org/install" | iex
 ```
 
 ```sh
-url="https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url"
+curl -fsSL "https://docs.automatest.org/install" | sh
 ```
 
 Client inference and the explicit `--hosts` / `-Hosts` / `CHAOS_ENGINE_HOST`
@@ -34203,13 +34369,13 @@ forms are under
 Install Maven Tools on POSIX:
 
 ```sh
-url="https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.sh"; curl -fsSL "$url" | bash -s -- "$url" --with-maven-tools
+curl -fsSL "https://docs.automatest.org/install" | sh -s -- --with-maven-tools
 ```
 
 Install Maven Tools from PowerShell:
 
 ```powershell
-$installer = irm "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/chaos-engine/install.ps1"; & ([scriptblock]::Create($installer)) -WithMavenTools
+& ([scriptblock]::Create((irm "https://docs.automatest.org/install"))) -WithMavenTools
 ```
 
 The capture below is a real `--with-maven-tools` install in a throwaway

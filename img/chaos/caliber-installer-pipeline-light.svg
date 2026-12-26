@@ -1,0 +1,36 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="ign-light-title ign-light-desc">
+  <title id="ign-light-title">Chaos Engine Zero-Drift Installer Pipeline (Light)</title>
+  <desc id="ign-light-desc">docs.automatest.org serves zero-drift trampolines for /install, /install.sh, and /install.ps1 delegating to AutomatestHQ/chaos-engine codeload tarballs with VERSION parity.</desc>
+  <style>@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }</style>
+  <rect x="0" y="0" width="840" height="310" rx="12" fill="#F2F7FC"/>
+  <rect x="16" y="16" width="808" height="278" rx="8" fill="#FFFFFF" stroke="#526378" stroke-width="1"/>
+  <text x="36" y="48" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Chaos Engine Installer Pipeline (IGN-CAL-DOC-E1)</text>
+  <text x="36" y="68" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Zero-drift trampolines · TLS 1.2 · HTML/empty rejection · offline binary fast-path</text>
+
+  <rect x="36" y="98" width="224" height="122" rx="10" fill="#F2F7FC" stroke="#526378" stroke-width="1.5"/>
+  <text x="148" y="132" text-anchor="middle" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">docs.automatest.org</text>
+  <text x="148" y="156" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">/install (polyglot)</text>
+  <text x="148" y="176" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">/install.sh · /install.ps1</text>
+  <text x="148" y="198" text-anchor="middle" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">CF edge 302 -&gt; quickstart</text>
+
+  <line x1="260" y1="159" x2="308" y2="159" stroke="#C4162A" stroke-width="2"/>
+  <polygon points="308,159 300,154 300,164" fill="#C4162A"/>
+
+  <rect x="308" y="98" width="224" height="122" rx="10" fill="#F2F7FC" stroke="#00335C" stroke-width="1.5"/>
+  <text x="420" y="132" text-anchor="middle" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">codeload tarball</text>
+  <text x="420" y="156" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">AutomatestHQ/chaos-engine</text>
+  <text x="420" y="176" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">single-stream tar.gz</text>
+  <text x="420" y="198" text-anchor="middle" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">CHAOS_ENGINE_STAGE_DIR reuse</text>
+
+  <line x1="532" y1="159" x2="580" y2="159" stroke="#C4162A" stroke-width="2"/>
+  <polygon points="580,159 572,154 572,164" fill="#C4162A"/>
+
+  <rect x="580" y="98" width="224" height="122" rx="10" fill="#F2F7FC" stroke="#C4162A" stroke-width="1.6"/>
+  <text x="692" y="132" text-anchor="middle" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">Chaos Engine Ready</text>
+  <text x="692" y="156" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">VERSION parity locked</text>
+  <text x="692" y="176" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">CHAOS_ENGINE_FORCE_TTY</text>
+  <text x="692" y="198" text-anchor="middle" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">uv Python 3.14 + doctor</text>
+
+  <rect x="36" y="242" width="768" height="32" rx="6" fill="#F2F7FC" stroke="#526378" stroke-width="1"/>
+  <text x="420" y="262" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="10.5">Legacy install.sh / install.ps1 sunset: 2027-01-23 · Canonical endpoint: https://docs.automatest.org/install</text>
+</svg>
