@@ -34,6 +34,7 @@ module.exports = {
         'guides/addons',
         'guides/chaoshub-agui-streaming',
         'guides/live-desktop-runbooks',
+        'guides/chaos-control-fleet-mesh-and-shared-remote-ui',
         'guides/offline-zero-vram-voice-ptt',
         'guides/chaosterminal',
         'guides/chaoscut',
@@ -135,6 +136,8 @@ module.exports = {
     'agents/motion-director-choreography-and-a11y-gates',
     'agents/ontology-driven-observability-and-causal-rca',
     'agents/hybrid-deterministic-code-review-pipeline',
+    'agents/agent-ready-design-system-and-spec-governance',
+    'agents/cross-device-continuity-and-studio-ingest',
     'agents/stateless-review-poc-security-and-reach',
   ],
 };
