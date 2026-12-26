@@ -10,7 +10,8 @@
     "AutomatestHQ/chaos-control",
     "AutomatestHQ/chaos-terminal",
     "AutomatestHQ/chaos-cut",
-    "MohabMohie/chaos-hub"
+    "MohabMohie/chaos-hub",
+    "AutomatestHQ/omg-brain"
   ],
   "brands": {
     "automatest": {
@@ -44,12 +45,13 @@
         "wordmark_caliber": {
           "relative_path": "img/brand/automatest-wordmark-caliber.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "3a43c54e433451bc64f97eb3521646d86d9fcc72166504d23135e4ba16fde448",
-          "viewBox": "0 0 2048 440",
+          "sha256": "c01b87c0db96f3581058f597cd9ecf3f2c5221d76c9fc363189aab045007e138",
+          "viewBox": "0 0 1120 240",
           "recommended_plate": "#FFFFFF",
           "min_clear_space": "1h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Automatest"
         },
         "wordmark_clean": {
           "relative_path": "img/brand/automatest-wordmark-clean.png",
@@ -82,6 +84,28 @@
           "recommended_plate": "#FFFFFF",
           "min_clear_space": "0.25w",
           "stand_ins_allowed": false
+        },
+        "lockup_light": {
+          "relative_path": "img/brand/automatest-lockup-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "391592bca84ac5137d9760aba8f7526f706037901b46d66d1842db01b7c2b717",
+          "viewBox": "0 0 962.2 240",
+          "recommended_plate": "#FFFFFF",
+          "min_clear_space": "0.35h",
+          "data_geometry": "caliber-v1",
+          "stand_ins_allowed": false,
+          "aria_label": "Automatest"
+        },
+        "lockup_dark": {
+          "relative_path": "img/brand/automatest-lockup-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "ab0d500a43564bee8b356f97e42d5cef49416a8e669c37ac15375d37c749c8fd",
+          "viewBox": "0 0 962.2 240",
+          "recommended_plate": "#0F172A",
+          "min_clear_space": "0.35h",
+          "data_geometry": "caliber-v1",
+          "stand_ins_allowed": false,
+          "aria_label": "Automatest"
         }
       }
     },
@@ -115,22 +139,24 @@
         "lockup_dark": {
           "relative_path": "img/brand/shaft-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "6f78338b18655cfcb96080803c0259475f7a7e4c1d60ee3566416f1d1d96fae0",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "4f185e6d8ae594f1611780a99f75f8a5bb242be0937c19ef8163c5c60eec277f",
+          "viewBox": "0 0 1077.8 240",
           "recommended_plate": "#0F172A",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "SHAFT Engine"
         },
         "lockup_light": {
           "relative_path": "img/brand/shaft-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "5672bb3d7c0131c8d4b1d6da4c7267cbe6c3cc20d116400d70866e58b7a85338",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "16d5f67048f94b813ba0de93fbd79231a1bf57f6b14941f6c87cd5aa7dcddcc1",
+          "viewBox": "0 0 1077.8 240",
           "recommended_plate": "#FFFFFF",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "SHAFT Engine"
         },
         "mark_adaptive": {
           "relative_path": "img/brand/shaft-mark-adaptive.svg",
@@ -156,7 +182,7 @@
     },
     "chaosengine": {
       "id": "chaosengine",
-      "display_name": "ChaosEngine",
+      "display_name": "Chaos Engine",
       "geometry": "caliber-v1",
       "assets": {
         "symbol_primary": {
@@ -210,24 +236,26 @@
           "stand_ins_allowed": false
         },
         "lockup_dark": {
-          "relative_path": "img/brand/chaosengine-lockup-dark.svg",
+          "relative_path": "img/brand/chaos-engine-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "b9aa4fe01af8d3bd1e7ef516e6e7ad3fadabd9d4b390743a6b1d65403d8db66b",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "5d18f6b676920123f46ba1a89040781f8c7dc68ed1a9af61b1cff3d32d5439f4",
+          "viewBox": "0 0 1042.8 240",
           "recommended_plate": "#0F172A",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Engine"
         },
         "lockup_light": {
-          "relative_path": "img/brand/chaosengine-lockup-light.svg",
+          "relative_path": "img/brand/chaos-engine-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "a115f4e765f8e0c40ca8252e0461ab1d78ab214b703c83d490e51407d07fef44",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "aa79cce3cd03ca3a241eb335121fed143e49f991f95feffd46d784818f33e5ab",
+          "viewBox": "0 0 1042.8 240",
           "recommended_plate": "#FFFFFF",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Engine"
         },
         "favicon_dark": {
           "relative_path": "img/brand/chaosengine-favicon-dark.svg",
@@ -303,7 +331,7 @@
     },
     "chaoscontrol": {
       "id": "chaoscontrol",
-      "display_name": "ChaosControl",
+      "display_name": "Chaos Control",
       "geometry": "caliber-v1",
       "canonical_apk_icon": "AutomatestHQ/chaos-control/android-app/src/main/res/drawable/ic_launcher_foreground.xml",
       "assets": {
@@ -318,24 +346,26 @@
           "stand_ins_allowed": false
         },
         "lockup_dark": {
-          "relative_path": "img/brand/chaoscontrol-lockup-dark.svg",
+          "relative_path": "img/brand/chaos-control-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "4b3fced35c0e5c9f6edafcf594f23a4f4ab0307b8c5e8138afd53c4c783627d9",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "e6c3cbadf024f84cc561d7ce71962d399d35fcc771f0d63d7f51627d7ed6c6de",
+          "viewBox": "0 0 1077.8 240",
           "recommended_plate": "#0F172A",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Control"
         },
         "lockup_light": {
-          "relative_path": "img/brand/chaoscontrol-lockup-light.svg",
+          "relative_path": "img/brand/chaos-control-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "07db6420ddbf197cb8aba00530e3bd28d1848293798891515e10d5cc7380b3c2",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "168cdac2662c97c4dd1114cae880828e420ee2f198a7c4458ff0bddfa818afd2",
+          "viewBox": "0 0 1077.8 240",
           "recommended_plate": "#FFFFFF",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Control"
         },
         "symbol_primary_png_512": {
           "relative_path": "img/brand/png/chaos-control-primary-512.png",
@@ -351,7 +381,7 @@
     },
     "chaosterminal": {
       "id": "chaosterminal",
-      "display_name": "ChaosTerminal",
+      "display_name": "Chaos Terminal",
       "geometry": "caliber-v1",
       "canonical_apk_icon": "AutomatestHQ/chaos-terminal/android-app/src/main/res/drawable/ic_launcher_foreground.xml",
       "assets": {
@@ -386,24 +416,26 @@
           "stand_ins_allowed": false
         },
         "lockup_dark": {
-          "relative_path": "img/brand/chaosterminal-lockup-dark.svg",
+          "relative_path": "img/brand/chaos-terminal-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "67af77d945f8384648c2ac0ff47cc0f299c4ee9d1c859a1ba095bff81f6e7080",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "a1d5722086e404d7a266b1a119159e38d6a8adffc1f1017b24d1d93564394775",
+          "viewBox": "0 0 1148.7 240",
           "recommended_plate": "#0F172A",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Terminal"
         },
         "lockup_light": {
-          "relative_path": "img/brand/chaosterminal-lockup-light.svg",
+          "relative_path": "img/brand/chaos-terminal-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "6ce738e51fffe2e61645d415f8e4d586cddfa56a55f8ea0655de543aa5ced4a0",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "fe16341aa411f2508076e0c98cb3f2f699379a35f848be580bba8b083fbded62",
+          "viewBox": "0 0 1148.7 240",
           "recommended_plate": "#FFFFFF",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Terminal"
         },
         "symbol_primary_png_512": {
           "relative_path": "img/brand/png/chaos-terminal-primary-512.png",
@@ -419,7 +451,7 @@
     },
     "chaoscut": {
       "id": "chaoscut",
-      "display_name": "ChaosCut",
+      "display_name": "Chaos Cut",
       "geometry": "caliber-v1",
       "assets": {
         "symbol_primary": {
@@ -433,24 +465,26 @@
           "stand_ins_allowed": false
         },
         "lockup_dark": {
-          "relative_path": "img/brand/chaoscut-lockup-dark.svg",
+          "relative_path": "img/brand/chaos-cut-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "b0647fc0b36b048e845c9343f19a8eaab4a652962f1ecf983a89daaf429bca06",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "b60164dd0a9e20067656a10d155af6e70af0a544dae000eedf4b9c1dd47cc1d3",
+          "viewBox": "0 0 876.8 240",
           "recommended_plate": "#0F172A",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Cut"
         },
         "lockup_light": {
-          "relative_path": "img/brand/chaoscut-lockup-light.svg",
+          "relative_path": "img/brand/chaos-cut-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "f61a3eb80bfce56d21640beebd5484d553aceb6eaf026187e45629e812bffcd4",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "fb654100f4050846ca40e4ce46efa7c19327ce2fd6b296cb82ec38a988242e9a",
+          "viewBox": "0 0 876.8 240",
           "recommended_plate": "#FFFFFF",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Cut"
         },
         "symbol_primary_png_512": {
           "relative_path": "img/brand/png/chaos-cut-primary-512.png",
@@ -466,7 +500,7 @@
     },
     "chaoshub": {
       "id": "chaoshub",
-      "display_name": "ChaosHub",
+      "display_name": "Chaos Hub",
       "geometry": "caliber-v1",
       "assets": {
         "symbol_primary": {
@@ -480,24 +514,26 @@
           "stand_ins_allowed": false
         },
         "lockup_dark": {
-          "relative_path": "img/brand/chaoshub-lockup-dark.svg",
+          "relative_path": "img/brand/chaos-hub-lockup-dark.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "fef10be58ef3e11a670aab02969d6ef301a1de155e2c5ff886515f5b38da0b49",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "556c1b625adb76e5939396942051f8a11c73899cce23ad4c843a02a01d0e5062",
+          "viewBox": "0 0 899.2 240",
           "recommended_plate": "#0F172A",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Hub"
         },
         "lockup_light": {
-          "relative_path": "img/brand/chaoshub-lockup-light.svg",
+          "relative_path": "img/brand/chaos-hub-lockup-light.svg",
           "mime_type": "image/svg+xml",
-          "sha256": "288a55d1b19967ac277ca1aef14ddd0602e2a811acd90425b743c53676a17d7f",
-          "viewBox": "0 0 2400 1024",
+          "sha256": "8a28b0455560de8947e6213fa7f1005cf408cc2927d986c4f2b8dab3f7f9723f",
+          "viewBox": "0 0 899.2 240",
           "recommended_plate": "#FFFFFF",
-          "min_clear_space": "0.5h",
+          "min_clear_space": "0.35h",
           "data_geometry": "caliber-v1",
-          "stand_ins_allowed": false
+          "stand_ins_allowed": false,
+          "aria_label": "Chaos Hub"
         },
         "symbol_primary_png_512": {
           "relative_path": "img/brand/png/chaos-hub-primary-512.png",
@@ -508,6 +544,57 @@
           "recommended_plate": "#FFFFFF",
           "min_clear_space": "0.25w",
           "stand_ins_allowed": false
+        }
+      }
+    },
+    "omg": {
+      "id": "omg",
+      "display_name": "One More Game",
+      "geometry": "caliber-v1",
+      "assets": {
+        "symbol_primary": {
+          "relative_path": "img/brand/omg-symbol-primary.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "e1bc8330efaa00b6a83c595c925949a3c41cb33f6ea92943d4e55b0e5d9fd545",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#090D16",
+          "min_clear_space": "0.25w",
+          "data_geometry": "caliber-v1",
+          "stand_ins_allowed": false,
+          "aria_label": "One More Game"
+        },
+        "favicon_32": {
+          "relative_path": "img/brand/omg-favicon-32.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "5c7dba2cf3d2238a94841749bcc56a58a3c07a45e787352c8eeb029557878d9c",
+          "viewBox": "0 0 1024 1024",
+          "recommended_plate": "#090D16",
+          "min_clear_space": "0",
+          "data_geometry": "caliber-v1",
+          "stand_ins_allowed": false,
+          "aria_label": "One More Game"
+        },
+        "lockup_light": {
+          "relative_path": "img/brand/omg-lockup-light.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "8087e25204a9e3657202865e68cec011c0acb8025a6862ddd6fb47ae4d2632b8",
+          "viewBox": "0 0 1186.2 240",
+          "recommended_plate": "#FFFFFF",
+          "min_clear_space": "0.35h",
+          "data_geometry": "caliber-v1",
+          "stand_ins_allowed": false,
+          "aria_label": "One More Game"
+        },
+        "lockup_dark": {
+          "relative_path": "img/brand/omg-lockup-dark.svg",
+          "mime_type": "image/svg+xml",
+          "sha256": "4976cca7dafcbf836da5d7fe86f0d31be382c75d3a0fc4d00247025b5c6936e3",
+          "viewBox": "0 0 1186.2 240",
+          "recommended_plate": "#0F172A",
+          "min_clear_space": "0.35h",
+          "data_geometry": "caliber-v1",
+          "stand_ins_allowed": false,
+          "aria_label": "One More Game"
         }
       }
     }
@@ -638,8 +725,8 @@
     },
     "automatest-wordmark-caliber.svg": {
       "path": "static/img/brand/automatest-wordmark-caliber.svg",
-      "sha256": "3a43c54e433451bc64f97eb3521646d86d9fcc72166504d23135e4ba16fde448",
-      "bytes": 2163
+      "sha256": "c01b87c0db96f3581058f597cd9ecf3f2c5221d76c9fc363189aab045007e138",
+      "bytes": 2667
     },
     "automatest-wordmark-clean.png": {
       "path": "static/img/brand/automatest-wordmark-clean.png",
@@ -663,13 +750,13 @@
     },
     "shaft-lockup-light.svg": {
       "path": "static/img/brand/shaft-lockup-light.svg",
-      "sha256": "5672bb3d7c0131c8d4b1d6da4c7267cbe6c3cc20d116400d70866e58b7a85338",
-      "bytes": 1258
+      "sha256": "16d5f67048f94b813ba0de93fbd79231a1bf57f6b14941f6c87cd5aa7dcddcc1",
+      "bytes": 1433
     },
     "shaft-lockup-dark.svg": {
       "path": "static/img/brand/shaft-lockup-dark.svg",
-      "sha256": "6f78338b18655cfcb96080803c0259475f7a7e4c1d60ee3566416f1d1d96fae0",
-      "bytes": 1219
+      "sha256": "4f185e6d8ae594f1611780a99f75f8a5bb242be0937c19ef8163c5c60eec277f",
+      "bytes": 1433
     },
     "chaosengine-symbol-primary.svg": {
       "path": "static/img/brand/chaosengine-symbol-primary.svg",
@@ -688,13 +775,13 @@
     },
     "chaosengine-lockup-light.svg": {
       "path": "static/img/brand/chaosengine-lockup-light.svg",
-      "sha256": "a115f4e765f8e0c40ca8252e0461ab1d78ab214b703c83d490e51407d07fef44",
-      "bytes": 1840
+      "sha256": "aa79cce3cd03ca3a241eb335121fed143e49f991f95feffd46d784818f33e5ab",
+      "bytes": 1783
     },
     "chaosengine-lockup-dark.svg": {
       "path": "static/img/brand/chaosengine-lockup-dark.svg",
-      "sha256": "b9aa4fe01af8d3bd1e7ef516e6e7ad3fadabd9d4b390743a6b1d65403d8db66b",
-      "bytes": 1828
+      "sha256": "5d18f6b676920123f46ba1a89040781f8c7dc68ed1a9af61b1cff3d32d5439f4",
+      "bytes": 1783
     },
     "chaoscontrol-symbol-primary.svg": {
       "path": "static/img/brand/chaoscontrol-symbol-primary.svg",
@@ -703,13 +790,13 @@
     },
     "chaoscontrol-lockup-light.svg": {
       "path": "static/img/brand/chaoscontrol-lockup-light.svg",
-      "sha256": "07db6420ddbf197cb8aba00530e3bd28d1848293798891515e10d5cc7380b3c2",
-      "bytes": 1349
+      "sha256": "168cdac2662c97c4dd1114cae880828e420ee2f198a7c4458ff0bddfa818afd2",
+      "bytes": 1689
     },
     "chaoscontrol-lockup-dark.svg": {
       "path": "static/img/brand/chaoscontrol-lockup-dark.svg",
-      "sha256": "4b3fced35c0e5c9f6edafcf594f23a4f4ab0307b8c5e8138afd53c4c783627d9",
-      "bytes": 1337
+      "sha256": "e6c3cbadf024f84cc561d7ce71962d399d35fcc771f0d63d7f51627d7ed6c6de",
+      "bytes": 1689
     },
     "chaosterminal-symbol-primary.svg": {
       "path": "static/img/brand/chaosterminal-symbol-primary.svg",
@@ -728,13 +815,13 @@
     },
     "chaosterminal-lockup-light.svg": {
       "path": "static/img/brand/chaosterminal-lockup-light.svg",
-      "sha256": "6ce738e51fffe2e61645d415f8e4d586cddfa56a55f8ea0655de543aa5ced4a0",
-      "bytes": 1687
+      "sha256": "fe16341aa411f2508076e0c98cb3f2f699379a35f848be580bba8b083fbded62",
+      "bytes": 1648
     },
     "chaosterminal-lockup-dark.svg": {
       "path": "static/img/brand/chaosterminal-lockup-dark.svg",
-      "sha256": "67af77d945f8384648c2ac0ff47cc0f299c4ee9d1c859a1ba095bff81f6e7080",
-      "bytes": 1656
+      "sha256": "a1d5722086e404d7a266b1a119159e38d6a8adffc1f1017b24d1d93564394775",
+      "bytes": 1648
     },
     "chaoscut-symbol-primary.svg": {
       "path": "static/img/brand/chaoscut-symbol-primary.svg",
@@ -743,13 +830,13 @@
     },
     "chaoscut-lockup-light.svg": {
       "path": "static/img/brand/chaoscut-lockup-light.svg",
-      "sha256": "f61a3eb80bfce56d21640beebd5484d553aceb6eaf026187e45629e812bffcd4",
-      "bytes": 1285
+      "sha256": "fb654100f4050846ca40e4ce46efa7c19327ce2fd6b296cb82ec38a988242e9a",
+      "bytes": 1354
     },
     "chaoscut-lockup-dark.svg": {
       "path": "static/img/brand/chaoscut-lockup-dark.svg",
-      "sha256": "b0647fc0b36b048e845c9343f19a8eaab4a652962f1ecf983a89daaf429bca06",
-      "bytes": 1273
+      "sha256": "b60164dd0a9e20067656a10d155af6e70af0a544dae000eedf4b9c1dd47cc1d3",
+      "bytes": 1354
     },
     "chaoshub-symbol-primary.svg": {
       "path": "static/img/brand/chaoshub-symbol-primary.svg",
@@ -758,13 +845,13 @@
     },
     "chaoshub-lockup-light.svg": {
       "path": "static/img/brand/chaoshub-lockup-light.svg",
-      "sha256": "288a55d1b19967ac277ca1aef14ddd0602e2a811acd90425b743c53676a17d7f",
-      "bytes": 1581
+      "sha256": "8a28b0455560de8947e6213fa7f1005cf408cc2927d986c4f2b8dab3f7f9723f",
+      "bytes": 1560
     },
     "chaoshub-lockup-dark.svg": {
       "path": "static/img/brand/chaoshub-lockup-dark.svg",
-      "sha256": "fef10be58ef3e11a670aab02969d6ef301a1de155e2c5ff886515f5b38da0b49",
-      "bytes": 1569
+      "sha256": "556c1b625adb76e5939396942051f8a11c73899cce23ad4c843a02a01d0e5062",
+      "bytes": 1560
     },
     "favicon.svg": {
       "path": "static/img/favicon.svg",
@@ -883,13 +970,94 @@
     },
     "chaos-lockup-light.svg": {
       "path": "static/img/brand/chaos-lockup-light.svg",
-      "sha256": "a115f4e765f8e0c40ca8252e0461ab1d78ab214b703c83d490e51407d07fef44",
-      "bytes": 1840
+      "sha256": "aa79cce3cd03ca3a241eb335121fed143e49f991f95feffd46d784818f33e5ab",
+      "bytes": 1783
     },
     "chaos-lockup-dark.svg": {
       "path": "static/img/brand/chaos-lockup-dark.svg",
-      "sha256": "b9aa4fe01af8d3bd1e7ef516e6e7ad3fadabd9d4b390743a6b1d65403d8db66b",
-      "bytes": 1828
+      "sha256": "5d18f6b676920123f46ba1a89040781f8c7dc68ed1a9af61b1cff3d32d5439f4",
+      "bytes": 1783
+    },
+    "automatest-lockup-light.svg": {
+      "path": "static/img/brand/automatest-lockup-light.svg",
+      "sha256": "391592bca84ac5137d9760aba8f7526f706037901b46d66d1842db01b7c2b717",
+      "bytes": 1604
+    },
+    "automatest-lockup-dark.svg": {
+      "path": "static/img/brand/automatest-lockup-dark.svg",
+      "sha256": "ab0d500a43564bee8b356f97e42d5cef49416a8e669c37ac15375d37c749c8fd",
+      "bytes": 1604
+    },
+    "chaos-engine-lockup-light.svg": {
+      "path": "static/img/brand/chaos-engine-lockup-light.svg",
+      "sha256": "aa79cce3cd03ca3a241eb335121fed143e49f991f95feffd46d784818f33e5ab",
+      "bytes": 1783
+    },
+    "chaos-engine-lockup-dark.svg": {
+      "path": "static/img/brand/chaos-engine-lockup-dark.svg",
+      "sha256": "5d18f6b676920123f46ba1a89040781f8c7dc68ed1a9af61b1cff3d32d5439f4",
+      "bytes": 1783
+    },
+    "chaos-control-lockup-light.svg": {
+      "path": "static/img/brand/chaos-control-lockup-light.svg",
+      "sha256": "168cdac2662c97c4dd1114cae880828e420ee2f198a7c4458ff0bddfa818afd2",
+      "bytes": 1689
+    },
+    "chaos-control-lockup-dark.svg": {
+      "path": "static/img/brand/chaos-control-lockup-dark.svg",
+      "sha256": "e6c3cbadf024f84cc561d7ce71962d399d35fcc771f0d63d7f51627d7ed6c6de",
+      "bytes": 1689
+    },
+    "chaos-terminal-lockup-light.svg": {
+      "path": "static/img/brand/chaos-terminal-lockup-light.svg",
+      "sha256": "fe16341aa411f2508076e0c98cb3f2f699379a35f848be580bba8b083fbded62",
+      "bytes": 1648
+    },
+    "chaos-terminal-lockup-dark.svg": {
+      "path": "static/img/brand/chaos-terminal-lockup-dark.svg",
+      "sha256": "a1d5722086e404d7a266b1a119159e38d6a8adffc1f1017b24d1d93564394775",
+      "bytes": 1648
+    },
+    "chaos-cut-lockup-light.svg": {
+      "path": "static/img/brand/chaos-cut-lockup-light.svg",
+      "sha256": "fb654100f4050846ca40e4ce46efa7c19327ce2fd6b296cb82ec38a988242e9a",
+      "bytes": 1354
+    },
+    "chaos-cut-lockup-dark.svg": {
+      "path": "static/img/brand/chaos-cut-lockup-dark.svg",
+      "sha256": "b60164dd0a9e20067656a10d155af6e70af0a544dae000eedf4b9c1dd47cc1d3",
+      "bytes": 1354
+    },
+    "chaos-hub-lockup-light.svg": {
+      "path": "static/img/brand/chaos-hub-lockup-light.svg",
+      "sha256": "8a28b0455560de8947e6213fa7f1005cf408cc2927d986c4f2b8dab3f7f9723f",
+      "bytes": 1560
+    },
+    "chaos-hub-lockup-dark.svg": {
+      "path": "static/img/brand/chaos-hub-lockup-dark.svg",
+      "sha256": "556c1b625adb76e5939396942051f8a11c73899cce23ad4c843a02a01d0e5062",
+      "bytes": 1560
+    },
+    "omg-symbol-primary.svg": {
+      "path": "static/img/brand/omg-symbol-primary.svg",
+      "sha256": "e1bc8330efaa00b6a83c595c925949a3c41cb33f6ea92943d4e55b0e5d9fd545",
+      "bytes": 445
+    },
+    "omg-favicon-32.svg": {
+      "path": "static/img/brand/omg-favicon-32.svg",
+      "sha256": "5c7dba2cf3d2238a94841749bcc56a58a3c07a45e787352c8eeb029557878d9c",
+      "bytes": 441
+    },
+    "omg-lockup-light.svg": {
+      "path": "static/img/brand/omg-lockup-light.svg",
+      "sha256": "8087e25204a9e3657202865e68cec011c0acb8025a6862ddd6fb47ae4d2632b8",
+      "bytes": 1590
+    },
+    "omg-lockup-dark.svg": {
+      "path": "static/img/brand/omg-lockup-dark.svg",
+      "sha256": "4976cca7dafcbf836da5d7fe86f0d31be382c75d3a0fc4d00247025b5c6936e3",
+      "bytes": 1590
     }
-  }
+  },
+  "fonts_manifest": "fonts/caliber-duo/caliber-duo-font-manifest.json"
 }

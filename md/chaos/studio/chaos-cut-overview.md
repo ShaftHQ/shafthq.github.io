@@ -11,22 +11,22 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 <figure className="caliber-lockup-frame">
   <img
-    src="/img/brand/chaoscut-lockup-light.svg"
-    alt="ChaosCut Caliber v2.0 lockup (light theme)"
-    width={2400}
-    height={1024}
+    src="/img/brand/chaos-cut-lockup-light.svg"
+    alt="Chaos Cut Caliber v2.0 lockup (light theme)"
+    width={877}
+    height={240}
     decoding="async"
     className="caliber-only-light"
-    style={{height: '56px', width: 'auto', aspectRatio: '2400 / 1024'}}
+    style={{height: '56px', width: 'auto', aspectRatio: '876.8 / 240'}}
   />
   <img
-    src="/img/brand/chaoscut-lockup-dark.svg"
-    alt="ChaosCut Caliber v2.0 lockup (dark theme)"
-    width={2400}
-    height={1024}
+    src="/img/brand/chaos-cut-lockup-dark.svg"
+    alt="Chaos Cut Caliber v2.0 lockup (dark theme)"
+    width={877}
+    height={240}
     decoding="async"
     className="caliber-only-dark"
-    style={{height: '56px', width: 'auto', aspectRatio: '2400 / 1024'}}
+    style={{height: '56px', width: 'auto', aspectRatio: '876.8 / 240'}}
   />
 </figure>
 
@@ -67,7 +67,7 @@ Every overlay directory stays self-contained: `brand-kit.json`, typography decla
 
 ## Zero-CLS dual-theme lockup and portal integration
 
-Portal pages display ChaosCut using the verified Caliber v2.0 vector assets registered in `static/img/brand/brand-manifest.json` (`chaoscut-lockup-light.svg`, `chaoscut-lockup-dark.svg`, and `chaoscut-symbol-primary.svg`). Pure-CSS theme visibility paired with explicit `width`, `height`, and `aspect-ratio` attributes prevents hydration layout shift (`CLS = 0.000`) across light and dark themes.
+Portal pages display Chaos Cut using the verified Caliber v2.0 vector assets registered in `static/img/brand/brand-manifest.json` (`chaos-cut-lockup-light.svg`, `chaos-cut-lockup-dark.svg`, and `chaoscut-symbol-primary.svg`). Pure-CSS theme visibility paired with explicit `width`, `height`, and `aspect-ratio` attributes prevents hydration layout shift (`CLS = 0.000`) across light and dark themes.
 
 ## Related
 
