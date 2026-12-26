@@ -10,7 +10,7 @@ const maintainersRoot = fileURLToPath(new URL('../docs/maintainers/', import.met
 const sidebarsPath = fileURLToPath(new URL('../sidebarsShaft.js', import.meta.url));
 const configPath = fileURLToPath(new URL('../docusaurus.config.js', import.meta.url));
 const publicDirectories = new Set(['start', 'testing', 'agentic', 'features', 'integrations', 'reference', 'journeys', 'walkthroughs', 'install', 'guides']);
-const chaosPublicDirectories = new Set(['walkthroughs', 'install', 'guides', 'reference', 'agents']);
+const chaosPublicDirectories = new Set(['walkthroughs', 'install', 'guides', 'reference', 'agents', 'governance', 'hosts', 'studio', 'troubleshooting']);
 const relatedHeading =
   /^##\s+(Related|Related Pages|Related Documentation|Related Locator Pages|Additional Resources|Next Steps|See Also|Continue|Learn More)\b/im;
 const exampleFence =
