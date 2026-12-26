@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="280" viewBox="0 0 820 280" data-geometry="caliber-v1" role="img" aria-labelledby="ovs-d-t ovs-d-d">
+  <title id="ovs-d-t">OmniVoice Persona and Smart Fit Dubbing Architecture (Dark Theme)</title>
+  <desc id="ovs-d-d">Three-tier local voice cloning, Smart Fit dubbing, and license firewall architecture across Chaos Engine, Chaos Hub, and Automatest.</desc>
+  <style>
+    .bg{fill:#0F172A;stroke:#526378;stroke-width:1.5}
+    .card{fill:#162033;stroke:#526378;stroke-width:1.25}
+    .hi{font:700 12.5px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
+    .h1{font:700 14px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
+    .tx{font:500 10.5px 'Caliber Text',system-ui,sans-serif;fill:#CBD5E1}
+    .lbl{font:700 9.5px 'Caliber Text',system-ui,sans-serif;fill:#CBD5E1}
+    .pl{fill:#C4162A}
+    .pt{font:700 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
+    .arr{stroke:#CBD5E1;stroke-width:1.75;fill:none}
+    .gate{stroke:#C4162A;stroke-width:1.75;fill:none;stroke-dasharray:5 3}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <rect class="bg" x="4" y="4" width="812" height="272" rx="12"/>
+  <text x="28" y="32" class="h1">OmniVoice Persona &amp; Smart Fit Dubbing Architecture</text>
+  <text x="28" y="50" class="lbl">LOCAL-FIRST 646-LANGUAGE STACK · CALIBER V2.0 · LICENSE FIREWALL</text>
+  <rect class="pl" x="636" y="18" width="156" height="22" rx="6"/>
+  <text x="714" y="33" text-anchor="middle" class="pt">0 COPIED LINES / LOCAL</text>
+  <rect class="card" x="28" y="72" width="228" height="126" rx="10"/>
+  <text x="44" y="96" class="lbl">1 · PERSONA &amp; CONSENT</text>
+  <text x="44" y="118" class="hi">Chaos Engine &amp; Chaos Hub</text>
+  <text x="44" y="140" class="tx">.ovsvoice SHA-256 bundle</text>
+  <text x="44" y="158" class="tx">3-part consent verification</text>
+  <text x="44" y="176" class="tx">AudioSeal watermark (409)</text>
+  <rect class="card" x="296" y="72" width="228" height="126" rx="10"/>
+  <text x="312" y="96" class="lbl">2 · DUB &amp; TOKEN SHIELD</text>
+  <text x="312" y="118" class="hi">Chaos Cut &amp; Automatest</text>
+  <text x="312" y="140" class="tx">Smart Fit + karaoke .ass</text>
+  <text x="312" y="158" class="tx">CLI / Maven / semver shield</text>
+  <text x="312" y="176" class="tx">Incremental .m4b chapters</text>
+  <rect class="card" x="564" y="72" width="228" height="126" rx="10"/>
+  <text x="580" y="96" class="lbl">3 · CONTROL &amp; LEDGER</text>
+  <text x="580" y="118" class="hi">Chaos Control &amp; Terminal</text>
+  <text x="580" y="140" class="tx">Offline MCP (openWorld=false)</text>
+  <text x="580" y="158" class="tx">AG-UI 1.0 zero-PII attention</text>
+  <text x="580" y="176" class="tx">SHAFT Engine verification</text>
+  <path class="arr" d="M256 135H296M524 135H564"/>
+  <polygon points="296,135 288,130 288,140" fill="#CBD5E1"/>
+  <polygon points="564,135 556,130 556,140" fill="#CBD5E1"/>
+  <rect class="card" x="28" y="216" width="764" height="44" rx="8"/>
+  <path class="gate" d="M28 216H792"/>
+  <rect class="pl" x="42" y="227" width="74" height="22" rx="4"/>
+  <text x="79" y="242" text-anchor="middle" class="pt">FIREWALL</text>
+  <text x="130" y="242" class="tx">AGPL-3.0 blocked · CC-BY-NC blocked on commercial courses · Higgs Audio 2 / Llama 3 cap: 100,000 MAU</text>
+</svg>
