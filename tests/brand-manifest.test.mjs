@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { verifyBrandManifest } from '../scripts/verify_brand_manifest.mjs';
+import { CALIBER_RETIRED_RE, hasUnsafeSvg, SVG_UNSAFE_RE, verifyBrandManifest } from '../scripts/verify_brand_manifest.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -35,6 +35,15 @@ test('verifyBrandManifest rejects identical chaos/chaosterminal and portal/entit
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('must be distinct from portal-og-1200x630.png')));
+  });
+
+  withFixture((tmp) => {
+    const shaftOg = path.join(tmp, 'static', 'img', 'social', 'shaft-og-1200x630.png');
+    const entityOg = path.join(tmp, 'static', 'img', 'social', 'entity-og-1200x630.png');
+    fs.copyFileSync(shaftOg, entityOg);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('must be distinct from shaft-og-1200x630.png')));
   });
 });
 
@@ -277,4 +286,164 @@ test('verifyBrandManifest rejects legacy hex, symlink escape, broken symlink, an
     assert.equal(dirRes.ok, false);
     assert.ok(dirRes.errors.some((e) => e.includes('Expected regular file for Caliber scan: src/data/properties-catalog.json')));
   });
+});
+
+test('SVG_UNSAFE_RE, hasUnsafeSvg, and CALIBER_RETIRED_RE enforce safety and token rules without namespace false positives', () => {
+  assert.equal(SVG_UNSAFE_RE.test('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>'), false);
+  assert.equal(SVG_UNSAFE_RE.test('<svg xmlns=http://www.w3.org/2000/svg><text>onboard=1</text></svg>'), false);
+  for (const bad of [
+    '<script>alert(1)</script>',
+    '<s:script>alert(1)</s:script>',
+    '<_s:script>alert(1)</_s:script>',
+    '<a.b:script>alert(1)</a.b:script>',
+    '<foreignObject/>',
+    '<svg:foreignObject/>',
+    '<iframe src="x"/>',
+    '<embed src="x"/>',
+    '<object data="x"/>',
+    '<rect onload="alert(1)"/>',
+    '<rect/onload="alert(1)"/>',
+    'javascript:alert(1)',
+    '&#x6a;avascript:alert(1)',
+    '&#x006a;avascript:alert(1)',
+    '&#0106;avascript:alert(1)',
+    'data:text/html,<svg/>',
+    'data:image/svg+xml,<svg/>',
+    'data:application/xhtml+xml,<svg/>',
+    '<a href="//evil.example/x.svg"/>',
+    'url(//evil.example/x.png)',
+    'https://evil.example/x.png',
+    'https://www.w3.org/2000/svg/evil',
+    'http://www.w3.org/1999/xlink/anything',
+    'http://www.w3.org/2000/svg.evil.example',
+  ]) {
+    assert.equal(SVG_UNSAFE_RE.test(bad), true, `expected SVG_UNSAFE_RE to reject: ${bad}`);
+  }
+  for (const sneaky of [
+    'j&#x61;vascript:alert(1)',
+    'java&#x09;script:alert(1)',
+    '<a href="javascript&colon;alert(1)">x</a>',
+    '<a href="java&Tab;script:alert(1)">x</a>',
+    'style="background:url(https://evil.example/x.png)"',
+    'style="fill:url(&quot;https://evil.example/p.svg#g&quot;)"',
+    'style="background:url(&apos;//evil.example/p.png&apos;)"',
+    'style="background:url(/*c*/https://evil.example/x.png)"',
+    '<image><set attributeName="href" to="https://evil.example/track.png"/></image>',
+    '<use><animate attributeName="xlink:href" values="#a;//evil.example/x.svg#a"/></use>',
+    '<a xlink:href="https://evil.example/x"/>',
+    '@import "https://evil.example/a.css";',
+    '<a href=https://evil.example>',
+    '<s:script>alert(1)</s:script>',
+    '<_s:script>alert(1)</_s:script>',
+    '<a.b:script>alert(1)</a.b:script>',
+  ]) {
+    assert.equal(hasUnsafeSvg(sneaky), true, `expected hasUnsafeSvg to reject: ${sneaky}`);
+  }
+  assert.equal(hasUnsafeSvg('@import '.repeat(20000)), false);
+  assert.equal(hasUnsafeSvg('<svg xmlns="http://www.w3.org/2000/svg"><text>https://docs.automatest.org/</text></svg>'), false);
+  assert.equal(hasUnsafeSvg('<svg xmlns="http://www.w3.org/2000/svg"><text>Browser.navigateToURL("https://docs.automatest.org/")</text></svg>'), false);
+  for (const retired of ['#0060a8', 'quantum-mandate', 'Quantum Mandate', 'shaft-monochrome']) {
+    assert.equal(CALIBER_RETIRED_RE.test(retired), true, `expected CALIBER_RETIRED_RE to reject: ${retired}`);
+  }
+});
+
+test('verifyBrandManifest scans static/ root text files while skipping generated indices and binaries', () => {
+  withFixture((tmp) => {
+    fs.writeFileSync(path.join(tmp, 'static', 'brand-palette.json'), '{"bad":"#0060a8"}');
+    fs.writeFileSync(path.join(tmp, 'static', 'icon-ref.txt'), 'https://cdn.simpleicons.org/openai');
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('static/brand-palette.json') && e.includes('#0060A8')));
+    assert.ok(res.errors.some((e) => e.includes('External Simple Icons URL found in static/icon-ref.txt')));
+  });
+
+  withFixture((tmp) => {
+    fs.writeFileSync(
+      path.join(tmp, 'static', 'root-dark.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#00335C"/><script>alert(1)</script></svg>',
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('Unsafe SVG construct in static/root-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes('static/root-dark.svg')));
+  });
+
+  withFixture((tmp) => {
+    fs.writeFileSync(path.join(tmp, 'static', 'llms-full.txt'), 'docs example #00263F');
+    fs.writeFileSync(path.join(tmp, 'static', 'autobot-index.json'), '{"body":"#0060A8"}');
+    fs.writeFileSync(path.join(tmp, 'static', 'sample.png'), Buffer.from('not-text #0060A8'));
+    fs.writeFileSync(path.join(tmp, 'static', 'blob'), Buffer.concat([Buffer.from([0x00, 0x01]), Buffer.from('#0060A8')]));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, true, res.errors.join('\n'));
+  });
+
+  withFixture((tmp) => {
+    fs.writeFileSync(
+      path.join(tmp, 'static', 'payload.png'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#00335C"/><script>alert(1)</script></svg>',
+    );
+    fs.symlinkSync(path.join(tmp, 'static', 'payload.png'), path.join(tmp, 'static', 'alias-dark.svg'));
+    fs.mkdirSync(path.join(tmp, 'static', 'img', 'diagrams'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, 'static', 'img', 'diagrams', 'base.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#00335C"/></svg>',
+    );
+    fs.symlinkSync(path.join(tmp, 'static', 'img', 'diagrams', 'base.svg'), path.join(tmp, 'static', 'aliased-dark.svg'));
+    fs.writeFileSync(path.join(tmp, 'static', 'evil.txt'), '#0060A8');
+    fs.symlinkSync(path.join(tmp, 'static', 'evil.txt'), path.join(tmp, 'static', 'llms-full.txt'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('Extension mismatch for symlink static/alias-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('Unsafe SVG construct in static/alias-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes('static/alias-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes('static/aliased-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('static/llms-full.txt') && e.includes('#0060A8')));
+  });
+
+  withFixture((tmp) => {
+    const svgSrc = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#00335C"/><script>alert(1)</script></svg>';
+    fs.writeFileSync(
+      path.join(tmp, 'static', 'utf16-dark.svg'),
+      Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(svgSrc, 'utf16le')]),
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'static', 'theme-root.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" data-theme="dark" viewBox="0 0 960 420"><rect width="960" height="420" fill="#00335C"/></svg>',
+    );
+    fs.writeFileSync(path.join(tmp, 'static', 'evil.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    fs.symlinkSync(path.join(tmp, 'static', 'evil.svg'), path.join(tmp, 'static', 'alias.png'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('Unsafe SVG construct in static/utf16-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes('static/utf16-dark.svg')));
+    assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes('static/theme-root.svg')));
+    assert.ok(res.errors.some((e) => e.includes('Extension mismatch for symlink static/alias.png')));
+    assert.ok(res.errors.some((e) => e.includes('Unsafe SVG construct in static/alias.png')));
+  });
+
+  withFixture((tmp) => {
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-manifest-outside-'));
+    try {
+      const secret = path.join(outside, 'secret.txt');
+      fs.writeFileSync(secret, 'ok');
+      fs.symlinkSync(secret, path.join(tmp, 'static', 'escape.txt'));
+      fs.symlinkSync(secret, path.join(tmp, 'static', 'llms-full.txt'));
+      fs.symlinkSync(path.join(tmp, 'static', 'missing.txt'), path.join(tmp, 'static', 'broken.txt'));
+      const res = verifyBrandManifest(tmp);
+      assert.equal(res.ok, false);
+      assert.ok(res.errors.some((e) => e.includes('Symlink escapes static/: static/escape.txt')));
+      assert.ok(res.errors.some((e) => e.includes('Symlink escapes static/: static/llms-full.txt')));
+      assert.ok(res.errors.some((e) => e.includes('Broken symlink static/broken.txt')));
+    } finally {
+      fs.rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  const brokenStaticTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-manifest-static-'));
+  try {
+    fs.symlinkSync(path.join(brokenStaticTmp, 'missing-static'), path.join(brokenStaticTmp, 'static'));
+    assert.equal(verifyBrandManifest(brokenStaticTmp).ok, false);
+  } finally {
+    fs.rmSync(brokenStaticTmp, { recursive: true, force: true });
+  }
 });

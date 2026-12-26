@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBER_RETIRED_RE } from '../scripts/verify_brand_manifest.mjs';
+import { CALIBER_RETIRED_RE, hasUnsafeSvg, SVG_UNSAFE_RE } from '../scripts/verify_brand_manifest.mjs';
 import worker, {
   LLMS_LINK_HEADER,
   X_LLMS_TXT_HEADER,
@@ -279,7 +279,6 @@ test('static/_headers emits Link, X-Llms-Txt, and Vary: Accept alongside securit
 
 test('Wave DOC-W6 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe constructs, and are embedded', () => {
   const retiredRe = CALIBER_RETIRED_RE;
-  const unsafeRe = /<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text\/html|https?:\/\/(?!www\.w3\.org\/2000\/svg(?:["'\s]|$))/i;
 
   for (const item of SHIPPED_SVGS) {
     const svg = fs.readFileSync(path.join(ROOT, item.rel), 'utf8');
@@ -289,7 +288,8 @@ test('Wave DOC-W6 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe
     assert.match(svg, /data-geometry="caliber-v1"/, `${item.rel} missing data-geometry="caliber-v1"`);
     assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, `${item.rel} missing prefers-reduced-motion rule`);
     assert.ok(!/#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
-    assert.doesNotMatch(svg, unsafeRe, `${item.rel} contains unsafe or external SVG construct`);
+    assert.doesNotMatch(svg, SVG_UNSAFE_RE, `${item.rel} contains unsafe or external SVG construct`);
+    assert.equal(hasUnsafeSvg(svg), false, `${item.rel} failed normalized SVG safety check`);
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
 
     const host = fs.readFileSync(path.join(ROOT, item.hostDoc), 'utf8');
