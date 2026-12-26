@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CALIBER_RETIRED_RE } from '../scripts/verify_brand_manifest.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -134,7 +135,7 @@ test('ce-sfx-manifest-v1.schema.json compiles under strict Ajv 2020-12 and valid
 });
 
 test('Wave DOC-W9 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe constructs, and are embedded', () => {
-  const retiredRe = /#(?:06080d|10141c|161c28|f2f7ff|ff3b4d|2f7dff|61d4ff|1b5fd6|0a6fbf|0060a8|006ec0|0162ab|00e5ff|474747|484848|083344|06b6d4|0b1220|07111f|102a31|00263f|af0505|ffb547|ffc46b|7fd8c4|4cc2ff|8cc8ff|7cc4fa|f5fdff|dff5f4|0ea5e9|14b8a6)(?:[0-9a-f]{2})?(?![0-9a-f])|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
+  const retiredRe = CALIBER_RETIRED_RE;
   const unsafeRe = /<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text\/html|https?:\/\/(?!www\.w3\.org\/2000\/svg(?:["'\s]|$))/i;
 
   for (const item of SHIPPED_SVGS) {
@@ -176,9 +177,7 @@ test('Wave DOC-W9 guides are wired in sidebarsChaos.js and build-dual-llms-txt.m
   const llmsScript = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');
   for (const id of SHIPPED_GUIDES) {
     assert.ok(sidebars.includes(`'${id}'`), `sidebarsChaos.js missing '${id}'`);
-    if (id === 'guides/content-studio-cleanroom-architecture') {
-      assert.ok(llmsScript.includes(`'/chaos/${id}'`), `build-dual-llms-txt.mjs missing '/chaos/${id}'`);
-    }
+    assert.ok(llmsScript.includes(`'/chaos/${id}'`), `build-dual-llms-txt.mjs missing '/chaos/${id}'`);
     const mdxPath = path.join(ROOT, 'docs-chaos', `${id}.mdx`);
     const prose = stripCodeFences(fs.readFileSync(mdxPath, 'utf8'));
     const cleaned = prose

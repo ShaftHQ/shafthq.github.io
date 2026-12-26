@@ -18,7 +18,7 @@ test('brand-manifest.json passes verification on repository', () => {
   assert.equal(manifest.brands.chaosengine.assets.favicon_16_dark.recommended_plate, '#0F172A');
 });
 
-test('verifyBrandManifest rejects identical chaos and chaosterminal OG cards', () => {
+test('verifyBrandManifest rejects identical chaos/chaosterminal and portal/entity OG cards', () => {
   withFixture((tmp) => {
     const chaosOg = path.join(tmp, 'static', 'img', 'social', 'chaos-og-1200x630.png');
     const chaosTermOg = path.join(tmp, 'static', 'img', 'social', 'chaosterminal-og-1200x630.png');
@@ -26,6 +26,133 @@ test('verifyBrandManifest rejects identical chaos and chaosterminal OG cards', (
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('must be distinct from chaos-og-1200x630.png')));
+  });
+
+  withFixture((tmp) => {
+    const portalOg = path.join(tmp, 'static', 'img', 'social', 'portal-og-1200x630.png');
+    const entityOg = path.join(tmp, 'static', 'img', 'social', 'entity-og-1200x630.png');
+    fs.copyFileSync(portalOg, entityOg);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('must be distinct from portal-og-1200x630.png')));
+  });
+});
+
+test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in dark SVGs while allowing small logo marks', () => {
+  const svgDoc = (body, rootAttrs = '') =>
+    `<svg xmlns="http://www.w3.org/2000/svg" ${rootAttrs} viewBox="0 0 960 420">${body}</svg>`;
+  const rejectCases = [
+    ['rect-dark.svg', svgDoc('<rect width="960" height="420" fill="#00335C"/>')],
+    ['polygon-dark.svg', svgDoc('<polygon points="0,0 960,0 960,420 0,420" fill="#00335c"/>')],
+    ['css-dark.svg', svgDoc('<style>.bg{fill:#00335C}</style><rect class="bg" width="100%" height="100%"/>')],
+    ['css-override-attr-dark.svg', svgDoc('<style>.bg{fill:#00335C}</style><rect class="bg" width="960" height="420" fill="#0F172A"/>')],
+    ['css-group-inherit-dark.svg', svgDoc('<style>.bg{fill:#00335C}</style><g class="bg"><rect width="960" height="420"/></g>')],
+    ['css-cdata-dark.svg', svgDoc('<style><![CDATA[.bg{fill:#00335C}]]></style><rect class="bg" width="960" height="420"/>')],
+    ['important-style-dark.svg', svgDoc('<rect width="960" height="420" style="/*x*/fill:#00335C !important; fill:#0F172A"/>')],
+    ['style-dims-dark.svg', svgDoc('<rect style="width:960px;height:420px;fill:#00335C"/>')],
+    ['path-dark.svg', svgDoc('<path d="M0 0 H960 V420 H0 Z" fill="#00335C80"/>')],
+    ['group-dark.svg', svgDoc('<g fill="#00335C"><rect width="960" height="420"/></g>')],
+    ['scale-ws-dark.svg', svgDoc('<g transform="scale( 1 )"><rect width="960" height="420" fill="#00335C"/></g>')],
+    ['scale-enlarge-dark.svg', svgDoc('<g transform="scale(2)"><rect width="480" height="210" fill="#00335C"/></g>')],
+    ['defs-use-dark.svg', svgDoc('<defs><rect id="bg" width="960" height="420" fill="#00335C"/></defs><use xlink:href="#bg"/>', 'xmlns:xlink="http://www.w3.org/1999/xlink"')],
+    ['ns-prefix-dark.svg', '<s:svg xmlns:s="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><s:rect width="960" height="420" fill="#00335C"/></s:svg>'],
+    ['data-theme-slab.svg', svgDoc('<rect width="960" height="420" fill="#00335C"/>', 'data-theme="dark"')],
+    ['diagramDark.svg', svgDoc('<rect width="960" height="420" fill="#00335C"/>')],
+    ['root-bg-dark.svg', svgDoc('', 'style="background:#00335C"')],
+    ['rgb-dark.svg', svgDoc('<circle cx="480" cy="210" r="300" fill="rgb(0, 51, 92)"/>')],
+    ['ellipse-hsl-dark.svg', svgDoc('<ellipse cx="480" cy="210" rx="480" ry="210" fill="hsl(207, 100%, 18%)"/>')],
+    ['var-dark.svg', svgDoc('<style>:root{--n:#00335C}</style><rect width="960" height="420" fill="var(--n)"/>')],
+    ['currentcolor-dark.svg', svgDoc('<rect width="960" height="420" fill="currentColor"/>', 'color="#00335C"')],
+    [
+      'gradient-dark.svg',
+      svgDoc(
+        '<defs><linearGradient id="g">' +
+          '<stop offset="0" stop-color="#00335C"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="960" height="420" fill="url(#g)"/>',
+      ),
+    ],
+    ['arc-dark.svg', svgDoc('<path d="M0 210 A480 210 0 1 0 960 210 A480 210 0 1 0 0 210 Z" fill="#00335C"/>')],
+    ['tiled-dark.svg', svgDoc('<rect x="0" width="320" height="420" fill="#00335C"/><rect x="320" width="320" height="420" fill="#00335C"/><rect x="640" width="320" height="420" fill="#00335C"/>')],
+    ['specificity-dark.svg', svgDoc('<style>#bg{fill:#00335C} rect{fill:#0F172A}</style><rect id="bg" width="960" height="420"/>')],
+    ['combinator-dark.svg', svgDoc('<style>.bg{fill:#00335C} .missing rect{fill:#0F172A}</style><rect class="bg" width="960" height="420"/>')],
+    ['media-dark.svg', svgDoc('<style>@media screen{rect{fill:#00335C}}</style><rect width="960" height="420"/>')],
+    ['not-pseudo-dark.svg', svgDoc('<style>.bg{fill:#00335C} rect:not(.bg){fill:#0F172A}</style><rect class="bg" width="960" height="420"/>')],
+    ['css-geom-dark.svg', svgDoc('<style>.bg{width:960px;height:420px;fill:#00335C}</style><rect class="bg"/>')],
+    ['root-rgb-bg-dark.svg', svgDoc('', 'style="background: rgb(0, 51, 92)"')],
+    ['circle-pct-dark.svg', svgDoc('<circle cx="50%" cy="50%" r="50%" fill="#00335C"/>')],
+    ['style-transform-dark.svg', svgDoc('<rect transform="scale(0.01)" style="transform:scale(1)" width="960" height="420" fill="#00335C"/>')],
+    ['inherit-fill-dark.svg', svgDoc('<g fill="#00335C"><rect width="960" height="420" fill="inherit"/></g>')],
+    ['nested-var-dark.svg', svgDoc('<rect width="960" height="420" fill="var(--a, var(--b, rgb(0, 51, 92)))"/>')],
+    ['scoped-var-dark.svg', svgDoc('<g style="--n:#00335C"><rect width="960" height="420" fill="var(--n)"/></g>')],
+    ['bang-space-dark.svg', svgDoc('<rect width="960" height="420" style="fill:#00335C ! important; fill:#0F172A"/>')],
+    [
+      'dup-id-dark.svg',
+      svgDoc(
+        '<defs><linearGradient id="g">' +
+          '<stop offset="0" stop-color="#00335C"/>' +
+          '</linearGradient><linearGradient id="g">' +
+          '<stop offset="0" stop-color="#0F172A"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="960" height="420" fill="url(#g)"/>',
+      ),
+    ],
+    ['DARK.svg', svgDoc('<rect width="960" height="420" fill="#00335C"/>')],
+  ];
+  for (const [name, svg] of rejectCases) {
+    withFixture((tmp) => {
+      const dir = path.join(tmp, 'static', 'img', 'diagrams');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, name), svg);
+      const res = verifyBrandManifest(tmp);
+      assert.equal(res.ok, false, `expected failure for ${name}`);
+      assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes(name)), res.errors.join('\n'));
+    });
+  }
+
+  withFixture((tmp) => {
+    const dir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(dir, { recursive: true });
+    let defs = '';
+    for (let lvl = 0; lvl < 6; lvl += 1) {
+      defs += `<g id="l${lvl}">`;
+      for (let fan = 0; fan < 6; fan += 1) {
+        defs += lvl === 0 ? '<rect width="1" height="1" fill="#0F172A"/>' : `<use href="#l${lvl - 1}"/>`;
+      }
+      defs += '</g>';
+    }
+    fs.writeFileSync(path.join(dir, 'bomb-dark.svg'), svgDoc(`<defs>${defs}</defs><use href="#l5"/>`));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('expansion limit') && e.includes('bomb-dark.svg')), res.errors.join('\n'));
+  });
+
+  withFixture((tmp) => {
+    const dir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'broken-dark.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#0F172A"></svg>',
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('failed to parse XML') && e.includes('broken-dark.svg')));
+  });
+
+  withFixture((tmp) => {
+    const dir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'safe-dark.svg'),
+      svgDoc(
+        '<rect width="960" height="420" fill="#0F172A" stroke="#00335C"/>' +
+          '<rect width="960" height="420" fill="#00335C00"/>' +
+          '<rect width="960" height="420" fill="rgba(0, 51, 92, 0)"/>' +
+          '<g transform="translate(24 24) scale(0.05)"><path fill="#00335C" d="M0 0 H960 V420 H0 Z"/></g>',
+      ),
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, true, res.errors.join('\n'));
   });
 });
 

@@ -76,6 +76,7 @@
     "@types/react-dom": "^19.3.0",
     "cross-spawn": "^8.0.0",
     "playwright-core": "1.66.1",
+    "sax": "^1.5.0",
     "typescript": "^7.1.2"
   },
   "resolutions": {
@@ -88,7 +89,9 @@
     "tinypool": "^2.1.2",
     "websocket-driver": "^0.8.3",
     "**/execa/cross-spawn": "^7.1.2",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "es-toolkit": "^1.54.0",
+    "parse5": "^8.1.1"
   },
   "overrides": {
     "serialize-javascript": "^7.1.4",
@@ -104,7 +107,9 @@
     "execa": {
       "cross-spawn": "^7.1.2"
     },
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "es-toolkit": "^1.54.0",
+    "parse5": "^8.1.1"
   },
   "browserslist": {
     "production": [
