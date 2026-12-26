@@ -762,6 +762,174 @@ python3 scripts/voice_dictation_and_dub_mesh_probe.py --snapshot /run/user/$(id 
 
 ---
 
+# 4-Pillar Living Wikis and FUSE-free MCP-VFS projection
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/mcpfs-living-wiki-projection
+Markdown: https://docs.automatest.org/md/chaos/agents/mcpfs-living-wiki-projection.md
+
+# 4-Pillar Living Wikis and FUSE-free MCP-VFS projection
+
+`harness/skills/explore/scripts/mcpfs_wiki_projection.py` combines **Interpretable Context Methodology (`arXiv:2603.16021v2`)** with the clean-room filesystem invariants of **`openai/mcpfs`** (`Apache-2.0`, `main@48b359f59fb58b7d679594d42dadaa205fd2e62c`, 0 lines copied) and **`io.modelcontextprotocol/skills`** — without requiring `/dev/fuse`, root privileges, or third-party dependencies.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/mcpfs-living-wiki-architecture-dark.svg"
+    alt="ChaosBrain 4-Pillar Living Wiki and FUSE-free MCP-VFS architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/mcpfs-living-wiki-architecture-light.svg"
+    alt="ChaosBrain 4-Pillar Living Wiki and FUSE-free MCP-VFS architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Plane A: 4-Pillar Growing Living Wiki
+
+| Shelf | Responsibility | Invariant |
+| --- | --- | --- |
+| `01_business-domain/` | Domain rules, entities, compliance | Typed YAML frontmatter (`pillar`, `type`, `status`, `anchors`, `commit_sha`, `supersedes`, `valid_to`, `consumes`, `produces`, `access_tier`) |
+| `02_product/` | Capabilities, journeys, requirements | `<= 8,000` estimated tokens per hop |
+| `03_technical/` | Architecture, APIs, invariants | Verifiable verbatim quotes (`verify_note_quotes`) |
+| `04_decisions/` | ADRs and superseded tombstones | Episode ingestion emits MemPalace KG triples (`valid_to: superseded`) |
+| `_sources/`, `_claims/`, `_effects/` | Provenance and impact | `_effects/CONTEXT.md` declares `Hits`, `Does not hit`, and `universe: live \| leftover \| ghost` |
+
+Generated `_index.md` holds pointers only (zero payload) and uses **SHA-256 mtime-stable writes** so timestamps update only when canonical bytes change.
+
+## Plane B: Cross-platform FUSE-free MCP-VFS
+
+- **Bijective URI-to-path encoding**: Preserves scheme, authority, and segments with `~empty`, `~opaque`, `~suffix`, `~value`, `~server-` (for reserved roots `search`, `tools`, `resources`, `skills`), and `~sha256-<16>` truncation for overlong names.
+- **Hardened read-only surface**: Writes `0444` files via `O_NOFOLLOW` with `.xattr.json` sidecar metadata (works on Linux, macOS, and Windows without POSIX xattrs).
+- **Budgets and local search**: Enforces `262,144` nodes and `64 MiB` catalog limits; `search_projection()` queries `.search-index.json` locally with zero RPCs.
+- **Security firewalls**:
+  - `io.modelcontextprotocol/skills` enforces advertised byte-size and `sha256:{hex}` digest checks.
+  - Strict **`resources/read` ≠ skill activation** taint firewall rejects unverified skill activation from untrusted resource reads.
+  - Tool descriptions are sanitized for control chars and prompt-injection patterns.
+  - Every tool descriptor is tagged (`read-only`, `mutating-side-effect`, `mutating-destructive`, or `unclassified-assume-mutating`) with `executable_via_fs: false`.
+
+## Projected directory layout
+
+```text
+wiki/
+  _index.md                  # pointers only, SHA-256 mtime-stable
+  01_business-domain/
+  02_product/
+  03_technical/
+  04_decisions/
+  _sources/
+  _claims/
+  _effects/CONTEXT.md        # Hits | Does not hit | universe: live|leftover|ghost
+mcp-vfs/                     # 0444, O_NOFOLLOW, 64 MiB / 262,144-node cap
+  .search-index.json         # local search_projection() index (0 RPCs)
+  tools/*.json               # executable_via_fs: false + mutation tag
+  resources/~value           # bijective URI encoding (~empty/~opaque/~suffix/~server-)
+  skills/*/SKILL.md          # byte-size + sha256:{hex} verified
+  *.xattr.json               # portable sidecar metadata
+```
+
+## Related
+
+- [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
+- [CodeGraph hybrid intelligence](/chaos/agents/codegraph-hybrid-intelligence)
+- [ReadKnit knowledge hydration](/chaos/agents/readknit-knowledge-hydration)
+
+---
+
+# Motion Design Studio & YouTube Creator Stack Governance
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/motion-design-studio-and-creator-stack
+Markdown: https://docs.automatest.org/md/chaos/agents/motion-design-studio-and-creator-stack.md
+
+# Motion Design Studio & YouTube Creator Stack Governance
+
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/chaos/motion-studio-cleanroom-architecture.svg"
+    alt="Caliber v2.0 Clean-Room Motion Design Studio & YouTube Creator Stack Architecture"
+    width="840"
+    height="310"
+    style={{width: '100%', maxWidth: '840px', height: 'auto', display: 'block'}}
+  />
+</figure>
+
+## Four-Lane Clean-Room Disposition Model
+
+1. **Clean-Room Stdlib Primitives (`+0` Runtime Dependencies, `+0 B` L1 Budget):**
+   - `ChaosEngine` (`addons/design-skills/scripts/motion_studio_stack_governor.py`) audits package manifests, Three.js `r188` / React Three Fiber `#3750` disposal hygiene, SVGO zero-CLS Caliber v2.0 palettes, Lottie CWE-95 expression quarantine, and draft-only creator plans while preserving `always-loaded-budget.json == 7,086 B`.
+   - `ChaosCut` (`shared/scripts/motion_primitives_and_peak_gate.py`) implements analytical velocity-continuous damped springs, arc-length closed-polygon morph alignment, and 16-bit PCM WAV peak extraction (`-14.0 LUFS` / `-1.0 dBTP`) with full ROG GPU and Cloud-VM CPU parity.
+2. **Deterministic Visual & WebGL Frame QA (`AutomatestHQ/shaft`):**
+   - `MotionStudioVisualQaValidator` in `shaft-mcp` validates positive numeric `viewBox` zero-CLS attributes, `prefers-color-scheme` dual-theme blocks, `0%` legacy `#005596`, expression-free Lottie payloads, WebGL p95 frame-time/context caps, and audio-video sync drift (`+0` Maven dependencies).
+3. **Hard License & Copyleft Firewalls:**
+   - Rejects `remotion-dev/skills` (`NOASSERTION` `#31`), `tldraw` (non-commercial SDK), `greensock/GSAP` (Webflow Standard License), and `bbc/audiowaveform` (`GPL-3.0-only`), while confining `FFmpeg` (`shell=False` subprocess), `lovell/sharp` (build-time CLI boundary), and `Vanilagy/mediabunny` (unmodified `MPL-2.0` package boundary).
+4. **ADR-008 Draft-Only Creator Lease (`AutomatestHQ/chaos-control`):**
+   - `YouTubeStudioDraftLease` enforces `MAX_APPROVALS = 1`, `visibility_ceiling == "private_draft"`, remote CDN/telemetry blocking (`excalidraw`, `tldraw`, `raw.githack.com`), and `O_NOFOLLOW` regular-file media confinement.
+
+## Audited 21-Repository Disposition Matrix
+
+| # | Upstream Repository | Verified Pin / SHA | License | Disposition | Primary Consumer |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `01` | `remotion-dev/remotion` | `v4.0.551 @ 987c54d` | Remotion License (`<=3` free / `>=4` seat fee) | `PIN_WITH_SEAT_GATE` | `chaos-cut` renderer only |
+| `02` | `remotion-dev/skills` | `main @ 2d81424` | `NOASSERTION` (`#31`) | `FIREWALL_NOASSERTION_LICENSE` | `chaos-engine` rule check (`0` bytes copied) |
+| `03` | `excalidraw/excalidraw` + `cli` | `v0.18.1 @ c2afe49` / `1.4.0 @ a17ec1f` | `MIT` | `ADOPT_CLEANROOM_SCHEMA` | `chaos-engine`, `chaos-control` offline JSON |
+| `04` | `tldraw/tldraw` | `v5.7.0` | Non-Commercial SDK | `FIREWALL_PROPRIETARY_SDK` | Banned family-wide (`@tldraw/*`) |
+| `05` | `fontsource/fontsource` | `v5.3.0 @ 6f24eef` | `MIT` + `OFL-1.1` | `PIN_SELF_HOSTED_WOFF2` | `chaos-cut`, `shafthq.github.io` |
+| `06` | `phosphor-icons/core` | `v2.1.1 @ 0c99124` | `MIT` | `PIN_PERMISSIVE_ASSETS` | `chaos-cut`, `shafthq.github.io` |
+| `07` | `svg/svgo` | `v4.1.0 @ 5765cbe` | `MIT` | `ADOPT_GUARDED_SVGO_CONFIG` | `chaos-engine`, `shaft` SVG QA |
+| `08` | `lovell/sharp` | `v0.35.6 @ 7fc8ce0` | `Apache-2.0` + `LGPL-3.0+` | `ISOLATE_BUILD_TIME_CLI_ONLY` | Build-time CLI (`limitInputPixels`) |
+| `09` | `greensock/GSAP` | `3.15` | Webflow Standard License | `FIREWALL_PROPRIETARY_LICENSE` | Banned family-wide (`gsap`) |
+| `10` | `motiondivision/motion` | `15.0.2` | `MIT` | `ADOPT_CLEANROOM_MATH` | `chaos-cut` damped spring retargeting |
+| `11` | `veltman/flubber` | `main @ 9431ecb` | `MIT` | `ADOPT_CLEANROOM_MATH` | `chaos-cut` closed-ring morph resampler |
+| `12` | `airbnb/lottie-web` | `v5.13.0` | `MIT` (expression `eval` `#2927`, `#3196`) | `QUARANTINE_EXPRESSIONS_DISABLED` | Reject `"x":` expressions / `new Function` |
+| `13` | `mrdoob/three.js` | `r188` | `MIT` | `PIN_UNDER_THREEDLEASE` | `ThreeDLease` + pre-`r188` API block |
+| `14` | `pmndrs/drei` | `v10.7.9` | `MIT` | `PIN_OFFLINE_HELPERS_ONLY` | Block remote HDRI/font/DRACO fetches |
+| `15` | `pmndrs/react-three-fiber` | `v9.8.2` | `MIT` (`#3750` React 19) | `PIN_WITH_EXPLICIT_DISPOSAL_GATE` | `frameloop="demand"` + `.dispose()` |
+| `16` | `cloudai-x/threejs-skills` | `main @ 9dd1234` | `MIT` | `ADOPT_CLEANROOM_PBR_CHECKLIST` | `addons/design-skills` (`+0 B` L1) |
+| `17` | `katspaugh/wavesurfer.js` | `8.1.6` | `BSD-3-Clause` | `PIN_UI_PREVIEW_ONLY` | Pre-computed JSON peak arrays only |
+| `18` | `bbc/audiowaveform` | `master` | `GPL-3.0-only` | `FIREWALL_STRONG_COPYLEFT` | Replaced by stdlib 16-bit PCM WAV gate |
+| `19` | `FFmpeg/FFmpeg` | `9.1` | `LGPL-2.1+` / optional `GPL-2.0+` | `SUBPROCESS_BOUNDARY_ONLY` | `shell=False`, `-protocol_whitelist file,pipe` |
+| `20` | `Vanilagy/mediabunny` | `v1.66.8 @ b984163` | `MPL-2.0` | `UNMODIFIED_PACKAGE_BOUNDARY_ONLY` | Unmodified npm boundary only |
+| `21` | `jakeschincariol/youtube-agent-skill` | `main @ a2feb2104981` | `MIT` | `ADOPT_CLEANROOM_DRAFT_ONLY` | `YouTubeStudioDraftLease` (`MAX_APPROVALS = 1`) |
+
+## Policy invariants snapshot
+
+```json
+{
+  "l1_budget_bytes": 7086,
+  "l1_budget_delta_bytes": 0,
+  "svg_policy": {
+    "removeViewBox": false,
+    "preserve_prefers_color_scheme": true,
+    "disallow_hex": ["#005596"]
+  },
+  "lottie_allow_expressions": false,
+  "youtube_draft_lease": {
+    "adr": "ADR-008",
+    "max_approvals": 1,
+    "visibility_ceiling": "private_draft",
+    "o_nofollow_media": true
+  },
+  "audio_target": {
+    "integrated_lufs": -14.0,
+    "true_peak_dbtp": -1.0
+  }
+}
+```
+
+## Related
+
+- [Model weights and three-axis SPDX compliance](/chaos/governance/model-weights-spdx)
+- [Content studio clean-room architecture](/chaos/guides/content-studio-cleanroom-architecture)
+- [Programmatic video and keyframe engines](/chaos/guides/programmatic-video-and-keyframe-engines)
+- [Contrastive creative QC](/chaos/agents/contrastive-creative-qc)
+
+---
+
 # NVMe KV tiering, 3FSK slots and CRAQ consistency
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/nvme-kv-tiering-and-craq
@@ -1146,6 +1314,71 @@ Before opening a pull request or sealing a verification run, strip leftover debu
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Skill Forge and overlays](/chaos/agents/skill-forge-and-overlays)
 - [Well-Known Agent Skills and Lockfile v2](/shaft/agentic/well-known-skills)
+
+---
+
+# Stateless Goldfish Reviews, PoC Security Gates & Channel Reach
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/stateless-review-poc-security-and-reach
+Markdown: https://docs.automatest.org/md/chaos/agents/stateless-review-poc-security-and-reach.md
+
+# Stateless Goldfish Reviews, PoC Security Gates & Channel Reach
+
+ChaosEngine separates long-context authoring from zero-conversation verification while keeping its always-loaded L1 instruction budget frozen (`+0 B` delta).
+
+<figure style={{margin: '1.5rem 0'}}>
+  <img
+    src="/img/chaos/seg-cleanroom-architecture.svg"
+    alt="ChaosEngine Wave SEG Clean-Room Architecture: Codebase Recommender, Channel Doctor, Elephant-Goldfish Stages 5 to 9, and PoC-Verified SARIF Gate"
+    width="780"
+    height="272"
+    style={{width: '100%', maxWidth: '780px', height: 'auto', display: 'block'}}
+  />
+</figure>
+
+## Four-Pillar Clean-Room Architecture
+
+1. **Read-Only 5-Category Codebase Setup Recommender** — Inspects project manifests (`pyproject.toml`, `pom.xml`, `package.json`, CI workflows, and OpenAPI schemas) with `0` file mutations and emits the top `1–2` highest-impact recommendations across **MCP Servers**, **Skills**, **Hooks**, **Subagents**, and **Workflows**.
+2. **Declarative Channel Doctor & SSRF-Hardened Reach** — Probes external knowledge channels via fixed package verbs (`uv`, `pipx`, `go`, `brew`), strict `[command.params]` flag allowlists (`--` literal argument boundary), `--no-playlist` `30s` shared probe budgets, host-pinned short-link redirect validation, and zero host-browser cookie reads.
+3. **Elephant-Goldfish Asymmetric Review Pipeline (Stages 5–9)** — The **Elephant** drafter retains project memory and prompt-cache locality, whereas **Goldfish** reviewers run as strictly read-only, zero-conversation subagents:
+   - **Stage 5 (`Initial Zoom Out`)**: YAGNI, module reuse, and false-compromise check.
+   - **Stage 6 (`Comprehension Test`)**: Standalone document/script check with **zero `GoldfishContext`** so hidden assumptions surface immediately.
+   - **Stage 7 (`Critic Review`)**: Adversarial failure-mode and invariant check.
+   - **Stage 8 (`Intermediate Zoom Out`)**: Catches post-Critic complexity creep against Stage 5.
+   - **Stage 9 (`Implementation Readiness`)** & **`Drift Report`**: Pre-execution completeness gate and read-only `{YYYY-MM-DD}_DRIFT_REPORT.md` spec-vs-code classification (`missing`, `deliberate`, `unexplained`).
+4. **PoC-Verified SARIF 2.1.0 & Diff-Scoped Security Gate** — Enforces `<= 5` specialist skills per worker (operator overrides first, unknown skills fail-closed), `<server>_<tool>` MCP tool allowlists, `127.0.0.1` loopback-only viewer binds, and reproducible PoC evidence before promoting `high`/`critical` findings to release-blocking exit code `2`.
+
+## Cross-Repository Wave `SEG` Execution Matrix
+
+| Repository | Module / Gate | Architectural Role |
+| --- | --- | --- |
+| `AutomatestHQ/chaos-engine` | `seg_harness_governor.py` | Master 4-pillar governor (`+0 B` L1 delta): Goldfish Stages 5–9, 5-category recommender, channel doctor, and PoC SARIF gate. |
+| `AutomatestHQ/shaft` | `SegSecurityAndSpecDriftGate.java` | Zero-dependency JDK 25 diff-scoped SARIF 2.1.0 PoC verifier (`exit 0/1/2`), loopback DAST contract planner, and spec-vs-test drift classifier. |
+| `AutomatestHQ/chaos-control` | `seg_runtime_channel_and_dast_guard.py` | Offline Drive Queue Bus `MAX_APPROVALS = 1` invariant, signed DAST target scope guard, and host-pinned SSRF/cookie firewall. |
+| `AutomatestHQ/chaos-terminal` | `seg_review_and_security_hud_probe.py` | `0600` `O_NOFOLLOW` seqlock 4-color Caliber v2.0 mobile HUD projection for `phone` (`0` `SIGWINCH`, loopback viewer token redaction). |
+| `AutomatestHQ/chaos-cut` | `seg_studio_comprehension_and_reach_gate.py` | Stage-6 naive-viewer script comprehension, script-vs-timeline drift detector, and `--no-playlist` `30s` human-first subtitle media probe. |
+| `MohabMohie/chaos-hub` | `seg_swarm_and_sarif_governance.py` | Read-only Goldfish toolset guard, Elephant-vs-Goldfish prompt-cache FinOps meter, SARIF deduplicator, and AG-UI 1.0 stage telemetry. |
+
+## Clean-Room Permissive Attribution & Security Firewalls
+
+| Upstream Inspiration | License | Adopted Clean-Room Pattern | Firewalled Hazards (Never Imported) |
+| --- | --- | --- | --- |
+| `usestrix/strix` | `Apache-2.0` | `<= 5` operator-first skill cap, `<server>_<tool>` MCP filter, diff-scoped PoC SARIF `0/1/2` gate | `app.strix.ai` Stripe agent wallets, unpinned `curl \| bash`, `0.0.0.0` viewer bind, unscoped DAST |
+| `anthropics/claude-plugins-official` (`plugins/claude-code-setup/`) | `Apache-2.0` | Read-only 5-category codebase signal recommender (`0` mutations, top `1–2` picks) | Sibling proprietary `plugins/claude-security`, unpinned `@latest` MCP installs, wildcard `Bash(*)` |
+| `Panniantong/Agent-Reach` & `jgalea/agent-reach` | `MIT` | TOML `[command.params]` flag allowlists, `doctor --json` probes, `b23.tv` host-pinned SSRF block, `404` vs `PLATFORM_BLOCKED` | PyPI `agent-reach` name collision, `agentreach.cfd` / `agentreach.net`, metered `agent-reach.ai/mcp/`, `browser-cookie3` |
+| `google/elephant-goldfish-model` | `Apache-2.0` | Stateful Elephant vs zero-conversation Goldfish Stages 5–9, workspace-bounded `GoldfishContext`, read-only Drift Report | Mutating reviewer tools and unscoped external link fetching |
+
+## Verify the docs contract
+
+```bash
+node --test tests/seg-cleanroom-architecture-docs.test.mjs
+```
+
+## Related
+
+- [Agentic harness security architecture](/chaos/guides/agentic-harness-security-architecture)
+- [Docs discovery, ephemeral auth, and triage](/chaos/guides/docs-discovery-ephemeral-auth-and-triage)
+- [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
 
 ---
 
