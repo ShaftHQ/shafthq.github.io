@@ -159,6 +159,36 @@ async function createConfigAsync() {
       {
         tagName: 'link',
         attributes: {
+          rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberDisplay-SemiBold.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberText-Medium.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberText-Regular.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
           rel: 'alternate',
           type: 'text/plain',
           href: 'https://docs.automatest.org/llms.txt',
