@@ -40,7 +40,7 @@ const CANONICAL_NAMES = [
 const BANNED_CAMEL = ['ChaosEngine', 'ChaosCut', 'ChaosControl', 'ChaosTerminal', 'ChaosHub', 'ShaftEngine', 'OneMoreGame'];
 
 test('AUP dual-theme SVGs honor Caliber v2.0 budget, zero-CLS, XML/safety, and text width bounds', () => {
-  const pxPerChar = { h1: 8.6, h2: 6.9, tx: 5.9, pt: 6.0 };
+  const pxPerChar = { h1: 8.8, h2: 7.2, tx: 5.9, pt: 6.8 };
   for (const svgPath of SVGS) {
     const buf = fs.readFileSync(svgPath);
     const raw = buf.toString('utf8');
@@ -61,9 +61,18 @@ test('AUP dual-theme SVGs honor Caliber v2.0 budget, zero-CLS, XML/safety, and t
     const parser = sax.parser(true);
     let xmlError = null;
     const textNodes = [];
+    const pillRects = [];
     let current = null;
     parser.onerror = (err) => { xmlError = err; };
     parser.onopentag = (node) => {
+      if (node.name === 'rect' && String(node.attributes.class || '') === 'pl') {
+        pillRects.push({
+          x: Number(node.attributes.x || 0),
+          y: Number(node.attributes.y || 0),
+          w: Number(node.attributes.width || 0),
+          h: Number(node.attributes.height || 0),
+        });
+      }
       if (node.name === 'text') {
         current = {
           cls: String(node.attributes.class || ''),
@@ -83,11 +92,14 @@ test('AUP dual-theme SVGs honor Caliber v2.0 budget, zero-CLS, XML/safety, and t
     parser.write(raw).close();
     assert.equal(xmlError, null, `Malformed SVG XML in ${path.basename(svgPath)}: ${xmlError?.message}`);
     assert.ok(textNodes.length > 0, `Expected <text> nodes in ${path.basename(svgPath)}`);
+    assert.ok(!/font:700/.test(raw), `${path.basename(svgPath)} must match shipped Caliber Duo weights (<=600 Display, <=500 Text)`);
     for (const node of textNodes) {
       const rate = pxPerChar[node.cls];
       assert.ok(rate, `Unexpected <text> class "${node.cls}" in ${path.basename(svgPath)}`);
       if (node.cls === 'pt') {
-        assert.ok(node.text.length * rate <= 148, `Pill overflow: "${node.text}"`);
+        const pill = pillRects.find((r) => node.x >= r.x && node.x <= r.x + r.w && node.y >= r.y && node.y <= r.y + r.h + 4);
+        assert.ok(pill, `No enclosing <rect class="pl"> found for pill text "${node.text}"`);
+        assert.ok(node.text.length * rate <= pill.w - 8, `Pill overflow (${pill.w}px): "${node.text}"`);
         continue;
       }
       const rightBound =
@@ -110,12 +122,20 @@ test('AUP MDX enforces Title Case, dual-theme imgs, Wave AUP ledger, firewalls, 
   const sidebar = fs.readFileSync(path.join(ROOT, 'sidebarsChaos.js'), 'utf8');
   const llms = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');
 
-  assert.match(mdx, /^---\n[\s\S]*id: mobile-mic-audio-postprod-pipeline[\s\S]*title: Mobile-Mic Studio Audio Post-Production Pipeline[\s\S]*---/);
+  const fm = mdx.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  assert.match(fm, /^id:\s*mobile-mic-audio-postprod-pipeline$/m);
+  assert.match(fm, /^title:\s*Mobile-Mic Studio Audio Post-Production Pipeline$/m);
   assert.ok(mdx.includes('/img/chaos/auphonic-cleanroom-audio-pipeline-dark.svg'));
   assert.ok(mdx.includes('/img/chaos/auphonic-cleanroom-audio-pipeline-light.svg'));
   assert.match(mdx, /className="caliber-only-dark"/);
   assert.match(mdx, /className="caliber-only-light"/);
-  assert.doesNotMatch(mdx, /className="caliber-only-(?:dark|light)"[^>]*display\s*:/);
+  assert.match(mdx, /\*\*tracked\*\*/i);
+  const imgTags = mdx.match(/<img\b[^>]*>/g) ?? [];
+  assert.equal(imgTags.length, 2, 'Expected 2 dual-theme <img> tags');
+  for (const tag of imgTags) {
+    assert.match(tag, /className="caliber-only-(?:dark|light)"/);
+    assert.doesNotMatch(tag, /display\s*:/i, `Inline display override found in ${tag}`);
+  }
   assert.match(mdx, /width="820"/);
   assert.match(mdx, /height="280"/);
 

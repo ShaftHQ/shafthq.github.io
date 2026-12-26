@@ -5,17 +5,17 @@
     .bg{fill:#0F172A;stroke:#526378;stroke-width:1.5}
     .card{fill:#162033;stroke:#526378;stroke-width:1.25}
     .acc{fill:none;stroke:#C4162A;stroke-width:2}
-    .h1{font:700 14.5px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
-    .h2{font:700 11px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
+    .h1{font:600 14.5px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
+    .h2{font:600 11px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
     .tx{font:500 10px 'Caliber Text',system-ui,sans-serif;fill:#CBD5E1}
     .pl{fill:#C4162A}
-    .pt{font:700 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
+    .pt{font:500 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
     @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
   </style>
   <rect class="bg" x="4" y="4" width="812" height="272" rx="14"/>
   <text class="h1" x="24" y="34">Mobile-Mic Audio Post-Production · Formula v9.3 Clean-Room</text>
   <rect class="pl" x="636" y="18" width="160" height="22" rx="6"/>
-  <text class="pt" x="716" y="33" text-anchor="middle">0 CLOUD UPLOAD / MIT</text>
+  <text class="pt" x="716" y="33" text-anchor="middle">0 CLOUD / PERMISSIVE</text>
   <rect class="card" x="24" y="58" width="178" height="118" rx="10"/>
   <text class="h2" x="36" y="80">1. Raw Linear Capture</text>
   <text class="tx" x="36" y="100">Chaos Terminal + Control</text>
@@ -33,7 +33,7 @@
   <text class="tx" x="436" y="100">230 Hz De-Boom Tilt</text>
   <text class="tx" x="436" y="118">Pharyngeal Timbre Guard</text>
   <text class="tx" x="436" y="136">Voiced-Only 20 kHz Air</text>
-  <text class="tx" x="436" y="154">0.0 dB Unvoiced Hiss</text>
+  <text class="tx" x="436" y="154">&lt;= +0.5 dB Hiss Floor</text>
   <rect class="card" x="626" y="58" width="170" height="118" rx="10"/>
   <text class="h2" x="638" y="80">4. Master &amp; Cut EDL</text>
   <text class="tx" x="638" y="100">Dialogue-LRA + ACX</text>

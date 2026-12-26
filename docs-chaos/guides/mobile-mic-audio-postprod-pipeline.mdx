@@ -8,6 +8,8 @@ keywords: [Auphonic clean-room, mobile mic, Voice AutoEQ, Bandwidth Extension, D
 
 # Mobile-Mic Studio Audio Post-Production Pipeline
 
+> **Status:** Wave `AUP` runtime contracts described on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1326`](https://github.com/AutomatestHQ/chaos-engine/issues/1326) and [`AutomatestHQ/chaos-cut#75`](https://github.com/AutomatestHQ/chaos-cut/issues/75).
+
 Wave `AUP` documents the clean-room, zero-cloud audio post-production architecture (`0` copied upstream source lines) for turning raw smartphone or lavalier speech into broadcast-ready tracks across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **Chaos Terminal**, **Chaos Hub**, **SHAFT Engine**, **Automatest**, and **One More Game**.
 
 <figure className="caliber-lockup-frame">
@@ -29,11 +31,11 @@ Wave `AUP` documents the clean-room, zero-cloud audio post-production architectu
   />
 </figure>
 
-## Architectural Stages
+## Planned Architectural Stages
 
-1. **Raw Linear Capture (`Chaos Terminal` & `Chaos Control`)**: Negotiates Android `UNPROCESSED` / `VOICE_RECOGNITION` sources so handset AGC and hard noise gates never pump room tone prior to noise-print and STFT dereverb estimation.
+1. **Raw Linear Capture (`Chaos Terminal` & `Chaos Control`)**: Targets Android `UNPROCESSED` / `VOICE_RECOGNITION` sources so handset AGC and hard noise gates never pump room tone prior to noise-print and STFT dereverb estimation.
 2. **3-Class Keep-Music Routing & Session Bleed Cancellation (`Chaos Cut`)**: Separates `speech`, `speech_over_music`, `music`, and `noise_or_breath` windows so `DeepFilterNet3` (`0.5.6 -D --pf -a 24`) cleans presenter speech while preserving retro gameplay BGM, jingles, and earshot SFX, paired with multitrack Sync Tracks offset/PPM drift alignment.
-3. **Mobile-Mic Voice AutoEQ & Voiced-Only Bandwidth Extension**: Balances spectral tilt, protects Arabic pharyngeals (`950–1850 Hz`), attenuates plosives, and synthesizes upper-band harmonic air up to `20 kHz` strictly on voiced speech frames (`<= +0.5 dB` unvoiced noise-floor invariance).
+3. **Mobile-Mic Voice AutoEQ & Voiced-Only Bandwidth Extension**: Balances spectral tilt, protects Arabic pharyngeals (`950–1850 Hz`), attenuates plosives, and synthesizes upper-band harmonic air up to `20 kHz` strictly on voiced speech frames (`<= +0.5 dB` unvoiced noise-floor invariance; `0.0 dB` boost target on unvoiced hiss).
 4. **Dialogue-Gated LRA, Live-IDE Cut Guard & Formula v9.3 Linear Master (`Automatest`, `One More Game` & `SHAFT Engine`)**: Computes separate dialogue vs. music loudness (`-16.0 LUFS` vocal stem, `-25.0 LUFS` vocal pocket, `192 kHz` `alimiter level=0` to `-14.0 +/- 0.3 LUFS` and `TP <= -1.5 dBTP`), exports `CMX3600` `.edl` timelines, and converts destructive filler/cough cuts to `set_cuts_to_silence` during live IDE typing windows.
 
 ## Wave AUP Cross-Repository Contract Matrix

@@ -4,12 +4,12 @@
   <style>
     .bg{fill:#FFFFFF;stroke:#CBD5E1;stroke-width:1.5}
     .card{fill:#F8FAFC;stroke:#526378;stroke-width:1.25}
-    .hi{font:700 12.5px 'Caliber Display',system-ui,sans-serif;fill:#0F172A}
-    .h1{font:700 14px 'Caliber Display',system-ui,sans-serif;fill:#0F172A}
+    .hi{font:600 12.5px 'Caliber Display',system-ui,sans-serif;fill:#0F172A}
+    .h1{font:600 14px 'Caliber Display',system-ui,sans-serif;fill:#0F172A}
     .tx{font:500 10.5px 'Caliber Text',system-ui,sans-serif;fill:#526378}
-    .lbl{font:700 9.5px 'Caliber Text',system-ui,sans-serif;fill:#526378}
+    .lbl{font:500 9.5px 'Caliber Text',system-ui,sans-serif;fill:#526378}
     .pl{fill:#C4162A}
-    .pt{font:700 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
+    .pt{font:500 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
     .arr{stroke:#526378;stroke-width:1.75;fill:none}
     .gate{stroke:#C4162A;stroke-width:1.75;fill:none;stroke-dasharray:5 3}
     @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -18,7 +18,7 @@
   <text x="28" y="32" class="h1">OmniVoice Persona &amp; Smart Fit Dubbing Architecture</text>
   <text x="28" y="50" class="lbl">LOCAL-FIRST 646-LANGUAGE STACK · CALIBER V2.0 · LICENSE FIREWALL</text>
   <rect class="pl" x="636" y="18" width="156" height="22" rx="6"/>
-  <text x="714" y="33" text-anchor="middle" class="pt">0 COPIED LINES / LOCAL</text>
+  <text x="714" y="33" text-anchor="middle" class="pt">0 COPIED / LOCAL</text>
   <rect class="card" x="28" y="72" width="228" height="126" rx="10"/>
   <text x="44" y="96" class="lbl">1 · PERSONA &amp; CONSENT</text>
   <text x="44" y="118" class="hi">Chaos Engine &amp; Chaos Hub</text>
@@ -41,8 +41,8 @@
   <polygon points="296,135 288,130 288,140" fill="#526378"/>
   <polygon points="564,135 556,130 556,140" fill="#526378"/>
   <rect class="card" x="28" y="216" width="764" height="44" rx="8"/>
-  <path class="gate" d="M28 216H792"/>
+  <path class="gate" d="M36 216H784"/>
   <rect class="pl" x="42" y="227" width="74" height="22" rx="4"/>
   <text x="79" y="242" text-anchor="middle" class="pt">FIREWALL</text>
-  <text x="130" y="242" class="tx">AGPL-3.0 blocked · CC-BY-NC blocked on commercial courses · Higgs Audio 2 / Llama 3 cap: 100,000 MAU</text>
+  <text x="130" y="242" class="tx">AGPL-3.0 blocked · CC-BY-NC blocked on commercial courses · Higgs Audio 2 / Llama 3 cap: 100,000 AAU</text>
 </svg>
