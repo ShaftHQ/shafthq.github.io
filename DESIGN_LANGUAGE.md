@@ -2,40 +2,34 @@
 
 This file is the canonical reference for visual styling changes in the Docusaurus site.
 
-## Approved palette (site-wide)
+## Approved palette (site-wide — Caliber Design System v2.0 Obsidian-First)
 
-Live product theming runs on `--b-*` tokens defined in `src/css/tokens.css` (bridged to `--ifm-*` inside `@layer infima-bridge`), paired with `--site-*` bridge tokens verified by `tests/design-contrast.test.js`:
+Live product theming runs on `--b-*` tokens defined in `src/css/tokens.css`, paired with `--site-*` bridge tokens in `src/css/custom.css` and verified by `tests/design-contrast.test.js`:
 
-- **Quantum Mandate (`html.plugin-id-chaos` / `[data-product='chaos']`, portal root):** `--b-void` (`#F2F7FF` light / `#06080D` dark), `--b-surf` (`#FFFFFF` / `#10141C`), `--b-fg` (`#10141C` / `#F2F7FF`), `--b-muted` (`#3A4556` / `#B8C7DC`), `--b-accent` (`#C8192E` / `#FF5C6C`), `--b-on-accent` (`#FFFFFF` / `#06080D`), `--b-ion` (`#2F7DFF`), `--b-telem` (`#0B6BCB` / `#61D4FF`), `--b-seal` (`#FF3B4D`), `--b-pass` (`#14804A` / `#22C55E`), `--b-line`.
-- **Atlantic Evidence (`html.plugin-id-shaft` / `[data-product='shaft']`):** `--b-void` (`#F5FDFF` light / `#07111F` dark), `--b-surf` (`#FFFFFF` / `#102A31`), `--b-fg` (`#102A31` / `#F5FDFF`), `--b-muted` (`#2C4C55` / `#B9DCE5`), `--b-accent` (`#005EA8` / `#4CC2FF`), `--b-on-accent` (`#FFFFFF` / `#07111F`), `--b-ion` / `--b-telem` (`#005EA8` light / `#4CC2FF` dark), `--b-seal` (`#4CC2FF`), `--b-pass` (`#14804A` / `#22C55E`), `--b-line`.
+- **Chaos* (`html.plugin-id-chaos` / `[data-product='chaos']`, portal root):** `--b-void` (`#FFF` light / `#0F172A` dark), `--b-surf` (`#FFF` / `#1E293B`), `--b-fg` (`#0F172A` / `#FFF`), `--b-muted` (`#526378` / `#CBD5E1`), `--b-accent` (`#C4162A` / `#FFF`), `--b-on-accent` (`#FFF` / `#0F172A`), `--b-ion` (`#526378`), `--b-telem` (`#334155` / `#CBD5E1`), `--b-seal` (`#C4162A`), `--b-pass` (`#14804A` / `#22C55E`), `--b-line` (`#0F172A24` / `#CBD5E133`). Zero `#005596` Krypton Sapphire in Chaos* surfaces.
+- **SHAFT Engine (`html.plugin-id-shaft` / `[data-product='shaft']`):** `--b-void` (`#FFF` light / `#0F172A` dark), `--b-surf` (`#FFF` / `#1E293B`), `--b-fg` (`#0F172A` / `#FFF`), `--b-muted` (`#334155` / `#CBD5E1`), `--b-accent` (`#005596` / `#FFF`), `--b-on-accent` (`#FFF` / `#0F172A`), `--b-ion` (`#005596`), `--b-telem` (`#00335C` / `#CBD5E1`), `--b-seal` (`#005596`), `--b-pass` (`#14804A` / `#22C55E`), `--b-line` (`#0F172A24` / `#CBD5E133`). Zero `#C4162A` / `#526378` in SHAFT surfaces.
 
-The legacy `--site-*` palette below remains documented as the contrast-audit baseline for landing and shared chrome:
+The `--site-*` bridge palette below matches `src/css/custom.css` and is audited by `tests/design-contrast.test.js`:
 
 ### Light theme
-- Primary: `#005ea8` (`--site-color-primary`; legacy RGB bridge `--site-color-primary-rgb` remains `0, 110, 192`)
-- Deep: `#102a31` (`--site-color-deep`)
-- Deep-alt: `#181f2a` (`--site-color-deep-alt`)
-- Deep RGB: `16, 42, 49` (`--site-color-deep-rgb`)
-- Deep-alt RGB: `24, 31, 42` (`--site-color-deep-alt-rgb`)
-- Muted: `#c8d6e7` (`--site-color-muted`)
-- Muted RGB: `200, 214, 231` (`--site-color-muted-rgb`)
-- On-dark: `#ffffff` (`--site-color-on-dark`)
+- Primary: `#005596` (`--site-color-primary`, RGB `0, 85, 150`)
+- Deep: `#0F172A` (`--site-color-deep`, RGB `15, 23, 42`)
+- Deep-alt: `#162033` (`--site-color-deep-alt`, RGB `22, 32, 51`)
+- Muted: `#CBD5E1` (`--site-color-muted`, RGB `203, 213, 225`)
+- On-dark: `#FFFFFF` (`--site-color-on-dark`, RGB `255, 255, 255`)
 
 ### Dark theme
-- Primary: `#4cc2ff` (`--site-color-primary`)
-- Primary RGB: `76, 194, 255` (`--site-color-primary-rgb`)
-- Deep: `#07111f` (`--site-color-deep`)
-- Deep-alt: `#102a31` (`--site-color-deep-alt`)
-- Deep RGB: `7, 17, 31` (`--site-color-deep-rgb`)
-- Deep-alt RGB: `16, 42, 49` (`--site-color-deep-alt-rgb`)
-- Muted: `#dff5f4` (`--site-color-muted`)
-- Muted RGB: `223, 245, 244` (`--site-color-muted-rgb`)
-- On-dark: `#f5fdff` (`--site-color-on-dark`)
+- Primary: `#FFFFFF` (`--site-color-primary`, RGB `255, 255, 255`)
+- Deep: `#0F172A` (`--site-color-deep`, RGB `15, 23, 42`)
+- Deep-alt: `#162033` (`--site-color-deep-alt`, RGB `22, 32, 51`)
+- Muted: `#CBD5E1` (`--site-color-muted`, RGB `203, 213, 225`)
+- On-dark: `#FFFFFF` (`--site-color-on-dark`, RGB `255, 255, 255`)
 
-### Landing action tokens (#1128)
+### Landing action tokens
 
-- Hero action: `#4cc2ff` (`--site-hero-primary`) with `#07111f` text (`--site-hero-on-primary`) in both themes. Light primary `#006ec0` measures 2.86:1 against the deep hero surface (below the 3:1 UI minimum); `#4cc2ff` measures 7.49:1 and its text 9.44:1.
-- Pass tick: `--site-color-pass` with `--site-on-pass` (`#ffffff` light, `#07111f` dark).
+- Hero action: `#005596` (`--site-hero-primary`) with `#FFFFFF` text (`--site-hero-on-primary`) in light mode; `#FFFFFF` with `#0F172A` text in dark mode (Chaos* uses `#C4162A` / `#FFFFFF` in light mode).
+- Pass tick: `--site-color-pass` (`#14804A` light / `#22C55E` dark) with `--site-on-pass` (`#FFFFFF` light / `#0F172A` dark).
+- `#00335C` Deep Navy is reserved for light-mode structural steel and circular social avatar discs only — never full dark-mode background slabs.
 
 ### Semantic status colors
 

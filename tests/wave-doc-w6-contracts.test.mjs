@@ -83,10 +83,25 @@ const SHIPPED_SVGS = [
     height: '420',
     hostDoc: 'docs-chaos/guides/docs-discovery-ephemeral-auth-and-triage.mdx',
   },
+  {
+    rel: 'static/img/chaos/chq-single-store-pg16-light.svg',
+    url: '/img/chaos/chq-single-store-pg16-light.svg',
+    width: '960',
+    height: '420',
+    hostDoc: 'docs-chaos/guides/pg16-agui-a2a-queues-diskann.mdx',
+  },
+  {
+    rel: 'static/img/chaos/chq-single-store-pg16-dark.svg',
+    url: '/img/chaos/chq-single-store-pg16-dark.svg',
+    width: '960',
+    height: '420',
+    hostDoc: 'docs-chaos/guides/pg16-agui-a2a-queues-diskann.mdx',
+  },
 ];
 
 const SHIPPED_GUIDES = [
   'guides/postgres-durable-agent-workflows',
+  'guides/pg16-agui-a2a-queues-diskann',
   'guides/event-sourced-agents-and-stuck-detection',
   'guides/multi-agent-state-lineage',
   'guides/agent-memory-and-prompt-compilation',
@@ -262,7 +277,7 @@ test('static/_headers emits Link, X-Llms-Txt, and Vary: Accept alongside securit
 });
 
 test('Wave DOC-W6 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe constructs, and are embedded', () => {
-  const retiredRe = /#06080d|#10141c|#ff3b4d|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
+  const retiredRe = /#(?:06080d|10141c|161c28|f2f7ff|ff3b4d|2f7dff|61d4ff|1b5fd6|0a6fbf|0060a8|006ec0|0162ab|00e5ff|474747|484848|083344|06b6d4|0b1220|07111f|102a31|00263f|af0505|ffb547|ffc46b|7fd8c4|4cc2ff|8cc8ff|7cc4fa|f5fdff|dff5f4|0ea5e9|14b8a6)(?:[0-9a-f]{2})?(?![0-9a-f])|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
   const unsafeRe = /<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text\/html|https?:\/\/(?!www\.w3\.org\/2000\/svg(?:["'\s]|$))/i;
 
   for (const item of SHIPPED_SVGS) {
@@ -270,6 +285,9 @@ test('Wave DOC-W6 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe
     assert.match(svg, new RegExp(`width="${item.width}"`), `${item.rel} missing width="${item.width}"`);
     assert.match(svg, new RegExp(`height="${item.height}"`), `${item.rel} missing height="${item.height}"`);
     assert.match(svg, new RegExp(`viewBox="0 0 ${item.width} ${item.height}"`), `${item.rel} missing viewBox`);
+    assert.match(svg, /data-geometry="caliber-v1"/, `${item.rel} missing data-geometry="caliber-v1"`);
+    assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, `${item.rel} missing prefers-reduced-motion rule`);
+    assert.ok(!/#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
     assert.doesNotMatch(svg, unsafeRe, `${item.rel} contains unsafe or external SVG construct`);
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
 
@@ -278,10 +296,12 @@ test('Wave DOC-W6 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe
   }
 });
 
-test('Wave DOC-W6 guides are wired in sidebarsChaos.js with zero MDX bare-brace leaks', () => {
+test('Wave DOC-W6 guides are wired in sidebarsChaos.js and build-dual-llms-txt.mjs with zero MDX bare-brace or /docs/ leaks', () => {
   const sidebars = fs.readFileSync(path.join(ROOT, 'sidebarsChaos.js'), 'utf8');
+  const llmsScript = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');
   for (const id of SHIPPED_GUIDES) {
     assert.ok(sidebars.includes(`'${id}'`), `sidebarsChaos.js missing '${id}'`);
+    assert.ok(llmsScript.includes(`'/chaos/${id}'`), `build-dual-llms-txt.mjs missing '/chaos/${id}'`);
     const mdxPath = path.join(ROOT, 'docs-chaos', `${id}.mdx`);
     const prose = stripCodeFences(fs.readFileSync(mdxPath, 'utf8'));
     const cleaned = prose
@@ -289,5 +309,6 @@ test('Wave DOC-W6 guides are wired in sidebarsChaos.js with zero MDX bare-brace 
       .replace(/\b(?:width|height)=\{\d+\}/g, '')
       .replace(/\bstyle=\{\{[^}]+\}\}/g, '');
     assert.equal(cleaned.includes('{') || cleaned.includes('}'), false, `${id}.mdx has bare unescaped brace in prose`);
+    assert.doesNotMatch(prose, /\]\(\/docs\/(?!maintainers)/, `${id}.mdx uses stale /docs/ prefix instead of /shaft/`);
   }
 });

@@ -34,6 +34,7 @@ const CALIBER_BANNED_HEX_RE = /#(?:06080D|10141C|161C28|F2F7FF|FF3B4D|2F7DFF|61D
 const THIRD_PARTY_IMG_DIRS = new Set(['community', 'supporters', 'mcp-clients']);
 const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/;
 // psm-shaft-* is a documented cross-product ChaosEngine+SHAFT diagram (tests/wave-doc-w2-contracts.test.mjs).
+// static/img/diagrams/chaos-ecosystem-* are likewise cross-product Automatest+SHAFT+Chaos diagrams and sit outside CHAOS_ONLY_SVG_RE intentionally.
 const CHAOS_ONLY_SVG_RE = /^static\/img\/(?:chaos\/(?!psm-shaft-)|brand\/chaos|animations\/chaos|walkthroughs\/chaos).*\.svg$/;
 const SVG_XSS_RE = /<(?:script|foreignObject|iframe|embed|object)\b|\bon[a-z]+\s*=|javascript\s*:|&#(?:x6a|106|x4a|74);|data\s*:\s*(?:text\/html|image\/svg\+xml)|(?:href|xlink:href)\s*=\s*["']\s*https?:\/\//i;
 const PINNED_SOCIAL_CARDS = [
@@ -49,8 +50,9 @@ function scanCaliberColors(rootDir, errors) {
     path.join(rootDir, 'src', 'theme'),
     path.join(rootDir, 'static', 'img'),
   ];
+  const realRoot = fs.realpathSync(rootDir);
   for (const file of dirs.flatMap((dir) => walkFiles(dir, [], rootDir, errors))) {
-    const rel = path.relative(rootDir, file).split(path.sep).join('/');
+    const rel = path.relative(realRoot, file).split(path.sep).join('/');
     const parts = rel.split('/');
     if (parts[0] === 'static' && parts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(parts[2])) continue;
     if (!/\.(?:css|js|jsx|ts|tsx|svg)$/i.test(file)) continue;
@@ -69,7 +71,6 @@ function scanCaliberColors(rootDir, errors) {
       errors.push(`Caliber v2.0 product-partition violation: Chaos* token in SHAFT SVG ${rel}`);
     }
   }
-  const realRoot = fs.realpathSync(rootDir);
   for (const rel of ['src/data/properties-catalog.json']) {
     const candidate = path.join(rootDir, rel);
     if (!fs.existsSync(candidate)) {
@@ -209,8 +210,9 @@ function validateEntry(label, entry, staticDir, errors) {
   if (!entry.recommended_plate || !entry.min_clear_space) {
     errors.push(`${label}: missing recommended_plate or min_clear_space`);
   }
-  const filePath = path.resolve(staticDir, rel);
-  if (!filePath.startsWith(staticDir + path.sep)) {
+  const resolvedStaticDir = path.resolve(staticDir);
+  const filePath = path.resolve(resolvedStaticDir, rel);
+  if (!filePath.startsWith(resolvedStaticDir + path.sep)) {
     errors.push(`${label}: relative_path escapes static/: ${rel}`);
     return;
   }
@@ -393,30 +395,82 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     path.join(rootDir, 'static', 'img', 'animations'),
     path.join(rootDir, 'static', 'img', 'walkthroughs'),
   ];
+  const realRoot = fs.realpathSync(rootDir);
   const configPath = path.join(rootDir, 'docusaurus.config.js');
   const filesToScan = scanTargets.flatMap((dir) => walkFiles(dir, [], rootDir, errors));
-  if (fs.existsSync(configPath)) filesToScan.push(configPath);
+  if (fs.existsSync(configPath)) {
+    const realCfg = fs.realpathSync(configPath);
+    if (!realCfg.startsWith(realRoot + path.sep)) {
+      errors.push('Symlink escapes repository root: docusaurus.config.js');
+    } else if (fs.statSync(realCfg).isFile()) {
+      filesToScan.push(realCfg);
+    }
+  }
 
   for (const file of filesToScan) {
     if (!/\.(?:js|jsx|ts|tsx|md|mdx|json|svg)$/i.test(file)) continue;
     const content = fs.readFileSync(file, 'utf8');
     if (SIMPLE_ICONS_CDN_RE.test(content)) {
-      errors.push(`External Simple Icons URL found in ${path.relative(rootDir, file)}`);
+      errors.push(`External Simple Icons URL found in ${path.relative(realRoot, file)}`);
     }
   }
 
   scanCaliberColors(rootDir, errors);
 
-  for (const [rel, expectedSha] of PINNED_SOCIAL_CARDS) {
-    const cardPath = path.join(rootDir, rel);
-    if (!fs.existsSync(cardPath)) {
-      errors.push(`Missing ${rel}`);
-      continue;
+  const realStaticForSocial = fs.existsSync(staticDir) ? fs.realpathSync(staticDir) : path.join(realRoot, 'static');
+  const readConfinedFile = (candidate, rel, baseReal) => {
+    let realP;
+    let stat;
+    try {
+      realP = fs.realpathSync(candidate);
+      if (!realP.startsWith(baseReal + path.sep)) {
+        errors.push(`Symlink escapes static/: ${rel}`);
+        return null;
+      }
+      stat = fs.statSync(realP);
+    } catch (err) {
+      errors.push(`Missing or unresolvable ${rel}: ${err.message}`);
+      return null;
     }
-    const raw = fs.readFileSync(cardPath);
+    if (!stat.isFile()) {
+      errors.push(`Expected regular file: ${rel}`);
+      return null;
+    }
+    return fs.readFileSync(realP);
+  };
+
+  for (const [rel, expectedSha] of PINNED_SOCIAL_CARDS) {
+    const raw = readConfinedFile(path.join(rootDir, rel), rel, realStaticForSocial);
+    if (!raw) continue;
     const sha = crypto.createHash('sha256').update(raw).digest('hex');
     if (sha !== expectedSha) {
       errors.push(`Caliber v2.0 social-card mismatch for ${rel} (got ${sha})`);
+    }
+  }
+
+  const socialDir = path.join(rootDir, 'static', 'img', 'social');
+  let socialDirOk = false;
+  try {
+    const realSocial = fs.realpathSync(socialDir);
+    if (!realSocial.startsWith(realStaticForSocial + path.sep)) {
+      errors.push('Symlink escapes static/: static/img/social');
+    } else if (!fs.statSync(realSocial).isDirectory()) {
+      errors.push('Expected directory: static/img/social');
+    } else {
+      socialDirOk = true;
+    }
+  } catch (err) {
+    errors.push(`Missing or unresolvable static/img/social: ${err.message}`);
+  }
+  if (socialDirOk) {
+    const chaosBuf = readConfinedFile(path.join(socialDir, 'chaos-og-1200x630.png'), 'static/img/social/chaos-og-1200x630.png', realStaticForSocial);
+    const chaosTermBuf = readConfinedFile(path.join(socialDir, 'chaosterminal-og-1200x630.png'), 'static/img/social/chaosterminal-og-1200x630.png', realStaticForSocial);
+    if (chaosBuf && chaosTermBuf) {
+      const chaosSha = crypto.createHash('sha256').update(chaosBuf).digest('hex');
+      const chaosTermSha = crypto.createHash('sha256').update(chaosTermBuf).digest('hex');
+      if (chaosSha === chaosTermSha) {
+        errors.push('static/img/social/chaosterminal-og-1200x630.png must be distinct from chaos-og-1200x630.png');
+      }
     }
   }
 

@@ -1,0 +1,59 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="cct-title-light cct-desc-light">
+  <title id="cct-title-light">Clean-Room Content and Deterministic Frame Pipeline Architecture (Light)</title>
+  <desc id="cct-desc-light">Four-stage clean-room pipeline across ChaosEngine CE-SC13 firewall, ChaosControl child confinement, ChaosCut phrase-boundary and rational-FPS studio gates, and SHAFT 3-layer deterministic frame capture.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .bg { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; }
+    .card { fill: #FFFFFF; stroke: #526378; stroke-width: 1.5; }
+    .warn { stroke: #C4162A; }
+    .h { fill: #00335C; font: 700 13px system-ui, -apple-system, sans-serif; }
+    .b { fill: #334155; font: 400 10.5px ui-monospace, SFMono-Regular, monospace; }
+    .tag { fill: #C4162A; font: 700 10px ui-monospace, SFMono-Regular, monospace; }
+    .arrow { stroke: #526378; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" x="1" y="1" width="958" height="278" rx="14"/>
+  <rect class="card warn" x="24" y="34" width="210" height="212" rx="12"/>
+  <text class="tag" x="38" y="60">1. CHAOS-ENGINE (SC13)</text>
+  <text class="h" x="38" y="84">Supply-Chain Firewall</text>
+  <text class="b" x="38" y="112">- Block AGPL / NOASSERTION</text>
+  <text class="b" x="38" y="134">- Block paywall UA spoof</text>
+  <text class="b" x="38" y="156">- Block sibling cred read</text>
+  <text class="b" x="38" y="178">- Ban live render CDNs</text>
+  <text class="tag" x="38" y="222">+0 B L1 budget delta</text>
+
+  <line class="arrow" x1="234" y1="140" x2="252" y2="140"/>
+  <polygon points="258,140 250,135 250,145" fill="#526378"/>
+
+  <rect class="card" x="258" y="34" width="210" height="212" rx="12"/>
+  <text class="tag" x="272" y="60">2. CHAOS-CONTROL</text>
+  <text class="h" x="272" y="84">Child Worker Isolation</text>
+  <text class="b" x="272" y="112">- Mask ~/.codex ~/.claude</text>
+  <text class="b" x="272" y="134">- Scrub CLI telemetry</text>
+  <text class="b" x="272" y="156">- 127.0.0.1 Host + token</text>
+  <text class="b" x="272" y="178">- Reject cookie mutation</text>
+  <text class="tag" x="272" y="222">MAX_APPROVALS = 1</text>
+
+  <line class="arrow" x1="468" y1="140" x2="486" y2="140"/>
+  <polygon points="492,140 484,135 484,145" fill="#526378"/>
+
+  <rect class="card" x="492" y="34" width="210" height="212" rx="12"/>
+  <text class="tag" x="506" y="60">3. CHAOS-CUT</text>
+  <text class="h" x="506" y="84">Phrase &amp; Rational Studio</text>
+  <text class="b" x="506" y="112">- Breath-boundary EDL</text>
+  <text class="b" x="506" y="134">- Peak-limited -14 LUFS</text>
+  <text class="b" x="506" y="156">- Exact num/den FPS + SRT</text>
+  <text class="b" x="506" y="178">- Face-occlusion QA gate</text>
+  <text class="tag" x="506" y="222">0 re-encode thumbnails</text>
+
+  <line class="arrow" x1="702" y1="140" x2="720" y2="140"/>
+  <polygon points="726,140 718,135 718,145" fill="#526378"/>
+
+  <rect class="card" x="726" y="34" width="210" height="212" rx="12"/>
+  <text class="tag" x="740" y="60">4. SHAFT (JDK 25)</text>
+  <text class="h" x="740" y="84">Deterministic Capture</text>
+  <text class="b" x="740" y="112">- floor(frame)*den/num</text>
+  <text class="b" x="740" y="134">- mulberry32(seed^frame)</text>
+  <text class="b" x="740" y="156">- BeginFrame / raster</text>
+  <text class="b" x="740" y="178">- MCP pre-exec cost gate</text>
+  <text class="tag" x="740" y="222">+0 Maven Runtime Deps</text>
+</svg>

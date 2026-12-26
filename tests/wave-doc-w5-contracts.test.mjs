@@ -83,13 +83,13 @@ const SHIPPED_GUIDES = [
   'guides/daemonless-mcp-policy-and-code-intel',
   'guides/daemonless-kernel-process-sandboxing',
   'guides/agentic-harness-security-architecture',
+  'guides/browser-agent-security-and-axtree',
+  'guides/tool-middleware-and-egress-guards',
   'guides/coding-agent-permissions-and-checkpoints',
   'guides/policy-ast-bitemporal-memory',
 ];
 
 const OMITTED_SLUGS = [
-  'browser-agent-security-and-axtree',
-  'tool-middleware-and-egress-guards',
   'bru-browser-security-axtree',
   'sec-tool-middleware-egress',
 ];
@@ -128,7 +128,7 @@ function decodeXmlEntities(text) {
 }
 
 test('Wave DOC-W5 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero unsafe constructs, and non-clipping card labels', () => {
-  const retiredRe = /#06080d|#10141c|#ff3b4d|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
+  const retiredRe = /#(?:06080d|10141c|161c28|f2f7ff|ff3b4d|2f7dff|61d4ff|1b5fd6|0a6fbf|0060a8|006ec0|0162ab|00e5ff|474747|484848|083344|06b6d4|0b1220|07111f|102a31|00263f|af0505|ffb547|ffc46b|7fd8c4|4cc2ff|8cc8ff|7cc4fa|f5fdff|dff5f4|0ea5e9|14b8a6)(?:[0-9a-f]{2})?(?![0-9a-f])|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
   const unsafeRe = /<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text\/html|https?:\/\/(?!www\.w3\.org\/2000\/svg(?:["'\s]|$))/i;
 
   for (const item of SHIPPED_SVGS) {
@@ -136,7 +136,9 @@ test('Wave DOC-W5 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero un
     assert.match(svg, new RegExp(`width="${item.width}"`), `${item.rel} missing width="${item.width}"`);
     assert.match(svg, new RegExp(`height="${item.height}"`), `${item.rel} missing height="${item.height}"`);
     assert.match(svg, new RegExp(`viewBox="0 0 ${item.width} ${item.height}"`), `${item.rel} missing viewBox`);
+    assert.match(svg, /data-geometry="caliber-v1"/, `${item.rel} missing data-geometry="caliber-v1"`);
     assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, `${item.rel} missing prefers-reduced-motion rule`);
+    assert.ok(!/#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
     assert.doesNotMatch(svg, unsafeRe, `${item.rel} contains unsafe or external SVG construct`);
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
 
@@ -154,14 +156,14 @@ test('Wave DOC-W5 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero un
     }
     assert.ok(cards.length >= 5, `${item.rel} expected at least 5 card rects`);
 
-    for (const m of svg.matchAll(/<text\s+x="(\d+)"\s+y="(\d+)"\s+class="(meta|badge|pass|warn)">([^<]+)<\/text>/g)) {
+    for (const m of svg.matchAll(/<text\s+x="(\d+)"\s+y="(\d+)"\s+class="(lbl|meta|badge|pass|warn)">([^<]+)<\/text>/g)) {
       const tx = Number(m[1]);
       const ty = Number(m[2]);
       const cls = m[3];
       const text = decodeXmlEntities(m[4]);
       const card = cards.find((c) => tx >= c.x && tx <= c.x + c.w && ty >= c.y && ty <= c.y + c.h);
       assert.ok(card, `${item.rel}: text "${text}" at (${tx},${ty}) not inside a card`);
-      const charPx = cls === 'meta' ? 6.6 : 6.1;
+      const charPx = cls === 'lbl' ? 7.5 : cls === 'meta' ? 6.6 : 6.1;
       const estimatedRight = tx + text.length * charPx;
       assert.ok(
         estimatedRight <= card.x + card.w - 8,
@@ -190,6 +192,7 @@ test('Wave DOC-W5 guides are wired in sidebarsChaos.js and build-dual-llms-txt.m
       .replace(/\b(?:width|height)=\{\d+\}/g, '')
       .replace(/\bstyle=\{\{[^}]+\}\}/g, '');
     assert.equal(cleaned.includes('{') || cleaned.includes('}'), false, `${id}.mdx has bare unescaped brace in prose`);
+    assert.doesNotMatch(prose, /\]\(\/docs\/(?!maintainers)/, `${id}.mdx uses stale /docs/ prefix instead of /shaft/`);
   }
 
   for (const omitted of OMITTED_SLUGS) {

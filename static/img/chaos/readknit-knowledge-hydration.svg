@@ -1,0 +1,21 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 272" width="780" height="272" role="img" aria-label="ReadKnit pipeline">
+<style>
+:root{color-scheme:light dark}
+.bg{fill:#0F172A;fill:light-dark(#FFFFFF,#0F172A);stroke:#334155;stroke:light-dark(#CBD5E1,#334155)}
+.b{fill:#1E293B;fill:light-dark(#FFFFFF,#1E293B);stroke:#526378;stroke:light-dark(#526378,#526378)}
+.f{fill:#162033;fill:light-dark(#FFFFFF,#162033);stroke:#C4162A;stroke:light-dark(#C4162A,#C4162A)}
+.t{fill:#FFFFFF;fill:light-dark(#00335C,#FFFFFF);font:600 12px monospace}
+.s{fill:#CBD5E1;fill:light-dark(#526378,#CBD5E1);font:500 10px monospace}
+.r{fill:#FFFFFF;fill:light-dark(#C4162A,#FFFFFF);font:700 10px monospace}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<rect class="bg" x="1" y="1" width="778" height="270" rx="10"/>
+<text class="t" x="24" y="32">READKNIT KNOWLEDGE HYDRATION</text>
+<rect class="b" x="24" y="54" width="166" height="82" rx="7"/><text class="t" x="34" y="78">1. Discover</text><text class="s" x="34" y="102">SPDX + SSRF gate</text>
+<rect class="b" x="212" y="54" width="166" height="82" rx="7"/><text class="t" x="222" y="78">2. Fetch</text><text class="s" x="222" y="102">HTTP / BiDi / SSO</text>
+<rect class="b" x="400" y="54" width="166" height="82" rx="7"/><text class="t" x="410" y="78">3. Quarantine</text><text class="s" x="410" y="102">trust: quarantined</text>
+<rect class="b" x="588" y="54" width="168" height="82" rx="7"/><text class="t" x="598" y="78">4. Consume</text><text class="s" x="598" y="102">Engine / Cut / Docs</text>
+<rect class="f" x="24" y="164" width="732" height="42" rx="7"/>
+<text class="r" x="38" y="190">FIREWALLS: ban .js plugins | SSRF block | deny AGPL-3.0 / GPL-* / CC-BY-NC* | trust: quarantined</text>
+<text class="s" x="24" y="238">ChaosEngine · SHAFT · ChaosControl · ChaosTerminal · ChaosCut · docs.automatest.org</text>
+</svg>

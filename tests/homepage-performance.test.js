@@ -66,6 +66,11 @@ assert(
 const socialCardGenerator = fs.readFileSync(path.join(root, 'scripts', 'generate-homepage-social-card.mjs'), 'utf8');
 assert(socialCardGenerator.includes('drawScaledContain(reportDashboard'), 'The social card must preserve the report aspect ratio.');
 assert(!/chromium|font-family|Arial|Helvetica|Consolas/.test(socialCardGenerator), 'Social-card bytes must not depend on a browser or host-installed font renderer.');
+assert(
+  !/\[0,\s*51,\s*92,\s*(?:180|255)\]/.test(socialCardGenerator) &&
+    socialCardGenerator.includes('drawScaledContain(reportDashboard, 614, 178, 534, 404, [15, 23, 42, 255])'),
+  'Social-card generator must emit #0F172A Stealth Obsidian card slabs, not #00335C dark slabs (#1436).',
+);
 
 // Workflow checks
 const prBuild = fs.readFileSync(path.join(root, '.github', 'workflows', 'pr-build.yml'), 'utf8');
