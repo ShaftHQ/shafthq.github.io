@@ -49,6 +49,7 @@ test('functions/install.js serves LF-normalized 200 response with redirect:error
     assert.equal(res.headers.get('Cache-Control'), 'no-store, max-age=0');
     assert.equal(res.headers.get('ETag'), expectedEtag);
     assert.equal(res.headers.get('X-Installer-SHA256'), expectedHash);
+    assert.equal(res.headers.get('Vary'), 'Accept');
     assert.equal(await res.text(), expectedNormalized);
 
     // Exact 512 KiB payload passes
@@ -280,6 +281,68 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
     });
     assert.equal(ps1Url, 'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1');
     assert.equal(ps1Res.status, 200);
+
+    // Browser HTML navigation to /install redirects 302 -> /chaos/install/quickstart without fetching upstream
+    let fetchedOnHtml = false;
+    globalThis.fetch = async () => {
+      fetchedOnHtml = true;
+      return new Response('#!/bin/sh\n', { status: 200 });
+    };
+    for (const method of ['GET', 'HEAD']) {
+      const htmlNavRes = await handleInstallRequest(
+        new Request('https://docs.automatest.org/install', {
+          method,
+          headers: { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' },
+        }),
+      );
+      assert.equal(htmlNavRes.status, 302);
+      assert.equal(htmlNavRes.headers.get('Location'), '/chaos/install/quickstart');
+      assert.equal(htmlNavRes.headers.get('Vary'), 'Accept');
+      assert.equal(fetchedOnHtml, false);
+      assert.equal(await htmlNavRes.text(), '');
+    }
+
+    // CLI Accept: */*, RFC 9110 q=0/lower-priority/malformed Accept, and /install.ps1 keep serving script text (200 + Vary: Accept)
+    globalThis.fetch = async () => new Response('#!/bin/sh\necho ok\n', { status: 200 });
+    for (const accept of [
+      '*/*',
+      'text/html;q=0',
+      'application/json, text/html;q=0',
+      'text/plain;q=1.0, text/html;q=0.5',
+      'text/html;q=0.9, */*;q=1.0',
+      'application/text/html',
+      'text/html, text/plain',
+      'text/html;q=invalid',
+      'text/html;q=0.9, text/plain;q=0.5, text/plain;q=1.0',
+      'text/html;q=0, text/html;q=1',
+      'text/html;q=1, text/html;q=0',
+      'text/html;q=1.5',
+      'text/html;q=0x1',
+      'text/html;foo="a,b";q=0',
+      'text/html;q=0.8, text/html;level=1;q=0',
+    ]) {
+      const cliRes = await onRequestGet({
+        request: new Request('https://docs.automatest.org/install', {
+          method: 'GET',
+          headers: { Accept: accept },
+        }),
+      });
+      assert.equal(cliRes.status, 200, `Expected 200 for Accept: ${accept}`);
+      assert.equal(cliRes.headers.get('Vary'), 'Accept', `Expected Vary: Accept for ${accept}`);
+    }
+    const postVaryRes = await onRequest({
+      request: new Request('https://docs.automatest.org/install', { method: 'POST' }),
+    });
+    assert.equal(postVaryRes.status, 405);
+    assert.equal(postVaryRes.headers.get('Vary'), 'Accept');
+    const ps1HtmlRes = await onPs1Get({
+      request: new Request('https://docs.automatest.org/install.ps1', {
+        method: 'GET',
+        headers: { Accept: 'text/html' },
+      }),
+    });
+    assert.equal(ps1HtmlRes.status, 200);
+    assert.equal(ps1HtmlRes.headers.get('Vary'), 'Accept');
   } finally {
     globalThis.fetch = origFetch;
   }

@@ -26,8 +26,103 @@ function baseHeaders(extra = {}) {
     'Cache-Control': 'no-store, max-age=0',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
+    Vary: 'Accept',
     ...extra,
   };
+}
+
+function splitHeaderList(header, delim) {
+  const parts = [];
+  let cur = '';
+  let inQuote = false;
+  let escaped = false;
+  for (let i = 0; i < header.length; i += 1) {
+    const ch = header[i];
+    if (escaped) {
+      cur += ch;
+      escaped = false;
+      continue;
+    }
+    if (inQuote && ch === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inQuote = !inQuote;
+      cur += ch;
+      continue;
+    }
+    if (!inQuote && ch === delim) {
+      parts.push(cur);
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts;
+}
+
+const STRICT_QVALUE_RE = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
+
+function prefersHtmlAccept(acceptHeader) {
+  if (!acceptHeader) return false;
+  let htmlQ = 0;
+  let htmlSpec = -1;
+  let htmlParams = -1;
+  let plainQ = 0;
+  let plainSpec = -1;
+  let plainParams = -1;
+  for (const rawEntry of splitHeaderList(acceptHeader, ',')) {
+    const parts = splitHeaderList(rawEntry, ';').map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 0) continue;
+    const range = parts[0].toLowerCase();
+    let q = 1;
+    let extraParams = 0;
+    let invalidQ = false;
+    let inQ = false;
+    for (const param of parts.slice(1)) {
+      const eq = param.indexOf('=');
+      if (eq === -1) continue;
+      const key = param.slice(0, eq).trim().toLowerCase();
+      if (key === 'q') {
+        inQ = true;
+        const val = param.slice(eq + 1).trim();
+        if (!STRICT_QVALUE_RE.test(val)) {
+          invalidQ = true;
+          q = 0;
+        } else {
+          q = Number(val);
+        }
+      } else if (!inQ) {
+        extraParams += 1;
+      }
+    }
+    if (invalidQ) continue;
+    const isHigher = (spec, ep, curSpec, curEp) => spec > curSpec || (spec === curSpec && ep > curEp);
+    const isSame = (spec, ep, curSpec, curEp) => spec === curSpec && ep === curEp;
+    const hs = range === 'text/html' ? 2 : range === 'text/*' ? 1 : range === '*/*' ? 0 : -1;
+    if (hs !== -1) {
+      if (isHigher(hs, extraParams, htmlSpec, htmlParams)) {
+        htmlSpec = hs;
+        htmlParams = extraParams;
+        htmlQ = q;
+      } else if (isSame(hs, extraParams, htmlSpec, htmlParams)) {
+        htmlQ = Math.min(htmlQ, q);
+      }
+    }
+    const ps = range === 'text/plain' ? 2 : range === 'text/*' ? 1 : range === '*/*' ? 0 : -1;
+    if (ps !== -1) {
+      if (isHigher(ps, extraParams, plainSpec, plainParams)) {
+        plainSpec = ps;
+        plainParams = extraParams;
+        plainQ = q;
+      } else if (isSame(ps, extraParams, plainSpec, plainParams)) {
+        plainQ = Math.max(plainQ, q);
+      }
+    }
+  }
+  return htmlSpec === 2 && htmlQ > 0 && htmlQ > plainQ;
 }
 
 function makeAbortError() {
@@ -136,6 +231,20 @@ export async function handleInstallRequest(
     return new Response('Invalid upstream installer target. Fail-closed.\n', {
       status: 500,
       headers: baseHeaders(),
+    });
+  }
+
+  const acceptHeader = request.headers.get('Accept') || '';
+  if (upstreamUrl === UPSTREAM_INSTALL_URL && prefersHtmlAccept(acceptHeader)) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: '/chaos/install/quickstart',
+        Vary: 'Accept',
+        'Cache-Control': 'no-store, max-age=0',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+      },
     });
   }
 

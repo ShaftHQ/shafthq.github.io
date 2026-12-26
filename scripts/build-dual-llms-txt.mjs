@@ -75,6 +75,8 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/agents/codegraph-hybrid-intelligence',
   '/chaos/agents/icm-filesystem-architecture',
   '/chaos/agents/mcpfs-living-wiki-projection',
+  '/chaos/agents/cve-threat-intel-and-estate-watchtower',
+  '/chaos/agents/forge-cli-undo-swarm-and-headless-governance',
   '/chaos/agents/contrastive-creative-qc',
   '/chaos/agents/nvme-kv-tiering-and-craq',
   '/chaos/agents/local-voice-dubbing-and-provenance',

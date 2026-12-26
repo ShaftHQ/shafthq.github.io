@@ -131,7 +131,7 @@ export function ChaosInstallerGrid(): React.JSX.Element {
   const copied = copyState === 'copied';
 
   return (
-    <section className={styles.wrapper} data-product="chaos" aria-label="ChaosEngine 10-host installer">
+    <section className={styles.wrapper} data-product="chaos" aria-label="Chaos Engine 10-host installer">
       <div className={styles.headerRow}>
         <div
           ref={toggleRef}
@@ -196,11 +196,13 @@ export function ChaosInstallerGrid(): React.JSX.Element {
                 {host.icon ? (
                   <img src={host.icon} alt="" width={20} height={20} decoding="async" />
                 ) : (
-                  <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2}>
-                    <rect x={4} y={7} width={16} height={12} rx={3} />
-                    <circle cx={9} cy={13} r={1.5} fill="currentColor" />
-                    <circle cx={15} cy={13} r={1.5} fill="currentColor" />
-                    <path d="M12 4v3" />
+                  <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 8V4H8" />
+                    <rect width={16} height={12} x={4} y={8} rx={2} />
+                    <path d="M2 14h2" />
+                    <path d="M20 14h2" />
+                    <path d="M15 13v2" />
+                    <path d="M9 13v2" />
                   </svg>
                 )}
               </span>
@@ -214,7 +216,13 @@ export function ChaosInstallerGrid(): React.JSX.Element {
       </div>
 
       <div className={styles.commandBar}>
-        <pre className={styles.code}>
+        <pre className={styles.code} dir="ltr">
+          <span className={styles.terminalIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1={12} x2={20} y1={19} y2={19} />
+            </svg>
+          </span>
           <code>{command}</code>
         </pre>
         <button
@@ -223,10 +231,16 @@ export function ChaosInstallerGrid(): React.JSX.Element {
           onClick={handleCopy}
           aria-label={copied ? 'Copied install command' : `Copy install command for ${activeHost.label}`}>
           <span className={styles.copyStack}>
-            <span className={styles.copyLabelDefault} aria-hidden={copied}>Copy</span>
+            <span className={styles.copyLabelDefault} aria-hidden={copied}>
+              <svg viewBox="0 0 24 24" width={14} height={14} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <rect width={14} height={14} x={8} y={8} rx={2} ry={2} />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+              Copy
+            </span>
             <span className={styles.copyLabelDone} aria-hidden={!copied}>
-              <svg className={styles.checkSvg} viewBox="0 0 16 16" width={14} height={14} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-                <path className={styles.checkPath} d="M3 8.5l3.2 3.2L13 4.8" />
+              <svg className={styles.checkSvg} viewBox="0 0 24 24" width={14} height={14} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <path className={styles.checkPath} d="M20 6 9 17l-5-5" />
               </svg>
               Copied
             </span>
