@@ -230,6 +230,7 @@ function ThemeDiagram({
   height,
   lazy = false,
   className,
+  aspectRatio,
 }: {
   lightSrc: string;
   darkSrc: string;
@@ -238,9 +239,10 @@ function ThemeDiagram({
   height: number;
   lazy?: boolean;
   className?: string;
+  aspectRatio?: string;
 }) {
   const baseClass = className || styles.diagramMedia;
-  const aspectStyle: React.CSSProperties = { aspectRatio: `${width} / ${height}` };
+  const aspectStyle: React.CSSProperties = { aspectRatio: aspectRatio || `${width} / ${height}` };
   return (
     <>
       <img
@@ -912,6 +914,7 @@ function HomeMain(): React.JSX.Element {
                   darkSrc={useBaseUrl('/img/brand/chaos-cut-lockup-dark.svg')}
                   width={877}
                   height={240}
+                  aspectRatio="876.8 / 240"
                   lazy
                   className={styles.companionLockup}
                 />
