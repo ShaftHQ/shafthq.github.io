@@ -18,7 +18,7 @@ test('brand-manifest.json passes verification on repository', () => {
   assert.equal(manifest.brands.chaosengine.assets.favicon_16_dark.recommended_plate, '#0F172A');
 });
 
-test('verifyBrandManifest rejects identical chaos and chaosterminal OG cards', () => {
+test('verifyBrandManifest rejects identical chaos/chaosterminal and portal/entity OG cards', () => {
   withFixture((tmp) => {
     const chaosOg = path.join(tmp, 'static', 'img', 'social', 'chaos-og-1200x630.png');
     const chaosTermOg = path.join(tmp, 'static', 'img', 'social', 'chaosterminal-og-1200x630.png');
@@ -26,6 +26,61 @@ test('verifyBrandManifest rejects identical chaos and chaosterminal OG cards', (
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('must be distinct from chaos-og-1200x630.png')));
+  });
+
+  withFixture((tmp) => {
+    const portalOg = path.join(tmp, 'static', 'img', 'social', 'portal-og-1200x630.png');
+    const entityOg = path.join(tmp, 'static', 'img', 'social', 'entity-og-1200x630.png');
+    fs.copyFileSync(portalOg, entityOg);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('must be distinct from portal-og-1200x630.png')));
+  });
+});
+
+test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in dark SVGs while allowing small logo marks', () => {
+  const cases = [
+    ['rect-dark.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#00335C"/></svg>'],
+    ['polygon-dark.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><polygon points="0,0 960,0 960,420 0,420" fill="#00335c"/></svg>'],
+    ['css-dark.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><style>.bg{fill:#00335C}</style><rect class="bg" width="100%" height="100%"/></svg>'],
+    ['path-dark.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><path d="M0 0 H960 V420 H0 Z" fill="#00335CFF"/></svg>'],
+    ['group-dark.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><g fill="#00335C"><rect width="960" height="420"/></g></svg>'],
+  ];
+  for (const [name, svg] of cases) {
+    withFixture((tmp) => {
+      const dir = path.join(tmp, 'static', 'img', 'diagrams');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, name), svg);
+      const res = verifyBrandManifest(tmp);
+      assert.equal(res.ok, false, `expected failure for ${name}`);
+      assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes(name)), res.errors.join('\n'));
+    });
+  }
+
+  withFixture((tmp) => {
+    const dir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'broken-dark.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420"><rect width="960" height="420" fill="#0F172A"></svg>',
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('failed to parse XML') && e.includes('broken-dark.svg')));
+  });
+
+  withFixture((tmp) => {
+    const dir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'safe-dark.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420">' +
+        '<rect width="960" height="420" fill="#0F172A" stroke="#00335C"/>' +
+        '<g transform="translate(24 24) scale(0.05)"><path fill="#00335C" d="M0 0 H960 V420 H0 Z"/></g>' +
+        '</svg>',
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, true, res.errors.join('\n'));
   });
 });
 

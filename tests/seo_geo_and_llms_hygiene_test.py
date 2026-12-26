@@ -51,6 +51,19 @@ class SeoGeoGateTest(unittest.TestCase):
             "non-https: http://docs.automatest.org/llms.txt",
         )
 
+    def test_check_offline_root_url_uses_llms_txt_not_md_dot_md(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            static_dir = Path(tmp)
+            self.assertEqual(
+                check_llms_md_links.check_offline(["https://docs.automatest.org/"], static_dir, None),
+                ["missing-static: https://docs.automatest.org/ (static/llms.txt)"],
+            )
+            (static_dir / "llms.txt").write_text("# Hub\n", encoding="utf-8")
+            self.assertEqual(
+                check_llms_md_links.check_offline(["https://docs.automatest.org/"], static_dir, None),
+                [],
+            )
+
     def test_media_checks_svg_and_gps_exif(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

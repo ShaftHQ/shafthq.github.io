@@ -98,7 +98,13 @@ def check_offline(urls: list[str], static_dir: Path, build_dir: Path | None) -> 
                 continue
             failures.append(f"missing-build: {url}")
         else:
-            md_rel = f"md/{rel.rstrip('/')}.md"
+            norm_rel = rel.rstrip("/")
+            if not norm_rel:
+                target = _contained(static_dir, "llms.txt")
+                if target is None or not target.is_file():
+                    failures.append(f"missing-static: {url} (static/llms.txt)")
+                continue
+            md_rel = f"md/{norm_rel}.md"
             target = _contained(static_dir, md_rel)
             if target is None or not target.is_file():
                 failures.append(f"missing-mirror: {url} (static/{md_rel})")

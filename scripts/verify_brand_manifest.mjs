@@ -1,7 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const sax = require('sax');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,7 +34,324 @@ const REQUIRED_CLIENTS = [
 ];
 const PNG_SIG = Buffer.from('89504e470d0a1a0a', 'hex');
 const SIMPLE_ICONS_CDN_RE = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/i;
-const CALIBER_BANNED_HEX_RE = /#(?:06080D|10141C|161C28|F2F7FF|FF3B4D|2F7DFF|61D4FF|1B5FD6|0A6FBF|0060A8|006EC0|0162AB|00E5FF|474747|484848|083344|06B6D4|0B1220|07111F|102A31|00263F|AF0505|FFB547|FFC46B|7FD8C4|4CC2FF|8CC8FF|7CC4FA|F5FDFF|DFF5F4|0EA5E9|14B8A6)(?:[0-9a-f]{2})?(?![0-9a-f])/gi;
+export const CALIBER_BANNED_HEX_SOURCE = '#(?:06080D|10141C|161C28|F2F7FF|FF3B4D|2F7DFF|61D4FF|1B5FD6|0A6FBF|0060A8|006EC0|0162AB|00E5FF|474747|484848|083344|06B6D4|0B1220|07111F|102A31|00263F|AF0505|FFB547|FFC46B|7FD8C4|4CC2FF|8CC8FF|7CC4FA|F5FDFF|DFF5F4|0EA5E9|14B8A6)(?:[0-9a-f]{2})?(?![0-9a-f])';
+const CALIBER_BANNED_HEX_RE = new RegExp(CALIBER_BANNED_HEX_SOURCE, 'gi');
+export const CALIBER_RETIRED_RE = new RegExp(
+  `${CALIBER_BANNED_HEX_SOURCE}|quantum-mandate|quantum\\s+mandate|shaft-monochrome`,
+  'i',
+);
+const DARK_SVG_NAME_RE = /(?:^|[-_/])dark(?:[-_.]|$)/i;
+const NAVY_HEX_RE = /^#00335c([0-9a-f]{2})?$/i;
+const NON_RENDERED_SVG_CONTAINERS = new Set(['defs', 'clipPath', 'mask', 'pattern', 'symbol', 'title', 'desc']);
+const DISTINCT_SOCIAL_PAIRS = [
+  ['chaos-og-1200x630.png', 'chaosterminal-og-1200x630.png'],
+  ['portal-og-1200x630.png', 'entity-og-1200x630.png'],
+];
+
+function isDeepNavyFill(value) {
+  if (!value) return false;
+  const v = String(value).trim().replace(/\s*!important\s*$/i, '');
+  const m = v.match(NAVY_HEX_RE);
+  if (!m) return false;
+  return !m[1] || parseInt(m[1], 16) > 0;
+}
+
+function parseStyleFill(styleText) {
+  if (!styleText) return null;
+  let fill = null;
+  for (const decl of String(styleText).split(';')) {
+    const idx = decl.indexOf(':');
+    if (idx === -1) continue;
+    const prop = decl.slice(0, idx).trim().toLowerCase();
+    if (prop === 'fill') fill = decl.slice(idx + 1).trim();
+  }
+  return fill;
+}
+
+function collectNavyCssSelectors(cssText) {
+  const cleaned = String(cssText || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const tags = new Set();
+  const classes = new Set();
+  const ids = new Set();
+  for (const block of cleaned.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    const fill = parseStyleFill(block[2]);
+    if (!isDeepNavyFill(fill)) continue;
+    for (const rawSel of block[1].split(',')) {
+      const sel = rawSel.trim();
+      if (!sel) continue;
+      const simple = sel.split(/[\s>+~]+/).pop() || '';
+      for (const m of simple.matchAll(/\.([A-Za-z0-9_-]+)/g)) classes.add(m[1]);
+      for (const m of simple.matchAll(/#([A-Za-z0-9_-]+)/g)) ids.add(m[1]);
+      const tagMatch = simple.match(/^([A-Za-z][A-Za-z0-9_-]*)$/);
+      if (tagMatch) tags.add(tagMatch[1].toLowerCase());
+    }
+  }
+  return { tags, classes, ids };
+}
+
+function parseLength(raw, ref) {
+  if (raw === undefined || raw === null || raw === '') return 0;
+  const s = String(raw).trim();
+  if (s.endsWith('%')) {
+    const pct = parseFloat(s.slice(0, -1));
+    return Number.isFinite(pct) ? (pct / 100) * ref : 0;
+  }
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseScaleFromTransform(transform) {
+  let sx = 1;
+  let sy = 1;
+  if (!transform) return { sx, sy };
+  for (const m of String(transform).matchAll(/(scale|matrix)\s*\(([^)]+)\)/gi)) {
+    const fn = m[1].toLowerCase();
+    const nums = m[2].split(/[\s,]+/).map(Number).filter(Number.isFinite);
+    if (fn === 'scale' && nums.length >= 1) {
+      sx *= Math.abs(nums[0]);
+      sy *= Math.abs(nums.length >= 2 ? nums[1] : nums[0]);
+    } else if (fn === 'matrix' && nums.length >= 6) {
+      sx *= Math.hypot(nums[0], nums[1]);
+      sy *= Math.hypot(nums[2], nums[3]);
+    }
+  }
+  return { sx, sy };
+}
+
+function pointsBbox(pointsAttr) {
+  const nums = String(pointsAttr || '').match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi);
+  if (!nums || nums.length < 4) return null;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    const x = Number(nums[i]);
+    const y = Number(nums[i + 1]);
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  return Number.isFinite(minX) ? { w: maxX - minX, h: maxY - minY } : null;
+}
+
+function pathBbox(dAttr) {
+  const tokens = String(dAttr || '').match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g);
+  if (!tokens) return null;
+  let i = 0;
+  let cmd = '';
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const record = (x, y) => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  };
+  const nextNum = () => (i < tokens.length && !/^[A-Za-z]$/.test(tokens[i]) ? Number(tokens[i++]) : NaN);
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (!cmd) break;
+    const rel = cmd === cmd.toLowerCase();
+    const op = cmd.toUpperCase();
+    if (op === 'Z') {
+      cx = sx;
+      cy = sy;
+      cmd = '';
+      continue;
+    }
+    if (op === 'H') {
+      const x = nextNum();
+      if (!Number.isFinite(x)) break;
+      cx = rel ? cx + x : x;
+      record(cx, cy);
+    } else if (op === 'V') {
+      const y = nextNum();
+      if (!Number.isFinite(y)) break;
+      cy = rel ? cy + y : y;
+      record(cx, cy);
+    } else if (op === 'M' || op === 'L' || op === 'T') {
+      const x = nextNum();
+      const y = nextNum();
+      if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      if (op === 'M') {
+        sx = cx;
+        sy = cy;
+        cmd = rel ? 'l' : 'L';
+      }
+      record(cx, cy);
+    } else if (op === 'C') {
+      const x1 = nextNum();
+      const y1 = nextNum();
+      const x2 = nextNum();
+      const y2 = nextNum();
+      const x = nextNum();
+      const y = nextNum();
+      if (![x1, y1, x2, y2, x, y].every(Number.isFinite)) break;
+      record(rel ? cx + x1 : x1, rel ? cy + y1 : y1);
+      record(rel ? cx + x2 : x2, rel ? cy + y2 : y2);
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      record(cx, cy);
+    } else if (op === 'S' || op === 'Q') {
+      const x1 = nextNum();
+      const y1 = nextNum();
+      const x = nextNum();
+      const y = nextNum();
+      if (![x1, y1, x, y].every(Number.isFinite)) break;
+      record(rel ? cx + x1 : x1, rel ? cy + y1 : y1);
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      record(cx, cy);
+    } else if (op === 'A') {
+      const rx = nextNum();
+      const ry = nextNum();
+      const rot = nextNum();
+      const laf = nextNum();
+      const sf = nextNum();
+      const x = nextNum();
+      const y = nextNum();
+      if (![rx, ry, rot, laf, sf, x, y].every(Number.isFinite)) break;
+      cx = rel ? cx + x : x;
+      cy = rel ? cy + y : y;
+      record(cx, cy);
+    } else {
+      break;
+    }
+  }
+  return Number.isFinite(minX) ? { w: maxX - minX, h: maxY - minY } : null;
+}
+
+function elementBbox(name, attrs, vbW, vbH) {
+  switch (name) {
+    case 'rect':
+      return {
+        w: Math.abs(parseLength(attrs.width, vbW)),
+        h: Math.abs(parseLength(attrs.height, vbH)),
+      };
+    case 'circle': {
+      const r = Math.abs(parseLength(attrs.r, Math.min(vbW, vbH)));
+      return { w: r * 2, h: r * 2 };
+    }
+    case 'ellipse':
+      return {
+        w: Math.abs(parseLength(attrs.rx, vbW)) * 2,
+        h: Math.abs(parseLength(attrs.ry, vbH)) * 2,
+      };
+    case 'polygon':
+    case 'polyline':
+      return pointsBbox(attrs.points);
+    case 'path':
+      return pathBbox(attrs.d);
+    default:
+      return null;
+  }
+}
+
+function checkDarkSvgNoNavySlab(rel, text, errors) {
+  const nameLooksDark = DARK_SVG_NAME_RE.test(rel);
+  const parseErrors = [];
+  const styleChunks = [];
+  const nodes = [];
+  let inStyle = false;
+  let rootTheme = '';
+  let vbW = 0;
+  let vbH = 0;
+  const stack = [];
+
+  const parser = sax.parser(true, { lowercase: false });
+  parser.onerror = (err) => {
+    parseErrors.push(err.message.split('\n')[0]);
+    parser.resume();
+  };
+  parser.ontext = (chunk) => {
+    if (inStyle) styleChunks.push(chunk);
+  };
+  parser.oncdata = (chunk) => {
+    if (inStyle) styleChunks.push(chunk);
+  };
+  parser.onopentag = (node) => {
+    const attrs = node.attributes || {};
+    const tag = node.name;
+    const tagLower = tag.toLowerCase();
+    if (tagLower === 'svg' && stack.length === 0) {
+      rootTheme = String(attrs['data-theme'] || '').toLowerCase();
+      const vb = String(attrs.viewBox || '').trim().split(/[\s,]+/).map(Number);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+        vbW = vb[2];
+        vbH = vb[3];
+      } else {
+        vbW = parseFloat(attrs.width) || 0;
+        vbH = parseFloat(attrs.height) || 0;
+      }
+    }
+    if (tagLower === 'style') inStyle = true;
+    const parent = stack[stack.length - 1];
+    const hidden = (parent?.hidden || false) || NON_RENDERED_SVG_CONTAINERS.has(tag);
+    const localScale = parseScaleFromTransform(attrs.transform);
+    const sx = (parent?.sx ?? 1) * localScale.sx;
+    const sy = (parent?.sy ?? 1) * localScale.sy;
+    const inlineStyleFill = parseStyleFill(attrs.style);
+    const explicitFill = inlineStyleFill ?? (attrs.fill !== undefined ? String(attrs.fill) : null);
+    const effectiveFill = explicitFill ?? parent?.fill ?? null;
+    const frame = { tag: tagLower, attrs, sx, sy, hidden, fill: effectiveFill, explicitFill };
+    stack.push(frame);
+    if (!hidden && ['rect', 'polygon', 'polyline', 'path', 'circle', 'ellipse'].includes(tagLower)) {
+      nodes.push(frame);
+    }
+  };
+  parser.onclosetag = (tag) => {
+    if (tag.toLowerCase() === 'style') inStyle = false;
+    stack.pop();
+  };
+  parser.write(text).close();
+
+  const isDark = nameLooksDark || rootTheme === 'dark';
+  if (!isDark) return;
+  if (parseErrors.length > 0) {
+    errors.push(`Caliber v2.0 dark-slab check failed to parse XML in ${rel}: ${parseErrors[0]}`);
+    return;
+  }
+  if (vbW <= 0 || vbH <= 0) return;
+
+  const cssNavy = collectNavyCssSelectors(styleChunks.join('\n'));
+  const vbArea = vbW * vbH;
+  for (const frame of nodes) {
+    let fillIsNavy = false;
+    if (frame.explicitFill !== null) {
+      fillIsNavy = isDeepNavyFill(frame.explicitFill);
+    } else {
+      const clsList = String(frame.attrs.class || '').trim().split(/\s+/).filter(Boolean);
+      const id = String(frame.attrs.id || '').trim();
+      if (cssNavy.tags.has(frame.tag) || (id && cssNavy.ids.has(id)) || clsList.some((c) => cssNavy.classes.has(c))) {
+        fillIsNavy = true;
+      } else {
+        fillIsNavy = isDeepNavyFill(frame.fill);
+      }
+    }
+    if (!fillIsNavy) continue;
+    const bbox = elementBbox(frame.tag, frame.attrs, vbW, vbH);
+    if (!bbox) continue;
+    const scaledW = bbox.w * frame.sx;
+    const scaledH = bbox.h * frame.sy;
+    const areaRatio = (scaledW * scaledH) / vbArea;
+    if (areaRatio >= 0.45 || (scaledW >= 0.75 * vbW && scaledH >= 0.75 * vbH)) {
+      errors.push(
+        `Caliber v2.0 dark-slab violation: #00335C <${frame.tag}> covers ${(areaRatio * 100).toFixed(1)}% of dark SVG ${rel} (use #0F172A Stealth Obsidian)`,
+      );
+      return;
+    }
+  }
+}
 const THIRD_PARTY_IMG_DIRS = new Set(['community', 'supporters', 'mcp-clients']);
 const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/;
 // psm-shaft-* is a documented cross-product ChaosEngine+SHAFT diagram (tests/wave-doc-w2-contracts.test.mjs).
@@ -63,6 +384,9 @@ function scanCaliberColors(rootDir, errors) {
     }
     if (/\.svg$/i.test(file) && SVG_XSS_RE.test(content)) {
       errors.push(`Unsafe SVG construct in ${rel}`);
+    }
+    if (/\.svg$/i.test(file)) {
+      checkDarkSvgNoNavySlab(rel, content, errors);
     }
     if (CHAOS_ONLY_SVG_RE.test(rel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
       errors.push(`Caliber v2.0 product-partition violation: #005596 in Chaos* SVG ${rel}`);
@@ -463,13 +787,15 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     errors.push(`Missing or unresolvable static/img/social: ${err.message}`);
   }
   if (socialDirOk) {
-    const chaosBuf = readConfinedFile(path.join(socialDir, 'chaos-og-1200x630.png'), 'static/img/social/chaos-og-1200x630.png', realStaticForSocial);
-    const chaosTermBuf = readConfinedFile(path.join(socialDir, 'chaosterminal-og-1200x630.png'), 'static/img/social/chaosterminal-og-1200x630.png', realStaticForSocial);
-    if (chaosBuf && chaosTermBuf) {
-      const chaosSha = crypto.createHash('sha256').update(chaosBuf).digest('hex');
-      const chaosTermSha = crypto.createHash('sha256').update(chaosTermBuf).digest('hex');
-      if (chaosSha === chaosTermSha) {
-        errors.push('static/img/social/chaosterminal-og-1200x630.png must be distinct from chaos-og-1200x630.png');
+    for (const [baseName, derivedName] of DISTINCT_SOCIAL_PAIRS) {
+      const baseBuf = readConfinedFile(path.join(socialDir, baseName), `static/img/social/${baseName}`, realStaticForSocial);
+      const derivedBuf = readConfinedFile(path.join(socialDir, derivedName), `static/img/social/${derivedName}`, realStaticForSocial);
+      if (baseBuf && derivedBuf) {
+        const baseSha = crypto.createHash('sha256').update(baseBuf).digest('hex');
+        const derivedSha = crypto.createHash('sha256').update(derivedBuf).digest('hex');
+        if (baseSha === derivedSha) {
+          errors.push(`static/img/social/${derivedName} must be distinct from ${baseName}`);
+        }
       }
     }
   }

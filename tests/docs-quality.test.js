@@ -10,6 +10,7 @@ const maintainersRoot = fileURLToPath(new URL('../docs/maintainers/', import.met
 const sidebarsPath = fileURLToPath(new URL('../sidebarsShaft.js', import.meta.url));
 const configPath = fileURLToPath(new URL('../docusaurus.config.js', import.meta.url));
 const publicDirectories = new Set(['start', 'testing', 'agentic', 'features', 'integrations', 'reference', 'journeys', 'walkthroughs', 'install', 'guides']);
+const chaosPublicDirectories = new Set(['walkthroughs', 'install', 'guides', 'reference', 'agents']);
 const relatedHeading =
   /^##\s+(Related|Related Pages|Related Documentation|Related Locator Pages|Additional Resources|Next Steps|See Also|Continue|Learn More)\b/im;
 const exampleFence =
@@ -62,26 +63,26 @@ function withoutTableRows(content) {
     .join('\n');
 }
 
-function publicDocs(directory = docsRoot, files = []) {
+function publicDocs(directory = docsRoot, files = [], baseRoot = directory, allowedDirs = publicDirectories) {
   for (const entry of readdirSync(directory, {withFileTypes: true})) {
     const fullPath = join(directory, entry.name);
     if (entry.isDirectory()) {
-      publicDocs(fullPath, files);
+      publicDocs(fullPath, files, baseRoot, allowedDirs);
       continue;
     }
     if (!entry.isFile() || !['.md', '.mdx'].includes(extname(entry.name))) continue;
 
-    const relativePath = relative(docsRoot, fullPath).replaceAll('\\', '/');
-    if (publicDirectories.has(relativePath.split('/')[0])) files.push({fullPath, relativePath});
+    const relativePath = relative(baseRoot, fullPath).replaceAll('\\', '/');
+    if (allowedDirs.has(relativePath.split('/')[0])) files.push({fullPath, relativePath});
   }
   return files;
 }
 
 const docs = publicDocs();
-for (const entry of publicDocs(chaosDocsRoot)) {
-  if (['walkthroughs', 'install', 'guides', 'reference', 'agents'].includes(entry.relativePath.split('/')[0])) {
-    docs.push({...entry, relativePath: `chaos/${entry.relativePath}`});
-  }
+const chaosDocs = publicDocs(chaosDocsRoot, [], chaosDocsRoot, chaosPublicDirectories);
+assert(chaosDocs.length > 0, 'Expected non-zero docs-chaos/ files in docs-quality scan.');
+for (const entry of chaosDocs) {
+  docs.push({...entry, relativePath: `chaos/${entry.relativePath}`});
 }
 
 for (const {fullPath, relativePath} of docs) {

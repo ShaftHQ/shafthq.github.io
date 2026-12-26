@@ -111,6 +111,8 @@ const CURATED_CHAOS_ROUTES = [
   '/chaos/guides/frame-exact-otio-and-ctc-alignment',
   '/chaos/guides/commercial-safe-vector-and-ml-pipeline',
   '/chaos/guides/programmatic-video-and-keyframe-engines',
+  '/chaos/guides/sfx-sync-and-av-verification',
+  '/chaos/guides/collage-explainer-and-plugin-firewall',
   '/chaos/guides/content-studio-cleanroom-architecture',
   '/chaos/troubleshooting',
 ];
