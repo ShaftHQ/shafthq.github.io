@@ -6,8 +6,8 @@
     .card { fill: #162033; stroke: #526378; stroke-width: 1.5; }
     .guard { fill: #181D27; stroke: #C4162A; stroke-width: 1.5; }
     .h1 { fill: #FFFFFF; font: 700 16px system-ui, -apple-system, sans-serif; }
-    .h2 { fill: #E2E8F0; font: 600 13px system-ui, -apple-system, sans-serif; }
-    .hg { fill: #FDA4AF; font: 600 13px system-ui, -apple-system, sans-serif; }
+    .h2 { fill: #E2E8F0; font: 600 11.5px system-ui, -apple-system, sans-serif; }
+    .hg { fill: #FDA4AF; font: 600 11.5px system-ui, -apple-system, sans-serif; }
     .bd { fill: #CBD5E1; font: 400 10px system-ui, -apple-system, sans-serif; }
     .ln { stroke: #94A3B8; stroke-width: 1.75; fill: none; }
     @media (prefers-color-scheme: light) {
@@ -38,7 +38,7 @@
   <text class="bd" x="312" y="122">- MotionStudioVisualQaValidator (+0 deps)</text>
   <text class="bd" x="312" y="142">- Caliber SVG zero-CLS &amp; WebGL p95 QA</text>
   <rect class="card" x="298" y="176" width="244" height="106" rx="10" />
-  <text class="h2" x="312" y="200">3. ChaosControl ADR-008 Runtime</text>
+  <text class="h2" x="312" y="200">3. ChaosControl ADR-008</text>
   <text class="bd" x="312" y="224">- YouTubeStudioDraftLease (MAX=1)</text>
   <text class="bd" x="312" y="244">- Private draft ceiling (0 public muts)</text>
   <text class="bd" x="312" y="264">- O_NOFOLLOW regular-file media guard</text>

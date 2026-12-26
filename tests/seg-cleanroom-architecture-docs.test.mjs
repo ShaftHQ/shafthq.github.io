@@ -1,20 +1,35 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import { CALIBER_RETIRED_RE, hasUnsafeSvg } from '../scripts/verify_brand_manifest.mjs';
+
+const require = createRequire(import.meta.url);
+const sax = require('sax');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SVG_PATH = path.join(ROOT, 'static/img/chaos/seg-cleanroom-architecture.svg');
 const MDX_PATH = path.join(ROOT, 'docs-chaos/agents/stateless-review-poc-security-and-reach.mdx');
 
-test('Wave SEG SVG honors <= 2850 B budget, zero-CLS dimensions, safety, and Caliber v2.0 palette', () => {
+test('Wave SEG SVG honors <= 2850 B budget, zero-CLS dimensions, XML/safety, and Caliber v2.0 palette', () => {
   const raw = fs.readFileSync(SVG_PATH, 'utf8');
   const byteLen = Buffer.byteLength(raw, 'utf8');
   assert.ok(byteLen <= 2850, `Expected SVG <= 2850 B, got ${byteLen} B`);
+  const parser = sax.parser(true);
+  let xmlError = null;
+  parser.onerror = (err) => {
+    xmlError = err;
+  };
+  parser.write(raw).close();
+  assert.equal(xmlError, null, `Malformed SVG XML: ${xmlError?.message}`);
+  assert.match(raw, /data-geometry="caliber-v1"/);
   assert.match(raw, /viewBox="0 0 780 272"/);
   assert.match(raw, /width="780"\s+height="272"/);
+  assert.match(raw, /color-scheme:\s*light dark/);
   assert.match(raw, /light-dark\(/);
+  assert.match(raw, /fill:#[0-9A-Fa-f]{6};fill:light-dark\(/);
+  assert.match(raw, /stroke:#[0-9A-Fa-f]{6};stroke:light-dark\(/);
   assert.match(raw, /prefers-reduced-motion:\s*reduce/);
   assert.equal(hasUnsafeSvg(raw), false, 'Unsafe SVG construct detected');
   assert.doesNotMatch(raw, CALIBER_RETIRED_RE, 'Retired legacy hex found in Chaos SVG');
@@ -30,6 +45,7 @@ test('Wave SEG MDX documents 4 pillars, 6 spoke modules, permissive licenses, fi
   const mdx = fs.readFileSync(MDX_PATH, 'utf8');
   const sidebar = fs.readFileSync(path.join(ROOT, 'sidebarsChaos.js'), 'utf8');
   const llms = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');
+  assert.ok(mdx.includes('/img/chaos/seg-cleanroom-architecture.svg'));
   assert.match(mdx, /width="780"/);
   assert.match(mdx, /height="272"/);
   assert.ok(sidebar.includes("'agents/stateless-review-poc-security-and-reach'"));
