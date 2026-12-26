@@ -661,6 +661,82 @@ The host-exclusive `.aider.conf.yml` adapter pins ChaosEngine into Aider's read-
 
 ---
 
+# Hybrid deterministic and diff-falsified code review pipeline
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/hybrid-deterministic-code-review-pipeline
+Markdown: https://docs.automatest.org/md/chaos/agents/hybrid-deterministic-code-review-pipeline.md
+
+# Hybrid deterministic and diff-falsified code review pipeline
+
+> **Status:** Wave `OCR` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1338`](https://github.com/AutomatestHQ/chaos-engine/issues/1338) and [`AutomatestHQ/shaft#8684`](https://github.com/AutomatestHQ/shaft/issues/8684).
+
+Across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **Chaos Terminal**, **Chaos Hub**, **SHAFT Engine**, **Automatest**, and **One More Game**, Wave `OCR` separates deterministic engineering constraints from bounded LLM reasoning (clean-room patterns inspired by `alibaba/open-code-review` `Apache-2.0` and `arXiv:2608.09290`, `0` copied lines) with `+0 B` L1 prompt growth.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ocr-hybrid-review-dark.svg"
+    alt="Hybrid deterministic and diff-falsified code review pipeline (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/ocr-hybrid-review-light.svg"
+    alt="Hybrid deterministic and diff-falsified code review pipeline (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Nine-repository execution ledger
+
+| Seq | Epic ID | Layer | Repository | Tracking Issue | Planned responsibility |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 01 | `[OCR-CE-E1]` | Tier 1 | `AutomatestHQ/chaos-engine` | [`#1338`](https://github.com/AutomatestHQ/chaos-engine/issues/1338) | 6-gate selector, rule injection scrubber, Git `--`, 65K KV clamp (`<= 48,000` tok) |
+| 02 | `[OCR-CUT-E1]` | Tier 1 | `AutomatestHQ/chaos-cut` | [`#87`](https://github.com/AutomatestHQ/chaos-cut/issues/87) | Zero-token Formula v9.3 `alimiter` / `rim_yellow_mean <= 2.0` and POSIX path checks |
+| 03 | `[OCR-OMG-E1]` | Tier 2 | `AutomatestHQ/omg-brain` | [`#31`](https://github.com/AutomatestHQ/omg-brain/issues/31) | Egyptian Arabic `<bdi dir="ltr">` shaping and OMG rule overlay (**One More Game**) |
+| 04 | `[OCR-ATB-E1]` | Tier 2 | `AutomatestHQ/automatest-brain` | [`#67`](https://github.com/AutomatestHQ/automatest-brain/issues/67) | Caliber v2.0 `#005596` / `#C4162A` surface partition checks (**Automatest**) |
+| 05 | `[OCR-CTL-E1]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#251`](https://github.com/AutomatestHQ/chaos-control/issues/251) | `CE-SC11` fence, `CodeReviewAndAutofixLease` (`MAX_APPROVALS = 1`), `0600` undo, `127.0.0.1` viewer |
+| 06 | `[OCR-SH-E1]` | Tier 2 | `AutomatestHQ/shaft` | [`#8684`](https://github.com/AutomatestHQ/shaft/issues/8684) | Zero-token `static WebDriver` race, `Thread.sleep`, and locator rules (`+0` Maven deps) |
+| 07 | `[OCR-CT-E1]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#236`](https://github.com/AutomatestHQ/chaos-terminal/issues/236) | `<= 48 KiB` UTF-8 codepoint-safe mTLS review digest (`0 SIGWINCH`) |
+| 08 | `[OCR-HUB-E1]` | Tier 2 | `MohabMohie/chaos-hub` | [`#231`](https://github.com/MohabMohie/chaos-hub/issues/231) | Federated merge-base gate blocking PR-head rule tampering + `INV-03` AG-UI digest |
+| 09 | `[OCR-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1461`](https://github.com/ShaftHQ/shafthq.github.io/issues/1461) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
+
+## Planned 6-gate pipeline and hazard remediations
+
+1. **6-gate deterministic file selector and untracked quarantine (`Chaos Engine`, `Chaos Control`):** Evaluates `binary -> secret_exclude (non-overridable CWE-798) -> untracked_quarantine -> user_exclude -> user_include -> unsupported_ext / default_path / 80% token cap` across `workspace`, `--from/--to`, `--commit`, zero-token `--preview`, and Git-less `scan` audits. Forces `--` (`--end-of-options`) and `-c submodule.recurse=false` on Git invocations, deduplicates staged-delete/untracked-recreate collisions, and emits `NO_REVIEWABLE_FILES` instead of silent zero-file green exits.
+2. **Semantic coupled-file bundling, 4-layer rule stacking, and 65K KV clamping (`Chaos Engine`, `Chaos Cut`, `SHAFT Engine`):** Merges `< 200`-line deltas and groups coupled implementation, test, schema, Remotion `.tsx`, caption, and `.properties` files into `<= 10`-file bundles with a `100%` file-coverage ledger (`reviewed` or `skipped` with reason). Stacks `core-security + language + repo-architecture + brand-overlay` rules behind an `O_NOFOLLOW` prompt-injection firewall and clamps local 65K endpoints to `<= 48,000` prompt tokens, failing closed with `TRUNCATED_REASONING_BUDGET` on `finish_reason == "length"`.
+3. **Two-stage static recall recovery and asymmetric diff-only falsification (`SHAFT Engine`, `Chaos Cut`, `Automatest`, `One More Game`):** Runs zero-token deterministic rules first (capturing parallel `static WebDriver` races, `Thread.sleep`, Formula v9.3 `alimiter level=0` and `rim_yellow_mean <= 2.0`, Caliber v2.0 surface partitions, and `<bdi dir="ltr">` shaping), then re-anchors LLM findings against diff hunks (`ReLocateComment`) and filters false positives through a diff-only falsifier (`4.69x` precision / `14.7x` fewer tokens reported in `arXiv:2608.09290`).
+4. **Single-approval autofix lease and mobile mTLS digest (`Chaos Control`, `Chaos Hub`, `Chaos Terminal`):** Gates autofixes behind `CodeReviewAndAutofixLease` (`MAX_APPROVALS = 1`, `0600` shadow undo), blocks PR-head rule/MCP/`.gitattributes` overrides and unpinned `npx skills add` installs (`CE-SC11`), streams `INV-03` AG-UI 1.0 review digests, and exports secret-scrubbed `<= 48 KiB` mTLS 1.3 frames with `0` `SIGWINCH` PTY resizes.
+
+```json
+{
+  "wave": "OCR",
+  "status": "tracked",
+  "autofix_lease": "CodeReviewAndAutofixLease",
+  "max_approvals": 1,
+  "local_65k_prompt_cap_tokens": 48000,
+  "truncation_error": "TRUNCATED_REASONING_BUDGET",
+  "zero_files_status": "NO_REVIEWABLE_FILES",
+  "merge_delta_lines_lt": 200,
+  "max_files_per_bundle": 10,
+  "rule_layers": ["core-security", "language", "repo-architecture", "brand-overlay"],
+  "supply_chain_fence": "CE-SC11",
+  "mtls_digest_max_kib": 48
+}
+```
+
+## Related
+
+- [Stateless review, PoC security, and reachability](/chaos/agents/stateless-review-poc-security-and-reach)
+- [Contrastive creative QC](/chaos/agents/contrastive-creative-qc)
+- [Clean-room agentic diagramming and drift gates](/chaos/guides/clean-room-agentic-diagramming-and-drift)
+
+---
+
 # ICM filesystem architecture across Chaos and SHAFT
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/icm-filesystem-architecture
@@ -1075,6 +1151,83 @@ Markdown: https://docs.automatest.org/md/chaos/agents/motion-design-studio-and-c
 
 ---
 
+# Motion-Director 4-Act choreography, WCAG 2.3.3, and dotLottie gates
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/motion-director-choreography-and-a11y-gates
+Markdown: https://docs.automatest.org/md/chaos/agents/motion-director-choreography-and-a11y-gates.md
+
+# Motion-Director 4-Act choreography, WCAG 2.3.3, and dotLottie gates
+
+> **Status:** Wave `LMD` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1336`](https://github.com/AutomatestHQ/chaos-engine/issues/1336) and [`AutomatestHQ/chaos-cut#84`](https://github.com/AutomatestHQ/chaos-cut/issues/84).
+
+Across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **Chaos Terminal**, **Chaos Hub**, **SHAFT Engine**, **Automatest**, and **One More Game**, Wave `LMD` replaces prose motion-direction heuristics (inspired cleanly by `LottieFiles/motion-design-skill`, `MIT`, `0` copied lines) with deterministic offline compilers and accessibility oracles at `+0 B` L1 prompt growth.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/motion-director-choreography-architecture-dark.svg"
+    alt="Motion-Director 4-Act choreography, WCAG 2.3.3, and dotLottie gates (Dark theme)"
+    width="820"
+    height="280"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '820px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/motion-director-choreography-architecture-light.svg"
+    alt="Motion-Director 4-Act choreography, WCAG 2.3.3, and dotLottie gates (Light theme)"
+    width="820"
+    height="280"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '820px', height: 'auto'}}
+  />
+</figure>
+
+## Nine-repository execution ledger
+
+| Seq | Epic ID | Layer | Repository | Tracking Issue | Planned responsibility |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 01 | `[LMD-CE-E1]` | Tier 1 | `AutomatestHQ/chaos-engine` | [`#1336`](https://github.com/AutomatestHQ/chaos-engine/issues/1336) | 8-step Motion-Director IR compiler, WCAG inversion rules, Creator MCP firewall (`+0 B` L1) |
+| 02 | `[LMD-CUT-E1]` | Tier 1 | `AutomatestHQ/chaos-cut` | [`#84`](https://github.com/AutomatestHQ/chaos-cut/issues/84) | 4-Act 30/60fps video compiler, Frame-0 `>= 0.94`, `0 px` hold, safe-stage clamp |
+| 03 | `[LMD-ATB-E1]` | Tier 2 | `AutomatestHQ/automatest-brain` | [`#65`](https://github.com/AutomatestHQ/automatest-brain/issues/65) | Caliber v2.0 archetypes (`Caliber-Authority`, `Caliber-Playful`), `x <= 772` clearance (**Automatest**) |
+| 04 | `[LMD-OMG-E1]` | Tier 2 | `AutomatestHQ/omg-brain` | [`#29`](https://github.com/AutomatestHQ/omg-brain/issues/29) | `OMG-Arcade` archetype, Arabic RTL mirror (`+dx -> -dx`), `<bdi dir="ltr">` lock (**One More Game**) |
+| 05 | `[LMD-CTL-E1]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#248`](https://github.com/AutomatestHQ/chaos-control/issues/248) | `LocalVectorMotionExportLease` (`MAX_APPROVALS = 1`), `O_NOFOLLOW` `.lottie` v2 ZIP/SSRF guard |
+| 06 | `[LMD-SHF-E1]` | Tier 2 | `AutomatestHQ/shaft` | [`#8682`](https://github.com/AutomatestHQ/shaft/issues/8682) | Pure-JDK 17 8-rule motion, settle `transform: none`, and WCAG 2.3.3 oracle (`+0` Maven deps) |
+| 07 | `[LMD-CT-E1]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#234`](https://github.com/AutomatestHQ/chaos-terminal/issues/234) | `<= 160ms` (`<= 35ms/item`) drawer choreography, `ANIMATOR_DURATION_SCALE == 0f`, `0 SIGWINCH` |
+| 08 | `[LMD-HUB-E1]` | Tier 2 | `MohabMohie/chaos-hub` | [`#228`](https://github.com/MohabMohie/chaos-hub/issues/228) | AG-UI stream cascade cap `<= 240ms`, post-settle `transform: none` audit |
+| 09 | `[LMD-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1459`](https://github.com/ShaftHQ/shafthq.github.io/issues/1459) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
+
+## Planned defect remediations and security gates
+
+1. **8-step pre-code Motion-Director and post-settle containment (`Chaos Engine`, `SHAFT Engine`):** Compiles emotional intent, personality archetypes (`Caliber-Authority`, `Caliber-Playful`, `OMG-Arcade`), GPU-composited `transform`/`opacity` budgets, directional easing (`Enter >= 1.30x Exit`, `0%` overshoot on firm error shakes), `1/3` viewport travel (`<= 312 px` X, `<= 414 px` Y), and `<= 500ms` global stagger caps while clearing persisted identity transforms to `transform: none` on settle so containers never trap `position: fixed` overlays.
+2. **WCAG 2.3.3 and Android `ANIMATOR_DURATION_SCALE` mode inversion (`Chaos Engine`, `SHAFT Engine`, `Chaos Terminal`):** Suppresses spatial translation (`<= 5%`), parallax ambient layers, and spring overshoot whenever `prefers-reduced-motion: reduce` or `ANIMATOR_DURATION_SCALE == 0f` is active, promoting `<= 120ms` `opacity`/`color` crossfades as valid accessible transitions.
+3. **30/60fps passive-video readability, Caliber stage clamp, and Arabic RTL mirror (`Chaos Cut`, `Automatest`, `One More Game`):** Converts 4-Act micro-stories (`Anticipation -> Action -> Reaction -> Resolution`) into pure frame math with `0 px` caption jitter during `>= round(0.40 * fps)` holds, Frame-0 `PD-textlogo` opacity `>= 0.94`, `(540.0, 960.0)` stage bounds with `x <= 772` companion clearance, RTL horizontal hero mirroring (`+dx -> -dx`) with `+25%` ambient counter-motion for Egyptian Arabic (`arz`), and `<bdi dir="ltr">` Latin isolation.
+4. **Zero-cloud dotLottie v2, CWE-95, and AG-UI streaming guards (`Chaos Control`, `Chaos Hub`, `Chaos Terminal`):** Firewalls hosted Creator MCP OAuth popups (`creator.mcp.lottiefiles.com/mcp`, `mcp.lottiefiles.com/mcp`, `MAX_APPROVALS = 1`), unpinned `npx skills add` installs, GSAP license restrictions, `.lottie` v2 ZIP-slip/compression bombs (`<= 32 MiB`, `<= 25:1`, `0` external URLs), and Lottie `"x"` (`$bm_rt`) JS expressions (`runExpressions: false`).
+
+```json
+{
+  "wave": "LMD",
+  "status": "tracked",
+  "export_lease": "LocalVectorMotionExportLease",
+  "max_approvals": 1,
+  "stagger_caps_ms": {"global_ui": 500, "ag_ui": 240, "mobile_drawer": 160},
+  "reduced_motion_crossfade_max_ms": 120,
+  "settle_transform": "none",
+  "frame0_wordmark_opacity_min": 0.94,
+  "stage_center": [540.0, 960.0],
+  "companion_max_x": 772,
+  "lottie_run_expressions": false,
+  "dotlottie_max_mib": 32,
+  "dotlottie_max_ratio": 25
+}
+```
+
+## Related
+
+- [Motion design studio and creator stack](/chaos/agents/motion-design-studio-and-creator-stack)
+- [Offline Remotion scene registry and product-demo pipeline](/chaos/agents/remotion-scene-registry-and-demo-pipeline)
+- [Mobile reference-reel video task pipeline](/chaos/guides/mobile-reference-reel-video-task-pipeline)
+
+---
+
 # NVMe KV tiering, 3FSK slots and CRAQ consistency
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/nvme-kv-tiering-and-craq
@@ -1233,6 +1386,97 @@ Contract schemas are tracked in `AutomatestHQ/chaos-engine#1327` and `MohabMohie
 - [Local voice synthesis, dubbing autofit and provenance](/chaos/agents/local-voice-dubbing-and-provenance)
 - [Model weights SPDX governance](/chaos/governance/model-weights-spdx)
 - [Mobile-mic studio audio post-production pipeline](/chaos/guides/mobile-mic-audio-postprod-pipeline)
+
+---
+
+# Ontology-driven observability and causal RCA architecture
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/ontology-driven-observability-and-causal-rca
+Markdown: https://docs.automatest.org/md/chaos/agents/ontology-driven-observability-and-causal-rca.md
+
+# Ontology-driven observability and causal RCA architecture
+
+> **Status:** Wave `ODO` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1337`](https://github.com/AutomatestHQ/chaos-engine/issues/1337) and [`AutomatestHQ/shaft#8683`](https://github.com/AutomatestHQ/shaft/issues/8683).
+
+Wave `ODO` defines a clean-room architecture for turning fragmented telemetry, deployment logs, alerts, and E2E test failures into a typed, bi-temporal knowledge graph across **Chaos Engine**, **SHAFT Engine**, **Chaos Control**, **Chaos Terminal**, **Chaos Cut**, **Automatest**, **One More Game**, and **Chaos Hub** using pure stdlib (`+0` PyPI or Maven deps).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ontology-driven-observability-architecture-dark.svg"
+    alt="Ontology-driven observability and causal RCA architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/ontology-driven-observability-architecture-light.svg"
+    alt="Ontology-driven observability and causal RCA architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Nine-repository execution ledger
+
+| Seq | Epic ID | Layer | Repository | Tracking Issue | Planned responsibility |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 01 | `[ODO-CE-E1]` | Tier 1 | `AutomatestHQ/chaos-engine` | [`#1337`](https://github.com/AutomatestHQ/chaos-engine/issues/1337) | 14-namespace ontology, SHACL-Lite gate, `TriClock` canary verifier, single-prompt router |
+| 02 | `[ODO-SHF-E1]` | Tier 2 | `AutomatestHQ/shaft` | [`#8683`](https://github.com/AutomatestHQ/shaft/issues/8683) | Pure-JDK 17 `obo_dom`/`obo_net` failure exporter and closed-world Evidence-ID check |
+| 03 | `[ODO-CTL-E1]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#249`](https://github.com/AutomatestHQ/chaos-control/issues/249) | `IncidentGraphTriageLease` (`MAX_APPROVALS = 1`), `PROPOSED_REMEDIATION_EXECUTION_FORBIDDEN`, PII dual-SHA256 |
+| 04 | `[ODO-CT-E1]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#235`](https://github.com/AutomatestHQ/chaos-terminal/issues/235) | `<= 48 KiB` mTLS RCA card and `APPROVE` / `REJECT` operator feedback |
+| 05 | `[ODO-CUT-E1]` | Tier 2 | `AutomatestHQ/chaos-cut` | [`#85`](https://github.com/AutomatestHQ/chaos-cut/issues/85) | `cut:Stage` render/loudness/VRAM slow-drift telemetry (`6h` MAD window) |
+| 06 | `[ODO-ATB-E1]` | Tier 2 | `AutomatestHQ/automatest-brain` | [`#66`](https://github.com/AutomatestHQ/automatest-brain/issues/66) | Pre-registered course eval labs and Holm-Bonferroni grading (**Automatest**) |
+| 07 | `[ODO-OMG-E1]` | Tier 2 | `AutomatestHQ/omg-brain` | [`#30`](https://github.com/AutomatestHQ/omg-brain/issues/30) | `omg:GameEntity` catalog and retention-drift signals (**One More Game**) |
+| 08 | `[ODO-HUB-E1]` | Tier 2 | `MohabMohie/chaos-hub` | [`#229`](https://github.com/MohabMohie/chaos-hub/issues/229) | AG-UI 1.0 graph projection and operator `RejectedHypothesis` store |
+| 09 | `[ODO-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1460`](https://github.com/ShaftHQ/shafthq.github.io/issues/1460) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
+
+## 14-namespace clean-room ontology
+
+The `obo_*` prefixes below match [`AutomatestHQ/shaft#8683`](https://github.com/AutomatestHQ/shaft/issues/8683) and `#1460`. Tier-1 root [`AutomatestHQ/chaos-engine#1337`](https://github.com/AutomatestHQ/chaos-engine/issues/1337) specifies the aligned 14-namespace set (`ops`, `chg`, `inc`, `met`, `log`, `dep`, `cat`, `own`, `hyp`, `evi`, `fly`, `prov`, `sh`, `xsd`); final prefix reconciliation across spokes is tracked.
+
+| Namespace (`shaft#8683`) | Domain |
+| :--- | :--- |
+| `obo_inc`, `obo_hyp`, `obo_evi` | Incidents, ranked hypotheses, and closed-world Evidence-IDs |
+| `obo_chg`, `obo_dep`, `obo_cfg` | Code/config changes and SUT deployments |
+| `obo_log`, `obo_met`, `obo_dom`, `obo_net` | Console logs, latency/resource metrics, DOM failures, HTTP/GraphQL errors |
+| `obo_cat`, `obo_own` | Bi-temporal entity catalog (`validFromMs..validToMs`) and suite/service ownership |
+| `obo_fly`, `obo_sh` | Laplace-normalized flywheel priors and SHACL-Lite shape constraints |
+
+## Five-layer entropy ladder and write-time SHACL-Lite gate
+
+Incoming raw signals pass through a deterministic five-layer enricher ladder before entering the graph. A write-time SHACL-Lite gate rejects missing `evidenceId`, unknown namespaces, missing `TriClock` timestamps, generic `Service`/`unknown` target types (routing shadow or retired targets to `UnregisteredCandidate` quarantine), string-typed confidences (`"0.92"`, `"high"`; finite `Double` in `[0.0, 1.0]` only), fan-out storms exceeding `maxFanOut`, and incompatible ontology SemVer major bumps.
+
+## Bi-temporal `as-of T0`, single-prompt routing, and Laplace flywheel
+
+- **3-clock canary anti-leakage:** Every fact carries monotonic `occurredEpochMs <= ingestedEpochMs <= availableEpochMs`. Queries filter to `availableEpochMs <= t0EpochMs`, and eval runs plant a post-`T0` canary asserting `verifyNoCanaryLeakage(bundle) == true`.
+- **Single-prompt routing target:** The upstream `FareedKhan-dev/ontology-driven-observability @ f208f19` ablation (`NOASSERTION`, not yet benchmarked in Chaos) reported a single-prompt `as-of T0` SHACL-validated typed fact bundle (`42%` trigger accuracy at `1x` cost) beating a 6-agent specialist swarm (`33%` at `17x`). Wave `ODO` adopts typed bundles first (escalating only when top-1 vs top-2 posterior margin `< 0.15`), verified by a closed-world Evidence-ID check (`0` unreturned IDs).
+- **Dual-horizon MAD scoring and flywheel:** Pairs a `10m` fast deploy/config/DOM/HTTP window with a `6h` slow latency/VRAM/LUFS/retention drift window using `abs(x - median) / max(1.4826 * mad, sigma_floor)`. Operator `APPROVE`/`REJECT` decisions update Laplace-smoothed deploy-base-rate priors while `RejectedHypothesis` records suppress refuted patterns.
+- **Clean-room SPDX provenance:** Authored solely from public W3C standards (RDF 1.1, OWL 2, SHACL, SPARQL 1.1, PROV-O). Zero source, Turtle, or SHACL lines are copied from unlicensed (`NOASSERTION`) repositories, and remediation execution fails closed (`PROPOSED_REMEDIATION_EXECUTION_FORBIDDEN`).
+
+```json
+{
+  "wave": "ODO",
+  "status": "tracked",
+  "namespaces": 14,
+  "triage_lease": "IncidentGraphTriageLease",
+  "max_approvals": 1,
+  "remediation_policy": "PROPOSED_REMEDIATION_EXECUTION_FORBIDDEN",
+  "escalation_margin_lt": 0.15,
+  "windows": {"fast": "10m", "slow": "6h"},
+  "confidence_type": "finite_double_0_1",
+  "canary_check": "verifyNoCanaryLeakage(bundle) == true",
+  "mtls_card_max_kib": 48
+}
+```
+
+## Related
+
+- [Policy AST and bi-temporal memory](/chaos/guides/policy-ast-bitemporal-memory)
+- [CodeGraph hybrid intelligence](/chaos/agents/codegraph-hybrid-intelligence)
+- [MCPFS living wiki projection](/chaos/agents/mcpfs-living-wiki-projection)
 
 ---
 
@@ -1626,6 +1870,93 @@ Before opening a pull request or sealing a verification run, strip leftover debu
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Skill Forge and overlays](/chaos/agents/skill-forge-and-overlays)
 - [Well-Known Agent Skills and Lockfile v2](/shaft/agentic/well-known-skills)
+
+---
+
+# Spatial 3D modeling, Chaos3D-Pipe, and early-cutoff CAS
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/spatial-3d-modeling-and-chaos3d-pipe
+Markdown: https://docs.automatest.org/md/chaos/agents/spatial-3d-modeling-and-chaos3d-pipe.md
+
+# Spatial 3D modeling, Chaos3D-Pipe, and early-cutoff CAS
+
+> **Status:** Wave `SCU` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1334`](https://github.com/AutomatestHQ/chaos-engine/issues/1334) and [`AutomatestHQ/chaos-cut#82`](https://github.com/AutomatestHQ/chaos-cut/issues/82).
+
+`Chaos3D-Pipe` specifies a deterministic, zero-GPU-ready 3D modeling, MagicaVoxel `.vox` v150 meshing, 2D SVG plate extrusion, and binary `GLB 2.0` (`0x46546C67`) export pipeline across **Chaos Engine**, **Chaos Cut**, **Automatest**, **One More Game**, **Chaos Control**, **SHAFT Engine**, **Chaos Terminal**, and **Chaos Hub** with `0` copied upstream source lines.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/spatial-3d-chaoscut-architecture-dark.svg"
+    alt="Spatial 3D modeling, Chaos3D-Pipe, and early-cutoff CAS architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/spatial-3d-chaoscut-architecture-light.svg"
+    alt="Spatial 3D modeling, Chaos3D-Pipe, and early-cutoff CAS architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Nine-repository execution ledger
+
+| Seq | Epic ID | Layer | Repository | Tracking Issue | Planned responsibility |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 01 | `[SCU-CE-E1]` | Tier 1 | `AutomatestHQ/chaos-engine` | [`#1334`](https://github.com/AutomatestHQ/chaos-engine/issues/1334) | Spatial governor, pre-eval CSG breaker, 7-repo SPDX firewall, SHA-256 early-cutoff CAS (`+0 B` L1) |
+| 02 | `[SCU-CUT-E1]` | Tier 1 | `AutomatestHQ/chaos-cut` | [`#82`](https://github.com/AutomatestHQ/chaos-cut/issues/82) | Zero-GPU PBR turntable rasterizer, straight-alpha `5 px` RGB dilation, `.vox` and SVG extrusion |
+| 03 | `[SCU-OMG-E1]` | Tier 2 | `AutomatestHQ/omg-brain` | [`#27`](https://github.com/AutomatestHQ/omg-brain/issues/27) | 16/32-bit voxel sprites and `2.55-2.85s` turntable cuts (**One More Game**) |
+| 04 | `[SCU-ATB-E1]` | Tier 2 | `AutomatestHQ/automatest-brain` | [`#63`](https://github.com/AutomatestHQ/automatest-brain/issues/63) | Caliber v2.0 octagon plate extrusion and geometry partition (**Automatest**) |
+| 05 | `[SCU-CTL-E1]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#246`](https://github.com/AutomatestHQ/chaos-control/issues/246) | `Spatial3dSandboxLease` (`MAX_APPROVALS = 1`), `O_NOFOLLOW` root-confined `.glb`/`.vox` SSRF fence |
+| 06 | `[SCU-SHF-E1]` | Tier 2 | `AutomatestHQ/shaft` | [`#8680`](https://github.com/AutomatestHQ/shaft/issues/8680) | Pure-JDK 17 binary `GLB 2.0`, watertightness, CoM tipping, and contact oracle (`+0` Maven deps) |
+| 07 | `[SCU-CT-E1]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#232`](https://github.com/AutomatestHQ/chaos-terminal/issues/232) | `<= 4,096 B` `CT3D` (`0x43543344`) 52-column `0 SIGWINCH` wireframe HUD |
+| 08 | `[SCU-HUB-E1]` | Tier 2 | `MohabMohie/chaos-hub` | [`#226`](https://github.com/MohabMohie/chaos-hub/issues/226) | Artifact CAS and AG-UI 1.0 `SPATIAL_3D_EVAL_DELTA` projection (`INV-03`) |
+| 09 | `[SCU-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1457`](https://github.com/ShaftHQ/shafthq.github.io/issues/1457) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
+
+## Seven-repository SPDX and provenance firewall
+
+| Upstream project | Audited pin | License / status | Chaos ecosystem disposition |
+| :--- | :--- | :--- | :--- |
+| `wrong-nebula/sculta` | `v0.5.1 @ 6b63c23` | `GPL-3.0-or-later` | **Hard Firewall** (`0` linking, `0` crates/WASM bundled; external process isolation only) |
+| `wrong-nebula/clipen` | `v0.6.0` | `MIT OR Apache-2.0` | Clean-room 2D contour rollback invariants (`SI=0`, `OPEN_FILL=0`, `SLIVER=0`, `OOB=0`) |
+| `wrong-nebula/hullyeah` | `v0.4.0 @ 8f1f97c` | `MIT OR Apache-2.0` | Clean-room signed-tetrahedron inertia, CoM, and 2D convex-hull tipping margin math |
+| `wrong-nebula/planner` | `v0.2.2 @ f167f36` | `MIT OR Apache-2.0` | Clean-room Kahn parallel wave DAG and multi-revision early-cutoff SHA-256 CAS |
+| `wrong-nebula/jolteon` & `bonedry` | `2026-12` | Blender-derived taint | **Quarantined** (`BLENDER_DERIVATIVE_PROVENANCE_TAINT`) |
+| `wrong-nebula/rootcause` | `2026-12` | Unverified license | **Hard Firewall** (`UNVERIFIED_LICENSE`; `Sculpta/bobseq` and `sculta.cc` blocked) |
+
+## Fail-closed manifold kernel and halo-free compositing
+
+1. **Semantic selectors and pre-eval CSG breaker:** **Chaos Engine** compiles a `<= 485`-token `Chaos3D-Pipe` specification and `.gbnf` grammar, excludes `_private` helper bindings from `--scene` exports, returns `0` tokens on clean `--critique` passes, and blocks `V * F * boolean_ops` complexity stalls before evaluation.
+2. **Straight-alpha `5 px` RGB dilation (target `0%` halo):** **Chaos Cut** (`shared/scripts/chaos3d_studio_engine.py`) renders directional-lit 30 fps PBR turntables on CPU or GPU and dilates nearest-foreground RGB `5 px` into `alpha == 0` pixels to prevent dark fringes in Remotion and FFmpeg composites, keeping `(540.0, 960.0)` stage symmetry and `[792, 1159, 984, 1366]` companion alcove clearance.
+3. **Zero-trust confinement and pure-JDK 17 verification:** **Chaos Control** enforces `Spatial3dSandboxLease` (`MAX_APPROVALS = 1`) and inspects `.glb` and `.vox` files under `O_NOFOLLOW` to block external glTF buffer URIs (`http://`, `file://`, `../`). **SHAFT Engine** (`+0` Maven deps) asserts watertightness (`WT == ok`, `NM == 0`, Euler `V - E + F`) and tipping stability. **Chaos Terminal** streams `<= 4,096 B` `0x43543344` (`CT3D`) 52-column `0 SIGWINCH` wireframe silhouettes. **Chaos Hub** projects `SPATIAL_3D_EVAL_DELTA` events under `INV-03` with `CAS_HIT_0MS` on `A -> B -> A` edits and `EARLY_CUTOFF` on cosmetic changes.
+
+```json
+{
+  "wave": "SCU",
+  "status": "tracked",
+  "spec_token_budget_max": 485,
+  "clean_critique_tokens": 0,
+  "alpha_dilation_px": 5,
+  "stage_center": [540.0, 960.0],
+  "companion_alcove_box": [792, 1159, 984, 1366],
+  "glb_magic": "0x46546C67",
+  "ct3d_magic": "0x43543344",
+  "ct3d_max_bytes": 4096,
+  "sandbox_lease": "Spatial3dSandboxLease",
+  "max_approvals": 1,
+  "cas_modes": ["CAS_HIT_0MS", "EARLY_CUTOFF"]
+}
+```
+
+## Related
+
+- [Oculix WebGL 3D QC and shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
+- [Clean-room agentic diagramming and drift gates](/chaos/guides/clean-room-agentic-diagramming-and-drift)
+- [Offline Remotion scene registry and product-demo pipeline](/chaos/agents/remotion-scene-registry-and-demo-pipeline)
 
 ---
 
