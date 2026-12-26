@@ -77,6 +77,8 @@
 - [Frame-exact OpenTimelineIO rational time and commercial CTC alignment](https://docs.automatest.org/md/chaos/guides/frame-exact-otio-and-ctc-alignment.md)
 - [Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline](https://docs.automatest.org/md/chaos/guides/commercial-safe-vector-and-ml-pipeline.md)
 - [Programmatic video and keyframe engine decision matrix](https://docs.automatest.org/md/chaos/guides/programmatic-video-and-keyframe-engines.md)
+- [Perceptual SFX sync-point and AV cue verification](https://docs.automatest.org/md/chaos/guides/sfx-sync-and-av-verification.md)
+- [Torn-paper collage explainer and SPDX plugin firewall](https://docs.automatest.org/md/chaos/guides/collage-explainer-and-plugin-firewall.md)
 - [Content & Motion Studio Clean-Room Architecture](https://docs.automatest.org/md/chaos/guides/content-studio-cleanroom-architecture.md)
 - [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md)
 
