@@ -74,6 +74,30 @@ test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in 
     ],
     ['arc-dark.svg', svgDoc('<path d="M0 210 A480 210 0 1 0 960 210 A480 210 0 1 0 0 210 Z" fill="#00335C"/>')],
     ['tiled-dark.svg', svgDoc('<rect x="0" width="320" height="420" fill="#00335C"/><rect x="320" width="320" height="420" fill="#00335C"/><rect x="640" width="320" height="420" fill="#00335C"/>')],
+    ['specificity-dark.svg', svgDoc('<style>#bg{fill:#00335C} rect{fill:#0F172A}</style><rect id="bg" width="960" height="420"/>')],
+    ['combinator-dark.svg', svgDoc('<style>.bg{fill:#00335C} .missing rect{fill:#0F172A}</style><rect class="bg" width="960" height="420"/>')],
+    ['media-dark.svg', svgDoc('<style>@media screen{rect{fill:#00335C}}</style><rect width="960" height="420"/>')],
+    ['not-pseudo-dark.svg', svgDoc('<style>.bg{fill:#00335C} rect:not(.bg){fill:#0F172A}</style><rect class="bg" width="960" height="420"/>')],
+    ['css-geom-dark.svg', svgDoc('<style>.bg{width:960px;height:420px;fill:#00335C}</style><rect class="bg"/>')],
+    ['root-rgb-bg-dark.svg', svgDoc('', 'style="background: rgb(0, 51, 92)"')],
+    ['circle-pct-dark.svg', svgDoc('<circle cx="50%" cy="50%" r="50%" fill="#00335C"/>')],
+    ['style-transform-dark.svg', svgDoc('<rect transform="scale(0.01)" style="transform:scale(1)" width="960" height="420" fill="#00335C"/>')],
+    ['inherit-fill-dark.svg', svgDoc('<g fill="#00335C"><rect width="960" height="420" fill="inherit"/></g>')],
+    ['nested-var-dark.svg', svgDoc('<rect width="960" height="420" fill="var(--a, var(--b, rgb(0, 51, 92)))"/>')],
+    ['scoped-var-dark.svg', svgDoc('<g style="--n:#00335C"><rect width="960" height="420" fill="var(--n)"/></g>')],
+    ['bang-space-dark.svg', svgDoc('<rect width="960" height="420" style="fill:#00335C ! important; fill:#0F172A"/>')],
+    [
+      'dup-id-dark.svg',
+      svgDoc(
+        '<defs><linearGradient id="g">' +
+          '<stop offset="0" stop-color="#00335C"/>' +
+          '</linearGradient><linearGradient id="g">' +
+          '<stop offset="0" stop-color="#0F172A"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="960" height="420" fill="url(#g)"/>',
+      ),
+    ],
+    ['DARK.svg', svgDoc('<rect width="960" height="420" fill="#00335C"/>')],
   ];
   for (const [name, svg] of rejectCases) {
     withFixture((tmp) => {
@@ -85,6 +109,23 @@ test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in 
       assert.ok(res.errors.some((e) => e.includes('dark-slab violation') && e.includes(name)), res.errors.join('\n'));
     });
   }
+
+  withFixture((tmp) => {
+    const dir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(dir, { recursive: true });
+    let defs = '';
+    for (let lvl = 0; lvl < 6; lvl += 1) {
+      defs += `<g id="l${lvl}">`;
+      for (let fan = 0; fan < 6; fan += 1) {
+        defs += lvl === 0 ? '<rect width="1" height="1" fill="#0F172A"/>' : `<use href="#l${lvl - 1}"/>`;
+      }
+      defs += '</g>';
+    }
+    fs.writeFileSync(path.join(dir, 'bomb-dark.svg'), svgDoc(`<defs>${defs}</defs><use href="#l5"/>`));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('expansion limit') && e.includes('bomb-dark.svg')), res.errors.join('\n'));
+  });
 
   withFixture((tmp) => {
     const dir = path.join(tmp, 'static', 'img', 'diagrams');

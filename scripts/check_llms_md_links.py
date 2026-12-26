@@ -83,7 +83,12 @@ def check_offline(urls: list[str], static_dir: Path, build_dir: Path | None) -> 
             failures.append(f"non-https: {url}")
             continue
         rel = parsed.path.lstrip("/")
-        if rel.startswith("md/") or rel.endswith(("llms.txt", "llms-full.txt", "docs_map.md")):
+        if rel.startswith("md/"):
+            target = _contained(static_dir / "md", rel.removeprefix("md/"))
+            if target is None or not target.is_file():
+                failures.append(f"missing-static: {url} (static/{rel})")
+            continue
+        if rel.endswith(("llms.txt", "llms-full.txt", "docs_map.md")):
             target = _contained(static_dir, rel)
             if target is None or not target.is_file():
                 failures.append(f"missing-static: {url} (static/{rel})")
@@ -104,10 +109,10 @@ def check_offline(urls: list[str], static_dir: Path, build_dir: Path | None) -> 
                 if target is None or not target.is_file():
                     failures.append(f"missing-static: {url} (static/llms.txt)")
                 continue
-            md_rel = f"md/{norm_rel}.md"
-            target = _contained(static_dir, md_rel)
+            md_sub = f"{norm_rel}.md"
+            target = _contained(static_dir / "md", md_sub)
             if target is None or not target.is_file():
-                failures.append(f"missing-mirror: {url} (static/{md_rel})")
+                failures.append(f"missing-mirror: {url} (static/md/{md_sub})")
     return failures
 
 

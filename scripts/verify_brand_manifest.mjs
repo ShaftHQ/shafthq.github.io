@@ -40,13 +40,57 @@ export const CALIBER_RETIRED_RE = new RegExp(
   `${CALIBER_BANNED_HEX_SOURCE}|quantum-mandate|quantum\\s+mandate|shaft-monochrome`,
   'i',
 );
-const DARK_SVG_NAME_RE = /(?:^|[-_/])dark(?:[-_.]|$)|[a-z0-9]Dark(?:[-_.]|$)/;
+const DARK_SVG_NAME_RE = /(?:^|[-_/])(?:dark|DARK)(?:[-_.]|$)|[a-z0-9]Dark(?:[-_.]|$|(?=[A-Z]))|(?:^|[-_/])darkMode(?:[-_.]|$)/;
 const NAVY_RGB = [0, 51, 92];
 const NON_RENDERED_SVG_CONTAINERS = new Set(['defs', 'clippath', 'mask', 'pattern', 'symbol', 'title', 'desc', 'lineargradient', 'radialgradient']);
 const DISTINCT_SOCIAL_PAIRS = [
   ['chaos-og-1200x630.png', 'chaosterminal-og-1200x630.png'],
   ['portal-og-1200x630.png', 'entity-og-1200x630.png'],
+  ['shaft-og-1200x630.png', 'entity-og-1200x630.png'],
 ];
+const MAX_SVG_VISITS = 20000;
+const PATH_NUM_RE = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y;
+
+function splitBalancedTopLevel(text, delimiterChar) {
+  const parts = [];
+  let start = 0;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let quote = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') parenDepth += 1;
+    else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+    else if (ch === '[') bracketDepth += 1;
+    else if (ch === ']' && bracketDepth > 0) bracketDepth -= 1;
+    else if (parenDepth === 0 && bracketDepth === 0) {
+      const isMatch = delimiterChar === 'ws' ? /\s/.test(ch) : ch === delimiterChar;
+      if (isMatch) {
+        const piece = text.slice(start, i).trim();
+        if (piece) parts.push(piece);
+        start = i + 1;
+      }
+    }
+  }
+  const tail = text.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+function parseVarCall(text) {
+  if (!/^var\s*\(/i.test(text) || !text.endsWith(')')) return null;
+  const open = text.indexOf('(');
+  const inner = text.slice(open + 1, -1);
+  const parts = splitBalancedTopLevel(inner, ',');
+  if (parts.length === 0 || !/^--[A-Za-z0-9_-]+$/.test(parts[0])) return null;
+  return { name: parts[0], fallback: parts.slice(1).join(', ').trim() };
+}
 
 function stripNs(name) {
   const s = String(name || '');
@@ -110,26 +154,27 @@ function parseAlpha(raw) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-function isDeepNavyColor(value, vars = new Map(), currentColor = null, gradients = new Map()) {
+function isDeepNavyColor(value, vars = new Map(), currentColor = null, paintServers = new Map()) {
   if (!value) return false;
-  let v = stripCssComments(value).trim().replace(/\s*!important\s*$/i, '');
-  if (!v || /^none$/i.test(v) || /^transparent$/i.test(v)) return false;
+  let v = stripCssComments(value).trim().replace(/\s*!\s*important\s*$/i, '');
+  if (!v || /^(?:none|transparent|inherit|unset|initial)$/i.test(v)) return false;
   const seenVars = new Set();
-  for (let depth = 0; depth < 6; depth += 1) {
-    const vm = v.match(/^var\(\s*(--[A-Za-z0-9_-]+)(?:\s*,\s*([^)]+))?\s*\)$/i);
-    if (!vm) break;
-    const key = vm[1];
-    if (seenVars.has(key)) return false;
-    seenVars.add(key);
-    v = (vars.has(key) ? vars.get(key) : vm[2] || '').trim();
+  for (let depth = 0; depth < 8; depth += 1) {
+    const parsedVar = parseVarCall(v);
+    if (!parsedVar) break;
+    if (seenVars.has(parsedVar.name)) return false;
+    seenVars.add(parsedVar.name);
+    v = (vars.has(parsedVar.name) ? vars.get(parsedVar.name) : parsedVar.fallback).trim();
     if (!v) return false;
   }
   if (/^currentcolor$/i.test(v)) {
-    return currentColor ? isDeepNavyColor(currentColor, vars, null, gradients) : false;
+    return currentColor ? isDeepNavyColor(currentColor, vars, null, paintServers) : false;
   }
-  const urlMatch = v.match(/^url\(\s*['"]?#([^'"\s)]+)['"]?\s*\)$/i);
-  if (urlMatch) {
-    return gradients.get(urlMatch[1]) === true;
+  const urlPrefixMatch = v.match(/^url\(\s*['"]?#([^'"\s)]+)['"]?\s*\)(.*)$/i);
+  if (urlPrefixMatch) {
+    if (paintServers.get(urlPrefixMatch[1]) === true) return true;
+    const fallback = urlPrefixMatch[2].trim();
+    return fallback ? isDeepNavyColor(fallback, vars, currentColor, paintServers) : false;
   }
   const hexMatch = v.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (hexMatch) {
@@ -212,8 +257,8 @@ function parseStyleDeclarations(styleText) {
     const propKey = prop.startsWith('--') ? prop : prop.toLowerCase();
     let val = rawDecl.slice(idx + 1).trim();
     if (!val) continue;
-    const important = /\s*!important\s*$/i.test(val);
-    val = val.replace(/\s*!important\s*$/i, '').trim();
+    const important = /\s*!\s*important\s*$/i.test(val);
+    val = val.replace(/\s*!\s*important\s*$/i, '').trim();
     if (!val) continue;
     const prev = decls.get(propKey);
     if (!prev || important || !prev.important) {
@@ -223,9 +268,38 @@ function parseStyleDeclarations(styleText) {
   return decls;
 }
 
-function parseCssRules(cssText) {
+function selectorSpecificity(selector) {
+  let ids = 0;
+  let classes = 0;
+  let tags = 0;
+  for (const part of splitCompoundChain(selector)) {
+    const s = part.seg;
+    const withoutNot = s.replace(/:not\(([^)]*)\)/gi, (_, inner) => {
+      const sp = selectorSpecificity(inner);
+      ids += sp[0];
+      classes += sp[1];
+      tags += sp[2];
+      return '';
+    });
+    const noPseudo = withoutNot.replace(/:{1,2}[A-Za-z0-9_-]+(?:\([^)]*\))?/g, '');
+    const noAttrs = noPseudo.replace(/\[[^\]]*\]/g, () => {
+      classes += 1;
+      return '';
+    });
+    for (const _ of noAttrs.matchAll(/#[A-Za-z0-9_-]+/g)) ids += 1;
+    for (const _ of noAttrs.matchAll(/\.[A-Za-z0-9_-]+/g)) classes += 1;
+    const tm = noAttrs.match(/^([A-Za-z][A-Za-z0-9_:-]*)/);
+    if (tm && tm[1] !== '*') tags += 1;
+  }
+  return [ids, classes, tags];
+}
+
+function compareSpecificity(a, b) {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+
+function parseCssRules(cssText, out = []) {
   const cleaned = stripCssComments(cssText);
-  const rules = [];
   let i = 0;
   while (i < cleaned.length) {
     const open = cleaned.indexOf('{', i);
@@ -240,26 +314,97 @@ function parseCssRules(cssText) {
     }
     const body = cleaned.slice(open + 1, Math.max(open + 1, j - 1));
     i = j;
-    if (!selectorText || selectorText.startsWith('@')) continue;
+    if (!selectorText) continue;
+    if (selectorText.startsWith('@')) {
+      if (/^@(?:media|supports|layer)\b/i.test(selectorText)) {
+        parseCssRules(body, out);
+      }
+      continue;
+    }
     const decls = parseStyleDeclarations(body);
     if (decls.size === 0) continue;
-    for (const rawSel of selectorText.split(',')) {
+    for (const rawSel of splitBalancedTopLevel(selectorText, ',')) {
       const sel = rawSel.trim();
-      if (sel) rules.push({ selector: sel, decls });
+      if (sel) out.push({ selector: sel, decls, specificity: selectorSpecificity(sel), order: out.length });
     }
   }
-  return rules;
+  return out;
+}
+
+function splitCompoundChain(selector) {
+  const out = [];
+  let i = 0;
+  let pendingComb = '';
+  let cur = '';
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let quote = '';
+  const flush = () => {
+    const seg = cur.trim();
+    if (seg) out.push({ comb: pendingComb, seg });
+    cur = '';
+  };
+  while (i < selector.length) {
+    const ch = selector[i];
+    if (quote) {
+      cur += ch;
+      if (ch === '\\' && i + 1 < selector.length) cur += selector[++i];
+      else if (ch === quote) quote = '';
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      cur += ch;
+    } else if (ch === '(') {
+      parenDepth += 1;
+      cur += ch;
+    } else if (ch === ')' && parenDepth > 0) {
+      parenDepth -= 1;
+      cur += ch;
+    } else if (ch === '[') {
+      bracketDepth += 1;
+      cur += ch;
+    } else if (ch === ']' && bracketDepth > 0) {
+      bracketDepth -= 1;
+      cur += ch;
+    } else if (parenDepth === 0 && bracketDepth === 0 && (ch === '>' || ch === '+' || ch === '~')) {
+      flush();
+      pendingComb = ch;
+    } else if (parenDepth === 0 && bracketDepth === 0 && /\s/.test(ch)) {
+      if (cur.trim()) {
+        flush();
+        pendingComb = ' ';
+      }
+    } else {
+      cur += ch;
+    }
+    i += 1;
+  }
+  flush();
+  return out;
 }
 
 function matchesSimpleSelector(rawSimple, node) {
-  const simple = rawSimple.replace(/:{1,2}[A-Za-z0-9_-]+(?:\([^)]*\))?/g, '').trim();
-  if (!simple || simple === '*') return true;
-  let rest = simple;
+  let rest = rawSimple.trim();
+  if (!rest || rest === '*') return true;
+  const notExprs = [];
+  rest = rest.replace(/:not\(([^)]*)\)/gi, (_, inner) => {
+    notExprs.push(inner.trim());
+    return '';
+  });
+  for (const neg of notExprs) {
+    if (splitBalancedTopLevel(neg, ',').some((sub) => matchesSimpleSelector(sub, node))) return false;
+  }
+  rest = rest.replace(/:root\b/gi, () => (node.tag === 'svg' ? '' : '.__never__'));
+  rest = rest.replace(/:{1,2}[A-Za-z0-9_-]+(?:\([^)]*\))?/g, '').trim();
+  if (!rest || rest === '*') return true;
   for (const am of rest.matchAll(/\[\s*([A-Za-z0-9_:-]+)(?:\s*=\s*['"]?([^'"\]]*)['"]?)?\s*\]/g)) {
     const attrName = am[1];
     const expected = am[2];
-    const actual = node.attrs[attrName] ?? node.attrs[stripNs(attrName)];
-    if (actual === undefined) return false;
+    const hasAttr = Object.hasOwn(node.attrs, attrName) || Object.hasOwn(node.attrs, stripNs(attrName));
+    if (!hasAttr) return false;
+    const actual = Object.hasOwn(node.attrs, attrName) ? node.attrs[attrName] : node.attrs[stripNs(attrName)];
     if (expected !== undefined && String(actual) !== expected) return false;
   }
   rest = rest.replace(/\[[^\]]*\]/g, '');
@@ -269,14 +414,41 @@ function matchesSimpleSelector(rawSimple, node) {
   for (const cm of rest.matchAll(/\.([A-Za-z0-9_-]+)/g)) {
     if (!clsList.has(cm[1])) return false;
   }
-  const tagMatch = rest.match(/^([A-Za-z][A-Za-z0-9_-]*)/);
+  const tagMatch = rest.match(/^([A-Za-z][A-Za-z0-9_:-]*)/);
   if (tagMatch && stripNs(tagMatch[1]).toLowerCase() !== node.tag) return false;
   return true;
 }
 
-function matchesSelector(selector, node) {
-  const last = selector.split(/[\s>+~]+/).filter(Boolean).pop() || '';
-  return last ? matchesSimpleSelector(last, node) : false;
+function matchesChain(chain, idx, node, ancestors, prevSiblings) {
+  if (!matchesSimpleSelector(chain[idx].seg, node)) return false;
+  if (idx === 0) return true;
+  const comb = chain[idx].comb;
+  if (comb === '>') {
+    if (ancestors.length === 0) return false;
+    const parent = ancestors[ancestors.length - 1];
+    return matchesChain(chain, idx - 1, parent.node, ancestors.slice(0, -1), parent.prevSiblings);
+  }
+  if (comb === '+') {
+    if (prevSiblings.length === 0) return false;
+    return matchesChain(chain, idx - 1, prevSiblings[prevSiblings.length - 1], ancestors, prevSiblings.slice(0, -1));
+  }
+  if (comb === '~') {
+    for (let s = prevSiblings.length - 1; s >= 0; s -= 1) {
+      if (matchesChain(chain, idx - 1, prevSiblings[s], ancestors, prevSiblings.slice(0, s))) return true;
+    }
+    return false;
+  }
+  for (let a = ancestors.length - 1; a >= 0; a -= 1) {
+    const anc = ancestors[a];
+    if (matchesChain(chain, idx - 1, anc.node, ancestors.slice(0, a), anc.prevSiblings)) return true;
+  }
+  return false;
+}
+
+function matchesSelector(selector, node, ancestors = [], prevSiblings = []) {
+  const chain = splitCompoundChain(selector);
+  if (chain.length === 0) return false;
+  return matchesChain(chain, chain.length - 1, node, ancestors, prevSiblings);
 }
 
 function convertCssLength(num, unit, ref) {
@@ -318,40 +490,66 @@ function mulAffine(m1, m2) {
   ];
 }
 
+function parseAngleDeg(raw) {
+  const m = String(raw || '').trim().match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)\s*(deg|rad|grad|turn)?$/i);
+  if (!m) return NaN;
+  const n = Number(m[1]);
+  const unit = (m[2] || 'deg').toLowerCase();
+  if (unit === 'rad') return (n * 180) / Math.PI;
+  if (unit === 'grad') return n * 0.9;
+  if (unit === 'turn') return n * 360;
+  return n;
+}
+
 function parseAffineTransform(transform) {
   let mat = [1, 0, 0, 1, 0, 0];
   if (!transform) return mat;
-  for (const m of String(transform).matchAll(/(translate|scaleX|scaleY|scale|rotate|skewX|skewY|matrix)\s*\(([^)]*)\)/gi)) {
+  for (const m of String(transform).matchAll(/(translateX|translateY|translate|scaleX|scaleY|scale|rotate|skewX|skewY|matrix)\s*\(([^)]*)\)/gi)) {
     const fn = m[1].toLowerCase();
-    const nums = m[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
-    if (nums.some((n) => !Number.isFinite(n)) || nums.length === 0) continue;
+    const parts = m[2].trim().split(/[\s,]+/).filter(Boolean);
+    if (parts.length === 0) continue;
     let next = null;
     if (fn === 'translate') {
-      next = [1, 0, 0, 1, nums[0], nums[1] ?? 0];
+      const tx = parseLength(parts[0], 0);
+      const ty = parts.length >= 2 ? parseLength(parts[1], 0) : 0;
+      next = [1, 0, 0, 1, tx, ty];
+    } else if (fn === 'translatex') {
+      next = [1, 0, 0, 1, parseLength(parts[0], 0), 0];
+    } else if (fn === 'translatey') {
+      next = [1, 0, 0, 1, 0, parseLength(parts[0], 0)];
     } else if (fn === 'scale') {
-      const sx = nums[0];
-      const sy = nums.length >= 2 ? nums[1] : sx;
-      next = [sx, 0, 0, sy, 0, 0];
+      const sx = Number(parts[0]);
+      const sy = parts.length >= 2 ? Number(parts[1]) : sx;
+      if (Number.isFinite(sx) && Number.isFinite(sy)) next = [sx, 0, 0, sy, 0, 0];
     } else if (fn === 'scalex') {
-      next = [nums[0], 0, 0, 1, 0, 0];
+      const sx = Number(parts[0]);
+      if (Number.isFinite(sx)) next = [sx, 0, 0, 1, 0, 0];
     } else if (fn === 'scaley') {
-      next = [1, 0, 0, nums[0], 0, 0];
+      const sy = Number(parts[0]);
+      if (Number.isFinite(sy)) next = [1, 0, 0, sy, 0, 0];
     } else if (fn === 'rotate') {
-      const rad = (nums[0] * Math.PI) / 180;
-      const cos = Math.cos(rad);
-      const sin = Math.sin(rad);
-      if (nums.length >= 3) {
-        const [, cx, cy] = nums;
-        next = mulAffine(mulAffine([1, 0, 0, 1, cx, cy], [cos, sin, -sin, cos, 0, 0]), [1, 0, 0, 1, -cx, -cy]);
-      } else {
-        next = [cos, sin, -sin, cos, 0, 0];
+      const deg = parseAngleDeg(parts[0]);
+      if (Number.isFinite(deg)) {
+        const rad = (deg * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        if (parts.length >= 3) {
+          const cx = parseLength(parts[1], 0);
+          const cy = parseLength(parts[2], 0);
+          next = mulAffine(mulAffine([1, 0, 0, 1, cx, cy], [cos, sin, -sin, cos, 0, 0]), [1, 0, 0, 1, -cx, -cy]);
+        } else {
+          next = [cos, sin, -sin, cos, 0, 0];
+        }
       }
     } else if (fn === 'skewx') {
-      next = [1, 0, Math.tan((nums[0] * Math.PI) / 180), 1, 0, 0];
+      const deg = parseAngleDeg(parts[0]);
+      if (Number.isFinite(deg)) next = [1, 0, Math.tan((deg * Math.PI) / 180), 1, 0, 0];
     } else if (fn === 'skewy') {
-      next = [1, Math.tan((nums[0] * Math.PI) / 180), 0, 1, 0, 0];
-    } else if (fn === 'matrix' && nums.length >= 6) {
-      next = nums.slice(0, 6);
+      const deg = parseAngleDeg(parts[0]);
+      if (Number.isFinite(deg)) next = [1, Math.tan((deg * Math.PI) / 180), 0, 1, 0, 0];
+    } else if (fn === 'matrix' && parts.length >= 6) {
+      const nums = parts.slice(0, 6).map(Number);
+      if (nums.every(Number.isFinite)) next = nums;
     }
     if (next) mat = mulAffine(mat, next);
   }
@@ -477,11 +675,14 @@ function pathBbox(dAttr) {
   };
   const readNum = () => {
     skipWs();
-    const m = s.slice(i).match(/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/);
+    PATH_NUM_RE.lastIndex = i;
+    const m = PATH_NUM_RE.exec(s);
     if (!m) return NaN;
-    i += m[0].length;
+    i = PATH_NUM_RE.lastIndex;
     return Number(m[0]);
   };
+  let lastCcx = 0;
+  let lastCcy = 0;
   const readFlag = () => {
     skipWs();
     if (s[i] === '0' || s[i] === '1') return Number(s[i++]);
@@ -537,8 +738,12 @@ function pathBbox(dAttr) {
       const x = readNum();
       const y = readNum();
       if (![x1, y1, x2, y2, x, y].every(Number.isFinite)) break;
+      const ax2 = rel ? cx + x2 : x2;
+      const ay2 = rel ? cy + y2 : y2;
       record(rel ? cx + x1 : x1, rel ? cy + y1 : y1);
-      record(rel ? cx + x2 : x2, rel ? cy + y2 : y2);
+      record(ax2, ay2);
+      lastCcx = ax2;
+      lastCcy = ay2;
       cx = rel ? cx + x : x;
       cy = rel ? cy + y : y;
       record(cx, cy);
@@ -549,7 +754,14 @@ function pathBbox(dAttr) {
       const x = readNum();
       const y = readNum();
       if (![x2, y2, x, y].every(Number.isFinite)) break;
-      record(rel ? cx + x2 : x2, rel ? cy + y2 : y2);
+      const rx1 = prevCmd === 'C' || prevCmd === 'S' ? 2 * cx - lastCcx : cx;
+      const ry1 = prevCmd === 'C' || prevCmd === 'S' ? 2 * cy - lastCcy : cy;
+      const ax2 = rel ? cx + x2 : x2;
+      const ay2 = rel ? cy + y2 : y2;
+      record(rx1, ry1);
+      record(ax2, ay2);
+      lastCcx = ax2;
+      lastCcy = ay2;
       cx = rel ? cx + x : x;
       cy = rel ? cy + y : y;
       record(cx, cy);
@@ -604,62 +816,78 @@ function pathBbox(dAttr) {
   return Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
 }
 
-function getGeomValue(attrs, inlineDecls, name, ref) {
-  const fromStyle = inlineDecls.get(name)?.value;
-  if (fromStyle !== undefined) return parseLength(fromStyle, ref);
-  return parseLength(attrs[name], ref);
+function resolveProp(propName, node, inlineDecls, cssRules, inherited, ancestors = [], prevSiblings = []) {
+  const inline = inlineDecls.get(propName);
+  let winner = null;
+  if (inline?.important) {
+    winner = inline.value;
+  } else {
+    let bestImp = null;
+    let bestNorm = null;
+    for (const rule of cssRules) {
+      const d = rule.decls.get(propName);
+      if (!d) continue;
+      if (!matchesSelector(rule.selector, node, ancestors, prevSiblings)) continue;
+      const cand = { value: d.value, specificity: rule.specificity, order: rule.order };
+      if (d.important) {
+        if (!bestImp || compareSpecificity(cand.specificity, bestImp.specificity) > 0 || (compareSpecificity(cand.specificity, bestImp.specificity) === 0 && cand.order >= bestImp.order)) {
+          bestImp = cand;
+        }
+      } else if (!bestNorm || compareSpecificity(cand.specificity, bestNorm.specificity) > 0 || (compareSpecificity(cand.specificity, bestNorm.specificity) === 0 && cand.order >= bestNorm.order)) {
+        bestNorm = cand;
+      }
+    }
+    if (bestImp) winner = bestImp.value;
+    else if (inline !== undefined) winner = inline.value;
+    else if (bestNorm) winner = bestNorm.value;
+    else {
+      const attrVal = node.attrs[propName];
+      if (attrVal !== undefined && String(attrVal).trim() !== '') winner = String(attrVal).trim();
+      else return inherited;
+    }
+  }
+  if (/^(?:inherit|unset)$/i.test(winner)) return inherited;
+  return winner;
 }
 
-function elementBbox(tag, attrs, inlineDecls, vbW, vbH) {
-  switch (tag) {
+function getGeomValue(node, inlineDecls, cssRules, name, ref, ancestors, prevSiblings) {
+  const raw = resolveProp(name, node, inlineDecls, cssRules, undefined, ancestors, prevSiblings);
+  return parseLength(raw, ref);
+}
+
+function elementBbox(node, inlineDecls, cssRules, vbW, vbH, ancestors, prevSiblings) {
+  switch (node.tag) {
     case 'rect': {
-      const x = getGeomValue(attrs, inlineDecls, 'x', vbW);
-      const y = getGeomValue(attrs, inlineDecls, 'y', vbH);
-      const w = Math.abs(getGeomValue(attrs, inlineDecls, 'width', vbW));
-      const h = Math.abs(getGeomValue(attrs, inlineDecls, 'height', vbH));
+      const x = getGeomValue(node, inlineDecls, cssRules, 'x', vbW, ancestors, prevSiblings);
+      const y = getGeomValue(node, inlineDecls, cssRules, 'y', vbH, ancestors, prevSiblings);
+      const w = Math.abs(getGeomValue(node, inlineDecls, cssRules, 'width', vbW, ancestors, prevSiblings));
+      const h = Math.abs(getGeomValue(node, inlineDecls, cssRules, 'height', vbH, ancestors, prevSiblings));
       return { minX: x, minY: y, maxX: x + w, maxY: y + h };
     }
     case 'circle': {
-      const cx = getGeomValue(attrs, inlineDecls, 'cx', vbW);
-      const cy = getGeomValue(attrs, inlineDecls, 'cy', vbH);
-      const r = Math.abs(getGeomValue(attrs, inlineDecls, 'r', Math.min(vbW, vbH)));
+      const cx = getGeomValue(node, inlineDecls, cssRules, 'cx', vbW, ancestors, prevSiblings);
+      const cy = getGeomValue(node, inlineDecls, cssRules, 'cy', vbH, ancestors, prevSiblings);
+      const r = Math.abs(getGeomValue(node, inlineDecls, cssRules, 'r', Math.hypot(vbW, vbH) / Math.SQRT2, ancestors, prevSiblings));
       return { minX: cx - r, minY: cy - r, maxX: cx + r, maxY: cy + r };
     }
     case 'ellipse': {
-      const cx = getGeomValue(attrs, inlineDecls, 'cx', vbW);
-      const cy = getGeomValue(attrs, inlineDecls, 'cy', vbH);
-      const rx = Math.abs(getGeomValue(attrs, inlineDecls, 'rx', vbW));
-      const ry = Math.abs(getGeomValue(attrs, inlineDecls, 'ry', vbH));
+      const cx = getGeomValue(node, inlineDecls, cssRules, 'cx', vbW, ancestors, prevSiblings);
+      const cy = getGeomValue(node, inlineDecls, cssRules, 'cy', vbH, ancestors, prevSiblings);
+      const rx = Math.abs(getGeomValue(node, inlineDecls, cssRules, 'rx', vbW, ancestors, prevSiblings));
+      const ry = Math.abs(getGeomValue(node, inlineDecls, cssRules, 'ry', vbH, ancestors, prevSiblings));
       return { minX: cx - rx, minY: cy - ry, maxX: cx + rx, maxY: cy + ry };
     }
     case 'polygon':
     case 'polyline':
-      return pointsBbox(attrs.points);
-    case 'path':
-      return pathBbox(attrs.d);
+      return pointsBbox(node.attrs.points);
+    case 'path': {
+      const cssD = resolveProp('d', node, inlineDecls, cssRules, null, ancestors, prevSiblings);
+      const pathMatch = cssD && String(cssD).match(/^path\(\s*['"]([^'"]*)['"]\s*\)$/i);
+      return pathBbox(pathMatch ? pathMatch[1] : node.attrs.d);
+    }
     default:
       return null;
   }
-}
-
-function resolveProp(propName, node, inlineDecls, cssRules, inherited) {
-  const inline = inlineDecls.get(propName);
-  if (inline?.important) return inline.value;
-  let cssImportant = null;
-  let cssNormal = null;
-  for (const rule of cssRules) {
-    const d = rule.decls.get(propName);
-    if (!d) continue;
-    if (!matchesSelector(rule.selector, node)) continue;
-    if (d.important) cssImportant = d.value;
-    else cssNormal = d.value;
-  }
-  if (cssImportant !== null) return cssImportant;
-  if (inline !== undefined) return inline.value;
-  if (cssNormal !== null) return cssNormal;
-  const attrVal = node.attrs[propName];
-  if (attrVal !== undefined && String(attrVal).trim() !== '') return String(attrVal).trim();
-  return inherited;
 }
 
 function markCoverageGrid(grid, gridSize, bbox, vbMinX, vbMinY, vbW, vbH) {
@@ -704,7 +932,10 @@ function checkDarkSvgNoNavySlab(rel, text, errors) {
     if (tag === 'style') styleDepth += 1;
     if (stack.length === 0) rootNode = node;
     else stack[stack.length - 1].children.push(node);
-    if (attrs.id) byId.set(String(attrs.id).trim(), node);
+    if (attrs.id) {
+      const id = String(attrs.id).trim();
+      if (id && !byId.has(id)) byId.set(id, node);
+    }
     stack.push(node);
   };
   parser.onclosetag = (rawName) => {
@@ -713,7 +944,7 @@ function checkDarkSvgNoNavySlab(rel, text, errors) {
   };
   parser.write(text).close();
 
-  const rootTheme = String(rootNode?.attrs['data-theme'] || '').toLowerCase();
+  const rootTheme = String(rootNode?.attrs['data-theme'] || '').trim().toLowerCase();
   if (!nameLooksDark && rootTheme !== 'dark') return;
   if (parseErrors.length > 0) {
     errors.push(`Caliber v2.0 dark-slab check failed to parse XML in ${rel}: ${parseErrors[0]}`);
@@ -726,88 +957,191 @@ function checkDarkSvgNoNavySlab(rel, text, errors) {
   let vbW = 0;
   let vbH = 0;
   const vb = String(rootNode.attrs.viewBox || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
-  if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+  if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0) {
     [vbMinX, vbMinY, vbW, vbH] = vb;
   } else {
     const rw = String(rootNode.attrs.width || '').trim();
     const rh = String(rootNode.attrs.height || '').trim();
-    if (rw.endsWith('%') || rh.endsWith('%')) return;
-    vbW = parseLength(rw, 0);
-    vbH = parseLength(rh, 0);
+    if (rw.endsWith('%') || rh.endsWith('%')) {
+      vbW = 100;
+      vbH = 100;
+      const hasAbsShapes = rootNode.children.some((c) => {
+        if (!['rect', 'circle', 'ellipse', 'polygon', 'path'].includes(c.tag)) return false;
+        const w = String(c.attrs.width || '');
+        const h = String(c.attrs.height || '');
+        return w.endsWith('%') || h.endsWith('%');
+      });
+      if (!hasAbsShapes) return;
+    } else {
+      vbW = parseLength(rw, 0);
+      vbH = parseLength(rh, 0);
+    }
   }
   if (vbW <= 0 || vbH <= 0) return;
 
   const cssRules = parseCssRules(styleChunks.join('\n'));
-  const vars = new Map();
-  for (const rule of cssRules) {
-    if (rule.selector === ':root' || rule.selector === 'svg' || rule.selector === '*') {
+  const collectNodeVars = (node, inlineDecls, parentVars, ancestors, prevSiblings) => {
+    const next = new Map(parentVars);
+    const matched = cssRules
+      .filter((r) => matchesSelector(r.selector, node, ancestors, prevSiblings))
+      .sort((a, b) => compareSpecificity(a.specificity, b.specificity) || a.order - b.order);
+    for (const rule of matched) {
       for (const [k, v] of rule.decls.entries()) {
-        if (k.startsWith('--')) vars.set(k, v.value);
+        if (k.startsWith('--') && !v.important) next.set(k, v.value);
       }
     }
-  }
-  for (const [k, v] of parseStyleDeclarations(rootNode.attrs.style || '').entries()) {
-    if (k.startsWith('--')) vars.set(k, v.value);
-  }
-
-  const gradients = new Map();
-  for (const [id, gNode] of byId.entries()) {
-    if (gNode.tag !== 'lineargradient' && gNode.tag !== 'radialgradient') continue;
-    const hasNavyStop = gNode.children.some((c) => {
-      if (c.tag !== 'stop') return false;
-      const stopDecls = parseStyleDeclarations(c.attrs.style || '');
-      const stopColor = resolveProp('stop-color', c, stopDecls, cssRules, null);
-      return isDeepNavyColor(stopColor, vars, null, gradients);
-    });
-    if (hasNavyStop) gradients.set(id, true);
-  }
+    for (const [k, v] of inlineDecls.entries()) {
+      if (k.startsWith('--') && !v.important) next.set(k, v.value);
+    }
+    for (const rule of matched) {
+      for (const [k, v] of rule.decls.entries()) {
+        if (k.startsWith('--') && v.important) next.set(k, v.value);
+      }
+    }
+    for (const [k, v] of inlineDecls.entries()) {
+      if (k.startsWith('--') && v.important) next.set(k, v.value);
+    }
+    return next;
+  };
 
   const rootDecls = parseStyleDeclarations(rootNode.attrs.style || '');
+  const rootVars = collectNodeVars(rootNode, rootDecls, new Map(), [], []);
+  const rootColor = resolveProp('color', rootNode, rootDecls, cssRules, null, [], []);
+
+  const paintServers = new Map();
+  const resolveGradientNavy = (id, seen = new Set()) => {
+    if (seen.has(id) || !byId.has(id)) return false;
+    if (paintServers.has(id)) return paintServers.get(id);
+    seen.add(id);
+    const gNode = byId.get(id);
+    if (gNode.tag === 'lineargradient' || gNode.tag === 'radialgradient') {
+      const ownNavy = gNode.children.some((c) => {
+        if (c.tag !== 'stop') return false;
+        const stopDecls = parseStyleDeclarations(c.attrs.style || '');
+        const sColor = resolveProp('stop-color', c, stopDecls, cssRules, rootColor, [], []);
+        return isDeepNavyColor(sColor, rootVars, rootColor, paintServers);
+      });
+      if (ownNavy) return true;
+      const href = String(gNode.attrs.href || gNode.attrs['xlink:href'] || '').trim();
+      if (href.startsWith('#')) return resolveGradientNavy(href.slice(1), seen);
+      return false;
+    }
+    if (gNode.tag === 'pattern') {
+      return gNode.children.some((c) => {
+        const cDecls = parseStyleDeclarations(c.attrs.style || '');
+        const cFill = resolveProp('fill', c, cDecls, cssRules, null, [], []);
+        return isDeepNavyColor(cFill, rootVars, rootColor, paintServers);
+      });
+    }
+    return false;
+  };
+  for (const [id, gNode] of byId.entries()) {
+    if (['lineargradient', 'radialgradient', 'pattern'].includes(gNode.tag)) {
+      if (resolveGradientNavy(id)) paintServers.set(id, true);
+    }
+  }
+
   const rootBg =
-    resolveProp('background-color', rootNode, rootDecls, cssRules, null) ??
-    resolveProp('background', rootNode, rootDecls, cssRules, null);
-  if (rootBg && rootBg.split(/\s+/).some((tok) => isDeepNavyColor(tok, vars, null, gradients))) {
-    errors.push(`Caliber v2.0 dark-slab violation: #00335C root <svg> background in dark SVG ${rel} (use #0F172A Stealth Obsidian)`);
-    return;
+    resolveProp('background-color', rootNode, rootDecls, cssRules, null, [], []) ??
+    resolveProp('background', rootNode, rootDecls, cssRules, null, [], []);
+  const rootBgImg = resolveProp('background-image', rootNode, rootDecls, cssRules, null, [], []);
+  const bgValues = [rootBg, rootBgImg].filter(Boolean);
+  for (const bgVal of bgValues) {
+    const tokens = splitBalancedTopLevel(bgVal, 'ws');
+    const hit = tokens.some((tok) => {
+      if (isDeepNavyColor(tok, rootVars, rootColor, paintServers)) return true;
+      if (/^(?:linear|radial|conic)-gradient\(/i.test(tok)) {
+        const inner = tok.slice(tok.indexOf('(') + 1, -1);
+        return splitBalancedTopLevel(inner, ',').some((arg) =>
+          splitBalancedTopLevel(arg, 'ws').some((stopTok) => isDeepNavyColor(stopTok, rootVars, rootColor, paintServers)),
+        );
+      }
+      return false;
+    });
+    if (hit) {
+      errors.push(`Caliber v2.0 dark-slab violation: #00335C root <svg> background in dark SVG ${rel} (use #0F172A Stealth Obsidian)`);
+      return;
+    }
   }
 
   const GRID = 20;
   const grid = new Uint8Array(GRID * GRID);
-  const vbArea = vbW * vbH;
-  const visit = (node, parentMat, parentFill, parentColor, useStack) => {
+  let visitCount = 0;
+  let slabFlagged = false;
+  let visitLimitHit = false;
+  const visit = (node, parentMat, parentFill, parentColor, parentVars, vp, ancestors, prevSiblings, useStack) => {
+    if (slabFlagged || visitLimitHit) return;
+    visitCount += 1;
+    if (visitCount > MAX_SVG_VISITS) {
+      visitLimitHit = true;
+      errors.push(`Caliber v2.0 dark-slab check exceeded ${MAX_SVG_VISITS} node visits in ${rel} (<use> expansion limit)`);
+      return;
+    }
     if (NON_RENDERED_SVG_CONTAINERS.has(node.tag) && useStack.length === 0) return;
     if (node.tag === 'clippath' || node.tag === 'mask' || node.tag === 'pattern' || node.tag === 'title' || node.tag === 'desc') return;
     const inlineDecls = parseStyleDeclarations(node.attrs.style || '');
-    const styleTransform = resolveProp('transform', node, inlineDecls, cssRules, '');
-    const attrTransform = node.attrs.transform || '';
-    const mat = mulAffine(parentMat, mulAffine(parseAffineTransform(attrTransform), parseAffineTransform(styleTransform)));
-    const localColor = resolveProp('color', node, inlineDecls, cssRules, parentColor);
-    const localFill = resolveProp('fill', node, inlineDecls, cssRules, parentFill);
+    const nodeVars = collectNodeVars(node, inlineDecls, parentVars, ancestors, prevSiblings);
+    const hasCssTransform = resolveProp('transform', node, inlineDecls, cssRules, null, ancestors, prevSiblings);
+    const localMat =
+      hasCssTransform !== null && hasCssTransform !== 'none'
+        ? parseAffineTransform(hasCssTransform)
+        : hasCssTransform === 'none'
+          ? [1, 0, 0, 1, 0, 0]
+          : parseAffineTransform(node.attrs.transform || '');
+    const mat = mulAffine(parentMat, localMat);
+    const localColor = resolveProp('color', node, inlineDecls, cssRules, parentColor, ancestors, prevSiblings);
+    const localFill = resolveProp('fill', node, inlineDecls, cssRules, parentFill, ancestors, prevSiblings);
+
+    let nextVp = vp;
+    let nextMat = mat;
+    if (node.tag === 'svg' && ancestors.length > 0) {
+      const nvb = String(node.attrs.viewBox || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+      const nx = getGeomValue(node, inlineDecls, cssRules, 'x', vp.w, ancestors, prevSiblings);
+      const ny = getGeomValue(node, inlineDecls, cssRules, 'y', vp.h, ancestors, prevSiblings);
+      const nw = getGeomValue(node, inlineDecls, cssRules, 'width', vp.w, ancestors, prevSiblings) || vp.w;
+      const nh = getGeomValue(node, inlineDecls, cssRules, 'height', vp.h, ancestors, prevSiblings) || vp.h;
+      nextMat = mulAffine(nextMat, [1, 0, 0, 1, nx, ny]);
+      if (nvb.length === 4 && nvb.every(Number.isFinite) && nvb[2] > 0 && nvb[3] > 0) {
+        nextMat = mulAffine(nextMat, [nw / nvb[2], 0, 0, nh / nvb[3], -nvb[0] * (nw / nvb[2]), -nvb[1] * (nh / nvb[3])]);
+        nextVp = { minX: nvb[0], minY: nvb[1], w: nvb[2], h: nvb[3] };
+      } else {
+        nextVp = { minX: 0, minY: 0, w: nw, h: nh };
+      }
+    }
 
     if (node.tag === 'use') {
       const href = String(node.attrs.href || node.attrs['xlink:href'] || '').trim();
       if (href.startsWith('#')) {
         const refId = href.slice(1);
         if (!useStack.includes(refId) && useStack.length < 8 && byId.has(refId)) {
-          const tx = getGeomValue(node.attrs, inlineDecls, 'x', vbW);
-          const ty = getGeomValue(node.attrs, inlineDecls, 'y', vbH);
-          const useMat = tx || ty ? mulAffine(mat, [1, 0, 0, 1, tx, ty]) : mat;
+          const tx = getGeomValue(node, inlineDecls, cssRules, 'x', vp.w, ancestors, prevSiblings);
+          const ty = getGeomValue(node, inlineDecls, cssRules, 'y', vp.h, ancestors, prevSiblings);
+          let useMat = tx || ty ? mulAffine(mat, [1, 0, 0, 1, tx, ty]) : mat;
           const target = byId.get(refId);
-          visit(target, useMat, localFill, localColor, [...useStack, refId]);
+          if (target.tag === 'symbol') {
+            const svb = String(target.attrs.viewBox || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+            const uw = getGeomValue(node, inlineDecls, cssRules, 'width', vp.w, ancestors, prevSiblings);
+            const uh = getGeomValue(node, inlineDecls, cssRules, 'height', vp.h, ancestors, prevSiblings);
+            if (svb.length === 4 && svb.every(Number.isFinite) && svb[2] > 0 && svb[3] > 0 && uw > 0 && uh > 0) {
+              useMat = mulAffine(useMat, [uw / svb[2], 0, 0, uh / svb[3], -svb[0] * (uw / svb[2]), -svb[1] * (uh / svb[3])]);
+            }
+          }
+          visit(target, useMat, localFill, localColor, nodeVars, vp, ancestors, prevSiblings, [...useStack, refId]);
         }
       }
       return;
     }
 
     if (['rect', 'polygon', 'polyline', 'path', 'circle', 'ellipse'].includes(node.tag)) {
-      if (isDeepNavyColor(localFill, vars, localColor, gradients)) {
-        const rawBbox = elementBbox(node.tag, node.attrs, inlineDecls, vbW, vbH);
+      if (isDeepNavyColor(localFill, nodeVars, localColor, paintServers)) {
+        const rawBbox = elementBbox(node, inlineDecls, cssRules, nextVp.w, nextVp.h, ancestors, prevSiblings);
         if (rawBbox) {
-          const bbox = transformBbox(rawBbox, mat);
+          const bbox = transformBbox(rawBbox, nextMat);
           const cw = Math.max(0, Math.min(vbMinX + vbW, bbox.maxX) - Math.max(vbMinX, bbox.minX));
           const ch = Math.max(0, Math.min(vbMinY + vbH, bbox.maxY) - Math.max(vbMinY, bbox.minY));
-          const areaRatio = (cw * ch) / vbArea;
+          const areaRatio = (cw * ch) / (vbW * vbH);
           if (areaRatio >= 0.45) {
+            slabFlagged = true;
             errors.push(
               `Caliber v2.0 dark-slab violation: #00335C <${node.tag}> covers ${(areaRatio * 100).toFixed(1)}% of dark SVG ${rel} (use #0F172A Stealth Obsidian)`,
             );
@@ -818,13 +1152,16 @@ function checkDarkSvgNoNavySlab(rel, text, errors) {
       }
     }
 
+    const nextAncestors = [...ancestors, { node, prevSiblings }];
+    const childSiblings = [];
     for (const child of node.children) {
-      visit(child, mat, localFill, localColor, useStack);
+      visit(child, nextMat, localFill, localColor, nodeVars, nextVp, nextAncestors, childSiblings, useStack);
+      childSiblings.push(child);
     }
   };
 
-  visit(rootNode, [1, 0, 0, 1, 0, 0], null, null, []);
-  if (!errors.some((e) => e.includes(`dark-slab violation`) && e.includes(rel))) {
+  visit(rootNode, [1, 0, 0, 1, 0, 0], null, null, rootVars, { minX: vbMinX, minY: vbMinY, w: vbW, h: vbH }, [], [], []);
+  if (!slabFlagged && !visitLimitHit) {
     let covered = 0;
     for (let k = 0; k < grid.length; k += 1) covered += grid[k];
     const ratio = covered / grid.length;
@@ -846,7 +1183,7 @@ const PINNED_SOCIAL_CARDS = [
   ['static/img/social-card.png', 'a15b84cbfa9987282da116ce02a89fa61d6e3e7da15c75df83829f96be9c58af'],
 ];
 
-function scanCaliberColors(rootDir, errors) {
+function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
   const dirs = [
     path.join(rootDir, 'src', 'css'),
     path.join(rootDir, 'src', 'components'),
@@ -868,7 +1205,8 @@ function scanCaliberColors(rootDir, errors) {
     if (/\.svg$/i.test(file) && SVG_XSS_RE.test(content)) {
       errors.push(`Unsafe SVG construct in ${rel}`);
     }
-    if (/\.svg$/i.test(file)) {
+    if (/\.svg$/i.test(file) && !checkedDarkSvgs.has(file)) {
+      checkedDarkSvgs.add(file);
       checkDarkSvgNoNavySlab(rel, content, errors);
     }
     if (CHAOS_ONLY_SVG_RE.test(rel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
@@ -929,6 +1267,10 @@ function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Se
     return out;
   }
   if (visited.has(realDir)) return out;
+  if (realDir !== realRoot && !realDir.startsWith(realRoot + path.sep)) {
+    if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, dir)}`);
+    return out;
+  }
   visited.add(realDir);
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -1088,6 +1430,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     }
   }
 
+  const checkedDarkSvgs = new Set();
   if (manifest?.files !== undefined) {
     if (!manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files)) {
       errors.push('manifest.files must be an object');
@@ -1161,7 +1504,10 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
             errors.push(`${label}: Caliber v2.0 banned legacy hex(es) in ${rel}: ${hexHits.join(', ')}`);
           }
           const normRel = rel.split(/[\\/]/).join('/');
-          checkDarkSvgNoNavySlab(normRel, text, errors);
+          if (!checkedDarkSvgs.has(realFile)) {
+            checkedDarkSvgs.add(realFile);
+            checkDarkSvgNoNavySlab(normRel, text, errors);
+          }
           if (CHAOS_ONLY_SVG_RE.test(normRel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(text)) {
             errors.push(`${label}: Caliber v2.0 product-partition violation: #005596 in Chaos* SVG ${rel}`);
           }
@@ -1223,7 +1569,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     }
   }
 
-  scanCaliberColors(rootDir, errors);
+  scanCaliberColors(rootDir, errors, checkedDarkSvgs);
 
   const realStaticForSocial = fs.existsSync(staticDir) ? fs.realpathSync(staticDir) : path.join(realRoot, 'static');
   const readConfinedFile = (candidate, rel, baseReal) => {

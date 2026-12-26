@@ -59,10 +59,32 @@ class SeoGeoGateTest(unittest.TestCase):
                 ["missing-static: https://docs.automatest.org/ (static/llms.txt)"],
             )
             (static_dir / "llms.txt").write_text("# Hub\n", encoding="utf-8")
+            (static_dir / "md").mkdir()
             self.assertEqual(
-                check_llms_md_links.check_offline(["https://docs.automatest.org/"], static_dir, None),
+                check_llms_md_links.check_offline(
+                    ["https://docs.automatest.org/", "https://docs.automatest.org"],
+                    static_dir,
+                    None,
+                ),
                 [],
             )
+            # Prevent md/../ escape back into static/llms.txt
+            traversal = check_llms_md_links.check_offline(
+                ["https://docs.automatest.org/md/../llms.txt"],
+                static_dir,
+                None,
+            )
+            self.assertEqual(len(traversal), 1)
+            self.assertTrue(traversal[0].startswith("missing-static:"))
+            with tempfile.TemporaryDirectory() as outside:
+                ext_llms = Path(outside) / "llms.txt"
+                ext_llms.write_text("# Outside\n", encoding="utf-8")
+                (static_dir / "llms.txt").unlink()
+                (static_dir / "llms.txt").symlink_to(ext_llms)
+                self.assertEqual(
+                    check_llms_md_links.check_offline(["https://docs.automatest.org/"], static_dir, None),
+                    ["missing-static: https://docs.automatest.org/ (static/llms.txt)"],
+                )
 
     def test_media_checks_svg_and_gps_exif(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

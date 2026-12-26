@@ -81,6 +81,17 @@ function publicDocs(directory = docsRoot, files = [], baseRoot = directory, allo
 const docs = publicDocs();
 const chaosDocs = publicDocs(chaosDocsRoot, [], chaosDocsRoot, chaosPublicDirectories);
 assert(chaosDocs.length > 0, 'Expected non-zero docs-chaos/ files in docs-quality scan.');
+for (const entry of readdirSync(chaosDocsRoot, {withFileTypes: true})) {
+  if (!entry.isDirectory() || /^(?:archive|superpowers)$/.test(entry.name)) continue;
+  assert(
+    chaosPublicDirectories.has(entry.name),
+    `docs-chaos/${entry.name}/ must be added to chaosPublicDirectories in tests/docs-quality.test.js.`,
+  );
+  assert(
+    chaosDocs.some((d) => d.relativePath.startsWith(`${entry.name}/`)),
+    `Expected at least one doc in docs-chaos/${entry.name}/.`,
+  );
+}
 for (const entry of chaosDocs) {
   docs.push({...entry, relativePath: `chaos/${entry.relativePath}`});
 }
