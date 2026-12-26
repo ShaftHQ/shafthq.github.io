@@ -12,7 +12,7 @@
   }
   $ceRepo = if ($env:CHAOS_ENGINE_REPO) { $env:CHAOS_ENGINE_REPO } elseif ($env:CHAOS_ENGINE_REPOSITORY) { $env:CHAOS_ENGINE_REPOSITORY } else { 'AutomatestHQ/chaos-engine' }
   $ceRef = if ($env:CHAOS_ENGINE_REF) { $env:CHAOS_ENGINE_REF } else { 'main' }
-  if ($ceRepo -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*\z' -or $ceRepo -match '\.\.|/\.' -or $ceRepo.EndsWith('.')) {
+  if ($ceRepo -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*\z' -or $ceRepo -match '\.\.|/\.|\.(?:/|\z)') {
     throw 'Chaos Engine: invalid CHAOS_ENGINE_REPO'
   }
   if ($ceRef -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\z' -or $ceRef -match '\.\.|/\.|\.lock(?:/|\z)|/\z|\.(?:/|\z)') {
@@ -29,6 +29,9 @@
   }
   $ceUrl = "https://raw.githubusercontent.com/$ceRepo/$ceRef/install.ps1"
   $r = Invoke-WebRequest -Uri $ceUrl -TimeoutSec 60 -UseBasicParsing -MaximumRedirection 0
+  if ($r.StatusCode -ne 200) {
+    throw "Chaos Engine: upstream returned HTTP $($r.StatusCode) from $ceUrl"
+  }
   $s = if ($r.Content -is [string]) { $r.Content } elseif ($r.Content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($r.Content) } else { throw "Chaos Engine: unexpected response type from $ceUrl" }
   if ([string]::IsNullOrWhiteSpace($s)) {
     throw "Chaos Engine: empty installer from $ceUrl"
@@ -42,8 +45,8 @@
   $pr = $env:CHAOS_ENGINE_REPOSITORY
   $pb = $env:CHAOS_ENGINE_BRANCH
   try {
-    $env:CHAOS_ENGINE_REPOSITORY = $ceRepo
-    $env:CHAOS_ENGINE_BRANCH = $ceRef
+    if ($env:CHAOS_ENGINE_REPO) { $env:CHAOS_ENGINE_REPOSITORY = $ceRepo }
+    if ($env:CHAOS_ENGINE_REF) { $env:CHAOS_ENGINE_BRANCH = $ceRef }
     & ([scriptblock]::Create($s)) @args
   } finally {
     $env:CHAOS_ENGINE_REPOSITORY = $pr

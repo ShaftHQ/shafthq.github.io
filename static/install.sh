@@ -14,7 +14,7 @@ done
 [ "$_ce_q" = "1" ] || printf 'Chaos Engine: install.sh sunsets 2027-01-23.\nMigrate to:\n  https://docs.automatest.org/install\n' >&2
 ce_repo="${CHAOS_ENGINE_REPO:-${CHAOS_ENGINE_REPOSITORY:-AutomatestHQ/chaos-engine}}"
 ce_ref="${CHAOS_ENGINE_REF:-main}"
-case "$ce_repo" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|*.|*/*.|-*|*/-*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; */*) ;; *) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; esac
+case "$ce_repo" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|*.|*./*|*/*.|-*|*/-*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; */*) ;; *) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; esac
 case "$ce_ref" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*//*|-*|*/-*|.*|*/.*|*.|*./*|*.lock|*/*.lock|*.lock/*|./*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REF\n' >&2;exit 2;; esac
 ce_off=0;case "$(printf '%s' "${CHAOS_ENGINE_OFFLINE:-}" | tr '[:upper:]' '[:lower:]' | tr -d ' \t\r\n')" in 1|true|yes|on) ce_off=1;; esac
 for _a in ${1+"$@"}; do case "$_a" in --) break;; --offline) ce_off=1;; esac; done
@@ -53,10 +53,10 @@ fi
 ce_sz="$(wc -c < "$ce_script" 2>/dev/null | tr -d '[:space:]')"
 case "$ce_sz" in ""|*[!0-9]*) printf 'Chaos Engine: unreadable installer size\n' >&2;exit 1;; esac
 [ "$ce_sz" -le 2097152 ] || { printf 'Chaos Engine: installer exceeds 2 MiB limit\n' >&2;exit 1; }
-ce_first="$(awk 'NR==1{sub(/^\357\273\277/,"")} {sub(/^[[:space:]]+/,""); if (length($0)>0){print tolower(substr($0,1,32)); exit}}' "$ce_script" 2>/dev/null || true)"
+ce_first="$(awk '{sub(/^\357\273\277/,""); sub(/^[[:space:]]+/,""); sub(/^\357\273\277/,""); sub(/^[[:space:]]+/,""); if (length($0)>0){sub(/^<[[:space:]]+/,"<"); print tolower(substr($0,1,32)); exit}}' "$ce_script" 2>/dev/null || true)"
 case "$ce_first" in
   '<!doctype'*|'<html'*|'<?xml'*|'<head'*|'<body'*|'<script'*) printf 'Chaos Engine: upstream returned HTML instead of installer script\n' >&2;exit 1 ;;
 esac
 _ce_rlc
-CHAOS_ENGINE_REPOSITORY="$ce_repo" CHAOS_ENGINE_BRANCH="$ce_ref" sh "$ce_script" ${1+"$@"}
+sh "$ce_script" ${1+"$@"}
 exit $?

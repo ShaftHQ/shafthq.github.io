@@ -313,6 +313,13 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
       'application/text/html',
       'text/html, text/plain',
       'text/html;q=invalid',
+      'text/html;q=0.9, text/plain;q=0.5, text/plain;q=1.0',
+      'text/html;q=0, text/html;q=1',
+      'text/html;q=1, text/html;q=0',
+      'text/html;q=1.5',
+      'text/html;q=0x1',
+      'text/html;foo="a,b";q=0',
+      'text/html;q=0.8, text/html;level=1;q=0',
     ]) {
       const cliRes = await onRequestGet({
         request: new Request('https://docs.automatest.org/install', {

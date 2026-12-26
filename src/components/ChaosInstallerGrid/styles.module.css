@@ -4,7 +4,7 @@
   border: 1px solid var(--b-line, #cbd5e1);
   border-radius: 14px;
   background: var(--ifm-background-surface-color, #ffffff);
-  font-family: var(--caliber-font-text, 'Caliber Text Fallback', 'Lato', 'Inter', system-ui, sans-serif);
+  font-family: 'Caliber Text', 'Caliber Text Fallback', var(--caliber-font-text, 'Lato', 'Inter', system-ui, sans-serif);
   max-width: 100%;
   overflow-x: clip;
 }
@@ -179,7 +179,7 @@
   border-radius: 10px;
   background: var(--ifm-code-background, #f2f7fc);
   font-family: var(--caliber-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: clamp(11.5px, 0.76rem, 14px);
+  font-size: clamp(12px, 0.76rem, 14px);
   direction: ltr;
   unicode-bidi: isolate;
   overflow-x: auto;
@@ -210,7 +210,7 @@
   border-radius: 10px;
   background: var(--ifm-color-primary);
   color: var(--b-on-accent, #ffffff);
-  font-size: var(--site-font-small);
+  font-size: clamp(12px, var(--site-font-small, 0.82rem), 15px);
   font-weight: var(--site-font-weight-bold);
   cursor: pointer;
   flex-shrink: 0;

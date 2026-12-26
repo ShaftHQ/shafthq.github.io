@@ -81,9 +81,11 @@ test('static/{install,install.sh,install.ps1} are hardened zero-drift trampoline
     assert.match(txt, /HTML instead of installer script/);
     assert.doesNotMatch(txt, /--source\b/, `${rel} must not pass removed --source flag`);
     assert.doesNotMatch(txt, /--scope user/, `${rel} must not hardcode --scope user`);
+    assert.doesNotMatch(txt, /CHAOS_ENGINE_REPOSITORY="\$ce_repo"\s+CHAOS_ENGINE_BRANCH="\$ce_ref"/, `${rel} must not clobber upstream env guards`);
 
     for (const [extraEnv, expectedNeedle] of [
       [{ CHAOS_ENGINE_REPO: 'bad' }, 'invalid CHAOS_ENGINE_REPO'],
+      [{ CHAOS_ENGINE_REPO: 'foo./bar' }, 'invalid CHAOS_ENGINE_REPO'],
       [{ CHAOS_ENGINE_REF: 'foo./bar' }, 'invalid CHAOS_ENGINE_REF'],
       [{ CHAOS_ENGINE_REF: 'foo/-bar' }, 'invalid CHAOS_ENGINE_REF'],
       [{ CHAOS_ENGINE_REF: 'main.lock' }, 'invalid CHAOS_ENGINE_REF'],
@@ -136,6 +138,7 @@ test('static/{install,install.sh,install.ps1} are hardened zero-drift trampoline
   assert.match(polyglot, /Tls12/);
   assert.match(polyglot, /Invoke-WebRequest/);
   assert.match(polyglot, /MaximumRedirection\s+0/);
+  assert.match(polyglot, /StatusCode\s+-ne\s+200/);
   assert.match(polyglot, /2097152/);
 
   const ps1 = fs.readFileSync(path.join(ROOT, 'static/install.ps1'), 'utf8');
@@ -144,6 +147,7 @@ test('static/{install,install.sh,install.ps1} are hardened zero-drift trampoline
   assert.match(ps1, /ProgressPreference/);
   assert.match(ps1, /Invoke-WebRequest/);
   assert.match(ps1, /MaximumRedirection\s+0/);
+  assert.match(ps1, /StatusCode\s+-ne\s+200/);
   assert.match(ps1, /2097152/);
   assert.match(ps1, /2027-01-23/);
 
@@ -153,6 +157,9 @@ test('static/{install,install.sh,install.ps1} are hardened zero-drift trampoline
   // Optional pwsh runtime checks (runs locally where pwsh is installed and in CI if present)
   const pwshCheck = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.Major'], { encoding: 'utf8' });
   if (pwshCheck.status === 0) {
+    const psQuote = (s) => s.replaceAll("'", "''");
+    const installPathPs = psQuote(path.join(ROOT, 'static/install'));
+    const ps1PathPs = psQuote(path.join(ROOT, 'static/install.ps1'));
     const r = spawnSync(
       'pwsh',
       [
@@ -161,14 +168,22 @@ test('static/{install,install.sh,install.ps1} are hardened zero-drift trampoline
         '-Command',
         `
         $errs = $null; $toks = $null
-        foreach ($p in @('${path.join(ROOT, 'static/install')}', '${path.join(ROOT, 'static/install.ps1')}')) {
+        foreach ($p in @('${installPathPs}', '${ps1PathPs}')) {
           [void][System.Management.Automation.Language.Parser]::ParseFile($p, [ref]$toks, [ref]$errs)
           if ($errs.Count -gt 0) { throw "Parse error in $p" }
         }
+        $env:CHAOS_ENGINE_REPO = 'foo./bar'
+        $code = Get-Content -Raw '${ps1PathPs}'
+        $repoThrew = $false
+        try { & ([scriptblock]::Create($code)) -Quiet } catch {
+          if ($_.Exception.Message -notlike '*invalid CHAOS_ENGINE_REPO*') { throw $_ }
+          $repoThrew = $true
+        }
+        if (-not $repoThrew) { throw 'Trailing-dot owner in CHAOS_ENGINE_REPO bypassed gate' }
+        $env:CHAOS_ENGINE_REPO = ''
         $env:CHAOS_ENGINE_OFFLINE = ' 1 '
         $env:LOCALAPPDATA = '/nonexistent-ce'
         $env:HOME = '/nonexistent-ce'
-        $code = Get-Content -Raw '${path.join(ROOT, 'static/install.ps1')}'
         $threw = $false
         try { & ([scriptblock]::Create($code)) -Json } catch {
           if ($_.Exception.Message -notlike '*offline mode requires local chaos binary*') { throw $_ }

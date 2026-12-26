@@ -9,7 +9,7 @@ LC_ALL=C;export LC_ALL
 _ce_rlc(){ if [ "$_ce_ls" = "1" ];then LC_ALL="$_ce_lo";export LC_ALL;else unset LC_ALL;fi; }
 ce_repo="${CHAOS_ENGINE_REPO:-${CHAOS_ENGINE_REPOSITORY:-AutomatestHQ/chaos-engine}}"
 ce_ref="${CHAOS_ENGINE_REF:-main}"
-case "$ce_repo" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|*.|*/*.|-*|*/-*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; */*) ;; *) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; esac
+case "$ce_repo" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|*.|*./*|*/*.|-*|*/-*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; */*) ;; *) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; esac
 case "$ce_ref" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*//*|-*|*/-*|.*|*/.*|*.|*./*|*.lock|*/*.lock|*.lock/*|./*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REF\n' >&2;exit 2;; esac
 ce_off=0;case "$(printf '%s' "${CHAOS_ENGINE_OFFLINE:-}" | tr '[:upper:]' '[:lower:]' | tr -d ' \t\r\n')" in 1|true|yes|on) ce_off=1;; esac
 for _a in ${1+"$@"}; do case "$_a" in --) break;; --offline) ce_off=1;; esac; done
@@ -48,12 +48,12 @@ fi
 ce_sz="$(wc -c < "$ce_script" 2>/dev/null | tr -d '[:space:]')"
 case "$ce_sz" in ""|*[!0-9]*) printf 'Chaos Engine: unreadable installer size\n' >&2;exit 1;; esac
 [ "$ce_sz" -le 2097152 ] || { printf 'Chaos Engine: installer exceeds 2 MiB limit\n' >&2;exit 1; }
-ce_first="$(awk 'NR==1{sub(/^\357\273\277/,"")} {sub(/^[[:space:]]+/,""); if (length($0)>0){print tolower(substr($0,1,32)); exit}}' "$ce_script" 2>/dev/null || true)"
+ce_first="$(awk '{sub(/^\357\273\277/,""); sub(/^[[:space:]]+/,""); sub(/^\357\273\277/,""); sub(/^[[:space:]]+/,""); if (length($0)>0){sub(/^<[[:space:]]+/,"<"); print tolower(substr($0,1,32)); exit}}' "$ce_script" 2>/dev/null || true)"
 case "$ce_first" in
  '<!doctype'*|'<html'*|'<?xml'*|'<head'*|'<body'*|'<script'*) printf 'Chaos Engine: upstream returned HTML instead of installer script\n' >&2;exit 1 ;;
 esac
 _ce_rlc
-CHAOS_ENGINE_REPOSITORY="$ce_repo" CHAOS_ENGINE_BRANCH="$ce_ref" sh "$ce_script" ${1+"$@"}
+sh "$ce_script" ${1+"$@"}
 exit $?
 : <<'___CE_PS_END___'
 #>
@@ -62,7 +62,7 @@ exit $?
  try{[Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12}catch{}
  $ceRepo=if($env:CHAOS_ENGINE_REPO){$env:CHAOS_ENGINE_REPO}elseif($env:CHAOS_ENGINE_REPOSITORY){$env:CHAOS_ENGINE_REPOSITORY}else{'AutomatestHQ/chaos-engine'}
  $ceRef=if($env:CHAOS_ENGINE_REF){$env:CHAOS_ENGINE_REF}else{'main'}
- if($ceRepo -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*\z' -or $ceRepo -match '\.\.|/\.' -or $ceRepo.EndsWith('.')){throw 'Chaos Engine: invalid CHAOS_ENGINE_REPO'}
+ if($ceRepo -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*\z' -or $ceRepo -match '\.\.|/\.|\.(?:/|\z)'){throw 'Chaos Engine: invalid CHAOS_ENGINE_REPO'}
  if($ceRef -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\z' -or $ceRef -match '\.\.|/\.|\.lock(?:/|\z)|/\z|\.(?:/|\z)'){throw 'Chaos Engine: invalid CHAOS_ENGINE_REF'}
  $ceData=if($env:LOCALAPPDATA){Join-Path $env:LOCALAPPDATA 'chaos-engine'}else{Join-Path $HOME '.local\share\chaos-engine'}
  $ceBin=Join-Path $ceData 'bin\chaos.exe'
@@ -70,12 +70,13 @@ exit $?
  if((($env:CHAOS_ENGINE_OFFLINE + '').Trim() -match '^(?i:1|true|yes|on)$')-or($args -contains '-Offline')-or($args -contains '--offline')){throw 'Chaos Engine: offline mode requires local chaos binary'}
  $ceUrl="https://raw.githubusercontent.com/$ceRepo/$ceRef/install.ps1"
  $r=Invoke-WebRequest -Uri $ceUrl -TimeoutSec 60 -UseBasicParsing -MaximumRedirection 0
+ if($r.StatusCode -ne 200){throw "Chaos Engine: upstream returned HTTP $($r.StatusCode) from $ceUrl"}
  $s=if($r.Content -is [string]){$r.Content}elseif($r.Content -is [byte[]]){[System.Text.Encoding]::UTF8.GetString($r.Content)}else{throw "Chaos Engine: unexpected response type from $ceUrl"}
  if([string]::IsNullOrWhiteSpace($s)){throw "Chaos Engine: empty installer from $ceUrl"}
  if([System.Text.Encoding]::UTF8.GetByteCount($s) -gt 2097152){throw "Chaos Engine: installer exceeds 2 MiB limit from $ceUrl"}
  if($s -match '^\uFEFF?\s*<\s*(?:!doctype|html|\?xml|head|body|script)\b'){throw "Chaos Engine: upstream returned HTML instead of installer script from $ceUrl"}
  $pr=$env:CHAOS_ENGINE_REPOSITORY;$pb=$env:CHAOS_ENGINE_BRANCH
- try{$env:CHAOS_ENGINE_REPOSITORY=$ceRepo;$env:CHAOS_ENGINE_BRANCH=$ceRef;&([scriptblock]::Create($s))@args}finally{$env:CHAOS_ENGINE_REPOSITORY=$pr;$env:CHAOS_ENGINE_BRANCH=$pb}
+ try{if($env:CHAOS_ENGINE_REPO){$env:CHAOS_ENGINE_REPOSITORY=$ceRepo};if($env:CHAOS_ENGINE_REF){$env:CHAOS_ENGINE_BRANCH=$ceRef};&([scriptblock]::Create($s))@args}finally{$env:CHAOS_ENGINE_REPOSITORY=$pr;$env:CHAOS_ENGINE_BRANCH=$pb}
 } @args
 <#
 ___CE_PS_END___
