@@ -117,9 +117,12 @@ module.exports = {
     'agents/local-inference-compositor',
     'agents/codegraph-hybrid-intelligence',
     'agents/icm-filesystem-architecture',
+    'agents/mcpfs-living-wiki-projection',
     'agents/contrastive-creative-qc',
     'agents/nvme-kv-tiering-and-craq',
     'agents/local-voice-dubbing-and-provenance',
     'agents/readknit-knowledge-hydration',
+    'agents/motion-design-studio-and-creator-stack',
+    'agents/stateless-review-poc-security-and-reach',
   ],
 };

@@ -1,0 +1,54 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="mdsTitle mdsDesc">
+  <title id="mdsTitle">Motion Design Studio and YouTube Creator Clean-Room Architecture</title>
+  <desc id="mdsDesc">Four-lane clean-room firewall and governance pipeline across ChaosEngine, SHAFT, ChaosControl, and ChaosCut.</desc>
+  <style>
+    .bg { fill: #0F172A; stroke: #334155; stroke-width: 1.5; }
+    .card { fill: #162033; stroke: #526378; stroke-width: 1.5; }
+    .guard { fill: #181D27; stroke: #C4162A; stroke-width: 1.5; }
+    .h1 { fill: #FFFFFF; font: 700 16px system-ui, -apple-system, sans-serif; }
+    .h2 { fill: #E2E8F0; font: 600 13px system-ui, -apple-system, sans-serif; }
+    .hg { fill: #FDA4AF; font: 600 13px system-ui, -apple-system, sans-serif; }
+    .bd { fill: #CBD5E1; font: 400 10px system-ui, -apple-system, sans-serif; }
+    .ln { stroke: #94A3B8; stroke-width: 1.75; fill: none; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #FFFFFF; stroke: #CBD5E1; }
+      .card { fill: #F8FAFC; stroke: #526378; }
+      .guard { fill: #FFF1F2; stroke: #C4162A; }
+      .h1 { fill: #181D27; }
+      .h2 { fill: #00335C; }
+      .hg { fill: #C4162A; }
+      .bd { fill: #334155; }
+      .ln { stroke: #526378; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <rect class="bg" x="1" y="1" width="838" height="308" rx="12" />
+  <text class="h1" x="28" y="34">Wave MDS Clean-Room Motion Design Studio &amp; Creator Stack (21 Repos Audited)</text>
+  <rect class="guard" x="28" y="54" width="244" height="228" rx="10" />
+  <text class="hg" x="42" y="78">1. License &amp; Security Firewall</text>
+  <text class="bd" x="42" y="104">- Block tldraw SDK &amp; GSAP licenses</text>
+  <text class="bd" x="42" y="126">- Block GPL-3.0 audiowaveform</text>
+  <text class="bd" x="42" y="148">- Block NOASSERTION remotion/skills</text>
+  <text class="bd" x="42" y="170">- Block Lottie eval/expressions (#3196)</text>
+  <text class="bd" x="42" y="192">- Block remote 3D/font/collab CDNs</text>
+  <text class="bd" x="42" y="214">- Enforce ThreeDLease &amp; r188 APIs</text>
+  <rect class="card" x="298" y="54" width="244" height="106" rx="10" />
+  <text class="h2" x="312" y="78">2. ChaosEngine &amp; SHAFT Gates</text>
+  <text class="bd" x="312" y="102">- motion_studio_stack_governor (+0 B L1)</text>
+  <text class="bd" x="312" y="122">- MotionStudioVisualQaValidator (+0 deps)</text>
+  <text class="bd" x="312" y="142">- Caliber SVG zero-CLS &amp; WebGL p95 QA</text>
+  <rect class="card" x="298" y="176" width="244" height="106" rx="10" />
+  <text class="h2" x="312" y="200">3. ChaosControl ADR-008 Runtime</text>
+  <text class="bd" x="312" y="224">- YouTubeStudioDraftLease (MAX=1)</text>
+  <text class="bd" x="312" y="244">- Private draft ceiling (0 public muts)</text>
+  <text class="bd" x="312" y="264">- O_NOFOLLOW regular-file media guard</text>
+  <rect class="card" x="568" y="54" width="244" height="228" rx="10" />
+  <text class="h2" x="582" y="78">4. ChaosCut &amp; Docs Delivery</text>
+  <text class="bd" x="582" y="104">- Analytical damped spring retargeting</text>
+  <text class="bd" x="582" y="126">- Arc-length closed-ring shape morph</text>
+  <text class="bd" x="582" y="148">- 16-bit PCM WAV peak &amp; -1.0 dBTP gate</text>
+  <text class="bd" x="582" y="170">- ROG GPU &amp; Cloud-VM CPU parity</text>
+  <text class="bd" x="582" y="192">- FFmpeg shell=False pipe boundary</text>
+  <text class="bd" x="582" y="214">- docs.automatest.org (--merge only)</text>
+  <path class="ln" d="M272 107 L298 107 M272 229 L298 229 M542 107 L568 107 M542 229 L568 229" />
+</svg>
