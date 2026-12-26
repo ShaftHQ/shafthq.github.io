@@ -701,14 +701,14 @@ function HomeMain(): React.JSX.Element {
               <article className={styles.productCard} data-product="chaos">
                 <div className={styles.cardHeader}>
                   <ThemedImage
-                    alt="ChaosEngine"
+                    alt="Chaos Engine"
                     sources={{
-                      light: useBaseUrl('/img/brand/chaos-lockup-light.svg'),
-                      dark: useBaseUrl('/img/brand/chaos-lockup-dark.svg'),
+                      light: useBaseUrl('/img/brand/chaos-engine-lockup-light.svg'),
+                      dark: useBaseUrl('/img/brand/chaos-engine-lockup-dark.svg'),
                     }}
-                    width={2400}
-                    height={1024}
-                    style={{ height: '42px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
+                    width={1043}
+                    height={240}
+                    style={{ height: '42px', width: 'auto', aspectRatio: '1042.8 / 240', borderRadius: '8px' }}
                   />
                   <span className={styles.cardMeta}>
                     Python 3.14 · v{projectSignals.chaosVersion} · {projectSignals.chaosSkills} Core Skills · {projectSignals.chaosHosts} Hosts
@@ -770,9 +770,9 @@ function HomeMain(): React.JSX.Element {
                       light: useBaseUrl('/img/brand/shaft-lockup-light.svg'),
                       dark: useBaseUrl('/img/brand/shaft-lockup-dark.svg'),
                     }}
-                    width={2400}
-                    height={1024}
-                    style={{ height: '42px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
+                    width={1078}
+                    height={240}
+                    style={{ height: '42px', width: 'auto', aspectRatio: '1077.8 / 240', borderRadius: '8px' }}
                   />
                   <span className={styles.cardMeta}>
                     Java {projectSignals.javaVersion} · v{projectSignals.engineVersion} · {projectSignals.stars.toLocaleString('en-US')} Stars
@@ -870,16 +870,16 @@ function HomeMain(): React.JSX.Element {
             <div className={styles.companionCard} data-product="chaos" data-testid="chaosterminal-companion">
               <div className={styles.cardHeader}>
                 <ThemedImage
-                  alt="ChaosTerminal"
+                  alt="Chaos Terminal"
                   sources={{
-                    light: useBaseUrl('/img/brand/chaosterminal-lockup-light.svg'),
-                    dark: useBaseUrl('/img/brand/chaosterminal-lockup-dark.svg'),
+                    light: useBaseUrl('/img/brand/chaos-terminal-lockup-light.svg'),
+                    dark: useBaseUrl('/img/brand/chaos-terminal-lockup-dark.svg'),
                   }}
-                  width={2400}
-                  height={1024}
+                  width={1149}
+                  height={240}
                   loading="lazy"
                   decoding="async"
-                  style={{ height: '38px', width: 'auto', aspectRatio: '2400 / 1024', borderRadius: '8px' }}
+                  style={{ height: '38px', width: 'auto', aspectRatio: '1148.7 / 240', borderRadius: '8px' }}
                 />
                 <span className={styles.cardMeta}>
                   Android &amp; Workstation Daemon · v{projectSignals.terminalVersion} · mTLS 1.3 + SPKI Pinning
@@ -907,11 +907,11 @@ function HomeMain(): React.JSX.Element {
               style={{ marginTop: '1.25rem' }}>
               <div className={styles.cardHeader}>
                 <ThemeDiagram
-                  alt="ChaosCut"
-                  lightSrc={useBaseUrl('/img/brand/chaoscut-lockup-light.svg')}
-                  darkSrc={useBaseUrl('/img/brand/chaoscut-lockup-dark.svg')}
-                  width={2400}
-                  height={1024}
+                  alt="Chaos Cut"
+                  lightSrc={useBaseUrl('/img/brand/chaos-cut-lockup-light.svg')}
+                  darkSrc={useBaseUrl('/img/brand/chaos-cut-lockup-dark.svg')}
+                  width={877}
+                  height={240}
                   lazy
                   className={styles.companionLockup}
                 />

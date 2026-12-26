@@ -1,0 +1,98 @@
+{
+  "schema": "caliber-font-manifest/v1",
+  "designSystem": "Caliber Design System v2.0",
+  "geometry": "caliber-v1",
+  "fontSuite": "Caliber Duo",
+  "fontSuiteId": "caliber-duo-v1",
+  "version": "1.0.0",
+  "lockedDate": "2026-12-26",
+  "owner": "Mohab Mohie / Automatest",
+  "license": "MIT OR OFL-1.1",
+  "namingAndCasingRule": {
+    "policy": "space-separated-title-case-everywhere",
+    "lockupGapRatio": 0.35,
+    "clearSpaceMinCapHeight": 1.0,
+    "displayTrackingEm": 0.02,
+    "canonicalNames": {
+      "automatest": "Automatest",
+      "shaft": "SHAFT Engine",
+      "chaos-engine": "Chaos Engine",
+      "chaos-terminal": "Chaos Terminal",
+      "chaos-control": "Chaos Control",
+      "chaos-cut": "Chaos Cut",
+      "chaos-hub": "Chaos Hub",
+      "omg": "One More Game"
+    }
+  },
+  "fonts": [
+    {
+      "family": "Caliber Display",
+      "style": "Bold",
+      "weight": 700,
+      "role": "Official logo wordmarks, wide header lockups, and H1/H2 hero titles",
+      "architecture": "45-degree chamfered pure-polygon (M/L/H/V/Z) geometric display",
+      "metrics": {"unitsPerEm": 1000, "ascent": 820, "descent": -180, "capHeight": 720, "xHeight": 520},
+      "woff2": {"file": "CaliberDisplay-Bold.woff2", "bytes": 3504, "sha256": "d3b3cecc85144a915fd491552df144804591939157b4354d8febcc92c3b3ce31"},
+      "ttf": {"file": "CaliberDisplay-Bold.ttf", "bytes": 8076, "sha256": "d2bb192e105cab655f994dc8d05ffd6c05692679c4cf8ea3a56c7c1ff9d10103"}
+    },
+    {
+      "family": "Caliber Display",
+      "style": "SemiBold",
+      "weight": 600,
+      "role": "Compact navbar headers, H2/H3 section headers, and display badges",
+      "architecture": "45-degree chamfered pure-polygon (M/L/H/V/Z) geometric display",
+      "metrics": {"unitsPerEm": 1000, "ascent": 820, "descent": -180, "capHeight": 720, "xHeight": 520},
+      "woff2": {"file": "CaliberDisplay-SemiBold.woff2", "bytes": 3480, "sha256": "83b6920ba5acbdad10f682b60ff8e4a8c27f4c7cea34f96962f5195db43547ec"},
+      "ttf": {"file": "CaliberDisplay-SemiBold.ttf", "bytes": 8152, "sha256": "c7505163ccbb416bfc1d366fe00483146a7d4f8127d4315f1409f775fc848871"}
+    },
+    {
+      "family": "Caliber Text",
+      "style": "Medium",
+      "weight": 500,
+      "role": "Official header subtext, taglines, pills, and UI controls",
+      "architecture": "Unchamfered smooth geometric technical UI sans",
+      "metrics": {"unitsPerEm": 1000, "ascent": 820, "descent": -180, "capHeight": 710, "xHeight": 528},
+      "woff2": {"file": "CaliberText-Medium.woff2", "bytes": 3952, "sha256": "17bac170c7a0a3197c4520844452e5ae56e72536401a2b5cd0e386385f67b350"}
+    },
+    {
+      "family": "Caliber Text",
+      "style": "Regular",
+      "weight": 400,
+      "role": "Supporting subtext, documentation body copy, and secondary UI labels",
+      "architecture": "Unchamfered smooth geometric technical UI sans",
+      "metrics": {"unitsPerEm": 1000, "ascent": 820, "descent": -180, "capHeight": 710, "xHeight": 528},
+      "woff2": {"file": "CaliberText-Regular.woff2", "bytes": 4832, "sha256": "6f0f5df375a4bb02c858ca0442a0f302f4a0cb47788824372b03003c928bdbe5"},
+      "ttf": {"file": "CaliberText-Regular.ttf", "bytes": 10464, "sha256": "a090ddf5f2051a67bf31ba1a3b27a580e80c64980e3b3d00f3855a20ad346891"}
+    }
+  ],
+  "omgOfficialMark": {
+    "name": "One More Game",
+    "shortName": "OMG",
+    "tileBg": "#090D16",
+    "tileStroke": "#334155",
+    "dpadCyan": "#38BDF8",
+    "coreGold": "#FACC15",
+    "viewBox": "0 0 1024 1024",
+    "rx": 220
+  },
+  "pendingUpstream": {
+    "sourceFolderId": "1d3JDuFqTMGYosYyEZ8Wl6IMTR9_CPfup",
+    "corruptWoff2": [
+      {
+        "file": "CaliberDisplay-Bold.woff2",
+        "driveFileId": "1L1TP2_GBbolctWyJ8m7n-CFrv9ADqkaK",
+        "observedBytes": 3503,
+        "observedSha256": "61f8be32360ab158285d273a5773b129aada0bdc92cb972f8ed1bafe78a798c0",
+        "observedMd5": "581681ec30e27be2d36f131422120d8b",
+        "expectedBytes": 3504,
+        "expectedSha256": "d3b3cecc85144a915fd491552df144804591939157b4354d8febcc92c3b3ce31",
+        "reason": "1 byte truncated relative to WOFF2 header length=3504 (80+3424); Brotli decompression fails."
+      }
+    ],
+    "missingTtfMasters": [
+      "CaliberDisplay-Bold.ttf",
+      "CaliberDisplay-SemiBold.ttf",
+      "CaliberText-Regular.ttf"
+    ]
+  }
+}

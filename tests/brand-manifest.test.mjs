@@ -166,6 +166,7 @@ test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in 
 });
 
 function copyFixture(tmp) {
+  fs.cpSync(path.join(REPO_ROOT, 'static', 'fonts', 'caliber-duo'), path.join(tmp, 'static', 'fonts', 'caliber-duo'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'brand'), path.join(tmp, 'static', 'img', 'brand'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'mcp-clients'), path.join(tmp, 'static', 'img', 'mcp-clients'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'social'), path.join(tmp, 'static', 'img', 'social'), { recursive: true });
@@ -446,4 +447,36 @@ test('verifyBrandManifest scans static/ root text files while skipping generated
   } finally {
     fs.rmSync(brokenStaticTmp, { recursive: true, force: true });
   }
+});
+
+test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUpstream omission, lockup casing, and color partition', () => {
+  withFixture((tmp) => {
+    const semiBold = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'CaliberDisplay-SemiBold.woff2');
+    fs.writeFileSync(semiBold, Buffer.concat([fs.readFileSync(semiBold), Buffer.from([0x00])]));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('CaliberDisplay-SemiBold.woff2') && e.includes('sha256 mismatch')));
+  });
+
+  withFixture((tmp) => {
+    fs.writeFileSync(path.join(tmp, 'static', 'fonts', 'caliber-duo', 'CaliberDisplay-Bold.woff2'), Buffer.from('corrupt'));
+    const cssPath = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'caliber-duo.css');
+    fs.writeFileSync(cssPath, fs.readFileSync(cssPath, 'utf8') + "@font-face { src: url('./CaliberDisplay-Bold.woff2') format('woff2'); }\n");
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')));
+    assert.ok(res.errors.some((e) => e.includes('must omit @font-face for corrupt pendingUpstream font')));
+  });
+
+  withFixture((tmp) => {
+    const chaosLockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    fs.writeFileSync(chaosLockup, fs.readFileSync(chaosLockup, 'utf8').replace('Chaos Engine', 'ChaosEngine').replace('#526378', '#005596'));
+    const shaftLockup = path.join(tmp, 'static', 'img', 'brand', 'shaft-lockup-light.svg');
+    fs.writeFileSync(shaftLockup, fs.readFileSync(shaftLockup, 'utf8').replace('#005596', '#C4162A'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('chaos-engine-lockup-light.svg') && e.includes('aria-label mismatch')));
+    assert.ok(res.errors.some((e) => e.includes('chaos-engine-lockup-light.svg') && e.includes('#005596')));
+    assert.ok(res.errors.some((e) => e.includes('shaft-lockup-light.svg') && e.includes('Chaos* token')));
+  });
 });

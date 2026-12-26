@@ -1,0 +1,41 @@
+/* Caliber Design System v2.0 — Official Caliber Duo Typeface Tokens (caliber-duo-v1, v1.0.0)
+ * SPDX-License-Identifier: MIT OR OFL-1.1
+ */
+
+/* Caliber Display Bold (weight 700) intentionally omitted pending clean re-upload:
+ * Drive ID 1L1TP2_GBbolctWyJ8m7n-CFrv9ADqkaK (CaliberDisplay-Bold.woff2) is truncated
+ * to 3503 B (header/manifest expect 3504 B, SHA-256 d3b3cecc... vs Drive 61f8be32...)
+ * and fails Brotli decompression. Restore @font-face once verified clean file is uploaded.
+ */
+
+@font-face {
+  font-family: 'Caliber Display';
+  src: url('./CaliberDisplay-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Caliber Text';
+  src: url('./CaliberText-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Caliber Text';
+  src: url('./CaliberText-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --caliber-font-display: 'Caliber Display', 'Roboto Slab', -apple-system, BlinkMacSystemFont, sans-serif;
+  --caliber-font-text: 'Caliber Text', 'Lato', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --caliber-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --caliber-header-tracking: 0.02em;
+  --caliber-lockup-gap-ratio: 0.35;
+}

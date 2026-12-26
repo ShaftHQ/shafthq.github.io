@@ -181,6 +181,7 @@ async function createConfigAsync() {
       hooks: { onBrokenMarkdownLinks: 'throw' },
     },
     clientModules: [require.resolve('./src/clientModules/tableRegions.js')],
+    stylesheets: ['/fonts/caliber-duo/caliber-duo.css'],
     themes: [
       '@docusaurus/theme-mermaid',
       [
@@ -390,7 +391,7 @@ async function createConfigAsync() {
         navbar: {
           title: '',
           logo: {
-            alt: 'Automa-test',
+            alt: 'Automatest',
             src: 'img/brand/automatest-wordmark-caliber.svg',
             srcDark: 'img/brand/automatest-wordmark-caliber.svg',
             width: 140,

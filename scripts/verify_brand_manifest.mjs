@@ -19,7 +19,20 @@ const REQUIRED_BRANDS = [
   'chaoscut',
   'chaoshub',
   'automatest',
+  'omg',
 ];
+const CALIBER_DUO_LOCKUPS = Object.freeze({
+  automatest: { label: 'Automatest', product: 'automatest' },
+  shaft: { label: 'SHAFT Engine', product: 'shaft' },
+  'chaos-engine': { label: 'Chaos Engine', product: 'chaos' },
+  'chaos-terminal': { label: 'Chaos Terminal', product: 'chaos' },
+  'chaos-control': { label: 'Chaos Control', product: 'chaos' },
+  'chaos-cut': { label: 'Chaos Cut', product: 'chaos' },
+  'chaos-hub': { label: 'Chaos Hub', product: 'chaos' },
+  omg: { label: 'One More Game', product: 'omg' },
+});
+const WOFF2_SIG = Buffer.from('wOF2', 'ascii');
+const SAFE_BASENAME_RE = /^[A-Za-z0-9._-]+$/;
 const REQUIRED_CLIENTS = [
   'claude-code',
   'codex',
@@ -1479,6 +1492,12 @@ function validateSvg(label, rawBuf, entry, errors) {
       errors.push(`${label}: missing data-geometry="${entry.data_geometry}" on root <svg> in ${entry.relative_path}`);
     }
   }
+  if (entry.aria_label) {
+    const alMatch = rootMatch[1].match(/(?:^|\s)aria-label=["']([^"']+)["']/i);
+    if (!alMatch || alMatch[1] !== entry.aria_label) {
+      errors.push(`${label}: missing aria-label="${entry.aria_label}" on root <svg> in ${entry.relative_path}`);
+    }
+  }
   if (SIMPLE_ICONS_CDN_RE.test(text)) {
     errors.push(`${label}: external Simple Icons CDN reference inside ${entry.relative_path}`);
   }
@@ -1547,6 +1566,207 @@ function validateEntry(label, entry, staticDir, errors) {
   } else {
     errors.push(`${label}: unsupported mime_type "${entry.mime_type}"`);
   }
+}
+
+function verifyCaliberDuoFonts(rootDir, errors) {
+  const staticDir = path.join(rootDir, 'static');
+  const fontDir = path.join(staticDir, 'fonts', 'caliber-duo');
+  let verified = 0;
+
+  if (!fs.existsSync(fontDir)) {
+    errors.push('Missing static/fonts/caliber-duo directory');
+    return 0;
+  }
+  let realStatic;
+  let realFontDir;
+  try {
+    realStatic = fs.realpathSync(staticDir);
+    realFontDir = fs.realpathSync(fontDir);
+  } catch (err) {
+    errors.push(`Unresolvable static/fonts/caliber-duo: ${err.message}`);
+    return 0;
+  }
+  if (!realFontDir.startsWith(realStatic + path.sep)) {
+    errors.push('Symlink escapes static/: static/fonts/caliber-duo');
+    return 0;
+  }
+
+  const readFontFile = (name, label) => {
+    if (typeof name !== 'string' || !SAFE_BASENAME_RE.test(name) || name === '.' || name === '..') {
+      errors.push(`${label}: unsafe filename "${name}"`);
+      return null;
+    }
+    const candidate = path.join(fontDir, name);
+    let realFile;
+    let stat;
+    try {
+      realFile = fs.realpathSync(candidate);
+      if (!realFile.startsWith(realFontDir + path.sep)) {
+        errors.push(`${label}: symlink escapes static/fonts/caliber-duo/: ${name}`);
+        return null;
+      }
+      stat = fs.statSync(realFile);
+    } catch (err) {
+      errors.push(`${label}: missing or unresolvable static/fonts/caliber-duo/${name}: ${err.message}`);
+      return null;
+    }
+    if (!stat.isFile()) {
+      errors.push(`${label}: expected regular file static/fonts/caliber-duo/${name}`);
+      return null;
+    }
+    return fs.readFileSync(realFile);
+  };
+
+  const manifestRaw = readFontFile('caliber-duo-font-manifest.json', 'caliber-duo.manifest');
+  if (!manifestRaw) return 0;
+  let fontManifest;
+  try {
+    fontManifest = JSON.parse(manifestRaw.toString('utf8'));
+  } catch (err) {
+    errors.push(`caliber-duo.manifest: invalid JSON (${err.message})`);
+    return 0;
+  }
+  if (fontManifest?.schema !== 'caliber-font-manifest/v1' || fontManifest?.fontSuiteId !== 'caliber-duo-v1') {
+    errors.push('caliber-duo.manifest: expected schema="caliber-font-manifest/v1" and fontSuiteId="caliber-duo-v1"');
+  }
+  const fonts = Array.isArray(fontManifest?.fonts) ? fontManifest.fonts : [];
+  if (fonts.length !== 4) {
+    errors.push(`caliber-duo.manifest: expected 4 font entries, got ${fonts.length}`);
+  }
+  const pendingCorrupt = new Set(
+    (Array.isArray(fontManifest?.pendingUpstream?.corruptWoff2) ? fontManifest.pendingUpstream.corruptWoff2 : [])
+      .map((item) => item?.file)
+      .filter((name) => typeof name === 'string'),
+  );
+
+  const cssRaw = readFontFile('caliber-duo.css', 'caliber-duo.css');
+  let cssStripped = '';
+  const fontFaceUrls = new Set();
+  if (cssRaw) {
+    cssStripped = stripCssComments(cssRaw.toString('utf8'));
+    if (/(?:https?:)?\/\//i.test(cssStripped)) {
+      errors.push('caliber-duo.css: external URLs are forbidden');
+    }
+    for (const token of ['--caliber-font-display', '--caliber-font-text', '--caliber-font-mono']) {
+      if (!cssStripped.includes(token)) {
+        errors.push(`caliber-duo.css: missing required token ${token}`);
+      }
+    }
+    for (const block of cssStripped.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+      for (const u of block[1].matchAll(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/gi)) {
+        fontFaceUrls.add(u[1]);
+      }
+    }
+  }
+
+  for (const entry of fonts) {
+    const wf = entry?.woff2;
+    const file = wf?.file;
+    const label = `caliber-duo.fonts.${file || 'unknown'}`;
+    if (typeof file !== 'string' || !SAFE_BASENAME_RE.test(file)) {
+      errors.push(`${label}: invalid woff2.file "${file}"`);
+      continue;
+    }
+    if (pendingCorrupt.has(file)) {
+      if (fs.existsSync(path.join(fontDir, file))) {
+        errors.push(`${label}: corrupt pendingUpstream WOFF2 must be omitted until clean upload (${file})`);
+      }
+      if (fontFaceUrls.has(`./${file}`) || fontFaceUrls.has(file)) {
+        errors.push(`${label}: caliber-duo.css must omit @font-face for corrupt pendingUpstream font ${file}`);
+      }
+      continue;
+    }
+    const raw = readFontFile(file, label);
+    if (!raw) continue;
+    if (raw.length < 44 || !raw.subarray(0, 4).equals(WOFF2_SIG)) {
+      errors.push(`${label}: invalid WOFF2 signature in static/fonts/caliber-duo/${file}`);
+    }
+    if (raw.length !== wf.bytes) {
+      errors.push(`${label}: byte size mismatch (expected ${wf.bytes}, got ${raw.length})`);
+    }
+    const actualSha = crypto.createHash('sha256').update(raw).digest('hex');
+    if (actualSha !== wf.sha256) {
+      errors.push(`${label}: sha256 mismatch (expected ${wf.sha256}, got ${actualSha})`);
+    }
+    if (cssRaw && !fontFaceUrls.has(`./${file}`)) {
+      errors.push(`${label}: missing @font-face url('./${file}') in caliber-duo.css`);
+    }
+    verified += 1;
+  }
+  return verified;
+}
+
+function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
+  const staticDir = path.join(rootDir, 'static');
+  const brandDir = path.join(staticDir, 'img', 'brand');
+  let verified = 0;
+  let realStatic;
+  try {
+    realStatic = fs.realpathSync(staticDir);
+  } catch {
+    return 0;
+  }
+  for (const [slug, spec] of Object.entries(CALIBER_DUO_LOCKUPS)) {
+    for (const theme of ['light', 'dark']) {
+      const name = `${slug}-lockup-${theme}.svg`;
+      const rel = `static/img/brand/${name}`;
+      const label = `caliber-duo.lockups.${name}`;
+      const candidate = path.join(brandDir, name);
+      let realFile;
+      let stat;
+      try {
+        realFile = fs.realpathSync(candidate);
+        if (!realFile.startsWith(realStatic + path.sep)) {
+          errors.push(`${label}: symlink escapes static/: ${rel}`);
+          continue;
+        }
+        stat = fs.statSync(realFile);
+      } catch (err) {
+        errors.push(`${label}: missing or unresolvable ${rel}: ${err.message}`);
+        continue;
+      }
+      if (!stat.isFile()) {
+        errors.push(`${label}: expected regular file ${rel}`);
+        continue;
+      }
+      const text = fs.readFileSync(realFile, 'utf8');
+      const trimmed = text.replace(/^\s*<\?xml[^>]*\?>\s*/i, '').trim();
+      const rootMatch = trimmed.match(/^<svg\b([^>]*)>/i);
+      if (!rootMatch || !/<\/svg>\s*$/i.test(trimmed)) {
+        errors.push(`${label}: invalid SVG root/closing tag in ${rel}`);
+        continue;
+      }
+      const dgMatch = rootMatch[1].match(/(?:^|\s)data-geometry=["']([^"']+)["']/i);
+      if (!dgMatch || dgMatch[1] !== 'caliber-v1') {
+        errors.push(`${label}: missing data-geometry="caliber-v1" in ${rel}`);
+      }
+      const alMatch = rootMatch[1].match(/(?:^|\s)aria-label=["']([^"']+)["']/i);
+      if (!alMatch || alMatch[1] !== spec.label) {
+        errors.push(`${label}: aria-label mismatch in ${rel} (expected "${spec.label}", got "${alMatch?.[1] || ''}")`);
+      }
+      if (/<text\b/i.test(text)) {
+        errors.push(`${label}: un-outlined <text> element forbidden in ${rel}`);
+      }
+      if (hasUnsafeSvg(text)) {
+        errors.push(`${label}: unsafe SVG construct in ${rel}`);
+      }
+      const hexHits = [...new Set((text.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+      if (hexHits.length > 0) {
+        errors.push(`${label}: Caliber v2.0 banned legacy hex(es) in ${rel}: ${hexHits.join(', ')}`);
+      }
+      if (spec.product === 'chaos' && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(text)) {
+        errors.push(`${label}: Caliber v2.0 product-partition violation: #005596 in Chaos* lockup ${rel}`);
+      }
+      if (spec.product === 'shaft' && /#(?:C4162A|526378)(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(text)) {
+        errors.push(`${label}: Caliber v2.0 product-partition violation: Chaos* token in SHAFT lockup ${rel}`);
+      }
+      if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, text, errors)) {
+        checkedDarkSvgs.add(realFile);
+      }
+      verified += 1;
+    }
+  }
+  return verified;
 }
 
 export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
@@ -1653,7 +1873,13 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
           if (!/^<svg\b[^>]*>/i.test(trimmed) || !/<\/svg>\s*$/i.test(trimmed)) {
             errors.push(`${label}: invalid SVG root/closing tag in ${rel}`);
           }
-          if (SIMPLE_ICONS_CDN_RE.test(text)) {
+          if (entry.aria_label) {
+    const alMatch = rootMatch[1].match(/(?:^|\s)aria-label=["']([^"']+)["']/i);
+    if (!alMatch || alMatch[1] !== entry.aria_label) {
+      errors.push(`${label}: missing aria-label="${entry.aria_label}" on root <svg> in ${entry.relative_path}`);
+    }
+  }
+  if (SIMPLE_ICONS_CDN_RE.test(text)) {
             errors.push(`${label}: external Simple Icons CDN reference inside ${rel}`);
           }
           if (hasUnsafeSvg(text)) {
@@ -1731,6 +1957,8 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
   }
 
   scanCaliberColors(rootDir, errors, checkedDarkSvgs);
+  verifiedCount += verifyCaliberDuoFonts(rootDir, errors);
+  verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs);
 
   const realStaticForSocial = fs.existsSync(staticDir) ? fs.realpathSync(staticDir) : path.join(realRoot, 'static');
   const readConfinedFile = (candidate, rel, baseReal) => {

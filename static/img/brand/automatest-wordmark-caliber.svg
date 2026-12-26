@@ -1,28 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="440" viewBox="0 0 2048 440" data-geometry="caliber-v1" data-brand="automatest-wordmark" role="img" aria-label="Automa-test">
-  <rect x="4" y="4" width="2040" height="432" rx="48" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="8"/>
-  <!-- AUT (Krypton Sapphire #005596) -->
-  <g fill="none" stroke="#005596" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M 110 310 L 175 130 H 205 L 270 310 M 136 244 H 244"/>
-    <path d="M 330 130 V 280 L 360 310 H 430 L 460 280 V 130"/>
-    <path d="M 505 130 H 615 M 560 130 V 310"/>
-  </g>
-  <!-- 8-lug gear O (#005596) + inner Red/White Cyber-Octagon (#C4162A / #FFFFFF) -->
-  <path fill="#005596" d="M 768 207 L 768 233 L 748 233 L 741 248 L 756 263 L 738 281 L 723 266 L 708 273 L 708 293 L 682 293 L 682 273 L 667 266 L 652 281 L 634 263 L 649 248 L 642 233 L 622 233 L 622 207 L 642 207 L 649 192 L 634 177 L 652 159 L 667 174 L 682 167 L 682 147 L 708 147 L 708 167 L 723 174 L 738 159 L 756 177 L 741 192 L 748 207 Z"/>
-  <path fill="#FFFFFF" d="M 675 180 H 715 L 735 200 V 240 L 715 260 H 675 L 655 240 V 200 Z"/>
-  <path fill="#C4162A" d="M 681 190 H 709 L 725 206 V 234 L 709 250 H 681 L 665 234 V 206 Z"/>
-  <rect x="679" y="216" width="32" height="8" rx="3" fill="#FFFFFF"/>
-  <!-- MA (Krypton Sapphire #005596) -->
-  <g fill="none" stroke="#005596" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M 800 310 V 130 L 870 230 L 940 130 V 310"/>
-    <path d="M 995 310 L 1060 130 H 1090 L 1155 310 M 1021 244 H 1129"/>
-  </g>
-  <!-- Hyphen divider (Deep Navy #00335C) -->
-  <rect x="1195" y="212" width="54" height="22" rx="6" fill="#00335C"/>
-  <!-- TEST (Cyber Garnet #C4162A) -->
-  <g fill="none" stroke="#C4162A" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M 1295 130 H 1405 M 1350 130 V 310"/>
-    <path d="M 1455 130 V 310 M 1455 130 H 1565 M 1455 220 H 1545 M 1455 310 H 1565"/>
-    <path d="M 1730 130 H 1645 L 1620 155 V 198 L 1645 220 H 1705 L 1730 242 V 285 L 1705 310 H 1620"/>
-    <path d="M 1785 130 H 1895 M 1840 130 V 310"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="240" viewBox="0 0 1120 240" data-geometry="caliber-v1" role="img" aria-label="Automatest">
+  <rect x="2" y="2" width="1116" height="236" rx="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <path fill="#005596" fill-rule="evenodd" d="M 157.3 180 H 175.8 L 185.5 150.1 H 226.5 L 236.3 180 H 254.7 L 215.1 59 H 197 Z M 190.6 134.3 L 206 85.9 L 221.5 134.3 Z M 268.9 180 H 316.1 L 320.8 173.6 V 180 H 336.2 V 92.6 H 320.8 V 162.5 L 317.1 166.2 H 277.3 L 273.6 162.5 V 92.6 H 258.1 V 169.2 Z M 349 180 H 389.6 V 166.2 H 364.4 V 106.4 H 389.6 V 92.6 H 364.4 V 68.4 H 349 V 92.6 H 339.6 V 106.4 H 349 Z"/>
+  <path fill="#005596" fill-rule="evenodd" d="M 434.6 100.2 L 437.3 89.5 H 449.2 L 451.9 100.2 L 462.6 104.7 L 472.2 99 L 480.5 107.4 L 474.9 116.9 L 479.3 127.7 L 490 130.4 V 142.2 L 479.3 145 L 474.9 155.7 L 480.5 165.2 L 472.2 173.6 L 462.6 168 L 451.9 172.4 L 449.2 183.1 H 437.3 L 434.6 172.4 L 423.8 168 L 414.3 173.6 L 406 165.2 L 411.6 155.7 L 407.1 145 L 396.4 142.2 V 130.4 L 407.1 127.7 L 411.6 116.9 L 406 107.4 L 414.3 99 L 423.8 104.7 Z M 426.5 107.5 H 460 L 472.1 119.6 V 153.1 L 460 165.2 H 426.5 L 414.4 153.1 V 119.6 Z"/>
+  <path fill="#C4162A" d="M 429.1 111.9 H 457.4 L 467.7 122.1 V 150.5 L 457.4 160.8 H 429.1 L 418.8 150.5 V 122.1 Z"/>
+  <rect x="432" y="132.9" width="22.5" height="6.8" rx="4" fill="#FFFFFF"/>
+  <path fill="#005596" fill-rule="evenodd" d="M 494.8 180 H 510.3 V 109.8 L 513.6 106.4 H 541.7 L 545 109.8 V 180 H 560.5 V 109.8 L 563.9 106.4 H 591.9 L 595.3 109.8 V 180 H 610.7 V 103.4 L 600 92.6 H 564.5 L 556.1 100.4 H 549.4 L 541 92.6 H 516.3 L 510.3 99.4 V 92.6 H 494.8 Z M 624.8 180 H 672.1 L 678.4 172.3 V 180 H 693.9 V 92.6 H 678.4 V 100.4 L 672.1 92.6 H 624.8 L 614.1 103.4 V 169.2 Z M 629.6 161.5 V 111.1 L 634.3 106.4 H 673.7 L 678.4 111.1 V 161.5 L 673.7 166.2 H 634.3 Z"/>
+  <path fill="#C4162A" fill-rule="evenodd" d="M 706.7 180 H 747.3 V 166.2 H 722.1 V 106.4 H 747.3 V 92.6 H 722.1 V 68.4 H 706.7 V 92.6 H 697.3 V 106.4 H 706.7 Z M 763.4 180 H 820.1 L 830.8 169.2 V 157.8 H 815.4 V 163.9 L 813 166.2 H 770.8 L 768.2 163.9 V 142.4 H 830.8 V 103.4 L 820.1 92.6 H 763.4 L 752.7 103.4 V 169.2 Z M 768.2 106.4 H 815.4 V 129.9 H 768.2 Z M 844.9 180 H 896.5 L 907.3 169.2 V 142.4 L 896.8 132 L 852 128.9 L 849.6 126.6 V 108.4 L 852 106.4 H 889.4 L 891.8 108.4 V 115.2 H 907.3 V 103.4 L 896.5 92.6 H 844.9 L 834.2 103.4 V 130.6 L 844.6 141 L 889.4 144 L 891.8 146.4 V 164.2 L 889.4 166.2 H 852 L 849.6 164.2 V 157.5 H 834.2 V 169.2 Z M 920 180 H 960.7 V 166.2 H 935.5 V 106.4 H 960.7 V 92.6 H 935.5 V 68.4 H 920 V 92.6 H 910.6 V 106.4 H 920 Z"/>
 </svg>

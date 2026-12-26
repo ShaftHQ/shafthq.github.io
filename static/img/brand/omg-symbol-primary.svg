@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-geometry="caliber-v1" role="img" aria-label="One More Game">
+  <rect x="16" y="16" width="992" height="992" rx="220" fill="#090D16" stroke="#334155" stroke-width="18"/>
+  <path fill="#38BDF8" d="M 380 212 H 644 V 380 H 812 V 644 H 644 V 812 H 380 V 644 H 212 V 380 H 380 Z"/>
+  <rect x="442" y="442" width="140" height="140" fill="#FACC15"/>
+</svg>
