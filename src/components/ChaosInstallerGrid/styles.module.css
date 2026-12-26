@@ -4,7 +4,7 @@
   border: 1px solid var(--b-line, #cbd5e1);
   border-radius: 14px;
   background: var(--ifm-background-surface-color, #ffffff);
-  font-family: var(--caliber-font-text, 'Lato', 'Inter', system-ui, sans-serif);
+  font-family: var(--caliber-font-text, 'Caliber Text Fallback', 'Lato', 'Inter', system-ui, sans-serif);
   max-width: 100%;
   overflow-x: clip;
 }
@@ -62,7 +62,7 @@
   border-radius: 7px;
   background: transparent;
   color: var(--ifm-font-color-base);
-  font-size: clamp(0.75rem, 2.8vw, min(0.82rem, 1.05em));
+  font-size: clamp(12px, 2.8vw, min(0.82rem, 15px));
   font-family: var(--caliber-font-display, 'Roboto Slab', system-ui, sans-serif);
   font-weight: var(--site-font-weight-medium);
   cursor: pointer;
@@ -79,7 +79,7 @@
 }
 
 .selectedMeta {
-  font-size: clamp(0.75rem, 2.6vw, var(--site-font-small, 0.82rem));
+  font-size: clamp(12px, 0.82rem, 15px);
   color: var(--b-muted, var(--ifm-color-emphasis-800));
   overflow-wrap: anywhere;
 }
@@ -149,14 +149,14 @@
 
 .cardTitle {
   font-family: var(--caliber-font-display, 'Roboto Slab', system-ui, sans-serif);
-  font-size: clamp(0.75rem, 2.6vw, var(--site-font-small, 0.82rem));
-  font-weight: var(--site-font-weight-bold);
+  font-size: clamp(12px, 0.82rem, 15px);
+  font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .cardSub {
-  font-size: clamp(0.68rem, 2.2vw, var(--site-font-caption, 0.72rem));
+  font-size: clamp(12px, 0.75rem, 14px);
   color: var(--b-muted, var(--ifm-color-emphasis-700));
 }
 
@@ -179,7 +179,9 @@
   border-radius: 10px;
   background: var(--ifm-code-background, #f2f7fc);
   font-family: var(--caliber-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  font-size: clamp(0.72rem, 2.4vw, var(--site-font-code-small, 0.76rem));
+  font-size: clamp(11.5px, 0.76rem, 14px);
+  direction: ltr;
+  unicode-bidi: isolate;
   overflow-x: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -277,7 +279,7 @@
   }
 
   .osBtn {
-    font-size: clamp(0.68rem, 3.2vw, 0.78rem);
+    font-size: clamp(12px, 3.2vw, 13px);
     padding-inline: 0.5rem;
   }
 }

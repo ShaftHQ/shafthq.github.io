@@ -56,10 +56,10 @@ harness/skills/architect/scripts/forge_undo_swarm_and_plan_guard.py
 ## Core Invariants
 
 1. **Off-Index `0600` Undo**: Snapshots stay outside `.git/objects`, skip `SECRET_NAME_GLOBS` and `SKIP_DIRS`, enforce `O_NOFOLLOW` and `MAX_BLOB_BYTES` (`8 MiB`), and unlink post-snapshot untracked files on rollback.
-2. **Single-Approval Lease (`MAX_APPROVALS = 1`)**: `HeadlessPolicy`, `PolicyDecision`, and `RunBudgetState` replace per-edit modals and unbounded `--yes` runs.
+2. **Single-Approval Lease & Bounded Headless Policy**: `chaos-control` enforces `ForgeBatchDiffAndSwarmLease` (`MAX_APPROVALS = 1`); in `chaos-engine`, `HeadlessPolicy`, `PolicyDecision`, and `RunBudgetState` enforce `allowed_globs`, `max_files_touched`, and path-escape blocking instead of unbounded `--yes` runs.
 3. **MCP `plan`-Mode Purity**: `mcp__*` calls fail closed in read-only `plan` mode alongside mechanical shell/git classifiers (`_MUTATING_BINS`, `_GIT_MUTATING_SUBS`, `_DESTRUCTIVE_GIT_RX`).
-4. **Isolated `/swarm` Worktrees**: `SwarmTask` and `SwarmWorktreeGuard` reject hardcoded `task-1`, require unique task IDs and worktree paths, and detect overlapping edits before merge or cleanup.
-5. **`SIGINT` (`exit 130`) Checkpoints**: `AtomicSessionCheckpointer` persists redacted `0600` fsynced resume state for interrupted headless runs.
+4. **Isolated `/swarm` Worktrees**: `SwarmTask(task_id, branch, owned_globs)` and `SwarmWorktreeGuard.validate_launch()` enforce primary-worktree launch (`must_launch_from_primary_worktree`), concurrency caps, `500 MiB` / `10,000`-inode floors, and reject `duplicate_task_id`, `branch_collision`, and `overlapping_glob`; `detect_collisions()` checks line-range hunk and untracked conflicts, and `safe_cleanup_plan()` preserves dirty or unmerged worktrees.
+5. **`SIGINT` (`exit 130`) Checkpoints**: `AtomicSessionCheckpointer.install_sigint_handler()` sets `cancel_requested = True` and invokes an optional `on_cancel()` callback so callers flush a redacted `0600` fsynced envelope (`frg-ce-e1.session-checkpoint.v1` with `CE-EPOCH-*` nonce) before exiting `130`.
 6. **BYOK Parity**: Preserves `tool_use`/`tool_result` pairs, attaches `cache_control: ephemeral`, merges `message_start` + `message_delta` tokens, binds `DEEPSEEK_API_KEY` strictly per backend, and enforces loopback-only HTTP for `ollama` (`127.0.0.1:18080`).
 
 ## Related

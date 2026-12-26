@@ -11,7 +11,7 @@
   <text x="148" y="132" text-anchor="middle" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">docs.automatest.org</text>
   <text x="148" y="156" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">/install (polyglot)</text>
   <text x="148" y="176" text-anchor="middle" fill="#181D27" font-family="ui-monospace, monospace" font-size="11">/install.sh · /install.ps1</text>
-  <text x="148" y="198" text-anchor="middle" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Edge HTML 302 -&gt; quickstart</text>
+  <text x="148" y="198" text-anchor="middle" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">CF edge 302 -&gt; quickstart</text>
 
   <line x1="260" y1="159" x2="308" y2="159" stroke="#C4162A" stroke-width="2"/>
   <polygon points="308,159 300,154 300,164" fill="#C4162A"/>

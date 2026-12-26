@@ -26,8 +26,52 @@ function baseHeaders(extra = {}) {
     'Cache-Control': 'no-store, max-age=0',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
+    Vary: 'Accept',
     ...extra,
   };
+}
+
+function prefersHtmlAccept(acceptHeader) {
+  if (!acceptHeader) return false;
+  let htmlQ = 0;
+  let htmlSpec = -1;
+  let plainQ = 0;
+  let plainSpec = -1;
+  for (const rawEntry of acceptHeader.split(',')) {
+    const parts = rawEntry.split(';').map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 0) continue;
+    const range = parts[0].toLowerCase();
+    let q = 1;
+    for (const param of parts.slice(1)) {
+      const eq = param.indexOf('=');
+      if (eq === -1) continue;
+      if (param.slice(0, eq).trim().toLowerCase() === 'q') {
+        const parsed = Number(param.slice(eq + 1).trim());
+        q = Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 0;
+      }
+    }
+    if (range === 'text/html' && 2 > htmlSpec) {
+      htmlSpec = 2;
+      htmlQ = q;
+    } else if (range === 'text/*' && 1 > htmlSpec) {
+      htmlSpec = 1;
+      htmlQ = q;
+    } else if (range === '*/*' && 0 > htmlSpec) {
+      htmlSpec = 0;
+      htmlQ = q;
+    }
+    if (range === 'text/plain' && 2 > plainSpec) {
+      plainSpec = 2;
+      plainQ = q;
+    } else if (range === 'text/*' && 1 > plainSpec) {
+      plainSpec = 1;
+      plainQ = q;
+    } else if (range === '*/*' && 0 > plainSpec) {
+      plainSpec = 0;
+      plainQ = q;
+    }
+  }
+  return htmlSpec === 2 && htmlQ > 0 && htmlQ > plainQ;
 }
 
 function makeAbortError() {
@@ -140,7 +184,7 @@ export async function handleInstallRequest(
   }
 
   const acceptHeader = request.headers.get('Accept') || '';
-  if (upstreamUrl === UPSTREAM_INSTALL_URL && /\btext\/html\b/i.test(acceptHeader)) {
+  if (upstreamUrl === UPSTREAM_INSTALL_URL && prefersHtmlAccept(acceptHeader)) {
     return new Response(null, {
       status: 302,
       headers: {

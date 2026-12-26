@@ -216,7 +216,7 @@ export function ChaosInstallerGrid(): React.JSX.Element {
       </div>
 
       <div className={styles.commandBar}>
-        <pre className={styles.code}>
+        <pre className={styles.code} dir="ltr">
           <span className={styles.terminalIcon} aria-hidden="true">
             <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="4 17 10 11 4 5" />

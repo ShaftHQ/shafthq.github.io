@@ -6,9 +6,9 @@
   try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
   } catch {}
-  $ceQuiet = ($env:CHAOS_ENGINE_QUIET -eq '1') -or ($env:CHAOS_ENGINE_JSON -eq '1') -or ($args -contains '-Quiet') -or ($args -contains '--quiet') -or ($args -contains '--json')
+  $ceQuiet = ($env:CHAOS_ENGINE_QUIET -eq '1') -or ($env:CHAOS_ENGINE_JSON -eq '1') -or ($args -contains '-Quiet') -or ($args -contains '--quiet') -or ($args -contains '-q') -or ($args -contains '-Json') -or ($args -contains '--json')
   if (-not $ceQuiet) {
-    Write-Host 'Chaos Engine: install.ps1 sunsets 2027-01-23. Migrate to https://docs.automatest.org/install'
+    [Console]::Error.WriteLine('Chaos Engine: install.ps1 sunsets 2027-01-23. Migrate to https://docs.automatest.org/install')
   }
   $ceRepo = if ($env:CHAOS_ENGINE_REPO) { $env:CHAOS_ENGINE_REPO } elseif ($env:CHAOS_ENGINE_REPOSITORY) { $env:CHAOS_ENGINE_REPOSITORY } else { 'AutomatestHQ/chaos-engine' }
   $ceRef = if ($env:CHAOS_ENGINE_REF) { $env:CHAOS_ENGINE_REF } else { 'main' }
@@ -24,22 +24,26 @@
     & $ceBin install @args
     return
   }
-  if (($env:CHAOS_ENGINE_OFFLINE -match '^(?i:1|true|yes|on)$') -or ($args -contains '-Offline') -or ($args -contains '--offline')) {
+  if ((($env:CHAOS_ENGINE_OFFLINE + '').Trim() -match '^(?i:1|true|yes|on)$') -or ($args -contains '-Offline') -or ($args -contains '--offline')) {
     throw 'Chaos Engine: offline mode requires local chaos binary'
   }
   $ceUrl = "https://raw.githubusercontent.com/$ceRepo/$ceRef/install.ps1"
-  $s = (Invoke-RestMethod -Uri $ceUrl -TimeoutSec 60 -UseBasicParsing)
+  $r = Invoke-WebRequest -Uri $ceUrl -TimeoutSec 60 -UseBasicParsing -MaximumRedirection 0
+  $s = if ($r.Content -is [string]) { $r.Content } elseif ($r.Content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($r.Content) } else { throw "Chaos Engine: unexpected response type from $ceUrl" }
   if ([string]::IsNullOrWhiteSpace($s)) {
     throw "Chaos Engine: empty installer from $ceUrl"
   }
-  if ($s -match '^\uFEFF?\s*<\s*(?:!doctype|html)\b') {
+  if ([System.Text.Encoding]::UTF8.GetByteCount($s) -gt 2097152) {
+    throw "Chaos Engine: installer exceeds 2 MiB limit from $ceUrl"
+  }
+  if ($s -match '^\uFEFF?\s*<\s*(?:!doctype|html|\?xml|head|body|script)\b') {
     throw "Chaos Engine: upstream returned HTML instead of installer script from $ceUrl"
   }
   $pr = $env:CHAOS_ENGINE_REPOSITORY
   $pb = $env:CHAOS_ENGINE_BRANCH
   try {
-    if (-not $env:CHAOS_ENGINE_REPOSITORY) { $env:CHAOS_ENGINE_REPOSITORY = $ceRepo }
-    if (-not $env:CHAOS_ENGINE_BRANCH) { $env:CHAOS_ENGINE_BRANCH = $ceRef }
+    $env:CHAOS_ENGINE_REPOSITORY = $ceRepo
+    $env:CHAOS_ENGINE_BRANCH = $ceRef
     & ([scriptblock]::Create($s)) @args
   } finally {
     $env:CHAOS_ENGINE_REPOSITORY = $pr

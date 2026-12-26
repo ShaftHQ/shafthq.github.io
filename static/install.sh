@@ -2,6 +2,10 @@
 set -eu
 # DEPRECATED (SUNSET: 2027-01-23): migrate to https://docs.automatest.org/install
 # Zero-drift POSIX trampoline delegating to AutomatestHQ/chaos-engine/${CHAOS_ENGINE_REF:-main}/install
+_ce_ls=0;_ce_lo=""
+if [ "${LC_ALL+x}" = "x" ];then _ce_ls=1;_ce_lo="$LC_ALL";fi
+LC_ALL=C;export LC_ALL
+_ce_rlc(){ if [ "$_ce_ls" = "1" ];then LC_ALL="$_ce_lo";export LC_ALL;else unset LC_ALL;fi; }
 _ce_q="${CHAOS_ENGINE_QUIET:-0}"
 [ "${CHAOS_ENGINE_JSON:-0}" = "1" ] && _ce_q="1"
 for _a in ${1+"$@"}; do
@@ -11,14 +15,16 @@ done
 ce_repo="${CHAOS_ENGINE_REPO:-${CHAOS_ENGINE_REPOSITORY:-AutomatestHQ/chaos-engine}}"
 ce_ref="${CHAOS_ENGINE_REF:-main}"
 case "$ce_repo" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|*.|*/*.|-*|*/-*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; */*) ;; *) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; esac
-case "$ce_ref" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*//*|-*|.*|*/.*|*.|*.lock|*/*.lock|*.lock/*|./*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REF\n' >&2;exit 2;; esac
+case "$ce_ref" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*//*|-*|*/-*|.*|*/.*|*.|*./*|*.lock|*/*.lock|*.lock/*|./*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REF\n' >&2;exit 2;; esac
 ce_off=0;case "$(printf '%s' "${CHAOS_ENGINE_OFFLINE:-}" | tr '[:upper:]' '[:lower:]' | tr -d ' \t\r\n')" in 1|true|yes|on) ce_off=1;; esac
 for _a in ${1+"$@"}; do case "$_a" in --) break;; --offline) ce_off=1;; esac; done
 ce_bin="";[ -z "${XDG_DATA_HOME:-}${HOME:-}" ] || ce_bin="${XDG_DATA_HOME:-$HOME/.local/share}/chaos-engine/bin/chaos"
-if [ "$ce_off" = "1" ];then
-  if [ -n "$ce_bin" ] && [ -x "$ce_bin" ] && [ "${CHAOS_ENGINE_NO_NATIVE:-0}" != "1" ];then exec "$ce_bin" install ${1+"$@"};fi
-  printf 'Chaos Engine: offline mode requires local chaos binary\n' >&2;exit 2
+if [ -n "$ce_bin" ] && [ -x "$ce_bin" ] && [ "${CHAOS_ENGINE_NO_NATIVE:-0}" != "1" ];then
+  _ce_rlc
+  [ ! -t 0 ] && [ "${CHAOS_ENGINE_NO_INPUT:-0}" != "1" ] && (: </dev/tty) 2>/dev/null && exec "$ce_bin" install ${1+"$@"} </dev/tty
+  exec "$ce_bin" install ${1+"$@"}
 fi
+if [ "$ce_off" = "1" ];then printf 'Chaos Engine: offline mode requires local chaos binary\n' >&2;exit 2;fi
 ce_tmp="${TMPDIR:-${PREFIX:+$PREFIX/tmp}}"
 [ -n "$ce_tmp" ] || [ -z "${HOME:-}" ] || ce_tmp="$HOME/.cache/chaos-engine/tmp"
 [ -n "$ce_tmp" ] || ce_tmp="/tmp"
@@ -35,8 +41,8 @@ elif command -v wget >/dev/null 2>&1;then
   case "$ce_wh" in
     *--https-only*)
       case "$ce_wh" in
-        *--secure-protocol*) wget --https-only --secure-protocol=TLSv1_2 -qO "$ce_script" --timeout=60 "$ce_url" ;;
-        *) wget --https-only -qO "$ce_script" --timeout=60 "$ce_url" ;;
+        *--secure-protocol*) wget --https-only --secure-protocol=TLSv1_2 --tries=2 -qO "$ce_script" --timeout=60 "$ce_url" ;;
+        *) wget --https-only --tries=2 -qO "$ce_script" --timeout=60 "$ce_url" ;;
       esac ;;
     *) printf 'Chaos Engine: curl or GNU wget (--https-only) required to avoid HTTPS downgrade\n' >&2;exit 1 ;;
   esac
@@ -44,8 +50,13 @@ else
   printf 'Chaos Engine: curl or wget required\n' >&2;exit 1
 fi
 [ -s "$ce_script" ] || { printf 'Chaos Engine: failed to download %s\n' "$ce_url" >&2;exit 1; }
-case "$(head -n 1 "$ce_script" 2>/dev/null || true)" in
-  *'<'[Dd][Oo][Cc][Tt][Yy][Pp][Ee]*|*'<'[Hh][Tt][Mm][Ll]*|'<'*) printf 'Chaos Engine: upstream returned HTML instead of installer script\n' >&2;exit 1 ;;
+ce_sz="$(wc -c < "$ce_script" 2>/dev/null | tr -d '[:space:]')"
+case "$ce_sz" in ""|*[!0-9]*) printf 'Chaos Engine: unreadable installer size\n' >&2;exit 1;; esac
+[ "$ce_sz" -le 2097152 ] || { printf 'Chaos Engine: installer exceeds 2 MiB limit\n' >&2;exit 1; }
+ce_first="$(awk 'NR==1{sub(/^\357\273\277/,"")} {sub(/^[[:space:]]+/,""); if (length($0)>0){print tolower(substr($0,1,32)); exit}}' "$ce_script" 2>/dev/null || true)"
+case "$ce_first" in
+  '<!doctype'*|'<html'*|'<?xml'*|'<head'*|'<body'*|'<script'*) printf 'Chaos Engine: upstream returned HTML instead of installer script\n' >&2;exit 1 ;;
 esac
-sh "$ce_script" ${1+"$@"}
+_ce_rlc
+CHAOS_ENGINE_REPOSITORY="$ce_repo" CHAOS_ENGINE_BRANCH="$ce_ref" sh "$ce_script" ${1+"$@"}
 exit $?
