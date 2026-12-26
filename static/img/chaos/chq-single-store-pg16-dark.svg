@@ -1,0 +1,58 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="chq-title-dark chq-desc-dark">
+  <title id="chq-title-dark">Single-Store PG16 ChaosHub Architecture (Dark)</title>
+  <desc id="chq-desc-dark">Single-store PostgreSQL 16 control plane uniting AG-UI 1.0/1.1 interrupt leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed agent cards, and filtered StreamingDiskANN with pgvector HNSW fallback.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
+    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+    .lbl { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
+    .meta { font: 400 11px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .badge { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #CBD5E1; }
+    .pass { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #22C55E; }
+    .warn { font: 700 10px ui-monospace, SFMono-Regular, monospace; fill: #FFFFFF; }
+  </style>
+  <rect x="1" y="1" width="958" height="418" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="36" y="42" class="hdr">[CHQ-*] Single-Store PG16 ChaosHub Control Plane</text>
+  <text x="36" y="64" class="sub">0 Redis/Kafka/Temporal/Qdrant Sprawl  |  AG-UI 1.0/1.1  |  A2A v1.0.1  |  PGMQ Fair RLS  |  DiskANN</text>
+
+  <rect x="36" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
+  <text x="54" y="122" class="lbl">1. AG-UI 1.0/1.1 SSE Plane</text>
+  <text x="54" y="144" class="meta">021_agui_interrupt_leases.sql</text>
+  <text x="54" y="164" class="meta">31 typed events, 8-rule resume</text>
+  <text x="54" y="186" class="warn">6-CVE hardened SSE codec</text>
+
+  <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="360" y="122" class="lbl">2. PGMQ Fair Tenant Queues</text>
+  <text x="360" y="144" class="meta">022_pgmq_fair_tenant_queues.sql</text>
+  <text x="360" y="164" class="meta">pgmq &gt;= v1.13.2 + DLQ archival</text>
+  <text x="360" y="186" class="pass">GROUP_ROUND_ROBIN + PG16 RLS</text>
+
+  <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="666" y="122" class="lbl">3. A2A v1.0.1 Federation</text>
+  <text x="666" y="144" class="meta">/.well-known/agent-card.json</text>
+  <text x="666" y="164" class="meta">JCS RFC 8785 + JWS RFC 7515</text>
+  <text x="666" y="186" class="pass">pkceRequired: true + mTLS</text>
+
+  <rect x="120" y="256" width="330" height="108" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
+  <text x="138" y="282" class="lbl">4. DiskANN + HNSW Fallback</text>
+  <text x="138" y="304" class="meta">pgvectorscale &gt;= 0.9.1 SBQ</text>
+  <text x="138" y="324" class="meta">SMALLINT[] labels + HNSW 0.8.7</text>
+  <text x="138" y="346" class="warn">CVE-2026-116489 schema lock</text>
+
+  <rect x="510" y="256" width="330" height="108" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
+  <text x="528" y="282" class="lbl">5. FinOps &amp; Redaction Guard</text>
+  <text x="528" y="304" class="meta">OpenInference gen_ai.* spans</text>
+  <text x="528" y="324" class="meta">Per-tenant circuit breakers</text>
+  <text x="528" y="346" class="badge">CE-SC12 license firewall (0 ELv2)</text>
+
+  <line x1="312" y1="153" x2="336" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="342,153 334,148 334,158" fill="#CBD5E1"/>
+  <line x1="618" y1="153" x2="642" y2="153" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="648,153 640,148 640,158" fill="#CBD5E1"/>
+  <path d="M 786 210 L 786 233 L 285 233 L 285 250" fill="none" stroke="#CBD5E1" stroke-width="1.8"/>
+  <polygon points="285,256 280,248 290,248" fill="#CBD5E1"/>
+  <line x1="450" y1="310" x2="504" y2="310" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="510,310 502,305 502,315" fill="#CBD5E1"/>
+
+  <text x="36" y="394" class="sub">Single PostgreSQL 16 engine with pinned search_path, RLS tenant isolation, and zero AGPL-3.0 / ELv2 dependencies.</text>
+</svg>

@@ -24,11 +24,26 @@ const SHIPPED_SVGS = [
     height: '420',
     hostDoc: 'docs-chaos/guides/collage-explainer-and-plugin-firewall.mdx',
   },
+  {
+    rel: 'static/img/chaos/cct-cleanroom-pipeline-light.svg',
+    url: '/img/chaos/cct-cleanroom-pipeline-light.svg',
+    width: '960',
+    height: '280',
+    hostDoc: 'docs-chaos/guides/content-studio-cleanroom-architecture.mdx',
+  },
+  {
+    rel: 'static/img/chaos/cct-cleanroom-pipeline-dark.svg',
+    url: '/img/chaos/cct-cleanroom-pipeline-dark.svg',
+    width: '960',
+    height: '280',
+    hostDoc: 'docs-chaos/guides/content-studio-cleanroom-architecture.mdx',
+  },
 ];
 
 const SHIPPED_GUIDES = [
   'guides/sfx-sync-and-av-verification',
   'guides/collage-explainer-and-plugin-firewall',
+  'guides/content-studio-cleanroom-architecture',
 ];
 
 function stripCodeFences(md) {
@@ -119,7 +134,7 @@ test('ce-sfx-manifest-v1.schema.json compiles under strict Ajv 2020-12 and valid
 });
 
 test('Wave DOC-W9 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe constructs, and are embedded', () => {
-  const retiredRe = /#06080d|#10141c|#ff3b4d|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
+  const retiredRe = /#(?:06080d|10141c|161c28|f2f7ff|ff3b4d|2f7dff|61d4ff|1b5fd6|0a6fbf|0060a8|006ec0|0162ab|00e5ff|474747|484848|083344|06b6d4|0b1220|07111f|102a31|00263f|af0505|ffb547|ffc46b|7fd8c4|4cc2ff|8cc8ff|7cc4fa|f5fdff|dff5f4|0ea5e9|14b8a6)(?:[0-9a-f]{2})?(?![0-9a-f])|quantum-mandate|quantum\s+mandate|shaft-monochrome/i;
   const unsafeRe = /<script\b|<foreignObject\b|\bon[a-z]+\s*=|javascript\s*:|data\s*:\s*text\/html|https?:\/\/(?!www\.w3\.org\/2000\/svg(?:["'\s]|$))/i;
 
   for (const item of SHIPPED_SVGS) {
@@ -127,18 +142,43 @@ test('Wave DOC-W9 SVGs use Caliber v2.0 tokens, explicit dimensions, zero unsafe
     assert.match(svg, new RegExp(`width="${item.width}"`), `${item.rel} missing width="${item.width}"`);
     assert.match(svg, new RegExp(`height="${item.height}"`), `${item.rel} missing height="${item.height}"`);
     assert.match(svg, new RegExp(`viewBox="0 0 ${item.width} ${item.height}"`), `${item.rel} missing viewBox`);
+    assert.match(svg, /data-geometry="caliber-v1"/, `${item.rel} missing data-geometry="caliber-v1"`);
+    assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, `${item.rel} missing prefers-reduced-motion rule`);
+    assert.ok(!/#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
     assert.doesNotMatch(svg, unsafeRe, `${item.rel} contains unsafe or external SVG construct`);
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
 
     const host = fs.readFileSync(path.join(ROOT, item.hostDoc), 'utf8');
     assert.ok(host.includes(item.url), `${item.rel} is orphaned — not embedded in ${item.hostDoc}`);
+
+    if (item.rel.includes('cct-cleanroom-pipeline-')) {
+      const cards = [];
+      for (const m of svg.matchAll(/<rect\s+class="card[^"]*"\s+x="(\d+)"\s+y="(\d+)"\s+width="(\d+)"\s+height="(\d+)"/g)) {
+        cards.push({ x: Number(m[1]), y: Number(m[2]), w: Number(m[3]), h: Number(m[4]) });
+      }
+      assert.equal(cards.length, 4, `${item.rel} expected 4 card rects`);
+      for (const m of svg.matchAll(/<text\s+class="(tag|h|b)"\s+x="(\d+)"\s+y="(\d+)">([^<]+)<\/text>/g)) {
+        const cls = m[1];
+        const tx = Number(m[2]);
+        const ty = Number(m[3]);
+        const text = m[4].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+        const card = cards.find((c) => tx >= c.x && tx <= c.x + c.w && ty >= c.y && ty <= c.y + c.h);
+        assert.ok(card, `${item.rel}: "${text}" outside card`);
+        const charPx = cls === 'h' ? 7.6 : cls === 'b' ? 6.4 : 6.1;
+        assert.ok(tx + text.length * charPx <= card.x + card.w - 6, `${item.rel}: "${text}" risks clipping card edge`);
+      }
+    }
   }
 });
 
-test('Wave DOC-W9 guides are wired in sidebarsChaos.js with zero MDX bare-brace leaks', () => {
+test('Wave DOC-W9 guides are wired in sidebarsChaos.js and build-dual-llms-txt.mjs with zero MDX bare-brace or /docs/ leaks', () => {
   const sidebars = fs.readFileSync(path.join(ROOT, 'sidebarsChaos.js'), 'utf8');
+  const llmsScript = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');
   for (const id of SHIPPED_GUIDES) {
     assert.ok(sidebars.includes(`'${id}'`), `sidebarsChaos.js missing '${id}'`);
+    if (id === 'guides/content-studio-cleanroom-architecture') {
+      assert.ok(llmsScript.includes(`'/chaos/${id}'`), `build-dual-llms-txt.mjs missing '/chaos/${id}'`);
+    }
     const mdxPath = path.join(ROOT, 'docs-chaos', `${id}.mdx`);
     const prose = stripCodeFences(fs.readFileSync(mdxPath, 'utf8'));
     const cleaned = prose
@@ -146,5 +186,6 @@ test('Wave DOC-W9 guides are wired in sidebarsChaos.js with zero MDX bare-brace 
       .replace(/\b(?:width|height)=\{\d+\}/g, '')
       .replace(/\bstyle=\{\{[^}]+\}\}/g, '');
     assert.equal(cleaned.includes('{') || cleaned.includes('}'), false, `${id}.mdx has bare unescaped brace in prose`);
+    assert.doesNotMatch(prose, /\]\(\/docs\/(?!maintainers)/, `${id}.mdx uses stale /docs/ prefix instead of /shaft/`);
   }
 });

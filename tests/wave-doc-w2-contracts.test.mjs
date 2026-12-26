@@ -118,16 +118,6 @@ const SHAFT_GUIDES = [
   'guides/mobile-spatial-selectors-and-quiescence',
 ];
 
-const BLOCKED_SLUGS = [
-  'model-weights-spdx',
-  'content-studio-cleanroom-architecture',
-  'pg16-agui-a2a-queues-diskann',
-  'chq-single-store-pg16',
-  'browser-agent-security-and-axtree',
-  'tool-middleware-and-egress-guards',
-  'programmatic-video-and-keyframe-engines',
-];
-
 function stripCodeFences(md) {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
   const out = [];
@@ -170,13 +160,14 @@ test('Wave DOC-W2 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero un
     assert.match(svg, new RegExp(`width="${item.width}"`), `${item.rel} missing width="${item.width}"`);
     assert.match(svg, new RegExp(`height="${item.height}"`), `${item.rel} missing height="${item.height}"`);
     assert.match(svg, new RegExp(`viewBox="0 0 ${item.width} ${item.height}"`), `${item.rel} missing viewBox`);
+    assert.match(svg, /data-geometry="caliber-v1"/, `${item.rel} missing data-geometry="caliber-v1"`);
     assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, `${item.rel} missing prefers-reduced-motion rule`);
     assert.doesNotMatch(svg, unsafeRe, `${item.rel} contains unsafe or external SVG construct`);
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
 
     if (item.theme === 'light') {
       assert.ok(svg.includes('#00335C') && svg.includes('#526378') && svg.includes('#FFFFFF'), `${item.rel} missing Caliber v2.0 light tokens`);
-      assert.ok(!/#005596\b/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
+      assert.ok(!/#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
     } else {
       assert.ok(svg.includes('#0F172A') && svg.includes('#1E293B') && svg.includes('#CBD5E1'), `${item.rel} missing Caliber v2.0 dark tokens`);
       assert.ok(!/#4CC2FF\b/i.test(svg), `${item.rel} must not contain legacy #4CC2FF`);
@@ -212,7 +203,7 @@ test('Wave DOC-W2 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero un
   }
 });
 
-test('Wave DOC-W2 guides are wired in sidebars and build-dual-llms-txt.mjs with zero MDX brace leaks or blocked refs', () => {
+test('Wave DOC-W2 guides are wired in sidebars and build-dual-llms-txt.mjs with zero MDX brace leaks or stale /docs/ refs', () => {
   const sidebarsChaos = fs.readFileSync(path.join(ROOT, 'sidebarsChaos.js'), 'utf8');
   const sidebarsShaft = fs.readFileSync(path.join(ROOT, 'sidebarsShaft.js'), 'utf8');
   const llmsScript = fs.readFileSync(path.join(ROOT, 'scripts/build-dual-llms-txt.mjs'), 'utf8');
@@ -221,9 +212,6 @@ test('Wave DOC-W2 guides are wired in sidebars and build-dual-llms-txt.mjs with 
     assert.ok(sidebarsChaos.includes(`'${id}'`), `sidebarsChaos.js missing '${id}'`);
     assert.ok(llmsScript.includes(`'/chaos/${id}'`), `build-dual-llms-txt.mjs missing '/chaos/${id}'`);
     const raw = fs.readFileSync(path.join(ROOT, 'docs-chaos', `${id}.mdx`), 'utf8');
-    for (const blocked of BLOCKED_SLUGS) {
-      assert.equal(raw.includes(blocked), false, `${id}.mdx references blocked slug '${blocked}'`);
-    }
     const prose = stripCodeFences(raw);
     const cleaned = prose
       .replace(/`[^`]*`/g, '')
@@ -237,9 +225,6 @@ test('Wave DOC-W2 guides are wired in sidebars and build-dual-llms-txt.mjs with 
     assert.ok(sidebarsShaft.includes(`'${id}'`), `sidebarsShaft.js missing '${id}'`);
     assert.ok(llmsScript.includes(`'/shaft/${id}'`), `build-dual-llms-txt.mjs missing '/shaft/${id}'`);
     const raw = fs.readFileSync(path.join(ROOT, 'docs-shaft', `${id}.mdx`), 'utf8');
-    for (const blocked of BLOCKED_SLUGS) {
-      assert.equal(raw.includes(blocked), false, `${id}.mdx references blocked slug '${blocked}'`);
-    }
     const prose = stripCodeFences(raw);
     const cleaned = prose
       .replace(/`[^`]*`/g, '')
@@ -247,11 +232,5 @@ test('Wave DOC-W2 guides are wired in sidebars and build-dual-llms-txt.mjs with 
       .replace(/\bstyle=\{\{[^}]+\}\}/g, '');
     assert.equal(cleaned.includes('{') || cleaned.includes('}'), false, `${id}.mdx has bare unescaped brace in prose`);
     assert.doesNotMatch(prose, /\]\(\/docs\/(?!maintainers)/, `${id}.mdx uses stale /docs/ prefix instead of /shaft/`);
-  }
-
-  for (const blocked of BLOCKED_SLUGS) {
-    assert.equal(sidebarsChaos.includes(blocked), false, `sidebarsChaos.js references blocked slug '${blocked}'`);
-    assert.equal(sidebarsShaft.includes(blocked), false, `sidebarsShaft.js references blocked slug '${blocked}'`);
-    assert.equal(llmsScript.includes(blocked), false, `build-dual-llms-txt.mjs references blocked slug '${blocked}'`);
   }
 });

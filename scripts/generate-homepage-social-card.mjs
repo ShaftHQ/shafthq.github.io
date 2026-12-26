@@ -1,3 +1,4 @@
+import {existsSync, realpathSync} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -9,7 +10,7 @@ const HEIGHT = 630;
 const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex');
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Resolve `candidate` and reject anything that leaves `root` after normalization. */
+/** Resolve `candidate` and reject anything (including symlinks) that leaves `root`. */
 export function resolveInsideRoot(root, candidate) {
   if (typeof candidate !== 'string' || candidate.length === 0) throw new Error('path is required');
   const resolvedRoot = path.resolve(root);
@@ -17,6 +18,20 @@ export function resolveInsideRoot(root, candidate) {
   const prefix = resolvedRoot.endsWith(path.sep) ? resolvedRoot : resolvedRoot + path.sep;
   if (resolved !== resolvedRoot && !resolved.startsWith(prefix)) {
     throw new Error(`path escapes ${resolvedRoot}`);
+  }
+  const realRoot = existsSync(resolvedRoot) ? realpathSync(resolvedRoot) : resolvedRoot;
+  const realPrefix = realRoot.endsWith(path.sep) ? realRoot : realRoot + path.sep;
+  let probe = resolved;
+  while (!existsSync(probe)) {
+    const parent = path.dirname(probe);
+    if (parent === probe) break;
+    probe = parent;
+  }
+  if (existsSync(probe)) {
+    const realProbe = realpathSync(probe);
+    if (realProbe !== realRoot && !realProbe.startsWith(realPrefix)) {
+      throw new Error(`symlink escapes ${resolvedRoot}`);
+    }
   }
   return resolved;
 }
@@ -218,11 +233,7 @@ function drawScaledContain(image, x, y, width, height, background) {
 // using pre-rendered bitmaps in design/social-card/ and official automatest-wordmark-clean.png
 // on a #FFFFFF plate with >= 1h clear space so output bytes stay 100% OS-deterministic.
 async function generateCard(output) {
-  const resolvedRoot = path.resolve(repoRoot);
-  const cardPath = path.resolve(resolvedRoot, output);
-  if (!cardPath.startsWith(`${resolvedRoot}${path.sep}`)) {
-    throw new Error(`path escapes ${resolvedRoot}`);
-  }
+  const cardPath = resolveInsideRoot(repoRoot, output);
   const sources = path.join(repoRoot, 'design', 'social-card');
   const wordmark = decodePng(await readFile(path.join(repoRoot, 'static', 'img', 'brand', 'automatest-wordmark-clean.png')));
   const headline = decodePng(await readFile(path.join(sources, 'headline.png')));
@@ -245,12 +256,12 @@ async function generateCard(output) {
   drawResampled(siteUrl, WIDTH - 52 - siteUrl.width, 52, siteUrl.width, siteUrl.height);
 
   // Left: ChaosEngine Live Plan TUI & 5-Stage Hook Gates
-  roundedRect(58, 184, 534, 404, 14, [0, 51, 92, 180]);
+  roundedRect(58, 184, 534, 404, 14, [15, 23, 42, 180]);
   drawScaledContain(chaosCard, 52, 178, 534, 404, [15, 23, 42, 255]);
 
   // Right: SHAFT Allure 3 & ExecutionSummary v2 Evidence
-  roundedRect(620, 184, 534, 404, 14, [0, 51, 92, 180]);
-  drawScaledContain(reportDashboard, 614, 178, 534, 404, [0, 51, 92, 255]);
+  roundedRect(620, 184, 534, 404, 14, [15, 23, 42, 180]);
+  drawScaledContain(reportDashboard, 614, 178, 534, 404, [15, 23, 42, 255]);
 
   await writeFile(cardPath, encodePng(WIDTH, HEIGHT, canvas));
 }
@@ -259,8 +270,7 @@ const isDirectRun = process.argv[1] !== undefined && import.meta.url === pathToF
 if (isDirectRun) {
   const [mode, ...args] = process.argv.slice(2);
   if (mode === '--inspect') {
-    const imagePath = path.resolve(repoRoot, args[0]);
-    if (!imagePath.startsWith(`${path.resolve(repoRoot)}${path.sep}`)) throw new Error('path escapes repository');
+    const imagePath = resolveInsideRoot(repoRoot, args[0]);
     const image = decodePng(await readFile(imagePath));
     process.stdout.write(JSON.stringify({
       width: image.width,
@@ -270,17 +280,13 @@ if (isDirectRun) {
       pixelHash: createHash('sha256').update(image.pixels).digest('hex'),
     }));
   } else if (mode === '--reencode') {
-    const sourcePath = path.resolve(repoRoot, args[0]);
-    const targetPath = path.resolve(repoRoot, args[1]);
-    const rootPrefix = `${path.resolve(repoRoot)}${path.sep}`;
-    if (!sourcePath.startsWith(rootPrefix) || !targetPath.startsWith(rootPrefix)) throw new Error('path escapes repository');
+    const sourcePath = resolveInsideRoot(repoRoot, args[0]);
+    const targetPath = resolveInsideRoot(repoRoot, args[1]);
     const image = decodePng(await readFile(sourcePath));
     await writeFile(targetPath, encodePng(image.width, image.height, image.pixels, Number(args[2])));
   } else if (mode === '--mutate-first-pixel') {
-    const sourcePath = path.resolve(repoRoot, args[0]);
-    const targetPath = path.resolve(repoRoot, args[1]);
-    const rootPrefix = `${path.resolve(repoRoot)}${path.sep}`;
-    if (!sourcePath.startsWith(rootPrefix) || !targetPath.startsWith(rootPrefix)) throw new Error('path escapes repository');
+    const sourcePath = resolveInsideRoot(repoRoot, args[0]);
+    const targetPath = resolveInsideRoot(repoRoot, args[1]);
     const image = decodePng(await readFile(sourcePath));
     image.pixels[0] ^= 1;
     await writeFile(targetPath, encodePng(image.width, image.height, image.pixels));

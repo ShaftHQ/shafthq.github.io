@@ -11,6 +11,22 @@ test('brand-manifest.json passes verification on repository', () => {
   const res = verifyBrandManifest(REPO_ROOT);
   assert.equal(res.ok, true, res.errors.join('\n'));
   assert.ok(res.verifiedCount >= 28);
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, 'static', 'img', 'brand', 'brand-manifest.json'), 'utf8'),
+  );
+  assert.equal(manifest.brands.chaosengine.assets.favicon_dark.recommended_plate, '#FFFFFF');
+  assert.equal(manifest.brands.chaosengine.assets.favicon_16_dark.recommended_plate, '#0F172A');
+});
+
+test('verifyBrandManifest rejects identical chaos and chaosterminal OG cards', () => {
+  withFixture((tmp) => {
+    const chaosOg = path.join(tmp, 'static', 'img', 'social', 'chaos-og-1200x630.png');
+    const chaosTermOg = path.join(tmp, 'static', 'img', 'social', 'chaosterminal-og-1200x630.png');
+    fs.copyFileSync(chaosOg, chaosTermOg);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('must be distinct from chaos-og-1200x630.png')));
+  });
 });
 
 function copyFixture(tmp) {

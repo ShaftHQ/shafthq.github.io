@@ -79,10 +79,10 @@ const SHIPPED_GUIDES = [
   'guides/android-offscreen-virtualdisplay-architecture',
   'guides/frame-exact-otio-and-ctc-alignment',
   'guides/commercial-safe-vector-and-ml-pipeline',
+  'guides/programmatic-video-and-keyframe-engines',
 ];
 
 const OMITTED_SLUGS = [
-  'programmatic-video-and-keyframe-engines',
   'rvt-video-keyframe-spdx',
   'cdm-cwv-hybrid-e2e',
 ];
@@ -129,13 +129,14 @@ test('Wave DOC-W4 SVGs enforce Caliber v2.0 tokens, explicit dimensions, zero un
     assert.match(svg, new RegExp(`width="${item.width}"`), `${item.rel} missing width="${item.width}"`);
     assert.match(svg, new RegExp(`height="${item.height}"`), `${item.rel} missing height="${item.height}"`);
     assert.match(svg, new RegExp(`viewBox="0 0 ${item.width} ${item.height}"`), `${item.rel} missing viewBox`);
+    assert.match(svg, /data-geometry="caliber-v1"/, `${item.rel} missing data-geometry="caliber-v1"`);
     assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, `${item.rel} missing prefers-reduced-motion rule`);
     assert.doesNotMatch(svg, unsafeRe, `${item.rel} contains unsafe or external SVG construct`);
     assert.doesNotMatch(svg, retiredRe, `${item.rel} contains retired token or theme identifier`);
+    assert.ok(!/#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
 
     if (item.theme === 'light') {
       assert.ok(svg.includes('#00335C') && svg.includes('#526378') && svg.includes('#FFFFFF'), `${item.rel} missing Caliber v2.0 light tokens`);
-      assert.ok(!/#005596\b/i.test(svg), `${item.rel} must not contain SHAFT #005596`);
     } else {
       assert.ok(svg.includes('#0F172A') && svg.includes('#1E293B') && svg.includes('#CBD5E1'), `${item.rel} missing Caliber v2.0 dark tokens`);
       assert.ok(!/#4CC2FF\b/i.test(svg), `${item.rel} must not contain legacy #4CC2FF`);

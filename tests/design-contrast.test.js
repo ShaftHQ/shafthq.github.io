@@ -1,10 +1,11 @@
-// WS-E: WCAG AA contrast audit for the `--site-color-*` token palettes governed by
-// DESIGN_LANGUAGE.md ("Approved palette (site-wide)"). This is a permanent regression
-// guard, not a one-off script: it parses the live light and dark palettes straight out of
-// src/css/custom.css (never hardcodes hex values) and re-derives the same foreground/
-// background pairs that DESIGN_LANGUAGE.md's tokens actually render as across the site
-// (hero/footer/audience "dark sections", the AutoBot chat widget, and in-code syntax
-// highlighting) by reading how each pair is composed in the CSS -- not by guessing.
+// WS-E / #1436: WCAG AA contrast audit for the `--site-color-*` token palettes in
+// src/css/custom.css and the `--b-*` dual-product token palettes in src/css/tokens.css
+// governed by DESIGN_LANGUAGE.md / Caliber Design System v2.0. This is a permanent
+// regression guard, not a one-off script: it parses the live light and dark palettes
+// straight out of CSS (never hardcodes hex values) and audits the foreground/background
+// pairs actually rendered across the site (landing hero/cards, doc chrome, search input,
+// ImageViewer overlay, WhatsNewMap, and McpApplications) — replacing retired AutoBot
+// widget citations removed in #1225/#1229.
 //
 // Thresholds follow WCAG 2.x SC 1.4.3 (text) / 1.4.11 (non-text, unused here since every
 // pair below renders as real text at font sizes below the "large text" cutoff -- see each
@@ -16,6 +17,8 @@ import {fileURLToPath} from 'url';
 
 const cssPath = fileURLToPath(new URL('../src/css/custom.css', import.meta.url));
 const css = readFileSync(cssPath, 'utf8');
+const tokensCssPath = fileURLToPath(new URL('../src/css/tokens.css', import.meta.url));
+const tokensCss = readFileSync(tokensCssPath, 'utf8');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -105,8 +108,8 @@ const pairs = [
     fg: 'on-dark',
     bg: 'deep',
     size: 'normal',
-    citation: 'src/pages/index.module.css:911-932 (.landingFooter bg=deep, .footerBadges strong color=on-dark)',
-    smallestUse: '.footerBadges strong at --site-font-label (0.88rem / 14.08px), font-weight 700',
+    citation: 'src/components/ImageViewer.module.css:1,7-8 (.loading color=on-dark, bg=rgba(deep-rgb, 0.94))',
+    smallestUse: 'ImageViewer .loading overlay text at inherited label/body size (<= 16px)',
   },
   {
     name: 'on-dark text / deep-alt background',
@@ -114,11 +117,9 @@ const pairs = [
     bg: 'deep-alt',
     size: 'normal',
     citation:
-      'src/pages/index.module.css:846-865 (.finalCta bg gradient deep-alt->deep, h2 color=on-dark); ' +
-      "src/components/AutoBot/styles.module.css:538-541 ([data-theme='dark'] .assistantMessage .messageBubble bg=deep-alt, color=on-dark); " +
-      "src/components/AutoBot/styles.module.css:555-561 ([data-theme='dark'] .userMessage .messageBubble bg=deep-alt, color=on-dark, #832); " +
-      "src/components/AutoBot/styles.module.css:534-537 ([data-theme='dark'] .chatHeader bg=deep-alt, color=on-dark, #832)",
-    smallestUse: 'AutoBot assistant/user message bubble text at --site-font-body (1.05rem / 16.8px), regular weight',
+      'src/css/custom.css:42,47,122,127 (--site-color-deep-alt / --site-color-on-dark surface pair); ' +
+      "src/css/custom.css:489-491 ([data-theme='dark'] input[aria-label='Search'] sets foreground color=on-dark; background is inherited)",
+    smallestUse: 'Dark-theme local search input text at --ifm-font-size-base (~14-16px), regular weight',
   },
   {
     name: 'muted text / deep background',
@@ -126,40 +127,30 @@ const pairs = [
     bg: 'deep',
     size: 'normal',
     citation:
-      'src/pages/index.module.css:136-139 (.heroCopy > p color=muted on .hero bg); ' +
-      'src/pages/index.module.css:397-398 (.codeCompare pre bg=deep, color=muted); ' +
-      'src/pages/index.module.css:910-912 (.landingFooter bg=deep, color=muted)',
-    smallestUse: '.footerLinks small / .footerBadges small at --site-font-label (0.88rem / 14.08px), regular weight',
+      'src/css/custom.css:41,45,121,125 (--site-color-muted / --site-color-deep surface pair); ' +
+      "src/css/custom.css:493-495 ([data-theme='dark'] input[aria-label='Search']::placeholder sets foreground color=muted; background is inherited)",
+    smallestUse: 'Dark-theme search placeholder text (~14px), regular weight',
   },
   {
-    name: 'muted text / deep-alt background',
-    fg: 'muted',
-    bg: 'deep-alt',
+    name: 'deep-alt text / muted background',
+    fg: 'deep-alt',
+    bg: 'muted',
     size: 'normal',
     citation:
-      'src/pages/index.module.css:307-312 (.codeCompare > div/figure bg=deep-alt, color=muted); ' +
-      "src/components/AutoBot/styles.module.css:550-552 ([data-theme='dark'] .chatFooter bg=deep-alt, color=muted); " +
-      'src/pages/index.module.css:290-296 (.codePanel figcaption / .handledPanel > span color=muted, repointed off primary in #832); ' +
-      'src/pages/index.module.css:418-423 (.codeAnnotation/.codeKeyword/.codeCall color=muted, repointed off primary in #832)',
-    smallestUse: '.codeCompare code at --site-font-code-small (0.76rem / 12.16px), regular weight',
+      "src/components/DocSnippets/McpApplications.module.css:75-77 ([data-theme='dark'] .icon bg=muted, color=deep-alt); " +
+      'src/css/custom.css:42,45,122,125 (--site-color-muted / --site-color-deep-alt)',
+    smallestUse: 'McpApplications dark-theme .icon glyph/badge at --site-font-body (~16.8px)',
   },
   {
-    // #832: .eyebrow, .codePanel figcaption/.handledPanel > span, and .codeAnnotation/
-    // .codeKeyword/.codeCall were repointed off `primary` (see the two `muted text / deep(-alt)
-    // background` citations above); .userMessage .messageBubble and .chatHeader were repointed
-    // off `primary` in dark mode only (see `on-dark text / deep-alt background` above). Light
-    // mode's .userMessage .messageBubble / .chatHeader keep the primary fill unchanged -- it
-    // already passes there (5.26:1) -- so this pair stays real, but light-theme-only now: no
-    // selector renders on-dark text on a solid primary fill in dark mode anymore.
     name: 'on-dark text / primary background',
     fg: 'on-dark',
     bg: 'primary',
     size: 'normal',
     themes: ['light'],
     citation:
-      'src/components/AutoBot/styles.module.css:225-227 (.userMessage .messageBubble bg=primary, color=on-dark, light theme only); ' +
-      'src/components/AutoBot/styles.module.css:72-74 (.chatHeader bg gradient reaching solid primary, color=on-dark, light theme only)',
-    smallestUse: '.messageBubble p at --site-font-body (1.05rem / 16.8px), regular weight',
+      'src/components/WhatsNewMap/styles.module.css:4,6 (.activeFilter and .empty button bg=primary, color=on-dark, light theme; ' +
+      'dark theme overrides button text to var(--site-color-deep) on line 7)',
+    smallestUse: 'WhatsNewMap filter chip / empty-state button label (~14-16px), medium/bold weight',
   },
 ];
 
@@ -258,3 +249,70 @@ console.log(
   `${passCount} of ${allRows.length} --site-color-* contrast pairs meet WCAG AA; ` +
     `${knownLimitations.size} pair(s) are tracked known limitations (see comment above).`,
 );
+
+// --- `--b-*` dual-product token audit (src/css/tokens.css, #1436) -------------------------
+export function parseBrandTokens(block) {
+  const palette = new Map();
+  const tokenPattern = /--b-([a-z][a-z0-9-]{0,40}):\s*(#[0-9a-fA-F]{3,8})\s*;/g;
+  for (const match of block.matchAll(tokenPattern)) {
+    const name = match[1];
+    if (blockedPaletteNames.has(name)) continue;
+    palette.set(name, match[2]);
+  }
+  return palette;
+}
+
+const brandScopes = [
+  { name: 'light:chaos', selector: /:root,\[data-theme='light'\],html\.plugin-id-chaos:not\(\[data-theme='dark'\]\)/ },
+  { name: 'light:shaft', selector: /html\.plugin-id-shaft:not\(\[data-theme='dark'\]\)/ },
+  { name: 'dark:chaos', selector: /\n\[data-theme='dark'\],html\.plugin-id-chaos\[data-theme='dark'\]/ },
+  { name: 'dark:shaft', selector: /\nhtml\.plugin-id-shaft\[data-theme='dark'\]/ },
+];
+
+const brandPairs = [
+  { name: '--b-fg / --b-void', fg: 'fg', bg: 'void', size: 'normal' },
+  { name: '--b-fg / --b-surf', fg: 'fg', bg: 'surf', size: 'normal' },
+  { name: '--b-muted / --b-void', fg: 'muted', bg: 'void', size: 'normal' },
+  { name: '--b-muted / --b-surf', fg: 'muted', bg: 'surf', size: 'normal' },
+  { name: '--b-accent / --b-void', fg: 'accent', bg: 'void', size: 'normal' },
+  { name: '--b-on-accent / --b-accent', fg: 'on-accent', bg: 'accent', size: 'normal' },
+  { name: '--b-pass / --b-void', fg: 'pass', bg: 'void', size: 'normal' },
+];
+
+const brandRows = [];
+for (const scope of brandScopes) {
+  const palette = parseBrandTokens(extractBlock(tokensCss, scope.selector));
+  for (const token of ['void', 'surf', 'fg', 'muted', 'accent', 'on-accent', 'pass']) {
+    assert(palette.get(token), `tokens.css scope ${scope.name} is missing --b-${token}`);
+  }
+  for (const pair of brandPairs) {
+    const fgHex = palette.get(pair.fg);
+    const bgHex = palette.get(pair.bg);
+    const ratio = contrastRatio(fgHex, bgHex);
+    const threshold = thresholds[pair.size];
+    brandRows.push({
+      scope: scope.name,
+      pair: pair.name,
+      fgHex,
+      bgHex,
+      ratio,
+      threshold,
+      pass: ratio >= threshold,
+    });
+  }
+}
+
+console.log('\nWCAG contrast audit -- tokens.css --b-* palettes\n');
+for (const row of brandRows) {
+  console.log(
+    `${row.scope.padEnd(12)} | ${row.pair.padEnd(26)} | ${row.fgHex.padEnd(8)} | ${row.bgHex.padEnd(8)} | ` +
+      `${row.ratio.toFixed(2).padStart(5)}:1 | ${row.pass ? 'PASS' : 'FAIL'}`,
+  );
+}
+const brandFailures = brandRows.filter((row) => !row.pass);
+assert(
+  brandFailures.length === 0,
+  `${brandFailures.length} of ${brandRows.length} --b-* contrast pair(s) failed WCAG AA: ` +
+    brandFailures.map((r) => `[${r.scope}] ${r.pair} (${r.fgHex}/${r.bgHex} = ${r.ratio.toFixed(2)}:1)`).join(', '),
+);
+console.log(`\n${brandRows.length} of ${brandRows.length} --b-* contrast pairs meet WCAG AA.`);
