@@ -166,6 +166,7 @@ test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in 
 });
 
 function copyFixture(tmp) {
+  fs.cpSync(path.join(REPO_ROOT, 'static', 'fonts', 'caliber-duo'), path.join(tmp, 'static', 'fonts', 'caliber-duo'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'brand'), path.join(tmp, 'static', 'img', 'brand'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'mcp-clients'), path.join(tmp, 'static', 'img', 'mcp-clients'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'social'), path.join(tmp, 'static', 'img', 'social'), { recursive: true });
@@ -446,4 +447,109 @@ test('verifyBrandManifest scans static/ root text files while skipping generated
   } finally {
     fs.rmSync(brokenStaticTmp, { recursive: true, force: true });
   }
+});
+
+test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUpstream omission, lockup casing, and color partition', () => {
+  withFixture((tmp) => {
+    const semiBold = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'CaliberDisplay-SemiBold.woff2');
+    fs.writeFileSync(semiBold, Buffer.concat([fs.readFileSync(semiBold), Buffer.from([0x00])]));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('CaliberDisplay-SemiBold.woff2') && e.includes('sha256 mismatch')));
+  });
+
+  withFixture((tmp) => {
+    fs.writeFileSync(path.join(tmp, 'static', 'fonts', 'caliber-duo', 'CaliberDisplay-Bold.woff2'), Buffer.from('corrupt'));
+    const cssPath = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'caliber-duo.css');
+    fs.writeFileSync(cssPath, fs.readFileSync(cssPath, 'utf8') + "@font-face { src: url('./CaliberDisplay-Bold.woff2') format('woff2'); }\n");
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')));
+    assert.ok(res.errors.some((e) => e.includes('must omit @font-face for corrupt pendingUpstream font')));
+  });
+
+  withFixture((tmp) => {
+    const chaosLockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    fs.writeFileSync(chaosLockup, fs.readFileSync(chaosLockup, 'utf8').replace('Chaos Engine', 'ChaosEngine').replace('#526378', '#005596'));
+    const shaftLockup = path.join(tmp, 'static', 'img', 'brand', 'shaft-lockup-light.svg');
+    fs.writeFileSync(shaftLockup, fs.readFileSync(shaftLockup, 'utf8').replace('#005596', '#C4162A'));
+    const autoLockup = path.join(tmp, 'static', 'img', 'brand', 'automatest-lockup-light.svg');
+    fs.writeFileSync(autoLockup, fs.readFileSync(autoLockup, 'utf8').replace('#005596', '#526378'));
+    const omgLockup = path.join(tmp, 'static', 'img', 'brand', 'omg-lockup-light.svg');
+    fs.writeFileSync(omgLockup, fs.readFileSync(omgLockup, 'utf8').replace('#38BDF8', '#005596'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('chaos-engine-lockup-light.svg') && e.includes('aria-label mismatch')));
+    assert.ok(res.errors.some((e) => e.includes('chaos-engine-lockup-light.svg') && e.includes('#005596 Sapphire')));
+    assert.ok(res.errors.some((e) => e.includes('shaft-lockup-light.svg') && e.includes('#C4162A Garnet')));
+    assert.ok(res.errors.some((e) => e.includes('automatest-lockup-light.svg') && e.includes('#526378 Titanium')));
+    assert.ok(res.errors.some((e) => e.includes('omg-lockup-light.svg') && e.includes('#005596 Sapphire')));
+  });
+
+  withFixture((tmp) => {
+    const manifestPath = path.join(tmp, 'static', 'img', 'brand', 'brand-manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    manifest.files['shaft-lockup-light.svg'].aria_label = 'Wrong Label';
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('files.shaft-lockup-light.svg') && e.includes('missing aria-label="Wrong Label"')));
+  });
+
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    fs.symlinkSync(path.join(fontDir, 'missing.woff2'), path.join(fontDir, 'CaliberDisplay-Bold.woff2'));
+    fs.writeFileSync(path.join(fontDir, 'extra.woff2'), Buffer.from('wOF2'));
+    const cssPath = path.join(fontDir, 'caliber-duo.css');
+    fs.writeFileSync(cssPath, fs.readFileSync(cssPath, 'utf8').replace('./CaliberText-Regular.woff2', './CaliberText-Regular.woff2?v=1') + '\n/*x*/ .a{src:url(data:font/woff2;base64,AA==);} .b{\\66 ont:1;}');
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')));
+    assert.ok(res.errors.some((e) => e.includes('unregistered extra WOFF2 file')));
+    assert.ok(res.errors.some((e) => e.includes('disallowed @font-face url')));
+    assert.ok(res.errors.some((e) => e.includes('external and data: URLs are forbidden')));
+    assert.ok(res.errors.some((e) => e.includes('CSS escape sequences are forbidden')));
+  });
+
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
+    const fmanifest = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
+    fmanifest.pendingUpstream.corruptWoff2 = fmanifest.fonts.map((f) => ({ file: f.woff2.file }));
+    fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('cannot omit all fonts')));
+  });
+
+  withFixture((tmp) => {
+    const chaosLockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    fs.writeFileSync(chaosLockup, fs.readFileSync(chaosLockup, 'utf8').replace('#526378', 'rgb(0, 85, 150)').replace('#00335C', '&#x23;005596').replace('viewBox="0 0 1042.8 240"', 'viewBox="0 0 999 200"'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('invalid wide-header viewBox')));
+    assert.ok(res.errors.some((e) => e.includes('rgb(0, 85, 150)')));
+    assert.ok(res.errors.some((e) => e.includes('#005596 Sapphire')));
+  });
+
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const semiBold = path.join(fontDir, 'CaliberDisplay-SemiBold.woff2');
+    const buf = Buffer.from(fs.readFileSync(semiBold));
+    buf.writeUInt32BE(buf.length + 1, 8);
+    fs.writeFileSync(semiBold, buf);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('WOFF2 header length mismatch')));
+  });
+
+  withFixture((tmp) => {
+    const brandLink = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    const outsideImg = path.join(tmp, 'static', 'img', 'favicon.svg');
+    fs.rmSync(brandLink);
+    fs.symlinkSync(outsideImg, brandLink);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('symlink escapes static/img/brand/')));
+  });
 });

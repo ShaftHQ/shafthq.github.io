@@ -22,6 +22,16 @@ body {
   }
 }
 
+/* Metric-matched fallback prevents font-swap CLS before Caliber Text finishes loading. */
+@font-face {
+  font-family: 'Caliber Text Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 110.5%;
+  ascent-override: 74.2%;
+  descent-override: 16.3%;
+  line-gap-override: 0%;
+}
+
 /* You can override the default Infima variables here. */
 :root {
   /* Use var(--site-*) for all new and updated UI styles. */
@@ -33,6 +43,9 @@ body {
   --ifm-color-primary-lighter: #005596;
   --ifm-color-primary-lightest: #005596;
   --ifm-code-font-size: 95%;
+  --ifm-heading-font-family: var(--caliber-font-display);
+  --ifm-font-family-base: 'Caliber Text', 'Caliber Text Fallback', 'Lato', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ifm-font-family-monospace: var(--caliber-font-mono);
   --ifm-navbar-search-input-placeholder-color: var(--ifm-color-emphasis-700);
   --docusaurus-highlighted-code-line-bg: rgba(var(--site-color-primary-rgb), 0.12);
   --site-color-primary: #005596;

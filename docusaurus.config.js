@@ -159,6 +159,36 @@ async function createConfigAsync() {
       {
         tagName: 'link',
         attributes: {
+          rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberDisplay-SemiBold.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberText-Medium.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberText-Regular.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
           rel: 'alternate',
           type: 'text/plain',
           href: 'https://docs.automatest.org/llms.txt',
@@ -181,6 +211,7 @@ async function createConfigAsync() {
       hooks: { onBrokenMarkdownLinks: 'throw' },
     },
     clientModules: [require.resolve('./src/clientModules/tableRegions.js')],
+    stylesheets: ['/fonts/caliber-duo/caliber-duo.css'],
     themes: [
       '@docusaurus/theme-mermaid',
       [
@@ -390,7 +421,7 @@ async function createConfigAsync() {
         navbar: {
           title: '',
           logo: {
-            alt: 'Automa-test',
+            alt: 'Automatest',
             src: 'img/brand/automatest-wordmark-caliber.svg',
             srcDark: 'img/brand/automatest-wordmark-caliber.svg',
             width: 140,
