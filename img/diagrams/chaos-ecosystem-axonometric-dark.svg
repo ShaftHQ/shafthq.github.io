@@ -1,63 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" data-geometry="caliber-v1" role="img" aria-labelledby="axo-dark-title axo-dark-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="740" viewBox="0 0 960 740" data-geometry="caliber-v1" role="img" aria-labelledby="axo-dark-title axo-dark-desc">
   <title id="axo-dark-title">Automatest 3-tier ecosystem axonometric diagram (dark theme)</title>
   <desc id="axo-dark-desc">Exploded 2:1 axonometric view crowned by Automatest, stacking Tier 3 ten AI coding hosts, Tier 2 ChaosEngine harness, and Tier 1 flat peer product layer of SHAFT, ChaosEngine, ChaosControl, ChaosTerminal, ChaosCut, and 3-tool ChaosHub.</desc>
   <defs>
     <style>
-      .flow { stroke: #526378; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.78; }
-      @media (prefers-reduced-motion: no-preference) {
-        .flow { animation: axoDash 2.2s linear infinite; }
-      }
+      .flow { stroke: #64748B; stroke-width: 2; stroke-dasharray: 5 5; opacity: 1; animation: axoDash 2.2s linear infinite; }
       @keyframes axoDash { to { stroke-dashoffset: -20; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
     </style>
   </defs>
-  <rect width="960" height="540" fill="#0F172A"/>
-  <g transform="translate(32 20) scale(0.044)" data-geometry="caliber-v1" data-brand="automatest"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#005596" d="M 164 836 V 756 H 214 L 424 184 H 628 L 676 312 H 492 L 328 756 H 368 V 836 Z"/><path fill="#00335C" d="M 552 350 H 688 L 846 756 H 886 V 836 H 690 V 756 H 728 Z"/><path fill="#C4162A" d="M 468 572 H 556 L 600 616 V 704 L 556 748 H 468 L 424 704 V 616 Z"/><rect x="464" y="648" width="96" height="24" rx="8" fill="#FFFFFF"/></g>
-  <text x="90" y="42" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Automatest Caliber Ecosystem</text>
-  <text x="90" y="64" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Crown Automatest · 10 AI Hosts · ChaosEngine Harness · Flat Peer Product Plane</text>
+  <rect width="960" height="740" fill="#0F172A"/>
+  <g transform="translate(32 18) scale(0.044)" data-geometry="caliber-v1" data-brand="automatest"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#005596" d="M 164 836 V 756 H 214 L 424 184 H 628 L 676 312 H 492 L 328 756 H 368 V 836 Z"/><path fill="#00335C" d="M 552 350 H 688 L 846 756 H 886 V 836 H 690 V 756 H 728 Z"/><path fill="#C4162A" d="M 468 572 H 556 L 600 616 V 704 L 556 748 H 468 L 424 704 V 616 Z"/><rect x="464" y="648" width="96" height="24" rx="8" fill="#FFFFFF"/></g>
+  <text x="90" y="40" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Automatest Caliber Ecosystem</text>
+  <text x="90" y="61" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Crown Automatest · 10 AI Hosts · ChaosEngine Harness · Flat Peer Product Plane</text>
 
   <g class="flow">
-    <line x1="300" y1="205" x2="300" y2="275"/>
-    <line x1="480" y1="245" x2="480" y2="330"/>
-    <line x1="660" y1="205" x2="660" y2="275"/>
-    <line x1="300" y1="360" x2="300" y2="425"/>
-    <line x1="480" y1="400" x2="480" y2="465"/>
-    <line x1="660" y1="360" x2="660" y2="425"/>
+    <line x1="300" y1="223" x2="300" y2="356"/>
+    <line x1="480" y1="276" x2="480" y2="303"/>
+    <line x1="660" y1="223" x2="660" y2="356"/>
+    <line x1="300" y1="448" x2="300" y2="581"/>
+    <line x1="480" y1="501" x2="480" y2="528"/>
+    <line x1="660" y1="448" x2="660" y2="581"/>
   </g>
 
   <!-- Tier 1 (Bottom): Flat Peer Product Plane -->
   <g font-family="ui-sans-serif, system-ui, sans-serif">
-    <polygon points="480,320 790,415 480,510 170,415" fill="#00335C" stroke="#005596" stroke-width="2.2"/>
-    <polygon points="170,415 480,510 480,524 170,429" fill="#002647" stroke="#005596" stroke-width="1.5"/>
-    <polygon points="790,415 480,510 480,524 790,429" fill="#001D36" stroke="#005596" stroke-width="1.5"/>
-    <text x="480" y="388" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">SHAFT · ChaosEngine · ChaosControl</text>
-    <text x="480" y="410" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="600">ChaosTerminal · ChaosCut · ChaosHub (3-tool)</text>
-    <text x="480" y="434" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Flat peer layer under Automatest · docs.automatest.org</text>
-    <text x="820" y="418" fill="#60A5FA" font-size="13" font-weight="700">Tier 1</text>
-    <text x="820" y="436" fill="#CBD5E1" font-size="12">Peer Products</text>
+    <polygon points="480,528 790,620 480,712 170,620" fill="#1E293B" stroke="#60A5FA" stroke-width="2.2"/>
+    <polygon points="170,620 480,712 480,726 170,634" fill="#162033" stroke="#60A5FA" stroke-width="1.5"/>
+    <polygon points="790,620 480,712 480,726 790,634" fill="#0B1120" stroke="#60A5FA" stroke-width="1.5"/>
+    <text x="480" y="593" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">SHAFT · ChaosEngine · ChaosControl</text>
+    <text x="480" y="615" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="600">ChaosTerminal · ChaosCut · ChaosHub (3-tool)</text>
+    <text x="480" y="639" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Flat peer layer under Automatest · docs.automatest.org</text>
+    <text x="820" y="618" fill="#60A5FA" font-size="13" font-weight="700">Tier 1</text>
+    <text x="820" y="636" fill="#CBD5E1" font-size="12">Peer Products</text>
   </g>
 
   <!-- Tier 2 (Middle): ChaosEngine Core -->
   <g font-family="ui-sans-serif, system-ui, sans-serif">
-    <polygon points="480,195 790,290 480,385 170,290" fill="#1E293B" stroke="#C4162A" stroke-width="2.2"/>
-    <polygon points="170,290 480,385 480,399 170,304" fill="#172030" stroke="#C4162A" stroke-width="1.5"/>
-    <polygon points="790,290 480,385 480,399 790,304" fill="#111827" stroke="#C4162A" stroke-width="1.5"/>
-    <text x="480" y="264" text-anchor="middle" fill="#FDA4AF" font-size="13" font-weight="700">ChaosEngine Core Harness</text>
-    <text x="480" y="286" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Lifecycle Hooks · Preventive Guards · Leases</text>
-    <text x="480" y="310" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Graphify AST · MemPalace · Memory · Python 3.14 stdlib</text>
-    <text x="820" y="294" fill="#FDA4AF" font-size="13" font-weight="700">Tier 2</text>
-    <text x="820" y="312" fill="#CBD5E1" font-size="12">Control Harness</text>
+    <polygon points="480,303 790,395 480,487 170,395" fill="#1E293B" stroke="#C4162A" stroke-width="2.2"/>
+    <polygon points="170,395 480,487 480,501 170,409" fill="#172030" stroke="#C4162A" stroke-width="1.5"/>
+    <polygon points="790,395 480,487 480,501 790,409" fill="#111827" stroke="#C4162A" stroke-width="1.5"/>
+    <text x="480" y="368" text-anchor="middle" fill="#FDA4AF" font-size="13" font-weight="700">ChaosEngine Core Harness</text>
+    <text x="480" y="390" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Lifecycle Hooks · Preventive Guards · Leases</text>
+    <text x="480" y="414" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Graphify AST · MemPalace · Memory · Python 3.14 stdlib</text>
+    <text x="820" y="393" fill="#FDA4AF" font-size="13" font-weight="700">Tier 2</text>
+    <text x="820" y="411" fill="#CBD5E1" font-size="12">Control Harness</text>
   </g>
 
   <!-- Tier 3 (Top): 10 AI Coding Hosts -->
   <g font-family="ui-sans-serif, system-ui, sans-serif">
-    <polygon points="480,72 790,167 480,262 170,167" fill="#16283B" stroke="#526378" stroke-width="2"/>
-    <polygon points="170,167 480,262 480,276 170,181" fill="#102030" stroke="#526378" stroke-width="1.5"/>
-    <polygon points="790,167 480,262 480,276 790,181" fill="#0B1724" stroke="#526378" stroke-width="1.5"/>
-    <text x="480" y="140" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">10 Supported AI Coding Hosts</text>
+    <polygon points="480,78 790,170 480,262 170,170" fill="#162033" stroke="#526378" stroke-width="2"/>
+    <polygon points="170,170 480,262 480,276 170,184" fill="#0F172A" stroke="#526378" stroke-width="1.5"/>
+    <polygon points="790,170 480,262 480,276 790,184" fill="#0B1120" stroke="#526378" stroke-width="1.5"/>
+    <text x="480" y="142" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">10 Supported AI Coding Hosts</text>
     <text x="480" y="162" text-anchor="middle" fill="#E2E8F0" font-size="12.5" font-weight="600">Claude · Codex · Grok · Gemini · Copilot</text>
     <text x="480" y="182" text-anchor="middle" fill="#E2E8F0" font-size="12.5" font-weight="600">OpenCode · Cursor · Antigravity · Grok-Bot · OpenBot</text>
     <text x="480" y="206" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Thin pointers within 9,500 B budget</text>
-    <text x="820" y="170" fill="#CBD5E1" font-size="13" font-weight="700">Tier 3</text>
-    <text x="820" y="188" fill="#CBD5E1" font-size="12">Agent Hosts</text>
+    <text x="820" y="168" fill="#CBD5E1" font-size="13" font-weight="700">Tier 3</text>
+    <text x="820" y="186" fill="#CBD5E1" font-size="12">Agent Hosts</text>
   </g>
 </svg>

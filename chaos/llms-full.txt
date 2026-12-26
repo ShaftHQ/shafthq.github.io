@@ -61,7 +61,7 @@ python3 .chaos-engine/install.py doctor --project . --json
 <img
   src="/img/diagrams/chaos-ecosystem-axonometric-light.svg"
   width="960"
-  height="540"
+  height="740"
   alt="Exploded 2:1 axonometric diagram of the three-tier Automatest ecosystem (light theme): ten AI coding hosts above ChaosEngine hooks and guards above runtime engines and documentation hub."
   decoding="async"
   className="ce-diagram-light"
@@ -70,7 +70,7 @@ python3 .chaos-engine/install.py doctor --project . --json
 <img
   src="/img/diagrams/chaos-ecosystem-axonometric-dark.svg"
   width="960"
-  height="540"
+  height="740"
   alt="Exploded 2:1 axonometric diagram of the three-tier Automatest ecosystem (dark theme): ten AI coding hosts above ChaosEngine hooks and guards above runtime engines and documentation hub."
   decoding="async"
   className="ce-diagram-dark"
@@ -835,6 +835,58 @@ python3 scripts/ci/nvme_kv_slot_oracle.py --report ./nvme-kv-report.json
 
 ---
 
+# ReadKnit knowledge hydration
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/readknit-knowledge-hydration
+Markdown: https://docs.automatest.org/md/chaos/agents/readknit-knowledge-hydration.md
+
+# ReadKnit knowledge hydration
+
+Hydrates external documentation portals and 5-ecosystem dependency corpora (full official user guides + version-pinned source code) into verified packs across **ChaosEngine**, **SHAFT**, **ChaosControl**, **ChaosTerminal**, **ChaosCut**, and **docs.automatest.org**, clean-room adapting patterns from both **ReadKnit/rknit** CLI/MCP and **ReadKnit/chrome-extension**.
+
+<img src="/img/chaos/readknit-knowledge-hydration.svg" alt="ReadKnit 4-stage pipeline" width="780" height="272" loading="lazy" decoding="async" />
+
+## Four-stage pipeline
+
+1. **Discover & Gate** — Canonicalize URLs, enforce SSRF blocklist, honor `robots.txt` `Content-Signal` and `/.well-known/tdmrep.json` AI reservations, ban `.js` plugins, and allow only `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `CC-BY-4.0`, `CC0-1.0`.
+2. **Fetch & Normalize** — Escalate cleanly from Static HTTP to SHAFT BiDi (`--remote-debugging-pipe` / Shadow DOM + `<slot>` flattening + TeX math preservation) or ChaosControl auth session (`MAX_APPROVALS = 1`); keep fenced code, `$$...$$` math, and GFM tables intact.
+3. **Quarantine & Verify** — Stage dual-arm outputs (`product_domain` vs `technical_wiki` + `raw/deps/<eco>/<pkg>/<ver>`) as `trust: quarantined` until checksum/SPDX pass; publish `0600` even-`seq` seqlock snapshots for **ChaosTerminal**.
+4. **Consume & Narrate** — **ChaosEngine** serves read-only MCP/FTS excerpts (`>= 2`-char symbol tokens); **ChaosCut** emits `chaoscut-doc-beats/1` beats; **docs.automatest.org** publishes audited MDX.
+
+## Fetch thresholds & surfaces
+
+| Surface | Tier / Role | Guardrail |
+| --- | --- | --- |
+| **ChaosEngine** | Static HTTP, 5-ecosystem dep hydrator & retrieval | Public docs & registry sources; SSRF blocklist, no `.js` plugins |
+| **SHAFT** | Headless BiDi & Shadow DOM serializer | SPA DOM hydration, KaTeX/MathJax TeX extraction, isolated context |
+| **ChaosControl** | Auth session, TDM & MCP bridge guard | SSO portals (`MAX_APPROVALS = 1`), `Retry-After <= 60s`, `512 KiB` MCP cap |
+| **ChaosTerminal** | Mobile HUD probe | `0600` `O_NOFOLLOW` seqlock + 4-color badges + `mcp_mode` |
+| **ChaosCut** | Lesson planner | Atomic code, math, and table beats + SPDX receipt |
+| **docs.automatest.org** | Portal | Audited MDX + zero-CLS theme-aware SVG |
+
+## Firewalls
+
+- **`.js` plugins**: Never executed during hydration (`EXECUTABLE_JS_PLUGIN_FORBIDDEN`).
+- **SSRF & Open Debug Ports**: Loopback, link-local, RFC 1918, and metadata IPs blocked; headless rendering uses pipe transport rather than open TCP debug ports.
+- **AI Reservations & Courtesy**: `Content-Signal: ai-train=no|ai-input=no` and `tdmrep.json` (`tdm-reservation: 1`) hold items in quarantine; origins exceeding `Retry-After > 60s` or `5` consecutive refusals trip the circuit breaker.
+- **SPDX**: `AGPL-3.0`, `GPL-*`, `CC-BY-NC*`, `NOASSERTION` emit `RED_SPDX_OR_SSRF_BLOCKED`.
+- **Quarantine**: Unverified items stay `trust: quarantined` (`AMBER_QUARANTINE_PENDING`).
+
+## Verify locally
+
+```bash
+# Run ReadKnit docs, sidebar, llms, and SVG contract checks
+node --test tests/readknit-knowledge-hydration-docs.test.mjs
+```
+
+## Related
+
+- [Docs discovery, ephemeral auth, and triage](/chaos/guides/docs-discovery-ephemeral-auth-and-triage)
+- [CodeGraph hybrid intelligence](/chaos/agents/codegraph-hybrid-intelligence)
+- [Model weights and three-axis SPDX compliance](/chaos/governance/model-weights-spdx)
+
+---
+
 # Skill authoring and sync
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/skill-authoring-and-sync
@@ -1094,6 +1146,46 @@ Before opening a pull request or sealing a verification run, strip leftover debu
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Skill Forge and overlays](/chaos/agents/skill-forge-and-overlays)
 - [Well-Known Agent Skills and Lockfile v2](/shaft/agentic/well-known-skills)
+
+---
+
+# Model weights and three-axis SPDX compliance
+
+Canonical HTML: https://docs.automatest.org/chaos/governance/model-weights-spdx
+Markdown: https://docs.automatest.org/md/chaos/governance/model-weights-spdx.md
+
+# Model weights and three-axis SPDX compliance
+
+Open-source inference code often carries a permissive license (`MIT` or `Apache-2.0`) while pretrained checkpoints, acoustic tokenizers, or training datasets impose non-commercial or share-alike restrictions (`RDW10-DOC-E1`). Every voice, vision, or media model adopted across **ChaosEngine**, **ChaosCut**, and **SHAFT** must clear **all three SPDX axes independently**.
+
+## Mandatory three-axis compliance table
+
+| Axis | Artifact Audited | Commercial-Clean Allowlist | Firewalled / Rejected Examples |
+| :--- | :--- | :--- | :--- |
+| **`code_spdx`** | Inference wrapper, runner, and Python/JS/Java bindings | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `MPL-2.0` (unmodified) | `AGPL-3.0`, `GPL-3.0-or-later`, `Elastic-2.0` (`ELv2`), `FSL-1.1-ALv2`, `NOASSERTION` |
+| **`weights_spdx`** | Model checkpoints (`.safetensors`, `.onnx`, `.gguf`, `.pt`) | `MIT`, `Apache-2.0`, `CC-BY-4.0`, `CC0-1.0` | `CC-BY-NC-*`, `CC-BY-SA-*`, revenue-capped community licenses (`< USD 500k`), `NOASSERTION` |
+| **`tokenizer_spdx`** | Tokenizers, vocoders, phonemizers, and VAD/aligner sidecars | `MIT`, `Apache-2.0`, `BSD-*`, `CC-BY-4.0`, `CC0-1.0` | Copyleft phonemizers, restricted voice-bank datasets, unattributed cloned speakers |
+
+## Verification workflow
+
+1. **Pin exact revisions and checksums:** Record the immutable upstream commit SHA or model revision plus SHA-256 hashes of every weight and tokenizer file before staging.
+2. **Audit transitive submodules and sidecars:** Inspect nested `LICENSE*` files, CUDA/C++ submodules, and runtime binary downloads so a wrapper `MIT` badge never hides a non-commercial weight or `GPL-3.0` static binary.
+3. **Quarantine unverified assets:** Keep any asset missing an explicit license or carrying `NOASSERTION` in quarantine until verified; never publish commercial deliverables built from quarantined weights.
+4. **Pair with acoustic QA:** Run SHAFT's pure-JDK 25 `48 kHz` WAV/PCM, streaming-TTS TTFA, and `.srt`/`.vtt`/`FFMETADATA1` checks alongside provenance manifests.
+
+## Verify locally
+
+```bash
+# Validate portal brand assets and 63-rule anti-slop SARIF gate
+node scripts/verify_brand_manifest.mjs && node scripts/ci/ui-anti-slop-sarif.mjs --check
+```
+
+## Related
+
+- [SHAFT audio, streaming TTS, and caption validations](/shaft/validations/audio-and-captions)
+- [Local voice dubbing and provenance](/chaos/agents/local-voice-dubbing-and-provenance)
+- [Commercial-safe vector and ML pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
+- [Open-source AI coding stack clean-room audit](/chaos/reference/open-source-ai-coding-stack-audit)
 
 ---
 
@@ -1434,6 +1526,51 @@ Android Binder enforces a shared `1 MB` per-process transaction buffer; sending 
 - [Multi-agent gateway security and mobile leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
 - [Live desktop runbooks](/chaos/guides/live-desktop-runbooks)
 - [SHAFT mobile testing reference](/shaft/testing/mobile)
+
+---
+
+# Browser-agent security and AXTree architecture
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/browser-agent-security-and-axtree
+Markdown: https://docs.automatest.org/md/chaos/guides/browser-agent-security-and-axtree.md
+
+# Browser-agent security and AXTree architecture
+
+Browser automation agents operate on untrusted DOM content and cross-origin redirects. Clean-room lessons from `browser-use` advisories (`CVE-2025-47241`, `CVE-2026-136453`, `CVE-2026-136447`) establish four mandatory defense layers (`BRU-DOC-E1`).
+
+## Four mandatory defense layers
+
+| Layer | Threat Addressed | Required Enforcement |
+| :--- | :--- | :--- |
+| **1. Canonical URL allowlist** | HTTP userinfo spoofing (`https://allowed.example.com@example.org`), IPv6-mapped loopback, trailing dots, and cross-domain redirects | Parse with RFC-3986 deny-wins normalization before every navigation and redirect hop |
+| **2. Out-of-band vault typing** | Prompt-injected credential leaks into LLM context, logs, or screenshots | Verify frame origin before vault-backed `Input.insertText`; scrub multi-encoded secret echoes; mask password bounding boxes in screenshots |
+| **3. Modal-prioritized AXTree** | Token blow-up and hidden-iframe clickjacking | Budget Tier-0 active modal/dialog nodes first, prune off-screen noise, and tag untrusted page text as inert data |
+| **4. WebDriver BiDi vs raw CDP** | Chromium-only lock-in and exposed personal browser sessions | Default to cross-browser WebDriver BiDi in isolated contexts; allow Chromium CDP only as an explicit fast-path without attaching to personal Chrome |
+
+## Protocol comparison
+
+- **WebDriver BiDi (default):** Cross-browser standardization (Chromium, Firefox, WebKit roadmap), isolated test contexts, structured events, and predictable CI parity in **SHAFT**.
+- **Raw CDP (opt-in fast-path):** Useful only for Chromium-specific tracing or frame-locked capture inside ephemeral pipe-attached contexts (`--remote-debugging-pipe`), never via open TCP debug ports on developer workstations.
+
+## Do-not-adopt firewall
+
+- **`browser-use/workflow-use` (`AGPL-3.0`):** Strictly excluded from permissive MIT/Apache-2.0 repositories.
+- **Unsandboxed secret-bearing REPLs:** Never expose credentials as Python or JavaScript variables inside agent-editable code interpreters.
+- **Personal-browser remote debugging:** Never attach automation agents to a logged-in foreground developer profile.
+
+## Verify locally
+
+```bash
+# Run Wave DOC-W5 security guide and SVG contract checks
+node --test tests/wave-doc-w5-contracts.test.mjs
+```
+
+## Related
+
+- [Tool middleware and egress guards](/chaos/guides/tool-middleware-and-egress-guards)
+- [Daemonless kernel process sandboxing](/chaos/guides/daemonless-kernel-process-sandboxing)
+- [Agentic harness security architecture](/chaos/guides/agentic-harness-security-architecture)
+- [SHAFT cached AI self-healing and ARIA snapshots](/shaft/guides/cached-ai-self-healing-and-aria-snapshots)
 
 ---
 
@@ -2396,6 +2533,76 @@ python3 addons/design-skills/scripts/design_qc.py harakat ./captions-ar.txt
 - [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
 - [Torn-paper collage explainer and SPDX plugin firewall](/chaos/guides/collage-explainer-and-plugin-firewall)
 - [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+
+---
+
+# Content & Motion Studio Clean-Room Architecture
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/content-studio-cleanroom-architecture
+Markdown: https://docs.automatest.org/md/chaos/guides/content-studio-cleanroom-architecture.md
+
+# Content & Motion Studio Clean-Room Architecture
+
+Automatest unifies media ingestion, deterministic HTML/Canvas/Remotion motion rendering, phrase-boundary speech conform, and visual QA across **ChaosEngine**, **ChaosControl**, **ChaosCut**, and **SHAFT** using zero copied third-party code and fail-closed license/privacy boundaries.
+
+<img
+  src="/img/chaos/cct-cleanroom-pipeline-light.svg"
+  alt="Four-stage clean-room pipeline across ChaosEngine CE-SC13, ChaosControl child worker isolation, ChaosCut phrase-boundary studio gates, and SHAFT deterministic capture"
+  width="960"
+  height="280"
+  decoding="async"
+  className="ce-diagram-light"
+/>
+<img
+  src="/img/chaos/cct-cleanroom-pipeline-dark.svg"
+  alt="Four-stage clean-room pipeline across ChaosEngine CE-SC13, ChaosControl child worker isolation, ChaosCut phrase-boundary studio gates, and SHAFT deterministic capture"
+  width="960"
+  height="280"
+  decoding="async"
+  className="ce-diagram-dark"
+/>
+
+## 1. Preventive Supply-Chain & License Firewall (`CE-SC13`)
+
+Every external skill pack, MCP configuration, and motion template is scanned mechanically by `scripts/security/ce_sc13_content_plugin_firewall.py` before activation:
+
+| Rule ID | Prevented Failure Mode | Enforcement Surface |
+| :--- | :--- | :--- |
+| `SC13-PAYWALL-SPOOF` | Crawler User-Agent impersonation (`Googlebot`/`Bingbot`), forged `X-Forwarded-For`, and paywall-bypass proxy cascades (`archive.today`, `defuddle.md`) | `chaos-engine` CI + `chaos-control` child argv guard |
+| `SC13-HARNESS-CRED-READ` | Third-party CLIs probing sibling harness auth files (`~/.codex/auth.json`, `~/.claude/.credentials.json`, `~/.config/gh/hosts.yml`, `~/.config/watch/.env`) or soliciting raw secrets in chat | `chaos-engine` CI + `chaos-control` tmpfs credential masks + `shaft-mcp` argument secret guard |
+| `SC13-COOKIE-JAR-MUTATION` | Automated `--cookies-from-browser` read/write browser cookie-jar corruption | `chaos-engine` CI + `chaos-control` child argv guard |
+| `SC13-UNLICENSED-OR-AGPL-SKILL` | Unlicensed `remotion-dev/skills` (`NOASSERTION` Issue `#31`) and `AGPL-3.0` `OpenMontage` imports into permissive MIT/Apache-2.0 repositories | `chaos-engine` `CE-SC13` + `chaos-cut` `THIRD_PARTY_NOTICES.md` |
+| `SC13-HOST-LOCKED-SKILL-DIR` | Host-locked `${CLAUDE_SKILL_DIR}` variables breaking multi-host portability across 10 supported coding harnesses | `chaos-engine` `CE-SC13` |
+| `SC13-LIVE-CDN-RENDER` | Live `cdn.jsdelivr.net`, `unpkg.com`, or `fonts.googleapis.com` network fetches causing headless render drift | `chaos-engine` `motion-package.json` SHA-256 asset pin |
+
+## 2. Phrase-Boundary Conform, Rational FPS & Face-Occlusion QA (`ChaosCut`)
+
+`shared/scripts/cct_studio_enhancements.py` enforces studio-grade deterministic post-production:
+
+1. **Phrase-Boundary Breath Cuts:** Cuts occur strictly between breath phrases (`atempo == 1.0`), preserving `0.20–0.40s` comma beats, excising fillers only when isolated by bilateral silence (`>= 0.08s` on both sides), and emitting `[-10f .. +10f]` seam inspection windows.
+2. **True-Peak-Limited Line Leveling:** Voice lines target `-14.0 LUFS` while clamping gain solely against the `-1.5 dBTP` true-peak ceiling rather than peak-normalizing entire lines to transient spikes.
+3. **Exact Rational Frame-Rate (`num/den`) Continuity:** Preserves `30000/1001`, `24000/1001`, `60000/1001`, and `30/1` as exact fractions (`Fraction(num, den)`) and flags sub-frame rounding black-flash gaps before muxing.
+4. **Caption & Face-Occlusion Hygiene:** Strips leaked ASS/SRT style tags (`{\an8}`, `{\pos(...)}`) and zero-width watermark characters while preserving Arabic BiDi controls (`U+061C`, `U+200E`, `U+200F`), and fails closed whenever cards or B-roll overlap a presenter's face (`> 5%` area, even for 1 frame).
+5. **Orthogonal Thumbnail Matrix (`style-matrix/v1`):** Decouples `VideoBodyStyle × ThumbnailLayout × ThumbnailRenderStyle` so cross-style thumbnails render with zero re-encoding of the SHA-256-locked video master.
+
+## 3. 3-Layer Deterministic Capture & MCP Cost Gate (`SHAFT`)
+
+- **`DeterministicFrameCaptureProfile` (`shaft-capture`):** Computes rational frame timestamps `floor(frame) * fpsDen / fpsNum`, reseeds `mulberry32(seed ^ frame)` per seek, selects Linux `BeginFrame` (`--deterministic-mode --enable-begin-frame-control`) or macOS/Windows `--disable-partial-raster` with `--shaft-render-concurrency=1` on `<= 2`-core CI nodes, sanitizes CSS variable IDs, and blocks DNS-rebinding `Host` headers on localhost preview ports.
+- **`ToolExecutionCostGate` (`shaft-mcp`):** Atomically enforces session unit budgets (`SHAFT_MCP_UNIT_BUDGET_EXCEEDED`) and denies raw API token echoing (`SHAFT_MCP_RAW_SECRET_ARGUMENT_DENIED`) before tool invocation (`+0` Maven runtime dependencies).
+
+## Verify locally
+
+```bash
+# Run Wave DOC-W9 studio schema and SVG contract checks
+node --test tests/wave-doc-w9-contracts.test.mjs
+```
+
+## Related
+
+- [SFX sync and AV verification](/chaos/guides/sfx-sync-and-av-verification)
+- [Collage explainer and plugin firewall](/chaos/guides/collage-explainer-and-plugin-firewall)
+- [Programmatic video and keyframe engines](/chaos/guides/programmatic-video-and-keyframe-engines)
+- [Model weights and three-axis SPDX compliance](/chaos/governance/model-weights-spdx)
 
 ---
 
@@ -3727,6 +3934,63 @@ curl -sS "https://chaoshub.example.internal/api/v1/policies/agent-bundle?host=op
 
 ---
 
+# Single-store PG16 ChaosHub architecture
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/pg16-agui-a2a-queues-diskann
+Markdown: https://docs.automatest.org/md/chaos/guides/pg16-agui-a2a-queues-diskann.md
+
+# Single-store PG16 ChaosHub architecture
+
+ChaosHub consolidates agent streaming, durable fair-tenant queues, federated discovery, and filtered vector retrieval inside a **single PostgreSQL 16 store** (`0` Redis, Kafka, Temporal, or Qdrant sprawl; `zero-pickle`; `CHQ-DOC-E1`).
+
+<img
+  src="/img/chaos/chq-single-store-pg16-light.svg"
+  alt="Single-store PG16 ChaosHub architecture linking AG-UI 1.0/1.1 SSE leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed cards, DiskANN with HNSW fallback, and FinOps redaction"
+  width="960"
+  height="420"
+  decoding="async"
+  className="ce-diagram-light"
+/>
+<img
+  src="/img/chaos/chq-single-store-pg16-dark.svg"
+  alt="Single-store PG16 ChaosHub architecture linking AG-UI 1.0/1.1 SSE leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed cards, DiskANN with HNSW fallback, and FinOps redaction"
+  width="960"
+  height="420"
+  decoding="async"
+  className="ce-diagram-dark"
+/>
+
+## Four single-store PG16 planes
+
+| Plane / Migration | Upstream Protocol Basis | Hardened Invariant |
+| :--- | :--- | :--- |
+| **AG-UI 1.0 / 1.1 streaming & interrupts** (`021_agui_interrupt_leases.sql`) | `ag-ui-protocol/ag-ui` (`MIT`) — 31 typed SSE wire events and 8-rule interrupt/resume state machine | Hardened SSE codec closing 6 2026 SDK CVEs (`CVE-2026-92362`, `CVE-2026-92363`, `CVE-2026-92184`, `CVE-2026-120233`, `CVE-2026-120236`, `CVE-2026-120237`) |
+| **Durable fair-tenant queues** (`022_pgmq_fair_tenant_queues.sql`) | `pgmq >= v1.13.2` + Hatchet fairness (`MIT`) | `FOR UPDATE SKIP LOCKED` visibility timeouts, `<queue>_dlq` archival, pinned `search_path` + `pg_monitor` payload revocation, `GROUP_ROUND_ROBIN` concurrency, and PG16 RLS closing `CVE-2026-54746`, `CVE-2026-88978`, `CVE-2026-61681` |
+| **A2A v1.0.1 federation** (`023_a2a_federation_diskann.sql`) | `a2aproject/A2A` `v1.0.1` (`Apache-2.0`) | `/.well-known/agent-card.json` with `supportedInterfaces[]`, JCS RFC 8785 + JWS RFC 7515 `signatures[]`, unified `Part` (`kind` removed), `TASK_STATE_*` enums, `pkceRequired: true` OAuth2, and mTLS |
+| **Filtered vector & FinOps** (`023_a2a_federation_diskann.sql`) | `pgvectorscale >= 0.9.1` + `pgvector 0.8.7` + `OpenInference` | SBQ `StreamingDiskANN` (`SMALLINT[]` filtered labels, `CVE-2026-116489` schema lock) with automatic managed-cloud `pgvector` HNSW `iterative_scan` fallback and redacted `gen_ai.*` circuit breakers |
+
+## Supply-chain and security boundaries
+
+- **Zero-pickle persistence:** Only strict JSONB payloads are stored (`CE-SC12` rejects `pickle` deserializers and `AGPL-3.0`/`ELv2`/`ee/` observability traps).
+- **Mandatory PG16 RLS:** Every tenant queue, interrupt lease, and vector partition enforces row-level security with pinned `search_path` inside `SECURITY DEFINER` routines.
+- **Portable managed-cloud fallback:** Environments without `pgvectorscale` fall back cleanly to `pgvector` HNSW `iterative_scan` without changing caller SQL contracts.
+
+## Verify locally
+
+```bash
+# Run Wave DOC-W6 PG16 guide, worker, and SVG checks
+node --test tests/wave-doc-w6-contracts.test.mjs
+```
+
+## Related
+
+- [PG16 durable agent workflows](/chaos/guides/postgres-durable-agent-workflows)
+- [ChaosHub AG-UI streaming](/chaos/guides/chaoshub-agui-streaming)
+- [Event-sourced agents and stuck detection](/chaos/guides/event-sourced-agents-and-stuck-detection)
+- [Multi-agent state lineage](/chaos/guides/multi-agent-state-lineage)
+
+---
+
 # Structural AST rules, Cedar residual policy, and bi-temporal memory
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/policy-ast-bitemporal-memory
@@ -3964,6 +4228,55 @@ python3 .chaos-engine/tool.py plan approve portal-revamp --comment "1:Verified s
 
 ---
 
+# Programmatic video and keyframe engine decision matrix
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/programmatic-video-and-keyframe-engines
+Markdown: https://docs.automatest.org/md/chaos/guides/programmatic-video-and-keyframe-engines.md
+
+# Programmatic video and keyframe engine decision matrix
+
+ChaosCut routes each shot to the lightest permissive rendering engine without locking the studio into copyleft binaries, default-ON telemetry, or stalled upstream runtimes (`RVT-DOC-E1`).
+
+## Engine decision matrix
+
+| Engine / Tool | License Posture | Studio Role | Key Risk / Firewall |
+| :--- | :--- | :--- | :--- |
+| **`Remotion 4.0.550`** (`< 5.0.0` hold) | Remotion license (`HOLD_REMOTION_5_LICENSE_REVIEW` before `5.0`) | React composition and stationary `<bdi>` mixed Arabic-English captions | Block major `5.0` upgrades until license review completes |
+| **`Motion Canvas` (`mc-launch`)** | `MIT` | Zero-royalty `60 fps` animated plates and explainers | Preferred over stalled `midrender/revideo` |
+| **`fframes 1.4.4`** | `Apache-2.0` / `MIT` | Deterministic frame-accurate vector timelines | No PostHog phone-home or unauthenticated serve binding |
+| **Frame-locked `Three.js` + `keyframe_evaluator.mjs`** | `MIT` (`0` extra deps) | `UnitBezier`, stepped `hold`, and shortest-arc `QuaternionSlerpTrack` curves | `O(1)` worker sharding with zero `@theatre/studio` dependency |
+| **`midrender/revideo`** (`v0.11.0`, stalled) | `MIT` wrapper + **`GPL-3.0-or-later`** binary trap | **Not adopted** | `@ffmpeg-installer/*` ships GPL-3.0 static binaries; default-ON `@revideo/telemetry` sends UUIDs to PostHog; `serve` binds `0.0.0.0`/`::` |
+| **`theatre-js/theatre`** (`0.7.x`, frozen) | Split (`@theatre/core` `Apache-2.0` vs `@theatre/studio` **`AGPL-3.0-only`**) | **Not adopted** | `theatric@0.7.2` pulls `AGPL-3.0-only` `@theatre/studio` transitively; `@theatre/sync-server` lacks a license file |
+
+## Wrapper-vs-binary SPDX and copyleft leak guards
+
+A package manifest declaring `MIT`, `Apache-2.0`, or `LGPL-2.1` does not guarantee its transitive runtime artifacts are permissive. Enforce two complementary checks:
+
+1. **Static dependency audit (`CE-SC12`):** Inspect optional platform binary packages (for example `@ffmpeg-installer/linux-x64` built with `--enable-gpl --enable-version3`) and runtime `dependencies` (for example `theatric -> @theatre/studio`) rather than trusting only the root wrapper license.
+2. **Production bundle probe (`failOnCopyleftStudioLeak`):** Run SHAFT OculiX E2E assertions against staging and production builds to fail closed whenever copyleft studio globals (such as `__TheatreJS_StudioBundle`) leak into shipped bundles.
+
+## Do-not-adopt rules
+
+- Never adopt `midrender/revideo` (`@ffmpeg-installer/*` GPL-3.0 binaries, default-ON PostHog telemetry, 3-pass generator rewind `#307`, `--single-process` detach crashes `#343`).
+- Never bundle `@theatre/studio`, `@theatre/app`, `theatric`, or `@theatre/browser-bundles` in permissive client builds.
+- Always pin fonts, media, and shaders locally with SHA-256 digests instead of fetching live CDN assets during headless renders.
+
+## Verify locally
+
+```bash
+# Scan portal brand manifests and SVG partition invariants
+node scripts/verify_brand_manifest.mjs
+```
+
+## Related
+
+- [OculiX WebGL 3D QC and shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
+- [Commercial-safe vector and ML pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
+- [Frame-exact OTIO and CTC alignment](/chaos/guides/frame-exact-otio-and-ctc-alignment)
+- [Core Web Vitals and hybrid E2E](/chaos/guides/core-web-vitals-and-hybrid-e2e)
+
+---
+
 # Guide for scrum masters and engineering leads
 
 Canonical HTML: https://docs.automatest.org/chaos/guides/scrum-masters-and-leads
@@ -4169,6 +4482,56 @@ python3 .chaos-engine/tool.py pre-done REPORT.md --json
 - [Add-on skill packs](/chaos/guides/addons)
 - [SHAFT Engine AI agent contract](/shaft/agents/)
 - [28 core skills catalog](/chaos/reference/skills-catalog)
+
+---
+
+# Tool middleware, browser egress SSRF, and subtree license traps
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/tool-middleware-and-egress-guards
+Markdown: https://docs.automatest.org/md/chaos/guides/tool-middleware-and-egress-guards.md
+
+# Tool middleware, browser egress SSRF, and subtree license traps
+
+Clean-room analysis of `Skyvern`, `E2B`, `AgentOps`, and `Composio` (`SEC-DOC-E1`) highlights how browser egress bypasses, arbitrary upload paths, cloud telemetry defaults, and hidden subtree licenses silently compromise agentic stacks.
+
+## Core runtime defenses
+
+| Defense | Upstream Incident / Lesson | Automatest Guard |
+| :--- | :--- | :--- |
+| **Upload path confinement** | `CVE-2026-59807` (CVSS 8.9): missing upload-path check enabled prompt-injected exfiltration of `~/.ssh` keys | Enforce `assertSafeFileUploadPath` / `O_NOFOLLOW` confinement before any file-upload tool call |
+| **Fail-closed SSRF egress classifier** | `CVE-2026-134533` (`classify_url` bypass) and Azure WireServer `168.63.129.16` | Block loopback, RFC 1918, link-local, metadata (`169.254.169.254`), and WireServer (`168.63.129.16`) targets via `BrowserEgressPolicyGuard` |
+| **Opaque secret placeholders** | Raw tokens passed through LLM prompts and tool transcripts | Use randomized placeholders (such as `$CC_SEC_*`) substituted strictly at the execution boundary outside model context |
+| **Fail-closed sandbox ports & proxy** | `exposeLocalhostPorts` and proxy bypass defaults | Keep localhost ports unexposed by default, verify `symlinkTargetType`, and route outbound traffic through explicit allowlists |
+| **Local-only OTel tracing** | Default-ON SDK telemetry uploading prompts/env vars every `30s` | Emit redacted local OpenTelemetry GenAI spans only; disable vendor phone-home endpoints |
+
+## Subtree license-trap audit checklist
+
+A root `MIT` badge does **not** certify the full repository tree:
+
+1. **Walk every nested `LICENSE*` file** (for example `AgentOps` declares root `MIT`, while `app/LICENSE` covering the self-hosted dashboard/API stack is non-OSS **`Elastic License 2.0` (`ELv2`)**).
+2. **Quarantine `AGPL-3.0` engines** (such as `Skyvern`) strictly as conceptual references with zero copied code and zero adopted packages.
+3. **Cross-check registry classifiers against repository licenses** (for example PyPI metadata declaring `Apache-2.0` while root `LICENSE` is `MIT`).
+4. **Watch transitive JS/archive supply-chain advisories** (such as `undici` and `tar` CVEs) and pin clean lockfiles.
+
+## Usage posture in SHAFT and ChaosControl
+
+- Pair **`BrowserEgressPolicyGuard`** with deterministic selector-first checks before invoking any AI fallback.
+- Use **`LocalVaultTotpGenerator`** for isolated local 2FA test state instead of hosted third-party OAuth token custody.
+- Compose tool execution through explicit pre-check, secret-redaction, upload-path, and post-execution middleware stages (`MAX_APPROVALS = 1`).
+
+## Verify locally
+
+```bash
+# Run Wave DOC-W5 egress guard and license firewall checks
+node --test tests/wave-doc-w5-contracts.test.mjs
+```
+
+## Related
+
+- [Browser-agent security and AXTree architecture](/chaos/guides/browser-agent-security-and-axtree)
+- [Coding agent permissions and checkpoints](/chaos/guides/coding-agent-permissions-and-checkpoints)
+- [Policy AST and bi-temporal memory](/chaos/guides/policy-ast-bitemporal-memory)
+- [Security crosswalk](/chaos/reference/security-crosswalk)
 
 ---
 
