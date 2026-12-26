@@ -1,0 +1,40 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="frg-light-title frg-light-desc">
+  <title id="frg-light-title">Wave FRG Clean-Room Undo, Swarm Leases and BYOK Parity (Light)</title>
+  <desc id="frg-light-desc">Architecture of off-index 0600 undo, single-approval swarm worktree leases, MCP plan-mode purity, BYOK normalizer, and SIGINT 130 checkpoints across 7 Chaos repos.</desc>
+  <style>@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }</style>
+  <rect x="0" y="0" width="840" height="310" rx="12" fill="#F2F7FC"/>
+  <rect x="16" y="16" width="808" height="278" rx="8" fill="#FFFFFF" stroke="#526378" stroke-width="1"/>
+  <text x="36" y="46" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15.5" font-weight="700">Wave FRG — Off-Index Undo, Swarm Leases &amp; BYOK Parity</text>
+  <text x="36" y="65" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Clean-room assimilation of forge-cli (75a519ed, MIT, 0 copied lines) across 7 Chaos repos</text>
+
+  <rect x="36" y="84" width="244" height="92" rx="8" fill="#F2F7FC" stroke="#C4162A" stroke-width="1.5"/>
+  <text x="50" y="108" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">1. Off-Index 0600 Undo</text>
+  <text x="50" y="128" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">BashAwareShadowUndo (8 MiB cap)</text>
+  <text x="50" y="145" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">O_NOFOLLOW + secret glob skip</text>
+  <text x="50" y="163" fill="#526378" font-family="ui-monospace, monospace" font-size="9.5">FRG-CE-E1 · no git add -A</text>
+
+  <line x1="280" y1="130" x2="298" y2="130" stroke="#C4162A" stroke-width="2"/>
+  <rect x="298" y="84" width="244" height="92" rx="8" fill="#F2F7FC" stroke="#526378" stroke-width="1.4"/>
+  <text x="312" y="108" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">2. Swarm Lease &amp; Worktrees</text>
+  <text x="312" y="128" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">MAX_APPROVALS = 1 (no --yes)</text>
+  <text x="312" y="145" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">SwarmWorktreeGuard collisions</text>
+  <text x="312" y="163" fill="#526378" font-family="ui-monospace, monospace" font-size="9.5">FRG-CTL-E1 · unique task_id</text>
+
+  <line x1="542" y1="130" x2="560" y2="130" stroke="#00335C" stroke-width="1.8"/>
+  <rect x="560" y="84" width="244" height="92" rx="8" fill="#F2F7FC" stroke="#526378" stroke-width="1.4"/>
+  <text x="574" y="108" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">3. MCP Plan &amp; BiDi Fence</text>
+  <text x="574" y="128" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">PlanAndHeadlessGuard fail-closed</text>
+  <text x="574" y="145" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">BiDi port/profile isolation</text>
+  <text x="574" y="163" fill="#526378" font-family="ui-monospace, monospace" font-size="9.5">FRG-SH-E1 · JDK 17 bounds</text>
+
+  <rect x="36" y="192" width="374" height="84" rx="8" fill="#F2F7FC" stroke="#526378" stroke-width="1.4"/>
+  <text x="50" y="216" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">4. BYOK Normalizer &amp; Billing (chaos-hub)</text>
+  <text x="50" y="236" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">ollama :18080 loopback · DEEPSEEK_API_KEY bound</text>
+  <text x="50" y="254" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">tool_use/result pairing · cache_control: ephemeral</text>
+
+  <line x1="410" y1="234" x2="430" y2="234" stroke="#C4162A" stroke-width="2"/>
+  <rect x="430" y="192" width="374" height="84" rx="8" fill="#F2F7FC" stroke="#C4162A" stroke-width="1.4"/>
+  <text x="444" y="216" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">5. SIGINT 130 Checkpoints &amp; AG-UI 1.0</text>
+  <text x="444" y="236" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">AtomicSessionCheckpointer · redact_secrets</text>
+  <text x="444" y="254" fill="#181D27" font-family="ui-monospace, monospace" font-size="10">FRG-CT-E1 (48 KiB mTLS) · FRG-CUT-E1 · FRG-CH-E1</text>
+</svg>

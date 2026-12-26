@@ -280,6 +280,43 @@ test('functions/install.js rejects disallowed upstreamUrl, redirects, non-200, o
     });
     assert.equal(ps1Url, 'https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1');
     assert.equal(ps1Res.status, 200);
+
+    // Browser HTML navigation to /install redirects 302 -> /chaos/install/quickstart without fetching upstream
+    let fetchedOnHtml = false;
+    globalThis.fetch = async () => {
+      fetchedOnHtml = true;
+      return new Response('#!/bin/sh\n', { status: 200 });
+    };
+    for (const method of ['GET', 'HEAD']) {
+      const htmlNavRes = await handleInstallRequest(
+        new Request('https://docs.automatest.org/install', {
+          method,
+          headers: { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' },
+        }),
+      );
+      assert.equal(htmlNavRes.status, 302);
+      assert.equal(htmlNavRes.headers.get('Location'), '/chaos/install/quickstart');
+      assert.equal(htmlNavRes.headers.get('Vary'), 'Accept');
+      assert.equal(fetchedOnHtml, false);
+      assert.equal(await htmlNavRes.text(), '');
+    }
+
+    // CLI Accept: */* on /install and Accept: text/html on /install.ps1 continue serving script text (200)
+    globalThis.fetch = async () => new Response('#!/bin/sh\necho ok\n', { status: 200 });
+    const cliRes = await onRequestGet({
+      request: new Request('https://docs.automatest.org/install', {
+        method: 'GET',
+        headers: { Accept: '*/*' },
+      }),
+    });
+    assert.equal(cliRes.status, 200);
+    const ps1HtmlRes = await onPs1Get({
+      request: new Request('https://docs.automatest.org/install.ps1', {
+        method: 'GET',
+        headers: { Accept: 'text/html' },
+      }),
+    });
+    assert.equal(ps1HtmlRes.status, 200);
   } finally {
     globalThis.fetch = origFetch;
   }

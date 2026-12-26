@@ -118,6 +118,8 @@ module.exports = {
     'agents/codegraph-hybrid-intelligence',
     'agents/icm-filesystem-architecture',
     'agents/mcpfs-living-wiki-projection',
+    'agents/cve-threat-intel-and-estate-watchtower',
+    'agents/forge-cli-undo-swarm-and-headless-governance',
     'agents/contrastive-creative-qc',
     'agents/nvme-kv-tiering-and-craq',
     'agents/local-voice-dubbing-and-provenance',

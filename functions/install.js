@@ -139,6 +139,20 @@ export async function handleInstallRequest(
     });
   }
 
+  const acceptHeader = request.headers.get('Accept') || '';
+  if (upstreamUrl === UPSTREAM_INSTALL_URL && /\btext\/html\b/i.test(acceptHeader)) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: '/chaos/install/quickstart',
+        Vary: 'Accept',
+        'Cache-Control': 'no-store, max-age=0',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+      },
+    });
+  }
+
   const rawTimeout = options?.timeoutMs;
   const timeoutMs =
     typeof rawTimeout === 'number' && Number.isFinite(rawTimeout) && rawTimeout > 0

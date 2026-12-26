@@ -1,143 +1,51 @@
 #!/bin/sh
-echo --% >/dev/null;: ' | out-null
-<#'
 set -eu
-# ChaosEngine single-URL polyglot launcher (POSIX /bin/sh + Termux + PowerShell 5.1/7)
-# Usage: curl -fsSL https://docs.automatest.org/install | sh [-s -- [args...]]
-ce_os="linux"
-ce_arch="$(uname -m 2>/dev/null || echo amd64)"
-case "$(uname -s 2>/dev/null || echo Linux)" in
-  Darwin*) ce_os="darwin" ;;
-  MINGW*|MSYS*|CYGWIN*) ce_os="windows" ;;
-  *)
-    if [ -n "${TERMUX_VERSION:-}" ] || [ -e /system/bin/linker64 ]; then
-      ce_os="android"
-    fi
-    ;;
-esac
-case "$ce_arch" in
-  x86_64|amd64) ce_arch="amd64" ;;
-  aarch64|arm64) ce_arch="arm64" ;;
-  armv7*|armhf) ce_arch="armv7" ;;
-esac
-ce_tmp="${TMPDIR:-${PREFIX:+$PREFIX/tmp}}"
-[ -n "$ce_tmp" ] || ce_tmp="${HOME:-.}/.cache/chaos-engine/tmp"
-mkdir -p "$ce_tmp" 2>/dev/null || true
-[ -d "$ce_tmp" ] && [ -w "$ce_tmp" ] || ce_tmp="/tmp"
-ce_bin_dir="${XDG_DATA_HOME:-${HOME:-.}/.local/share}/chaos-engine/bin"
-ce_bin="$ce_bin_dir/chaos"
-ce_ref="${CHAOS_ENGINE_REF:-main}"
-ce_repo="${CHAOS_ENGINE_REPO:-AutomatestHQ/chaos-engine}"
-case "$ce_repo" in
-  *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|-*|*/-*)
-    printf 'ChaosEngine: invalid CHAOS_ENGINE_REPO\n' >&2
-    exit 2
-    ;;
-  */*) ;;
-  *)
-    printf 'ChaosEngine: invalid CHAOS_ENGINE_REPO\n' >&2
-    exit 2
-    ;;
-esac
-case "$ce_ref" in
-  *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*//*|-*|.*|*/.*|./*)
-    printf 'ChaosEngine: invalid CHAOS_ENGINE_REF\n' >&2
-    exit 2
-    ;;
-esac
-# Prefer verified cached/prebuilt native binary when present
-if [ -x "$ce_bin" ] && [ "${CHAOS_ENGINE_NO_NATIVE:-0}" != "1" ]; then
-  if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then
-    exec "$ce_bin" install "$@" </dev/tty
-  fi
-  exec "$ce_bin" install "$@"
-fi
-# Fast single-stream fallback: requires Python >= 3.14, else falls through to install.sh
-ce_py=""
-for _cand in python3.14 python3 python; do
-  if command -v "$_cand" >/dev/null 2>&1; then
-    if "$_cand" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 14) else 1)' 2>/dev/null; then
-      ce_py="$_cand"
-      break
-    fi
-  fi
+# DEPRECATED (SUNSET: 2027-01-23): migrate to https://docs.automatest.org/install
+# Zero-drift POSIX trampoline delegating to AutomatestHQ/chaos-engine/${CHAOS_ENGINE_REF:-main}/install
+_ce_q="${CHAOS_ENGINE_QUIET:-0}"
+[ "${CHAOS_ENGINE_JSON:-0}" = "1" ] && _ce_q="1"
+for _a in ${1+"$@"}; do
+  case "$_a" in --) break ;; --quiet|-q|--json) _ce_q="1" ;; esac
 done
-if [ -n "$ce_py" ] && command -v curl >/dev/null 2>&1; then
-  ce_stage="$(mktemp -d "$ce_tmp/ce-install-XXXXXX")"
-  trap 'rm -rf "$ce_stage"' EXIT INT TERM
-  ce_url="https://codeload.github.com/${ce_repo}/tar.gz/${ce_ref}"
-  printf 'ChaosEngine: streaming %s (%s/%s, user-scope default)\n' "$ce_repo@$ce_ref" "$ce_os" "$ce_arch"
-  if curl --proto =https --tlsv1.2 -fsSL --retry 2 --max-time 120 -o "$ce_stage/src.tgz" "$ce_url" 2>/dev/null; then
-    if "$ce_py" -c '
-import os, sys, tarfile
-from pathlib import Path
-src, dst = Path(sys.argv[1]), Path(sys.argv[2]).resolve()
-want = ("installer/", "harness/", "addons/")
-exact = {"VERSION", "install.sh", "install.ps1"}
-with tarfile.open(src, "r:gz") as tf:
-    for m in tf.getmembers():
-        if not m.isfile() or m.issym() or m.islnk():
-            continue
-        parts = Path(m.name).parts
-        if len(parts) < 2 or any(p in ("", ".", "..") for p in parts):
-            continue
-        rel = "/".join(parts[1:])
-        if not (rel in exact or rel.startswith(want)):
-            continue
-        out = (dst / rel).resolve()
-        if not out.is_relative_to(dst):
-            raise SystemExit(1)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        fh = tf.extractfile(m)
-        if fh is None:
-            continue
-        out.write_bytes(fh.read())
-        if rel == "install.sh":
-            os.chmod(out, 0o755)
-' "$ce_stage/src.tgz" "$ce_stage"; then
-      if [ -f "$ce_stage/installer/bootstrap.py" ]; then
-        if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then
-          "$ce_py" "$ce_stage/installer/bootstrap.py" --scope user --source "$ce_stage" "$@" </dev/tty
-        else
-          "$ce_py" "$ce_stage/installer/bootstrap.py" --scope user --source "$ce_stage" "$@"
-        fi
-        exit $?
-      fi
-    fi
-  fi
+[ "$_ce_q" = "1" ] || printf 'Chaos Engine: install.sh sunsets 2027-01-23.\nMigrate to:\n  https://docs.automatest.org/install\n' >&2
+ce_repo="${CHAOS_ENGINE_REPO:-${CHAOS_ENGINE_REPOSITORY:-AutomatestHQ/chaos-engine}}"
+ce_ref="${CHAOS_ENGINE_REF:-main}"
+case "$ce_repo" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*/*/*|*//*|.*|*/.*|*.|*/*.|-*|*/-*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; */*) ;; *) printf 'Chaos Engine: invalid CHAOS_ENGINE_REPO\n' >&2;exit 2;; esac
+case "$ce_ref" in *[!A-Za-z0-9_./-]*|*..*|""|/*|*/|*//*|-*|.*|*/.*|*.|*.lock|*/*.lock|*.lock/*|./*) printf 'Chaos Engine: invalid CHAOS_ENGINE_REF\n' >&2;exit 2;; esac
+ce_off=0;case "$(printf '%s' "${CHAOS_ENGINE_OFFLINE:-}" | tr '[:upper:]' '[:lower:]' | tr -d ' \t\r\n')" in 1|true|yes|on) ce_off=1;; esac
+for _a in ${1+"$@"}; do case "$_a" in --) break;; --offline) ce_off=1;; esac; done
+ce_bin="";[ -z "${XDG_DATA_HOME:-}${HOME:-}" ] || ce_bin="${XDG_DATA_HOME:-$HOME/.local/share}/chaos-engine/bin/chaos"
+if [ "$ce_off" = "1" ];then
+  if [ -n "$ce_bin" ] && [ -x "$ce_bin" ] && [ "${CHAOS_ENGINE_NO_NATIVE:-0}" != "1" ];then exec "$ce_bin" install ${1+"$@"};fi
+  printf 'Chaos Engine: offline mode requires local chaos binary\n' >&2;exit 2
 fi
-# Legacy install.sh fallback (uses existing Python/uv provisioning)
-ce_legacy_url="https://raw.githubusercontent.com/${ce_repo}/${ce_ref}/install.sh"
-if command -v curl >/dev/null 2>&1; then
-  curl --proto =https --tlsv1.2 -fsSL --max-time 60 "$ce_legacy_url" | sh -s -- "$@"
+ce_tmp="${TMPDIR:-${PREFIX:+$PREFIX/tmp}}"
+[ -n "$ce_tmp" ] || [ -z "${HOME:-}" ] || ce_tmp="$HOME/.cache/chaos-engine/tmp"
+[ -n "$ce_tmp" ] || ce_tmp="/tmp"
+mkdir -p "$ce_tmp" 2>/dev/null || true;[ -d "$ce_tmp" ] && [ -w "$ce_tmp" ] || ce_tmp="/tmp"
+ce_script=""
+ce_cl(){ [ -z "${ce_script:-}" ] || rm -f "$ce_script" 2>/dev/null || true; }
+trap ce_cl EXIT;trap 'ce_cl;trap - EXIT;exit 129' HUP;trap 'ce_cl;trap - EXIT;exit 130' INT;trap 'ce_cl;trap - EXIT;exit 143' TERM
+ce_url="https://raw.githubusercontent.com/${ce_repo}/${ce_ref}/install"
+ce_script="$(mktemp "$ce_tmp/ce-install-XXXXXX")"
+if command -v curl >/dev/null 2>&1;then
+  curl --proto =https --tlsv1.2 -fsSL --retry 2 --max-time 60 --max-filesize 2097152 -o "$ce_script" "$ce_url"
+elif command -v wget >/dev/null 2>&1;then
+  ce_wh="$(wget --help 2>&1 || true)"
+  case "$ce_wh" in
+    *--https-only*)
+      case "$ce_wh" in
+        *--secure-protocol*) wget --https-only --secure-protocol=TLSv1_2 -qO "$ce_script" --timeout=60 "$ce_url" ;;
+        *) wget --https-only -qO "$ce_script" --timeout=60 "$ce_url" ;;
+      esac ;;
+    *) printf 'Chaos Engine: curl or GNU wget (--https-only) required to avoid HTTPS downgrade\n' >&2;exit 1 ;;
+  esac
 else
-  wget --https-only --secure-protocol=TLSv1_2 -qO- --timeout=60 "$ce_legacy_url" | sh -s -- "$@"
+  printf 'Chaos Engine: curl or wget required\n' >&2;exit 1
 fi
+[ -s "$ce_script" ] || { printf 'Chaos Engine: failed to download %s\n' "$ce_url" >&2;exit 1; }
+case "$(head -n 1 "$ce_script" 2>/dev/null || true)" in
+  *'<'[Dd][Oo][Cc][Tt][Yy][Pp][Ee]*|*'<'[Hh][Tt][Mm][Ll]*|'<'*) printf 'Chaos Engine: upstream returned HTML instead of installer script\n' >&2;exit 1 ;;
+esac
+sh "$ce_script" ${1+"$@"}
 exit $?
-: <<'___CE_PS_END___'
-#>
-& {
-  $ErrorActionPreference = 'Stop'
-  $ProgressPreference = 'SilentlyContinue'
-  try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
-  $ceRepo = if ($env:CHAOS_ENGINE_REPO) { $env:CHAOS_ENGINE_REPO } else { 'AutomatestHQ/chaos-engine' }
-  $ceRef  = if ($env:CHAOS_ENGINE_REF)  { $env:CHAOS_ENGINE_REF }  else { 'main' }
-  if ($ceRepo -notmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*$' -or $ceRepo -match '\.\.') { throw 'ChaosEngine: invalid CHAOS_ENGINE_REPO' }
-  if ($ceRef  -notmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$' -or $ceRef -match '\.\.') { throw 'ChaosEngine: invalid CHAOS_ENGINE_REF' }
-  $ceArch = if ([Environment]::Is64BitOperatingSystem) {
-    if ($env:PROCESSOR_ARCHITECTURE -match 'ARM64') { 'arm64' } else { 'amd64' }
-  } else { 'armv7' }
-  $ceData = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'chaos-engine' } else { Join-Path $HOME '.local\share\chaos-engine' }
-  $ceBin  = Join-Path $ceData 'bin\chaos.exe'
-  if ((Test-Path $ceBin) -and ($env:CHAOS_ENGINE_NO_NATIVE -ne '1')) {
-    & $ceBin install @args
-    return
-  }
-  $ceUrl = "https://raw.githubusercontent.com/$ceRepo/$ceRef/install.ps1"
-  Write-Host "ChaosEngine: launching $ceRepo@$ceRef (windows/$ceArch, user-scope default)"
-  $script = (Invoke-RestMethod -Uri $ceUrl -UseBasicParsing)
-  & ([scriptblock]::Create($script)) @args
-} @args
-<#
-___CE_PS_END___
-#>
