@@ -131,6 +131,10 @@ module.exports = {
     'agents/motion-design-studio-and-creator-stack',
     'agents/remotion-scene-registry-and-demo-pipeline',
     'agents/youtube-creator-intelligence-and-virality-gates',
+    'agents/spatial-3d-modeling-and-chaos3d-pipe',
+    'agents/motion-director-choreography-and-a11y-gates',
+    'agents/ontology-driven-observability-and-causal-rca',
+    'agents/hybrid-deterministic-code-review-pipeline',
     'agents/stateless-review-poc-security-and-reach',
   ],
 };
