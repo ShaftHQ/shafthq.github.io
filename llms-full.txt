@@ -1288,6 +1288,85 @@ node --test tests/readknit-knowledge-hydration-docs.test.mjs
 
 ---
 
+# Offline Remotion scene registry and product-demo pipeline
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/remotion-scene-registry-and-demo-pipeline
+Markdown: https://docs.automatest.org/md/chaos/agents/remotion-scene-registry-and-demo-pipeline.md
+
+# Offline Remotion scene registry and product-demo pipeline
+
+> **Status:** Wave `RMC` runtime contracts on this page, including the static `/llms-components.txt` build output, are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1332`](https://github.com/AutomatestHQ/chaos-engine/issues/1332) and [`AutomatestHQ/chaos-cut#80`](https://github.com/AutomatestHQ/chaos-cut/issues/80).
+
+Wave `RMC` adapts clean-room architectural patterns inspired by Remocn (`MIT`, zero copied upstream lines) into an offline, deterministic, zero-telemetry Remotion scene registry and real-run product-demo pipeline spanning **Chaos Engine**, **Chaos Cut**, **SHAFT Engine**, **Chaos Control**, **Chaos Terminal**, **Automatest**, and **One More Game** (8 repositories including this portal). **Chaos Hub** keeps a `0`-epic disposition because its overwatch plane delegates opt-in motion registries to `addons/design-skills` in **Chaos Engine** and **Chaos Cut**.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/remotion-scene-registry-dark.svg"
+    alt="Offline Remotion scene registry and product-demo pipeline (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/remotion-scene-registry-light.svg"
+    alt="Offline Remotion scene registry and product-demo pipeline (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Eight-repository architecture
+
+| Seq | Epic ID | Layer | Repository | Tracking Issue | Responsibility |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 01 | `[RMC-CE-E1]` | Tier 1 | `AutomatestHQ/chaos-engine` | [`#1332`](https://github.com/AutomatestHQ/chaos-engine/issues/1332) | Offline registry governor, 4-op local storyboard planner, peak-readability hold gate, `shadcn` whitespace and MCP firewall (`+0 B` L1) |
+| 02 | `[RMC-CUT-E1]` | Tier 2 | `AutomatestHQ/chaos-cut` | [`#80`](https://github.com/AutomatestHQ/chaos-cut/issues/80) | Two-tier Remotion scene and AE-equivalent compiler, Arabic grapheme-cluster guard, `Drift` anti-jitter, `(540, 960)` safe-stage gate |
+| 03 | `[RMC-SH-E1]` | Tier 2 | `AutomatestHQ/shaft` | [`#8677`](https://github.com/AutomatestHQ/shaft/issues/8677) | Pure-JDK 17 E2E-to-Remotion timeline exporter, quintic cursor planner, FPS normalizer (`+0` Maven deps) |
+| 04 | `[RMC-CTL-E1]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#244`](https://github.com/AutomatestHQ/chaos-control/issues/244) | `ProductDemoCaptureLease` (`MAX_APPROVALS = 1`), offline registry and MCP exfil firewall, dual-slot scrubber |
+| 05 | `[RMC-CT-E1]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#231`](https://github.com/AutomatestHQ/chaos-terminal/issues/231) | Secret-scrubbed PTY cast to `terminal-simulator` exporter (`<= 48 KiB` UTF-8 frames) |
+| 06 | `[RMC-ATB-E1]` | Tier 2 | `AutomatestHQ/automatest-brain` | [`#61`](https://github.com/AutomatestHQ/automatest-brain/issues/61) | Caliber v2.0 and Caliber Duo archetype validator, Sapphire/Garnet partition, `Pixel Mohab` safe-box (`x <= 772`) |
+| 07 | `[RMC-OMG-E1]` | Tier 2 | `AutomatestHQ/omg-brain` | [`#25`](https://github.com/AutomatestHQ/omg-brain/issues/25) | Formula v9.3 gaming hook, stat, and social overlay gate, Frame-0 `PD-textlogo`, moving B-roll firewall, Arabic BiDi |
+| 08 | `[RMC-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1455`](https://github.com/ShaftHQ/shafthq.github.io/issues/1455) | Docs guide, zero-CLS paired SVGs, and tracked static `/llms-components.txt` contract |
+
+## After Effects to deterministic Remotion matrix
+
+| Legacy AE primitive | Deterministic Remotion equivalent | Guard gate |
+| :--- | :--- | :--- |
+| Motion-blur precomp | Frame-sampled spring or quintic curve | `Drift` anti-jitter and fixed FPS |
+| AE motion graphics template (`.mogrt`) | Typed offline JSON scene schema | `RMC-CE-E1` 4-op local planner |
+| Keyframed number roll | Verified `rolling-number` counter | Blocks `{{your_number}}` fabrication |
+| Manual Arabic text layer | Connected run plus `<bdi dir="ltr">` | Zero per-character `<span>` split |
+
+## Peak-readability hold gate and planned `/llms-components.txt`
+
+Hold every scene card at peak opacity long enough for spoken-beat legibility before exit interpolation starts. When Wave `RMC` lands in the portal build pipeline, publish a zero-telemetry static `/llms-components.txt` catalog listing component IDs, category slugs, required props, and safe-zone bounds with no external fonts, CDNs, or live MCP callbacks.
+
+```json
+{
+  "wave": "RMC",
+  "status": "tracked",
+  "offline_registry_only": true,
+  "capture_lease": "ProductDemoCaptureLease",
+  "max_approvals": 1,
+  "safe_stage_center": [540, 960],
+  "pixel_mohab_max_x": 772,
+  "pty_frame_max_kib": 48,
+  "arabic_bidi_wrapper": "<bdi dir=\"ltr\">",
+  "planned_catalog_route": "/llms-components.txt"
+}
+```
+
+## Related
+
+- [Motion design studio and creator stack](/chaos/agents/motion-design-studio-and-creator-stack)
+- [Programmatic video and keyframe engines](/chaos/guides/programmatic-video-and-keyframe-engines)
+- [Contrastive creative QC](/chaos/agents/contrastive-creative-qc)
+
+---
+
 # Skill authoring and sync
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/skill-authoring-and-sync
@@ -1612,6 +1691,85 @@ node --test tests/seg-cleanroom-architecture-docs.test.mjs
 - [Agentic harness security architecture](/chaos/guides/agentic-harness-security-architecture)
 - [Docs discovery, ephemeral auth, and triage](/chaos/guides/docs-discovery-ephemeral-auth-and-triage)
 - [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
+
+---
+
+# YouTube creator intelligence and 8-gate virality pipeline
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/youtube-creator-intelligence-and-virality-gates
+Markdown: https://docs.automatest.org/md/chaos/agents/youtube-creator-intelligence-and-virality-gates.md
+
+# YouTube creator intelligence and 8-gate virality pipeline
+
+> **Status:** Wave `YTS` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1333`](https://github.com/AutomatestHQ/chaos-engine/issues/1333) and [`AutomatestHQ/chaos-cut#81`](https://github.com/AutomatestHQ/chaos-cut/issues/81).
+
+**Chaos Engine**, **Chaos Control**, **Chaos Cut**, **SHAFT Engine**, **Automatest**, and **One More Game** define a clean-room, zero-codegen YouTube creator intelligence and pre-publish virality pipeline (Wave `YTS`, `0` copied upstream lines). The architecture covers pre-production demand proof, packaging-first lock, retention-to-EDL correlation, and bilingual brand overlays. **Chaos Terminal** and **Chaos Hub** carry `0`-epic dispositions for Wave `YTS`.
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/youtube-creator-virality-architecture-dark.svg"
+    alt="YouTube creator intelligence and 8-gate virality pipeline (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/youtube-creator-virality-architecture-light.svg"
+    alt="YouTube creator intelligence and 8-gate virality pipeline (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Planned architectural firewalls and statistical upgrades
+
+1. **Zero-codegen read-only telemetry broker (`CE-YTS-CONNECT-001`):** Targets replacing browser-walked OAuth bypasses, unpinned `pip` installs, and dynamically generated pull scripts with the planned pure-stdlib `core/youtube_readonly_telemetry_broker.py` in **Chaos Control**. Enforces `MAX_APPROVALS = 1`, `0700`/`0600` `O_NOFOLLOW` secret confinement, pinned-IPv4 `GET`-only egress (`youtube.googleapis.com` and `youtubeanalytics.googleapis.com`), `10,000 units/day` quota accounting, and `< 48h` `NOT_RETURNED_48H_LAG` null-safe lag handling.
+2. **Untrusted comment and competitor quarantine (`CE-YTS-INJECT-002`):** Scrubs Unicode BiDi directional overrides, ANSI escapes, `<system|tool_call|assistant|developer>` tags, and imperative override lines before viewer comments or competitor metadata reach any LLM skill.
+3. **20-upload channel median and single-variable isolation:** Avoids arithmetic-mean skew (where one viral video hides format breakthroughs) by standardizing on the 20-upload channel median (`>= 3.0x` outlier, `< 0.5x` miss, `< 0.3x` plus `> 90d` unlist candidate), a top-20% publish bar, and single-variable A/B isolation (`topic | title | thumbnail | format | timing`).
+4. **Formula v9.3 packaging-first, 8-gate `SHIP | FIX | KILL`, and retention-to-EDL correlation:** Requires 5 scored `Click x Deliver` title and thumbnail pairs (blocking repeated title words on thumbnails) before scripting. Evaluates 8 deterministic virality gates under `ADR-008` draft-only (`private_draft` / `unlisted`) ceilings and correlates 101-bin retention drops (`>= 5.0` percentage points) with Remotion static spans and `-16.0 LUFS` vocal / `-14.0 LUFS` (`<= -1.5 dBTP`) studio audio into frame-accurate `rehook_engine.py` EDL rows.
+
+## Cross-repository module matrix
+
+| Seq | Epic ID | Layer | Repository | Tracking Issue | Planned module / invariant |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 01 | `[YTS-CE-E1]` | Skill and outlier governance | `AutomatestHQ/chaos-engine` | [`#1333`](https://github.com/AutomatestHQ/chaos-engine/issues/1333) | `youtube_creator_skill_governor.py` (`+0 B` L1, CPython 3.14 stdlib) |
+| 02 | `[YTS-CUT-E1]` | Studio packaging and EDL | `AutomatestHQ/chaos-cut` | [`#81`](https://github.com/AutomatestHQ/chaos-cut/issues/81) | `youtube_packaging_virality_and_edl_correlator.py` (Formula v9.3) |
+| 03 | `[YTS-OMG-E1]` | Gaming lore Shorts overlay | `AutomatestHQ/omg-brain` | [`#26`](https://github.com/AutomatestHQ/omg-brain/issues/26) | `overlays/omg_youtube_outliers_packaging_and_shorts_gate.py` (`1s` AR/EN pivot, `2s` `90%` swipe gate, **One More Game**) |
+| 04 | `[YTS-ATB-E1]` | Technical buyer and course funnel | `AutomatestHQ/automatest-brain` | [`#62`](https://github.com/AutomatestHQ/automatest-brain/issues/62) | `overlays/automatest_youtube_lane_funnel_and_course_bridge.py` (pure-Selenium Udemy firewall, `60-90s` live-IDE STP, **Automatest**) |
+| 05 | `[YTS-CTL-E1]` | Read-only telemetry broker | `AutomatestHQ/chaos-control` | [`#245`](https://github.com/AutomatestHQ/chaos-control/issues/245) | `youtube_readonly_telemetry_broker.py` (`MAX_APPROVALS = 1`) |
+| 06 | `[YTS-SHF-E1]` | Shelf, BiDi, and squint QA oracle | `AutomatestHQ/shaft` | [`#8679`](https://github.com/AutomatestHQ/shaft/issues/8679) | `YouTubePackagingAndViralityOracle.java` (pure JDK 17, `+0` Maven deps) |
+| 07 | `[YTS-DOC-E1]` | Docs portal and SVG | `ShaftHQ/shafthq.github.io` | [`#1456`](https://github.com/ShaftHQ/shafthq.github.io/issues/1456) | Portal guide and zero-CLS dual-theme SVGs |
+
+## Target broker and gate contract (Wave YTS)
+
+Check these invariants against [`AutomatestHQ/chaos-engine#1333`](https://github.com/AutomatestHQ/chaos-engine/issues/1333) and [`AutomatestHQ/chaos-control#245`](https://github.com/AutomatestHQ/chaos-control/issues/245) before running telemetry pulls:
+
+```json
+{
+  "wave": "YTS",
+  "status": "tracked",
+  "broker_rule": "CE-YTS-CONNECT-001",
+  "quarantine_rule": "CE-YTS-INJECT-002",
+  "max_approvals": 1,
+  "allowed_hosts": ["youtube.googleapis.com", "youtubeanalytics.googleapis.com"],
+  "http_methods": ["GET"],
+  "daily_quota_units": 10000,
+  "lag_sentinel": "NOT_RETURNED_48H_LAG",
+  "median_window_uploads": 20,
+  "outlier_multiplier_min": 3.0,
+  "publish_ceiling": "private_draft",
+  "retention_cliff_pp_min": 5.0
+}
+```
+
+## Related
+
+- [Contrastive creative QC](/chaos/agents/contrastive-creative-qc)
+- [Mobile-mic studio audio post-production pipeline](/chaos/guides/mobile-mic-audio-postprod-pipeline)
+- [SFX sync and AV verification](/chaos/guides/sfx-sync-and-av-verification)
 
 ---
 
@@ -2629,6 +2787,103 @@ Every untrusted byte crossing the PTY, clipboard, hyperlink, or session-restore 
 - [OpenCode V1/V2 dual-plugin, zero-port ACP, and ZDR hardening](/chaos/guides/opencode-v2-acp-and-hardening)
 - [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
 - [Multi-agent gateway security and mobile device leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+
+---
+
+# Clean-room agentic diagramming and architecture drift gate
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/clean-room-agentic-diagramming-and-drift
+Markdown: https://docs.automatest.org/md/chaos/guides/clean-room-agentic-diagramming-and-drift.md
+
+# Clean-room agentic diagramming and architecture drift gate
+
+> **Status:** Wave `ARC` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1330`](https://github.com/AutomatestHQ/chaos-engine/issues/1330) and [`AutomatestHQ/chaos-cut#79`](https://github.com/AutomatestHQ/chaos-cut/issues/79).
+
+Across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **Chaos Terminal**, **Chaos Hub**, **SHAFT Engine**, **Automatest**, and **One More Game**, Wave `ARC` specifies deterministic, zero-egress architecture diagrams, one-page code explainers, animated walkthroughs, and CI drift gates with `+0 B` L1 prompt growth (`0` copied upstream source lines).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/arc-cleanroom-diagram-drift-pipeline-dark.svg"
+    alt="Clean-room agentic diagramming and immutable drift gate pipeline (Dark theme)"
+    width="820"
+    height="280"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '820px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/arc-cleanroom-diagram-drift-pipeline-light.svg"
+    alt="Clean-room agentic diagramming and immutable drift gate pipeline (Light theme)"
+    width="820"
+    height="280"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '820px', height: 'auto'}}
+  />
+</figure>
+
+## Planned architectural stages
+
+1. **AST-backed 9-gate orthogonal layout oracle (`Chaos Engine` and `SHAFT Engine`):** Replaces regex `<svg>` slicing with depth-aware `html.parser` plus `ElementTree` and XXE-hardened JDK 17 StAX parsers immune to `<foreignObject>` nested `<svg>` truncation and `<script>` literal spoofing. Routes orthogonal paths with Dijkstra grids (`clearance: 2px`, `stub: 4px`, `corridor: <8px`, `rhythm: >=8px / >=16px`, `legend: >=12px`) and verifies `single_svg`, `finite_svg`, `orthogonal_arrows`, `label_route_clearance`, `relationship_crossings`, `relationship_corridors`, `container_border_runs`, `route_rhythm`, and `legend_clearance` before atomic `<stem>.finalize.json` output.
+2. **Bidirectional `Shift+E` `.patch.json` round-trip and `file://` isolation (`Chaos Control` and `Chaos Hub`):** Compiles `8px`-snapped layout and label edits back into canonical Diagram-IR and AG-UI 1.0 `STATE_DELTA` events across 7 `movable` versus 3 `labels`-only types (`sequence`, `timeline`, `waterfall`). Isolates browser storage keys per `sha256(spec_id):sha256(artifact)` so drafts in separate tabs never collide, and gates lazy headless `browser-check` behind `MAX_APPROVALS = 1`.
+3. **Frame-exact Remotion story beats and bilingual AR/EN RTL shaping (`Chaos Cut`, `Automatest`, and `One More Game`):** Compiles `enter`, `connect`, `focus`, `trace`, `metrics`, and 40-hex commit-pinned `detail` (`<= 20` lines) beats directly to `30/60 fps` Remotion timelines (active branches only), pure-stdlib ZIP32 `.pptx` decks, and `.excalidraw` scenes. Shapes mixed Arabic and English text with Unicode visual-unit wrapping, `<bdi dir="ltr">` Latin isolation, and pinned `svg_scene_direction="ltr"`.
+4. **Immutable-baseline architecture drift and mobile HUD (`SHAFT Engine` and `Chaos Terminal`):** Separates read-only `findings.baseline.json` from `findings.run.json` so failed retries never overwrite the baseline, rejects invalid severity thresholds with `exit 2`, uses explicit entrypoint reachability roots, strips raw source snippets (`INV-03`), and projects `<= 48 KiB` mTLS 1.3 drift badges with `0 SIGWINCH` redraws.
+
+## Wave ARC cross-repository contract matrix
+
+| Wave | Epic ID | Repository | Tracking Issue | Scope |
+| :--- | :--- | :--- | :--- | :--- |
+| Wave 1 | `[ARC-CE-E1]` | `AutomatestHQ/chaos-engine` | [`#1330`](https://github.com/AutomatestHQ/chaos-engine/issues/1330) | Opt-in `+0 B` L1 diagramming contract and AST checker |
+| Wave 1 | `[ARC-CUT-E1]` | `AutomatestHQ/chaos-cut` | [`#79`](https://github.com/AutomatestHQ/chaos-cut/issues/79) | Remotion story beats, Arabic RTL wrapper, ZIP32 `.pptx` and `.excalidraw` |
+| Wave 2 | `[ARC-OMG-E1]` | `AutomatestHQ/omg-brain` | [`#24`](https://github.com/AutomatestHQ/omg-brain/issues/24) | **One More Game** brand diagram overlay spoke |
+| Wave 2 | `[ARC-ATB-E1]` | `AutomatestHQ/automatest-brain` | [`#60`](https://github.com/AutomatestHQ/automatest-brain/issues/60) | **Automatest** course explainer and walkthrough overlay spoke |
+| Wave 2 | `[ARC-CTL-E1]` | `AutomatestHQ/chaos-control` | [`#243`](https://github.com/AutomatestHQ/chaos-control/issues/243) | Viewer isolation, `MAX_APPROVALS = 1`, and icon SSRF guard |
+| Wave 2 | `[ARC-SHF-E1]` | `AutomatestHQ/shaft` | [`#8676`](https://github.com/AutomatestHQ/shaft/issues/8676) | Pure-JDK 17 StAX and JDeps architecture oracle |
+| Wave 2 | `[ARC-CT-E1]` | `AutomatestHQ/chaos-terminal` | [`#230`](https://github.com/AutomatestHQ/chaos-terminal/issues/230) | `<= 48 KiB` mTLS receipt HUD badge spoke |
+| Wave 2 | `[ARC-HUB-E1]` | `MohabMohie/chaos-hub` | [`#225`](https://github.com/MohabMohie/chaos-hub/issues/225) | AG-UI 1.0 `.patch.json` delta and drift review plane |
+| Wave 3 | `[ARC-DOC-E1]` | `ShaftHQ/shafthq.github.io` | [`#1454`](https://github.com/ShaftHQ/shafthq.github.io/issues/1454) | Portal architecture guide and zero-CLS dual-theme SVGs |
+
+## Security, license, and egress firewalls
+
+| Surface | Status | Policy |
+| :--- | :--- | :--- |
+| `CC-BY-NC-SA-4.0` icon marks (for example Vue.js in `simple-icons`) | Blocked | Excluded from generated diagrams and bundles |
+| Remote `archify.si` 24-hour update polling | Blocked | Zero background phone-home telemetry |
+| `npx -y skills@latest` unpacked skill bloat | Blocked | Opt-in `+0 B` L1 add-on packaging only |
+| Remote `image/svg+xml`, IPv6 `%zone_id`, and RFC1918 icon URLs | Blocked | Airgapped local asset resolution only |
+
+## Target contract schema (Wave ARC)
+
+Validate generated drift configs against this baseline before wiring CI gates in [`AutomatestHQ/chaos-engine#1330`](https://github.com/AutomatestHQ/chaos-engine/issues/1330):
+
+```json
+{
+  "wave": "ARC",
+  "status": "tracked",
+  "gates": [
+    "single_svg",
+    "finite_svg",
+    "orthogonal_arrows",
+    "label_route_clearance",
+    "relationship_crossings",
+    "relationship_corridors",
+    "container_border_runs",
+    "route_rhythm",
+    "legend_clearance"
+  ],
+  "svg_scene_direction": "ltr",
+  "storage_key_format": "sha256(spec_id):sha256(artifact)",
+  "baseline_file": "findings.baseline.json",
+  "run_file": "findings.run.json",
+  "invalid_threshold_exit_code": 2,
+  "max_approvals": 1,
+  "include_raw_source_snippets": false
+}
+```
+
+## Related
+
+- [Commercial-safe vector and ML pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
+- [Collage explainer and plugin firewall](/chaos/guides/collage-explainer-and-plugin-firewall)
+- [Security crosswalk](/chaos/reference/security-crosswalk)
 
 ---
 
@@ -4074,6 +4329,101 @@ webhook_security: "HTTPS + HMAC-SHA256 + timestamp + nonce"
 
 - [SFX sync and AV verification](/chaos/guides/sfx-sync-and-av-verification)
 - [Local voice synthesis, dubbing autofit and provenance](/chaos/agents/local-voice-dubbing-and-provenance)
+- [Content studio clean-room architecture](/chaos/guides/content-studio-cleanroom-architecture)
+
+---
+
+# Mobile reference-reel animated video task pipeline
+
+Canonical HTML: https://docs.automatest.org/chaos/guides/mobile-reference-reel-video-task-pipeline
+Markdown: https://docs.automatest.org/md/chaos/guides/mobile-reference-reel-video-task-pipeline.md
+
+# Mobile reference-reel animated video task pipeline
+
+> **Status:** Wave `HFW` runtime contracts on this page are **tracked** (not yet live across all spokes) in [`AutomatestHQ/chaos-engine#1329`](https://github.com/AutomatestHQ/chaos-engine/issues/1329) and [`AutomatestHQ/chaos-cut#78`](https://github.com/AutomatestHQ/chaos-cut/issues/78).
+
+Dispatching animated technical deep-dives and gaming Shorts from a phone needs only 2 to 3 reference reels and one concise topic prompt when backed by local workstation governance. Across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **Chaos Terminal**, **Chaos Hub**, **SHAFT Engine**, **Automatest**, and **One More Game**, Wave `HFW` replaces cloud credit lock-in and phone-home skill telemetry with four clean-room stages (`0` copied upstream source lines).
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/mobile-reference-reel-task-pipeline-dark.svg"
+    alt="Mobile reference-reel animated video task pipeline (Dark theme)"
+    width="820"
+    height="280"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '820px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/mobile-reference-reel-task-pipeline-light.svg"
+    alt="Mobile reference-reel animated video task pipeline (Light theme)"
+    width="820"
+    height="280"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '820px', height: 'auto'}}
+  />
+</figure>
+
+## Planned architectural stages
+
+1. **Mobile Tap-Task ingress and detached worker supervision (`Chaos Terminal` and `Chaos Control`):** Packages 2 to 3 reference reels and one topic prompt into `<= 48 KiB` mTLS 1.3 frames, strips GPS and QuickTime location metadata on ingest, blocks third-party skill telemetry and cloud billing prompts, and binds headless render workers to `RENDER_OWNER_PID` inside the `<= 4,740 MiB` ROG VRAM ceiling.
+2. **Consensus `VIDEO.md` extraction and multilingual Whisper guard (`Chaos Engine` and `Chaos Cut`):** Compiles a `<= 12 KiB` layered `VIDEO.md` brief capturing median hook window, cut cadence, 3-band audio reactivity, and burned-in subtitle crop exclusions. Enforces zero-impersonation brand rules, blocks `.en` Whisper silent-translation traps on Egyptian Arabic and English speech, and terminates finished caption spans with `opacity: 0` and `visibility: hidden` at `group.end`.
+3. **File-derived storyboard gate, word-strike cuts, and long-form scaling (`Chaos Hub`, `Automatest`, and `One More Game`):** Derives live board state directly from on-disk stage files, presents a pre-render `keeps_from_references` versus `changes_for_originality` brief, projects transcript word-strike cuts through AG-UI 1.0 `STATE_DELTA` with `whole_gesture` atomic rollback, and scales `>90s` zoom and callout density for 16:9 courses (`660 -> 165` zooms and `1,320 -> 330` callouts at 30 minutes, `120s/180s` chapter cards, `240s` windows with `8s` overlap).
+4. **Static `animation-map`, FFmpeg `prove` gate, and driftless master (`SHAFT Engine` and `Chaos Cut`):** Audits paused-start deterministic timelines, dead zones (`> 1.0s`), pacing bounds, bounding-box collisions (`data-track-kind="captions"` exemptions), `bt2020c -> bt2020nc` HDR fallback (`hdr_colour_label_guessed`), perceptual `--smaller` SSIM quality knees, IEEE-754 `9007199254740 s` millisecond limits, and picture-copy plus `30ms`-faded audio joins mastered to Formula v9.3 (`-14.0 +/- 0.3 LUFS`, `TP <= -1.5 dBTP`).
+
+## Wave HFW cross-repository contract matrix
+
+| Wave | Epic ID | Repository | Tracking Issue | Scope |
+| :--- | :--- | :--- | :--- | :--- |
+| Wave 1 | `[HFW-CE-E1]` | `AutomatestHQ/chaos-engine` | [`#1329`](https://github.com/AutomatestHQ/chaos-engine/issues/1329) | Foundation skill, consensus rules, and telemetry firewall |
+| Wave 1 | `[HFW-CUT-E1]` | `AutomatestHQ/chaos-cut` | [`#78`](https://github.com/AutomatestHQ/chaos-cut/issues/78) | Consensus style, Whisper non-`.en` guard, and render engine |
+| Wave 2 | `[HFW-OMG-E1]` | `AutomatestHQ/omg-brain` | [`#23`](https://github.com/AutomatestHQ/omg-brain/issues/23) | **One More Game** reference-reel brand spoke |
+| Wave 2 | `[HFW-ATB-E1]` | `AutomatestHQ/automatest-brain` | [`#59`](https://github.com/AutomatestHQ/automatest-brain/issues/59) | **Automatest** deep-dive and course overlay spoke |
+| Wave 2 | `[HFW-CTL-E1]` | `AutomatestHQ/chaos-control` | [`#242`](https://github.com/AutomatestHQ/chaos-control/issues/242) | Zero-popup mobile ingress and `RENDER_OWNER_PID` governor |
+| Wave 2 | `[HFW-SHF-E1]` | `AutomatestHQ/shaft` | [`#8675`](https://github.com/AutomatestHQ/shaft/issues/8675) | Timeline and FFmpeg contract oracle |
+| Wave 2 | `[HFW-CT-E1]` | `AutomatestHQ/chaos-terminal` | [`#229`](https://github.com/AutomatestHQ/chaos-terminal/issues/229) | Mobile Tap-Task dispatcher and HUD spoke |
+| Wave 2 | `[HFW-HUB-E1]` | `MohabMohie/chaos-hub` | [`#224`](https://github.com/MohabMohie/chaos-hub/issues/224) | AG-UI 1.0 storyboard gate and word-strike cut spoke |
+| Wave 3 | `[HFW-DOC-E1]` | `ShaftHQ/shafthq.github.io` | [`#1453`](https://github.com/ShaftHQ/shafthq.github.io/issues/1453) | Portal architecture guide and zero-CLS dual-theme SVGs |
+
+## Upstream clean-room and firewall matrix
+
+| Reference | License | Disposition | Rule |
+| :--- | :--- | :--- | :--- |
+| `heygen-com/hyperframes` (`v0.10.66..v0.10.72`) | `Apache-2.0` | Concepts only; cloud firewalled | Blocks `events --skill=*` telemetry, Pro billing gates, and cloud render |
+| `kajisho5/ffmpeg-skill` (`v5.0.0..v5.1.0`) | `MIT` | Clean-room counterpart | Pre-execution `prove`, SSIM knee search, subtitle crop exclusion, parallel caption merge |
+| `JuneYaooo/rea-video` | `Apache-2.0` | Clean-room counterpart | Layered `VIDEO.md` digest extended to 2 to 3 reel median consensus; sponsors blocked |
+| `sanky369/yt-hyperframes-agent`, `NousResearch/hermes-agent` | `MIT` | Clean-room counterpart | Non-impersonation cards, `>90s` density scaling, non-`.en` Whisper guard, `group.end` hide |
+| `browser-use/video-use` | `MIT` | Clean-room counterpart | `<= 12 KiB` transcript-first layer and `30ms` fades; cloud Scribe replaced by local Whisper |
+| `OpenMontageInc/OpenMontage` | `AGPL-3.0` | Blocked | Zero copied lines, plugins, or prompt ingestion |
+| `anubhavg-icpl/vibe` (`whisper-expert`) | `CC-BY-NC-SA-4.0` | Blocked | Zero copied lines, plugins, or prompt ingestion |
+
+## Target pipeline profile (Wave HFW contract)
+
+Verify these contract defaults against [`AutomatestHQ/chaos-engine#1329`](https://github.com/AutomatestHQ/chaos-engine/issues/1329) and [`AutomatestHQ/chaos-cut#78`](https://github.com/AutomatestHQ/chaos-cut/issues/78) before enabling a spoke:
+
+```yaml
+wave: HFW
+status: tracked
+mtls_frame_max_kib: 48
+strip_gps_metadata: true
+render_owner_pid_bound: true
+vram_ceiling_mib: 4740
+video_md_max_kib: 12
+whisper_model: "faster-whisper large-v3-turbo"
+block_en_only_whisper_on_multilingual: true
+caption_group_end_css: "opacity: 0; visibility: hidden;"
+hdr_fallback: "bt2020c -> bt2020nc"
+audio_boundary_fade_ms: 30
+master_targets:
+  integrated_lufs: -14.0      # +/- 0.3 LUFS
+  true_peak_dbtp_max: -1.5
+telemetry_phone_home: false
+cloud_render: false
+```
+
+## Related
+
+- [Programmatic video and keyframe engines](/chaos/guides/programmatic-video-and-keyframe-engines)
+- [Mobile-mic studio audio post-production pipeline](/chaos/guides/mobile-mic-audio-postprod-pipeline)
 - [Content studio clean-room architecture](/chaos/guides/content-studio-cleanroom-architecture)
 
 ---

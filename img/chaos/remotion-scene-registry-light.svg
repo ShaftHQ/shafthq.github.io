@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="rmc-l-title rmc-l-desc" data-geometry="caliber-v1">
+  <title id="rmc-l-title">Offline Remotion Scene Registry and Product-Demo Pipeline (Light Theme)</title>
+  <desc id="rmc-l-desc">Wave RMC clean-room offline Remotion scene registry and real-run product-demo pipeline across 8 repositories with Caliber v2.0 tokens.</desc>
+  <style>
+    .bg{fill:#FFFFFF;stroke:#CBD5E1;stroke-width:1.5}
+    .pn{fill:#F8FAFC;stroke:#CBD5E1;stroke-width:1.25}
+    .cd{fill:#FFFFFF;stroke:#526378;stroke-width:1.2}
+    .ac{fill:none;stroke:#C4162A;stroke-width:2}
+    .ln{fill:none;stroke:#526378;stroke-width:1.8}
+    .h1{font:600 14.5px 'Caliber Display',system-ui,sans-serif;fill:#0F172A}
+    .h2{font:600 11px 'Caliber Display',system-ui,sans-serif;fill:#0F172A}
+    .tx{font:500 10px 'Caliber Text',system-ui,sans-serif;fill:#526378}
+    .at{font:500 10px 'Caliber Text',system-ui,sans-serif;fill:#C4162A}
+    .pl{fill:#C4162A}
+    .pt{font:500 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <rect class="bg" x="4" y="4" width="832" height="302" rx="14"/>
+  <rect class="pn" x="16" y="16" width="808" height="278" rx="10"/>
+  <text class="h1" x="36" y="44">Wave RMC: Offline Remotion Registry &amp; Demo Pipeline</text>
+  <rect class="pl" x="654" y="26" width="150" height="24" rx="6"/>
+  <text class="pt" x="729" y="41" text-anchor="middle">0 TELEMETRY / LOCAL</text>
+  <rect class="cd" x="36" y="76" width="176" height="84" rx="8"/>
+  <text class="h2" x="50" y="102">01 Chaos Engine</text>
+  <text class="tx" x="50" y="122">Registry Governor</text>
+  <text class="at" x="50" y="140">4-Op Local Planner</text>
+  <rect class="cd" x="232" y="76" width="176" height="84" rx="8"/>
+  <text class="h2" x="246" y="102">02 Chaos Cut</text>
+  <text class="tx" x="246" y="122">Scene Compiler</text>
+  <text class="at" x="246" y="140">Arabic &amp; Drift Guard</text>
+  <rect class="cd" x="428" y="76" width="176" height="84" rx="8"/>
+  <text class="h2" x="442" y="102">03 SHAFT Engine</text>
+  <text class="tx" x="442" y="122">E2E-to-Remotion</text>
+  <text class="tx" x="442" y="140">Quintic Cursor + FPS</text>
+  <rect class="cd" x="624" y="76" width="180" height="84" rx="8"/>
+  <text class="h2" x="638" y="102">04-05 Control / Term</text>
+  <text class="tx" x="638" y="122">CaptureLease (1 Gate)</text>
+  <text class="at" x="638" y="140">&lt;=48 KiB Scrubbed PTY</text>
+  <path class="ac" d="M212 118H232M408 118H428M604 118H624"/>
+  <rect class="cd" x="36" y="184" width="244" height="86" rx="8"/>
+  <text class="h2" x="50" y="210">06 Automatest Brain</text>
+  <text class="tx" x="50" y="230">Archetypes + x &lt;= 772</text>
+  <text class="at" x="50" y="248">Pixel Mohab + HE Caps</text>
+  <rect class="cd" x="300" y="184" width="244" height="86" rx="8"/>
+  <text class="h2" x="314" y="210">07 One More Game</text>
+  <text class="tx" x="314" y="230">Frame-0 PD-textlogo</text>
+  <text class="at" x="314" y="248">BiDi + Clean End Card</text>
+  <rect class="cd" x="564" y="184" width="240" height="86" rx="8"/>
+  <text class="h2" x="578" y="210">08 Docs Portal</text>
+  <text class="tx" x="578" y="230">Zero-CLS Paired SVGs</text>
+  <text class="at" x="578" y="248">/llms-components.txt</text>
+  <path class="ln" d="M280 227H300M544 227H564"/>
+</svg>
