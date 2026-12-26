@@ -91,6 +91,7 @@
 
 ## ChaosControl
 
+- [Chaos Control fleet mesh and write-once mobile + desktop remote control UI](https://docs.automatest.org/md/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui.md)
 - [Live desktop and voice setup runbooks](https://docs.automatest.org/md/chaos/guides/live-desktop-runbooks.md)
 - [Desktop architecture, safety, and privacy](https://docs.automatest.org/md/chaos/reference/desktop-architecture-and-safety.md)
 
