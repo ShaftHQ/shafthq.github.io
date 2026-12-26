@@ -90,6 +90,8 @@ module.exports = {
         'guides/commercial-safe-vector-and-ml-pipeline',
         'guides/programmatic-video-and-keyframe-engines',
         'guides/mobile-mic-audio-postprod-pipeline',
+        'guides/mobile-reference-reel-video-task-pipeline',
+        'guides/clean-room-agentic-diagramming-and-drift',
         'governance/model-weights-spdx',
       ],
     },
@@ -127,6 +129,8 @@ module.exports = {
     'agents/omnivoice-persona-and-smartfit-dubbing',
     'agents/readknit-knowledge-hydration',
     'agents/motion-design-studio-and-creator-stack',
+    'agents/remotion-scene-registry-and-demo-pipeline',
+    'agents/youtube-creator-intelligence-and-virality-gates',
     'agents/stateless-review-poc-security-and-reach',
   ],
 };

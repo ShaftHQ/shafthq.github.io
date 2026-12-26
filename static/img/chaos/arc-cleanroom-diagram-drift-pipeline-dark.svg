@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="280" viewBox="0 0 820 280" role="img" aria-labelledby="arc-d-title arc-d-desc" data-geometry="caliber-v1">
+  <title id="arc-d-title">Clean-Room Agentic Diagramming and Drift Gate (Dark Theme)</title>
+  <desc id="arc-d-desc">9-gate AST SVG oracle, Shift+E .patch.json round-trip, Remotion AR/EN RTL story beats, and immutable architecture drift gate across Chaos and SHAFT Engine.</desc>
+  <style>
+    .bg{fill:#0F172A;stroke:#526378;stroke-width:1.5}
+    .card{fill:#162033;stroke:#526378;stroke-width:1.25}
+    .acc{fill:none;stroke:#C4162A;stroke-width:2}
+    .h1{font:600 14.5px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
+    .h2{font:600 11px 'Caliber Display',system-ui,sans-serif;fill:#F8FAFC}
+    .tx{font:500 10px 'Caliber Text',system-ui,sans-serif;fill:#CBD5E1}
+    .pl{fill:#C4162A}
+    .pt{font:500 9.5px 'Caliber Text',system-ui,sans-serif;fill:#FFFFFF}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <rect class="bg" x="4" y="4" width="812" height="272" rx="14"/>
+  <text class="h1" x="24" y="34">Clean-Room Agentic Diagramming &amp; Drift Gate · Wave ARC</text>
+  <rect class="pl" x="636" y="18" width="160" height="22" rx="6"/>
+  <text class="pt" x="716" y="33" text-anchor="middle">9/9 GATES / +0 B L1</text>
+  <rect class="card" x="24" y="58" width="178" height="118" rx="10"/>
+  <text class="h2" x="36" y="80">1. Diagram-IR &amp; Router</text>
+  <text class="tx" x="36" y="100">Chaos Engine Add-On</text>
+  <text class="tx" x="36" y="118">Dijkstra Orthogonal Grid</text>
+  <text class="tx" x="36" y="136">AST 9-Gate DOM/StAX</text>
+  <text class="tx" x="36" y="154">Atomic .finalize.json</text>
+  <rect class="card" x="222" y="58" width="182" height="118" rx="10"/>
+  <text class="h2" x="234" y="80">2. Direct-Edit Sync</text>
+  <text class="tx" x="234" y="100">Chaos Control + Hub</text>
+  <text class="tx" x="234" y="118">8px Snap .patch.json</text>
+  <text class="tx" x="234" y="136">SHA-256 file:// Keys</text>
+  <text class="tx" x="234" y="154">AG-UI 1.0 STATE_DELTA</text>
+  <rect class="card" x="424" y="58" width="182" height="118" rx="10"/>
+  <text class="h2" x="436" y="80">3. Remotion &amp; AR/EN</text>
+  <text class="tx" x="436" y="100">Chaos Cut + Brand Brains</text>
+  <text class="tx" x="436" y="118">30/60fps Exact Story</text>
+  <text class="tx" x="436" y="136">Unicode &lt;bdi&gt; Shaping</text>
+  <text class="tx" x="436" y="154">ZIP32 .pptx / Excalidraw</text>
+  <rect class="card" x="626" y="58" width="170" height="118" rx="10"/>
+  <text class="h2" x="638" y="80">4. Drift &amp; Mobile HUD</text>
+  <text class="tx" x="638" y="100">SHAFT Engine + Terminal</text>
+  <text class="tx" x="638" y="118">Immutable Baseline Gate</text>
+  <text class="tx" x="638" y="136">Strict Enum Exit 2</text>
+  <text class="tx" x="638" y="154">&lt;= 48 KiB mTLS Badge</text>
+  <path class="acc" d="M202 117H222M404 117H424M606 117H626"/>
+  <rect class="card" data-role="legend" x="24" y="196" width="772" height="60" rx="10"/>
+  <text class="h2" x="40" y="218">Chaos Engine | Chaos Cut | Chaos Control | Chaos Terminal | Chaos Hub | SHAFT Engine</text>
+  <text class="tx" x="40" y="238">Automatest &amp; One More Game | Zero Phone-Home | Zero CC-BY-NC-SA-4.0 | SSRF Firewall | MAX_APPROVALS = 1</text>
+</svg>
