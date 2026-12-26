@@ -874,7 +874,7 @@ Markdown: https://docs.automatest.org/md/chaos/agents/motion-design-studio-and-c
 
 | # | Upstream Repository | Verified Pin / SHA | License | Disposition | Primary Consumer |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `01` | `remotion-dev/remotion` | `v4.0.551 @ 987c54d` | Remotion License (`<=3` free / `>=4` seat fee) | `PIN_WITH_SEAT_GATE` | `chaos-cut` renderer only |
+| `01` | `remotion-dev/remotion` | `4.0.550` locked hold (`< 5.0.0`; audited `v4.0.551 @ 987c54d`) | Remotion License (`<=3` free / `>=4` seat fee; `HOLD_REMOTION_5_LICENSE_REVIEW`) | `PIN_WITH_SEAT_GATE` | `chaos-cut` renderer only |
 | `02` | `remotion-dev/skills` | `main @ 2d81424` | `NOASSERTION` (`#31`) | `FIREWALL_NOASSERTION_LICENSE` | `chaos-engine` rule check (`0` bytes copied) |
 | `03` | `excalidraw/excalidraw` + `cli` | `v0.18.1 @ c2afe49` / `1.4.0 @ a17ec1f` | `MIT` | `ADOPT_CLEANROOM_SCHEMA` | `chaos-engine`, `chaos-control` offline JSON |
 | `04` | `tldraw/tldraw` | `v5.7.0` | Non-Commercial SDK | `FIREWALL_PROPRIETARY_SDK` | Banned family-wide (`@tldraw/*`) |
