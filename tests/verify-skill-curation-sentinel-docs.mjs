@@ -34,7 +34,9 @@ test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, sa
   assert.ok(svg.includes("'Caliber Display'"));
   assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
   assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
-  assert.match(svg, /@media\s*\(prefers-color-scheme:\s*light\)\s*\{[^}]*\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
+  const mediaLightMatch = svg.match(/@media\s*\(prefers-color-scheme:\s*light\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/i);
+  assert.ok(mediaLightMatch, 'Missing @media (prefers-color-scheme: light) block');
+  assert.match(mediaLightMatch[1], /\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
   assert.match(svg, /\[data-theme='light'\]\s*\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
   assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#cbd5e1/i, 'Light-mode .c stroke must use #526378 (>=3.0:1), not #CBD5E1');
   assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, 'Top 4 stage cards must share equal width="175"');
