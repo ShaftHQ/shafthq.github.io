@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" data-geometry="caliber-v1" role="img" aria-label="Kid-Safe Game Synthesis Architecture">
 <style>
-.bg{fill:#0F172A}.c{fill:#162033;stroke:#334155;stroke-width:1.5}.ca{fill:#162033;stroke:#E11D48;stroke-width:2}.cd{fill:#00335C;stroke:#64748B;stroke-width:1.5}.t{fill:#F8FAFC;font:700 15px system-ui,sans-serif}.l{fill:#F8FAFC;font:600 12px system-ui,sans-serif}.lt{fill:#F8FAFC;font:600 12px system-ui,sans-serif}.ls{fill:#CBD5E1;font:10px system-ui,sans-serif}.s{fill:#94A3B8;font:10px system-ui,sans-serif}.e{stroke:#64748B;stroke-width:1.5;fill:none;marker-end:url(#a)}.er{stroke:#E11D48;stroke-width:1.8;fill:none;marker-end:url(#r)}
-@media (prefers-color-scheme:light){.bg{fill:#F8FAFC}.c{fill:#FFF;stroke:#CBD5E1}.ca{fill:#FFF1F2;stroke:#C4162A}.t,.l{fill:#0F172A}.s{fill:#475569}.er{stroke:#C4162A}}
-[data-theme='light'] .bg{fill:#F8FAFC}[data-theme='light'] .c{fill:#FFF;stroke:#CBD5E1}[data-theme='light'] .ca{fill:#FFF1F2;stroke:#C4162A}[data-theme='light'] .t,[data-theme='light'] .l{fill:#0F172A}[data-theme='light'] .s{fill:#475569}[data-theme='light'] .er{stroke:#C4162A}
+.bg{fill:#0F172A}.c{fill:#162033;stroke:#334155;stroke-width:1.5}.ca{fill:#162033;stroke:#E11D48;stroke-width:2}.cd{fill:#00335C;stroke:#64748B;stroke-width:1.5}.t,.l,.lt,.ls,.s{font-family:system-ui,sans-serif}.t{fill:#F8FAFC;font-size:15px;font-weight:700}.l,.lt{fill:#F8FAFC;font-size:12px;font-weight:600}.ls{fill:#CBD5E1;font-size:10px}.s{fill:#94A3B8;font-size:10px}.e{stroke:#64748B;stroke-width:1.5;fill:none;marker-end:url(#a)}.er{stroke:#E11D48;stroke-width:1.8;fill:none;marker-end:url(#r)}.mr{fill:#E11D48}
+@media (prefers-color-scheme:light){.bg{fill:#F8FAFC}.c{fill:#FFF;stroke:#CBD5E1}.ca{fill:#FFF1F2;stroke:#C4162A}.t,.l{fill:#0F172A}.s{fill:#475569}.er{stroke:#C4162A}.mr{fill:#C4162A}}
+[data-theme='light'] .bg{fill:#F8FAFC}[data-theme='light'] .c{fill:#FFF;stroke:#CBD5E1}[data-theme='light'] .ca{fill:#FFF1F2;stroke:#C4162A}[data-theme='light'] .t,[data-theme='light'] .l{fill:#0F172A}[data-theme='light'] .s{fill:#475569}[data-theme='light'] .er{stroke:#C4162A}[data-theme='light'] .mr{fill:#C4162A}
 </style>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5 0 9z" fill="#64748B"/></marker>
-<marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5 0 9z" fill="#C4162A"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mr" d="M0 1L10 5 0 9z"/></marker>
 </defs>
 <rect class="bg" width="840" height="310" rx="12"/>
 <text class="t" x="24" y="34">Wave KGS: Kid-Safe Game Synthesis &amp; Deterministic QA (Caliber v2.0)</text>
@@ -40,5 +40,5 @@
 <path class="e" d="M234 202L296 98"/>
 <path class="e" d="M526 161L590 121"/>
 <path class="e" d="M526 237L590 209"/>
-<text class="s" x="24" y="292">Offline verified: JDK 17+ &amp; Node gates | Zero copied upstream code</text>
+<text class="s" x="24" y="292">Tracked: JDK 17+ &amp; Node gates | Zero copied upstream code</text>
 </svg>

@@ -772,6 +772,15 @@ test('decodeCssEscapes, extractFontFaceBlocks, and hasJetBrainsMonoToken close #
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; x: (; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; /* ' */ --caliber-font-mono: 'IBM Plex Mono'; }"), false);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', ; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', ''; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', 'mono; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } :root[data-theme='dark'] { --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } html:root { --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } :is(:root) { --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; & { --caliber-font-mono: 'IBM Plex Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } @container (min-width: 0px) { :root { --caliber-font-mono: 'IBM Plex Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; background: url(a/* ' */b); --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken("@media all { :root { --caliber-font-mono: 'IBM Plex Mono'; } } :root { --caliber-font-mono: 'JetBrains Mono' !important; }"), true);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono' !important; --caliber-font-mono: 'IBM Plex Mono'; }"), true);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono\"; }"), false);
   assert.equal(hasJetBrainsMonoToken("--caliber-font-mono: 'JetBrains Mono';"), false);
@@ -846,6 +855,7 @@ test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof
     const sharedSvg = path.join(diagramsDir, 'shared.svg');
     fs.writeFileSync(sharedSvg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>');
     fs.symlinkSync(sharedSvg, path.join(chaosDir, 'alias-shared.svg'));
+    fs.symlinkSync(path.join(tmp, 'static', 'img'), path.join(chaosDir, 'loop'));
     const utf16Svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>';
     fs.writeFileSync(
       path.join(chaosDir, 'utf16.svg'),

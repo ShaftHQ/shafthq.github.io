@@ -62,4 +62,6 @@ test('SVG satisfies Caliber v2.0 Obsidian-First palette, geometry, size cap, and
   assert.equal(hasUnsafeSvg(svg), false, 'SVG must not contain unsafe constructs');
   assert.equal(svg.includes('\u2014'), false, 'SVG must not contain U+2014 em-dash');
   assert.equal((svg.match(/<path class="e"/g) || []).length, 6, 'Each directed edge must be its own <path> so marker-end renders on all 6 arrows');
+  assert.equal((svg.match(/<path class="er"/g) || []).length, 1, 'Expected 1 crimson governance edge path');
+  assert.match(svg, /\.mr\{fill:#E11D48\}/, 'Dark crimson marker must match .er stroke contrast >= 3.0:1');
 });

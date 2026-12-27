@@ -1412,23 +1412,48 @@ function extractCssUrlArgs(body) {
       && (i === 0 || !/[A-Za-z0-9_-]/.test(s[i - 1]))
     ) {
       let j = i + 4;
-      let uq = null;
-      while (j < s.length) {
-        const uc = s[j];
-        if (uq) {
-          if (uc === '\n' || uc === '\r' || uc === '\f') uq = null;
-          else if (uc === '\\') {
+      while (j < s.length && /\s/.test(s[j])) j += 1;
+      if (s[j] === '"' || s[j] === "'") {
+        const uq = s[j];
+        const qStart = j;
+        j += 1;
+        while (j < s.length) {
+          const uc = s[j];
+          if (uc === '\n' || uc === '\r' || uc === '\f') break;
+          if (uc === '\\') {
             j += s[j + 1] === '\r' && s[j + 2] === '\n' ? 3 : 2;
             continue;
-          } else if (uc === uq) uq = null;
+          }
+          if (uc === uq) {
+            j += 1;
+            break;
+          }
           j += 1;
-          continue;
         }
-        if (uc === '"' || uc === "'") uq = uc;
-        else if (uc === ')') break;
-        j += 1;
+        while (j < s.length && s[j] !== ')') j += 1;
+        urls.push(s.slice(qStart, j));
+      } else {
+        const uStart = i + 4;
+        while (j < s.length) {
+          const uc = s[j];
+          if (uc === '\\' && j + 1 < s.length) {
+            j += s[j + 1] === '\r' && s[j + 2] === '\n' ? 3 : 2;
+            continue;
+          }
+          if (uc === '/' && s[j + 1] === '*') {
+            const end = s.indexOf('*/', j + 2);
+            if (end === -1) {
+              j = s.length;
+              break;
+            }
+            j = end + 2;
+            continue;
+          }
+          if (uc === ')') break;
+          j += 1;
+        }
+        urls.push(s.slice(uStart, j));
       }
-      urls.push(s.slice(i + 4, j));
       i = j + 1;
       continue;
     }
@@ -1589,23 +1614,14 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set(), checked
           continue;
         }
         if (BINARY_STATIC_EXT_RE.test(entry.name) && BINARY_STATIC_EXT_RE.test(realFile)) continue;
-        const raw = fs.readFileSync(realFile);
         const isSvg = /\.svg$/i.test(entry.name) || /\.svg$/i.test(realFile);
         let content;
-        if (raw.includes(0)) {
-          if (!isSvg) continue;
-          if (raw.length >= 2 && raw[0] === 0xff && raw[1] === 0xfe) {
-            content = raw.subarray(2).toString('utf16le');
-          } else if (raw.length >= 2 && raw[0] === 0xfe && raw[1] === 0xff) {
-            const body = raw.subarray(2);
-            const swapped = Buffer.from(body.subarray(0, body.length - (body.length % 2)));
-            swapped.swap16();
-            content = swapped.toString('utf16le');
-          } else {
-            errors.push(`Invalid NUL byte in SVG ${rel}`);
-            continue;
-          }
+        if (isSvg) {
+          content = readSvgText(realFile, rel, errors);
+          if (content === null) continue;
         } else {
+          const raw = fs.readFileSync(realFile);
+          if (raw.includes(0)) continue;
           content = raw.toString('utf8');
         }
         if (SIMPLE_ICONS_CDN_RE.test(content)) {
@@ -1646,7 +1662,7 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set(), checked
   }
 }
 
-function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set(), logicalPairs = null, logicalDir = dir) {
+function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set(), logicalPairs = null, logicalDir = dir, activeStack = new Set()) {
   if (!fs.existsSync(dir)) return out;
   const realRoot = fs.realpathSync(rootDir);
   let realDir;
@@ -1656,44 +1672,62 @@ function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Se
     if (errors) errors.push(`Unresolvable directory ${path.relative(rootDir, dir)}: ${err.message}`);
     return out;
   }
-  if (visited.has(realDir) && !logicalPairs) return out;
   if (realDir !== realRoot && !realDir.startsWith(realRoot + path.sep)) {
     if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, dir)}`);
     return out;
   }
-  const dirKey = logicalPairs ? `${logicalDir}|${realDir}` : realDir;
+  if (activeStack.has(realDir)) return out;
+  let dirKey = realDir;
+  if (logicalPairs) {
+    const lRel = `${path.relative(realRoot, logicalDir).split(path.sep).join('/')}/`;
+    const bucket = /^static\/img\/chaos\//i.test(lRel)
+      ? 'c'
+      : /^static\/img\/shaft\//i.test(lRel)
+        ? 's'
+        : /^static\/img\/(?:brand|animations|walkthroughs)\//i.test(lRel)
+          ? 'b'
+          : /^static\/img\/(?:community|supporters|mcp-clients)\//i.test(lRel)
+            ? '3p'
+            : 'n';
+    dirKey = `${bucket}|${realDir}`;
+  }
   if (visited.has(dirKey)) return out;
   visited.add(dirKey);
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    const logicalFull = path.join(logicalDir, entry.name);
-    if (entry.isSymbolicLink()) {
-      let target;
-      let stat;
-      try {
-        target = fs.realpathSync(full);
-        if (!target.startsWith(realRoot + path.sep)) {
-          if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, logicalFull)}`);
+  activeStack.add(realDir);
+  try {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const logicalFull = path.join(logicalDir, entry.name);
+      if (entry.isSymbolicLink()) {
+        let target;
+        let stat;
+        try {
+          target = fs.realpathSync(full);
+          if (!target.startsWith(realRoot + path.sep)) {
+            if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, logicalFull)}`);
+            continue;
+          }
+          stat = fs.statSync(target);
+        } catch (err) {
+          if (errors) errors.push(`Broken symlink ${path.relative(rootDir, logicalFull)}: ${err.message}`);
           continue;
         }
-        stat = fs.statSync(target);
-      } catch (err) {
-        if (errors) errors.push(`Broken symlink ${path.relative(rootDir, logicalFull)}: ${err.message}`);
+        if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited, logicalPairs, logicalFull, activeStack);
+        else if (stat.isFile()) {
+          out.push(target);
+          if (logicalPairs) logicalPairs.push({ real: target, logical: logicalFull });
+        }
         continue;
       }
-      if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited, logicalPairs, logicalFull);
-      else if (stat.isFile()) {
-        out.push(target);
-        if (logicalPairs) logicalPairs.push({ real: target, logical: logicalFull });
+      if (entry.isDirectory()) {
+        walkFiles(full, out, rootDir, errors, visited, logicalPairs, logicalFull, activeStack);
+      } else if (entry.isFile()) {
+        out.push(full);
+        if (logicalPairs) logicalPairs.push({ real: full, logical: logicalFull });
       }
-      continue;
     }
-    if (entry.isDirectory()) {
-      walkFiles(full, out, rootDir, errors, visited, logicalPairs, logicalFull);
-    } else if (entry.isFile()) {
-      out.push(full);
-      if (logicalPairs) logicalPairs.push({ real: full, logical: logicalFull });
-    }
+  } finally {
+    activeStack.delete(realDir);
   }
   return out;
 }
@@ -2041,8 +2075,8 @@ function isValidJetBrainsMonoValue(val) {
   for (let i = 0; i < val.length; i += 1) {
     const ch = val[i];
     if (quote) {
-      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
-      else if (ch === '\\') {
+      if (ch === '\n' || ch === '\r' || ch === '\f') return false;
+      if (ch === '\\') {
         i += val[i + 1] === '\r' && val[i + 2] === '\n' ? 2 : 1;
       } else if (ch === quote) quote = null;
       continue;
@@ -2055,22 +2089,24 @@ function isValidJetBrainsMonoValue(val) {
       start = i + 1;
     }
   }
+  if (quote !== null) return false;
   parts.push(val.slice(start).trim());
   if (!/^(?:'JetBrains Mono'|"JetBrains Mono")$/.test(parts[0] || '')) return false;
-  return parts.slice(1).every((p) => p.length > 0);
+  return parts.slice(1).every((p) => /^(?:'[^']+'|"[^"]+"|[A-Za-z0-9_-]+(?:\s+[A-Za-z0-9_-]+)*)$/.test(p));
 }
 
 export function hasJetBrainsMonoToken(cssText) {
   const s = stripCssComments(String(cssText || ''), { preserveStrings: true });
   const frames = [];
   let quote = null;
+  let inUnquotedUrl = false;
   let parenDepth = 0;
   let segStart = 0;
   let winning = null;
-  let nestedOverrideInvalid = false;
+  const otherDecls = [];
   const checkDecl = (raw) => {
     const top = frames[frames.length - 1];
-    if (!top || !top.isRoot) return;
+    if (!top) return;
     let dq = null;
     let pd = 0;
     let colon = -1;
@@ -2097,16 +2133,29 @@ export function hasJetBrainsMonoToken(cssText) {
     let val = raw.slice(colon + 1).trim();
     const important = /\s*!\s*important\s*$/i.test(val);
     val = val.replace(/\s*!\s*important\s*$/i, '').trim();
-    if (top.isTopLevel) {
+    if (top.isExactTopLevelRoot) {
       if (!winning || important || !winning.important) {
         winning = { value: val, important };
       }
-    } else if (!isValidJetBrainsMonoValue(val) && (important || !winning?.important)) {
-      nestedOverrideInvalid = true;
+    } else {
+      otherDecls.push({ value: val, important });
     }
   };
   for (let i = 0; i < s.length; i += 1) {
     const ch = s[i];
+    if (inUnquotedUrl) {
+      if (ch === '\\' && i + 1 < s.length) {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 2 : 1;
+      } else if (ch === '/' && s[i + 1] === '*') {
+        const end = s.indexOf('*/', i + 2);
+        if (end === -1) break;
+        i = end + 1;
+      } else if (ch === ')') {
+        inUnquotedUrl = false;
+        if (parenDepth > 0) parenDepth -= 1;
+      }
+      continue;
+    }
     if (quote) {
       if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
       else if (ch === '\\') {
@@ -2115,22 +2164,25 @@ export function hasJetBrainsMonoToken(cssText) {
       continue;
     }
     if (ch === '"' || ch === "'") quote = ch;
-    else if (ch === '(') parenDepth += 1;
+    else if (
+      ch === '('
+      && i >= 3
+      && s.slice(i - 3, i).toLowerCase() === 'url'
+      && (i === 3 || !/[A-Za-z0-9_-]/.test(s[i - 4]))
+    ) {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j])) j += 1;
+      inUnquotedUrl = s[j] !== '"' && s[j] !== "'";
+      parenDepth += 1;
+    } else if (ch === '(') parenDepth += 1;
     else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
     else if (ch === '{') {
       const sel = s.slice(segStart, i).trim();
       const parent = frames[frames.length - 1];
-      const inRootScope = !parent || parent.isTransparentAt;
-      if (sel.startsWith('@')) {
-        frames.push({
-          isRoot: false,
-          isTransparentAt: inRootScope && /^@(?:media|supports|layer)\b/i.test(sel),
-          isTopLevel: false,
-        });
-      } else {
-        const isRoot = inRootScope && splitBalancedTopLevel(sel, ',').some((p) => p.trim().toLowerCase() === ':root');
-        frames.push({ isRoot, isTransparentAt: false, isTopLevel: !parent });
-      }
+      const isExactTopLevelRoot = !parent
+        && !sel.startsWith('@')
+        && splitBalancedTopLevel(sel, ',').some((p) => p.trim().toLowerCase() === ':root');
+      frames.push({ isExactTopLevelRoot });
       parenDepth = 0;
       segStart = i + 1;
     } else if (ch === '}') {
@@ -2144,10 +2196,17 @@ export function hasJetBrainsMonoToken(cssText) {
       segStart = i + 1;
     }
   }
+  if (quote !== null) return false;
   if (frames.length > 0 && segStart < s.length) {
     checkDecl(s.slice(segStart));
   }
-  return Boolean(!nestedOverrideInvalid && winning && isValidJetBrainsMonoValue(winning.value));
+  if (!winning || !isValidJetBrainsMonoValue(winning.value)) return false;
+  for (const decl of otherDecls) {
+    if (!isValidJetBrainsMonoValue(decl.value) && (decl.important || !winning.important)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function verifyCaliberDuoFonts(rootDir, errors) {
@@ -2529,7 +2588,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   return verified;
 }
 
-function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs, checkedSvgColors) {
+function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
   const staticDir = path.join(rootDir, 'static');
   const brandDir = path.join(staticDir, 'img', 'brand');
   let verified = 0;
@@ -2568,7 +2627,8 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs, checkedSvgCol
         errors.push(`${label}: expected regular file ${rel}`);
         continue;
       }
-      const text = fs.readFileSync(realFile, 'utf8');
+      const text = readSvgText(realFile, rel, errors);
+      if (text === null) continue;
       const trimmed = text
         .replace(/^(?:\s*(?:<\?xml[^>]*\?>|<!--[\s\S]*?-->))*/i, '')
         .replace(/(?:\s*<!--[\s\S]*?-->)*\s*$/i, '')
@@ -2606,10 +2666,6 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs, checkedSvgCol
         errors.push(`${label}: unsafe SVG construct in ${rel}`);
       }
       checkSvgCaliberColors(text, LOCKUP_FORBIDDEN_RGB[spec.product] || [], label, rel, `${spec.product} lockup`, errors);
-      if (checkedSvgColors) {
-        const bucketKey = spec.product === 'chaos' ? 'c' : spec.product === 'shaft' ? 's' : 'n';
-        checkedSvgColors.add(`${realFile}|${bucketKey}`);
-      }
       if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, text, errors)) {
         checkedDarkSvgs.add(realFile);
       }
@@ -2719,7 +2775,11 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
           errors.push(`${label}: extension mismatch for ${rel} -> ${path.relative(realRoot, realFile)}`);
         }
         if (relExt === '.svg' || realExt === '.svg') {
-          const text = raw.toString('utf8');
+          const text = readSvgText(realFile, rel, errors);
+          if (text === null) {
+            verifiedCount += 1;
+            continue;
+          }
           const trimmed = text.replace(/^\s*<\?xml[^>]*\?>\s*/i, '').trim();
           const rootMatch = trimmed.match(/^<svg\b([^>]*)>/i);
           if (!rootMatch || !/<\/svg>\s*$/i.test(trimmed)) {
@@ -2810,7 +2870,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
 
   scanCaliberColors(rootDir, errors, checkedDarkSvgs, checkedSvgColors);
   verifiedCount += verifyCaliberDuoFonts(rootDir, errors);
-  verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs, checkedSvgColors);
+  verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs);
 
   const realStaticForSocial = fs.existsSync(staticDir) ? fs.realpathSync(staticDir) : path.join(realRoot, 'static');
   const readConfinedFile = (candidate, rel, baseReal) => {
