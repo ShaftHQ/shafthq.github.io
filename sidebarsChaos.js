@@ -32,6 +32,7 @@ module.exports = {
         'guides/product-owners',
         'guides/scrum-masters-and-leads',
         'guides/addons',
+        'guides/ios-and-macos-fleet-and-zeromac-ci',
         'guides/chaoshub-agui-streaming',
         'guides/live-desktop-runbooks',
         'guides/chaos-control-fleet-mesh-and-shared-remote-ui',
