@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "portal": "https://docs.automatest.org",
+  "marketingPortal": "https://www.automatest.org",
+  "brand": "Automatest",
+  "brandSystem": "Caliber v2.0 (caliber-v1)",
+  "signalsSourceOfTruth": "src/data/project-signals.json",
+  "pinnedSignalFields": [
+    "engineVersion",
+    "chaosSkills",
+    "terminalVersion",
+    "playwrightVersion"
+  ],
+  "crossPortalLinks": [
+    {
+      "label": "Automatest Home",
+      "href": "https://www.automatest.org/"
+    },
+    {
+      "label": "Chaos Engine",
+      "href": "https://www.automatest.org/chaosengine"
+    },
+    {
+      "label": "SHAFT Engine",
+      "href": "https://www.automatest.org/shaft-engine"
+    }
+  ],
+  "forbiddenPatterns": [
+    "Automa-test",
+    "AUTOMA-TEST",
+    "--source \"$ce_stage\"",
+    "\u2014"
+  ],
+  "canonicalInstallers": {
+    "polyglot": "https://docs.automatest.org/install",
+    "sh": "https://docs.automatest.org/install.sh",
+    "ps1": "https://docs.automatest.org/install.ps1",
+    "sourceRepo": "AutomatestHQ/chaos-engine",
+    "status": "zero-drift-trampoline"
+  },
+  "dnsHeaderGate": {
+    "host": "docs.automatest.org",
+    "observedServer": "GitHub.com",
+    "observedContentType": "application/octet-stream",
+    "ownerGated": true,
+    "trackingIssue": "ShaftHQ/shafthq.github.io#1472"
+  }
+}

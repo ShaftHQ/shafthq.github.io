@@ -3,7 +3,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { CALIBER_RETIRED_RE, hasUnsafeSvg, SVG_UNSAFE_RE, verifyBrandManifest } from '../scripts/verify_brand_manifest.mjs';
+import {
+  CALIBER_RETIRED_RE,
+  decodeCssEscapes,
+  extractFontFaceBlocks,
+  hasJetBrainsMonoToken,
+  hasUnsafeSvg,
+  SVG_UNSAFE_RE,
+  verifyBrandManifest,
+} from '../scripts/verify_brand_manifest.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -726,4 +734,160 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('rgb( 0,85,150)')));
   });
+});
+
+test('decodeCssEscapes, extractFontFaceBlocks, and hasJetBrainsMonoToken close #1474 parser edge cases', () => {
+  // #1474 item 2: trailing lone backslash at EOF becomes U+FFFD, escaped newline vanishes
+  assert.equal(decodeCssEscapes('abc\\'), 'abc\uFFFD');
+  assert.equal(decodeCssEscapes('\\'), '\uFFFD');
+  assert.equal(decodeCssEscapes('abc\\\ndef'), 'abcdef');
+  assert.equal(decodeCssEscapes('\\23 005596'), '#005596');
+
+  // #1474 item 1: @font-face scanner does not terminate on '}' inside string literals
+  const ffCss = [
+    '.note { content: "@font-face { src: url(\'./Ignored.woff2\'); }"; }',
+    "@font-face { font-family: 'X}'; src: url('./GhostBrace.woff2') format('woff2'); }",
+    ":root { --caliber-font-mono: 'JetBrains Mono', monospace; }",
+  ].join('\n');
+  const parsed = extractFontFaceBlocks(ffCss);
+  assert.equal(parsed.unclosed, 0);
+  assert.equal(parsed.bodies.length, 1);
+  assert.ok(parsed.bodies[0].includes('./GhostBrace.woff2'));
+  assert.equal(parsed.stripped.includes('GhostBrace'), false);
+  assert.equal(parsed.stripped.includes('./Ignored.woff2'), true);
+
+  // #1474 mono declaration parser: reject quoted string spoofs, EOF/unclosed paren overrides, non-:root spoofs, comments, and empty fallback
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', monospace; }"), true);
+  assert.equal(hasJetBrainsMonoToken('.root { --caliber-font-mono: "JetBrains Mono"; }'), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: \"JetBrains Mono\"; }"), true);
+  assert.equal(hasJetBrainsMonoToken(".spoof { content: \"; --caliber-font-mono: 'JetBrains Mono'\"; }"), false);
+  assert.equal(hasJetBrainsMonoToken(".spoof { content: \"}\"; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; --caliber-font-mono: 'IBM Plex Mono'"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'IBM Plex Mono'; } .dead { --caliber-font-mono: 'JetBrains Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'IBM Plex Mono'; } html { --caliber-font-mono: 'JetBrains Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken("@keyframes x { from { --caliber-font-mono: 'JetBrains Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken("@media (max-width: 0px) { :root { --caliber-font-mono: 'JetBrains Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } @media (min-width: 0px) { :root { --caliber-font-mono: 'IBM Plex Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; x: (; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; /* ' */ --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', ; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', ''; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', 'mono; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } :root[data-theme='dark'] { --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } html:root { --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } :is(:root) { --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; & { --caliber-font-mono: 'IBM Plex Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } @container (min-width: 0px) { :root { --caliber-font-mono: 'IBM Plex Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; background: url(a/* ' */b); --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken("@media all { :root { --caliber-font-mono: 'IBM Plex Mono'; } } :root { --caliber-font-mono: 'JetBrains Mono' !important; }"), true);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono' !important; --caliber-font-mono: 'IBM Plex Mono'; }"), true);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono\"; }"), false);
+  assert.equal(hasJetBrainsMonoToken("--caliber-font-mono: 'JetBrains Mono';"), false);
+  assert.equal(extractFontFaceBlocks("/* ' */ @font-face { src: url('./Ghost.woff2'); }").bodies.length, 1);
+});
+
+test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof rejection', () => {
+  // Items 1 & mono spoof
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const cssPath = path.join(fontDir, 'caliber-duo.css');
+    const baseCss = fs.readFileSync(cssPath, 'utf8');
+    fs.writeFileSync(
+      cssPath,
+      baseCss.replace("'JetBrains Mono'", "'IBM Plex Mono'")
+        + "\n.spoof { content: \"; --caliber-font-mono: 'JetBrains Mono'\"; }\n"
+        + "@font-face { font-family: '}'; src: url('./GhostBrace.woff2') format('woff2'); }\n",
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes("--caliber-font-mono must preserve 'JetBrains Mono'")), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('dangling @font-face url("./GhostBrace.woff2")')), res.errors.join('\n'));
+  });
+
+  // Item 3: XML NCName edge cases (combining mark, middle-dot, ZWNJ, Nl, Po) via sax + no comment false positive
+  withFixture((tmp) => {
+    const lockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    fs.writeFileSync(lockup, fs.readFileSync(lockup, 'utf8').replace('</svg>', '<a\u0301·b:text>bad</a\u0301·b:text></svg>'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('un-outlined <text> element forbidden')), res.errors.join('\n'));
+  });
+  withFixture((tmp) => {
+    const lockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    fs.writeFileSync(lockup, fs.readFileSync(lockup, 'utf8').replace('</svg>', '<a\u200cb:text>bad</a\u200cb:text></svg>'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('un-outlined <text> element forbidden')), res.errors.join('\n'));
+  });
+
+  // Item 4: case-folding parity on pendingUpstream vs manifest font names
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
+    const fmanifest = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
+    fmanifest.pendingUpstream = {
+      corruptWoff2: [{ file: 'caliberdisplay-bold.woff2' }],
+      missingTtfMasters: ['caliberdisplay-bold.ttf'],
+    };
+    fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('pendingUpstream.corruptWoff2 case mismatch')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('pendingUpstream.missingTtfMasters case mismatch')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')), res.errors.join('\n'));
+  });
+
+  // Item 5: scanCaliberColors() reuses checkSvgCaliberColors() on non-manifest Chaos*, uppercase, symlinked, UTF-16, and static/ root SVGs
+  withFixture((tmp) => {
+    const chaosDir = path.join(tmp, 'static', 'img', 'chaos');
+    const diagramsDir = path.join(tmp, 'static', 'img', 'diagrams');
+    fs.mkdirSync(chaosDir, { recursive: true });
+    fs.mkdirSync(diagramsDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(chaosDir, 'non-manifest.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>.x{fill:rgb(/* */0,85,150)}</style><rect fill="\\23 0060a8"/></svg>',
+    );
+    fs.writeFileSync(
+      path.join(chaosDir, 'UPPER.SVG'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>',
+    );
+    const sharedSvg = path.join(diagramsDir, 'shared.svg');
+    fs.writeFileSync(sharedSvg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>');
+    fs.symlinkSync(sharedSvg, path.join(chaosDir, 'alias-shared.svg'));
+    fs.symlinkSync(path.join(tmp, 'static', 'img'), path.join(chaosDir, 'loop'));
+    const utf16Svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>';
+    fs.writeFileSync(
+      path.join(chaosDir, 'utf16.svg'),
+      Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(utf16Svg, 'utf16le')]),
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'static', 'root-encoded.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="\\23 0060a8"/></svg>',
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('non-manifest.svg') && e.includes('rgb( 0,85,150)')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('non-manifest.svg') && e.includes('#0060A8')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('UPPER.SVG') && e.includes('#005596')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('alias-shared.svg') && e.includes('#005596')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('utf16.svg') && e.includes('#005596')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('root-encoded.svg') && e.includes('#0060A8')), res.errors.join('\n'));
+  });
+
+  // Item 6: unreadable subdirectory error path in scanFontDir()
+  if (process.platform !== 'win32' && (typeof process.getuid !== 'function' || process.getuid() !== 0)) {
+    withFixture((tmp) => {
+      const sub = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'locked-sub');
+      fs.mkdirSync(sub);
+      fs.chmodSync(sub, 0o000);
+      try {
+        const res = verifyBrandManifest(tmp);
+        assert.equal(res.ok, false);
+        assert.ok(res.errors.some((e) => e.includes('unreadable directory static/fonts/caliber-duo/locked-sub')), res.errors.join('\n'));
+      } finally {
+        fs.chmodSync(sub, 0o700);
+      }
+    });
+  }
 });

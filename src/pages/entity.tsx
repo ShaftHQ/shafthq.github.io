@@ -15,12 +15,12 @@ export default function EntityPage(): JSX.Element {
   return (
     <Layout
       title="SHAFT Engine entity facts"
-      description="Entity facts for SHAFT Engine — MIT-licensed open-source Java test automation for web, mobile, API, CLI, database, and desktop.">
+      description="Entity facts for SHAFT Engine: MIT-licensed open-source Java test automation for web, mobile, API, CLI, database, and desktop.">
       <Head>
         <meta property="og:image" content="https://docs.automatest.org/img/social/entity-og-1200x630.png" />
       </Head>
       <main className="container margin-vert--lg e" data-testid="entity-main">
-        <Heading as="h1">SHAFT Engine — entity facts</Heading>
+        <Heading as="h1">SHAFT Engine: entity facts</Heading>
         <p>
           <strong>SHAFT Engine</strong> (also <strong>SHAFT</strong>, <strong>SHAFT_ENGINE</strong>, Maven{' '}
           <code>io.github.shafthq:shaft-engine</code>) is an MIT-licensed open-source Java test automation engine for web,
@@ -58,6 +58,13 @@ export default function EntityPage(): JSX.Element {
                 <a href="https://docs.automatest.org/">https://docs.automatest.org/</a>
               </td>
               <td>live canonical</td>
+            </tr>
+            <tr>
+              <td>Product page</td>
+              <td>
+                <a href="https://www.automatest.org/shaft-engine">automatest.org/shaft-engine</a>
+              </td>
+              <td>cross-portal hub</td>
             </tr>
             <tr>
               <td>Source repo</td>

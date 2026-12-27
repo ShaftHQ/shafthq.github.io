@@ -39,8 +39,8 @@ async function createConfigAsync() {
 
   /** @type {import('@docusaurus/types').Config} */
   return {
-    title: 'Automatest — ChaosEngine & SHAFT Engine',
-    tagline: 'Automatest open-source engineering hub for ChaosEngine, SHAFT Engine, ChaosTerminal, and ChaosCut.',
+    title: 'Automatest: Chaos Engine & SHAFT Engine',
+    tagline: 'Automatest open-source engineering hub for Chaos Engine, SHAFT Engine, Chaos Terminal, and Chaos Cut.',
     favicon: 'img/favicon.svg',
     url: SITE_URL,
     baseUrl: '/',
@@ -131,7 +131,7 @@ async function createConfigAsync() {
       },
       {
         tagName: 'meta',
-        attributes: { property: 'og:site_name', content: 'Automatest — ChaosEngine & SHAFT Engine' },
+        attributes: { property: 'og:site_name', content: 'Automatest: Chaos Engine & SHAFT Engine' },
       },
       {
         tagName: 'meta',
@@ -149,7 +149,7 @@ async function createConfigAsync() {
         tagName: 'meta',
         attributes: {
           property: 'og:image:alt',
-          content: 'Automatest — ChaosEngine SDLC agentic harness and SHAFT Engine test automation.',
+          content: 'Automatest: Chaos Engine SDLC agentic harness and SHAFT Engine test automation.',
         },
       },
       {
@@ -494,6 +494,8 @@ async function createConfigAsync() {
                   href: 'https://join.slack.com/t/shaft-engine/shared_invite/zt-oii5i2gg-0ZGnih_Y34NjK7QqDn01Dw',
                 },
                 { label: 'Automatest.org', href: 'https://www.automatest.org/' },
+                { label: 'Chaos Engine Site', href: 'https://www.automatest.org/chaosengine' },
+                { label: 'SHAFT Engine Site', href: 'https://www.automatest.org/shaft-engine' },
                 {
                   label: 'Security policy',
                   href: 'https://github.com/AutomatestHQ/shaft/security/policy',

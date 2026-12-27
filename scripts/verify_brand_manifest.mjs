@@ -158,17 +158,18 @@ function stripNs(name) {
   return idx === -1 ? s : s.slice(idx + 1);
 }
 
-function decodeCssEscapes(text) {
+export function decodeCssEscapes(text) {
   return String(text || '').replace(
-    /\\(?:\r\n|[\n\r\f]|([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/g,
-    (_, hex, ch) => {
+    /\\(?:\r\n|[\n\r\f]|([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f])|$)/g,
+    (match, hex, ch) => {
       if (hex) {
         const code = parseInt(hex, 16);
         return Number.isFinite(code) && code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
           ? String.fromCodePoint(code)
           : '\uFFFD';
       }
-      return ch ?? '';
+      if (ch !== undefined) return ch;
+      return match === '\\' ? '\uFFFD' : '';
     },
   );
 }
@@ -1319,10 +1320,10 @@ const STATIC_GENERATED_ROOT_FILES = new Set([
   'docs_map.md',
 ]);
 const BINARY_STATIC_EXT_RE = /\.(?:png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|mp4|webm|mov|mp3|wav|ogg|pdf|zip|tar|gz|tgz|br|wasm|bin|exe|dmg|apk|so|dylib|dll)$/i;
-const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/;
+const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/i;
 // psm-shaft-* is a documented cross-product ChaosEngine+SHAFT diagram (tests/wave-doc-w2-contracts.test.mjs).
 // static/img/diagrams/chaos-ecosystem-* are likewise cross-product Automatest+SHAFT+Chaos diagrams and sit outside CHAOS_ONLY_SVG_RE intentionally.
-const CHAOS_ONLY_SVG_RE = /^static\/img\/(?:chaos\/(?!psm-shaft-)|brand\/chaos|animations\/chaos|walkthroughs\/chaos).*\.svg$/;
+const CHAOS_ONLY_SVG_RE = /^static\/img\/(?:chaos\/(?!psm-shaft-)|brand\/chaos|animations\/chaos|walkthroughs\/chaos).*\.svg$/i;
 const SVG_XSS_RE = new RegExp(
   `${SVG_DANGEROUS_CONSTRUCT_SOURCE}` +
   '|(?<![a-z0-9_-])(?:href|xlink:href|src)\\s*=\\s*["\']?\\s*(?:https?:|\\/\\/)' +
@@ -1353,7 +1354,115 @@ const PINNED_SOCIAL_CARDS = [
   ['static/img/social-card.png', 'a15b84cbfa9987282da116ce02a89fa61d6e3e7da15c75df83829f96be9c58af'],
 ];
 
-function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
+function readSvgText(realFile, rel, errors) {
+  const raw = fs.readFileSync(realFile);
+  if (raw.includes(0)) {
+    if (raw.length >= 2 && raw[0] === 0xff && raw[1] === 0xfe) {
+      return raw.subarray(2).toString('utf16le');
+    }
+    if (raw.length >= 2 && raw[0] === 0xfe && raw[1] === 0xff) {
+      const body = raw.subarray(2);
+      const swapped = Buffer.from(body.subarray(0, body.length - (body.length % 2)));
+      swapped.swap16();
+      return swapped.toString('utf16le');
+    }
+    errors.push(`Invalid NUL byte in SVG ${rel}`);
+    return null;
+  }
+  return raw.toString('utf8');
+}
+
+function hasSvgTextElement(text) {
+  let found = false;
+  const parser = sax.parser(true, { lowercase: false });
+  parser.onerror = () => {
+    parser.resume();
+  };
+  parser.onopentag = (node) => {
+    if (stripNs(node.name).toLowerCase() === 'text') found = true;
+  };
+  parser.write(String(text || '')).close();
+  return found;
+}
+
+function extractCssUrlArgs(body) {
+  const s = String(body || '');
+  const urls = [];
+  let i = 0;
+  let quote = null;
+  while (i < s.length) {
+    const ch = s[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 3 : 2;
+        continue;
+      } else if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (
+      (ch === 'u' || ch === 'U')
+      && s.slice(i, i + 4).toLowerCase() === 'url('
+      && (i === 0 || !/[A-Za-z0-9_-]/.test(s[i - 1]))
+    ) {
+      let j = i + 4;
+      while (j < s.length && /\s/.test(s[j])) j += 1;
+      if (s[j] === '"' || s[j] === "'") {
+        const uq = s[j];
+        const qStart = j;
+        j += 1;
+        while (j < s.length) {
+          const uc = s[j];
+          if (uc === '\n' || uc === '\r' || uc === '\f') break;
+          if (uc === '\\') {
+            j += s[j + 1] === '\r' && s[j + 2] === '\n' ? 3 : 2;
+            continue;
+          }
+          if (uc === uq) {
+            j += 1;
+            break;
+          }
+          j += 1;
+        }
+        while (j < s.length && s[j] !== ')') j += 1;
+        urls.push(s.slice(qStart, j));
+      } else {
+        const uStart = i + 4;
+        while (j < s.length) {
+          const uc = s[j];
+          if (uc === '\\' && j + 1 < s.length) {
+            j += s[j + 1] === '\r' && s[j + 2] === '\n' ? 3 : 2;
+            continue;
+          }
+          if (uc === '/' && s[j + 1] === '*') {
+            const end = s.indexOf('*/', j + 2);
+            if (end === -1) {
+              j = s.length;
+              break;
+            }
+            j = end + 2;
+            continue;
+          }
+          if (uc === ')') break;
+          j += 1;
+        }
+        urls.push(s.slice(uStart, j));
+      }
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return urls;
+}
+
+function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set(), checkedSvgColors = new Set()) {
   const dirs = [
     path.join(rootDir, 'src', 'css'),
     path.join(rootDir, 'src', 'components'),
@@ -1362,30 +1471,56 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
     path.join(rootDir, 'static', 'img'),
   ];
   const realRoot = fs.realpathSync(rootDir);
-  for (const file of dirs.flatMap((dir) => walkFiles(dir, [], rootDir, errors))) {
-    const rel = path.relative(realRoot, file).split(path.sep).join('/');
-    const parts = rel.split('/');
-    if (parts[0] === 'static' && parts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(parts[2])) continue;
-    if (!/\.(?:css|js|jsx|ts|tsx|svg)$/i.test(file)) continue;
-    const content = fs.readFileSync(file, 'utf8');
-    const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
-    if (hits.length > 0) {
-      errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
+  const logicalPairs = [];
+  for (const dir of dirs) walkFiles(dir, [], rootDir, errors, new Set(), logicalPairs);
+  for (const { real: file, logical } of logicalPairs) {
+    const logicalRel = path.relative(realRoot, logical).split(path.sep).join('/');
+    const realRel = path.relative(realRoot, file).split(path.sep).join('/');
+    const lParts = logicalRel.split('/');
+    const rParts = realRel.split('/');
+    if (
+      (lParts[0] === 'static' && lParts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(lParts[2]))
+      && (rParts[0] === 'static' && rParts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(rParts[2]))
+    ) {
+      continue;
     }
-    if (/\.svg$/i.test(file) && hasUnsafeSvg(content)) {
-      errors.push(`Unsafe SVG construct in ${rel}`);
+    const relExt = path.extname(logical).toLowerCase();
+    const realExt = path.extname(file).toLowerCase();
+    const isSymlink = logical !== file;
+    if (isSymlink && relExt !== realExt && (relExt === '.svg' || realExt === '.svg')) {
+      errors.push(`Extension mismatch for symlink ${logicalRel} -> ${realRel}`);
     }
-    if (/\.svg$/i.test(file)) {
-      const realFile = fs.realpathSync(file);
-      if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, content, errors)) {
-        checkedDarkSvgs.add(realFile);
+    const isSvg = relExt === '.svg' || realExt === '.svg';
+    if (!isSvg && !/\.(?:css|js|jsx|ts|tsx)$/i.test(file)) continue;
+    if (isSvg) {
+      const content = readSvgText(file, logicalRel, errors);
+      if (content === null) continue;
+      const isChaos = CHAOS_ONLY_SVG_RE.test(logicalRel) || CHAOS_ONLY_SVG_RE.test(realRel);
+      const isShaft = SHAFT_ONLY_SVG_RE.test(logicalRel) || SHAFT_ONLY_SVG_RE.test(realRel);
+      const bucketKey = isChaos ? 'c' : isShaft ? 's' : 'n';
+      const colorKey = `${file}|${bucketKey}`;
+      if (!checkedSvgColors.has(colorKey)) {
+        const partitionRules = isChaos
+          ? LOCKUP_FORBIDDEN_RGB.chaos
+          : isShaft
+            ? LOCKUP_FORBIDDEN_RGB.shaft
+            : [];
+        const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
+        checkSvgCaliberColors(content, partitionRules, 'Caliber scan', logicalRel, bucket, errors);
+        checkedSvgColors.add(colorKey);
       }
-    }
-    if (CHAOS_ONLY_SVG_RE.test(rel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
-      errors.push(`Caliber v2.0 product-partition violation: #005596 in Chaos* SVG ${rel}`);
-    }
-    if (SHAFT_ONLY_SVG_RE.test(rel) && /#(?:C4162A|526378)(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
-      errors.push(`Caliber v2.0 product-partition violation: Chaos* token in SHAFT SVG ${rel}`);
+      if (hasUnsafeSvg(content)) {
+        errors.push(`Unsafe SVG construct in ${logicalRel}`);
+      }
+      if (!checkedDarkSvgs.has(file) && checkDarkSvgNoNavySlab(logicalRel, content, errors)) {
+        checkedDarkSvgs.add(file);
+      }
+    } else {
+      const content = fs.readFileSync(file, 'utf8');
+      const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+      if (hits.length > 0) {
+        errors.push(`Caliber v2.0 banned legacy hex(es) in ${realRel}: ${hits.join(', ')}`);
+      }
     }
   }
   for (const rel of ['src/data/properties-catalog.json']) {
@@ -1479,33 +1614,35 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
           continue;
         }
         if (BINARY_STATIC_EXT_RE.test(entry.name) && BINARY_STATIC_EXT_RE.test(realFile)) continue;
-        const raw = fs.readFileSync(realFile);
         const isSvg = /\.svg$/i.test(entry.name) || /\.svg$/i.test(realFile);
         let content;
-        if (raw.includes(0)) {
-          if (!isSvg) continue;
-          if (raw.length >= 2 && raw[0] === 0xff && raw[1] === 0xfe) {
-            content = raw.subarray(2).toString('utf16le');
-          } else if (raw.length >= 2 && raw[0] === 0xfe && raw[1] === 0xff) {
-            const body = raw.subarray(2);
-            const swapped = Buffer.from(body.subarray(0, body.length - (body.length % 2)));
-            swapped.swap16();
-            content = swapped.toString('utf16le');
-          } else {
-            errors.push(`Invalid NUL byte in SVG ${rel}`);
-            continue;
-          }
+        if (isSvg) {
+          content = readSvgText(realFile, rel, errors);
+          if (content === null) continue;
         } else {
+          const raw = fs.readFileSync(realFile);
+          if (raw.includes(0)) continue;
           content = raw.toString('utf8');
         }
         if (SIMPLE_ICONS_CDN_RE.test(content)) {
           errors.push(`External Simple Icons URL found in ${rel}`);
         }
-        const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
-        if (hits.length > 0) {
-          errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
-        }
         if (isSvg) {
+          const realRel = path.relative(realRoot, realFile).split(path.sep).join('/');
+          const isChaos = CHAOS_ONLY_SVG_RE.test(rel) || CHAOS_ONLY_SVG_RE.test(realRel);
+          const isShaft = SHAFT_ONLY_SVG_RE.test(rel) || SHAFT_ONLY_SVG_RE.test(realRel);
+          const bucketKey = isChaos ? 'c' : isShaft ? 's' : 'n';
+          const colorKey = `${realFile}|${bucketKey}`;
+          if (!checkedSvgColors.has(colorKey)) {
+            const partitionRules = isChaos
+              ? LOCKUP_FORBIDDEN_RGB.chaos
+              : isShaft
+                ? LOCKUP_FORBIDDEN_RGB.shaft
+                : [];
+            const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
+            checkSvgCaliberColors(content, partitionRules, 'Caliber scan', rel, bucket, errors);
+            checkedSvgColors.add(colorKey);
+          }
           if (hasUnsafeSvg(content)) {
             errors.push(`Unsafe SVG construct in ${rel}`);
           }
@@ -1514,13 +1651,18 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
               checkedDarkSvgs.add(realFile);
             }
           }
+        } else {
+          const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+          if (hits.length > 0) {
+            errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
+          }
         }
       }
     }
   }
 }
 
-function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set()) {
+function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set(), logicalPairs = null, logicalDir = dir, activeStack = new Set()) {
   if (!fs.existsSync(dir)) return out;
   const realRoot = fs.realpathSync(rootDir);
   let realDir;
@@ -1530,37 +1672,62 @@ function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Se
     if (errors) errors.push(`Unresolvable directory ${path.relative(rootDir, dir)}: ${err.message}`);
     return out;
   }
-  if (visited.has(realDir)) return out;
   if (realDir !== realRoot && !realDir.startsWith(realRoot + path.sep)) {
     if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, dir)}`);
     return out;
   }
-  visited.add(realDir);
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isSymbolicLink()) {
-      let target;
-      let stat;
-      try {
-        target = fs.realpathSync(full);
-        if (!target.startsWith(realRoot + path.sep)) {
-          if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, full)}`);
+  if (activeStack.has(realDir)) return out;
+  let dirKey = realDir;
+  if (logicalPairs) {
+    const lRel = `${path.relative(realRoot, logicalDir).split(path.sep).join('/')}/`;
+    const bucket = /^static\/img\/chaos\//i.test(lRel)
+      ? 'c'
+      : /^static\/img\/shaft\//i.test(lRel)
+        ? 's'
+        : /^static\/img\/(?:brand|animations|walkthroughs)\//i.test(lRel)
+          ? 'b'
+          : /^static\/img\/(?:community|supporters|mcp-clients)\//i.test(lRel)
+            ? '3p'
+            : 'n';
+    dirKey = `${bucket}|${realDir}`;
+  }
+  if (visited.has(dirKey)) return out;
+  visited.add(dirKey);
+  activeStack.add(realDir);
+  try {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const logicalFull = path.join(logicalDir, entry.name);
+      if (entry.isSymbolicLink()) {
+        let target;
+        let stat;
+        try {
+          target = fs.realpathSync(full);
+          if (!target.startsWith(realRoot + path.sep)) {
+            if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, logicalFull)}`);
+            continue;
+          }
+          stat = fs.statSync(target);
+        } catch (err) {
+          if (errors) errors.push(`Broken symlink ${path.relative(rootDir, logicalFull)}: ${err.message}`);
           continue;
         }
-        stat = fs.statSync(target);
-      } catch (err) {
-        if (errors) errors.push(`Broken symlink ${path.relative(rootDir, full)}: ${err.message}`);
+        if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited, logicalPairs, logicalFull, activeStack);
+        else if (stat.isFile()) {
+          out.push(target);
+          if (logicalPairs) logicalPairs.push({ real: target, logical: logicalFull });
+        }
         continue;
       }
-      if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited);
-      else if (stat.isFile()) out.push(target);
-      continue;
+      if (entry.isDirectory()) {
+        walkFiles(full, out, rootDir, errors, visited, logicalPairs, logicalFull, activeStack);
+      } else if (entry.isFile()) {
+        out.push(full);
+        if (logicalPairs) logicalPairs.push({ real: full, logical: logicalFull });
+      }
     }
-    if (entry.isDirectory()) {
-      walkFiles(full, out, rootDir, errors, visited);
-    } else if (entry.isFile()) {
-      out.push(full);
-    }
+  } finally {
+    activeStack.delete(realDir);
   }
   return out;
 }
@@ -1833,6 +2000,215 @@ function checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors)
   }
 }
 
+export function extractFontFaceBlocks(cssText) {
+  const s = stripCssComments(String(cssText || ''), { preserveStrings: true });
+  const bodies = [];
+  const ranges = [];
+  let unclosed = 0;
+  let i = 0;
+  let quote = null;
+  while (i < s.length) {
+    const ch = s[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 3 : 2;
+        continue;
+      } else if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (ch === '@' && s.slice(i, i + 10).toLowerCase() === '@font-face' && /[\s{]/.test(s[i + 10] || '')) {
+      let j = i + 10;
+      while (j < s.length && /\s/.test(s[j])) j += 1;
+      if (s[j] === '{') {
+        const bodyStart = j + 1;
+        let depth = 1;
+        let k = bodyStart;
+        let bQuote = null;
+        while (k < s.length && depth > 0) {
+          const bc = s[k];
+          if (bQuote) {
+            if (bc === '\n' || bc === '\r' || bc === '\f') bQuote = null;
+            else if (bc === '\\') {
+              k += s[k + 1] === '\r' && s[k + 2] === '\n' ? 3 : 2;
+              continue;
+            } else if (bc === bQuote) bQuote = null;
+            k += 1;
+            continue;
+          }
+          if (bc === '"' || bc === "'") bQuote = bc;
+          else if (bc === '{') depth += 1;
+          else if (bc === '}') depth -= 1;
+          k += 1;
+        }
+        const closed = depth === 0;
+        if (!closed) unclosed += 1;
+        bodies.push(s.slice(bodyStart, closed ? k - 1 : k));
+        ranges.push([i, k]);
+        i = k;
+        continue;
+      }
+    }
+    i += 1;
+  }
+  let stripped = '';
+  let cursor = 0;
+  for (const [start, end] of ranges) {
+    stripped += s.slice(cursor, start);
+    cursor = end;
+  }
+  stripped += s.slice(cursor);
+  return { bodies, stripped, unclosed };
+}
+
+function isValidJetBrainsMonoValue(val) {
+  const parts = [];
+  let start = 0;
+  let quote = null;
+  let parenDepth = 0;
+  for (let i = 0; i < val.length; i += 1) {
+    const ch = val[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') return false;
+      if (ch === '\\') {
+        i += val[i + 1] === '\r' && val[i + 2] === '\n' ? 2 : 1;
+      } else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') parenDepth += 1;
+    else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+    else if (ch === ',' && parenDepth === 0) {
+      parts.push(val.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  if (quote !== null) return false;
+  parts.push(val.slice(start).trim());
+  if (!/^(?:'JetBrains Mono'|"JetBrains Mono")$/.test(parts[0] || '')) return false;
+  return parts.slice(1).every((p) => /^(?:'[^']+'|"[^"]+"|[A-Za-z0-9_-]+(?:\s+[A-Za-z0-9_-]+)*)$/.test(p));
+}
+
+export function hasJetBrainsMonoToken(cssText) {
+  const s = stripCssComments(String(cssText || ''), { preserveStrings: true });
+  const frames = [];
+  let quote = null;
+  let inUnquotedUrl = false;
+  let parenDepth = 0;
+  let segStart = 0;
+  let winning = null;
+  const otherDecls = [];
+  const checkDecl = (raw) => {
+    const top = frames[frames.length - 1];
+    if (!top) return;
+    let dq = null;
+    let pd = 0;
+    let colon = -1;
+    for (let idx = 0; idx < raw.length; idx += 1) {
+      const c = raw[idx];
+      if (dq) {
+        if (c === '\n' || c === '\r' || c === '\f') dq = null;
+        else if (c === '\\') {
+          idx += raw[idx + 1] === '\r' && raw[idx + 2] === '\n' ? 2 : 1;
+        } else if (c === dq) dq = null;
+        continue;
+      }
+      if (c === '"' || c === "'") dq = c;
+      else if (c === '(') pd += 1;
+      else if (c === ')' && pd > 0) pd -= 1;
+      else if (c === ':' && pd === 0) {
+        colon = idx;
+        break;
+      }
+    }
+    if (colon === -1) return;
+    const prop = raw.slice(0, colon).trim();
+    if (prop !== '--caliber-font-mono') return;
+    let val = raw.slice(colon + 1).trim();
+    const important = /\s*!\s*important\s*$/i.test(val);
+    val = val.replace(/\s*!\s*important\s*$/i, '').trim();
+    if (top.isExactTopLevelRoot) {
+      if (!winning || important || !winning.important) {
+        winning = { value: val, important };
+      }
+    } else {
+      otherDecls.push({ value: val, important });
+    }
+  };
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (inUnquotedUrl) {
+      if (ch === '\\' && i + 1 < s.length) {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 2 : 1;
+      } else if (ch === '/' && s[i + 1] === '*') {
+        const end = s.indexOf('*/', i + 2);
+        if (end === -1) break;
+        i = end + 1;
+      } else if (ch === ')') {
+        inUnquotedUrl = false;
+        if (parenDepth > 0) parenDepth -= 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 2 : 1;
+      } else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (
+      ch === '('
+      && i >= 3
+      && s.slice(i - 3, i).toLowerCase() === 'url'
+      && (i === 3 || !/[A-Za-z0-9_-]/.test(s[i - 4]))
+    ) {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j])) j += 1;
+      inUnquotedUrl = s[j] !== '"' && s[j] !== "'";
+      parenDepth += 1;
+    } else if (ch === '(') parenDepth += 1;
+    else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+    else if (ch === '{') {
+      const sel = s.slice(segStart, i).trim();
+      const parent = frames[frames.length - 1];
+      const isExactTopLevelRoot = !parent
+        && !sel.startsWith('@')
+        && splitBalancedTopLevel(sel, ',').some((p) => p.trim().toLowerCase() === ':root');
+      frames.push({ isExactTopLevelRoot });
+      parenDepth = 0;
+      segStart = i + 1;
+    } else if (ch === '}') {
+      checkDecl(s.slice(segStart, i));
+      frames.pop();
+      parenDepth = 0;
+      segStart = i + 1;
+    } else if (ch === ';') {
+      checkDecl(s.slice(segStart, i));
+      parenDepth = 0;
+      segStart = i + 1;
+    }
+  }
+  if (quote !== null) return false;
+  if (frames.length > 0 && segStart < s.length) {
+    checkDecl(s.slice(segStart));
+  }
+  if (!winning || !isValidJetBrainsMonoValue(winning.value)) return false;
+  for (const decl of otherDecls) {
+    if (!isValidJetBrainsMonoValue(decl.value) && (decl.important || !winning.important)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function verifyCaliberDuoFonts(rootDir, errors) {
   const staticDir = path.join(rootDir, 'static');
   const fontDir = path.join(staticDir, 'fonts', 'caliber-duo');
@@ -1927,12 +2303,20 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   const manifestFontNames = new Set(
     fonts.map((f) => f?.woff2?.file).filter((name) => typeof name === 'string'),
   );
+  const manifestFontNamesLower = new Map(
+    [...manifestFontNames].map((name) => [name.toLowerCase(), name]),
+  );
   const manifestTtfNames = new Set(
     fonts.map((f) => f?.ttf?.file).filter((name) => typeof name === 'string'),
   );
+  const manifestTtfNamesLower = new Map(
+    [...manifestTtfNames].map((name) => [name.toLowerCase(), name]),
+  );
   const pendingPresent = Object.prototype.hasOwnProperty.call(fontManifest || {}, 'pendingUpstream');
   const pendingCorrupt = new Set();
+  const pendingCorruptLower = new Set();
   const pendingMissingTtf = new Set();
+  const pendingMissingTtfLower = new Set();
   if (pendingPresent) {
     const pObj = fontManifest.pendingUpstream;
     if (!pObj || typeof pObj !== 'object' || Array.isArray(pObj)) {
@@ -1955,6 +2339,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
               errors.push(`caliber-duo.manifest: invalid pendingUpstream.corruptWoff2 entry ${JSON.stringify(item)}`);
             } else {
               pendingCorrupt.add(item.file);
+              pendingCorruptLower.add(item.file.toLowerCase());
             }
           }
         }
@@ -1968,6 +2353,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
               errors.push(`caliber-duo.manifest: invalid pendingUpstream.missingTtfMasters entry ${JSON.stringify(item)}`);
             } else {
               pendingMissingTtf.add(item);
+              pendingMissingTtfLower.add(item.toLowerCase());
             }
           }
         }
@@ -1978,16 +2364,22 @@ function verifyCaliberDuoFonts(rootDir, errors) {
     }
   }
   for (const name of pendingCorrupt) {
-    if (!manifestFontNames.has(name)) {
+    const lower = name.toLowerCase();
+    if (!manifestFontNamesLower.has(lower)) {
       errors.push(`caliber-duo.manifest: pendingUpstream.corruptWoff2 references unknown font "${name}"`);
+    } else if (!manifestFontNames.has(name)) {
+      errors.push(`caliber-duo.manifest: pendingUpstream.corruptWoff2 case mismatch for "${name}" (manifest has "${manifestFontNamesLower.get(lower)}")`);
     }
   }
   for (const name of pendingMissingTtf) {
-    if (!manifestTtfNames.has(name)) {
+    const lower = name.toLowerCase();
+    if (!manifestTtfNamesLower.has(lower)) {
       errors.push(`caliber-duo.manifest: pendingUpstream.missingTtfMasters references unknown ttf "${name}"`);
+    } else if (!manifestTtfNames.has(name)) {
+      errors.push(`caliber-duo.manifest: pendingUpstream.missingTtfMasters case mismatch for "${name}" (manifest has "${manifestTtfNamesLower.get(lower)}")`);
     }
   }
-  const activeFonts = fonts.filter((f) => !pendingCorrupt.has(f?.woff2?.file));
+  const activeFonts = fonts.filter((f) => typeof f?.woff2?.file === 'string' && !pendingCorruptLower.has(f.woff2.file.toLowerCase()));
   if (activeFonts.length === 0) {
     errors.push('caliber-duo.manifest: pendingUpstream.corruptWoff2 cannot omit all fonts');
   }
@@ -2008,13 +2400,16 @@ function verifyCaliberDuoFonts(rootDir, errors) {
         errors.push(`caliber-duo.css: missing required token ${token}`);
       }
     }
-    const cssNoFf = cssStripped.replace(/@font-face\s*\{[^}]*\}/gi, '');
-    if (!/(?:^|[;{])\s*--caliber-font-mono\s*:\s*['"]JetBrains Mono['"]/m.test(cssNoFf)) {
+    const { bodies: ffBodies, stripped: cssNoFf, unclosed: ffUnclosed } = extractFontFaceBlocks(cssStripped);
+    if (ffUnclosed > 0) {
+      errors.push(`caliber-duo.css: unclosed @font-face block (${ffUnclosed})`);
+    }
+    if (!hasJetBrainsMonoToken(cssNoFf)) {
       errors.push("caliber-duo.css: --caliber-font-mono must preserve 'JetBrains Mono'");
     }
-    for (const block of cssStripped.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
-      for (const u of block[1].matchAll(/\burl\(([^)]*)\)/gi)) {
-        const inner = u[1].trim();
+    for (const body of ffBodies) {
+      for (const rawArg of extractCssUrlArgs(body)) {
+        const inner = rawArg.trim();
         const quoted = inner.match(/^(?:"([^"]*)"|'([^']*)')$/);
         const rawUrl = quoted ? (quoted[1] ?? quoted[2] ?? '') : inner;
         if (/[?#]/.test(rawUrl) || !/^\.\/[A-Za-z0-9._-]+\.woff2$/.test(rawUrl)) {
@@ -2026,7 +2421,9 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   }
   const fontFaceUrlSet = new Set(fontFaceUrls);
   const expectedActiveFiles = new Set();
+  const expectedActiveFilesLower = new Set();
   const expectedTtfFiles = new Set();
+  const expectedTtfFilesLower = new Set();
   const seenFontFiles = new Set();
   const seenTtfFiles = new Set();
 
@@ -2038,12 +2435,13 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       errors.push(`${label}: invalid woff2.file "${file}"`);
       continue;
     }
-    if (seenFontFiles.has(file.toLowerCase())) {
+    const fileLower = file.toLowerCase();
+    if (seenFontFiles.has(fileLower)) {
       errors.push(`${label}: duplicate woff2.file entry "${file}" in caliber-duo-font-manifest.json`);
       continue;
     }
-    seenFontFiles.add(file.toLowerCase());
-    if (pendingCorrupt.has(file)) {
+    seenFontFiles.add(fileLower);
+    if (pendingCorruptLower.has(fileLower)) {
       let pendingExists = false;
       try {
         fs.lstatSync(path.join(fontDir, file));
@@ -2056,11 +2454,15 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       if (pendingExists) {
         errors.push(`${label}: corrupt pendingUpstream WOFF2 must be omitted until clean upload (${file})`);
       }
-      if (fontFaceUrls.some((u) => u === `./${file}` || u.endsWith(`/${file}`) || u === file || u.includes(file))) {
+      if (fontFaceUrls.some((u) => {
+        const ul = u.toLowerCase();
+        return ul === `./${fileLower}` || ul.endsWith(`/${fileLower}`) || ul === fileLower || ul.includes(fileLower);
+      })) {
         errors.push(`${label}: caliber-duo.css must omit @font-face for corrupt pendingUpstream font ${file}`);
       }
     } else {
       expectedActiveFiles.add(file);
+      expectedActiveFilesLower.add(fileLower);
       const raw = readFontFile(file, label);
       if (raw) {
         if (raw.length < 48 || !raw.subarray(0, 4).equals(WOFF2_SIG)) {
@@ -2095,9 +2497,11 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       } else if (seenTtfFiles.has(tfile.toLowerCase())) {
         errors.push(`${tlabel}: duplicate ttf.file entry "${tfile}" in caliber-duo-font-manifest.json`);
       } else {
-        seenTtfFiles.add(tfile.toLowerCase());
-        if (!pendingMissingTtf.has(tfile)) {
+        const tfileLower = tfile.toLowerCase();
+        seenTtfFiles.add(tfileLower);
+        if (!pendingMissingTtfLower.has(tfileLower)) {
           expectedTtfFiles.add(tfile);
+          expectedTtfFilesLower.add(tfileLower);
           const traw = readFontFile(tfile, tlabel);
           if (traw) {
             if (traw.length < 12 || traw.readUInt32BE(0) !== 0x00010000) {
@@ -2127,8 +2531,10 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   for (const rawUrl of fontFaceUrlSet) {
     if (/^\.\/[A-Za-z0-9._-]+\.woff2$/.test(rawUrl)) {
       const base = rawUrl.slice(2);
-      if (!pendingCorrupt.has(base) && !expectedActiveFiles.has(base)) {
-        errors.push(`caliber-duo.css: dangling @font-face url("${rawUrl}") not backed by an active font in static/fonts/caliber-duo/`);
+      const baseLower = base.toLowerCase();
+      if (!pendingCorruptLower.has(baseLower) && !expectedActiveFiles.has(base)) {
+        const canonical = expectedActiveFilesLower.has(baseLower) ? ' (case mismatch)' : '';
+        errors.push(`caliber-duo.css: dangling @font-face url("${rawUrl}")${canonical} not backed by an active font in static/fonts/caliber-duo/`);
       }
     }
   }
@@ -2145,6 +2551,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       const relPosix = path.relative(realFontDir, full).split(path.sep).join('/');
+      const nameLower = entry.name.toLowerCase();
       if (entry.isSymbolicLink()) {
         try {
           const target = fs.realpathSync(full);
@@ -2169,9 +2576,11 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       if (entry.isDirectory()) {
         scanFontDir(full);
       } else if (/\.woff2$/i.test(entry.name) && (relPosix.includes('/') || !expectedActiveFiles.has(entry.name))) {
-        errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}`);
+        const suffix = expectedActiveFilesLower.has(nameLower) && !expectedActiveFiles.has(entry.name) ? ' (case mismatch)' : '';
+        errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}${suffix}`);
       } else if (/\.ttf$/i.test(entry.name) && (relPosix.includes('/') || !expectedTtfFiles.has(entry.name))) {
-        errors.push(`caliber-duo.ttf: unregistered extra TTF file static/fonts/caliber-duo/${relPosix}`);
+        const suffix = expectedTtfFilesLower.has(nameLower) && !expectedTtfFiles.has(entry.name) ? ' (case mismatch)' : '';
+        errors.push(`caliber-duo.ttf: unregistered extra TTF file static/fonts/caliber-duo/${relPosix}${suffix}`);
       }
     }
   };
@@ -2218,7 +2627,8 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
         errors.push(`${label}: expected regular file ${rel}`);
         continue;
       }
-      const text = fs.readFileSync(realFile, 'utf8');
+      const text = readSvgText(realFile, rel, errors);
+      if (text === null) continue;
       const trimmed = text
         .replace(/^(?:\s*(?:<\?xml[^>]*\?>|<!--[\s\S]*?-->))*/i, '')
         .replace(/(?:\s*<!--[\s\S]*?-->)*\s*$/i, '')
@@ -2249,7 +2659,7 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
       if (!alMatch || alMatch[1] !== spec.label) {
         errors.push(`${label}: aria-label mismatch in ${rel} (expected "${spec.label}", got "${alMatch?.[1] || ''}")`);
       }
-      if (/<(?:[\p{L}_][\p{L}\p{N}_.-]*:)?text\b/iu.test(text)) {
+      if (hasSvgTextElement(text)) {
         errors.push(`${label}: un-outlined <text> element forbidden in ${rel}`);
       }
       if (hasUnsafeSvg(text)) {
@@ -2307,6 +2717,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
   }
 
   const checkedDarkSvgs = new Set();
+  const checkedSvgColors = new Set();
   if (manifest?.files !== undefined) {
     if (!manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files)) {
       errors.push('manifest.files must be an object');
@@ -2364,7 +2775,11 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
           errors.push(`${label}: extension mismatch for ${rel} -> ${path.relative(realRoot, realFile)}`);
         }
         if (relExt === '.svg' || realExt === '.svg') {
-          const text = raw.toString('utf8');
+          const text = readSvgText(realFile, rel, errors);
+          if (text === null) {
+            verifiedCount += 1;
+            continue;
+          }
           const trimmed = text.replace(/^\s*<\?xml[^>]*\?>\s*/i, '').trim();
           const rootMatch = trimmed.match(/^<svg\b([^>]*)>/i);
           if (!rootMatch || !/<\/svg>\s*$/i.test(trimmed)) {
@@ -2383,13 +2798,16 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
             errors.push(`${label}: unsafe SVG construct inside ${rel}`);
           }
           const normRel = rel.split(/[\\/]/).join('/');
-          const partitionRules = CHAOS_ONLY_SVG_RE.test(normRel)
+          const isChaos = CHAOS_ONLY_SVG_RE.test(normRel);
+          const isShaft = SHAFT_ONLY_SVG_RE.test(normRel);
+          const partitionRules = isChaos
             ? LOCKUP_FORBIDDEN_RGB.chaos
-            : SHAFT_ONLY_SVG_RE.test(normRel)
+            : isShaft
               ? LOCKUP_FORBIDDEN_RGB.shaft
               : [];
-          const bucket = CHAOS_ONLY_SVG_RE.test(normRel) ? 'Chaos* SVG' : 'SHAFT SVG';
+          const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
           checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors);
+          checkedSvgColors.add(`${realFile}|${isChaos ? 'c' : isShaft ? 's' : 'n'}`);
           if (!checkedDarkSvgs.has(realFile)) {
             if (checkDarkSvgNoNavySlab(normRel, text, errors)) {
               checkedDarkSvgs.add(realFile);
@@ -2450,7 +2868,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     }
   }
 
-  scanCaliberColors(rootDir, errors, checkedDarkSvgs);
+  scanCaliberColors(rootDir, errors, checkedDarkSvgs, checkedSvgColors);
   verifiedCount += verifyCaliberDuoFonts(rootDir, errors);
   verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs);
 

@@ -17,17 +17,17 @@ const LEAD_AR =
 
 export default function ChaosEngineEntityPage(): JSX.Element {
   return (
-    <Layout title="ChaosEngine — entity facts" description={LEAD}>
+    <Layout title="ChaosEngine: entity facts" description={LEAD}>
       <Head>
         <meta property="og:image" content="https://docs.automatest.org/img/social/chaos-og-1200x630.png" />
         <script type="application/ld+json">{JSON.stringify(chaosEngineJsonLd)}</script>
       </Head>
       <main className="container margin-vert--lg e" style={{maxWidth: 820}}>
-        <h1>ChaosEngine — entity facts</h1>
+        <h1>ChaosEngine: entity facts</h1>
         <p><strong>{LEAD}</strong></p>
         <p dir="rtl" lang="ar"><strong>{LEAD_AR}</strong></p>
         <p>
-          Not chaos-engineering / fault-injection tooling — the canonical repository lives at{' '}
+          Not chaos-engineering / fault-injection tooling: the canonical repository lives at{' '}
           <a href="https://github.com/AutomatestHQ/chaos-engine">AutomatestHQ/chaos-engine</a>.
         </p>
         <table>

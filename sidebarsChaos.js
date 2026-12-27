@@ -139,5 +139,6 @@ module.exports = {
     'agents/agent-ready-design-system-and-spec-governance',
     'agents/cross-device-continuity-and-studio-ingest',
     'agents/stateless-review-poc-security-and-reach',
+    'agents/kid-safe-game-synthesis-and-shaft-oracles',
   ],
 };
