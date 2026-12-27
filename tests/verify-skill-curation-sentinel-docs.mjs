@@ -90,17 +90,23 @@ test('MDX includes valid JSON, existing Related links, accurate contracts, sideb
   const sidebar = fs.readFileSync(SIDEBAR_PATH, 'utf8');
   assert.ok(sidebar.includes("'agents/skill-curation-sentinel-and-conversational-capsules'"));
 
-  const walkDocs = (dir) =>
+  const walkTargets = (dir, exts) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);
-      return entry.isDirectory() ? walkDocs(full) : /\.(md|mdx)$/.test(entry.name) ? [full] : [];
+      return entry.isDirectory() ? walkTargets(full, exts) : exts.test(entry.name) ? [full] : [];
     });
-  for (const file of walkDocs(path.join(ROOT, 'docs-chaos'))) {
+  const staleFiles = [
+    ...walkTargets(path.join(ROOT, 'docs-chaos'), /\.(md|mdx)$/),
+    ...walkTargets(path.join(ROOT, 'static/img/chaos'), /\.svg$/),
+    ...walkTargets(path.join(ROOT, 'src/data'), /\.(json|ts|js)$/),
+    ...walkTargets(path.join(ROOT, 'shared'), /\.(mjs|js)$/),
+  ];
+  for (const file of staleFiles) {
     const text = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(
       text,
-      /`?28`?[ -](?:core|skill)|35 total portable|learn-from-external-harnesses/,
-      `Stale 28-skill reference in ${path.relative(ROOT, file)}`,
+      /`?28`?[ -](?:core|skill)|35 total portable|learn-from-external-harnesses|4 companions|ultracave/,
+      `Stale ChaosEngine count/companion reference in ${path.relative(ROOT, file)}`,
     );
   }
 });

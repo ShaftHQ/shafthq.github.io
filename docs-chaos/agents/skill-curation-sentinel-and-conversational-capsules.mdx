@@ -27,7 +27,7 @@ This guide documents the Wave `MSK` clean-room architecture across **Chaos Engin
 
 ## Conversational Paste Capsules
 
-For chat-only models without local filesystem access, the compiler emits `80-150` line, 5-section capsules with zero local file paths (`<REDACTED_PATH>`) and zero plugin-root environment variables.
+For chat-only models without local filesystem access, `compile_paste_capsule()` emits `80-150` line, 5-section capsules with local file paths redacted to `<REDACTED_PATH>`; callers run `strip_claude_plugin_root()` / `scan_skill_safety()` first when removing `${CLAUDE_PLUGIN_ROOT}/` prefixes.
 
 ## Wave MSK Repository Delivery Matrix
 
