@@ -112,7 +112,7 @@ for (const javaVersion of [undefined, '', 'twenty-five', null]) {
     javaVersion: '25',
     stars: 425,
     chaosVersion: '1.20261209',
-    chaosSkills: 28,
+    chaosSkills: 29,
     chaosHosts: 10,
     terminalVersion: '4.2.2',
     seleniumVersion: '4.54.0',
@@ -147,7 +147,7 @@ for (const javaVersion of [undefined, '', 'twenty-five', null]) {
     fetchImpl: ecoImpl,
     current: ecoCurrent,
     javaVersion: '25',
-    chaosSkills: 28,
+    chaosSkills: 29,
     chaosHosts: 10,
     log: () => {},
   });
@@ -156,7 +156,7 @@ for (const javaVersion of [undefined, '', 'twenty-five', null]) {
     javaVersion: '25',
     stars: 428,
     chaosVersion: '1.20261217.0',
-    chaosSkills: 28,
+    chaosSkills: 29,
     chaosHosts: 10,
     terminalVersion: '4.2.3',
     seleniumVersion: '4.55.0',
@@ -183,7 +183,7 @@ for (const javaVersion of [undefined, '', 'twenty-five', null]) {
     log: () => {},
   });
   assert.equal(fallback.signals.chaosVersion, '1.20261209');
-  assert.equal(fallback.signals.chaosSkills, 28);
+  assert.equal(fallback.signals.chaosSkills, 29);
   assert.equal(fallback.signals.terminalVersion, '4.2.2');
   assert.equal(fallback.signals.seleniumVersion, '4.54.0');
 }

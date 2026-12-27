@@ -9,7 +9,7 @@ keywords: [live desktop, Wayland, AT-SPI2, libei, Shizuku, doctor, mcp, ChaosCon
 Verified against `AutomatestHQ/chaos-control` `main` at `7893021`, `AutomatestHQ/chaos-engine` `main` at `792dd7c9`, `AutomatestHQ/shaft` `main` at `d629c38`, and `AutomatestHQ/chaos-terminal` `main` at `4fb0b1b`.
 
 - `./chaos-control doctor --json`: **Shipped**. Checks `secrets_permissions`, `spki_and_vault`, `queue_bus`, `systemd_service`, and `path_wrapper`.
-- `python3 addons/chaos-control/scripts/chaos_ctl.py doctor --json`: **Shipped** in ChaosEngine. Reports add-on binaries and `maxApprovals: 1`.
+- `python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json`: **Shipped** in ChaosEngine. Reports add-on binaries and `maxApprovals: 1`.
 - `python3 mcp_server.py` (`stdio` default, `--http --host 127.0.0.1 --port <P>`, `--slot desktop|mobile`): **Shipped** in ChaosControl.
 - `python3 tool.py mcp --connect-preset chaos-control-live`: **Shipped** in ChaosEngine. Writes the live desktop preset into the host MCP files listed below.
 - `java -jar chaos-terminal-daemon.jar --doctor --offline`: **Shipped** in ChaosTerminal.
@@ -117,7 +117,7 @@ Optional flags: `--secrets-dir`, `--bus-root`, `--install-dir`, `--bin-dir`, `--
 ### ChaosEngine add-on doctor
 
 ```bash
-python3 addons/chaos-control/scripts/chaos_ctl.py doctor --json
+python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json
 ```
 
 The add-on report includes `addon`, `maxApprovals`, `totalCampaignApprovalsMax`, `gatewayOps`, `loopbackOnlyDefault`, `binaries`, and `status` (`ready` or `missing-runtime`).
