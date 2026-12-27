@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # iOS, iPadOS & macOS Fleet Architecture and Zero-Mac CI Guide
 
-> **Status:** Wave `APPLE-PARITY` spans 9 slots across 5 repositories (`100%` permissive `MIT` / `Apache-2.0` / `BSD-3-Clause`, `0` copied copyleft lines). Slots `01/09` through `06/09` are merged (`ed119480c1493ca0a86be78c5afff774fd058a7e`, `93c850bee2d3df69aae72bbbed5f631b995b95a2`, `328f80c52a567fc6e65ed5cb9de8b0daef53faea`, and `8baf43dad5ab942f9457421affe8b0e336d8235f`); slots `07/09` (`AutomatestHQ/shaft#8725`, PR `#8733`) and `08/09` (`AutomatestHQ/chaos-engine#1373`, PR `#1381`) are open in review.
+> **Status:** Wave `APPLE-PARITY` spans 9 slots across 5 repositories (`100%` permissive `MIT` / `Apache-2.0` / `BSD-3-Clause`, `0` copied copyleft lines). All eight upstream slots (`01/09` through `08/09`) are merged (`ed119480c1493ca0a86be78c5afff774fd058a7e`, `93c850bee2d3df69aae72bbbed5f631b995b95a2`, `328f80c52a567fc6e65ed5cb9de8b0daef53faea`, `8baf43dad5ab942f9457421affe8b0e336d8235f`, `b9a79711f33819d700441bd03419f02a7c10dc07` for `AutomatestHQ/shaft#8725` PR `#8733`, and `fb0c63bcaca559020f94c84e49b7face04b5b961` for `AutomatestHQ/chaos-engine#1373` PR `#1381`).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -73,8 +73,8 @@ CHAOSTERM_SIMULATOR_LOOPBACK=1 xcodebuild test -project ios-app/ChaosApple.xcode
 | `04/09` | `[APPLE-CC-IOS-T1-E4]` | `AutomatestHQ/chaos-control` | [`#285`](https://github.com/AutomatestHQ/chaos-control/issues/285) | Merged ([PR `#291`](https://github.com/AutomatestHQ/chaos-control/pull/291), `8baf43dad5`) |
 | `05/09` | `[APPLE-CC-IOS-GUIDE-E5]` | `AutomatestHQ/chaos-control` | [`#286`](https://github.com/AutomatestHQ/chaos-control/issues/286) | Merged ([PR `#291`](https://github.com/AutomatestHQ/chaos-control/pull/291), `8baf43dad5`) |
 | `06/09` | `[APPLE-CC-IOS-T2-E6]` | `AutomatestHQ/chaos-control` | [`#287`](https://github.com/AutomatestHQ/chaos-control/issues/287) | Merged ([PR `#291`](https://github.com/AutomatestHQ/chaos-control/pull/291), `8baf43dad5`) |
-| `07/09` | `[APPLE-SHF-ORACLE-E7]` | `AutomatestHQ/shaft` | [`#8725`](https://github.com/AutomatestHQ/shaft/issues/8725) | Open in review ([PR `#8733`](https://github.com/AutomatestHQ/shaft/pull/8733)) |
-| `08/09` | `[APPLE-CE-ROUTER-E8]` | `AutomatestHQ/chaos-engine` | [`#1373`](https://github.com/AutomatestHQ/chaos-engine/issues/1373) | Open in review ([PR `#1381`](https://github.com/AutomatestHQ/chaos-engine/pull/1381)) |
+| `07/09` | `[APPLE-SHF-ORACLE-E7]` | `AutomatestHQ/shaft` | [`#8725`](https://github.com/AutomatestHQ/shaft/issues/8725) | Merged ([PR `#8733`](https://github.com/AutomatestHQ/shaft/pull/8733), `b9a79711f3`) |
+| `08/09` | `[APPLE-CE-ROUTER-E8]` | `AutomatestHQ/chaos-engine` | [`#1373`](https://github.com/AutomatestHQ/chaos-engine/issues/1373) | Merged ([PR `#1381`](https://github.com/AutomatestHQ/chaos-engine/pull/1381), `fb0c63bcac`) |
 | `09/09` | `[APPLE-DOCS-E9]` | `ShaftHQ/shafthq.github.io` | [`#1480`](https://github.com/ShaftHQ/shafthq.github.io/issues/1480) | This guide |
 
 ```json

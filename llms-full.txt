@@ -1928,7 +1928,16 @@ Markdown: https://docs.automatest.org/md/chaos/agents/skill-curation-sentinel-an
 
 This guide documents the Wave `MSK` clean-room architecture across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **SHAFT Engine** (`shaft-mcp`), **Chaos Terminal**, **Automatest Brain**, **One More Game** (`OMG Brain`), **Chaos Hub**, and **`docs.automatest.org`**.
 
-![Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture](/img/chaos/skill-curator-sentinel-verifier-architecture.svg)
+<ThemedImage
+  alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture"
+  sources={{
+    light: '/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg',
+    dark: '/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg',
+  }}
+  width={840}
+  height={310}
+  style={{width: '100%', maxWidth: '840px', height: 'auto', display: 'block'}}
+/>
 
 ## Upstream Provenance & Firewalls
 
@@ -4655,7 +4664,7 @@ Markdown: https://docs.automatest.org/md/chaos/guides/ios-and-macos-fleet-and-ze
 
 # iOS, iPadOS & macOS Fleet Architecture and Zero-Mac CI Guide
 
-> **Status:** Wave `APPLE-PARITY` spans 9 slots across 5 repositories (`100%` permissive `MIT` / `Apache-2.0` / `BSD-3-Clause`, `0` copied copyleft lines). Slots `01/09` through `06/09` are merged (`ed119480c1493ca0a86be78c5afff774fd058a7e`, `93c850bee2d3df69aae72bbbed5f631b995b95a2`, `328f80c52a567fc6e65ed5cb9de8b0daef53faea`, and `8baf43dad5ab942f9457421affe8b0e336d8235f`); slots `07/09` (`AutomatestHQ/shaft#8725`, PR `#8733`) and `08/09` (`AutomatestHQ/chaos-engine#1373`, PR `#1381`) are open in review.
+> **Status:** Wave `APPLE-PARITY` spans 9 slots across 5 repositories (`100%` permissive `MIT` / `Apache-2.0` / `BSD-3-Clause`, `0` copied copyleft lines). All eight upstream slots (`01/09` through `08/09`) are merged (`ed119480c1493ca0a86be78c5afff774fd058a7e`, `93c850bee2d3df69aae72bbbed5f631b995b95a2`, `328f80c52a567fc6e65ed5cb9de8b0daef53faea`, `8baf43dad5ab942f9457421affe8b0e336d8235f`, `b9a79711f33819d700441bd03419f02a7c10dc07` for `AutomatestHQ/shaft#8725` PR `#8733`, and `fb0c63bcaca559020f94c84e49b7face04b5b961` for `AutomatestHQ/chaos-engine#1373` PR `#1381`).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -4721,8 +4730,8 @@ CHAOSTERM_SIMULATOR_LOOPBACK=1 xcodebuild test -project ios-app/ChaosApple.xcode
 | `04/09` | `[APPLE-CC-IOS-T1-E4]` | `AutomatestHQ/chaos-control` | [`#285`](https://github.com/AutomatestHQ/chaos-control/issues/285) | Merged ([PR `#291`](https://github.com/AutomatestHQ/chaos-control/pull/291), `8baf43dad5`) |
 | `05/09` | `[APPLE-CC-IOS-GUIDE-E5]` | `AutomatestHQ/chaos-control` | [`#286`](https://github.com/AutomatestHQ/chaos-control/issues/286) | Merged ([PR `#291`](https://github.com/AutomatestHQ/chaos-control/pull/291), `8baf43dad5`) |
 | `06/09` | `[APPLE-CC-IOS-T2-E6]` | `AutomatestHQ/chaos-control` | [`#287`](https://github.com/AutomatestHQ/chaos-control/issues/287) | Merged ([PR `#291`](https://github.com/AutomatestHQ/chaos-control/pull/291), `8baf43dad5`) |
-| `07/09` | `[APPLE-SHF-ORACLE-E7]` | `AutomatestHQ/shaft` | [`#8725`](https://github.com/AutomatestHQ/shaft/issues/8725) | Open in review ([PR `#8733`](https://github.com/AutomatestHQ/shaft/pull/8733)) |
-| `08/09` | `[APPLE-CE-ROUTER-E8]` | `AutomatestHQ/chaos-engine` | [`#1373`](https://github.com/AutomatestHQ/chaos-engine/issues/1373) | Open in review ([PR `#1381`](https://github.com/AutomatestHQ/chaos-engine/pull/1381)) |
+| `07/09` | `[APPLE-SHF-ORACLE-E7]` | `AutomatestHQ/shaft` | [`#8725`](https://github.com/AutomatestHQ/shaft/issues/8725) | Merged ([PR `#8733`](https://github.com/AutomatestHQ/shaft/pull/8733), `b9a79711f3`) |
+| `08/09` | `[APPLE-CE-ROUTER-E8]` | `AutomatestHQ/chaos-engine` | [`#1373`](https://github.com/AutomatestHQ/chaos-engine/issues/1373) | Merged ([PR `#1381`](https://github.com/AutomatestHQ/chaos-engine/pull/1381), `fb0c63bcac`) |
 | `09/09` | `[APPLE-DOCS-E9]` | `ShaftHQ/shafthq.github.io` | [`#1480`](https://github.com/ShaftHQ/shafthq.github.io/issues/1480) | This guide |
 
 ```json
@@ -4757,7 +4766,7 @@ Canonical HTML: https://docs.automatest.org/chaos/guides/live-desktop-runbooks
 Markdown: https://docs.automatest.org/md/chaos/guides/live-desktop-runbooks.md
 
 :::info Status and shipped surface
-Verified against `AutomatestHQ/chaos-control` `main` at `7893021`, `AutomatestHQ/chaos-engine` `main` at `792dd7c9`, `AutomatestHQ/shaft` `main` at `d629c38`, and `AutomatestHQ/chaos-terminal` `main` at `4fb0b1b`.
+Verified against `AutomatestHQ/chaos-control` `main` at `86eb968`, `AutomatestHQ/chaos-engine` `main` at `23c7f3e3`, `AutomatestHQ/shaft` `main` at `d2ac568`, and `AutomatestHQ/chaos-terminal` `main` at `328f80c`.
 
 - `./chaos-control doctor --json`: **Shipped**. Checks `secrets_permissions`, `spki_and_vault`, `queue_bus`, `systemd_service`, and `path_wrapper`.
 - `python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json`: **Shipped** in ChaosEngine. Reports add-on binaries and `maxApprovals: 1`.
@@ -4765,19 +4774,19 @@ Verified against `AutomatestHQ/chaos-control` `main` at `7893021`, `AutomatestHQ
 - `python3 tool.py mcp --connect-preset chaos-control-live`: **Shipped** in ChaosEngine. Writes the live desktop preset into the host MCP files listed below.
 - `java -jar chaos-terminal-daemon.jar --doctor --offline`: **Shipped** in ChaosTerminal.
 - ChaosTerminal Android `PTT` button: **Shipped**. Press starts a voice frame only when `RECORD_AUDIO` is granted.
-- `chaos-control bench --json`: **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
-- `chaos-control mcp --connect`: **Planned / Roadmap** on the ChaosControl CLI ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
-- `shaft doctor --desktop-bench --json`: **Planned / Roadmap** ([AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)).
-- Pixel capture backends `MIT-SHM` / `XComposite`, `ScreenCaptureKit`, and `WDA_EXCLUDEFROMCAPTURE`: **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+- `chaos-control bench --json`: **Shipped** (`core/bench_runner.py`, `scripts/chaos_control.py`, flags `--ci-synthetic`, `--with-local-gpu`, `--output`, `--json`; closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+- `chaos-control mcp --connect <host>`: **Shipped** on the ChaosControl CLI (`scripts/chaos_control.py` `cmd_mcp`; allowed hosts `claude|codex|cursor|opencode|grok|gemini|antigravity`; flags `--config-path`, `--print-config`, `--headless`).
+- `shaft-cli doctor desktop-bench`: **Shipped**. Emits `shaft.desktop-bench/v1` JSON via `DoctorCommand.java` / `DesktopBenchReport.java` (closed epic [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)).
+- HUD-excluded native capture backends (`desktop-agent/capture_driver.py`): **Shipped** (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)): `x11-mit-shm`, `wayland-pipewire`, `win32-dib` (`WDA_EXCLUDEFROMCAPTURE`), and `screencapturekit` (`SCContentFilter`).
 :::
 
 ## Cross-OS shipped desktop surface
 
-| Platform | Shipped control backend | Shipped readiness or safety check | Planned capture exclusion |
+| Platform | Shipped control backend | Shipped readiness or safety check | Shipped capture exclusion (`capture_driver.py`) |
 | :--- | :--- | :--- | :--- |
-| Linux | `AT-SPI2` through `gdbus` / `pyatspi`, plus optional isolated `Xvfb` | Wayland Portal `restore_token` store and `libei` / D-Bus probe | `MIT-SHM` + `XComposite` HUD exclusion ([#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) |
-| Windows | User-token `.NET UIAutomation` PowerShell bridge | `blocked_apps.json` and Guide HUD takeover | `WDA_EXCLUDEFROMCAPTURE` ([#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) |
-| macOS | `AXUIElement` / `osascript` System Events bridge | LaunchAgent `org.automatest.chaoscontrol.desktop.plist` | `ScreenCaptureKit` + `SCContentFilter` ([#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) |
+| Linux | `AT-SPI2` through `gdbus` / `pyatspi`, plus optional isolated `Xvfb` | Wayland Portal `restore_token` store and `libei` / D-Bus probe | `x11-mit-shm` (`MIT-SHM` with fail-closed HUD exclusion) and `wayland-pipewire` (`capture_wayland_pipewire`) ([#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) |
+| Windows | User-token `.NET UIAutomation` PowerShell bridge | `blocked_apps.json` and Guide HUD takeover | `win32-dib` (`WDA_EXCLUDEFROMCAPTURE` via `SetWindowDisplayAffinity`) ([#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) |
+| macOS | `AXUIElement` / `osascript` System Events bridge | LaunchAgent `org.automatest.chaoscontrol.desktop.plist` | `screencapturekit` (`ScreenCaptureKit` + `SCContentFilter` HUD exclusion) ([#79](https://github.com/AutomatestHQ/chaos-control/issues/79)) |
 | Android | Shizuku and hybrid `AccessibilityService`, `minSdkVersion=31`, `targetSdkVersion=35` | `OwnerPolicy` `blocked_packages`, pause denial `OWNER_PAUSED`, `display_state_known` | No pixel-capture exclusion backend |
 | iOS | `desktop-agent/ios_companion.py` loopback WDA `/status` on ports `8100..8199` | Explicit WDA port validation and cert-expiry warning | No pixel-capture exclusion backend |
 
@@ -4785,7 +4794,7 @@ Verified against `AutomatestHQ/chaos-control` `main` at `7893021`, `AutomatestHQ
 
 ### Linux (`AT-SPI2`, Wayland Portal token, and `libei` probe)
 
-Shipped Linux actions use `AT-SPI2`. The Wayland helper stores a Portal token and reports whether `libei` and D-Bus are present. ScreenCast frame capture and `libei` injection stay on the roadmap.
+Shipped Linux control uses `AT-SPI2`. The Wayland helper stores a Portal token and reports whether `libei` and D-Bus are present. Shipped pixel capture backends in `desktop-agent/capture_driver.py` are `x11-mit-shm` (`MIT-SHM` with fail-closed HUD exclusion) and `wayland-pipewire` (`capture_wayland_pipewire`).
 
 1. Confirm the session type and that a desktop display is present:
 
@@ -4817,7 +4826,7 @@ systemctl --user is-active chaos-control-desktop.service
 2. Keep blocked windows in `~/.chaos-control/secrets/blocked_apps.json`.
 3. Use `Ctrl+Alt+Shift+C` so queued steps stop with `USER_TAKEOVER_EPOCH_REVOKED`.
 
-`WDA_EXCLUDEFROMCAPTURE` HUD exclusion is **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+`win32-dib` (`WDA_EXCLUDEFROMCAPTURE` via `SetWindowDisplayAffinity`) HUD exclusion is **Shipped** in `desktop-agent/capture_driver.py` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
 
 ### macOS (`AXUIElement`)
 
@@ -4830,11 +4839,12 @@ launchctl list | grep org.automatest.chaos-terminal
 java -jar ~/chaos-terminal-bin/chaos-terminal-daemon.jar --doctor --offline
 ```
 
-`ScreenCaptureKit` capture and `SCContentFilter` HUD exclusion are **Planned / Roadmap** ([AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
+`screencapturekit` (`ScreenCaptureKit` + `SCContentFilter`) HUD exclusion is **Shipped** in `desktop-agent/capture_driver.py` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
 
 ### Android and iOS
 
-- **Android** (`org.automatest.chaoscontrol`, `versionName=4.0.0`, `versionCode=35`, `minSdkVersion=31`, `targetSdkVersion=35`):
+- **Android** (`org.automatest.chaoscontrol`, Android APK `versionName=4.0.3`, `versionCode=38`, `minSdkVersion=31`, `targetSdkVersion=35`; implements the `ChaosControl v4.1` multi-device execution contract):
+  - Metadata is sourced from `core/version.py` and `android-app/src/main/AndroidManifest.xml`; `ChaosControl v4.1` denotes the multi-device execution contract, while `4.0.3` (`versionCode=38`) is the Android APK version.
   - Start Shizuku and confirm the app holds Shizuku authorization. Hybrid `AccessibilityService` is the shipped fallback.
   - Keep the Display-0 `ChaosGuideOverlayManager` HUD click-through.
   - Enforce `OwnerPolicy` `blocked_packages`. A paused owner policy returns `OWNER_PAUSED`.
@@ -4873,11 +4883,20 @@ python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json
 
 The add-on report includes `addon`, `maxApprovals`, `totalCampaignApprovalsMax`, `gatewayOps`, `loopbackOnlyDefault`, `binaries`, and `status` (`ready` or `missing-runtime`).
 
-### Planned `chaos-control bench --json`
+### Shipped `chaos-control bench --json`
 
 ```bash
-# Planned / Roadmap (AutomatestHQ/chaos-control#79)
 chaos-control bench --json
+```
+
+Implemented in `core/bench_runner.py` and `scripts/chaos_control.py` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Supported flags: `--ci-synthetic`, `--with-local-gpu`, `--output`, and `--json`.
+
+### ChaosControl CLI MCP wiring
+
+`chaos-control mcp --connect <host>` is **Shipped** in `scripts/chaos_control.py` (`cmd_mcp`). Allowed host values are `claude`, `codex`, `cursor`, `opencode`, `grok`, `gemini`, and `antigravity`. Supported flags: `--config-path`, `--print-config`, and `--headless`. Pass an explicit host name, for example:
+
+```bash
+chaos-control mcp --connect claude --print-config
 ```
 
 ### ChaosEngine host wiring
@@ -12378,7 +12397,7 @@ Canonical HTML: https://docs.automatest.org/shaft/guides/desktop-live-capture
 Markdown: https://docs.automatest.org/md/shaft/guides/desktop-live-capture.md
 
 :::info Feature status
-`shaft doctor --desktop-bench --json` is **Planned / Roadmap** ([AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)). Current `shaft-cli` doctor actions are `analyze`, `analyze-allure`, `analyze-trace`, `suggest`, `local-ai-status`, `cause-label`, `env`, `propose-fix`, and `publish-draft-pr`. Shipped SHAFT desktop automation covers Appium Windows UIA, macOS Mac2, Linux AT-SPI2, OculiX (`shaft-sikulix`), and OCR. See [Desktop automation](/shaft/guides/desktop-automation).
+`shaft-cli doctor desktop-bench` is **Shipped** (closed epic [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)). It emits `shaft.desktop-bench/v1` JSON via `DoctorCommand.java` and `DesktopBenchReport.java`. Current `shaft-cli` doctor actions include `analyze`, `analyze-allure`, `analyze-trace`, `suggest`, `local-ai-status`, `cause-label`, `env`, `propose-fix`, `publish-draft-pr`, and `desktop-bench`. Shipped SHAFT desktop automation covers Appium Windows UIA, macOS Mac2, Linux AT-SPI2, OculiX (`shaft-sikulix`), and OCR. See [Desktop automation](/shaft/guides/desktop-automation).
 :::
 
 ## Verification workflow
@@ -12392,23 +12411,22 @@ Markdown: https://docs.automatest.org/md/shaft/guides/desktop-live-capture.md
 
 3. Run the shipped SHAFT desktop path for the workstation: Windows UIA, macOS Mac2, Linux AT-SPI2, OculiX image targets, or OCR.
 4. Keep the Guide HUD click-through and stop a dry run with `Ctrl+Alt+Shift+C` when ChaosControl is driving the session.
-5. After [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514) ships, `shaft doctor --desktop-bench --json` will probe display backend, HUD exclusion, DPI scaling, and frame latency.
+5. Run the shipped SHAFT desktop benchmark report (emits `shaft.desktop-bench/v1` JSON; closed epic [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)):
 
 ```bash
-# Planned / Roadmap (AutomatestHQ/shaft#8514)
-shaft doctor --desktop-bench --json
+shaft-cli doctor desktop-bench
 ```
 
 ## Cross-OS summary
 
 | OS | Shipped path today | Full runbook |
 | :--- | :--- | :--- |
-| Linux | SHAFT Linux AT-SPI2, plus ChaosControl `AT-SPI2`, Wayland token store, and `libei` presence probe | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| Windows | SHAFT Appium Windows UIA, plus ChaosControl UI Automation | [Desktop automation](/shaft/guides/desktop-automation) |
-| macOS | SHAFT Mac2, plus ChaosControl `AXUIElement` bridge | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
-| Android / iOS | ChaosControl Shizuku Display-0 or loopback WDA companion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Linux | SHAFT Linux AT-SPI2, plus ChaosControl `AT-SPI2`, Wayland token store, `libei` presence probe, and `capture_driver.py` (`x11-mit-shm`, `wayland-pipewire`) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Windows | SHAFT Appium Windows UIA, plus ChaosControl UI Automation and `capture_driver.py` (`win32-dib` / `WDA_EXCLUDEFROMCAPTURE`) | [Desktop automation](/shaft/guides/desktop-automation) |
+| macOS | SHAFT Mac2, plus ChaosControl `AXUIElement` bridge and `capture_driver.py` (`screencapturekit` / `SCContentFilter`) | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
+| Android / iOS | ChaosControl Shizuku Display-0 (`versionName=4.0.3`, `versionCode=38`, `ChaosControl v4.1` contract) or loopback WDA companion | [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks) |
 
-HUD capture-exclusion for `MIT-SHM` / `XComposite`, `ScreenCaptureKit`, and `WDA_EXCLUDEFROMCAPTURE` remains **Planned / Roadmap** on [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79).
+HUD capture-exclusion backends (`x11-mit-shm`, `wayland-pipewire`, `win32-dib` via `WDA_EXCLUDEFROMCAPTURE`, and `screencapturekit` via `SCContentFilter`) are **Shipped** in `desktop-agent/capture_driver.py` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
 
 ## Related
 

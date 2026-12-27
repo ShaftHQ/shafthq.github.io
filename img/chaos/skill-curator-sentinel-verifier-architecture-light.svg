@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-geometry="caliber-v1" width="840" height="310" viewBox="0 0 840 310" role="img" aria-label="Skill Curation, Sentinel Outbound Governance, and Non-Author Verification Architecture">
+<title>Wave MSK: Skill Curation, Sentinel Governance and Non-Author Verification</title>
+<style>
+.bg{fill:#F2F7FC}.c{fill:#FFFFFF;stroke:#526378;stroke-width:1.5}.k{fill:#C4162A}.m{fill:#526378}
+.t,.l,.s{font-family:'Caliber Text',system-ui,sans-serif}.t{font-family:'Caliber Display','Caliber Text',system-ui,sans-serif;font-size:16px;font-weight:700;fill:#181D27}
+.l{font-size:12px;font-weight:600;fill:#181D27}.s{font-size:10px;fill:#334155}
+.e{stroke:#526378;stroke-width:1.8;fill:none;marker-end:url(#a)}.v{stroke:#526378;stroke-width:1.5;fill:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="m" d="M0 1L10 5 0 9z"/></marker></defs>
+<rect class="bg" width="840" height="310" rx="12"/>
+<rect class="k" x="28" y="22" width="6" height="26" rx="3"/>
+<text class="t" x="44" y="41">Wave MSK: Skill Curation, Sentinel Governance &amp; Non-Author Verification</text>
+<rect class="c" x="28" y="72" width="175" height="88" rx="8"/>
+<text class="l" x="40" y="102">1. Skill Curator</text>
+<text class="s" x="40" y="122">skills.sh YAML quoter</text>
+<text class="s" x="40" y="138">SPDX + referral firewall</text>
+<rect class="c" x="231" y="72" width="175" height="88" rx="8"/>
+<text class="l" x="243" y="102">2. Non-Author Verifier</text>
+<text class="s" x="243" y="122">author_id != verifier_id</text>
+<text class="s" x="243" y="138">14d stale / 30d archive</text>
+<rect class="c" x="434" y="72" width="175" height="88" rx="8"/>
+<text class="l" x="446" y="102">3. Sentinel Guard</text>
+<text class="s" x="446" y="122">Per-connector scopes</text>
+<text class="s" x="446" y="138">MAX_APPROVALS = 1</text>
+<rect class="c" x="637" y="72" width="175" height="88" rx="8"/>
+<text class="l" x="649" y="102">4. Paste Capsules</text>
+<text class="s" x="649" y="122">80-150 lines, 5 sections</text>
+<text class="s" x="649" y="138">Zero local paths</text>
+<path class="e" d="M203 116L229 116"/><path class="e" d="M406 116L432 116"/><path class="e" d="M609 116L635 116"/>
+<path class="v" d="M115 160V190M318 160V190M521 160V190M724 160V190"/>
+<rect class="c" x="28" y="190" width="784" height="86" rx="8"/>
+<text class="l" x="44" y="220">Cross-Repo Enforcement Planes (9 Repositories)</text>
+<text class="s" x="44" y="242">Chaos Engine &#183; Chaos Cut &#183; Chaos Control &#183; SHAFT MCP &#183; Chaos Terminal &#183; Automatest Brain &#183; OMG Brain &#183; Chaos Hub &#183; Docs</text>
+<text class="s" x="44" y="260">Zero copied upstream lines &#183; Archive-never-delete ledger &#183; AWAITING_OWNER_APPROVAL scheduled holds</text>
+</svg>
