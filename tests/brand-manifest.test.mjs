@@ -552,4 +552,42 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('symlink escapes static/img/brand/')));
   });
+
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
+    const fmanifest = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
+    fmanifest.fonts.push(structuredClone(fmanifest.fonts[1]));
+    fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
+    fs.mkdirSync(path.join(fontDir, 'sub'));
+    fs.writeFileSync(path.join(fontDir, 'sub', 'extra.woff2'), Buffer.from('wOF2'));
+    const cssPath = path.join(fontDir, 'caliber-duo.css');
+    fs.writeFileSync(
+      cssPath,
+      fs.readFileSync(cssPath, 'utf8')
+        .replace('./CaliberText-Regular.woff2', './CaliberText-Regular.woff2/*x*/')
+        + "\n@font-face { src: url('./Ghost.woff2') format('woff2'); }\n",
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('duplicate woff2.file entry')));
+    assert.ok(res.errors.some((e) => e.includes('sub/extra.woff2') && e.includes('unregistered extra WOFF2 file')));
+    assert.ok(res.errors.some((e) => e.includes('disallowed @font-face url("./CaliberText-Regular.woff2/*x*/")')));
+    assert.ok(res.errors.some((e) => e.includes('dangling @font-face url("./Ghost.woff2")')));
+  });
+
+  withFixture((tmp) => {
+    const chaosLockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    const svg = fs.readFileSync(chaosLockup, 'utf8')
+      .replace('width="1042.8" height="240" viewBox="0 0 1042.8 240"', 'width="1e309" height="240" viewBox="0 0 1e309 240"')
+      .replace('#526378', '\\23 005596')
+      .replace('</svg>', '<s:text>bad</s:text></svg>');
+    fs.writeFileSync(chaosLockup, svg);
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('invalid wide-header viewBox')));
+    assert.ok(res.errors.some((e) => e.includes('un-outlined <text> element forbidden')));
+    assert.ok(res.errors.some((e) => e.includes('#005596 Sapphire')));
+    assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('#005596 Sapphire')));
+  });
 });
