@@ -607,7 +607,10 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
       fs.readFileSync(cssPath, 'utf8')
         + "\n.a{content:\"foo\n/* @font-face { src: url('./Never.woff2'); } */\"}\n"
         + "@font-face { src: url(./CaliberText-Regular.woff2/*x*/) format('woff2'); }\n"
-        + "@font-face { src: url(./CaliberText-/*y*/Regular.woff2) format('woff2'); }\n",
+        + "@font-face { src: url(./CaliberText-/*y*/Regular.woff2) format('woff2'); }\n"
+        + "@font-face { src: url( /*z*/ ./CaliberText-Regular.woff2 /*z*/ ) format('woff2'); }\n"
+        + "@font-face { src: url(\"./GhostQuoted.woff2\" /*q*/) format('woff2'); }\n"
+        + "@font-face { src: url('./CaliberDisplay-Bold.woff2' /*p*/) format('woff2'); }\n",
     );
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
@@ -617,15 +620,21 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
     assert.ok(!res.errors.some((e) => e.includes('./Never.woff2')));
     assert.ok(res.errors.some((e) => e.includes('disallowed @font-face url("./CaliberText-Regular.woff2/*x*/")')));
     assert.ok(res.errors.some((e) => e.includes('disallowed @font-face url("./CaliberText-/*y*/Regular.woff2")')));
+    assert.ok(res.errors.some((e) => e.includes('disallowed @font-face url("/*z*/ ./CaliberText-Regular.woff2 /*z*/")')));
+    assert.ok(res.errors.some((e) => e.includes('dangling @font-face url("./GhostQuoted.woff2")')));
+    assert.ok(res.errors.some((e) => e.includes('must omit @font-face for corrupt pendingUpstream font CaliberDisplay-Bold.woff2')));
   });
 
   withFixture((tmp) => {
     const chaosLockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
     const payload = [
       '<!-- /* -->',
+      '<desc>/*</desc>',
+      '<style>.p{fill:rgb(/* */0,85,150)}.q{fill:rgb(0/* */85/* */150)}.r{fill:hsl(206/* */100%/* */29.4%)}</style>',
       '<rect fill="#0060A8"/>',
       '<rect fill="\\23 005596"/>',
       '<rect fill="#00559600"/>',
+      '<rect fill="&#x2f;&#x2a;"/>',
       '<é:text>bad</é:text>',
       '</svg>',
     ].join('\n');
@@ -637,6 +646,22 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
     assert.ok(res.errors.some((e) => e.includes('caliber-duo.lockups.chaos-engine-lockup-light.svg') && e.includes('#0060A8')));
     assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('#005596 Sapphire (#005596)')));
     assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('#005596 Sapphire (#00559600)')));
+    assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('rgb( 0,85,150)')));
+    assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('rgb(0 85 150)')));
+    assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('hsl(206 100% 29.4%)')));
     assert.ok(res.errors.some((e) => e.includes('un-outlined <text> element forbidden')));
+  });
+
+  withFixture((tmp) => {
+    const chaosLockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    const payload = [
+      '&#x2f;&#x2a;',
+      '<style>.s{fill:rgb(/* */0,85,150)}</style>',
+      '</svg>',
+    ].join('\n');
+    fs.writeFileSync(chaosLockup, fs.readFileSync(chaosLockup, 'utf8').replace('</svg>', payload));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('files.chaos-engine-lockup-light.svg') && e.includes('rgb( 0,85,150)')));
   });
 });

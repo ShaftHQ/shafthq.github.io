@@ -66,7 +66,9 @@ function decodeSvgEntities(text) {
   return String(text || '').replace(SVG_ENTITY_DECODE_RE, (_, hex, dec, named) => {
     if (named) return SVG_NAMED_ENTITIES[named.toLowerCase()] || '';
     const code = parseInt(hex || dec, hex ? 16 : 10);
-    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+      ? String.fromCodePoint(code)
+      : '';
   });
 }
 
@@ -164,7 +166,7 @@ function stripCssComments(text, { preserveStrings = false } = {}) {
   let out = '';
   let i = 0;
   let quote = null;
-  let inUrl = false;
+  let inUnquotedUrl = false;
   while (i < s.length) {
     const ch = s[i];
     if (preserveStrings) {
@@ -201,7 +203,7 @@ function stripCssComments(text, { preserveStrings = false } = {}) {
     }
     if (ch === '/' && s[i + 1] === '*') {
       const end = s.indexOf('*/', i + 2);
-      if (preserveStrings && inUrl) {
+      if (preserveStrings && inUnquotedUrl) {
         if (end === -1) {
           out += s.slice(i);
           break;
@@ -210,16 +212,23 @@ function stripCssComments(text, { preserveStrings = false } = {}) {
         i = end + 2;
         continue;
       }
-      if (end === -1) break;
-      if (preserveStrings) out += ' ';
+      if (end === -1) {
+        out += ' ';
+        break;
+      }
+      out += ' ';
       i = end + 2;
       continue;
     }
     if (preserveStrings) {
       if (ch === '(' && /(?:^|[^a-zA-Z0-9_-])url$/i.test(out)) {
-        inUrl = true;
-      } else if (ch === ')' && inUrl) {
-        inUrl = false;
+        let j = i + 1;
+        while (j < s.length && (s[j] === ' ' || s[j] === '\t' || s[j] === '\n' || s[j] === '\r' || s[j] === '\f')) {
+          j += 1;
+        }
+        inUnquotedUrl = s[j] !== '"' && s[j] !== "'";
+      } else if (ch === ')' && inUnquotedUrl) {
+        inUnquotedUrl = false;
       }
     }
     out += ch;
@@ -1722,10 +1731,64 @@ const LOCKUP_FORBIDDEN_RGB = Object.freeze({
   ],
 });
 
+const SVG_COLOR_ATTRS = new Set([
+  'style',
+  'fill',
+  'stroke',
+  'stop-color',
+  'flood-color',
+  'lighting-color',
+  'color',
+  'solid-color',
+  'background',
+  'background-color',
+]);
+
+function extractSvgCssChunks(text) {
+  const chunks = [];
+  const parser = sax.parser(true, { lowercase: false });
+  let styleDepth = 0;
+  let styleBuf = '';
+  parser.onerror = () => {
+    parser.resume();
+  };
+  parser.onopentag = (node) => {
+    if (stripNs(node.name).toLowerCase() === 'style') {
+      if (styleDepth === 0) styleBuf = '';
+      styleDepth += 1;
+    }
+    for (const [rawKey, rawVal] of Object.entries(node.attributes || {})) {
+      if (SVG_COLOR_ATTRS.has(stripNs(rawKey).toLowerCase()) && typeof rawVal === 'string') {
+        chunks.push(decodeCssEscapes(stripCssComments(rawVal, { preserveStrings: true })));
+      }
+    }
+  };
+  parser.ontext = (t) => {
+    if (styleDepth > 0) styleBuf += t;
+  };
+  parser.oncdata = (t) => {
+    if (styleDepth > 0) styleBuf += t;
+  };
+  parser.onclosetag = (name) => {
+    if (stripNs(name).toLowerCase() === 'style' && styleDepth > 0) {
+      styleDepth -= 1;
+      if (styleDepth === 0 && styleBuf) {
+        chunks.push(decodeCssEscapes(stripCssComments(styleBuf, { preserveStrings: true })));
+        styleBuf = '';
+      }
+    }
+  };
+  parser.write(String(text || '')).close();
+  if (styleBuf) {
+    chunks.push(decodeCssEscapes(stripCssComments(styleBuf, { preserveStrings: true })));
+  }
+  return chunks;
+}
+
 function checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors) {
   const candidates = [
     decodeCssEscapes(decodeSvgEntities(text)),
-    decodeCssEscapes(normalizeSvgForSafety(text)),
+    ...extractSvgCssChunks(text),
   ];
   const hexHits = new Set();
   const bleedHits = new Set();
@@ -1858,8 +1921,10 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       }
     }
     for (const block of cssStripped.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
-      for (const u of block[1].matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]+))\s*\)/gi)) {
-        const rawUrl = (u[1] ?? u[2] ?? u[3] ?? '').trim();
+      for (const u of block[1].matchAll(/\burl\(([^)]*)\)/gi)) {
+        const inner = u[1].trim();
+        const quoted = inner.match(/^(?:"([^"]*)"|'([^']*)')$/);
+        const rawUrl = quoted ? (quoted[1] ?? quoted[2] ?? '') : inner;
         if (/[?#]/.test(rawUrl) || !/^\.\/[A-Za-z0-9._-]+\.woff2$/.test(rawUrl)) {
           errors.push(`caliber-duo.css: disallowed @font-face url("${rawUrl}")`);
         }
