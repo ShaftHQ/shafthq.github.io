@@ -9,7 +9,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Prompt, hook, and tool surface reference
 
-Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `2.0.0` at `92e901442210`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
+Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chaos-engine` `2.20261226.20` at `c145694aff29`). Run `node scripts/export-chaos-reference.mjs --check` to verify zero drift.
 
 ## Snapshot summary
 
@@ -18,9 +18,9 @@ Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chao
 | Lifecycle hook scripts | 9 | `hooks/*.py` |
 | Preventive matcher entries | 66 | `hooks/matchers.json` |
 | Observational matcher entries | 73 | `hooks/matchers.json` |
-| Core portable skills | 28 | `manifests/harness-index.json` |
+| Core portable skills | 29 | `manifests/harness-index.json` |
 | Optional add-on packs | 7 | `manifests/harness-index.json` |
-| Vendor companions | 4 | `manifests/harness-index.json` |
+| Vendor companions | 3 | `manifests/harness-index.json` |
 | Agent roles | 6 | `references/roles.md` |
 | Supported hosts (8 hook-wired) | 10 | `manifests/harness-index.json` |
 
@@ -53,17 +53,17 @@ Generated from `src/data/chaos-surface-snapshot.json` (pinned `AutomatestHQ/chao
 
 ## Prompt, skill, and role catalog
 
-### Core portable skills (28)
+### Core portable skills (29)
 
-`chaos-engine`, `work-item`, `self-improve`, `learn-from-external-harnesses`, `explore`, `kanban`, `architect`, `product-discovery`, `engineering-craft`, `incident-rca`, `sre-operations`, `data-and-ai-systems`, `technical-presentations`, `pre-done-self-review`, `docs-hygiene`, `git-cleanup`, `ci-cd`, `security-audit`, `test-engineering`, `test-env-setup`, `owner-consult`, `local-agency`, `local-runtimes`, `brain-retrieval`, `mcp-cli`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening`
+`chaos-engine`, `work-item`, `self-improve`, `skill-forge`, `explore`, `kanban`, `architect`, `product-discovery`, `engineering-craft`, `incident-rca`, `sre-operations`, `data-and-ai-systems`, `technical-presentations`, `pre-done-self-review`, `docs-hygiene`, `git-cleanup`, `ci-cd`, `security-audit`, `test-engineering`, `test-env-setup`, `owner-consult`, `local-agency`, `local-runtimes`, `brain-retrieval`, `chaos-brain`, `mcp-cli`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening`
 
 ### Optional add-on packs (7)
 
-`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control`, `secure-by-design`
+`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control-playbooks`, `secure-by-design`
 
-### Vendor companions (4)
+### Vendor companions (3)
 
-`caveman`, `ultracave`, `ponytail`, `icm-architect`
+`caveman`, `ponytail`, `icm-architect`
 
 ### Agent roles (6)
 

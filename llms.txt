@@ -55,7 +55,7 @@
 - [Installer CLI reference (install.py)](https://docs.automatest.org/md/chaos/reference/installer-cli.md)
 - [Runtime tool CLI reference (tool.py)](https://docs.automatest.org/md/chaos/reference/runtime-tool-cli.md)
 - [Hooks and 5-stage lifecycle gates](https://docs.automatest.org/md/chaos/reference/hooks-and-lifecycle.md)
-- [Core skills catalog (28 skills)](https://docs.automatest.org/md/chaos/reference/skills-catalog.md)
+- [Core skills catalog (29 skills)](https://docs.automatest.org/md/chaos/reference/skills-catalog.md)
 - [Configuration and environment variables](https://docs.automatest.org/md/chaos/reference/configuration-and-env.md)
 - [Open-source AI coding stack clean-room audit](https://docs.automatest.org/md/chaos/reference/open-source-ai-coding-stack-audit.md)
 - [Guide for developers and architects](https://docs.automatest.org/md/chaos/guides/developers-and-architects.md)

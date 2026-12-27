@@ -52,7 +52,7 @@ curl -sS -H "Accept: text/markdown" \
 
 ## 2. Six-host plugin marketplace and `.agents` workspace mount matrix
 
-ChaosEngine (`2.0.0`, `src/data/chaos-surface-snapshot.json`) keeps always-loaded context at `7,086 B` (`<= 9,500 B` cap) with `0 B` mandatory `.mcp.json` bloat across six distribution channels plus remote managed-agent mounts:
+ChaosEngine (`2.20261226.20`, `src/data/chaos-surface-snapshot.json`) keeps always-loaded context at `7,086 B` (`<= 9,500 B` cap) with `0 B` mandatory `.mcp.json` bloat across six distribution channels plus remote managed-agent mounts:
 
 | Channel / Host | Entry surface | L1 budget & hook model |
 | :--- | :--- | :--- |

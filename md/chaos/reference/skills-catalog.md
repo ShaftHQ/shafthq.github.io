@@ -1,31 +1,31 @@
-# Core skills catalog (28 skills)
+# Core skills catalog (29 skills)
 
-Complete catalog of ChaosEngine built-in SDLC skills (28 core skills plus 7 optional add-on packs and 4 vendor companions).
+Complete catalog of ChaosEngine built-in SDLC skills (29 core skills plus 7 optional add-on packs and 3 vendor companions).
 
 Canonical HTML: https://docs.automatest.org/chaos/reference/skills-catalog
 Hub Index: https://docs.automatest.org/llms.txt
 
 # Core skills catalog
 
-ChaosEngine ships 28 core portable SDLC skills (plus 7 opt-in add-on packs = 35 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance.
+ChaosEngine ships 29 core portable SDLC skills (plus 7 opt-in add-on packs = 36 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance. The core skill list is reconciled with `AutomatestHQ/chaos-engine@c145694aff` (`harness/skills/` has 29 directories, including `skill-forge` and `chaos-brain`).
 
-## Skill inventory by phase (28 core skills)
+## Skill inventory by phase (29 core skills)
 
 | Phase | Skills |
 | :--- | :--- |
 | **Intake & Discovery** | `chaos-engine`, `explore`, `product-discovery`, `work-item`, `kanban`, `owner-consult` |
-| **Context & Architecture** | `architect`, `brain-retrieval`, `data-and-ai-systems`, `local-agency`, `local-runtimes` |
+| **Context & Architecture** | `architect`, `brain-retrieval`, `chaos-brain`, `data-and-ai-systems`, `local-agency`, `local-runtimes` |
 | **Implementation & Craft** | `engineering-craft`, `docs-hygiene`, `technical-presentations` |
 | **Testing & Verification** | `test-engineering`, `test-env-setup`, `mcp-cli` |
-| **Review, Security & Release** | `pre-done-self-review`, `security-audit`, `ci-cd`, `git-cleanup`, `incident-rca`, `sre-operations`, `self-improve`, `learn-from-external-harnesses`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening` |
+| **Review, Security & Release** | `pre-done-self-review`, `security-audit`, `ci-cd`, `git-cleanup`, `incident-rca`, `sre-operations`, `self-improve`, `skill-forge`, `token-and-context-efficiency`, `autonomous-routines-and-automations`, `grok-host-hardening` |
 
 ## Optional add-on packs (7)
 
-`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control`, `secure-by-design`
+`job-search`, `owned-channel-comms`, `design-skills`, `course-studio`, `artcraft-suite`, `chaos-control-playbooks`, `secure-by-design`
 
-## Vendor companions (4)
+## Vendor companions (3)
 
-`caveman`, `ultracave`, `ponytail`, `icm-architect`
+`caveman`, `ponytail`, `icm-architect`
 
 ## Load a skill reference
 
