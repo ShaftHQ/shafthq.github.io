@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" data-geometry="caliber-v1" role="img" aria-labelledby="at ad">
+<title id="at">ChaosControl and ChaosTerminal iOS, iPadOS, macOS and Zero-Mac CI Architecture</title>
+<desc id="ad">Caliber v2.0 dual-theme diagram of Tier-1 sandboxed iOS, Tier-2 RemoteXPC bridge, macOS ScreenCaptureKit and launchd daemons, and Zero-Mac Linux to macos-15 loopback XCUITest CI.</desc>
+<style>
+:root{--bg:#F2F7FC;--c:#FFFFFF;--cs:#526378;--i:#181D27;--m:#334155;--e:#00335C}
+@media (prefers-color-scheme:dark){:root{--bg:#0F172A;--c:#162033;--cs:#64748B;--i:#F8FAFC;--m:#CBD5E1;--e:#CBD5E1}}
+[data-theme='dark']{--bg:#0F172A;--c:#162033;--cs:#64748B;--i:#F8FAFC;--m:#CBD5E1;--e:#CBD5E1}
+.bg{fill:var(--bg)}.c{fill:var(--c);stroke:var(--cs);stroke-width:1.5}.g,.ac{fill:#C4162A}.af{fill:var(--e)}
+.t,.h{fill:var(--i);font:700 12px 'Caliber Display','Caliber Text',system-ui,sans-serif}.t{font-size:16px}
+.m{fill:var(--m);font:10.5px 'Caliber Text',system-ui,sans-serif}
+.e{stroke:var(--e);stroke-width:2;fill:none;marker-end:url(#a)}.ec{stroke:#C4162A;stroke-width:2;fill:none;stroke-dasharray:5 3;marker-end:url(#ac)}
+@media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="af" d="M0 1L10 5 0 9z"/></marker><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ac" d="M0 1L10 5 0 9z"/></marker></defs>
+<rect class="bg" width="840" height="310" rx="12"/>
+<text class="t" x="24" y="34">Apple Fleet Mesh (iOS / iPadOS / macOS) &amp; Zero-Mac Verification Pipeline</text>
+<rect class="g" x="24" y="44" width="68" height="3" rx="1.5"/>
+<rect class="c" x="24" y="64" width="248" height="220" rx="10"/>
+<g class="m" transform="translate(38)"><text class="h" y="88">1. iOS &amp; iPadOS (No Shizuku)</text><text y="114">Tier 1: 120Hz VideoToolbox Viewer</text><text y="134">Tier 1: WKWebView Share-Link Engine</text><text y="154">Tier 1: ReplayKit &lt;=50MB + PiP HUD</text><text y="174">Tier 2: Wireless RemoteXPC + WDA</text><text y="198">ChaosTerminal: SwiftTerm 2.0 (MIT)</text><text y="218">Secure Enclave P-256 mTLS 1.3</text><text y="238">~28s Grace + &lt;200ms tmux Resync</text></g>
+<rect class="c" x="296" y="64" width="248" height="220" rx="10"/>
+<g class="m" transform="translate(310)"><text class="h" y="88">2. macOS Host &amp; Fleet Client</text><text y="114">ScreenCaptureKit HUD-Excluded</text><text y="134">VideoToolbox Zero-B-Frame Codec</text><text y="154">AXUIElement + CGEvent &quot;CHAOS&quot; Tag</text><text y="174">IOPlatformUUID + Seatbelt Sandbox</text><text y="198">launchd Umask 0077 + BSD LAN QR</text><text y="218">4-Way Android &lt;-&gt; Mac &lt;-&gt; iOS Mesh</text><text y="238">TCC Doctor (-3801 Safe Fallback)</text></g>
+<rect class="c" x="568" y="64" width="248" height="220" rx="10"/>
+<g class="m" transform="translate(582)"><text class="h" y="88">3. Zero-Mac Linux + CI Loop</text><text y="114">Linux VM &amp; rog: KMP + Swift 6 Core</text><text y="134">XcodeGen project.yml (0 GUI Clicks)</text><text y="154">Free Public macos-15 M1 Runners</text><text y="174">simctl iPhone 16 Pro Loopback E2E</text><text y="198">MP4 Video + XCResult Receipts</text><text y="218">Linux rcodesign + .p8 TestFlight</text><text y="238">ITMS-90186 Bijective CalVer Sync</text></g>
+<path class="e" d="M272 174L294 174"/><path class="ec" d="M544 174L566 174"/>
+</svg>
