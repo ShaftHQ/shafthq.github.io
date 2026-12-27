@@ -3,24 +3,35 @@ id: ios-and-macos-fleet-and-zeromac-ci
 title: iOS, iPadOS & macOS Fleet Architecture and Zero-Mac CI Guide
 sidebar_label: iOS, iPadOS & macOS Fleet
 description: Shizuku-free Two-Tier iOS automation, SwiftTerm 2.0 Secure Enclave mTLS 1.3 terminal parity, macOS ScreenCaptureKit and launchd daemons, and Linux-to-GitHub-Actions Simulator testing.
-keywords: [ios, ipados, macos, chaoscontrol, chaosterminal, swiftterm, screencapturekit, replaykit, xcodegen, wave-apple-parity]
+keywords: [ios, ipados, macos, chaos-control, chaos-terminal, swiftterm, screencapturekit, replaykit, xcodegen, wave-apple-parity]
 ---
 
 # iOS, iPadOS & macOS Fleet Architecture and Zero-Mac CI Guide
 
 > **Status:** Wave `APPLE-PARITY` spans 9 slots across 5 repositories (`100%` permissive `MIT` / `Apache-2.0` / `BSD-3-Clause`, `0` copied copyleft lines). Slots `01/09` through `06/09` are merged (`ed119480c1493ca0a86be78c5afff774fd058a7e`, `93c850bee2d3df69aae72bbbed5f631b995b95a2`, `328f80c52a567fc6e65ed5cb9de8b0daef53faea`, and `8baf43dad5ab942f9457421affe8b0e336d8235f`); slots `07/09` (`AutomatestHQ/shaft#8725`, PR `#8733`) and `08/09` (`AutomatestHQ/chaos-engine#1373`, PR `#1381`) are open in review.
 
-<img
-  src="/img/chaos/apple-ios-macos-fleet-architecture.svg"
-  alt="ChaosControl and ChaosTerminal iOS, iPadOS, macOS and Zero-Mac CI Architecture"
-  width="840"
-  height="310"
-  style={{width: '100%', maxWidth: '840px', height: 'auto'}}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/apple-ios-macos-fleet-architecture-dark.svg"
+    alt="Chaos Control and Chaos Terminal iOS, iPadOS, macOS and Zero-Mac CI Architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/apple-ios-macos-fleet-architecture-light.svg"
+    alt="Chaos Control and Chaos Terminal iOS, iPadOS, macOS and Zero-Mac CI Architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
 
-## 1. Two-Tier Shizuku-Free iOS Execution (`ChaosControl`)
+## 1. Two-Tier Shizuku-Free iOS Execution (Chaos Control)
 
-Non-jailbroken iOS blocks cross-app `AccessibilityService` inspection, cross-app touch synthesis, and third-party off-screen `VirtualDisplay` containers. ChaosControl models two explicit capability tiers surfaced in `CapabilityAndDoctorSheet`:
+Non-jailbroken iOS blocks cross-app `AccessibilityService` inspection, cross-app touch synthesis, and third-party off-screen `VirtualDisplay` containers. **Chaos Control** models two explicit capability tiers surfaced in `CapabilityAndDoctorSheet`:
 
 - **Tier 1 (Standalone Sandboxed iOS App, Zero External Host):**
   - **60-120 Hz Fleet Viewer:** Compose Multiplatform (`CADisableMinimumFrameDurationOnPhone=true`) paired with hardware `VideoToolbox` (`AVSampleBufferDisplayLayer`) controlling macOS, Linux, Windows, and Android peers.
@@ -29,7 +40,7 @@ Non-jailbroken iOS blocks cross-app `AccessibilityService` inspection, cross-app
 - **Tier 2 (Paired Wireless Developer-Mode Bridge):**
   - Pairs an iOS 17/18+ device in Developer Mode over Apple's `CoreDevice` `RemoteXPC` QUIC tunnel (`remoted` on macOS or permissive `MIT` `go-ios` CLI on Linux; `GPL-3.0` `pymobiledevice3` and `LGPL-2.1` `libimobiledevice` are strictly firewalled) to an on-device `MIT` `WebDriverAgent` runner for cross-app `XCUIElement` trees and touch injection under `MAX_APPROVALS = 1`.
 
-## 2. ChaosTerminal for iOS, iPadOS & macOS
+## 2. Chaos Terminal for iOS, iPadOS & macOS
 
 - **Renderer & Input:** Built on `SwiftTerm` 2.0 (`MIT`) with native CoreText box-drawing alignment, `terminal-wg` Arabic BiDi + contextual glyph shaping, `?1049h` SGR wheel kinetic scrolling, 1-tap `Select` mouse-capture bypass, and a `>= 48pt` zero-`SIGWINCH` key dock with `[Attach]` `@path` agent file injection.
 - **4-Gate Zero-Trust Parity:** Non-exportable Secure Enclave ECDSA P-256 `SecIdentity` + `Network.framework` TLS 1.3 leaf-SPKI pinning (`chain.length == 1`, zero system CA fallback) + `ASWebAuthenticationSession` RFC 8252 OIDC PKCE `S256` (`>= 210,000` PBKDF2 rounds).
@@ -37,8 +48,8 @@ Non-jailbroken iOS blocks cross-app `AccessibilityService` inspection, cross-app
 
 ## 3. macOS Host Daemons & Universal Desktop Clients
 
-- **ChaosControl (`desktop-macos`):** `ScreenCaptureKit` (`SCContentFilter` excluding `ChaosGuide` HUD windows), `VideoToolbox` zero-B-frame H.264/HEVC, `AXUIElement` trees, `CGEvent` synthetic `0x4348414F53` user-data tagging (`< 5 ms` human takeover), IOKit `IOPlatformUUID` seal, Seatbelt `cli.exec_scoped`, and `darwin` TCC Connection Doctor (`-3801` safe fallback).
-- **ChaosTerminal (`chaos-server` on macOS):** `launchd` LaunchAgent (`Umask=63` / `0077`), BSD `/sbin/route -n get default` LAN IPv4 discovery for `--pair-uri` Single-QR pairing from both Android and iOS, and explicit `/opt/homebrew/bin/tmux` resolution.
+- **Chaos Control (`desktop-macos`):** `ScreenCaptureKit` (`SCContentFilter` excluding `ChaosGuide` HUD windows), `VideoToolbox` zero-B-frame H.264/HEVC, `AXUIElement` trees, `CGEvent` synthetic `0x4348414F53` user-data tagging (`< 5 ms` human takeover), IOKit `IOPlatformUUID` seal, Seatbelt `cli.exec_scoped`, and `darwin` TCC Connection Doctor (`-3801` safe fallback).
+- **Chaos Terminal (`chaos-server` on macOS):** `launchd` LaunchAgent (`Umask=63` / `0077`), BSD `/sbin/route -n get default` LAN IPv4 discovery for `--pair-uri` Single-QR pairing from both Android and iOS, and explicit `/opt/homebrew/bin/tmux` resolution.
 
 ## 4. Developing, Signing & Testing Without a Mac or iPhone
 
@@ -50,6 +61,7 @@ CHAOSTERM_SIMULATOR_LOOPBACK=1 xcodebuild test -project ios-app/ChaosApple.xcode
 ```
 
 - **Fast Linux Inner Loop (`< 10s`):** Pure-Swift `ChaosWireCore` (`swift test` with `swift-crypto`), KMP `commonTest`/`jvmTest`, Java 17 `protocol-core`, and declarative `XcodeGen` `project.yml` execute natively on Linux.
+- **Hosted GitHub Actions `macos-15` Loopback E2E:** Free public `macos-15` Apple Silicon runners generate the Xcode project via `XcodeGen`, boot a clean `iPhone 16 Pro` Simulator via `xcrun simctl`, execute the loopback `XCUITest` suite, and archive MP4 video recordings alongside `.xcresult` test receipts.
 - **100% Linux Provisioning & `ITMS-90186` Parity:** Ad-hoc `$0` signing via external `rcodesign` (`MPL-2.0`) CLI invoked strictly out-of-process in CI/release scripts, or `$99/yr` Apple Developer Program CSR generation on Linux + `.p8` App Store Connect API Key automated TestFlight uploads with shared `Version.xcconfig` bijective CalVer parity across all `.appex` targets.
 
 ## 5. Wave APPLE-PARITY Delivery Matrix
@@ -88,4 +100,4 @@ CHAOSTERM_SIMULATOR_LOOPBACK=1 xcodebuild test -project ios-app/ChaosApple.xcode
 - [Chaos Control fleet mesh and write-once mobile + desktop remote control UI](/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui)
 - [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
 - [Guide for developers and architects](/chaos/guides/developers-and-architects)
-- [Optional ChaosEngine add-on skill packs](/chaos/guides/addons)
+- [Optional Chaos Engine add-on skill packs](/chaos/guides/addons)
