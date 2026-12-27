@@ -33,7 +33,7 @@ The `--site-*` bridge palette below matches `src/css/custom.css` and is audited 
 
 ### Semantic status colors
 
-- Light pass: `#14804a`; dark pass: `#4ade80`.
+- Light pass: `#14804a`; dark pass: `#22C55E`.
 - Light warning: `#8a5a00`; dark warning: `#fbbf24`.
 - Light fail: `#c53030`; dark fail: `#ff6b6b`.
 - Primary indicates action, selection, focus, or progress. Progress never uses pass or fail colors.

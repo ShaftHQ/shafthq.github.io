@@ -32,7 +32,19 @@ const CALIBER_DUO_LOCKUPS = Object.freeze({
   omg: { label: 'One More Game', product: 'omg' },
 });
 const WOFF2_SIG = Buffer.from('wOF2', 'ascii');
-const SAFE_BASENAME_RE = /^[A-Za-z0-9._-]+$/;
+const SAFE_BASENAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const CANONICAL_CALIBER_WOFF2 = Object.freeze([
+  'CaliberDisplay-Bold.woff2',
+  'CaliberDisplay-SemiBold.woff2',
+  'CaliberText-Medium.woff2',
+  'CaliberText-Regular.woff2',
+]);
+const CANONICAL_CALIBER_TTF = Object.freeze([
+  'CaliberDisplay-Bold.ttf',
+  'CaliberDisplay-SemiBold.ttf',
+  'CaliberText-Medium.ttf',
+  'CaliberText-Regular.ttf',
+]);
 const REQUIRED_CLIENTS = [
   'claude-code',
   'codex',
@@ -1830,9 +1842,14 @@ function verifyCaliberDuoFonts(rootDir, errors) {
     errors.push('Missing static/fonts/caliber-duo directory');
     return 0;
   }
+  const fontsParent = path.join(staticDir, 'fonts');
   let realStatic;
   let realFontDir;
   try {
+    if (fs.lstatSync(fontsParent).isSymbolicLink() || fs.lstatSync(fontDir).isSymbolicLink()) {
+      errors.push('Symlink directory forbidden: static/fonts/caliber-duo');
+      return 0;
+    }
     realStatic = fs.realpathSync(staticDir);
     realFontDir = fs.realpathSync(fontDir);
   } catch (err) {
@@ -1850,6 +1867,27 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       return null;
     }
     const candidate = path.join(fontDir, name);
+    let lstat;
+    try {
+      lstat = fs.lstatSync(candidate);
+    } catch (err) {
+      errors.push(`${label}: missing or unresolvable static/fonts/caliber-duo/${name}: ${err.message}`);
+      return null;
+    }
+    if (lstat.isSymbolicLink()) {
+      let realLinkTarget = '';
+      try {
+        realLinkTarget = fs.realpathSync(candidate);
+      } catch {
+        realLinkTarget = '';
+      }
+      if (!realLinkTarget || !realLinkTarget.startsWith(realFontDir + path.sep)) {
+        errors.push(`${label}: symlink escapes static/fonts/caliber-duo/: ${name}`);
+      } else {
+        errors.push(`${label}: symlink forbidden static/fonts/caliber-duo/${name}`);
+      }
+      return null;
+    }
     let realFile;
     let stat;
     try {
@@ -1889,14 +1927,64 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   const manifestFontNames = new Set(
     fonts.map((f) => f?.woff2?.file).filter((name) => typeof name === 'string'),
   );
-  const pendingCorrupt = new Set(
-    (Array.isArray(fontManifest?.pendingUpstream?.corruptWoff2) ? fontManifest.pendingUpstream.corruptWoff2 : [])
-      .map((item) => item?.file)
-      .filter((name) => typeof name === 'string'),
+  const manifestTtfNames = new Set(
+    fonts.map((f) => f?.ttf?.file).filter((name) => typeof name === 'string'),
   );
+  const pendingPresent = Object.prototype.hasOwnProperty.call(fontManifest || {}, 'pendingUpstream');
+  const pendingCorrupt = new Set();
+  const pendingMissingTtf = new Set();
+  if (pendingPresent) {
+    const pObj = fontManifest.pendingUpstream;
+    if (!pObj || typeof pObj !== 'object' || Array.isArray(pObj)) {
+      errors.push('caliber-duo.manifest: pendingUpstream must be a plain object');
+    } else {
+      for (const k of Object.keys(pObj)) {
+        if (k !== 'sourceFolderId' && k !== 'corruptWoff2' && k !== 'missingTtfMasters') {
+          errors.push(`caliber-duo.manifest: pendingUpstream unknown key "${k}"`);
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(pObj, 'sourceFolderId') && (typeof pObj.sourceFolderId !== 'string' || !pObj.sourceFolderId.trim())) {
+        errors.push('caliber-duo.manifest: pendingUpstream.sourceFolderId must be a non-empty string');
+      }
+      if (Object.prototype.hasOwnProperty.call(pObj, 'corruptWoff2')) {
+        if (!Array.isArray(pObj.corruptWoff2)) {
+          errors.push('caliber-duo.manifest: pendingUpstream.corruptWoff2 must be an array');
+        } else {
+          for (const item of pObj.corruptWoff2) {
+            if (!item || typeof item !== 'object' || typeof item.file !== 'string' || !SAFE_BASENAME_RE.test(item.file) || !item.file.endsWith('.woff2')) {
+              errors.push(`caliber-duo.manifest: invalid pendingUpstream.corruptWoff2 entry ${JSON.stringify(item)}`);
+            } else {
+              pendingCorrupt.add(item.file);
+            }
+          }
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(pObj, 'missingTtfMasters')) {
+        if (!Array.isArray(pObj.missingTtfMasters)) {
+          errors.push('caliber-duo.manifest: pendingUpstream.missingTtfMasters must be an array');
+        } else {
+          for (const item of pObj.missingTtfMasters) {
+            if (typeof item !== 'string' || !SAFE_BASENAME_RE.test(item) || !item.endsWith('.ttf')) {
+              errors.push(`caliber-duo.manifest: invalid pendingUpstream.missingTtfMasters entry ${JSON.stringify(item)}`);
+            } else {
+              pendingMissingTtf.add(item);
+            }
+          }
+        }
+      }
+      if (pendingCorrupt.size === 0 && pendingMissingTtf.size === 0) {
+        errors.push('caliber-duo.manifest: pendingUpstream must not be empty');
+      }
+    }
+  }
   for (const name of pendingCorrupt) {
     if (!manifestFontNames.has(name)) {
       errors.push(`caliber-duo.manifest: pendingUpstream.corruptWoff2 references unknown font "${name}"`);
+    }
+  }
+  for (const name of pendingMissingTtf) {
+    if (!manifestTtfNames.has(name)) {
+      errors.push(`caliber-duo.manifest: pendingUpstream.missingTtfMasters references unknown ttf "${name}"`);
     }
   }
   const activeFonts = fonts.filter((f) => !pendingCorrupt.has(f?.woff2?.file));
@@ -1920,6 +2008,10 @@ function verifyCaliberDuoFonts(rootDir, errors) {
         errors.push(`caliber-duo.css: missing required token ${token}`);
       }
     }
+    const cssNoFf = cssStripped.replace(/@font-face\s*\{[^}]*\}/gi, '');
+    if (!/(?:^|[;{])\s*--caliber-font-mono\s*:\s*['"]JetBrains Mono['"]/m.test(cssNoFf)) {
+      errors.push("caliber-duo.css: --caliber-font-mono must preserve 'JetBrains Mono'");
+    }
     for (const block of cssStripped.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
       for (const u of block[1].matchAll(/\burl\(([^)]*)\)/gi)) {
         const inner = u[1].trim();
@@ -1934,7 +2026,9 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   }
   const fontFaceUrlSet = new Set(fontFaceUrls);
   const expectedActiveFiles = new Set();
+  const expectedTtfFiles = new Set();
   const seenFontFiles = new Set();
+  const seenTtfFiles = new Set();
 
   for (const entry of fonts) {
     const wf = entry?.woff2;
@@ -1965,27 +2059,69 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       if (fontFaceUrls.some((u) => u === `./${file}` || u.endsWith(`/${file}`) || u === file || u.includes(file))) {
         errors.push(`${label}: caliber-duo.css must omit @font-face for corrupt pendingUpstream font ${file}`);
       }
-      continue;
+    } else {
+      expectedActiveFiles.add(file);
+      const raw = readFontFile(file, label);
+      if (raw) {
+        if (raw.length < 48 || !raw.subarray(0, 4).equals(WOFF2_SIG)) {
+          errors.push(`${label}: invalid WOFF2 header/signature in static/fonts/caliber-duo/${file}`);
+        } else if (raw.readUInt32BE(8) !== raw.length) {
+          errors.push(`${label}: WOFF2 header length mismatch in static/fonts/caliber-duo/${file} (header=${raw.readUInt32BE(8)}, actual=${raw.length})`);
+        }
+        if (raw.length !== wf.bytes) {
+          errors.push(`${label}: byte size mismatch (expected ${wf.bytes}, got ${raw.length})`);
+        }
+        const actualSha = crypto.createHash('sha256').update(raw).digest('hex');
+        if (actualSha !== wf.sha256) {
+          errors.push(`${label}: sha256 mismatch (expected ${wf.sha256}, got ${actualSha})`);
+        }
+        if (cssRaw && !fontFaceUrlSet.has(`./${file}`)) {
+          errors.push(`${label}: missing @font-face url('./${file}') in caliber-duo.css`);
+        }
+        verified += 1;
+      }
     }
-    expectedActiveFiles.add(file);
-    const raw = readFontFile(file, label);
-    if (!raw) continue;
-    if (raw.length < 48 || !raw.subarray(0, 4).equals(WOFF2_SIG)) {
-      errors.push(`${label}: invalid WOFF2 header/signature in static/fonts/caliber-duo/${file}`);
-    } else if (raw.readUInt32BE(8) !== raw.length) {
-      errors.push(`${label}: WOFF2 header length mismatch in static/fonts/caliber-duo/${file} (header=${raw.readUInt32BE(8)}, actual=${raw.length})`);
+
+    const tf = entry?.ttf;
+    if (!tf || typeof tf !== 'object' || Array.isArray(tf)) {
+      if (!pendingPresent) {
+        errors.push(`${label}: missing ttf object in caliber-duo-font-manifest.json`);
+      }
+    } else {
+      const tfile = tf.file;
+      const tlabel = `caliber-duo.ttf.${tfile || 'unknown'}`;
+      if (typeof tfile !== 'string' || !SAFE_BASENAME_RE.test(tfile) || tfile === '.' || tfile === '..' || !tfile.endsWith('.ttf')) {
+        errors.push(`${tlabel}: invalid ttf.file "${tfile}"`);
+      } else if (seenTtfFiles.has(tfile.toLowerCase())) {
+        errors.push(`${tlabel}: duplicate ttf.file entry "${tfile}" in caliber-duo-font-manifest.json`);
+      } else {
+        seenTtfFiles.add(tfile.toLowerCase());
+        if (!pendingMissingTtf.has(tfile)) {
+          expectedTtfFiles.add(tfile);
+          const traw = readFontFile(tfile, tlabel);
+          if (traw) {
+            if (traw.length < 12 || traw.readUInt32BE(0) !== 0x00010000) {
+              errors.push(`${tlabel}: invalid TrueType magic in static/fonts/caliber-duo/${tfile}`);
+            }
+            if (traw.length !== tf.bytes) {
+              errors.push(`${tlabel}: byte size mismatch (expected ${tf.bytes}, got ${traw.length})`);
+            }
+            const tsha = crypto.createHash('sha256').update(traw).digest('hex');
+            if (tsha !== tf.sha256) {
+              errors.push(`${tlabel}: sha256 mismatch (expected ${tf.sha256}, got ${tsha})`);
+            }
+          }
+        }
+      }
     }
-    if (raw.length !== wf.bytes) {
-      errors.push(`${label}: byte size mismatch (expected ${wf.bytes}, got ${raw.length})`);
-    }
-    const actualSha = crypto.createHash('sha256').update(raw).digest('hex');
-    if (actualSha !== wf.sha256) {
-      errors.push(`${label}: sha256 mismatch (expected ${wf.sha256}, got ${actualSha})`);
-    }
-    if (cssRaw && !fontFaceUrlSet.has(`./${file}`)) {
-      errors.push(`${label}: missing @font-face url('./${file}') in caliber-duo.css`);
-    }
-    verified += 1;
+  }
+  const allWoff2 = [...new Set([...expectedActiveFiles, ...pendingCorrupt])].sort();
+  if (JSON.stringify(allWoff2) !== JSON.stringify([...CANONICAL_CALIBER_WOFF2].sort())) {
+    errors.push(`caliber-duo.manifest: WOFF2 set ${JSON.stringify(allWoff2)} != ${JSON.stringify([...CANONICAL_CALIBER_WOFF2].sort())}`);
+  }
+  const allTtf = [...new Set([...expectedTtfFiles, ...pendingMissingTtf])].sort();
+  if (JSON.stringify(allTtf) !== JSON.stringify([...CANONICAL_CALIBER_TTF].sort())) {
+    errors.push(`caliber-duo.manifest: TTF set ${JSON.stringify(allTtf)} != ${JSON.stringify([...CANONICAL_CALIBER_TTF].sort())}`);
   }
 
   for (const rawUrl of fontFaceUrlSet) {
@@ -2022,6 +2158,8 @@ function verifyCaliberDuoFonts(rootDir, errors) {
             && (relPosix.includes('/') || !expectedActiveFiles.has(entry.name))
           ) {
             errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}`);
+          } else {
+            errors.push(`caliber-duo.fonts: symlink forbidden static/fonts/caliber-duo/${relPosix}`);
           }
         } catch (err) {
           errors.push(`caliber-duo.fonts: unresolvable symlink static/fonts/caliber-duo/${relPosix}: ${err.message}`);
@@ -2032,6 +2170,8 @@ function verifyCaliberDuoFonts(rootDir, errors) {
         scanFontDir(full);
       } else if (/\.woff2$/i.test(entry.name) && (relPosix.includes('/') || !expectedActiveFiles.has(entry.name))) {
         errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}`);
+      } else if (/\.ttf$/i.test(entry.name) && (relPosix.includes('/') || !expectedTtfFiles.has(entry.name))) {
+        errors.push(`caliber-duo.ttf: unregistered extra TTF file static/fonts/caliber-duo/${relPosix}`);
       }
     }
   };

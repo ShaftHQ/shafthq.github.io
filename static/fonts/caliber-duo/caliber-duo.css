@@ -2,11 +2,13 @@
  * SPDX-License-Identifier: MIT OR OFL-1.1
  */
 
-/* Caliber Display Bold (weight 700) intentionally omitted pending clean re-upload:
- * Drive ID 1L1TP2_GBbolctWyJ8m7n-CFrv9ADqkaK (CaliberDisplay-Bold.woff2) is truncated
- * to 3503 B (header/manifest expect 3504 B, SHA-256 d3b3cecc... vs Drive 61f8be32...)
- * and fails Brotli decompression. Restore @font-face once verified clean file is uploaded.
- */
+@font-face {
+  font-family: 'Caliber Display';
+  src: url('./CaliberDisplay-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: 'Caliber Display';
