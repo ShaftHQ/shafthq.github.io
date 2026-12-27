@@ -160,6 +160,16 @@ async function createConfigAsync() {
         tagName: 'link',
         attributes: {
           rel: 'preload',
+          href: '/fonts/caliber-duo/CaliberDisplay-Bold.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: 'anonymous',
+        },
+      },
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'preload',
           href: '/fonts/caliber-duo/CaliberDisplay-SemiBold.woff2',
           as: 'font',
           type: 'font/woff2',

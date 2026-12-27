@@ -459,9 +459,63 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
   });
 
   withFixture((tmp) => {
-    fs.writeFileSync(path.join(tmp, 'static', 'fonts', 'caliber-duo', 'CaliberDisplay-Bold.woff2'), Buffer.from('corrupt'));
-    const cssPath = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'caliber-duo.css');
-    fs.writeFileSync(cssPath, fs.readFileSync(cssPath, 'utf8') + "@font-face { src: url('./CaliberDisplay-Bold.woff2') format('woff2'); }\n");
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
+    const base = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
+    assert.equal(base.pendingUpstream, undefined);
+    const cssPath = path.join(fontDir, 'caliber-duo.css');
+    const baseCss = fs.readFileSync(cssPath, 'utf8');
+    assert.ok(baseCss.includes("url('./CaliberDisplay-Bold.woff2')"));
+    assert.ok(baseCss.includes("'JetBrains Mono'"));
+
+    const boldTtf = path.join(fontDir, 'CaliberDisplay-Bold.ttf');
+    fs.writeFileSync(boldTtf, Buffer.from('BAD!'));
+    const badMagic = verifyBrandManifest(tmp);
+    assert.equal(badMagic.ok, false);
+    assert.ok(badMagic.errors.some((e) => e.includes('CaliberDisplay-Bold.ttf') && e.includes('invalid TrueType magic')));
+
+    // Adv R1 regressions: omitted ttf, malformed pendingUpstream/missingTtfMasters, non-.ttf, internal symlink, comment-only mono
+    const noTtf = structuredClone(base);
+    for (const f of noTtf.fonts) delete f.ttf;
+    fs.writeFileSync(fmanifestPath, JSON.stringify(noTtf, null, 2));
+    const rNoTtf = verifyBrandManifest(tmp);
+    assert.ok(rNoTtf.errors.some((e) => e.includes('missing ttf object')));
+
+    const badPend = structuredClone(base);
+    badPend.pendingUpstream = { missingTtfMasters: ['Unknown.ttf', 123] };
+    fs.writeFileSync(fmanifestPath, JSON.stringify(badPend, null, 2));
+    const rBadPend = verifyBrandManifest(tmp);
+    assert.ok(rBadPend.errors.some((e) => e.includes('invalid pendingUpstream.missingTtfMasters entry')));
+    assert.ok(rBadPend.errors.some((e) => e.includes('references unknown ttf "Unknown.ttf"')));
+
+    const nonTtf = structuredClone(base);
+    nonTtf.fonts[0].ttf.file = 'foo.bin';
+    fs.writeFileSync(fmanifestPath, JSON.stringify(nonTtf, null, 2));
+    assert.ok(verifyBrandManifest(tmp).errors.some((e) => e.includes('invalid ttf.file "foo.bin"')));
+
+    fs.writeFileSync(fmanifestPath, JSON.stringify(base, null, 2));
+    fs.rmSync(boldTtf);
+    fs.symlinkSync(path.join(fontDir, 'CaliberDisplay-SemiBold.ttf'), boldTtf);
+    assert.ok(verifyBrandManifest(tmp).errors.some((e) => e.includes('symlink forbidden static/fonts/caliber-duo/CaliberDisplay-Bold.ttf')));
+
+    fs.writeFileSync(cssPath, "/* 'JetBrains Mono' */\n" + baseCss.replace("'JetBrains Mono'", "'IBM Plex Mono'"));
+    assert.ok(verifyBrandManifest(tmp).errors.some((e) => e.includes("--caliber-font-mono must preserve 'JetBrains Mono'")));
+
+    // Adv R2 regressions: internal dir symlink, renamed canonical file, leading-dot basename
+    fs.rmSync(fontDir, { recursive: true, force: true });
+    const otherFonts = path.join(tmp, 'static', 'other-fonts');
+    fs.mkdirSync(otherFonts, { recursive: true });
+    fs.symlinkSync(otherFonts, fontDir);
+    assert.ok(verifyBrandManifest(tmp).errors.some((e) => e.includes('Symlink directory forbidden: static/fonts/caliber-duo')));
+  });
+
+  withFixture((tmp) => {
+    const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
+    const fmanifest = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
+    fmanifest.pendingUpstream = { corruptWoff2: [{ file: 'CaliberDisplay-Bold.woff2' }] };
+    fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
+    fs.writeFileSync(path.join(fontDir, 'CaliberDisplay-Bold.woff2'), Buffer.from('corrupt'));
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')));
@@ -498,14 +552,21 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
 
   withFixture((tmp) => {
     const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
+    const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
+    const fmanifest = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
+    fmanifest.pendingUpstream = { corruptWoff2: [{ file: 'CaliberDisplay-Bold.woff2' }] };
+    fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
+    fs.rmSync(path.join(fontDir, 'CaliberDisplay-Bold.woff2'));
     fs.symlinkSync(path.join(fontDir, 'missing.woff2'), path.join(fontDir, 'CaliberDisplay-Bold.woff2'));
     fs.writeFileSync(path.join(fontDir, 'extra.woff2'), Buffer.from('wOF2'));
+    fs.writeFileSync(path.join(fontDir, 'extra.ttf'), Buffer.from('ttf'));
     const cssPath = path.join(fontDir, 'caliber-duo.css');
     fs.writeFileSync(cssPath, fs.readFileSync(cssPath, 'utf8').replace('./CaliberText-Regular.woff2', './CaliberText-Regular.woff2?v=1') + '\n/*x*/ .a{src:url(data:font/woff2;base64,AA==);} .b{\\66 ont:1;}');
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')));
     assert.ok(res.errors.some((e) => e.includes('unregistered extra WOFF2 file')));
+    assert.ok(res.errors.some((e) => e.includes('unregistered extra TTF file')));
     assert.ok(res.errors.some((e) => e.includes('disallowed @font-face url')));
     assert.ok(res.errors.some((e) => e.includes('external and data: URLs are forbidden')));
     assert.ok(res.errors.some((e) => e.includes('CSS escape sequences are forbidden')));
@@ -515,7 +576,7 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
     const fontDir = path.join(tmp, 'static', 'fonts', 'caliber-duo');
     const fmanifestPath = path.join(fontDir, 'caliber-duo-font-manifest.json');
     const fmanifest = JSON.parse(fs.readFileSync(fmanifestPath, 'utf8'));
-    fmanifest.pendingUpstream.corruptWoff2 = fmanifest.fonts.map((f) => ({ file: f.woff2.file }));
+    fmanifest.pendingUpstream = { corruptWoff2: fmanifest.fonts.map((f) => ({ file: f.woff2.file })) };
     fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
@@ -598,6 +659,7 @@ test('verifyBrandManifest enforces Caliber Duo v1.0.0 WOFF2 integrity, pendingUp
     const caseDup = structuredClone(fmanifest.fonts[1]);
     caseDup.woff2.file = caseDup.woff2.file.toLowerCase();
     fmanifest.fonts.push(caseDup);
+    fmanifest.pendingUpstream = { corruptWoff2: [{ file: 'CaliberDisplay-Bold.woff2' }] };
     fs.writeFileSync(fmanifestPath, JSON.stringify(fmanifest, null, 2));
     fs.symlinkSync(path.join(fontDir, 'CaliberText-Regular.woff2'), path.join(fontDir, 'alias.bin'));
     fs.symlinkSync(path.join(tmp, 'static', 'img', 'favicon.svg'), path.join(fontDir, 'escape.woff2'));
