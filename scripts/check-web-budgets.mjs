@@ -8,6 +8,10 @@ const DEFAULT_BUILD_DIR = path.join(ROOT, 'build');
 
 export const PRIMARY_JS_WARN_HEADROOM_BYTES = 4 * 1024;
 
+export function escapeWorkflowCommandData(value) {
+  return String(value).replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+}
+
 export function createDefaultBudgets(buildDir = DEFAULT_BUILD_DIR) {
   return [
     {directory: path.join(buildDir, 'assets/css'), prefix: 'styles.', limit: 30 * 1024, label: 'site CSS'},
@@ -50,7 +54,7 @@ export function checkWebBudgets({
       warnings.push({label, size, limit, headroom, warnHeadroomBytes, message});
       warn(`WARNING: ${message}`);
       if (env?.GITHUB_ACTIONS === 'true') {
-        log(`::warning title=Web budget headroom low::${message}`);
+        log(`::warning title=Web budget headroom low::${escapeWorkflowCommandData(message)}`);
       }
     }
   }

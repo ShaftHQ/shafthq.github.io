@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CALIBER_RETIRED_RE, hasUnsafeSvg } from '../scripts/verify_brand_manifest.mjs';
 
 const require = createRequire(import.meta.url);
 const sax = require('sax');
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SVG_PATH = path.join(ROOT, 'static/img/chaos/skill-curator-sentinel-verifier-architecture.svg');
 const MDX_PATH = path.join(ROOT, 'docs-chaos/agents/skill-curation-sentinel-and-conversational-capsules.mdx');
 const SIDEBAR_PATH = path.join(ROOT, 'sidebarsChaos.js');
@@ -33,9 +34,9 @@ test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, sa
   assert.ok(svg.includes("'Caliber Display'"));
   assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
   assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
-  assert.ok(svg.includes('@media (prefers-color-scheme: light){.bg{fill:#F2F7FC}.c{fill:#FFFFFF;stroke:#526378}'));
-  assert.ok(svg.includes("[data-theme='light'] .c{fill:#FFFFFF;stroke:#526378}"));
-  assert.equal(svg.includes('stroke:#CBD5E1'), false, 'Light-mode .c stroke must use #526378 (>=3.0:1), not #CBD5E1');
+  assert.match(svg, /@media\s*\(prefers-color-scheme:\s*light\)\s*\{[^}]*\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
+  assert.match(svg, /\[data-theme='light'\]\s*\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
+  assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#cbd5e1/i, 'Light-mode .c stroke must use #526378 (>=3.0:1), not #CBD5E1');
   assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, 'Top 4 stage cards must share equal width="175"');
   assert.equal((svg.match(/<path class="e"/g) || []).length, 3, 'Expected 3 directed arrow paths between top cards');
   assert.equal(svg.toLowerCase().includes('#005596'), false, 'Forbidden Sapphire hex #005596 found');
@@ -79,8 +80,29 @@ test('MDX includes valid JSON, existing Related links, accurate contracts, sideb
   const parsed = JSON.parse(jsonMatch[1]);
   assert.equal(parsed.wave, 'MSK');
   assert.equal(parsed.copiedUpstreamLines, 0);
-  assert.equal(parsed.curatorPolicy.deletedCount, 0);
-  assert.equal(parsed.curatorPolicy.selfVerifyAllowed, false);
+  assert.equal(parsed.l1BudgetGrowthBytes, 0);
+  assert.deepEqual(parsed.connectorScopeLadder, ['DISABLED', 'READ_ONLY', 'DRAFT_ONLY', 'SEND_OR_MUTATE']);
+  assert.deepEqual(parsed.coexistenceActions, [
+    'PATCH_ACTIVE_SKILL',
+    'PATCH_UMBRELLA_SKILL',
+    'PATCH_REFERENCE_DOC',
+    'CREATE_NEW_SKILL',
+  ]);
+  assert.equal(parsed.maxApprovals, 1);
+  assert.deepEqual(parsed.curatorPolicy, {
+    staleDays: 14,
+    archiveDays: 30,
+    deletedCount: 0,
+    selfVerifyAllowed: false,
+  });
+  assert.deepEqual(parsed.pasteCapsule, { minLines: 80, maxLines: 150, sections: 5 });
+  assert.deepEqual(parsed.firewalls, [
+    'UNDETERMINED_ORIGIN_IMPORT_BLOCKED',
+    'AFFILIATE_REFERRAL_FUNNEL_BLOCKED',
+    'AUTO_APPROVE_BYPASS_FORBIDDEN',
+    'AWAITING_OWNER_APPROVAL',
+    'AMBIGUOUS_TARGET_REFERENCE',
+  ]);
 
   const relatedSection = mdx.slice(mdx.indexOf('## Related'));
   const links = [...relatedSection.matchAll(/\]\((\/chaos\/[^)#]+)\)/g)].map((m) => m[1]);

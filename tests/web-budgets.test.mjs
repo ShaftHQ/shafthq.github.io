@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {gzipSync} from 'node:zlib';
-import {checkWebBudgets, createDefaultBudgets} from '../scripts/check-web-budgets.mjs';
+import {checkWebBudgets, createDefaultBudgets, escapeWorkflowCommandData} from '../scripts/check-web-budgets.mjs';
 
 function makeFixtureBuild({jsContent = 'console.log("ok");', cssContent = 'body{color:#fff}', images = []} = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'web-budgets-test-'));
@@ -93,6 +93,83 @@ test('checkWebBudgets throws when CSS references a missing /img/ asset', () => {
     assert.throws(
       () => checkWebBudgets({buildDir: dir, log: () => {}, warn: () => {}, env: {}}),
       /missing built image asset: \/img\/missing\.png/,
+    );
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('checkWebBudgets does not warn at exact headroom boundary and suppresses GHA annotation when GITHUB_ACTIONS is unset', () => {
+  const dir = makeFixtureBuild({jsContent: randomBytes(1024)});
+  try {
+    const jsSize = gzipSync(fs.readFileSync(path.join(dir, 'assets/js/main.abc.js'))).byteLength;
+    const exactBoundaryBudgets = createDefaultBudgets(dir).map(entry =>
+      entry.label === 'primary JavaScript'
+        ? {...entry, limit: jsSize + 4096, warnHeadroomBytes: 4096}
+        : entry,
+    );
+    const boundaryWarns = [];
+    const boundaryRes = checkWebBudgets({
+      buildDir: dir,
+      budgets: exactBoundaryBudgets,
+      log: () => {},
+      warn: line => boundaryWarns.push(line),
+      env: {GITHUB_ACTIONS: 'true'},
+    });
+    assert.equal(boundaryRes.warnings.length, 0);
+    assert.equal(boundaryWarns.length, 0);
+
+    const tightBudgets = createDefaultBudgets(dir).map(entry =>
+      entry.label === 'primary JavaScript'
+        ? {...entry, limit: jsSize + 4095, warnHeadroomBytes: 4096}
+        : entry,
+    );
+    const logs = [];
+    const warns = [];
+    const tightRes = checkWebBudgets({
+      buildDir: dir,
+      budgets: tightBudgets,
+      log: line => logs.push(line),
+      warn: line => warns.push(line),
+      env: {},
+    });
+    assert.equal(tightRes.warnings.length, 1);
+    assert.equal(warns.length, 1);
+    assert.equal(logs.some(line => line.startsWith('::warning')), false);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('checkWebBudgets escapes %, CR, and LF in GHA warning commands and rejects unexpected asset counts', () => {
+  assert.equal(escapeWorkflowCommandData('100%\r\n::error::injected'), '100%25%0D%0A::error::injected');
+
+  const dir = makeFixtureBuild({jsContent: randomBytes(1024)});
+  try {
+    const jsSize = gzipSync(fs.readFileSync(path.join(dir, 'assets/js/main.abc.js'))).byteLength;
+    const injectedBudgets = createDefaultBudgets(dir).map(entry =>
+      entry.label === 'primary JavaScript'
+        ? {...entry, label: 'primary JS 100%\r\n::error::spoof', limit: jsSize + 512, warnHeadroomBytes: 4096}
+        : entry,
+    );
+    const logs = [];
+    checkWebBudgets({
+      buildDir: dir,
+      budgets: injectedBudgets,
+      log: line => logs.push(line),
+      warn: () => {},
+      env: {GITHUB_ACTIONS: 'true'},
+    });
+    const annotation = logs.find(line => line.startsWith('::warning title=Web budget headroom low::'));
+    assert.ok(annotation);
+    assert.equal(annotation.includes('\n'), false);
+    assert.equal(annotation.includes('\r'), false);
+    assert.ok(annotation.includes('100%25%0D%0A::error::spoof'));
+
+    fs.writeFileSync(path.join(dir, 'assets/js/main.dup.js'), 'duplicate');
+    assert.throws(
+      () => checkWebBudgets({buildDir: dir, log: () => {}, warn: () => {}, env: {}}),
+      /Expected one primary JavaScript asset \(main\.\*\), found 2/,
     );
   } finally {
     fs.rmSync(dir, {recursive: true, force: true});
