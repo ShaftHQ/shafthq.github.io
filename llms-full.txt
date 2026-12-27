@@ -986,6 +986,80 @@ python3 scripts/icm_pipeline_probe.py --snapshot /run/user/$(id -u)/chaos-icm.se
 
 ---
 
+# Kid-Safe Game Synthesis and SHAFT Engine Oracles
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/kid-safe-game-synthesis-and-shaft-oracles
+Markdown: https://docs.automatest.org/md/chaos/agents/kid-safe-game-synthesis-and-shaft-oracles.md
+
+# Kid-Safe Game Synthesis and SHAFT Engine Oracles
+
+> **Status:** Wave `KGS` runtime contracts on this page are tracked across [`AutomatestHQ/chaos-engine#1355`](https://github.com/AutomatestHQ/chaos-engine/issues/1355) and sibling wave epics.
+
+Wave `KGS` embeds kid-safe procedural game synthesis directly inside **Chaos Engine** (`+0 B` L1 overhead) rather than maintaining a separate standalone game studio product. This preserves a single governance root, a single `MAX_APPROVALS = 1` execution lease, and shared clean-room verification across **Chaos Cut**, **One More Game**, **Automatest**, **Chaos Control**, **SHAFT Engine**, **Chaos Terminal**, and **Chaos Hub**.
+
+![Kid-Safe Game Synthesis Architecture](/img/chaos/kid-safe-game-studio-architecture.svg)
+
+## Why Bake Synthesis into Chaos Engine
+
+- **Single Policy Plane:** Age-band rules, Evidence-Centered Design (ECD) mastery graphs, and COPPA/GDPR-K zero-egress constraints live once in **Chaos Engine**.
+- **Zero Duplicate Runtime:** **Chaos Cut** reuses existing procedural asset and trailer pipelines; **Chaos Control** enforces sandboxed `VirtualDisplay` playtesting.
+- **Deterministic QA:** **SHAFT Engine** runs pure-JDK 17+ (portal runtime baseline: Java 25) solvability, replay-hash, and WCAG 2.3.1 photosensitive safety oracles with zero third-party Maven dependencies.
+
+## 10-Family (11-Repo) Clean-Room Provenance Matrix
+
+Upstream `KGS` covers 10 technology families across 11 repositories because `JoltPhysics` (native C++) and its companion browser WASM binding `JoltPhysics.js` are tracked separately with distinct memory budgets (`AutomatestHQ/chaos-engine#1355`).
+
+| Family | Upstream Repository | Pinned Version / SHA | License | Firewall / Clean-Room Adoption |
+| --- | --- | --- | --- | --- |
+| 1 | `WickedEngine` | `v0.72.156 @ accaa68` | MIT | Frame-budget and scene-graph concepts reimplemented cleanly |
+| 2 | `Effekseer` | `v1.80.8 @ b570008` | MIT | Bounded particle emitter caps and PSE luminance throttling |
+| 3a | `JoltPhysics` | `v5.6.0 @ e77f1755` | MIT | Fixed-timestep (`1/60 s`, `<= 0.050 s` clamp) state-hash replay pattern |
+| 3b | `JoltPhysics.js` | `1.1.1 @ cccf9d5` | MIT | Browser WASM heap cap and bounded mobile WebGL2 budget |
+| 4 | `Terrain3D` | `v1.1.0-stable` | MIT | Heightfield chunk streaming budgets |
+| 5 | `godot_voxel` | `v1.7 @ 5c13111` | MIT | Bounded voxel chunk coordinates for **One More Game** |
+| 6 | `material-maker` | `1.8 @ 7d6daae` | MIT (assets CC-BY-SA) | CC-BY-SA example assets firewalled; clean-room procedural graphs only |
+| 7 | `recastnavigation` | `v1.6.0 @ 6dc1667` | Zlib | Voxel walkability, head-clearance, and jump-arc A* solvability proof |
+| 8 | `ozz-animation` | `0.17.0 @ 744eb9d9` | MIT (FBX SDK proprietary) | Proprietary FBX SDK firewalled; runtime clip blending concepts only |
+| 9 | `meshoptimizer` | `v1.3 @ 9e1f07b` | MIT | Triangle/vertex budget caps for kid mobile hardware |
+| 10 | `FastNoiseLite` | `v1.1.1 @ 7ccfbc1` | MIT | Deterministic seeded terrain generation |
+
+## Pedagogy: ECD and Cold-Start Leitner / Default-FSRS
+
+Each generated mini-game maps directly to an Evidence-Centered Design (ECD) competency node. New learners start with a cold-start Leitner bucket schedule and default-FSRS retention parameters, adapting challenge spacing locally without transmitting child personally identifiable information (PII).
+
+## Zero-Egress Kid-Safety and Chaos Control Sandboxing
+
+- **COPPA / GDPR-K Boundary:** Playtest builds execute inside **Chaos Control** `VirtualDisplay` sandboxes with outbound network egress blocked by default.
+- **Opaque Telemetry Only:** **Chaos Terminal** exchanges bounded `4096 B` `CTKG` binary frames containing only an opaque session slug, mastery count, solvability/PSE bits, FPS/chunk counters, and remaining healthy-session timer seconds.
+
+## Deterministic SHAFT Engine QA Oracles
+
+1. **Level Solvability (`KidGameSolvabilityAndDeterminismOracle.proveLevelSolvable`):** Proves every objective and exit is reachable from spawn under head-clearance, step-up, and jump-arc constraints.
+2. **Fixed-Step Replay Determinism:** Runs `1/60 s` ticks with a `<= 0.050 s` spiral-of-death frame clamp and compares per-tick SHA-256 state hashes.
+3. **WCAG 2.3.1 & Pre-Reader Motor Gate:** Enforces luminance flash rate `<= 3.0 Hz`, touch target size `>= 56 px`, and target spacing `>= 16 px`.
+
+```json
+{
+  "wave": "KGS",
+  "upstreamFamilies": 10,
+  "upstreamRepositories": 11,
+  "companionPair": ["jrouwe/JoltPhysics", "jrouwe/JoltPhysics.js"],
+  "copiedUpstreamLines": 0,
+  "fixedTimestepSeconds": "1/60",
+  "frameClampMaxSeconds": 0.05,
+  "pseFlashMaxHz": 3.0,
+  "ctkgFrameMaxBytes": 4096
+}
+```
+
+## Related
+
+- [Chaos Engine host configuration details](/chaos/agents/host-configs)
+- [Non-root Android 14-16 VirtualDisplay architecture](/chaos/guides/android-offscreen-virtualdisplay-architecture)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
+
+---
+
 # Local Inference Compositor, Cost-Law Arbitrator & XKV1 Prefix Guards
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/local-inference-compositor
@@ -7418,7 +7492,7 @@ Markdown: https://docs.automatest.org/md/shaft.md
 
 # SHAFT Engine overview
 
-SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.0`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.34.1` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
+SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is an MIT-licensed unified Java 25 and agentic E2E test automation engine maintained by [Automatest](https://www.automatest.org/) alongside [ChaosEngine](/chaos/) (`AutomatestHQ/chaos-engine`) and [ChaosTerminal](https://github.com/AutomatestHQ/chaos-terminal) (`AutomatestHQ/chaos-terminal`). It covers Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.1`), Mobile (`Appium 11.1.0` + Flutter), API (`REST`, `GraphQL`, `SSE`, `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA`, `SikuliX`, `OCR`). Every run produces Allure `3.34.1` reports and standalone dark/light `ExecutionSummaryReport` v2 evidence automatically.
 
 ![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
 
@@ -10726,7 +10800,7 @@ Markdown: https://docs.automatest.org/md/shaft/agents.md
 
 # SHAFT Engine Operating Contract for AI Coding Agents {/* #operating-contract */}
 
-SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.0`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.
+SHAFT Engine (`io.github.shafthq:shaft-bom:10.4.20261217`, Java `25` LTS) unifies Web (`Selenium 4.55.0 BiDi` + `Playwright 1.66.1`), Mobile (`Appium 11.1.0` + Flutter), API (`REST` / `GraphQL` / `SSE` / `gRPC`), Database (`JDBC`), CLI/SSH, and Desktop (`UIA` / `SikuliX` / `OCR`) testing with built-in Allure `3.34.1` and `ExecutionSummaryReport` v2 evidence.
 
 ## 1. Runtime Selection Matrix (`shaft-cli` vs `shaft-mcp` v2) {/* #runtime-matrix */}
 
@@ -12340,7 +12414,7 @@ Markdown: https://docs.automatest.org/md/shaft/guides/web-testing.md
 
 # Web testing
 
-SHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.66.0 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.
+SHAFT unifies Selenium 4.55.0 WebDriver BiDi and Playwright 1.66.1 behind one fluent Java 25 API with automatic synchronization, 3-tier ARIA locators, and Allure evidence.
 
 ## Fluent browser and element actions
 
@@ -24870,7 +24944,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api.md
 | Facade / Entry Point | Surface | Capabilities | Aggregated JavaDoc |
 | :--- | :--- | :--- | :--- |
 | [`SHAFT.GUI.WebDriver`](/shaft/reference/java-api/web-driver) | Web & Mobile | Primary W3C WebDriver & BiDi session facade exposing browser() (incl. browser().network()), element(), alert(), touch(), mobile(), async(), and assertThat()/verifyThat(). | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.WebDriver.html) |
-| [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html) |
+| [`SHAFT.GUI.Playwright`](/shaft/reference/java-api/playwright) | Web (Playwright) | Playwright 1.66.1 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html) |
 | [`SHAFT.GUI.Locator`](/shaft/reference/java-api/locator) | Locators | 3-tier ARIA role, accessible name, semantic ID, shadow-DOM, and relative structural locator builder returning ShaftLocator. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/driver/ShaftLocator.html) |
 | [`BrowserActions`](/shaft/reference/java-api/browser-actions) | Web | Navigation, tabs/windows, cookies, storage, viewport, BiDi network/console capture, and browser assertions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/browser/BrowserActions.html) |
 | [`ElementActions`](/shaft/reference/java-api/element-actions) | Web & Mobile | Auto-synchronized click, type, select, hover, dragAndDrop, clipboard, shadow-DOM, and iframe actions. | [JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/gui/element/ElementActions.html) |
@@ -25472,7 +25546,7 @@ Markdown: https://docs.automatest.org/md/shaft/reference/java-api/playwright.md
 
 # SHAFT.GUI.Playwright
 
-Playwright 1.66.0 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
+Playwright 1.66.1 backend sharing SHAFT fluent navigation, locator, and Allure 3 reporting contracts.
 
 - **Surface:** Web (Playwright)
 - **JavaDoc:** [SHAFT.GUI.Playwright JavaDoc](https://automatesthq.github.io/shaft/shaft-engine/com/shaft/driver/SHAFT.GUI.Playwright.html)
