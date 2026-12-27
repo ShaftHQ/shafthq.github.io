@@ -62,14 +62,16 @@ const SVG_NAMED_ENTITIES = {
   newline: ' ',
   sol: '/',
 };
+function decodeSvgEntities(text) {
+  return String(text || '').replace(SVG_ENTITY_DECODE_RE, (_, hex, dec, named) => {
+    if (named) return SVG_NAMED_ENTITIES[named.toLowerCase()] || '';
+    const code = parseInt(hex || dec, hex ? 16 : 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+  });
+}
+
 function normalizeSvgForSafety(text) {
-  const decoded = String(text || '')
-    .replace(SVG_ENTITY_DECODE_RE, (_, hex, dec, named) => {
-      if (named) return SVG_NAMED_ENTITIES[named.toLowerCase()] || '';
-      const code = parseInt(hex || dec, hex ? 16 : 10);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    });
-  return stripCssComments(decoded).replace(/[\x00-\x20]+/g, ' ');
+  return stripCssComments(decodeSvgEntities(text)).replace(/[\x00-\x20]+/g, ' ');
 }
 const SVG_DANGEROUS_CONSTRUCT_SOURCE =
   '<(?:[a-z_][a-z0-9_.-]*:)?(?:script|foreignObject|iframe|embed|object)\\b' +
@@ -148,7 +150,9 @@ function decodeCssEscapes(text) {
     (_, hex, ch) => {
       if (hex) {
         const code = parseInt(hex, 16);
-        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '\uFFFD';
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+          ? String.fromCodePoint(code)
+          : '\uFFFD';
       }
       return ch ?? '';
     },
@@ -160,14 +164,29 @@ function stripCssComments(text, { preserveStrings = false } = {}) {
   let out = '';
   let i = 0;
   let quote = null;
+  let inUrl = false;
   while (i < s.length) {
     const ch = s[i];
     if (preserveStrings) {
       if (quote) {
+        if (ch === '\n' || ch === '\r' || ch === '\f') {
+          quote = null;
+          out += ch;
+          i += 1;
+          continue;
+        }
         out += ch;
         if (ch === '\\' && i + 1 < s.length) {
-          out += s[++i];
-        } else if (ch === quote) {
+          if (s[i + 1] === '\r' && s[i + 2] === '\n') {
+            out += '\r\n';
+            i += 3;
+          } else {
+            out += s[i + 1];
+            i += 2;
+          }
+          continue;
+        }
+        if (ch === quote) {
           quote = null;
         }
         i += 1;
@@ -182,9 +201,26 @@ function stripCssComments(text, { preserveStrings = false } = {}) {
     }
     if (ch === '/' && s[i + 1] === '*') {
       const end = s.indexOf('*/', i + 2);
+      if (preserveStrings && inUrl) {
+        if (end === -1) {
+          out += s.slice(i);
+          break;
+        }
+        out += s.slice(i, end + 2);
+        i = end + 2;
+        continue;
+      }
       if (end === -1) break;
+      if (preserveStrings) out += ' ';
       i = end + 2;
       continue;
+    }
+    if (preserveStrings) {
+      if (ch === '(' && /(?:^|[^a-zA-Z0-9_-])url$/i.test(out)) {
+        inUrl = true;
+      } else if (ch === ')' && inUrl) {
+        inUrl = false;
+      }
     }
     out += ch;
     i += 1;
@@ -1672,19 +1708,55 @@ function extractCssColorsAsRgb(text) {
 }
 
 const LOCKUP_FORBIDDEN_RGB = Object.freeze({
-  chaos: [{ name: '#005596 Sapphire', rgb: [0, 85, 150], tol: 1 }],
+  chaos: [{ name: '#005596 Sapphire', rgb: [0, 85, 150], tol: 1, hexRe: /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/gi }],
   shaft: [
-    { name: '#C4162A Garnet', rgb: [196, 22, 42], tol: 1 },
-    { name: '#526378 Titanium', rgb: [82, 99, 120], tol: 1 },
+    { name: '#C4162A Garnet', rgb: [196, 22, 42], tol: 1, hexRe: /#C4162A(?:[0-9a-f]{2})?(?![0-9a-f])/gi },
+    { name: '#526378 Titanium', rgb: [82, 99, 120], tol: 1, hexRe: /#526378(?:[0-9a-f]{2})?(?![0-9a-f])/gi },
   ],
-  automatest: [{ name: '#526378 Titanium', rgb: [82, 99, 120], tol: 1 }],
+  automatest: [{ name: '#526378 Titanium', rgb: [82, 99, 120], tol: 1, hexRe: /#526378(?:[0-9a-f]{2})?(?![0-9a-f])/gi }],
   omg: [
-    { name: '#005596 Sapphire', rgb: [0, 85, 150], tol: 1 },
-    { name: '#00335C Navy', rgb: [0, 51, 92], tol: 1 },
-    { name: '#C4162A Garnet', rgb: [196, 22, 42], tol: 1 },
-    { name: '#526378 Titanium', rgb: [82, 99, 120], tol: 1 },
+    { name: '#005596 Sapphire', rgb: [0, 85, 150], tol: 1, hexRe: /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/gi },
+    { name: '#00335C Navy', rgb: [0, 51, 92], tol: 1, hexRe: /#00335C(?:[0-9a-f]{2})?(?![0-9a-f])/gi },
+    { name: '#C4162A Garnet', rgb: [196, 22, 42], tol: 1, hexRe: /#C4162A(?:[0-9a-f]{2})?(?![0-9a-f])/gi },
+    { name: '#526378 Titanium', rgb: [82, 99, 120], tol: 1, hexRe: /#526378(?:[0-9a-f]{2})?(?![0-9a-f])/gi },
   ],
 });
+
+function checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors) {
+  const candidates = [
+    decodeCssEscapes(decodeSvgEntities(text)),
+    decodeCssEscapes(normalizeSvgForSafety(text)),
+  ];
+  const hexHits = new Set();
+  const bleedHits = new Set();
+  for (const sample of candidates) {
+    for (const h of sample.match(CALIBER_BANNED_HEX_RE) || []) {
+      hexHits.add(h.toUpperCase());
+    }
+    if (partitionRules.length > 0) {
+      for (const rule of partitionRules) {
+        if (rule.hexRe) {
+          for (const h of sample.match(rule.hexRe) || []) {
+            bleedHits.add(`${rule.name} (${h.toUpperCase()})`);
+          }
+        }
+      }
+      for (const [r, g, b, rawTok] of extractCssColorsAsRgb(sample)) {
+        for (const rule of partitionRules) {
+          if (Math.abs(r - rule.rgb[0]) <= rule.tol && Math.abs(g - rule.rgb[1]) <= rule.tol && Math.abs(b - rule.rgb[2]) <= rule.tol) {
+            bleedHits.add(`${rule.name} (${rawTok})`);
+          }
+        }
+      }
+    }
+  }
+  if (hexHits.size > 0) {
+    errors.push(`${label}: Caliber v2.0 banned legacy hex(es) in ${rel}: ${[...hexHits].join(', ')}`);
+  }
+  if (bleedHits.size > 0) {
+    errors.push(`${label}: Caliber v2.0 product-partition violation in ${bucket} ${rel}: ${[...bleedHits].join(', ')}`);
+  }
+}
 
 function verifyCaliberDuoFonts(rootDir, errors) {
   const staticDir = path.join(rootDir, 'static');
@@ -1807,11 +1879,11 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       errors.push(`${label}: invalid woff2.file "${file}"`);
       continue;
     }
-    if (seenFontFiles.has(file)) {
+    if (seenFontFiles.has(file.toLowerCase())) {
       errors.push(`${label}: duplicate woff2.file entry "${file}" in caliber-duo-font-manifest.json`);
       continue;
     }
-    seenFontFiles.add(file);
+    seenFontFiles.add(file.toLowerCase());
     if (pendingCorrupt.has(file)) {
       let pendingExists = false;
       try {
@@ -1861,7 +1933,15 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   }
 
   const scanFontDir = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch (err) {
+      const relDir = path.relative(realFontDir, dir).split(path.sep).join('/');
+      errors.push(`caliber-duo.fonts: unreadable directory static/fonts/caliber-duo/${relDir || '.'}: ${err.message}`);
+      return;
+    }
+    for (const entry of entries) {
       const full = path.join(dir, entry.name);
       const relPosix = path.relative(realFontDir, full).split(path.sep).join('/');
       if (entry.isSymbolicLink()) {
@@ -1871,7 +1951,11 @@ function verifyCaliberDuoFonts(rootDir, errors) {
             errors.push(`caliber-duo.fonts: symlink escapes static/fonts/caliber-duo/: ${relPosix}`);
             continue;
           }
-          if (fs.statSync(target).isFile() && /\.woff2$/i.test(entry.name) && (relPosix.includes('/') || !expectedActiveFiles.has(entry.name))) {
+          if (
+            fs.statSync(target).isFile()
+            && (/\.woff2$/i.test(entry.name) || /\.woff2$/i.test(target))
+            && (relPosix.includes('/') || !expectedActiveFiles.has(entry.name))
+          ) {
             errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}`);
           }
         } catch (err) {
@@ -1960,32 +2044,13 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
       if (!alMatch || alMatch[1] !== spec.label) {
         errors.push(`${label}: aria-label mismatch in ${rel} (expected "${spec.label}", got "${alMatch?.[1] || ''}")`);
       }
-      if (/<(?:[a-z_][a-z0-9_.-]*:)?text\b/i.test(text)) {
+      if (/<(?:[\p{L}_][\p{L}\p{N}_.-]*:)?text\b/iu.test(text)) {
         errors.push(`${label}: un-outlined <text> element forbidden in ${rel}`);
       }
       if (hasUnsafeSvg(text)) {
         errors.push(`${label}: unsafe SVG construct in ${rel}`);
       }
-      const normText = decodeCssEscapes(normalizeSvgForSafety(text));
-      const hexHits = [...new Set(((normText.match(CALIBER_BANNED_HEX_RE) || [])).map((h) => h.toUpperCase()))];
-      if (hexHits.length > 0) {
-        errors.push(`${label}: Caliber v2.0 banned legacy hex(es) in ${rel}: ${hexHits.join(', ')}`);
-      }
-      const forbidden = LOCKUP_FORBIDDEN_RGB[spec.product] || [];
-      if (forbidden.length > 0) {
-        const parsedColors = extractCssColorsAsRgb(normText);
-        const bleedHits = new Set();
-        for (const [r, g, b, rawTok] of parsedColors) {
-          for (const rule of forbidden) {
-            if (Math.abs(r - rule.rgb[0]) <= rule.tol && Math.abs(g - rule.rgb[1]) <= rule.tol && Math.abs(b - rule.rgb[2]) <= rule.tol) {
-              bleedHits.add(`${rule.name} (${rawTok})`);
-            }
-          }
-        }
-        if (bleedHits.size > 0) {
-          errors.push(`${label}: Caliber v2.0 product-partition violation in ${rel}: ${[...bleedHits].join(', ')}`);
-        }
-      }
+      checkSvgCaliberColors(text, LOCKUP_FORBIDDEN_RGB[spec.product] || [], label, rel, `${spec.product} lockup`, errors);
       if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, text, errors)) {
         checkedDarkSvgs.add(realFile);
       }
@@ -2112,35 +2177,17 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
           if (hasUnsafeSvg(text)) {
             errors.push(`${label}: unsafe SVG construct inside ${rel}`);
           }
-          const normColorText = decodeCssEscapes(normalizeSvgForSafety(text));
-          const hexHits = [...new Set((normColorText.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
-          if (hexHits.length > 0) {
-            errors.push(`${label}: Caliber v2.0 banned legacy hex(es) in ${rel}: ${hexHits.join(', ')}`);
-          }
           const normRel = rel.split(/[\\/]/).join('/');
-          if (!checkedDarkSvgs.has(realFile)) {
-            if (checkDarkSvgNoNavySlab(normRel, text, errors)) {
-              checkedDarkSvgs.add(realFile);
-            }
-          }
           const partitionRules = CHAOS_ONLY_SVG_RE.test(normRel)
             ? LOCKUP_FORBIDDEN_RGB.chaos
             : SHAFT_ONLY_SVG_RE.test(normRel)
               ? LOCKUP_FORBIDDEN_RGB.shaft
               : [];
-          if (partitionRules.length > 0) {
-            const parsedColors = extractCssColorsAsRgb(normColorText);
-            const bleedHits = new Set();
-            for (const [r, g, b, rawTok] of parsedColors) {
-              for (const rule of partitionRules) {
-                if (Math.abs(r - rule.rgb[0]) <= rule.tol && Math.abs(g - rule.rgb[1]) <= rule.tol && Math.abs(b - rule.rgb[2]) <= rule.tol) {
-                  bleedHits.add(`${rule.name} (${rawTok})`);
-                }
-              }
-            }
-            if (bleedHits.size > 0) {
-              const bucket = CHAOS_ONLY_SVG_RE.test(normRel) ? 'Chaos* SVG' : 'SHAFT SVG';
-              errors.push(`${label}: Caliber v2.0 product-partition violation in ${bucket} ${rel}: ${[...bleedHits].join(', ')}`);
+          const bucket = CHAOS_ONLY_SVG_RE.test(normRel) ? 'Chaos* SVG' : 'SHAFT SVG';
+          checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors);
+          if (!checkedDarkSvgs.has(realFile)) {
+            if (checkDarkSvgNoNavySlab(normRel, text, errors)) {
+              checkedDarkSvgs.add(realFile);
             }
           }
         } else if (relExt === '.png' || realExt === '.png') {
