@@ -194,6 +194,7 @@ test('skills-catalog.mdx and project-signals.json match chaos-surface-snapshot.j
   const listedCore = [...coreSection[1].matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]);
   assert.deepEqual([...listedCore].sort(), [...snapshot.coreSkills].sort(), 'skills-catalog.mdx core table must match snapshot coreSkills 1:1');
   const retiredSkills = [
+    'learn-from-external-harnesses',
     'codebase-onboarding',
     'requirements-intake',
     'opencode-delegate',

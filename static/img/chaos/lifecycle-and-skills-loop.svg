@@ -61,8 +61,8 @@
   <rect x="508" y="70" width="196" height="142" rx="10" fill="#162033" stroke="#CBD5E1" stroke-width="1.6"/>
   <use href="#icon-layers" x="524" y="84" width="22" height="22"/>
   <text x="554" y="100" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">3. Skills &amp; Roles</text>
-  <text x="524" y="128" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">28 core portable skills</text>
-  <text x="524" y="148" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">7 add-ons · 4 companions</text>
+  <text x="524" y="128" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">29 core portable skills</text>
+  <text x="524" y="148" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">7 add-ons · 3 companions</text>
   <text x="524" y="168" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">6 roles (review cap 2)</text>
   <text x="524" y="194" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="11">Loaded on demand only</text>
 

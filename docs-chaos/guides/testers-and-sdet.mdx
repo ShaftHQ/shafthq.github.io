@@ -29,4 +29,4 @@ python3 .chaos-engine/tool.py pre-done REPORT.md --json
 
 - [Add-on skill packs](/chaos/guides/addons)
 - [SHAFT Engine AI agent contract](/shaft/agents/)
-- [28 core skills catalog](/chaos/reference/skills-catalog)
+- [29 core skills catalog](/chaos/reference/skills-catalog)

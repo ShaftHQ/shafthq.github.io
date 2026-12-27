@@ -19,7 +19,7 @@ export interface PortalSignalFaqInput {
  * FAQPage JSON-LD stay byte-for-byte identical).
  */
 export function getPortalFaqs(signals: PortalSignalFaqInput): HomepageFaq[] {
-  const skills = signals.chaosSkills ?? 28;
+  const skills = signals.chaosSkills ?? 29;
   const hosts = signals.chaosHosts ?? 10;
   const terminalVer = signals.terminalVersion ? ` (v${signals.terminalVersion})` : '';
   return [
