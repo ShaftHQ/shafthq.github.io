@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" data-geometry="caliber-v1" role="img" aria-label="Kid-Safe Game Synthesis Architecture">
+<style>
+.bg{fill:#0F172A}.c{fill:#162033;stroke:#334155;stroke-width:1.5}.ca{fill:#162033;stroke:#C4162A;stroke-width:2}.cd{fill:#00335C;stroke:#64748B;stroke-width:1.5}.t{fill:#F8FAFC;font:700 15px system-ui,sans-serif}.l{fill:#F8FAFC;font:600 12px system-ui,sans-serif}.s{fill:#94A3B8;font:10px system-ui,sans-serif}.e{stroke:#64748B;stroke-width:1.5;fill:none;marker-end:url(#a)}.er{stroke:#C4162A;stroke-width:1.8;fill:none;marker-end:url(#r)}
+@media (prefers-color-scheme:light){.bg{fill:#F8FAFC}.c{fill:#FFF;stroke:#CBD5E1}.ca{fill:#FFF1F2;stroke:#C4162A}.t,.l{fill:#0F172A}.cd+.l,.cd~.lt{fill:#F8FAFC}.s{fill:#475569}}
+[data-theme='light'] .bg{fill:#F8FAFC}[data-theme='light'] .c{fill:#FFF;stroke:#CBD5E1}[data-theme='light'] .ca{fill:#FFF1F2;stroke:#C4162A}[data-theme='light'] .t,[data-theme='light'] .l{fill:#0F172A}[data-theme='light'] .lt{fill:#F8FAFC}[data-theme='light'] .s{fill:#475569}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5 0 9z" fill="#64748B"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5 0 9z" fill="#C4162A"/></marker>
+</defs>
+<rect class="bg" width="840" height="310" rx="12"/>
+<text class="t" x="24" y="34">Wave KGS: Kid-Safe Game Synthesis &amp; Deterministic QA (Caliber v2.0)</text>
+<rect class="ca" x="24" y="64" width="210" height="68" rx="8"/>
+<text class="l" x="38" y="88">Chaos Engine (KGS-CE-E1)</text>
+<text class="s" x="38" y="106">ECD + Leitner/FSRS (+0 B L1)</text>
+<text class="s" x="38" y="120">Wave 1 Root | MAX_APPROVALS=1</text>
+<rect class="c" x="24" y="168" width="210" height="68" rx="8"/>
+<text class="l" x="38" y="192">Chaos Cut (KGS-CUT-E1)</text>
+<text class="s" x="38" y="210">Procedural Assets &amp; Trailer</text>
+<text class="s" x="38" y="224">10-Family / 11-Repo Firewall</text>
+<rect class="c" x="296" y="56" width="230" height="58" rx="8"/>
+<text class="l" x="310" y="80">One More Game &amp; Automatest</text>
+<text class="s" x="310" y="98">KGS-OMG-E1 Voxel | KGS-ATB-E1</text>
+<rect class="cd" x="296" y="132" width="230" height="58" rx="8"/>
+<text class="lt" x="310" y="156" fill="#F8FAFC" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Chaos Control (KGS-CTL-E1)</text>
+<text class="lt" x="310" y="174" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="10">COPPA/GDPR-K Zero-Egress</text>
+<rect class="c" x="296" y="208" width="230" height="58" rx="8"/>
+<text class="l" x="310" y="232">SHAFT Engine (KGS-SHF-E1)</text>
+<text class="s" x="310" y="250">Voxel A* + SHA-256 + PSE 3 Hz</text>
+<rect class="c" x="590" y="90" width="226" height="62" rx="8"/>
+<text class="l" x="604" y="114">Chaos Terminal (KGS-CT-E1)</text>
+<text class="s" x="604" y="132">4 KiB CTKG | mTLS 1.3 HUD</text>
+<rect class="c" x="590" y="178" width="226" height="62" rx="8"/>
+<text class="l" x="604" y="202">Chaos Hub &amp; Docs (E8, E9)</text>
+<text class="s" x="604" y="220">Offline CAS | AG-UI 1.0</text>
+<path class="er" d="M129 132V168"/>
+<path class="e" d="M234 90L296 85M234 106L296 155M234 120L296 232M234 202L296 98M526 161L590 121M526 237L590 209"/>
+<text class="s" x="24" y="292">Offline verified: pure-JDK 17 &amp; Node test gates | Zero copied upstream code</text>
+</svg>

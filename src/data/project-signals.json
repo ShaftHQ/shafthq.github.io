@@ -7,7 +7,7 @@
   "chaosHosts": 10,
   "terminalVersion": "4.3.5",
   "seleniumVersion": "4.55.0",
-  "playwrightVersion": "1.66.0",
+  "playwrightVersion": "1.66.1",
   "appiumVersion": "11.1.0",
   "allureCliVersion": "3.34.1"
 }

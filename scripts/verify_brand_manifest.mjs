@@ -158,17 +158,18 @@ function stripNs(name) {
   return idx === -1 ? s : s.slice(idx + 1);
 }
 
-function decodeCssEscapes(text) {
+export function decodeCssEscapes(text) {
   return String(text || '').replace(
-    /\\(?:\r\n|[\n\r\f]|([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f]))/g,
-    (_, hex, ch) => {
+    /\\(?:\r\n|[\n\r\f]|([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([^\n\r\f])|$)/g,
+    (match, hex, ch) => {
       if (hex) {
         const code = parseInt(hex, 16);
         return Number.isFinite(code) && code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
           ? String.fromCodePoint(code)
           : '\uFFFD';
       }
-      return ch ?? '';
+      if (ch !== undefined) return ch;
+      return match === '\\' ? '\uFFFD' : '';
     },
   );
 }
@@ -1368,24 +1369,26 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
     if (parts[0] === 'static' && parts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(parts[2])) continue;
     if (!/\.(?:css|js|jsx|ts|tsx|svg)$/i.test(file)) continue;
     const content = fs.readFileSync(file, 'utf8');
-    const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
-    if (hits.length > 0) {
-      errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
-    }
-    if (/\.svg$/i.test(file) && hasUnsafeSvg(content)) {
-      errors.push(`Unsafe SVG construct in ${rel}`);
-    }
     if (/\.svg$/i.test(file)) {
+      const partitionRules = CHAOS_ONLY_SVG_RE.test(rel)
+        ? LOCKUP_FORBIDDEN_RGB.chaos
+        : SHAFT_ONLY_SVG_RE.test(rel)
+          ? LOCKUP_FORBIDDEN_RGB.shaft
+          : [];
+      const bucket = CHAOS_ONLY_SVG_RE.test(rel) ? 'Chaos* SVG' : 'SHAFT SVG';
+      checkSvgCaliberColors(content, partitionRules, 'Caliber scan', rel, bucket, errors);
+      if (hasUnsafeSvg(content)) {
+        errors.push(`Unsafe SVG construct in ${rel}`);
+      }
       const realFile = fs.realpathSync(file);
       if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, content, errors)) {
         checkedDarkSvgs.add(realFile);
       }
-    }
-    if (CHAOS_ONLY_SVG_RE.test(rel) && /#005596(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
-      errors.push(`Caliber v2.0 product-partition violation: #005596 in Chaos* SVG ${rel}`);
-    }
-    if (SHAFT_ONLY_SVG_RE.test(rel) && /#(?:C4162A|526378)(?:[0-9a-f]{2})?(?![0-9a-f])/i.test(content)) {
-      errors.push(`Caliber v2.0 product-partition violation: Chaos* token in SHAFT SVG ${rel}`);
+    } else {
+      const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+      if (hits.length > 0) {
+        errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
+      }
     }
   }
   for (const rel of ['src/data/properties-catalog.json']) {
@@ -1501,11 +1504,17 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
         if (SIMPLE_ICONS_CDN_RE.test(content)) {
           errors.push(`External Simple Icons URL found in ${rel}`);
         }
-        const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
-        if (hits.length > 0) {
-          errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
-        }
         if (isSvg) {
+          const realRel = path.relative(realRoot, realFile).split(path.sep).join('/');
+          const isChaos = CHAOS_ONLY_SVG_RE.test(rel) || CHAOS_ONLY_SVG_RE.test(realRel);
+          const isShaft = SHAFT_ONLY_SVG_RE.test(rel) || SHAFT_ONLY_SVG_RE.test(realRel);
+          const partitionRules = isChaos
+            ? LOCKUP_FORBIDDEN_RGB.chaos
+            : isShaft
+              ? LOCKUP_FORBIDDEN_RGB.shaft
+              : [];
+          const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
+          checkSvgCaliberColors(content, partitionRules, 'Caliber scan', rel, bucket, errors);
           if (hasUnsafeSvg(content)) {
             errors.push(`Unsafe SVG construct in ${rel}`);
           }
@@ -1513,6 +1522,11 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
             if (checkDarkSvgNoNavySlab(rel, content, errors)) {
               checkedDarkSvgs.add(realFile);
             }
+          }
+        } else {
+          const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+          if (hits.length > 0) {
+            errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
           }
         }
       }
@@ -1833,6 +1847,139 @@ function checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors)
   }
 }
 
+export function extractFontFaceBlocks(cssText) {
+  const s = String(cssText || '');
+  const bodies = [];
+  const ranges = [];
+  let unclosed = 0;
+  let i = 0;
+  let quote = null;
+  while (i < s.length) {
+    const ch = s[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 3 : 2;
+        continue;
+      } else if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (ch === '@' && s.slice(i, i + 10).toLowerCase() === '@font-face' && /[\s{]/.test(s[i + 10] || '')) {
+      let j = i + 10;
+      while (j < s.length && /\s/.test(s[j])) j += 1;
+      if (s[j] === '{') {
+        const bodyStart = j + 1;
+        let depth = 1;
+        let k = bodyStart;
+        let bQuote = null;
+        while (k < s.length && depth > 0) {
+          const bc = s[k];
+          if (bQuote) {
+            if (bc === '\n' || bc === '\r' || bc === '\f') bQuote = null;
+            else if (bc === '\\') {
+              k += s[k + 1] === '\r' && s[k + 2] === '\n' ? 3 : 2;
+              continue;
+            } else if (bc === bQuote) bQuote = null;
+            k += 1;
+            continue;
+          }
+          if (bc === '"' || bc === "'") bQuote = bc;
+          else if (bc === '{') depth += 1;
+          else if (bc === '}') depth -= 1;
+          k += 1;
+        }
+        const closed = depth === 0;
+        if (!closed) unclosed += 1;
+        bodies.push(s.slice(bodyStart, closed ? k - 1 : k));
+        ranges.push([i, k]);
+        i = k;
+        continue;
+      }
+    }
+    i += 1;
+  }
+  let stripped = '';
+  let cursor = 0;
+  for (const [start, end] of ranges) {
+    stripped += s.slice(cursor, start);
+    cursor = end;
+  }
+  stripped += s.slice(cursor);
+  return { bodies, stripped, unclosed };
+}
+
+export function hasJetBrainsMonoToken(cssText) {
+  const s = String(cssText || '');
+  let depth = 0;
+  let quote = null;
+  let parenDepth = 0;
+  let segStart = 0;
+  let winning = null;
+  const checkDecl = (raw) => {
+    if (depth < 1) return;
+    let dq = null;
+    let pd = 0;
+    let colon = -1;
+    for (let idx = 0; idx < raw.length; idx += 1) {
+      const c = raw[idx];
+      if (dq) {
+        if (c === '\n' || c === '\r' || c === '\f') dq = null;
+        else if (c === '\\') {
+          idx += raw[idx + 1] === '\r' && raw[idx + 2] === '\n' ? 2 : 1;
+        } else if (c === dq) dq = null;
+        continue;
+      }
+      if (c === '"' || c === "'") dq = c;
+      else if (c === '(') pd += 1;
+      else if (c === ')' && pd > 0) pd -= 1;
+      else if (c === ':' && pd === 0) {
+        colon = idx;
+        break;
+      }
+    }
+    if (colon === -1) return;
+    const prop = raw.slice(0, colon).trim();
+    if (prop !== '--caliber-font-mono') return;
+    let val = raw.slice(colon + 1).trim();
+    const important = /\s*!\s*important\s*$/i.test(val);
+    val = val.replace(/\s*!\s*important\s*$/i, '').trim();
+    if (!winning || important || !winning.important) {
+      winning = { value: val, important };
+    }
+  };
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 2 : 1;
+      } else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') parenDepth += 1;
+    else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+    else if (parenDepth === 0 && ch === '{') {
+      depth += 1;
+      segStart = i + 1;
+    } else if (parenDepth === 0 && ch === '}') {
+      checkDecl(s.slice(segStart, i));
+      if (depth > 0) depth -= 1;
+      segStart = i + 1;
+    } else if (parenDepth === 0 && ch === ';') {
+      checkDecl(s.slice(segStart, i));
+      segStart = i + 1;
+    }
+  }
+  return Boolean(winning && /^(?:'JetBrains Mono'|"JetBrains Mono")(?:\s*,|\s*$)/.test(winning.value));
+}
+
 function verifyCaliberDuoFonts(rootDir, errors) {
   const staticDir = path.join(rootDir, 'static');
   const fontDir = path.join(staticDir, 'fonts', 'caliber-duo');
@@ -1927,12 +2074,20 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   const manifestFontNames = new Set(
     fonts.map((f) => f?.woff2?.file).filter((name) => typeof name === 'string'),
   );
+  const manifestFontNamesLower = new Map(
+    [...manifestFontNames].map((name) => [name.toLowerCase(), name]),
+  );
   const manifestTtfNames = new Set(
     fonts.map((f) => f?.ttf?.file).filter((name) => typeof name === 'string'),
   );
+  const manifestTtfNamesLower = new Map(
+    [...manifestTtfNames].map((name) => [name.toLowerCase(), name]),
+  );
   const pendingPresent = Object.prototype.hasOwnProperty.call(fontManifest || {}, 'pendingUpstream');
   const pendingCorrupt = new Set();
+  const pendingCorruptLower = new Set();
   const pendingMissingTtf = new Set();
+  const pendingMissingTtfLower = new Set();
   if (pendingPresent) {
     const pObj = fontManifest.pendingUpstream;
     if (!pObj || typeof pObj !== 'object' || Array.isArray(pObj)) {
@@ -1955,6 +2110,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
               errors.push(`caliber-duo.manifest: invalid pendingUpstream.corruptWoff2 entry ${JSON.stringify(item)}`);
             } else {
               pendingCorrupt.add(item.file);
+              pendingCorruptLower.add(item.file.toLowerCase());
             }
           }
         }
@@ -1968,6 +2124,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
               errors.push(`caliber-duo.manifest: invalid pendingUpstream.missingTtfMasters entry ${JSON.stringify(item)}`);
             } else {
               pendingMissingTtf.add(item);
+              pendingMissingTtfLower.add(item.toLowerCase());
             }
           }
         }
@@ -1978,16 +2135,22 @@ function verifyCaliberDuoFonts(rootDir, errors) {
     }
   }
   for (const name of pendingCorrupt) {
-    if (!manifestFontNames.has(name)) {
+    const lower = name.toLowerCase();
+    if (!manifestFontNamesLower.has(lower)) {
       errors.push(`caliber-duo.manifest: pendingUpstream.corruptWoff2 references unknown font "${name}"`);
+    } else if (!manifestFontNames.has(name)) {
+      errors.push(`caliber-duo.manifest: pendingUpstream.corruptWoff2 case mismatch for "${name}" (manifest has "${manifestFontNamesLower.get(lower)}")`);
     }
   }
   for (const name of pendingMissingTtf) {
-    if (!manifestTtfNames.has(name)) {
+    const lower = name.toLowerCase();
+    if (!manifestTtfNamesLower.has(lower)) {
       errors.push(`caliber-duo.manifest: pendingUpstream.missingTtfMasters references unknown ttf "${name}"`);
+    } else if (!manifestTtfNames.has(name)) {
+      errors.push(`caliber-duo.manifest: pendingUpstream.missingTtfMasters case mismatch for "${name}" (manifest has "${manifestTtfNamesLower.get(lower)}")`);
     }
   }
-  const activeFonts = fonts.filter((f) => !pendingCorrupt.has(f?.woff2?.file));
+  const activeFonts = fonts.filter((f) => typeof f?.woff2?.file === 'string' && !pendingCorruptLower.has(f.woff2.file.toLowerCase()));
   if (activeFonts.length === 0) {
     errors.push('caliber-duo.manifest: pendingUpstream.corruptWoff2 cannot omit all fonts');
   }
@@ -2008,12 +2171,15 @@ function verifyCaliberDuoFonts(rootDir, errors) {
         errors.push(`caliber-duo.css: missing required token ${token}`);
       }
     }
-    const cssNoFf = cssStripped.replace(/@font-face\s*\{[^}]*\}/gi, '');
-    if (!/(?:^|[;{])\s*--caliber-font-mono\s*:\s*['"]JetBrains Mono['"]/m.test(cssNoFf)) {
+    const { bodies: ffBodies, stripped: cssNoFf, unclosed: ffUnclosed } = extractFontFaceBlocks(cssStripped);
+    if (ffUnclosed > 0) {
+      errors.push(`caliber-duo.css: unclosed @font-face block (${ffUnclosed})`);
+    }
+    if (!hasJetBrainsMonoToken(cssNoFf)) {
       errors.push("caliber-duo.css: --caliber-font-mono must preserve 'JetBrains Mono'");
     }
-    for (const block of cssStripped.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
-      for (const u of block[1].matchAll(/\burl\(([^)]*)\)/gi)) {
+    for (const body of ffBodies) {
+      for (const u of body.matchAll(/\burl\(([^)]*)\)/gi)) {
         const inner = u[1].trim();
         const quoted = inner.match(/^(?:"([^"]*)"|'([^']*)')$/);
         const rawUrl = quoted ? (quoted[1] ?? quoted[2] ?? '') : inner;
@@ -2026,7 +2192,9 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   }
   const fontFaceUrlSet = new Set(fontFaceUrls);
   const expectedActiveFiles = new Set();
+  const expectedActiveFilesLower = new Set();
   const expectedTtfFiles = new Set();
+  const expectedTtfFilesLower = new Set();
   const seenFontFiles = new Set();
   const seenTtfFiles = new Set();
 
@@ -2038,12 +2206,13 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       errors.push(`${label}: invalid woff2.file "${file}"`);
       continue;
     }
-    if (seenFontFiles.has(file.toLowerCase())) {
+    const fileLower = file.toLowerCase();
+    if (seenFontFiles.has(fileLower)) {
       errors.push(`${label}: duplicate woff2.file entry "${file}" in caliber-duo-font-manifest.json`);
       continue;
     }
-    seenFontFiles.add(file.toLowerCase());
-    if (pendingCorrupt.has(file)) {
+    seenFontFiles.add(fileLower);
+    if (pendingCorruptLower.has(fileLower)) {
       let pendingExists = false;
       try {
         fs.lstatSync(path.join(fontDir, file));
@@ -2056,11 +2225,15 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       if (pendingExists) {
         errors.push(`${label}: corrupt pendingUpstream WOFF2 must be omitted until clean upload (${file})`);
       }
-      if (fontFaceUrls.some((u) => u === `./${file}` || u.endsWith(`/${file}`) || u === file || u.includes(file))) {
+      if (fontFaceUrls.some((u) => {
+        const ul = u.toLowerCase();
+        return ul === `./${fileLower}` || ul.endsWith(`/${fileLower}`) || ul === fileLower || ul.includes(fileLower);
+      })) {
         errors.push(`${label}: caliber-duo.css must omit @font-face for corrupt pendingUpstream font ${file}`);
       }
     } else {
       expectedActiveFiles.add(file);
+      expectedActiveFilesLower.add(fileLower);
       const raw = readFontFile(file, label);
       if (raw) {
         if (raw.length < 48 || !raw.subarray(0, 4).equals(WOFF2_SIG)) {
@@ -2095,9 +2268,11 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       } else if (seenTtfFiles.has(tfile.toLowerCase())) {
         errors.push(`${tlabel}: duplicate ttf.file entry "${tfile}" in caliber-duo-font-manifest.json`);
       } else {
-        seenTtfFiles.add(tfile.toLowerCase());
-        if (!pendingMissingTtf.has(tfile)) {
+        const tfileLower = tfile.toLowerCase();
+        seenTtfFiles.add(tfileLower);
+        if (!pendingMissingTtfLower.has(tfileLower)) {
           expectedTtfFiles.add(tfile);
+          expectedTtfFilesLower.add(tfileLower);
           const traw = readFontFile(tfile, tlabel);
           if (traw) {
             if (traw.length < 12 || traw.readUInt32BE(0) !== 0x00010000) {
@@ -2127,8 +2302,10 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   for (const rawUrl of fontFaceUrlSet) {
     if (/^\.\/[A-Za-z0-9._-]+\.woff2$/.test(rawUrl)) {
       const base = rawUrl.slice(2);
-      if (!pendingCorrupt.has(base) && !expectedActiveFiles.has(base)) {
-        errors.push(`caliber-duo.css: dangling @font-face url("${rawUrl}") not backed by an active font in static/fonts/caliber-duo/`);
+      const baseLower = base.toLowerCase();
+      if (!pendingCorruptLower.has(baseLower) && !expectedActiveFiles.has(base)) {
+        const canonical = expectedActiveFilesLower.has(baseLower) ? ' (case mismatch)' : '';
+        errors.push(`caliber-duo.css: dangling @font-face url("${rawUrl}")${canonical} not backed by an active font in static/fonts/caliber-duo/`);
       }
     }
   }
@@ -2145,6 +2322,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       const relPosix = path.relative(realFontDir, full).split(path.sep).join('/');
+      const nameLower = entry.name.toLowerCase();
       if (entry.isSymbolicLink()) {
         try {
           const target = fs.realpathSync(full);
@@ -2169,9 +2347,11 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       if (entry.isDirectory()) {
         scanFontDir(full);
       } else if (/\.woff2$/i.test(entry.name) && (relPosix.includes('/') || !expectedActiveFiles.has(entry.name))) {
-        errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}`);
+        const suffix = expectedActiveFilesLower.has(nameLower) && !expectedActiveFiles.has(entry.name) ? ' (case mismatch)' : '';
+        errors.push(`caliber-duo.fonts: unregistered extra WOFF2 file static/fonts/caliber-duo/${relPosix}${suffix}`);
       } else if (/\.ttf$/i.test(entry.name) && (relPosix.includes('/') || !expectedTtfFiles.has(entry.name))) {
-        errors.push(`caliber-duo.ttf: unregistered extra TTF file static/fonts/caliber-duo/${relPosix}`);
+        const suffix = expectedTtfFilesLower.has(nameLower) && !expectedTtfFiles.has(entry.name) ? ' (case mismatch)' : '';
+        errors.push(`caliber-duo.ttf: unregistered extra TTF file static/fonts/caliber-duo/${relPosix}${suffix}`);
       }
     }
   };
@@ -2249,7 +2429,7 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
       if (!alMatch || alMatch[1] !== spec.label) {
         errors.push(`${label}: aria-label mismatch in ${rel} (expected "${spec.label}", got "${alMatch?.[1] || ''}")`);
       }
-      if (/<(?:[\p{L}_][\p{L}\p{N}_.-]*:)?text\b/iu.test(text)) {
+      if (/<(?:[\p{L}_][\p{L}\p{N}\p{M}_.\-\u00B7\u203F\u2040]*:)?text\b/iu.test(text)) {
         errors.push(`${label}: un-outlined <text> element forbidden in ${rel}`);
       }
       if (hasUnsafeSvg(text)) {
