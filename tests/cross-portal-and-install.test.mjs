@@ -25,20 +25,22 @@ test('cross-portal-surfaces.json matches live repository paths and pinned signal
 });
 
 test('docusaurus.config.js and entity pages satisfy #1472 survivor invariants', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/cross-portal-surfaces.json'), 'utf8'));
   const config = fs.readFileSync(path.join(ROOT, 'docusaurus.config.js'), 'utf8');
-  assert.equal(config.includes('\u2014'), false, 'docusaurus.config.js must not contain U+2014 em-dash');
+  const shaftEntity = fs.readFileSync(path.join(ROOT, 'src/pages/entity.tsx'), 'utf8');
+  const chaosEntity = fs.readFileSync(path.join(ROOT, 'src/pages/entity/chaos-engine.tsx'), 'utf8');
+  for (const pat of manifest.forbiddenPatterns) {
+    assert.equal(config.includes(pat), false, `docusaurus.config.js contains forbidden pattern: ${JSON.stringify(pat)}`);
+    assert.equal(shaftEntity.includes(pat), false, `src/pages/entity.tsx contains forbidden pattern: ${JSON.stringify(pat)}`);
+    assert.equal(chaosEntity.includes(pat), false, `src/pages/entity/chaos-engine.tsx contains forbidden pattern: ${JSON.stringify(pat)}`);
+  }
   assert.doesNotMatch(config, /alt:\s*['"]Automa-test['"]/i, 'Navbar logo alt must be unhyphenated Automatest');
   assert.match(config, /title:\s*'Automatest: Chaos Engine & SHAFT Engine'/);
   assert.match(config, /property:\s*'og:site_name',\s*content:\s*'Automatest: Chaos Engine & SHAFT Engine'/);
   assert.match(config, /content:\s*'Automatest: Chaos Engine SDLC agentic harness and SHAFT Engine test automation\.'/);
   assert.match(config, /https:\/\/www\.automatest\.org\/chaosengine/);
   assert.match(config, /https:\/\/www\.automatest\.org\/shaft-engine/);
-
-  const shaftEntity = fs.readFileSync(path.join(ROOT, 'src/pages/entity.tsx'), 'utf8');
-  assert.equal(shaftEntity.includes('\u2014'), false, 'src/pages/entity.tsx must not contain U+2014 em-dash');
   assert.match(shaftEntity, /https:\/\/www\.automatest\.org\/shaft-engine/);
-
-  const chaosEntity = fs.readFileSync(path.join(ROOT, 'src/pages/entity/chaos-engine.tsx'), 'utf8');
   assert.match(chaosEntity, /https:\/\/www\.automatest\.org\/chaosengine/);
 });
 

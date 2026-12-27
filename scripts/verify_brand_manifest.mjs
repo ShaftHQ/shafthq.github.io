@@ -1320,10 +1320,10 @@ const STATIC_GENERATED_ROOT_FILES = new Set([
   'docs_map.md',
 ]);
 const BINARY_STATIC_EXT_RE = /\.(?:png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|mp4|webm|mov|mp3|wav|ogg|pdf|zip|tar|gz|tgz|br|wasm|bin|exe|dmg|apk|so|dylib|dll)$/i;
-const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/;
+const SHAFT_ONLY_SVG_RE = /^static\/img\/(?:brand|animations|walkthroughs|shaft)\/shaft-.*\.svg$/i;
 // psm-shaft-* is a documented cross-product ChaosEngine+SHAFT diagram (tests/wave-doc-w2-contracts.test.mjs).
 // static/img/diagrams/chaos-ecosystem-* are likewise cross-product Automatest+SHAFT+Chaos diagrams and sit outside CHAOS_ONLY_SVG_RE intentionally.
-const CHAOS_ONLY_SVG_RE = /^static\/img\/(?:chaos\/(?!psm-shaft-)|brand\/chaos|animations\/chaos|walkthroughs\/chaos).*\.svg$/;
+const CHAOS_ONLY_SVG_RE = /^static\/img\/(?:chaos\/(?!psm-shaft-)|brand\/chaos|animations\/chaos|walkthroughs\/chaos).*\.svg$/i;
 const SVG_XSS_RE = new RegExp(
   `${SVG_DANGEROUS_CONSTRUCT_SOURCE}` +
   '|(?<![a-z0-9_-])(?:href|xlink:href|src)\\s*=\\s*["\']?\\s*(?:https?:|\\/\\/)' +
@@ -1354,7 +1354,90 @@ const PINNED_SOCIAL_CARDS = [
   ['static/img/social-card.png', 'a15b84cbfa9987282da116ce02a89fa61d6e3e7da15c75df83829f96be9c58af'],
 ];
 
-function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
+function readSvgText(realFile, rel, errors) {
+  const raw = fs.readFileSync(realFile);
+  if (raw.includes(0)) {
+    if (raw.length >= 2 && raw[0] === 0xff && raw[1] === 0xfe) {
+      return raw.subarray(2).toString('utf16le');
+    }
+    if (raw.length >= 2 && raw[0] === 0xfe && raw[1] === 0xff) {
+      const body = raw.subarray(2);
+      const swapped = Buffer.from(body.subarray(0, body.length - (body.length % 2)));
+      swapped.swap16();
+      return swapped.toString('utf16le');
+    }
+    errors.push(`Invalid NUL byte in SVG ${rel}`);
+    return null;
+  }
+  return raw.toString('utf8');
+}
+
+function hasSvgTextElement(text) {
+  let found = false;
+  const parser = sax.parser(true, { lowercase: false });
+  parser.onerror = () => {
+    parser.resume();
+  };
+  parser.onopentag = (node) => {
+    if (stripNs(node.name).toLowerCase() === 'text') found = true;
+  };
+  parser.write(String(text || '')).close();
+  return found;
+}
+
+function extractCssUrlArgs(body) {
+  const s = String(body || '');
+  const urls = [];
+  let i = 0;
+  let quote = null;
+  while (i < s.length) {
+    const ch = s[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += s[i + 1] === '\r' && s[i + 2] === '\n' ? 3 : 2;
+        continue;
+      } else if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (
+      (ch === 'u' || ch === 'U')
+      && s.slice(i, i + 4).toLowerCase() === 'url('
+      && (i === 0 || !/[A-Za-z0-9_-]/.test(s[i - 1]))
+    ) {
+      let j = i + 4;
+      let uq = null;
+      while (j < s.length) {
+        const uc = s[j];
+        if (uq) {
+          if (uc === '\n' || uc === '\r' || uc === '\f') uq = null;
+          else if (uc === '\\') {
+            j += s[j + 1] === '\r' && s[j + 2] === '\n' ? 3 : 2;
+            continue;
+          } else if (uc === uq) uq = null;
+          j += 1;
+          continue;
+        }
+        if (uc === '"' || uc === "'") uq = uc;
+        else if (uc === ')') break;
+        j += 1;
+      }
+      urls.push(s.slice(i + 4, j));
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return urls;
+}
+
+function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set(), checkedSvgColors = new Set()) {
   const dirs = [
     path.join(rootDir, 'src', 'css'),
     path.join(rootDir, 'src', 'components'),
@@ -1363,31 +1446,55 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
     path.join(rootDir, 'static', 'img'),
   ];
   const realRoot = fs.realpathSync(rootDir);
-  for (const file of dirs.flatMap((dir) => walkFiles(dir, [], rootDir, errors))) {
-    const rel = path.relative(realRoot, file).split(path.sep).join('/');
-    const parts = rel.split('/');
-    if (parts[0] === 'static' && parts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(parts[2])) continue;
-    if (!/\.(?:css|js|jsx|ts|tsx|svg)$/i.test(file)) continue;
-    const content = fs.readFileSync(file, 'utf8');
-    if (/\.svg$/i.test(file)) {
-      const partitionRules = CHAOS_ONLY_SVG_RE.test(rel)
-        ? LOCKUP_FORBIDDEN_RGB.chaos
-        : SHAFT_ONLY_SVG_RE.test(rel)
-          ? LOCKUP_FORBIDDEN_RGB.shaft
-          : [];
-      const bucket = CHAOS_ONLY_SVG_RE.test(rel) ? 'Chaos* SVG' : 'SHAFT SVG';
-      checkSvgCaliberColors(content, partitionRules, 'Caliber scan', rel, bucket, errors);
-      if (hasUnsafeSvg(content)) {
-        errors.push(`Unsafe SVG construct in ${rel}`);
+  const logicalPairs = [];
+  for (const dir of dirs) walkFiles(dir, [], rootDir, errors, new Set(), logicalPairs);
+  for (const { real: file, logical } of logicalPairs) {
+    const logicalRel = path.relative(realRoot, logical).split(path.sep).join('/');
+    const realRel = path.relative(realRoot, file).split(path.sep).join('/');
+    const lParts = logicalRel.split('/');
+    const rParts = realRel.split('/');
+    if (
+      (lParts[0] === 'static' && lParts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(lParts[2]))
+      && (rParts[0] === 'static' && rParts[1] === 'img' && THIRD_PARTY_IMG_DIRS.has(rParts[2]))
+    ) {
+      continue;
+    }
+    const relExt = path.extname(logical).toLowerCase();
+    const realExt = path.extname(file).toLowerCase();
+    const isSymlink = logical !== file;
+    if (isSymlink && relExt !== realExt && (relExt === '.svg' || realExt === '.svg')) {
+      errors.push(`Extension mismatch for symlink ${logicalRel} -> ${realRel}`);
+    }
+    const isSvg = relExt === '.svg' || realExt === '.svg';
+    if (!isSvg && !/\.(?:css|js|jsx|ts|tsx)$/i.test(file)) continue;
+    if (isSvg) {
+      const content = readSvgText(file, logicalRel, errors);
+      if (content === null) continue;
+      const isChaos = CHAOS_ONLY_SVG_RE.test(logicalRel) || CHAOS_ONLY_SVG_RE.test(realRel);
+      const isShaft = SHAFT_ONLY_SVG_RE.test(logicalRel) || SHAFT_ONLY_SVG_RE.test(realRel);
+      const bucketKey = isChaos ? 'c' : isShaft ? 's' : 'n';
+      const colorKey = `${file}|${bucketKey}`;
+      if (!checkedSvgColors.has(colorKey)) {
+        const partitionRules = isChaos
+          ? LOCKUP_FORBIDDEN_RGB.chaos
+          : isShaft
+            ? LOCKUP_FORBIDDEN_RGB.shaft
+            : [];
+        const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
+        checkSvgCaliberColors(content, partitionRules, 'Caliber scan', logicalRel, bucket, errors);
+        checkedSvgColors.add(colorKey);
       }
-      const realFile = fs.realpathSync(file);
-      if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, content, errors)) {
-        checkedDarkSvgs.add(realFile);
+      if (hasUnsafeSvg(content)) {
+        errors.push(`Unsafe SVG construct in ${logicalRel}`);
+      }
+      if (!checkedDarkSvgs.has(file) && checkDarkSvgNoNavySlab(logicalRel, content, errors)) {
+        checkedDarkSvgs.add(file);
       }
     } else {
+      const content = fs.readFileSync(file, 'utf8');
       const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
       if (hits.length > 0) {
-        errors.push(`Caliber v2.0 banned legacy hex(es) in ${rel}: ${hits.join(', ')}`);
+        errors.push(`Caliber v2.0 banned legacy hex(es) in ${realRel}: ${hits.join(', ')}`);
       }
     }
   }
@@ -1508,13 +1615,18 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
           const realRel = path.relative(realRoot, realFile).split(path.sep).join('/');
           const isChaos = CHAOS_ONLY_SVG_RE.test(rel) || CHAOS_ONLY_SVG_RE.test(realRel);
           const isShaft = SHAFT_ONLY_SVG_RE.test(rel) || SHAFT_ONLY_SVG_RE.test(realRel);
-          const partitionRules = isChaos
-            ? LOCKUP_FORBIDDEN_RGB.chaos
-            : isShaft
-              ? LOCKUP_FORBIDDEN_RGB.shaft
-              : [];
-          const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
-          checkSvgCaliberColors(content, partitionRules, 'Caliber scan', rel, bucket, errors);
+          const bucketKey = isChaos ? 'c' : isShaft ? 's' : 'n';
+          const colorKey = `${realFile}|${bucketKey}`;
+          if (!checkedSvgColors.has(colorKey)) {
+            const partitionRules = isChaos
+              ? LOCKUP_FORBIDDEN_RGB.chaos
+              : isShaft
+                ? LOCKUP_FORBIDDEN_RGB.shaft
+                : [];
+            const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
+            checkSvgCaliberColors(content, partitionRules, 'Caliber scan', rel, bucket, errors);
+            checkedSvgColors.add(colorKey);
+          }
           if (hasUnsafeSvg(content)) {
             errors.push(`Unsafe SVG construct in ${rel}`);
           }
@@ -1534,7 +1646,7 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set()) {
   }
 }
 
-function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set()) {
+function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Set(), logicalPairs = null, logicalDir = dir) {
   if (!fs.existsSync(dir)) return out;
   const realRoot = fs.realpathSync(rootDir);
   let realDir;
@@ -1544,36 +1656,43 @@ function walkFiles(dir, out = [], rootDir = dir, errors = null, visited = new Se
     if (errors) errors.push(`Unresolvable directory ${path.relative(rootDir, dir)}: ${err.message}`);
     return out;
   }
-  if (visited.has(realDir)) return out;
+  if (visited.has(realDir) && !logicalPairs) return out;
   if (realDir !== realRoot && !realDir.startsWith(realRoot + path.sep)) {
     if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, dir)}`);
     return out;
   }
-  visited.add(realDir);
+  const dirKey = logicalPairs ? `${logicalDir}|${realDir}` : realDir;
+  if (visited.has(dirKey)) return out;
+  visited.add(dirKey);
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
+    const logicalFull = path.join(logicalDir, entry.name);
     if (entry.isSymbolicLink()) {
       let target;
       let stat;
       try {
         target = fs.realpathSync(full);
         if (!target.startsWith(realRoot + path.sep)) {
-          if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, full)}`);
+          if (errors) errors.push(`Symlink escapes repository root: ${path.relative(rootDir, logicalFull)}`);
           continue;
         }
         stat = fs.statSync(target);
       } catch (err) {
-        if (errors) errors.push(`Broken symlink ${path.relative(rootDir, full)}: ${err.message}`);
+        if (errors) errors.push(`Broken symlink ${path.relative(rootDir, logicalFull)}: ${err.message}`);
         continue;
       }
-      if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited);
-      else if (stat.isFile()) out.push(target);
+      if (stat.isDirectory()) walkFiles(target, out, rootDir, errors, visited, logicalPairs, logicalFull);
+      else if (stat.isFile()) {
+        out.push(target);
+        if (logicalPairs) logicalPairs.push({ real: target, logical: logicalFull });
+      }
       continue;
     }
     if (entry.isDirectory()) {
-      walkFiles(full, out, rootDir, errors, visited);
+      walkFiles(full, out, rootDir, errors, visited, logicalPairs, logicalFull);
     } else if (entry.isFile()) {
       out.push(full);
+      if (logicalPairs) logicalPairs.push({ real: full, logical: logicalFull });
     }
   }
   return out;
@@ -1848,7 +1967,7 @@ function checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors)
 }
 
 export function extractFontFaceBlocks(cssText) {
-  const s = String(cssText || '');
+  const s = stripCssComments(String(cssText || ''), { preserveStrings: true });
   const bodies = [];
   const ranges = [];
   let unclosed = 0;
@@ -1914,15 +2033,44 @@ export function extractFontFaceBlocks(cssText) {
   return { bodies, stripped, unclosed };
 }
 
+function isValidJetBrainsMonoValue(val) {
+  const parts = [];
+  let start = 0;
+  let quote = null;
+  let parenDepth = 0;
+  for (let i = 0; i < val.length; i += 1) {
+    const ch = val[i];
+    if (quote) {
+      if (ch === '\n' || ch === '\r' || ch === '\f') quote = null;
+      else if (ch === '\\') {
+        i += val[i + 1] === '\r' && val[i + 2] === '\n' ? 2 : 1;
+      } else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') parenDepth += 1;
+    else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+    else if (ch === ',' && parenDepth === 0) {
+      parts.push(val.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(val.slice(start).trim());
+  if (!/^(?:'JetBrains Mono'|"JetBrains Mono")$/.test(parts[0] || '')) return false;
+  return parts.slice(1).every((p) => p.length > 0);
+}
+
 export function hasJetBrainsMonoToken(cssText) {
-  const s = String(cssText || '');
-  let depth = 0;
+  const s = stripCssComments(String(cssText || ''), { preserveStrings: true });
+  const frames = [];
   let quote = null;
   let parenDepth = 0;
   let segStart = 0;
   let winning = null;
+  let nestedOverrideInvalid = false;
   const checkDecl = (raw) => {
-    if (depth < 1) return;
+    const top = frames[frames.length - 1];
+    if (!top || !top.isRoot) return;
     let dq = null;
     let pd = 0;
     let colon = -1;
@@ -1949,8 +2097,12 @@ export function hasJetBrainsMonoToken(cssText) {
     let val = raw.slice(colon + 1).trim();
     const important = /\s*!\s*important\s*$/i.test(val);
     val = val.replace(/\s*!\s*important\s*$/i, '').trim();
-    if (!winning || important || !winning.important) {
-      winning = { value: val, important };
+    if (top.isTopLevel) {
+      if (!winning || important || !winning.important) {
+        winning = { value: val, important };
+      }
+    } else if (!isValidJetBrainsMonoValue(val) && (important || !winning?.important)) {
+      nestedOverrideInvalid = true;
     }
   };
   for (let i = 0; i < s.length; i += 1) {
@@ -1965,19 +2117,37 @@ export function hasJetBrainsMonoToken(cssText) {
     if (ch === '"' || ch === "'") quote = ch;
     else if (ch === '(') parenDepth += 1;
     else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
-    else if (parenDepth === 0 && ch === '{') {
-      depth += 1;
+    else if (ch === '{') {
+      const sel = s.slice(segStart, i).trim();
+      const parent = frames[frames.length - 1];
+      const inRootScope = !parent || parent.isTransparentAt;
+      if (sel.startsWith('@')) {
+        frames.push({
+          isRoot: false,
+          isTransparentAt: inRootScope && /^@(?:media|supports|layer)\b/i.test(sel),
+          isTopLevel: false,
+        });
+      } else {
+        const isRoot = inRootScope && splitBalancedTopLevel(sel, ',').some((p) => p.trim().toLowerCase() === ':root');
+        frames.push({ isRoot, isTransparentAt: false, isTopLevel: !parent });
+      }
+      parenDepth = 0;
       segStart = i + 1;
-    } else if (parenDepth === 0 && ch === '}') {
+    } else if (ch === '}') {
       checkDecl(s.slice(segStart, i));
-      if (depth > 0) depth -= 1;
+      frames.pop();
+      parenDepth = 0;
       segStart = i + 1;
-    } else if (parenDepth === 0 && ch === ';') {
+    } else if (ch === ';') {
       checkDecl(s.slice(segStart, i));
+      parenDepth = 0;
       segStart = i + 1;
     }
   }
-  return Boolean(winning && /^(?:'JetBrains Mono'|"JetBrains Mono")(?:\s*,|\s*$)/.test(winning.value));
+  if (frames.length > 0 && segStart < s.length) {
+    checkDecl(s.slice(segStart));
+  }
+  return Boolean(!nestedOverrideInvalid && winning && isValidJetBrainsMonoValue(winning.value));
 }
 
 function verifyCaliberDuoFonts(rootDir, errors) {
@@ -2179,8 +2349,8 @@ function verifyCaliberDuoFonts(rootDir, errors) {
       errors.push("caliber-duo.css: --caliber-font-mono must preserve 'JetBrains Mono'");
     }
     for (const body of ffBodies) {
-      for (const u of body.matchAll(/\burl\(([^)]*)\)/gi)) {
-        const inner = u[1].trim();
+      for (const rawArg of extractCssUrlArgs(body)) {
+        const inner = rawArg.trim();
         const quoted = inner.match(/^(?:"([^"]*)"|'([^']*)')$/);
         const rawUrl = quoted ? (quoted[1] ?? quoted[2] ?? '') : inner;
         if (/[?#]/.test(rawUrl) || !/^\.\/[A-Za-z0-9._-]+\.woff2$/.test(rawUrl)) {
@@ -2359,7 +2529,7 @@ function verifyCaliberDuoFonts(rootDir, errors) {
   return verified;
 }
 
-function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
+function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs, checkedSvgColors) {
   const staticDir = path.join(rootDir, 'static');
   const brandDir = path.join(staticDir, 'img', 'brand');
   let verified = 0;
@@ -2429,13 +2599,17 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
       if (!alMatch || alMatch[1] !== spec.label) {
         errors.push(`${label}: aria-label mismatch in ${rel} (expected "${spec.label}", got "${alMatch?.[1] || ''}")`);
       }
-      if (/<(?:[\p{L}_][\p{L}\p{N}\p{M}_.\-\u00B7\u203F\u2040]*:)?text\b/iu.test(text)) {
+      if (hasSvgTextElement(text)) {
         errors.push(`${label}: un-outlined <text> element forbidden in ${rel}`);
       }
       if (hasUnsafeSvg(text)) {
         errors.push(`${label}: unsafe SVG construct in ${rel}`);
       }
       checkSvgCaliberColors(text, LOCKUP_FORBIDDEN_RGB[spec.product] || [], label, rel, `${spec.product} lockup`, errors);
+      if (checkedSvgColors) {
+        const bucketKey = spec.product === 'chaos' ? 'c' : spec.product === 'shaft' ? 's' : 'n';
+        checkedSvgColors.add(`${realFile}|${bucketKey}`);
+      }
       if (!checkedDarkSvgs.has(realFile) && checkDarkSvgNoNavySlab(rel, text, errors)) {
         checkedDarkSvgs.add(realFile);
       }
@@ -2487,6 +2661,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
   }
 
   const checkedDarkSvgs = new Set();
+  const checkedSvgColors = new Set();
   if (manifest?.files !== undefined) {
     if (!manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files)) {
       errors.push('manifest.files must be an object');
@@ -2563,13 +2738,16 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
             errors.push(`${label}: unsafe SVG construct inside ${rel}`);
           }
           const normRel = rel.split(/[\\/]/).join('/');
-          const partitionRules = CHAOS_ONLY_SVG_RE.test(normRel)
+          const isChaos = CHAOS_ONLY_SVG_RE.test(normRel);
+          const isShaft = SHAFT_ONLY_SVG_RE.test(normRel);
+          const partitionRules = isChaos
             ? LOCKUP_FORBIDDEN_RGB.chaos
-            : SHAFT_ONLY_SVG_RE.test(normRel)
+            : isShaft
               ? LOCKUP_FORBIDDEN_RGB.shaft
               : [];
-          const bucket = CHAOS_ONLY_SVG_RE.test(normRel) ? 'Chaos* SVG' : 'SHAFT SVG';
+          const bucket = isChaos ? 'Chaos* SVG' : 'SHAFT SVG';
           checkSvgCaliberColors(text, partitionRules, label, rel, bucket, errors);
+          checkedSvgColors.add(`${realFile}|${isChaos ? 'c' : isShaft ? 's' : 'n'}`);
           if (!checkedDarkSvgs.has(realFile)) {
             if (checkDarkSvgNoNavySlab(normRel, text, errors)) {
               checkedDarkSvgs.add(realFile);
@@ -2630,9 +2808,9 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
     }
   }
 
-  scanCaliberColors(rootDir, errors, checkedDarkSvgs);
+  scanCaliberColors(rootDir, errors, checkedDarkSvgs, checkedSvgColors);
   verifiedCount += verifyCaliberDuoFonts(rootDir, errors);
-  verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs);
+  verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs, checkedSvgColors);
 
   const realStaticForSocial = fs.existsSync(staticDir) ? fs.realpathSync(staticDir) : path.join(realRoot, 'static');
   const readConfinedFile = (candidate, rel, baseReal) => {

@@ -756,15 +756,26 @@ test('decodeCssEscapes, extractFontFaceBlocks, and hasJetBrainsMonoToken close #
   assert.equal(parsed.stripped.includes('GhostBrace'), false);
   assert.equal(parsed.stripped.includes('./Ignored.woff2'), true);
 
-  // #1474 mono declaration parser: reject quoted string spoofs and overrides
+  // #1474 mono declaration parser: reject quoted string spoofs, EOF/unclosed paren overrides, non-:root spoofs, comments, and empty fallback
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', monospace; }"), true);
-  assert.equal(hasJetBrainsMonoToken('.root { --caliber-font-mono: "JetBrains Mono"; }'), true);
+  assert.equal(hasJetBrainsMonoToken('.root { --caliber-font-mono: "JetBrains Mono"; }'), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: \"JetBrains Mono\"; }"), true);
   assert.equal(hasJetBrainsMonoToken(".spoof { content: \"; --caliber-font-mono: 'JetBrains Mono'\"; }"), false);
   assert.equal(hasJetBrainsMonoToken(".spoof { content: \"}\"; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; --caliber-font-mono: 'IBM Plex Mono'"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'IBM Plex Mono'; } .dead { --caliber-font-mono: 'JetBrains Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'IBM Plex Mono'; } html { --caliber-font-mono: 'JetBrains Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken("@keyframes x { from { --caliber-font-mono: 'JetBrains Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken("@media (max-width: 0px) { :root { --caliber-font-mono: 'JetBrains Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; } @media (min-width: 0px) { :root { --caliber-font-mono: 'IBM Plex Mono'; } }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; x: (; --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono'; /* ' */ --caliber-font-mono: 'IBM Plex Mono'; }"), false);
+  assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono', ; }"), false);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono' !important; --caliber-font-mono: 'IBM Plex Mono'; }"), true);
   assert.equal(hasJetBrainsMonoToken(":root { --caliber-font-mono: 'JetBrains Mono\"; }"), false);
   assert.equal(hasJetBrainsMonoToken("--caliber-font-mono: 'JetBrains Mono';"), false);
+  assert.equal(extractFontFaceBlocks("/* ' */ @font-face { src: url('./Ghost.woff2'); }").bodies.length, 1);
 });
 
 test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof rejection', () => {
@@ -785,10 +796,17 @@ test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof
     assert.ok(res.errors.some((e) => e.includes('dangling @font-face url("./GhostBrace.woff2")')), res.errors.join('\n'));
   });
 
-  // Item 3: combining mark and middle-dot NCName prefixes on <ns:text>
+  // Item 3: XML NCName edge cases (combining mark, middle-dot, ZWNJ, Nl, Po) via sax + no comment false positive
   withFixture((tmp) => {
     const lockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
     fs.writeFileSync(lockup, fs.readFileSync(lockup, 'utf8').replace('</svg>', '<a\u0301·b:text>bad</a\u0301·b:text></svg>'));
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('un-outlined <text> element forbidden')), res.errors.join('\n'));
+  });
+  withFixture((tmp) => {
+    const lockup = path.join(tmp, 'static', 'img', 'brand', 'chaos-engine-lockup-light.svg');
+    fs.writeFileSync(lockup, fs.readFileSync(lockup, 'utf8').replace('</svg>', '<a\u200cb:text>bad</a\u200cb:text></svg>'));
     const res = verifyBrandManifest(tmp);
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('un-outlined <text> element forbidden')), res.errors.join('\n'));
@@ -811,13 +829,27 @@ test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof
     assert.ok(res.errors.some((e) => e.includes('corrupt pendingUpstream WOFF2 must be omitted')), res.errors.join('\n'));
   });
 
-  // Item 5: scanCaliberColors() reuses checkSvgCaliberColors() on non-manifest Chaos* and static/ root SVGs
+  // Item 5: scanCaliberColors() reuses checkSvgCaliberColors() on non-manifest Chaos*, uppercase, symlinked, UTF-16, and static/ root SVGs
   withFixture((tmp) => {
     const chaosDir = path.join(tmp, 'static', 'img', 'chaos');
+    const diagramsDir = path.join(tmp, 'static', 'img', 'diagrams');
     fs.mkdirSync(chaosDir, { recursive: true });
+    fs.mkdirSync(diagramsDir, { recursive: true });
     fs.writeFileSync(
       path.join(chaosDir, 'non-manifest.svg'),
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>.x{fill:rgb(/* */0,85,150)}</style><rect fill="\\23 0060a8"/></svg>',
+    );
+    fs.writeFileSync(
+      path.join(chaosDir, 'UPPER.SVG'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>',
+    );
+    const sharedSvg = path.join(diagramsDir, 'shared.svg');
+    fs.writeFileSync(sharedSvg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>');
+    fs.symlinkSync(sharedSvg, path.join(chaosDir, 'alias-shared.svg'));
+    const utf16Svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#005596"/></svg>';
+    fs.writeFileSync(
+      path.join(chaosDir, 'utf16.svg'),
+      Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(utf16Svg, 'utf16le')]),
     );
     fs.writeFileSync(
       path.join(tmp, 'static', 'root-encoded.svg'),
@@ -827,11 +859,14 @@ test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof
     assert.equal(res.ok, false);
     assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('non-manifest.svg') && e.includes('rgb( 0,85,150)')), res.errors.join('\n'));
     assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('non-manifest.svg') && e.includes('#0060A8')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('UPPER.SVG') && e.includes('#005596')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('alias-shared.svg') && e.includes('#005596')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('utf16.svg') && e.includes('#005596')), res.errors.join('\n'));
     assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('root-encoded.svg') && e.includes('#0060A8')), res.errors.join('\n'));
   });
 
   // Item 6: unreadable subdirectory error path in scanFontDir()
-  if (typeof process.getuid !== 'function' || process.getuid() !== 0) {
+  if (process.platform !== 'win32' && (typeof process.getuid !== 'function' || process.getuid() !== 0)) {
     withFixture((tmp) => {
       const sub = path.join(tmp, 'static', 'fonts', 'caliber-duo', 'locked-sub');
       fs.mkdirSync(sub);

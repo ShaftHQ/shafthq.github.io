@@ -7,6 +7,8 @@ sidebar_label: Kid-Safe Game Synthesis
 
 # Kid-Safe Game Synthesis and SHAFT Engine Oracles
 
+> **Status:** Wave `KGS` runtime contracts on this page are tracked across [`AutomatestHQ/chaos-engine#1355`](https://github.com/AutomatestHQ/chaos-engine/issues/1355) and sibling wave epics.
+
 Wave `KGS` embeds kid-safe procedural game synthesis directly inside **Chaos Engine** (`+0 B` L1 overhead) rather than maintaining a separate standalone game studio product. This preserves a single governance root, a single `MAX_APPROVALS = 1` execution lease, and shared clean-room verification across **Chaos Cut**, **One More Game**, **Automatest**, **Chaos Control**, **SHAFT Engine**, **Chaos Terminal**, and **Chaos Hub**.
 
 ![Kid-Safe Game Synthesis Architecture](/img/chaos/kid-safe-game-studio-architecture.svg)
@@ -15,7 +17,7 @@ Wave `KGS` embeds kid-safe procedural game synthesis directly inside **Chaos Eng
 
 - **Single Policy Plane:** Age-band rules, Evidence-Centered Design (ECD) mastery graphs, and COPPA/GDPR-K zero-egress constraints live once in **Chaos Engine**.
 - **Zero Duplicate Runtime:** **Chaos Cut** reuses existing procedural asset and trailer pipelines; **Chaos Control** enforces sandboxed `VirtualDisplay` playtesting.
-- **Deterministic QA:** **SHAFT Engine** runs pure-JDK 17 solvability, replay-hash, and WCAG 2.3.1 photosensitive safety oracles with zero third-party Maven dependencies.
+- **Deterministic QA:** **SHAFT Engine** runs pure-JDK 17+ (portal runtime baseline: Java 25) solvability, replay-hash, and WCAG 2.3.1 photosensitive safety oracles with zero third-party Maven dependencies.
 
 ## 10-Family (11-Repo) Clean-Room Provenance Matrix
 

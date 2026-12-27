@@ -61,4 +61,5 @@ test('SVG satisfies Caliber v2.0 Obsidian-First palette, geometry, size cap, and
   assert.doesNotMatch(svg, CALIBER_RETIRED_RE, 'SVG must not contain retired Caliber hexes (e.g. #0B1220)');
   assert.equal(hasUnsafeSvg(svg), false, 'SVG must not contain unsafe constructs');
   assert.equal(svg.includes('\u2014'), false, 'SVG must not contain U+2014 em-dash');
+  assert.equal((svg.match(/<path class="e"/g) || []).length, 6, 'Each directed edge must be its own <path> so marker-end renders on all 6 arrows');
 });

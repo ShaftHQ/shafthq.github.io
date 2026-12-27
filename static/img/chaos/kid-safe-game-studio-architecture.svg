@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" data-geometry="caliber-v1" role="img" aria-label="Kid-Safe Game Synthesis Architecture">
 <style>
-.bg{fill:#0F172A}.c{fill:#162033;stroke:#334155;stroke-width:1.5}.ca{fill:#162033;stroke:#C4162A;stroke-width:2}.cd{fill:#00335C;stroke:#64748B;stroke-width:1.5}.t{fill:#F8FAFC;font:700 15px system-ui,sans-serif}.l{fill:#F8FAFC;font:600 12px system-ui,sans-serif}.s{fill:#94A3B8;font:10px system-ui,sans-serif}.e{stroke:#64748B;stroke-width:1.5;fill:none;marker-end:url(#a)}.er{stroke:#C4162A;stroke-width:1.8;fill:none;marker-end:url(#r)}
-@media (prefers-color-scheme:light){.bg{fill:#F8FAFC}.c{fill:#FFF;stroke:#CBD5E1}.ca{fill:#FFF1F2;stroke:#C4162A}.t,.l{fill:#0F172A}.cd+.l,.cd~.lt{fill:#F8FAFC}.s{fill:#475569}}
-[data-theme='light'] .bg{fill:#F8FAFC}[data-theme='light'] .c{fill:#FFF;stroke:#CBD5E1}[data-theme='light'] .ca{fill:#FFF1F2;stroke:#C4162A}[data-theme='light'] .t,[data-theme='light'] .l{fill:#0F172A}[data-theme='light'] .lt{fill:#F8FAFC}[data-theme='light'] .s{fill:#475569}
+.bg{fill:#0F172A}.c{fill:#162033;stroke:#334155;stroke-width:1.5}.ca{fill:#162033;stroke:#E11D48;stroke-width:2}.cd{fill:#00335C;stroke:#64748B;stroke-width:1.5}.t{fill:#F8FAFC;font:700 15px system-ui,sans-serif}.l{fill:#F8FAFC;font:600 12px system-ui,sans-serif}.lt{fill:#F8FAFC;font:600 12px system-ui,sans-serif}.ls{fill:#CBD5E1;font:10px system-ui,sans-serif}.s{fill:#94A3B8;font:10px system-ui,sans-serif}.e{stroke:#64748B;stroke-width:1.5;fill:none;marker-end:url(#a)}.er{stroke:#E11D48;stroke-width:1.8;fill:none;marker-end:url(#r)}
+@media (prefers-color-scheme:light){.bg{fill:#F8FAFC}.c{fill:#FFF;stroke:#CBD5E1}.ca{fill:#FFF1F2;stroke:#C4162A}.t,.l{fill:#0F172A}.s{fill:#475569}.er{stroke:#C4162A}}
+[data-theme='light'] .bg{fill:#F8FAFC}[data-theme='light'] .c{fill:#FFF;stroke:#CBD5E1}[data-theme='light'] .ca{fill:#FFF1F2;stroke:#C4162A}[data-theme='light'] .t,[data-theme='light'] .l{fill:#0F172A}[data-theme='light'] .s{fill:#475569}[data-theme='light'] .er{stroke:#C4162A}
 </style>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5 0 9z" fill="#64748B"/></marker>
@@ -22,8 +22,8 @@
 <text class="l" x="310" y="80">One More Game &amp; Automatest</text>
 <text class="s" x="310" y="98">KGS-OMG-E1 Voxel | KGS-ATB-E1</text>
 <rect class="cd" x="296" y="132" width="230" height="58" rx="8"/>
-<text class="lt" x="310" y="156" fill="#F8FAFC" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Chaos Control (KGS-CTL-E1)</text>
-<text class="lt" x="310" y="174" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="10">COPPA/GDPR-K Zero-Egress</text>
+<text class="lt" x="310" y="156">Chaos Control (KGS-CTL-E1)</text>
+<text class="ls" x="310" y="174">COPPA/GDPR-K Zero-Egress</text>
 <rect class="c" x="296" y="208" width="230" height="58" rx="8"/>
 <text class="l" x="310" y="232">SHAFT Engine (KGS-SHF-E1)</text>
 <text class="s" x="310" y="250">Voxel A* + SHA-256 + PSE 3 Hz</text>
@@ -34,6 +34,11 @@
 <text class="l" x="604" y="202">Chaos Hub &amp; Docs (E8, E9)</text>
 <text class="s" x="604" y="220">Offline CAS | AG-UI 1.0</text>
 <path class="er" d="M129 132V168"/>
-<path class="e" d="M234 90L296 85M234 106L296 155M234 120L296 232M234 202L296 98M526 161L590 121M526 237L590 209"/>
-<text class="s" x="24" y="292">Offline verified: pure-JDK 17 &amp; Node test gates | Zero copied upstream code</text>
+<path class="e" d="M234 90L296 85"/>
+<path class="e" d="M234 106L296 155"/>
+<path class="e" d="M234 120L296 232"/>
+<path class="e" d="M234 202L296 98"/>
+<path class="e" d="M526 161L590 121"/>
+<path class="e" d="M526 237L590 209"/>
+<text class="s" x="24" y="292">Offline verified: JDK 17+ &amp; Node gates | Zero copied upstream code</text>
 </svg>
