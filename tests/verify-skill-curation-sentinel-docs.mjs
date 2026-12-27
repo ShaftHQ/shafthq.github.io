@@ -33,6 +33,9 @@ test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, sa
   assert.ok(svg.includes("'Caliber Display'"));
   assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
   assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
+  assert.ok(svg.includes('@media (prefers-color-scheme: light){.bg{fill:#F2F7FC}.c{fill:#FFFFFF;stroke:#526378}'));
+  assert.ok(svg.includes("[data-theme='light'] .c{fill:#FFFFFF;stroke:#526378}"));
+  assert.equal(svg.includes('stroke:#CBD5E1'), false, 'Light-mode .c stroke must use #526378 (>=3.0:1), not #CBD5E1');
   assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, 'Top 4 stage cards must share equal width="175"');
   assert.equal((svg.match(/<path class="e"/g) || []).length, 3, 'Expected 3 directed arrow paths between top cards');
   assert.equal(svg.toLowerCase().includes('#005596'), false, 'Forbidden Sapphire hex #005596 found');
@@ -64,7 +67,9 @@ test('MDX includes valid JSON, existing Related links, accurate contracts, sideb
   ]) {
     assert.ok(mdx.includes(token), `Missing token in MDX: ${token}`);
   }
-  assert.match(mdx, /#8717.*Open in review \(PR `#8721`\)/);
+  assert.match(mdx, /#8717.*Merged \(PR `#8721`, `0913357880`\)/);
+  assert.ok(mdx.includes('0913357880d6e0e4469dde289a897a39827d0bf1'), 'MDX must record full merged SHA for shaft#8721');
+  assert.equal(mdx.includes('Open in review'), false, 'MDX must not retain stale Open in review status for shaft#8721');
   assert.equal(mdx.toLowerCase().includes('#005596'), false, 'Forbidden Sapphire hex #005596 found');
   assert.doesNotMatch(mdx, CALIBER_RETIRED_RE, 'Retired Caliber hex or token found');
   assert.equal(mdx.includes('\u2014'), false, 'MDX must not contain U+2014 em-dash');

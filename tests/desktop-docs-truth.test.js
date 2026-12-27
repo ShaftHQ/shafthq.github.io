@@ -19,6 +19,14 @@ const dark = read('static/img/diagrams/chaos-5-role-routing-dark.svg');
 const pages = [runbooks, architecture, shaft, light, dark].join('\n');
 
 assert(runbooks.includes('./chaos-control doctor --json'), 'runbooks must document shipped chaos-control doctor');
+assert(
+  runbooks.includes('python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json'),
+  'runbooks must document shipped chaos-control-playbooks addon doctor path',
+);
+assert(
+  !runbooks.includes('addons/chaos-control/scripts/chaos_ctl.py'),
+  'runbooks must not reference retired addons/chaos-control/scripts/chaos_ctl.py path',
+);
 assert(runbooks.includes('python3 tool.py mcp --connect-preset chaos-control-live'), 'runbooks must document shipped ChaosEngine connect preset');
 assert(runbooks.includes('python3 mcp_server.py --slot desktop'), 'runbooks must document shipped ChaosControl MCP server');
 assert(runbooks.includes('RECORD_AUDIO'), 'runbooks must document the shipped ChaosTerminal PTT permission gate');
