@@ -11,6 +11,8 @@ const sax = require('sax');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SVG_PATH = path.join(ROOT, 'static/img/chaos/skill-curator-sentinel-verifier-architecture.svg');
+const SVG_LIGHT_PATH = path.join(ROOT, 'static/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg');
+const SVG_DARK_PATH = path.join(ROOT, 'static/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg');
 const MDX_PATH = path.join(ROOT, 'docs-chaos/agents/skill-curation-sentinel-and-conversational-capsules.mdx');
 const SIDEBAR_PATH = path.join(ROOT, 'sidebarsChaos.js');
 
@@ -23,35 +25,64 @@ function assertValidXml(xmlText) {
 }
 
 test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, safety, and banned-hex rules', () => {
-  const buf = fs.readFileSync(SVG_PATH);
-  assert.ok(buf.byteLength <= 3584, `SVG exceeds 3584 bytes: ${buf.byteLength}`);
-  const svg = buf.toString('utf8');
-  assertValidXml(svg);
-  assert.ok(svg.includes('data-geometry="caliber-v1"'));
-  assert.ok(svg.includes('width="840" height="310" viewBox="0 0 840 310"'));
-  assert.ok(svg.includes('@media (prefers-color-scheme: light)'));
-  assert.ok(svg.includes("[data-theme='light']"));
-  assert.ok(svg.includes("'Caliber Display'"));
-  assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
-  assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
-  const mediaLightMatch = svg.match(/@media\s*\(prefers-color-scheme:\s*light\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/i);
-  assert.ok(mediaLightMatch, 'Missing @media (prefers-color-scheme: light) block');
-  assert.match(mediaLightMatch[1], /\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
-  assert.match(svg, /\[data-theme='light'\]\s*\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
-  assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#cbd5e1/i, 'Light-mode .c stroke must use #526378 (>=3.0:1), not #CBD5E1');
-  assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, 'Top 4 stage cards must share equal width="175"');
-  assert.equal((svg.match(/<path class="e"/g) || []).length, 3, 'Expected 3 directed arrow paths between top cards');
-  assert.equal(svg.toLowerCase().includes('#005596'), false, 'Forbidden Sapphire hex #005596 found');
-  assert.doesNotMatch(svg, CALIBER_RETIRED_RE, 'Retired Caliber hex or token found');
-  assert.equal(hasUnsafeSvg(svg), false, 'SVG contains unsafe constructs');
-  assert.equal(svg.includes('\u2014'), false, 'SVG must not contain U+2014 em-dash');
+  const variants = [
+    { name: 'base', filePath: SVG_PATH, mode: 'base' },
+    { name: 'light', filePath: SVG_LIGHT_PATH, mode: 'light' },
+    { name: 'dark', filePath: SVG_DARK_PATH, mode: 'dark' },
+  ];
+  const geometries = [];
+
+  for (const { name, filePath, mode } of variants) {
+    const buf = fs.readFileSync(filePath);
+    assert.ok(buf.byteLength <= 3584, `${name} SVG exceeds 3584 bytes: ${buf.byteLength}`);
+    const svg = buf.toString('utf8');
+    assertValidXml(svg);
+    assert.ok(svg.includes('data-geometry="caliber-v1"'), `${name} SVG missing data-geometry="caliber-v1"`);
+    assert.ok(svg.includes('width="840" height="310" viewBox="0 0 840 310"'), `${name} SVG wrong dimensions/viewBox`);
+    assert.ok(svg.includes("'Caliber Display'"), `${name} SVG missing Caliber Display`);
+    assert.ok(
+      svg.includes('@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'),
+      `${name} SVG missing prefers-reduced-motion rule`,
+    );
+    assert.equal(svg.includes("[data-theme='light']"), false, `${name} SVG must not contain dead [data-theme='light'] selectors`);
+    if (mode === 'base') {
+      assert.ok(svg.includes('@media (prefers-color-scheme: light)'), 'base SVG must keep prefers-color-scheme fallback');
+      assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
+      assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
+      const mediaLightMatch = svg.match(/@media\s*\(prefers-color-scheme:\s*light\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/i);
+      assert.ok(mediaLightMatch, 'Missing @media (prefers-color-scheme: light) block');
+      assert.match(mediaLightMatch[1], /\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
+    } else if (mode === 'light') {
+      assert.equal(/@media\s*\(\s*prefers-color-scheme\s*:/i.test(svg), false, 'light SVG must not include prefers-color-scheme');
+      assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#526378') && svg.includes('#C4162A') && svg.includes('#181D27') && svg.includes('#334155'));
+      assert.match(svg, /\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
+    } else {
+      assert.equal(/@media\s*\(\s*prefers-color-scheme\s*:/i.test(svg), false, 'dark SVG must not include prefers-color-scheme');
+      assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#64748B') && svg.includes('#E11D48') && svg.includes('#F8FAFC') && svg.includes('#CBD5E1'));
+      assert.match(svg, /\.c\s*\{[^}]*stroke\s*:\s*#64748B/i);
+    }
+    assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#cbd5e1/i, `${name} SVG .c stroke must not use #CBD5E1`);
+    assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, `${name} SVG top 4 stage cards must share equal width="175"`);
+    assert.equal((svg.match(/<path class="e"/g) || []).length, 3, `${name} SVG expected 3 directed arrow paths between top cards`);
+    assert.equal(svg.toLowerCase().includes('#005596'), false, `${name} SVG forbidden Sapphire hex #005596 found`);
+    assert.doesNotMatch(svg, CALIBER_RETIRED_RE, `${name} SVG retired Caliber hex or token found`);
+    assert.equal(hasUnsafeSvg(svg), false, `${name} SVG contains unsafe constructs`);
+    assert.equal(svg.includes('\u2014'), false, `${name} SVG must not contain U+2014 em-dash`);
+    geometries.push(svg.slice(svg.indexOf('<defs>')));
+  }
+  assert.equal(geometries[0], geometries[1], 'light SVG geometry drifted from base SVG');
+  assert.equal(geometries[0], geometries[2], 'dark SVG geometry drifted from base SVG');
 });
 
 test('MDX includes valid JSON, existing Related links, accurate contracts, sidebar entry, and no stale 28-skill count', () => {
   const mdx = fs.readFileSync(MDX_PATH, 'utf8');
   assert.match(mdx, /^---\nid: skill-curation-sentinel-and-conversational-capsules\ntitle:/);
   assert.match(mdx, /^# Skill Curation, Sentinel Outbound Governance & Conversational Paste Capsules$/m);
-  assert.ok(mdx.includes('skill-curator-sentinel-verifier-architecture.svg'));
+  assert.ok(mdx.includes("import ThemedImage from '@theme/ThemedImage';"), 'MDX must import ThemedImage');
+  assert.ok(mdx.includes('<ThemedImage'), 'MDX must embed diagram with ThemedImage');
+  assert.ok(mdx.includes('/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg'), 'MDX ThemedImage must use light SVG');
+  assert.ok(mdx.includes('/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg'), 'MDX ThemedImage must use dark SVG');
+  assert.doesNotMatch(mdx, /!\[[^\]]*\]\([^)]*\.svg\)/, 'MDX must not use a bare markdown SVG embed');
   for (const token of [
     'UNDETERMINED_ORIGIN_IMPORT_BLOCKED',
     'AFFILIATE_REFERRAL_FUNNEL_BLOCKED',
@@ -136,6 +167,14 @@ test('MDX includes valid JSON, existing Related links, accurate contracts, sideb
       text,
       /`?28`?[ -](?:core|skill)|35 total portable|learn-from-external-harnesses|4 companions|ultracave/,
       `Stale ChaosEngine count/companion reference in ${path.relative(ROOT, file)}`,
+    );
+  }
+  for (const file of walkTargets(path.join(ROOT, 'shared'), /\.(mjs|js)$/)) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(
+      text,
+      CALIBER_RETIRED_RE,
+      `Retired Caliber hex or token found in ${path.relative(ROOT, file)}`,
     );
   }
 });

@@ -31,7 +31,30 @@ assert(runbooks.includes('python3 tool.py mcp --connect-preset chaos-control-liv
 assert(runbooks.includes('python3 mcp_server.py --slot desktop'), 'runbooks must document shipped ChaosControl MCP server');
 assert(runbooks.includes('RECORD_AUDIO'), 'runbooks must document the shipped ChaosTerminal PTT permission gate');
 assert(runbooks.includes('wayland_portal_restore.token'), 'runbooks must name the shipped Wayland token file');
-assert(runbooks.includes('Planned / Roadmap'), 'runbooks must mark unshipped capture and bench commands');
+assert(runbooks.includes('chaos-control bench --json'), 'runbooks must document shipped chaos-control bench --json');
+assert(runbooks.includes('desktop-agent/capture_driver.py'), 'runbooks must document shipped capture_driver.py');
+for (const backend of ['x11-mit-shm', 'wayland-pipewire', 'win32-dib', 'screencapturekit', 'WDA_EXCLUDEFROMCAPTURE', 'SCContentFilter']) {
+  assert(runbooks.includes(backend), `runbooks must document shipped capture backend token ${backend}`);
+}
+assert(
+  runbooks.includes('versionName=4.0.3') && runbooks.includes('versionCode=38') && runbooks.includes('ChaosControl v4.1'),
+  'runbooks must clarify Android APK versionName=4.0.3 / versionCode=38 vs ChaosControl v4.1 contract',
+);
+assert(
+  runbooks.includes('chaos-control mcp --connect <host>') && runbooks.includes('cmd_mcp'),
+  'runbooks must document shipped chaos-control mcp --connect <host>',
+);
+assert(
+  runbooks.includes('shaft-cli doctor desktop-bench') && runbooks.includes('shaft.desktop-bench/v1'),
+  'runbooks must document shipped shaft-cli doctor desktop-bench report',
+);
+assert(!runbooks.includes('Planned / Roadmap'), 'runbooks must not keep stale Planned / Roadmap labels for shipped #79/#8514 features');
+assert(!shaft.includes('Planned / Roadmap'), 'shaft desktop page must not keep stale Planned / Roadmap labels for shipped #79/#8514 features');
+assert(
+  shaft.includes('shaft-cli doctor desktop-bench') && shaft.includes('shaft.desktop-bench/v1'),
+  'shaft desktop page must document shipped shaft-cli doctor desktop-bench',
+);
+assert(shaft.includes('desktop-agent/capture_driver.py'), 'shaft desktop page must reference shipped capture_driver.py');
 assert(architecture.includes('tier3_norm_coords'), 'architecture must document the shipped third playbook tier');
 assert(architecture.includes('ADR-005'), 'architecture must document shipped ADR-005');
 assert(architecture.includes('MAX_APPROVALS = 1'), 'architecture must keep the shipped approval ceiling');

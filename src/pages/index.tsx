@@ -6,6 +6,7 @@ import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import { useColorMode } from '@docusaurus/theme-common';
 import { Highlight, themes, type PrismTheme } from 'prism-react-renderer';
+import { ensurePrismLanguages } from '@site/src/lib/ensurePrismLanguages';
 import { SharedImageViewer, type ProductImage } from '../components/ImageViewer';
 import { CHAOSENGINE_DISAMBIGUATION } from '../data/chaosengine-jsonld';
 import { getPortalFaqs } from '../data/homepage-faqs';
@@ -18,6 +19,8 @@ import {
 } from '../data/shaft-jsonld';
 import usageMetrics from '../data/usage-metrics.json';
 import styles from './index.module.css';
+
+ensurePrismLanguages();
 
 type CodeLang = 'bash' | 'clike' | 'markup';
 

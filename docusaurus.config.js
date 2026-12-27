@@ -307,7 +307,17 @@ async function createConfigAsync() {
         return {
           name: 'split-async-styles',
           configureWebpack(config, isServer) {
-            if (isServer) return {};
+            const prismNoop = require.resolve('./src/lib/prism-noop.js');
+            const prismClientModule = require.resolve('@docusaurus/theme-classic/lib/prism-include-languages');
+            const aliasConfig = {
+              resolve: {
+                alias: {
+                  [prismClientModule]: prismNoop,
+                  '@docusaurus/theme-classic/lib/prism-include-languages': prismNoop,
+                },
+              },
+            };
+            if (isServer) return aliasConfig;
             // Leave static /img/ URLs as runtime paths instead of base64-inlining them into styles.css.
             const applyStaticImgFilter = (rules) => {
               for (const rule of rules ?? []) {
@@ -338,8 +348,9 @@ async function createConfigAsync() {
             applyStaticImgFilter(config.module?.rules);
 
             const stylesGroup = config.optimization?.splitChunks?.cacheGroups?.styles;
-            if (!stylesGroup) return {};
+            if (!stylesGroup) return aliasConfig;
             return {
+              ...aliasConfig,
               optimization: {
                 splitChunks: {
                   cacheGroups: {
