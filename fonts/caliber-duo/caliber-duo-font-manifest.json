@@ -52,7 +52,8 @@
       "role": "Official header subtext, taglines, pills, and UI controls",
       "architecture": "Unchamfered smooth geometric technical UI sans",
       "metrics": {"unitsPerEm": 1000, "ascent": 820, "descent": -180, "capHeight": 710, "xHeight": 528},
-      "woff2": {"file": "CaliberText-Medium.woff2", "bytes": 3952, "sha256": "17bac170c7a0a3197c4520844452e5ae56e72536401a2b5cd0e386385f67b350"}
+      "woff2": {"file": "CaliberText-Medium.woff2", "bytes": 3952, "sha256": "17bac170c7a0a3197c4520844452e5ae56e72536401a2b5cd0e386385f67b350"},
+      "ttf": {"file": "CaliberText-Medium.ttf", "bytes": 9404, "sha256": "e6764964dd36e892f7decf14a3fcdc3b09761014796e950bb8c7bd76226e63d6"}
     },
     {
       "family": "Caliber Text",
@@ -74,25 +75,5 @@
     "coreGold": "#FACC15",
     "viewBox": "0 0 1024 1024",
     "rx": 220
-  },
-  "pendingUpstream": {
-    "sourceFolderId": "1d3JDuFqTMGYosYyEZ8Wl6IMTR9_CPfup",
-    "corruptWoff2": [
-      {
-        "file": "CaliberDisplay-Bold.woff2",
-        "driveFileId": "1L1TP2_GBbolctWyJ8m7n-CFrv9ADqkaK",
-        "observedBytes": 3503,
-        "observedSha256": "61f8be32360ab158285d273a5773b129aada0bdc92cb972f8ed1bafe78a798c0",
-        "observedMd5": "581681ec30e27be2d36f131422120d8b",
-        "expectedBytes": 3504,
-        "expectedSha256": "d3b3cecc85144a915fd491552df144804591939157b4354d8febcc92c3b3ce31",
-        "reason": "1 byte truncated relative to WOFF2 header length=3504 (80+3424); Brotli decompression fails."
-      }
-    ],
-    "missingTtfMasters": [
-      "CaliberDisplay-Bold.ttf",
-      "CaliberDisplay-SemiBold.ttf",
-      "CaliberText-Regular.ttf"
-    ]
   }
 }
