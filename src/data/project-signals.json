@@ -3,7 +3,7 @@
   "javaVersion": "25",
   "stars": 428,
   "chaosVersion": "2.0.0",
-  "chaosSkills": 28,
+  "chaosSkills": 29,
   "chaosHosts": 10,
   "terminalVersion": "4.3.5",
   "seleniumVersion": "4.55.0",

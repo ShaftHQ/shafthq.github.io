@@ -140,5 +140,6 @@ module.exports = {
     'agents/cross-device-continuity-and-studio-ingest',
     'agents/stateless-review-poc-security-and-reach',
     'agents/kid-safe-game-synthesis-and-shaft-oracles',
+    'agents/skill-curation-sentinel-and-conversational-capsules',
   ],
 };
