@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "source": {
     "repository": "AutomatestHQ/chaos-engine",
-    "version": "2.0.0",
-    "pinnedCommit": "92e90144221081138d2163255f4ac297060684f7"
+    "version": "2.20261226.20",
+    "pinnedCommit": "c145694aff2972655638079d87c97c939d90ebe5"
   },
   "hosts": [
     "claude",
@@ -262,12 +262,11 @@
     "design-skills",
     "course-studio",
     "artcraft-suite",
-    "chaos-control",
+    "chaos-control-playbooks",
     "secure-by-design"
   ],
   "vendorCompanions": [
     "caveman",
-    "ultracave",
     "ponytail",
     "icm-architect"
   ],

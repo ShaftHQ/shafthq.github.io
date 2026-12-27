@@ -6,21 +6,23 @@ description: "Architecture guide for Wave MSK clean-room skill curation, skills.
 keywords: [wave-msk, skill-curation, sentinel, non-author-verifier, conversational-capsules, yaml-quoting]
 ---
 
+# Skill Curation, Sentinel Outbound Governance & Conversational Paste Capsules
+
 > **Status:** Wave `MSK` spans 9 repositories with `+0 B` L1 budget growth and `0` copied upstream lines. Seven upstream epics are merged; `AutomatestHQ/shaft#8717` (PR `#8721`) remains open in review.
 
-This guide documents the Wave `MSK` clean-room architecture across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **SHAFT Engine** (`shaft-mcp`), **Chaos Terminal**, **Automatest Brain**, **One More Game** (`OMG Brain`), and **Chaos Hub**.
+This guide documents the Wave `MSK` clean-room architecture across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **SHAFT Engine** (`shaft-mcp`), **Chaos Terminal**, **Automatest Brain**, **One More Game** (`OMG Brain`), **Chaos Hub**, and **`docs.automatest.org`**.
 
 ![Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture](/img/chaos/skill-curator-sentinel-verifier-architecture.svg)
 
 ## Upstream Provenance & Firewalls
 
-- `aicodedecode/awesome-muse-skills` (`main @ 89322dd`): MIT originals separated from curated imports. Enforces `UNDETERMINED_ORIGIN_IMPORT_BLOCKED` and `AFFILIATE_REFERRAL_FUNNEL_BLOCKED` (blocking `museaicodes.com`, `profitai.in`, `editpdf.profitai.in`, `3C77QC`, `N8DCUB`), and quotes YAML `description:` scalars (plus leading YAML indicator characters) after stripping UTF-8 BOM to prevent silent `antfu/skills-cli` drops (`255/907`).
+- `aicodedecode/awesome-muse-skills` (`main @ 89322dd`): MIT originals separated from curated imports. Enforces `UNDETERMINED_ORIGIN_IMPORT_BLOCKED` and `AFFILIATE_REFERRAL_FUNNEL_BLOCKED` (blocking `museaicodes.com`, `profitai.in`, `editpdf.profitai.in`, `3C77QC`, `N8DCUB`), and quotes YAML frontmatter scalars (including `description:` and leading YAML indicator characters) after stripping UTF-8 BOM to prevent silent `antfu/skills-cli` drops (`255/907`).
 - Meta Muse architecture specification: System-isolated `Sentinel` outbound intent verification, per-connector access scopes (`DISABLED`, `READ_ONLY`, `DRAFT_ONLY`, `SEND_OR_MUTATE`), blind credential vault redaction, `MAX_APPROVALS = 1`, `AWAITING_OWNER_APPROVAL` scheduled holds, `AMBIGUOUS_TARGET_REFERENCE` fail-closed checks, and `AUTO_APPROVE_BYPASS_FORBIDDEN`.
-- `reblox01/LearnMuse` (`master @ 6f1bea1`): Non-author verifier (`author_id != verifier_id`, closed verdicts `{VERIFIED, CANDIDATE, REJECTED, BLOCKED}`), 4-level coexistence routing (`patch_active -> patch_umbrella -> patch_reference -> create_new`), frozen retracted-diagnosis baseline audit, `2,200 / 1,375`-char summary budgets without truncating `MEMORY.md`, and `14d` stale / `30d` archive-never-delete curation (`pin`/`lock` immune, `deleted_count == 0`).
+- `reblox01/LearnMuse` (`master @ 6f1bea1`): Non-author verifier (`author_id != verifier_id`, closed verdicts `{VERIFIED, CANDIDATE, REJECTED, BLOCKED}`), 4-level coexistence routing (`PATCH_ACTIVE_SKILL -> PATCH_UMBRELLA_SKILL -> PATCH_REFERENCE_DOC -> CREATE_NEW_SKILL`), frozen retracted-diagnosis baseline audit, `2,200 / 1,375`-char summary budgets without truncating `MEMORY.md`, and `14d` stale / `30d` archive-never-delete curation (`pin`/`lock` immune, `deleted_count == 0`).
 
 ## Context-Aware Safety & Portability
 
-- Distinguishes fenced code-block placeholders (`EXAMPLE`, `PLACEHOLDER`, `YOUR_TOKEN`, `<TOKEN>`) from imperative dangerous commands outside fences (`rm -rf /`, credential exfiltration, webhooks, prompt injection, `base64 -d | sh`).
+- Ignores only `#`-comment placeholder lines (`EXAMPLE`, `PLACEHOLDER`, `YOUR_TOKEN`, `<TOKEN>`) inside closed code fences for `CREDENTIAL_EXFIL` and `WEBHOOK_EXFIL` patterns; `DESTRUCTIVE_RM`, `BASE64_EXEC`, and `PROMPT_INJECTION` always fail even inside code fences.
 - Strips `${CLAUDE_PLUGIN_ROOT}/` prefixes during distillation for cross-tool portability.
 
 ## Conversational Paste Capsules
@@ -47,6 +49,12 @@ For chat-only models without local filesystem access, the compiler emits `80-150
   "copiedUpstreamLines": 0,
   "l1BudgetGrowthBytes": 0,
   "connectorScopeLadder": ["DISABLED", "READ_ONLY", "DRAFT_ONLY", "SEND_OR_MUTATE"],
+  "coexistenceActions": [
+    "PATCH_ACTIVE_SKILL",
+    "PATCH_UMBRELLA_SKILL",
+    "PATCH_REFERENCE_DOC",
+    "CREATE_NEW_SKILL"
+  ],
   "maxApprovals": 1,
   "curatorPolicy": {
     "staleDays": 14,

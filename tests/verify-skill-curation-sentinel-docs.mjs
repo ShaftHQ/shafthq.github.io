@@ -1,34 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { CALIBER_RETIRED_RE, hasUnsafeSvg } from '../scripts/verify_brand_manifest.mjs';
+
+const require = createRequire(import.meta.url);
+const sax = require('sax');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SVG_PATH = path.join(ROOT, 'static/img/chaos/skill-curator-sentinel-verifier-architecture.svg');
 const MDX_PATH = path.join(ROOT, 'docs-chaos/agents/skill-curation-sentinel-and-conversational-capsules.mdx');
 const SIDEBAR_PATH = path.join(ROOT, 'sidebarsChaos.js');
 
-test('SVG complies with caliber-v1 size, geometry, dual-theme, safety, and banned-hex rules', () => {
+function assertValidXml(xmlText) {
+  const parser = sax.parser(true, { trim: false, normalize: false });
+  const errors = [];
+  parser.onerror = (err) => errors.push(err.message);
+  parser.write(xmlText).close();
+  assert.equal(errors.length, 0, `SVG XML invalid: ${errors.join('; ')}`);
+}
+
+test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, safety, and banned-hex rules', () => {
   const buf = fs.readFileSync(SVG_PATH);
   assert.ok(buf.byteLength <= 3584, `SVG exceeds 3584 bytes: ${buf.byteLength}`);
   const svg = buf.toString('utf8');
+  assertValidXml(svg);
   assert.ok(svg.includes('data-geometry="caliber-v1"'));
   assert.ok(svg.includes('width="840" height="310" viewBox="0 0 840 310"'));
   assert.ok(svg.includes('@media (prefers-color-scheme: light)'));
   assert.ok(svg.includes("[data-theme='light']"));
   assert.ok(svg.includes("'Caliber Display'"));
-  assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#C4162A'));
-  assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27'));
+  assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
+  assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
+  assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, 'Top 4 stage cards must share equal width="175"');
+  assert.equal((svg.match(/<path class="e"/g) || []).length, 3, 'Expected 3 directed arrow paths between top cards');
   assert.equal(svg.toLowerCase().includes('#005596'), false, 'Forbidden Sapphire hex #005596 found');
   assert.doesNotMatch(svg, CALIBER_RETIRED_RE, 'Retired Caliber hex or token found');
   assert.equal(hasUnsafeSvg(svg), false, 'SVG contains unsafe constructs');
   assert.equal(svg.includes('\u2014'), false, 'SVG must not contain U+2014 em-dash');
 });
 
-test('MDX includes required architecture guide sections, sidebar entry, SVG link, and accurate status', () => {
+test('MDX includes valid JSON, existing Related links, accurate contracts, sidebar entry, and no stale 28-skill count', () => {
   const mdx = fs.readFileSync(MDX_PATH, 'utf8');
   assert.match(mdx, /^---\nid: skill-curation-sentinel-and-conversational-capsules\ntitle:/);
+  assert.match(mdx, /^# Skill Curation, Sentinel Outbound Governance & Conversational Paste Capsules$/m);
   assert.ok(mdx.includes('skill-curator-sentinel-verifier-architecture.svg'));
   for (const token of [
     'UNDETERMINED_ORIGIN_IMPORT_BLOCKED',
@@ -36,6 +52,13 @@ test('MDX includes required architecture guide sections, sidebar entry, SVG link
     'AUTO_APPROVE_BYPASS_FORBIDDEN',
     'AWAITING_OWNER_APPROVAL',
     'AMBIGUOUS_TARGET_REFERENCE',
+    'PATCH_ACTIVE_SKILL',
+    'PATCH_UMBRELLA_SKILL',
+    'PATCH_REFERENCE_DOC',
+    'CREATE_NEW_SKILL',
+    'DESTRUCTIVE_RM',
+    'BASE64_EXEC',
+    'PROMPT_INJECTION',
     'author_id != verifier_id',
     '## Related',
   ]) {
@@ -46,6 +69,38 @@ test('MDX includes required architecture guide sections, sidebar entry, SVG link
   assert.doesNotMatch(mdx, CALIBER_RETIRED_RE, 'Retired Caliber hex or token found');
   assert.equal(mdx.includes('\u2014'), false, 'MDX must not contain U+2014 em-dash');
 
+  const jsonMatch = mdx.match(/```json\n([\s\S]*?)\n```/);
+  assert.ok(jsonMatch, 'MDX must include a fenced JSON block');
+  const parsed = JSON.parse(jsonMatch[1]);
+  assert.equal(parsed.wave, 'MSK');
+  assert.equal(parsed.copiedUpstreamLines, 0);
+  assert.equal(parsed.curatorPolicy.deletedCount, 0);
+  assert.equal(parsed.curatorPolicy.selfVerifyAllowed, false);
+
+  const relatedSection = mdx.slice(mdx.indexOf('## Related'));
+  const links = [...relatedSection.matchAll(/\]\((\/chaos\/[^)#]+)\)/g)].map((m) => m[1]);
+  assert.ok(links.length >= 1, 'MDX ## Related must contain internal /chaos/ links');
+  for (const href of links) {
+    const rel = href.replace(/^\/chaos\//, '');
+    const mdxFile = path.join(ROOT, 'docs-chaos', `${rel}.mdx`);
+    const mdFile = path.join(ROOT, 'docs-chaos', `${rel}.md`);
+    assert.ok(fs.existsSync(mdxFile) || fs.existsSync(mdFile), `Broken Related link: ${href}`);
+  }
+
   const sidebar = fs.readFileSync(SIDEBAR_PATH, 'utf8');
   assert.ok(sidebar.includes("'agents/skill-curation-sentinel-and-conversational-capsules'"));
+
+  const walkDocs = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      return entry.isDirectory() ? walkDocs(full) : /\.(md|mdx)$/.test(entry.name) ? [full] : [];
+    });
+  for (const file of walkDocs(path.join(ROOT, 'docs-chaos'))) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(
+      text,
+      /`?28`?[ -](?:core|skill)|35 total portable|learn-from-external-harnesses/,
+      `Stale 28-skill reference in ${path.relative(ROOT, file)}`,
+    );
+  }
 });
