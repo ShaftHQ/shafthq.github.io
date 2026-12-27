@@ -176,5 +176,10 @@ test('MDX includes valid JSON, existing Related links, accurate contracts, sideb
       CALIBER_RETIRED_RE,
       `Retired Caliber hex or token found in ${path.relative(ROOT, file)}`,
     );
+    assert.doesNotMatch(
+      text,
+      /atlantic\s+evidence/i,
+      `Legacy theme label found in ${path.relative(ROOT, file)}`,
+    );
   }
 });

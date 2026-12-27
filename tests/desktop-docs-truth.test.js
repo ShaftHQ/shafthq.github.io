@@ -65,6 +65,6 @@ assert(light.includes('tier3_norm_coords') && dark.includes('tier3_norm_coords')
 assert(!pages.includes('ADR-007'), 'desktop docs must not cite ADR-007; product mains have no such ADR');
 assert(!pages.includes('Dexter'), 'desktop docs must not present Dexter as the shipped third grounding tier');
 assert(!pages.includes('Five-role routing'), 'diagrams must not present the unshipped five-role pipeline');
-assert(!runbooks.includes('chaos-control mcp --connect "$host"'), 'runbooks must not publish the unshipped ChaosControl connect loop as an operator command');
+assert(!runbooks.includes('chaos-control mcp --connect "$host"'), 'runbooks must not publish the shell-loop placeholder chaos-control mcp --connect "$host"');
 
 console.log('desktop docs truth contract passed');

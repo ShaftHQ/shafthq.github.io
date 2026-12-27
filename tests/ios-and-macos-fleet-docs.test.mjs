@@ -330,6 +330,8 @@ test('iOS/macOS fleet guide enforces paired theme figure, contract terms, valid 
   ]) {
     assert.equal(mdx.includes(required), true, `Missing required architecture contract term: ${required}`);
   }
+  assert.match(mdx, /\|\s*`07\/09`\s*\|.*\[PR `#8733`\]\(https:\/\/github\.com\/AutomatestHQ\/shaft\/pull\/8733\),\s*`b9a79711f3`\)/);
+  assert.match(mdx, /\|\s*`08\/09`\s*\|.*\[PR `#1381`\]\(https:\/\/github\.com\/AutomatestHQ\/chaos-engine\/pull\/1381\),\s*`fb0c63bcac`\)/);
   assert.equal(mdx.toLowerCase().includes('open in review'), false, 'MDX must not retain stale open in review text');
   assert.equal(mdx.toUpperCase().includes('#' + '005596'), false, 'Legacy sapphire hex is banned in MDX');
   assert.doesNotMatch(mdx, CALIBER_RETIRED_RE, 'Retired Caliber hex or token found in MDX');

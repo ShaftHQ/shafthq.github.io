@@ -179,13 +179,26 @@ test('checkWebBudgets escapes %, CR, and LF in GHA warning commands and rejects 
 test('prism language loading is deferred out of main.*.js via alias and route-level ensurePrismLanguages (#1484)', () => {
   const root = path.resolve(import.meta.dirname, '..');
   const configText = fs.readFileSync(path.join(root, 'docusaurus.config.js'), 'utf8');
+  const helperText = fs.readFileSync(path.join(root, 'src/lib/ensurePrismLanguages.ts'), 'utf8');
   const codeBlockText = fs.readFileSync(path.join(root, 'src/theme/CodeBlock/Content/index.tsx'), 'utf8');
   const homeText = fs.readFileSync(path.join(root, 'src/pages/index.tsx'), 'utf8');
 
   assert.match(configText, /src\/lib\/prism-noop\.js/);
   assert.match(configText, /@docusaurus\/theme-classic\/lib\/prism-include-languages/);
+  assert.match(configText, /replace\(\/\\\.js\$\/,\s*''\)/);
   assert.ok(fs.existsSync(path.join(root, 'src/lib/prism-noop.js')));
-  assert.ok(fs.existsSync(path.join(root, 'src/lib/ensurePrismLanguages.ts')));
+  assert.match(helperText, /if\s*\(registered\)\s*return;/);
+  assert.match(helperText, /prismIncludeLanguages\(Prism\);/);
   assert.match(codeBlockText, /ensurePrismLanguages\(\)/);
   assert.match(homeText, /ensurePrismLanguages\(\)/);
+
+  const builtJsDir = path.join(root, 'build/assets/js');
+  if (fs.existsSync(builtJsDir)) {
+    const mainFile = fs.readdirSync(builtJsDir).find(file => file.startsWith('main.'));
+    if (mainFile) {
+      const mainSource = fs.readFileSync(path.join(builtJsDir, mainFile), 'utf8');
+      assert.equal(mainSource.includes('BASH_ALIASES'), false, 'main.*.js must not eagerly bundle prism-bash');
+      assert.equal(mainSource.includes('prism-include-languages'), false, 'main.*.js must not eagerly bundle prism-include-languages');
+    }
+  }
 });

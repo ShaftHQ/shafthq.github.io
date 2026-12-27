@@ -313,6 +313,7 @@ async function createConfigAsync() {
               resolve: {
                 alias: {
                   [prismClientModule]: prismNoop,
+                  [prismClientModule.replace(/\.js$/, '')]: prismNoop,
                   '@docusaurus/theme-classic/lib/prism-include-languages': prismNoop,
                 },
               },

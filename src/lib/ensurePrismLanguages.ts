@@ -5,6 +5,6 @@ let registered = false;
 
 export function ensurePrismLanguages(): void {
   if (registered) return;
-  registered = true;
   prismIncludeLanguages(Prism);
+  registered = true;
 }
