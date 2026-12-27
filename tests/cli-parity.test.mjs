@@ -4,6 +4,7 @@ import {extractCliInvocations, scanRepoCliParity, validateCliSnippet} from '../s
 const validSnippets = [
   'shaft-cli properties validate --stateless --json',
   'shaft-cli doctor env --stdio-ok --json',
+  'shaft-cli doctor desktop-bench',
   'shaft-cli triage --dir target/allure-results --json',
   'shaft-cli healer propose repositoryRoot=. --stdio-ok',
   'shaft-cli dashboard --self-test --json',

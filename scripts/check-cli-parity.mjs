@@ -45,6 +45,9 @@ export const VALID_DOCTOR_ACTIONS = new Set([
   'suggest',
   'local-ai-status',
   'cause-label',
+  'desktop-bench',
+  'propose-fix',
+  'publish-draft-pr',
 ]);
 
 const ROOT_FLAGS = new Set(['-h', '--help', '-V', '--version']);

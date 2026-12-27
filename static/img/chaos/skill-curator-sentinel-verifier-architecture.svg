@@ -6,7 +6,7 @@
 .l{font-size:12px;font-weight:600;fill:#F8FAFC}.s{font-size:10px;fill:#CBD5E1}
 .e{stroke:#64748B;stroke-width:1.8;fill:none;marker-end:url(#a)}.v{stroke:#64748B;stroke-width:1.5;fill:none}
 @media (prefers-color-scheme: light){.bg{fill:#F2F7FC}.c{fill:#FFFFFF;stroke:#526378}.k{fill:#C4162A}.m{fill:#526378}.t,.l{fill:#181D27}.s{fill:#334155}.e,.v{stroke:#526378}}
-[data-theme='light'] .bg{fill:#F2F7FC}[data-theme='light'] .c{fill:#FFFFFF;stroke:#526378}[data-theme='light'] .k{fill:#C4162A}[data-theme='light'] .m{fill:#526378}[data-theme='light'] .t,[data-theme='light'] .l{fill:#181D27}[data-theme='light'] .s{fill:#334155}[data-theme='light'] .e,[data-theme='light'] .v{stroke:#526378}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="m" d="M0 1L10 5 0 9z"/></marker></defs>
 <rect class="bg" width="840" height="310" rx="12"/>
