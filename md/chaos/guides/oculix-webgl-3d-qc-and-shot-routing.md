@@ -95,7 +95,7 @@ assertTrue(verdict.passed(), () -> String.join("; ", verdict.violations()));
 | `cad_solid` | `500,000` | `64` | `4096 px` | `50.0 MiB` | Yes |
 
 - **10 Mesh Gates (`mesh-glb-qc` for `.glb`, `.gltf`, binary `.stl`)**: container integrity (`HB_3D_CONTAINER`), path-traversal and remote URI firewall (`HB_3D_URI`), acyclic scene DAG (`HB_3D_SCENE_DAG`), negative-determinant mirrored scale (`HB_3D_NEG_SCALE`), unit normals (`HB_3D_NORMALS`), finite UVs and `[0, 1]` PBR factors (`HB_3D_UV_PBR`), finite vertices (`HB_3D_NAN_GEOM`), bounding extents (`HB_3D_BOUNDS`), half-edge manifold/sliver/open-edge topology (`HB_3D_TOPOLOGY`), and profile budgets (`HB_3D_BUDGET`).
-- **7 Streaming Splat Gates (`splat-qc` for `.ply`, `.splat`, `.spz`)**: streams `65,536`-row chunks checking SPDX provenance (`HB_SPLAT_SPDX`), binary header integrity (`HB_SPLAT_HEADER`), finite unit quaternions (`HB_SPLAT_NAN_QUAT`), anisotropy ratio (`HB_SPLAT_ANISOTROPY`), dead-alpha ratio (`HB_SPLAT_DEAD_ALPHA`), floating outliers (`HB_SPLAT_FLOATERS`), and workstation VRAM projection against `ROG_MAX_VRAM_MIB = 4740.0` (`HB_SPLAT_VRAM`).
+- **7 Streaming Splat Gates (`splat-qc` for `.ply`, `.splat`, `.spz`)**: streams `65,536`-row chunks checking SPDX provenance (`HB_SPLAT_SPDX`), binary header integrity (`HB_SPLAT_HEADER`), finite unit quaternions (`HB_SPLAT_NAN_QUAT`), anisotropy ratio (`HB_SPLAT_ANISOTROPY`), dead-alpha ratio (`HB_SPLAT_DEAD_ALPHA`), floating outliers (`HB_SPLAT_FLOATERS`), and workstation VRAM projection against the `4,740 MiB` workstation VRAM ceiling (`HB_SPLAT_VRAM`).
 
 ```bash
 python3 addons/design-skills/scripts/design_qc.py mesh-glb-qc ./hero.glb --profile web_hero
@@ -115,7 +115,7 @@ python3 addons/design-skills/scripts/design_qc.py splat-qc ./scene.ply --provena
 | `manim-ce-headless` | Math proofs, graph derivations, tensor diagrams | Reroutes to `remotion-4.0.550` when Arabic RTL is detected |
 | `solidcraft-cadquery-manifold` | Watertight CAD cutaway `.glb` compilation | `design_qc.py mesh-glb-qc --profile cad_solid` |
 | `threejs-headless-framelock` | Frame-locked `.glb`/`.gltf` 3D inserts | `design_qc.py mesh-glb-qc --profile remotion_insert` |
-| `gsplat-turntable` | Permissive `Apache-2.0` 3DGS `.ply`/`.splat`/`.spz` turntables | `design_qc.py splat-qc` + `rog_gpu_job.sh` VRAM lease |
+| `gsplat-turntable` | Permissive `Apache-2.0` 3DGS `.ply`/`.splat`/`.spz` turntables | `design_qc.py splat-qc` + workstation GPU VRAM lease |
 
 The router rejects banned upstream tools (`HB_ROUTER_BANNED_TOOL`), enforces mentioned-only logos against `spoken_transcript` (`HB_LOGO_UNMENTIONED`), floors frame boundaries (`math.floor(t * fps + 1e-9)`), and auto-splits `9:16` B-roll clips longer than channel limits (`4.0 s` on `retro-shorts` / `omg-shorts`).
 

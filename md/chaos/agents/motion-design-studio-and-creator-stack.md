@@ -21,7 +21,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 1. **Clean-Room Stdlib Primitives (`+0` Runtime Dependencies, `+0 B` L1 Budget):**
    - `ChaosEngine` (`addons/design-skills/scripts/motion_studio_stack_governor.py`) audits package manifests, Three.js `r188` / React Three Fiber `#3750` disposal hygiene, SVGO zero-CLS Caliber v2.0 palettes, Lottie CWE-95 expression quarantine, and draft-only creator plans while preserving `always-loaded-budget.json == 7,086 B`.
-   - `ChaosCut` (`shared/scripts/motion_primitives_and_peak_gate.py`) implements analytical velocity-continuous damped springs, arc-length closed-polygon morph alignment, and 16-bit PCM WAV peak extraction (`-14.0 LUFS` / `-1.0 dBTP`) with full ROG GPU and Cloud-VM CPU parity.
+   - `ChaosCut` (`shared/scripts/motion_primitives_and_peak_gate.py`) implements analytical velocity-continuous damped springs, arc-length closed-polygon morph alignment, and 16-bit PCM WAV peak extraction (`-14.0 LUFS` / `-1.0 dBTP`) with full local GPU and Cloud-VM CPU parity.
 2. **Deterministic Visual & WebGL Frame QA (`AutomatestHQ/shaft`):**
    - `MotionStudioVisualQaValidator` in `shaft-mcp` validates positive numeric `viewBox` zero-CLS attributes, `prefers-color-scheme` dual-theme blocks, `0%` legacy `#005596`, expression-free Lottie payloads, WebGL p95 frame-time/context caps, and audio-video sync drift (`+0` Maven dependencies).
 3. **Hard License & Copyleft Firewalls:**

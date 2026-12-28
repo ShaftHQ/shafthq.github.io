@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Skill authoring and sync
 
-Never hand-edit core files inside `.chaos-engine/` because upgrades overwrite managed payload files. Put custom skills and overrides in `.chaos-engine-user/` or user-level `~/.gemini/config/skills/chaos-engine-user/`.
+Never hand-edit core files inside `.chaos-engine/` because upgrades overwrite managed payload files. Put custom skills and overrides in `.chaos-engine-user/` or user-level `~/.config/chaos-engine/user-overlay` (or `CHAOS_ENGINE_SKILL_OVERLAY_PATH`).
 
 ## Author a custom skill
 

@@ -42,7 +42,7 @@ python3 scripts/setup/doctor.py --profile gpu
 ```
 
 :::info
-On shared workstations running resident GPU services, ChaosCut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation`, `skills/rog-gpu-session`, and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
+On shared workstations running resident GPU services, ChaosCut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation` and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
 :::
 
 ## CLI quickstart
@@ -68,7 +68,7 @@ python3 shared/scripts/video_producer_ctl.py validate-bidi \
   --html '<span>Core step in <bdi dir="ltr">test automation</bdi></span>'
 
 # Run commercial SPDX license audit and unit tests
-python3 shared/scripts/rog_digital_twin_runner.py audit-licenses
+python3 shared/scripts/validate_licences.py .
 python3 -m unittest discover -s tests -v
 ```
 
@@ -93,7 +93,7 @@ ChaosCut delegates agent discipline, verification gates, and shared standards to
 1. **Harness startup (`SKILL.md`):** Start every session with `python3 .chaos-engine/tool.py entry --full` (or the user-level ChaosEngine install) and `doctor`, then load `skills/iterative-production-loop/SKILL.md` and one Level-1 media card under `cards/media-types/`.
 2. **House numbers (`shared/house-standards.json`):** Single source of truth for loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak, `-25.0 LUFS` BGM under voice), `1080x1920` and `1920x1080` safe zones, cold-open length (`>= 3.0 s`), and B-roll limits (`max_clip_s: 3.0`).
 3. **Shared brand kits (`shared/brand/`):** Stores `brand.json`, `automatest/brand-kit.json`, and font locks verified by `doctor.py` against `models.lock.json` so Arabic text renders with connected glyphs (`Handjet`, `Cairo`, `Noto Sans Arabic`) and inline Latin terms stay isolated via `<bdi dir="ltr">`.
-4. **Portable skill export:** Package modular skills for Gemini and cross-host imports with `python3 scripts/setup/export_gemini_skills.py --out <export-dir> --target gemini --zip --verify`.
+4. **Portable skill discovery and link checks:** Discover and verify cross-host skill overlays with `python3 .chaos-engine/runtime/skill_overlay.py --list-registry` and `python3 .chaos-engine/runtime/skill_overlay.py --verify-links`.
 
 ## Studio VDC verification loop (`probe -> edit -> check -> look -> review`)
 

@@ -15,7 +15,7 @@ ChaosEngine supports two installation scopes so teams can enforce shared reposit
 | :--- | :--- | :--- |
 | Install location | `~/.local/share/chaos-engine/` | `<repo>/.chaos-engine/` |
 | Git footprint | Zero tracked files in repository | Shared team pin and project hooks |
-| Customizations | `~/.gemini/config/skills/chaos-engine-user/` or `.chaos-engine-user/` | `.chaos-engine.toml` and `.chaos-engine-user/` |
+| Customizations | `~/.config/chaos-engine/user-overlay` or `.chaos-engine-user/` | `.chaos-engine.toml` and `.chaos-engine-user/` |
 | Upgrade command | `python3 ~/.local/share/chaos-engine/install.py upgrade` | `python3 .chaos-engine/install.py upgrade --project .` |
 
 ## Initialize guided project configuration

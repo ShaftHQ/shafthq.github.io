@@ -41,7 +41,7 @@ Wave `CC-MESH-UI` plans to scale **Chaos Control** beyond the two-slot (`desktop
 | 05 | `[CC-SYNC-VAULT-E5]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#262`](https://github.com/AutomatestHQ/chaos-control/issues/262) | Channel-3 secret-safe sync plane, OTP-redacted clipboard, blind `[vault]` injection, credit-window chunk drop |
 | 06 | `[CC-MESH-CT-E6]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#241`](https://github.com/AutomatestHQ/chaos-terminal/issues/241) | `FleetMeshPeerHandoffFrame` (`CTFM`, `0x4354464D`, `<= 4 KiB`) 1-tap PTY handoff |
 | 07 | `[CC-MESH-SHF-E7]` | Tier 2 | `AutomatestHQ/shaft` | [`#8688`](https://github.com/AutomatestHQ/shaft/issues/8688) | Pure-JDK 17 cross-OS fleet display mixed-DPI coordinate oracle (**SHAFT Engine**) |
-| 08 | `[CC-MESH-CE-E8]` | Tier 2 | `AutomatestHQ/chaos-engine` | [`#1342`](https://github.com/AutomatestHQ/chaos-engine/issues/1342) | Opt-in **Chaos Control** multi-device fleet target routing in **Chaos Engine** preserving `rog`/`phone` aliases |
+| 08 | `[CC-MESH-CE-E8]` | Tier 2 | `AutomatestHQ/chaos-engine` | [`#1342`](https://github.com/AutomatestHQ/chaos-engine/issues/1342) | Opt-in **Chaos Control** multi-device fleet target routing in **Chaos Engine** preserving `desktop`/`phone` aliases |
 | 09 | `[CC-MESH-DOC-E9]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1466`](https://github.com/ShaftHQ/shafthq.github.io/issues/1466) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
 
 ## Four-layer fail-closed fleet security (`ADR-009`)
@@ -50,7 +50,7 @@ Wave `CC-MESH-UI` plans to scale **Chaos Control** beyond the two-slot (`desktop
 | :--- | :--- | :--- |
 | **1. Google Sign-In Account Lock** | Native system-browser OIDC `PKCE S256` (`RFC 8252`); constant-time `PBKDF2-HMAC-SHA256` (`>= 210,000` iterations) match against Owner Google `sub` | `[CC-FLEET-E1]` |
 | **2. Hardware Attestation & Keyring Seal** | Non-exportable keys in Android `StrongBox`/`TEE`, macOS `Secure Enclave`, Windows `TPM 2.0 CNG`, and Linux `TPM 2.0` + `libsecret`/`systemd-creds` (`0` plaintext keys) | `[CC-FLEET-E1]`, `[CC-MEDIA-ANDROID-E2]` |
-| **3. Monotonic Owner Roster Lease** | Planned enrollment of device `N+1` consumes `MAX_APPROVALS = 1` on an enrolled approver, increments `manifest_version`, and preserves `rog`/`phone` aliases | `[CC-FLEET-E1]`, `[CC-MESH-CE-E8]` |
+| **3. Monotonic Owner Roster Lease** | Planned enrollment of device `N+1` consumes `MAX_APPROVALS = 1` on an enrolled approver, increments `manifest_version`, and preserves `desktop`/`phone` aliases | `[CC-FLEET-E1]`, `[CC-MESH-CE-E8]` |
 | **4. Dual-Pin mTLS 1.3 + Blind E2EE Relay** | Direct LAN/Tailscale `TLSv1.3` (`chain.length == 1`, `CA:FALSE`, leaf `SPKI`) plus blind `ECDH-P256 + HKDF-SHA256 + AES-256-GCM` relay routing | `[CC-FLEET-E1]`, `[CC-SYNC-VAULT-E5]` |
 
 ## Write-once mobile and cross-OS desktop parity

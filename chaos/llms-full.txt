@@ -1345,7 +1345,7 @@ Markdown: https://docs.automatest.org/md/chaos/agents/motion-design-studio-and-c
 
 1. **Clean-Room Stdlib Primitives (`+0` Runtime Dependencies, `+0 B` L1 Budget):**
    - `ChaosEngine` (`addons/design-skills/scripts/motion_studio_stack_governor.py`) audits package manifests, Three.js `r188` / React Three Fiber `#3750` disposal hygiene, SVGO zero-CLS Caliber v2.0 palettes, Lottie CWE-95 expression quarantine, and draft-only creator plans while preserving `always-loaded-budget.json == 7,086 B`.
-   - `ChaosCut` (`shared/scripts/motion_primitives_and_peak_gate.py`) implements analytical velocity-continuous damped springs, arc-length closed-polygon morph alignment, and 16-bit PCM WAV peak extraction (`-14.0 LUFS` / `-1.0 dBTP`) with full ROG GPU and Cloud-VM CPU parity.
+   - `ChaosCut` (`shared/scripts/motion_primitives_and_peak_gate.py`) implements analytical velocity-continuous damped springs, arc-length closed-polygon morph alignment, and 16-bit PCM WAV peak extraction (`-14.0 LUFS` / `-1.0 dBTP`) with full local GPU and Cloud-VM CPU parity.
 2. **Deterministic Visual & WebGL Frame QA (`AutomatestHQ/shaft`):**
    - `MotionStudioVisualQaValidator` in `shaft-mcp` validates positive numeric `viewBox` zero-CLS attributes, `prefers-color-scheme` dual-theme blocks, `0%` legacy `#005596`, expression-free Lottie payloads, WebGL p95 frame-time/context caps, and audio-video sync drift (`+0` Maven dependencies).
 3. **Hard License & Copyleft Firewalls:**
@@ -1880,7 +1880,7 @@ Markdown: https://docs.automatest.org/md/chaos/agents/skill-authoring-and-sync.m
 
 # Skill authoring and sync
 
-Never hand-edit core files inside `.chaos-engine/` because upgrades overwrite managed payload files. Put custom skills and overrides in `.chaos-engine-user/` or user-level `~/.gemini/config/skills/chaos-engine-user/`.
+Never hand-edit core files inside `.chaos-engine/` because upgrades overwrite managed payload files. Put custom skills and overrides in `.chaos-engine-user/` or user-level `~/.config/chaos-engine/user-overlay` (or `CHAOS_ENGINE_SKILL_OVERLAY_PATH`).
 
 ## Author a custom skill
 
@@ -2926,7 +2926,7 @@ Wave `CC-MESH-UI` plans to scale **Chaos Control** beyond the two-slot (`desktop
 | 05 | `[CC-SYNC-VAULT-E5]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#262`](https://github.com/AutomatestHQ/chaos-control/issues/262) | Channel-3 secret-safe sync plane, OTP-redacted clipboard, blind `[vault]` injection, credit-window chunk drop |
 | 06 | `[CC-MESH-CT-E6]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#241`](https://github.com/AutomatestHQ/chaos-terminal/issues/241) | `FleetMeshPeerHandoffFrame` (`CTFM`, `0x4354464D`, `<= 4 KiB`) 1-tap PTY handoff |
 | 07 | `[CC-MESH-SHF-E7]` | Tier 2 | `AutomatestHQ/shaft` | [`#8688`](https://github.com/AutomatestHQ/shaft/issues/8688) | Pure-JDK 17 cross-OS fleet display mixed-DPI coordinate oracle (**SHAFT Engine**) |
-| 08 | `[CC-MESH-CE-E8]` | Tier 2 | `AutomatestHQ/chaos-engine` | [`#1342`](https://github.com/AutomatestHQ/chaos-engine/issues/1342) | Opt-in **Chaos Control** multi-device fleet target routing in **Chaos Engine** preserving `rog`/`phone` aliases |
+| 08 | `[CC-MESH-CE-E8]` | Tier 2 | `AutomatestHQ/chaos-engine` | [`#1342`](https://github.com/AutomatestHQ/chaos-engine/issues/1342) | Opt-in **Chaos Control** multi-device fleet target routing in **Chaos Engine** preserving `desktop`/`phone` aliases |
 | 09 | `[CC-MESH-DOC-E9]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1466`](https://github.com/ShaftHQ/shafthq.github.io/issues/1466) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
 
 ## Four-layer fail-closed fleet security (`ADR-009`)
@@ -2935,7 +2935,7 @@ Wave `CC-MESH-UI` plans to scale **Chaos Control** beyond the two-slot (`desktop
 | :--- | :--- | :--- |
 | **1. Google Sign-In Account Lock** | Native system-browser OIDC `PKCE S256` (`RFC 8252`); constant-time `PBKDF2-HMAC-SHA256` (`>= 210,000` iterations) match against Owner Google `sub` | `[CC-FLEET-E1]` |
 | **2. Hardware Attestation & Keyring Seal** | Non-exportable keys in Android `StrongBox`/`TEE`, macOS `Secure Enclave`, Windows `TPM 2.0 CNG`, and Linux `TPM 2.0` + `libsecret`/`systemd-creds` (`0` plaintext keys) | `[CC-FLEET-E1]`, `[CC-MEDIA-ANDROID-E2]` |
-| **3. Monotonic Owner Roster Lease** | Planned enrollment of device `N+1` consumes `MAX_APPROVALS = 1` on an enrolled approver, increments `manifest_version`, and preserves `rog`/`phone` aliases | `[CC-FLEET-E1]`, `[CC-MESH-CE-E8]` |
+| **3. Monotonic Owner Roster Lease** | Planned enrollment of device `N+1` consumes `MAX_APPROVALS = 1` on an enrolled approver, increments `manifest_version`, and preserves `desktop`/`phone` aliases | `[CC-FLEET-E1]`, `[CC-MESH-CE-E8]` |
 | **4. Dual-Pin mTLS 1.3 + Blind E2EE Relay** | Direct LAN/Tailscale `TLSv1.3` (`chain.length == 1`, `CA:FALSE`, leaf `SPKI`) plus blind `ECDH-P256 + HKDF-SHA256 + AES-256-GCM` relay routing | `[CC-FLEET-E1]`, `[CC-SYNC-VAULT-E5]` |
 
 ## Write-once mobile and cross-OS desktop parity
@@ -3013,7 +3013,7 @@ python3 scripts/setup/doctor.py --profile gpu
 ```
 
 :::info
-On shared workstations running resident GPU services, ChaosCut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation`, `skills/rog-gpu-session`, and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
+On shared workstations running resident GPU services, ChaosCut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation` and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
 :::
 
 ## CLI quickstart
@@ -3039,7 +3039,7 @@ python3 shared/scripts/video_producer_ctl.py validate-bidi \
   --html '<span>Core step in <bdi dir="ltr">test automation</bdi></span>'
 
 # Run commercial SPDX license audit and unit tests
-python3 shared/scripts/rog_digital_twin_runner.py audit-licenses
+python3 shared/scripts/validate_licences.py .
 python3 -m unittest discover -s tests -v
 ```
 
@@ -3064,7 +3064,7 @@ ChaosCut delegates agent discipline, verification gates, and shared standards to
 1. **Harness startup (`SKILL.md`):** Start every session with `python3 .chaos-engine/tool.py entry --full` (or the user-level ChaosEngine install) and `doctor`, then load `skills/iterative-production-loop/SKILL.md` and one Level-1 media card under `cards/media-types/`.
 2. **House numbers (`shared/house-standards.json`):** Single source of truth for loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak, `-25.0 LUFS` BGM under voice), `1080x1920` and `1920x1080` safe zones, cold-open length (`>= 3.0 s`), and B-roll limits (`max_clip_s: 3.0`).
 3. **Shared brand kits (`shared/brand/`):** Stores `brand.json`, `automatest/brand-kit.json`, and font locks verified by `doctor.py` against `models.lock.json` so Arabic text renders with connected glyphs (`Handjet`, `Cairo`, `Noto Sans Arabic`) and inline Latin terms stay isolated via `<bdi dir="ltr">`.
-4. **Portable skill export:** Package modular skills for Gemini and cross-host imports with `python3 scripts/setup/export_gemini_skills.py --out <export-dir> --target gemini --zip --verify`.
+4. **Portable skill discovery and link checks:** Discover and verify cross-host skill overlays with `python3 .chaos-engine/runtime/skill_overlay.py --list-registry` and `python3 .chaos-engine/runtime/skill_overlay.py --verify-links`.
 
 ## Studio VDC verification loop (`probe -> edit -> check -> look -> review`)
 
@@ -3994,7 +3994,7 @@ The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU v
 | `ZhengPeng7/BiRefNet-matting` (`1024px`) | `0dcc78392cd6f4b4f67d0d144a8459e1e2060223` | `MIT` (`safetensors`) | `3,277 MiB` | **Allowed** |
 | `PramaLLC/BEN2` | `e48a20765fb421d19dcdb0bf3cc61e802ca5ec8f` | `MIT` (`safetensors`) | `1,800 MiB` | **Allowed** |
 | `PramaLLC/BEN3` + `facebookresearch/dinov3` | Blocked | Bundles Meta custom **DINO License** backbone + excludes closed `MHFNet` | n/a | **Firewalled** (`SC12-BEN3`) |
-| `ZhengPeng7/BiRefNet_HR-matting` (`2048px`) | Blocked | `MIT` weights, exceeds `4,740 MiB` ROG VRAM ceiling | `5,110 MiB` | **Firewalled** (`SC12-BIREFNET-HR`, `SC12-VRAM`) |
+| `ZhengPeng7/BiRefNet_HR-matting` (`2048px`) | Blocked | `MIT` weights, exceeds `4,740 MiB` workstation VRAM ceiling | `5,110 MiB` | **Firewalled** (`SC12-BIREFNET-HR`, `SC12-VRAM`) |
 | `SWivid/F5-TTS`, `spotify/pedalboard`, `espeak-ng`, `LivePortrait`, `MuseTalk`, `LatentSync` | Blocked | `CC-BY-NC` Emilia weights / `GPL-3.0` / NC InsightFace / weight ambiguity | n/a | **Firewalled** (`scripts/supply_chain_guard.py`) |
 
 - **Two-pass blur-fusion decontamination (`src/chaos_cut/matting/fg_decontaminate.py`)**: `decontaminate_foreground()` removes background color spill across semi-transparent alpha edges (`0.05 < alpha < 0.95`) using resolution-scaled box-blur passes (`r1 = 90`, `r2 = 6` at `1920px` height) and quantifies residual color bleed with `halo_spill_score()`.
@@ -5187,7 +5187,7 @@ Wave `AUP` documents the clean-room, zero-cloud audio post-production architectu
 
 | Surface | Status | Policy |
 | :--- | :--- | :--- |
-| Cloud web-service audio uploads & model training | Blocked | Local execution only (ROG GPU `<= 4,740 MiB` VRAM + Cloud-VM CPU failover) |
+| Cloud web-service audio uploads & model training | Blocked | Local execution only (local GPU `<= 4,740 MiB` VRAM + Cloud-VM CPU failover) |
 | Remote `curl \| sh` CLI installers & unsigned `http://` webhooks | Blocked | SHA-256 `<scope>:<slug>` presets; `HTTPS + HMAC-SHA256 + timestamp + nonce` JSON webhooks |
 | `auphonic/eyeD3` (`GPL-3.0`) & `auphonic/Yaafe` (`LGPL-3.0`) | Blocked | Copyleft firewalled (`0` GPL/LGPL runtime dependencies) |
 | `DeepFilterNet 0.5.6` (`MIT OR Apache-2.0`), `ClearerVoice-Studio` (`Apache-2.0`), `resemble-enhance` (`MIT`) | Approved local | Permissive clean-room DSP/ML counterparts |
@@ -5251,7 +5251,7 @@ Dispatching animated technical deep-dives and gaming Shorts from a phone needs o
 
 ## Planned architectural stages
 
-1. **Mobile Tap-Task ingress and detached worker supervision (`Chaos Terminal` and `Chaos Control`):** Packages 2 to 3 reference reels and one topic prompt into `<= 48 KiB` mTLS 1.3 frames, strips GPS and QuickTime location metadata on ingest, blocks third-party skill telemetry and cloud billing prompts, and binds headless render workers to `RENDER_OWNER_PID` inside the `<= 4,740 MiB` ROG VRAM ceiling.
+1. **Mobile Tap-Task ingress and detached worker supervision (`Chaos Terminal` and `Chaos Control`):** Packages 2 to 3 reference reels and one topic prompt into `<= 48 KiB` mTLS 1.3 frames, strips GPS and QuickTime location metadata on ingest, blocks third-party skill telemetry and cloud billing prompts, and binds headless render workers to `RENDER_OWNER_PID` inside the `<= 4,740 MiB` workstation VRAM ceiling.
 2. **Consensus `VIDEO.md` extraction and multilingual Whisper guard (`Chaos Engine` and `Chaos Cut`):** Compiles a `<= 12 KiB` layered `VIDEO.md` brief capturing median hook window, cut cadence, 3-band audio reactivity, and burned-in subtitle crop exclusions. Enforces zero-impersonation brand rules, blocks `.en` Whisper silent-translation traps on Egyptian Arabic and English speech, and terminates finished caption spans with `opacity: 0` and `visibility: hidden` at `group.end`.
 3. **File-derived storyboard gate, word-strike cuts, and long-form scaling (`Chaos Hub`, `Automatest`, and `One More Game`):** Derives live board state directly from on-disk stage files, presents a pre-render `keeps_from_references` versus `changes_for_originality` brief, projects transcript word-strike cuts through AG-UI 1.0 `STATE_DELTA` with `whole_gesture` atomic rollback, and scales `>90s` zoom and callout density for 16:9 courses (`660 -> 165` zooms and `1,320 -> 330` callouts at 30 minutes, `120s/180s` chapter cards, `240s` windows with `8s` overlap).
 4. **Static `animation-map`, FFmpeg `prove` gate, and driftless master (`SHAFT Engine` and `Chaos Cut`):** Audits paused-start deterministic timelines, dead zones (`> 1.0s`), pacing bounds, bounding-box collisions (`data-track-kind="captions"` exemptions), `bt2020c -> bt2020nc` HDR fallback (`hdr_colour_label_guessed`), perceptual `--smaller` SSIM quality knees, IEEE-754 `9007199254740 s` millisecond limits, and picture-copy plus `30ms`-faded audio joins mastered to Formula v9.3 (`-14.0 +/- 0.3 LUFS`, `TP <= -1.5 dBTP`).
@@ -5512,7 +5512,7 @@ assertTrue(verdict.passed(), () -> String.join("; ", verdict.violations()));
 | `cad_solid` | `500,000` | `64` | `4096 px` | `50.0 MiB` | Yes |
 
 - **10 Mesh Gates (`mesh-glb-qc` for `.glb`, `.gltf`, binary `.stl`)**: container integrity (`HB_3D_CONTAINER`), path-traversal and remote URI firewall (`HB_3D_URI`), acyclic scene DAG (`HB_3D_SCENE_DAG`), negative-determinant mirrored scale (`HB_3D_NEG_SCALE`), unit normals (`HB_3D_NORMALS`), finite UVs and `[0, 1]` PBR factors (`HB_3D_UV_PBR`), finite vertices (`HB_3D_NAN_GEOM`), bounding extents (`HB_3D_BOUNDS`), half-edge manifold/sliver/open-edge topology (`HB_3D_TOPOLOGY`), and profile budgets (`HB_3D_BUDGET`).
-- **7 Streaming Splat Gates (`splat-qc` for `.ply`, `.splat`, `.spz`)**: streams `65,536`-row chunks checking SPDX provenance (`HB_SPLAT_SPDX`), binary header integrity (`HB_SPLAT_HEADER`), finite unit quaternions (`HB_SPLAT_NAN_QUAT`), anisotropy ratio (`HB_SPLAT_ANISOTROPY`), dead-alpha ratio (`HB_SPLAT_DEAD_ALPHA`), floating outliers (`HB_SPLAT_FLOATERS`), and workstation VRAM projection against `ROG_MAX_VRAM_MIB = 4740.0` (`HB_SPLAT_VRAM`).
+- **7 Streaming Splat Gates (`splat-qc` for `.ply`, `.splat`, `.spz`)**: streams `65,536`-row chunks checking SPDX provenance (`HB_SPLAT_SPDX`), binary header integrity (`HB_SPLAT_HEADER`), finite unit quaternions (`HB_SPLAT_NAN_QUAT`), anisotropy ratio (`HB_SPLAT_ANISOTROPY`), dead-alpha ratio (`HB_SPLAT_DEAD_ALPHA`), floating outliers (`HB_SPLAT_FLOATERS`), and workstation VRAM projection against the `4,740 MiB` workstation VRAM ceiling (`HB_SPLAT_VRAM`).
 
 ```bash
 python3 addons/design-skills/scripts/design_qc.py mesh-glb-qc ./hero.glb --profile web_hero
@@ -5532,7 +5532,7 @@ python3 addons/design-skills/scripts/design_qc.py splat-qc ./scene.ply --provena
 | `manim-ce-headless` | Math proofs, graph derivations, tensor diagrams | Reroutes to `remotion-4.0.550` when Arabic RTL is detected |
 | `solidcraft-cadquery-manifold` | Watertight CAD cutaway `.glb` compilation | `design_qc.py mesh-glb-qc --profile cad_solid` |
 | `threejs-headless-framelock` | Frame-locked `.glb`/`.gltf` 3D inserts | `design_qc.py mesh-glb-qc --profile remotion_insert` |
-| `gsplat-turntable` | Permissive `Apache-2.0` 3DGS `.ply`/`.splat`/`.spz` turntables | `design_qc.py splat-qc` + `rog_gpu_job.sh` VRAM lease |
+| `gsplat-turntable` | Permissive `Apache-2.0` 3DGS `.ply`/`.splat`/`.spz` turntables | `design_qc.py splat-qc` + workstation GPU VRAM lease |
 
 The router rejects banned upstream tools (`HB_ROUTER_BANNED_TOOL`), enforces mentioned-only logos against `spoken_transcript` (`HB_LOGO_UNMENTIONED`), floors frame boundaries (`math.floor(t * fps + 1e-9)`), and auto-splits `9:16` B-roll clips longer than channel limits (`4.0 s` on `retro-shorts` / `omg-shorts`).
 
@@ -6570,7 +6570,7 @@ Customize ChaosEngine behavior declaratively without modifying managed files ins
 
 1. `.chaos-engine.toml`: Project-level settings (`plan.pane_mode`, store exclusions, budget limits).
 2. `.chaos-engine-user/`: Project-local custom skills and companion overrides.
-3. `~/.gemini/config/skills/chaos-engine-user/`: User-level personal overlay across repositories.
+3. `~/.config/chaos-engine/user-overlay` (and `CHAOS_ENGINE_SKILL_OVERLAY_PATH`): User-level personal overlay across repositories.
 
 ## Environment variables
 
@@ -7371,7 +7371,7 @@ export CHAOSCUT_BRAND_OVERLAY_PATH="./overlays/example-studio"
 
 # Validate overlay manifest, fonts, and commercial SPDX compliance
 python3 shared/scripts/video_producer_ctl.py validate-config
-python3 shared/scripts/rog_digital_twin_runner.py audit-licenses
+python3 shared/scripts/validate_licences.py .
 
 # Run the 17-point pre-delivery quality gate on a rendered cut
 bash scripts/qa_gate.sh --input out/episode-v1.mp4 --manifest out/brand-kit.json
@@ -7665,7 +7665,7 @@ ChaosEngine supports two installation scopes so teams can enforce shared reposit
 | :--- | :--- | :--- |
 | Install location | `~/.local/share/chaos-engine/` | `<repo>/.chaos-engine/` |
 | Git footprint | Zero tracked files in repository | Shared team pin and project hooks |
-| Customizations | `~/.gemini/config/skills/chaos-engine-user/` or `.chaos-engine-user/` | `.chaos-engine.toml` and `.chaos-engine-user/` |
+| Customizations | `~/.config/chaos-engine/user-overlay` or `.chaos-engine-user/` | `.chaos-engine.toml` and `.chaos-engine-user/` |
 | Upgrade command | `python3 ~/.local/share/chaos-engine/install.py upgrade` | `python3 .chaos-engine/install.py upgrade --project .` |
 
 ## Initialize guided project configuration
