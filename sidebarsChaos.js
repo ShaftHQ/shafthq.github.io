@@ -142,5 +142,8 @@ module.exports = {
     'agents/stateless-review-poc-security-and-reach',
     'agents/kid-safe-game-synthesis-and-shaft-oracles',
     'agents/skill-curation-sentinel-and-conversational-capsules',
+    'agents/queryable-render-gates-and-review-loop',
+    'agents/grounded-structured-extraction-and-span-provenance',
+    'agents/chaos-vr-omni-experiences-and-minecraft-survival-vr',
   ],
 };
