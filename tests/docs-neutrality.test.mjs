@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-const DEVICE_SCAN_DIRS = [
+const NEUTRALITY_SCAN_DIRS = [
   'docs-chaos',
   'docs/maintainers',
   'static/img/chaos',
@@ -30,13 +30,22 @@ const TEXT_EXTENSIONS = new Set([
   '.txt',
 ]);
 
-// Matches personal hardware identifiers (rog, ga401*, zephyrus, s25, sm-s9*) while avoiding
-// false positives inside unrelated words such as "program", "rogue", or "progress".
-const PERSONAL_DEVICE_RE =
-  /(?:ga401[a-z0-9-]*|zephyrus|sm-s9[a-z0-9-]*|\bs25\b|(?:^|[^a-z0-9])rog(?:$|[^a-z0-9]))/i;
+// Case-insensitive personal hardware identifiers (rog, ga401*, zephyrus, s25/s25u/s25ultra,
+// sm-s9*/sm_s9*, compound rog labels like rogbook/myrog/rog1) while avoiding English words
+// such as "program", "progress", "interrogate", "surrogate", "hydrogen", or "rogue".
+const PERSONAL_DEVICE_CI_RE =
+  /(?:ga401[a-z0-9_-]*|zephyrus|sm[-_]?s9[a-z0-9_-]*|\bs25(?:u|ultra|\+)?\b|(?:^|[^a-z0-9])rog(?:$|[^a-z0-9])|(?:^|[^a-z])rog(?:book|laptop|workstation|gpu|vram|vm|host|pc|device|session|fan|runner|preflight|\d+)(?:$|[^a-z0-9])|(?:^|[^a-z0-9])(?:my|local|dev|host|workstation|asus)rog(?:$|[^a-z0-9]))/i;
+
+// Case-sensitive camelCase / PascalCase compound `Rog` identifiers (e.g. myRog, rogGpu, rogBook).
+const PERSONAL_DEVICE_CAMEL_RE =
+  /(?:[a-z]Rog(?:$|[^a-z])|\brog[A-Z][a-zA-Z0-9]*)/;
 
 const DISALLOWED_LEGACY_PROVIDER_RE =
   /~\/\.gemini\/config\/skills\/chaos-engine-user|export_gemini_skills\.py/i;
+
+function matchPersonalDevice(line) {
+  return line.match(PERSONAL_DEVICE_CI_RE) || line.match(PERSONAL_DEVICE_CAMEL_RE);
+}
 
 function walkFiles(relDir) {
   const full = path.join(ROOT, relDir);
@@ -57,16 +66,51 @@ function walkFiles(relDir) {
   return results.sort();
 }
 
+test('personal device regexes catch compound/camelCase hardware labels without English false positives', () => {
+  for (const hit of [
+    'ROG GPU',
+    'rog_gpu_job.sh',
+    'rogbook',
+    'myrog',
+    'myRog',
+    'rogGpu',
+    'rog1',
+    's25',
+    's25u',
+    'S25Ultra',
+    'SM-S938B',
+    'sm_s938b',
+    'GA401QM',
+    'Zephyrus',
+  ]) {
+    assert.ok(matchPersonalDevice(hit), `Expected matchPersonalDevice() to reject "${hit}"`);
+  }
+
+  for (const clean of [
+    'program',
+    'progress',
+    'interrogate',
+    'surrogate',
+    'hydrogen',
+    'rogue',
+    'dialog',
+    'broken',
+    'micrograph',
+  ]) {
+    assert.equal(matchPersonalDevice(clean), null, `Unexpected false positive on "${clean}"`);
+  }
+});
+
 test('Chaos docs, maintainer docs, Chaos SVGs, shared code, and scripts contain zero personal device names', () => {
   const violations = [];
   let scanned = 0;
 
-  for (const dir of DEVICE_SCAN_DIRS) {
+  for (const dir of NEUTRALITY_SCAN_DIRS) {
     for (const file of walkFiles(dir)) {
       scanned += 1;
       const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
       lines.forEach((line, idx) => {
-        const match = line.match(PERSONAL_DEVICE_RE);
+        const match = matchPersonalDevice(line);
         if (match) {
           violations.push(`${path.relative(ROOT, file)}:${idx + 1}: "${match[0].trim()}"`);
         }
@@ -74,7 +118,7 @@ test('Chaos docs, maintainer docs, Chaos SVGs, shared code, and scripts contain 
     }
   }
 
-  assert.ok(scanned > 50, `Expected to scan >50 files across ${DEVICE_SCAN_DIRS.join(', ')}, got ${scanned}`);
+  assert.ok(scanned > 50, `Expected to scan >50 files across ${NEUTRALITY_SCAN_DIRS.join(', ')}, got ${scanned}`);
   assert.deepEqual(
     violations,
     [],
@@ -82,21 +126,23 @@ test('Chaos docs, maintainer docs, Chaos SVGs, shared code, and scripts contain 
   );
 });
 
-test('docs-chaos contains zero legacy Gemini-branded user-overlay or export script paths', () => {
+test('Neutrality scan dirs contain zero legacy Gemini-branded user-overlay or export script paths', () => {
   const violations = [];
-  for (const file of walkFiles('docs-chaos')) {
-    const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
-    lines.forEach((line, idx) => {
-      const match = line.match(DISALLOWED_LEGACY_PROVIDER_RE);
-      if (match) {
-        violations.push(`${path.relative(ROOT, file)}:${idx + 1}: "${match[0]}"`);
-      }
-    });
+  for (const dir of NEUTRALITY_SCAN_DIRS) {
+    for (const file of walkFiles(dir)) {
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const match = line.match(DISALLOWED_LEGACY_PROVIDER_RE);
+        if (match) {
+          violations.push(`${path.relative(ROOT, file)}:${idx + 1}: "${match[0]}"`);
+        }
+      });
+    }
   }
 
   assert.deepEqual(
     violations,
     [],
-    `Legacy provider-branded paths found in docs-chaos:\n${violations.join('\n')}`,
+    `Legacy provider-branded paths found:\n${violations.join('\n')}`,
   );
 });
