@@ -90,8 +90,18 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.ok(coreFile.content.includes("export const SUPPORTED_JAVA_VERSIONS = ['26', '25', '21'];"));
   assert.ok(coreFile.content.includes('image: selenium/hub:4.56.0'));
   assert.ok(coreFile.content.includes('image: selenium/node-chrome:4.56.0'));
+  const currentShaftTailMatch = currentGeneratorCore.match(
+    /export const SUPPORTED_SHAFT_VERSIONS = \[DEFAULT_SHAFT_VERSION(?:, ([^\]]*))?\];/,
+  );
+  assert.ok(currentShaftTailMatch, 'shared/project-generator-core.mjs must declare SUPPORTED_SHAFT_VERSIONS');
+  const currentShaftTail = [...(currentShaftTailMatch[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const expectedPriorShaft = [currentSignals.engineVersion, ...currentShaftTail]
+    .filter((v, i, arr) => v && v !== '10.4.20261224' && arr.indexOf(v) === i);
+  const expectedShaftList = expectedPriorShaft.length
+    ? `[DEFAULT_SHAFT_VERSION, ${expectedPriorShaft.map((v) => `'${v}'`).join(', ')}]`
+    : '[DEFAULT_SHAFT_VERSION]';
   assert.ok(
-    coreFile.content.includes(`export const SUPPORTED_SHAFT_VERSIONS = [DEFAULT_SHAFT_VERSION, '${currentSignals.engineVersion}', '10.4.20261209', '10.3.20260915'];`),
+    coreFile.content.includes(`export const SUPPORTED_SHAFT_VERSIONS = ${expectedShaftList};`),
     'SUPPORTED_SHAFT_VERSIONS must prepend the previous default without dropping prior entries',
   );
   const chaosFile = plan.changedFiles.find((f) => f.path === 'shared/chaos-core.mjs');

@@ -875,6 +875,15 @@
   },
   {
     "section": "Flags",
+    "key": "deduplicateNestedMobileElements",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Safely collapse proven nested mobile accessibility duplicates (such as iOS 26/27 Liquid Glass UIAlertController wrappers emitting an accessible=\"true\" element nested with accessible=\"false\" wrappers sharing identical semantic identity) before throwing MultipleElementsFoundException (#8729)."
+  },
+  {
+    "section": "Flags",
     "key": "forceCheckTextWasTypedCorrectly",
     "targetFile": "custom.properties",
     "type": "boolean",
@@ -1468,6 +1477,69 @@
     "description": "Maximum rendered width in columns for tty progress bars."
   },
   {
+    "section": "Reporting",
+    "key": "singleFileMaxVideoMb",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "5",
+    "possibleValues": "Integer megabytes",
+    "description": "Maximum inline MP4 size in MiB when allure.singleFile is enabled (0 always externalizes)."
+  },
+  {
+    "section": "Reporting",
+    "key": "singleFileMaxGifMb",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "4",
+    "possibleValues": "Integer megabytes",
+    "description": "Maximum inline animated GIF size in MiB when allure.singleFile is enabled (0 always externalizes)."
+  },
+  {
+    "section": "Reporting",
+    "key": "animatedGifMaxFrames",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "60",
+    "possibleValues": "Integer frames",
+    "description": "Maximum frames retained per test animated GIF via head + rolling-tail buffer (<= 0 disables cap)."
+  },
+  {
+    "section": "Reporting",
+    "key": "videoAttachOnPass",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Attach automatic Appium screen recordings on passing tests (false matches desktop pass suppression)."
+  },
+  {
+    "section": "Reporting",
+    "key": "mobileVideoScale",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "540:960",
+    "possibleValues": "width:height or widthxheight",
+    "description": "Target mobile recording scale (width:height on iOS XCUITest and widthxheight on Android)."
+  },
+  {
+    "section": "Reporting",
+    "key": "mobileVideoBitrate",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "1000000",
+    "possibleValues": "Integer bps",
+    "description": "Target Android Appium H.264 recording bitrate in bits per second."
+  },
+  {
+    "section": "Reporting",
+    "key": "pageSnapshotMaxKb",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "512",
+    "possibleValues": "Integer kibibytes",
+    "description": "Maximum inline UTF-8 size in KiB for page snapshots when allure.singleFile is enabled."
+  },
+  {
     "section": "Allure",
     "key": "allure.automaticallyOpen",
     "targetFile": "custom.properties",
@@ -1979,6 +2051,42 @@
     "defaultValue": "0.2",
     "possibleValues": "0.0 to 1.0",
     "description": "Opacity level for screenshot watermark."
+  },
+  {
+    "section": "Visuals",
+    "key": "screenshotParams_compressBeforeAttach",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Compress screenshots before attaching to reports."
+  },
+  {
+    "section": "Visuals",
+    "key": "screenshotParams_compressionFormat",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "AUTO",
+    "possibleValues": "AUTO, JPEG, PNG, WEBP",
+    "description": "Report screenshot codec."
+  },
+  {
+    "section": "Visuals",
+    "key": "screenshotParams_compressionQuality",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "0.82",
+    "possibleValues": "0.10 to 1.00",
+    "description": "Perceptual quality for lossy report screenshot encoders."
+  },
+  {
+    "section": "Visuals",
+    "key": "screenshotParams_compressionMaxDimension",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "1920",
+    "possibleValues": "Integer pixels",
+    "description": "Max viewport edge in pixels when downscaling report screenshots (0 keeps native size)."
   },
   {
     "section": "Visuals",
@@ -3365,7 +3473,7 @@
     "key": "shaftEngineVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.4.20261217",
+    "defaultValue": "10.4.20261227",
     "possibleValues": "version string",
     "description": "Engine version used by update checks, telemetry metadata, and internal tooling."
   },
@@ -3392,7 +3500,7 @@
     "key": "nodeLtsVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "26.15.0",
+    "defaultValue": "26.15.1",
     "possibleValues": "Node.js version",
     "description": "Portable Node.js version downloaded when neither allure nor npx is available on PATH."
   },
@@ -3419,7 +3527,7 @@
     "key": "appiumUiAutomator2DriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.8.7",
+    "defaultValue": "10.12.4",
     "possibleValues": "Appium driver version",
     "description": "Appium UiAutomator2 driver version used by SHAFT MCP for Android."
   },
@@ -3428,7 +3536,7 @@
     "key": "appiumXcuitestDriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "13.11.1",
+    "defaultValue": "13.15.0",
     "possibleValues": "Appium driver version",
     "description": "Appium XCUITest driver version used by SHAFT MCP for iOS."
   },
