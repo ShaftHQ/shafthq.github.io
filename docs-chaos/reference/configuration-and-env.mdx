@@ -13,7 +13,7 @@ Customize ChaosEngine behavior declaratively without modifying managed files ins
 
 1. `.chaos-engine.toml`: Project-level settings (`plan.pane_mode`, store exclusions, budget limits).
 2. `.chaos-engine-user/`: Project-local custom skills and companion overrides.
-3. `~/.gemini/config/skills/chaos-engine-user/`: User-level personal overlay across repositories.
+3. `~/.config/chaos-engine/user-overlay` (and `CHAOS_ENGINE_SKILL_OVERLAY_PATH`): User-level personal overlay across repositories.
 
 ## Environment variables
 
