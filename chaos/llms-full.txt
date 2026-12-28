@@ -365,6 +365,85 @@ Wave `AST` distills clean-room architectural patterns from Meta's open-source **
 
 ---
 
+# Chaos VR 15-Modality Glasses Engine & Clean-Room Minecraft Survival VR
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr
+Markdown: https://docs.automatest.org/md/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr.md
+
+# Chaos VR Universal 15-Modality Engine & Clean-Room Minecraft Survival VR
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/chaos-vr-omni-minecraft-architecture.svg"
+    alt="Chaos VR Omni & Minecraft Survival Architecture (Dark theme)"
+    width="960"
+    height="420"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/chaos-vr-omni-minecraft-architecture-light.svg"
+    alt="Chaos VR Omni & Minecraft Survival Architecture (Light theme)"
+    width="960"
+    height="420"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+</figure>
+
+> **Non-Affiliation Notice:** `NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.` `AutomatestHQ/chaos-vr` (`MIT`) ships **zero** Mojang code, textures, models, or audio. Official characters and assets come strictly from the player's own Microsoft-authenticated installation on the GPU workstation or local `0600` `.cvrmc` personal `BYOA` extraction.
+
+## 1. Complete 15-Modality CardoO VR Max Matrix
+
+| # | Modality | Projection / Pipeline | Comfort & Safety Gate |
+| :-: | :--- | :--- | :--- |
+| 01 | **2D Virtual IMAX Theater** | Curved `3.5 m` screen + ambient bounce | Cinema Recline + `82 dBA` HRTF |
+| 02 | **3D Side-by-Side (`Half/Full`)** | `1920x1080` / `3840x1080` horizontal eye split | L/R swap guard + SGSR 4K |
+| 03 | **3D Over-Under (`Half/Full`)** | Vertical stereo split with half-texel seam clamp | Full horizontal pixel density |
+| 04 | **VR180 Equirectangular** | Front hemisphere `180 deg` stereo | `1.0-1.8 s` Action-Button yaw recenter |
+| 05 | **VR180 Equidistant Fisheye** | `r = f * theta` sensor mesh + `v360=dfisheye:equirect` | Optical center calibration |
+| 06 | **360° Equirectangular (`Mono/OU`)** | Full sphere panorama (`2:1` / `1:1`) | Stationary horizon lock |
+| 07 | **360° YouTube EAC Cubemap** | `3x2` `atan()` cubemap shader + `v360=eac:equirect` | Eliminates YouTube 4K/8K seam twist |
+| 08 | **MV-HEVC Spatial Video** | FFmpeg `7.1+` `[0:v:view:0][0:v:view:1]hstack` | Feathered floating window |
+| 09 | **RGB-D 6DoF Depth Cinema** | `.cvr3d` `Depth-Anything-V2-Small` (`Apache-2.0`) | `<= 1.5 deg` parallax + silhouette fade |
+| 10 | **9 Offline CC0 CAS Worlds** | Native GLES 3.2 `120 Hz` ATW worlds | `0` network egress (`CC0-1.0`) |
+| 11 | **360° Planetarium & ISS Tour** | Starlight ephemeris + NASA/ESA 360 nodes | Gaze-dwell (`1.5 s`) inspection |
+| 12 | **FOA Binaural Guided Safari** | `ACN-SN3D` 4ch rotated by `q_head^-1` | `<= 82.0 dBA` limiter |
+| 13 | **Seated Comfort Cockpit / Coaster** | Rest-frame cockpit + peripheral FOV vignette | Auto-narrows `100 -> 55 deg` on yaw |
+| 14 | **Workstation PCVR & PS5 Remote Stream** | NVENC Full-SBS + `OpenTrack` `4242/udp` + `#53` | `< 15 ms` LAN + DualSense `054C:0CE6` |
+| 15 | **Dad Co-Pilot Spectator Mirror** | `854x480 @ 15 fps` mono peek + `ChaosEnvelope v3` | ADPF thermal throttle + `MAX_APPROVALS = 1` |
+
+## 2. Verified Top-10 Sample Videos & Interactive Experiences
+
+1. **NASA SVS `#14576` — Beyond the Brink (Black Hole 360°)** (`CC0-1.0` / Public Domain)
+2. **NASA / JPL — Curiosity Rover Leaves Gediz Vallis Channel 360°** (`CC0-1.0` / Public Domain)
+3. **NOAA Sanctuaries — Explore the Blue: Florida Keys Coral Restoration 360°** (`CC0-1.0` / Public Domain)
+4. **NASA SVS `#13733` — OSIRIS-REx Sample Asteroid Bennu 360°** (Visuals Public Domain; Companion automatically strips licensed music via `-an`)
+5. **ESA — ISS Columbus Science Laboratory 360° Tour** (`CC-BY-SA-3.0-IGO`)
+6. **Blender Studio — *Spring* (`RGB-D` 6DoF Depth-Mesh Cinema)** (`CC-BY-4.0`)
+7. **Blender Studio — *Wing It!* (Kid Comedy Virtual IMAX)** (`CC-BY-4.0`)
+8. **Blender Foundation — *Big Buck Bunny* (Stereoscopic 3D Full-SBS)** (`CC-BY-3.0`)
+9. **Blender Studio — *Charge* (Myopia & `40 mm` Lateral CA Calibration)** (`CC-BY-4.0`)
+10. **Chaos VR Built-In — `10-emerald-sky-coaster` & Interactive Starlight Planetarium** (`CC0-1.0`)
+
+## 3. Official Minecraft Survival Mode VR (Dual-Tier Setup)
+
+- **Tier 1 (Full Vanilla Official Java `1.21.4` + Vivecraft on the GPU workstation):** Runs Official Minecraft Java `1.21.4` + Fabric + `Vivecraft` (`SEATED` mode, `Dual` stereo mirror) + `Sodium` + `Controlify` (PS5 DualSense) + `OpenTrack` (`4242/udp` `200 Hz` IMU head-pose) under `Chaos Control` `desktop.gpu_job` (`prefer_gpusched=False`, `<= 4,740 MiB` VRAM).
+- **Tier 1B (PS5 Official Minecraft Bedrock Co-Op):** Streams via Wave W7 (`AutomatestHQ/chaos-vr#53` `[CVR-PSRP-E1]`).
+- **Tier 2 (Portable On-Phone Survival VR + Local `.cvrmc` BYOA Pack):** `chaos-vr-baker --bake-minecraft-byoa ~/.minecraft/versions/1.21.4/1.21.4.jar` extracts the player's local textures for all 16 main characters/mobs (`Steve`, `Alex`, `Creeper`, `Zombie`, `Skeleton`, `Spider`, `Enderman`, `Villager`, `Iron Golem`, `Tamed Wolf`, `Pig`, `Cow`, `Sheep`, `Chicken`, `Piglin`, `Ender Dragon`) into an offline `0600` `.cvrmc` bundle (`0` Mojang bytes in git).
+
+```bash
+chaos-vr-baker --bake-minecraft-byoa ~/.minecraft/versions/1.21.4/1.21.4.jar
+```
+
+## Related
+
+- [Kid-Safe Game Synthesis and SHAFT Engine Oracles](/chaos/agents/kid-safe-game-synthesis-and-shaft-oracles)
+- [Non-root Android 14-16 VirtualDisplay architecture](/chaos/guides/android-offscreen-virtualdisplay-architecture)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
+
+---
+
 # Clean-Room CodeGraph & ChaosBrain Hybrid Intelligence
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/codegraph-hybrid-intelligence
@@ -735,6 +814,62 @@ harness/skills/architect/scripts/forge_undo_swarm_and_plan_guard.py
 - [Coding agent permissions and checkpoints](/chaos/guides/coding-agent-permissions-and-checkpoints)
 - [CVE Watchtower and SSVC v2.1](/chaos/agents/cve-threat-intel-and-estate-watchtower)
 - [Stateless review and PoC security](/chaos/agents/stateless-review-poc-security-and-reach)
+
+---
+
+# Grounded Structured Extraction & Span Provenance
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/grounded-structured-extraction-and-span-provenance
+Markdown: https://docs.automatest.org/md/chaos/agents/grounded-structured-extraction-and-span-provenance.md
+
+# Grounded Structured Extraction & Span Provenance
+
+Chaos Engine and the wider Automatest ecosystem enforce **deterministic post-hoc character-interval grounding** for LLM-extracted entities, assertions, UI action targets, and studio transcript beats — re-implemented clean-room (`0` copied lines, `+0` third-party runtime dependencies) from the algorithmic principles of `google/langextract` (`v1.7.3`, `Apache-2.0`, `DOI: 10.5281/zenodo.17015089`).
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/grounded-span-extraction-light.svg"
+    alt="Wave LGX Clean-Room Grounded Structured Extraction Pipeline (Light)"
+    width="840"
+    height="310"
+    loading="eager"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/grounded-span-extraction-dark.svg"
+    alt="Wave LGX Clean-Room Grounded Structured Extraction Pipeline (Dark)"
+    width="840"
+    height="310"
+    loading="eager"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+## Core Architectural Guarantees
+
+1. **4-Breakpoint Prefix-Cache-Pinned Prompt Layout**: Static rules, validated verbatim few-shot examples, and JSON Schema / GBNF grammars sit strictly ahead of dynamic cross-chunk lookback and chunk text, preserving `100%` KV-prefix reuse on local `llama-server` (`Qwen4-35B-A3B` + MTP) and cloud providers.
+2. **Order-Preserving Monotonic DP + Bounded Density-Gated LCS**: Exact repeated mentions align monotonically via Pareto-frontier dynamic programming, while fuzzy fallback enforces `coverage >= 0.75`, `density >= 1/3`, and `n * m^2 <= 25,000,000` operations over `NFKC` and Arabic-folded comparison keys without shifting original UTF-8 `CharInterval(start, end)` offsets.
+3. **Fail-Closed Hallucination Quarantine**: Empty/control strings are dropped and ungrounded LLM inferences (`char_interval == null`) are isolated in a deduplicated `quarantined` ledger rather than polluting SHAFT test verdicts, Chaos Control UI actions, or OMG Formula v9.3 `mentioned_only_logos` wordmarks.
+4. **CSP-Hardened Editable HITL Review & AG-UI CAS Streaming**: Chaos Cut and Chaos Hub provide `<bdi dir="auto">` mixed Arabic-English span review with in-browser class/attribute correction, false-positive deletion, and content-addressed (`sha256`) JSONL export.
+
+```json
+{
+  "wave": "LGX",
+  "alignment": "monotonic-dp-with-density-gated-lcs",
+  "coverageMin": 0.75,
+  "densityMin": 0.3333,
+  "maxLcsOps": 25000000,
+  "charInterval": { "start": 0, "end": 18 },
+  "ungroundedPolicy": "quarantine"
+}
+```
+
+## Related
+
+- [Agent-ready design systems, concern-routed spec governance, and Night Watch](/chaos/agents/agent-ready-design-system-and-spec-governance)
+- [Agent memory and prompt compilation](/chaos/guides/agent-memory-and-prompt-compilation)
 
 ---
 
@@ -1739,6 +1874,58 @@ Incoming raw signals pass through a deterministic five-layer enricher ladder bef
 - [Policy AST and bi-temporal memory](/chaos/guides/policy-ast-bitemporal-memory)
 - [CodeGraph hybrid intelligence](/chaos/agents/codegraph-hybrid-intelligence)
 - [MCPFS living wiki projection](/chaos/agents/mcpfs-living-wiki-projection)
+
+---
+
+# Queryable Render Gates & Clean-Room Review Loop
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/queryable-render-gates-and-review-loop
+Markdown: https://docs.automatest.org/md/chaos/agents/queryable-render-gates-and-review-loop.md
+
+# Queryable Render Gates & Clean-Room Review Loop
+
+Status: **tracked** 9-repository clean-room architecture across Chaos Engine, Chaos Cut, Chaos Control, SHAFT Engine, Chaos Terminal, Automatest Brain, OMG Brain, Chaos Hub, and the documentation portal (`[RAE-CE-E1]`, `[RAE-CUT-E1]`, `[RAE-CTL-E1]`, `[RAE-SHF-E1]`, `[RAE-CT-E1]`, `[RAE-ATB-E1]`, `[RAE-OMG-E1]`, `[RAE-HUB-E1]`, `[RAE-DOC-E1]`). Contains `0` copied source lines from `FSL-1.1-ALv2` `shinyobjectz/raea`.
+
+<figure className="caliber-lockup-frame">
+  <img className="caliber-only-dark" src="/img/chaos/queryable-render-review-loop-dark.svg" alt="Clean-room queryable render gates and review loop architecture (dark theme)" width="840" height="310" style={{width: '100%', maxWidth: '840px', height: 'auto'}} />
+  <img className="caliber-only-light" src="/img/chaos/queryable-render-review-loop-light.svg" alt="Clean-room queryable render gates and review loop architecture (light theme)" width="840" height="310" style={{width: '100%', maxWidth: '840px', height: 'auto'}} />
+</figure>
+
+## Two-Stage Goal Gates & Provenance Firewall (`[RAE-CE-E1]`, `[RAE-CUT-E1]`)
+
+- **License & Weight Firewall**: Hard-blocks `FSL-1.1-ALv2` (`shinyobjectz/raea`), `raea.io` cloud/bug/swipe/proxy endpoints, `~/.claude/skills/raea` global injection, and non-commercial `stabilityai/stable-audio-open-small` (`SA-1.0`) audio weights.
+- **Queryable Scene Manifests & Paper-Edit Cutting**: Exports per-frame bounding boxes, WCAG 2.2 AA contrast, Arabic `<bdi dir="ltr">` isolation, `(540.0, 960.0)` `[72..1008]` stage symmetry, `x <= 772` companion clearance, and `-58 dBFS` breath-padded word-cue cuts identically across workstation GPU and Cloud-VM CPU failover.
+
+## Single-Approval Workstation Lease & JDK 17 Oracles (`[RAE-CTL-E1]`, `[RAE-SHF-E1]`, `[RAE-CT-E1]`)
+
+- **`RenderReviewFeedLease`**: Enforces `MAX_APPROVALS = 1`, `<= 4,740 MiB` shared workstation VRAM cap, `90 C` throttle / `95 C` abort thermal gates, and `0700` / `0600` `O_NOFOLLOW` local media shot indexing.
+- **`QueryableSceneFrameAndDefectOracle`**: Pure-JDK 17 (`+0` Maven dependencies) `shaft-mcp` visual/Canvas/WebGL/video frame defect oracle with `0.10s` short-utterance reading grace.
+- **`RenderFeedReviewMarkupFrame`**: Bounded `<= 48 KiB` UTF-8 mTLS 1.3 mobile companion review pins (`[0.0..1.0]`) using Caliber v2.0 tokens (`0%` `#005596`).
+
+```json
+{
+  "schema": "shaft-mcp/queryable-scene-frame-audit/v1",
+  "passed": false,
+  "framesAudited": 3,
+  "defectCount": 1,
+  "defects": [
+    {
+      "severity": "P0",
+      "code": "CONTRAST_BELOW_THRESHOLD",
+      "frameIndex": 0,
+      "targetId": "brand-wordmark",
+      "measured": "3.10:1",
+      "threshold": ">= 8.0:1 (COLD_OPEN_WORDMARK)",
+      "remediation": "Adjust foreground or background sRGB hex to satisfy WCAG 2.2 AA."
+    }
+  ]
+}
+```
+
+## Related
+
+- [Chaos Control](/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui)
+- [Chaos Terminal](/chaos/guides/chaosterminal)
 
 ---
 
