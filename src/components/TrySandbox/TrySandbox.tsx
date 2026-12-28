@@ -107,7 +107,7 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
       return {
         title: 'Windows PowerShell — ChaosHub Loopback Evaluation Sandbox (docker-compose.eval.yml)',
         command: [
-          'git clone https://github.com/AutomatestHQ/chaos-hub.git; Set-Location chaos-hub',
+          'git clone https://github.com/MohabMohie/chaos-hub.git; Set-Location chaos-hub',
           '# Build eval image locally (or set $env:CHAOSHUB_EVAL_IMAGE to a signed @sha256: digest)',
           'docker build -f Dockerfile.app -t chaoshub-app:ci .',
           '$env:CHAOS_DEV_EVAL = "1"',
@@ -124,7 +124,7 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
     return {
       title: `${OS_OPTIONS.find((item) => item.id === os)?.label} — ChaosHub Loopback Evaluation Sandbox`,
       command: [
-        'git clone https://github.com/AutomatestHQ/chaos-hub.git && cd chaos-hub',
+        'git clone https://github.com/MohabMohie/chaos-hub.git && cd chaos-hub',
         '# Build eval image locally (or export CHAOSHUB_EVAL_IMAGE=<signed @sha256: digest>)',
         'docker build -f Dockerfile.app -t chaoshub-app:ci .',
         'export CHAOS_DEV_EVAL=1',
