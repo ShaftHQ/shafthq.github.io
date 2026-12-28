@@ -2,7 +2,7 @@
 id: grounded-structured-extraction-and-span-provenance
 title: Grounded Structured Extraction & Span Provenance
 sidebar_label: Grounded Span Extraction
-description: Clean-room order-preserving DP and density-gated LCS span grounding across Chaos Engine, SHAFT, ChaosControl, ChaosCut, Automatest, OMG, ChaosTerminal, and ChaosHub.
+description: Clean-room order-preserving DP and density-gated LCS span grounding across Chaos Engine, SHAFT, Chaos Control, Chaos Cut, Automatest, OMG, Chaos Terminal, and Chaos Hub.
 ---
 
 # Grounded Structured Extraction & Span Provenance
@@ -34,8 +34,8 @@ Chaos Engine and the wider Automatest ecosystem enforce **deterministic post-hoc
 
 1. **4-Breakpoint Prefix-Cache-Pinned Prompt Layout**: Static rules, validated verbatim few-shot examples, and JSON Schema / GBNF grammars sit strictly ahead of dynamic cross-chunk lookback and chunk text, preserving `100%` KV-prefix reuse on local `llama-server` (`Qwen4-35B-A3B` + MTP) and cloud providers.
 2. **Order-Preserving Monotonic DP + Bounded Density-Gated LCS**: Exact repeated mentions align monotonically via Pareto-frontier dynamic programming, while fuzzy fallback enforces `coverage >= 0.75`, `density >= 1/3`, and `n * m^2 <= 25,000,000` operations over `NFKC` and Arabic-folded comparison keys without shifting original UTF-8 `CharInterval(start, end)` offsets.
-3. **Fail-Closed Hallucination Quarantine**: Empty/control strings are dropped and ungrounded LLM inferences (`char_interval == null`) are isolated in a deduplicated `quarantined` ledger rather than polluting SHAFT test verdicts, ChaosControl UI actions, or OMG Formula v9.3 `mentioned_only_logos` wordmarks.
-4. **CSP-Hardened Editable HITL Review & AG-UI CAS Streaming**: ChaosCut and ChaosHub provide `<bdi dir="auto">` mixed Arabic-English span review with in-browser class/attribute correction, false-positive deletion, and content-addressed (`sha256`) JSONL export.
+3. **Fail-Closed Hallucination Quarantine**: Empty/control strings are dropped and ungrounded LLM inferences (`char_interval == null`) are isolated in a deduplicated `quarantined` ledger rather than polluting SHAFT test verdicts, Chaos Control UI actions, or OMG Formula v9.3 `mentioned_only_logos` wordmarks.
+4. **CSP-Hardened Editable HITL Review & AG-UI CAS Streaming**: Chaos Cut and Chaos Hub provide `<bdi dir="auto">` mixed Arabic-English span review with in-browser class/attribute correction, false-positive deletion, and content-addressed (`sha256`) JSONL export.
 
 ```json
 {
