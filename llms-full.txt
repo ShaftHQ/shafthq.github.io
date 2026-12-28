@@ -27569,6 +27569,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | autoMaximizeBrowserWindow                   | `true`        | `true`, `false`                          | • Automatically maximize browser window on launch.                                                                                                                                                                                                     |
 | forceCheckForElementVisibility              | `true`        | `true`, `false`                          | • Legacy configuration property with no current runtime consumer.                                                                                                                                                                                       |
 | forceCheckElementLocatorIsUnique            | `true`        | `true`, `false`                          | • Force check that element locator returns only one element.<br/>• This is still enforced on every retry within the identification timeout; only once that timeout is exhausted does SHAFT make one last-resort attempt to auto-resolve to a single displayed-and-enabled match before throwing `MultipleElementsFoundException` ([#4321](https://github.com/AutomatestHQ/shaft/issues/4321)).                        |
+| deduplicateNestedMobileElements             | `true`        | `true`, `false`                          | • Safely collapse proven nested mobile accessibility duplicates (such as iOS 26/27 Liquid Glass `UIAlertController` wrappers emitting an `accessible="true"` element nested with `accessible="false"` wrappers sharing identical semantic identity) before throwing `MultipleElementsFoundException` ([#8729](https://github.com/AutomatestHQ/shaft/issues/8729)). |
 | forceCheckTextWasTypedCorrectly             | `false`       | `true`, `false`                          | • In WebDriver element actions, after `type`, `typeSecure`, or `typeAppend`, compare the final element value/text with the expected typed text.<br/>• SHAFT skips this comparison for special key sequences such as `Keys.ENTER`.                         |
 | clearBeforeTypingMode                       | `native`      | `native`, `backspace`, `off`             | • Replaces both deprecated `attemptClearBeforeTyping` and `attemptClearBeforeTypingUsingBackspace` flags. `native` = clear using native Selenium method, `backspace` = clear by deleting letter by letter, `off` = no clearing before typing.          |
 | scrollingMode                               | `javascript`  | `javascript`, `native`                   | • Mode for scrolling to elements.                                                                                                                                                                                                                      |
@@ -27688,6 +27689,13 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | shaft.progressBar.style                       | `modern`      | `modern`, `block`, `ascii` | • Selects the glyph style used when rendering in `tty` mode. |
 | shaft.progressBar.debounceMs                  | `1500`        | Integer milliseconds | • Startup debounce in milliseconds before the progress bar spawns or emits output. |
 | shaft.progressBar.maxWidth                    | `76`          | Integer columns | • Maximum rendered width in columns for `tty` progress bars. |
+| singleFileMaxVideoMb                          | `5`           | Integer megabytes | • Maximum inline MP4 size in MiB when `allure.singleFile` is enabled (`0` always externalizes). |
+| singleFileMaxGifMb                            | `4`           | Integer megabytes | • Maximum inline animated GIF size in MiB when `allure.singleFile` is enabled (`0` always externalizes). |
+| animatedGifMaxFrames                          | `60`          | Integer frames | • Maximum frames retained per test animated GIF via head + rolling-tail buffer (`<= 0` disables cap). |
+| videoAttachOnPass                             | `false`       | `true`, `false` | • Attach automatic Appium screen recordings on passing tests (`false` matches desktop pass suppression). |
+| mobileVideoScale                              | `540:960`     | `width:height` or `widthxheight` | • Target mobile recording scale (`width:height` on iOS XCUITest and `widthxheight` on Android). |
+| mobileVideoBitrate                            | `1000000`     | Integer bps | • Target Android Appium H.264 recording bitrate in bits per second. |
+| pageSnapshotMaxKb                             | `512`         | Integer kibibytes | • Maximum inline UTF-8 size in KiB for page snapshots when `allure.singleFile` is enabled. |
 
   </TabItem>
 </Tabs>
@@ -27882,6 +27890,10 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | screenshotParams_skippedElementsFromScreenshot | ` `                    | CSS selectors separated by commas            | Elements to skip/hide when taking screenshots.                         |
 | screenshotParams_watermark                     | `true`                 | `true`, `false`                              | Add watermark to screenshots.                                          |
 | screenshotParams_watermarkOpacity              | `0.2`                  | `0.0` to `1.0`                               | Opacity level for screenshot watermark.                                |
+| screenshotParams_compressBeforeAttach          | `true`                 | `true`, `false`                              | Compress screenshots before attaching to reports.                      |
+| screenshotParams_compressionFormat             | `AUTO`                 | `AUTO`, `JPEG`, `PNG`, `WEBP`                | Report screenshot codec.                                               |
+| screenshotParams_compressionQuality            | `0.82`                 | `0.10` to `1.00`                             | Perceptual quality for lossy report screenshot encoders.               |
+| screenshotParams_compressionMaxDimension       | `1920`                 | Integer pixels                               | Max viewport edge in pixels when downscaling report screenshots (`0` keeps native size). |
 | createAnimatedGif                              | `false`                | `true`, `false`                              | Granular GIF policy. Profile levels except `CUSTOM` override this after property loading; retry attempts can enable GIFs automatically. |
 | animatedGif_frameDelay                         | `500`                  | milliseconds                                 | Delay between frames in animated GIF.                                  |
 | videoParams_recordVideo                        | `false`                | `true`, `false`                              | Granular video policy. Profile levels except `CUSTOM` override this after property loading. |
@@ -28547,20 +28559,20 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   <TabItem value="cli-based" label="CLI-based">
 
   ```powershell
-  mvn -e test "-Dallure3Version=3.34.1" "-DnodeLtsVersion=26.15.0"
+  mvn -e test "-Dallure3Version=3.34.1" "-DnodeLtsVersion=26.15.1"
   ```
 
   </TabItem>
   <TabItem value="file-based" label="File-based">
 
   ```properties showLineNumbers title="src/main/resources/properties/internal.properties"
-  shaftEngineVersion=10.4.20261217
+  shaftEngineVersion=10.4.20261227
   allure3Version=3.34.1
-  nodeLtsVersion=26.15.0
+  nodeLtsVersion=26.15.1
   appiumServerVersion=4.1.0
   appiumInspectorPluginVersion=2026.12.1
-  appiumUiAutomator2DriverVersion=10.8.7
-  appiumXcuitestDriverVersion=13.11.1
+  appiumUiAutomator2DriverVersion=10.12.4
+  appiumXcuitestDriverVersion=13.15.0
   androidCommandLineToolsVersion=17093898
   androidEmulatorApiLevel=36
   androidEmulatorDeviceProfile=pixel_8
@@ -28576,14 +28588,14 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 
 | Property Name                       | Default Value | Possible Values | Description |
 | ----------------------------------- | ------------- | --------------- | ----------- |
-| shaftEngineVersion                  | `10.4.20261217` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
+| shaftEngineVersion                  | `10.4.20261227` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
 | watermarkImagePath                  | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |
 | allure3Version                      | `3.34.1`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
-| nodeLtsVersion                      | `26.15.0`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
+| nodeLtsVersion                      | `26.15.1`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
 | appiumServerVersion                 | `4.1.0`       | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
 | appiumInspectorPluginVersion        | `2026.12.1`   | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
-| appiumUiAutomator2DriverVersion     | `10.8.7`      | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
-| appiumXcuitestDriverVersion         | `13.11.1`     | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
+| appiumUiAutomator2DriverVersion     | `10.12.4`     | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
+| appiumXcuitestDriverVersion         | `13.15.0`     | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
 | androidCommandLineToolsVersion      | `17093898`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
 | androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |
 | androidEmulatorDeviceProfile        | `pixel_8`     | Android virtual device profile | Default Android virtual device profile proposed for SHAFT-managed emulators. |
