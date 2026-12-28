@@ -55,7 +55,7 @@ export CHAOSCUT_BRAND_OVERLAY_PATH="./overlays/example-studio"
 
 # Validate overlay manifest, fonts, and commercial SPDX compliance
 python3 shared/scripts/video_producer_ctl.py validate-config
-python3 shared/scripts/rog_digital_twin_runner.py audit-licenses
+python3 shared/scripts/validate_licences.py .
 
 # Run the 17-point pre-delivery quality gate on a rendered cut
 bash scripts/qa_gate.sh --input out/episode-v1.mp4 --manifest out/brand-kit.json

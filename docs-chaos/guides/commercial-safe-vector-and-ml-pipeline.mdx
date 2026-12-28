@@ -45,7 +45,7 @@ The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU v
 | `ZhengPeng7/BiRefNet-matting` (`1024px`) | `0dcc78392cd6f4b4f67d0d144a8459e1e2060223` | `MIT` (`safetensors`) | `3,277 MiB` | **Allowed** |
 | `PramaLLC/BEN2` | `e48a20765fb421d19dcdb0bf3cc61e802ca5ec8f` | `MIT` (`safetensors`) | `1,800 MiB` | **Allowed** |
 | `PramaLLC/BEN3` + `facebookresearch/dinov3` | Blocked | Bundles Meta custom **DINO License** backbone + excludes closed `MHFNet` | n/a | **Firewalled** (`SC12-BEN3`) |
-| `ZhengPeng7/BiRefNet_HR-matting` (`2048px`) | Blocked | `MIT` weights, exceeds `4,740 MiB` ROG VRAM ceiling | `5,110 MiB` | **Firewalled** (`SC12-BIREFNET-HR`, `SC12-VRAM`) |
+| `ZhengPeng7/BiRefNet_HR-matting` (`2048px`) | Blocked | `MIT` weights, exceeds `4,740 MiB` workstation VRAM ceiling | `5,110 MiB` | **Firewalled** (`SC12-BIREFNET-HR`, `SC12-VRAM`) |
 | `SWivid/F5-TTS`, `spotify/pedalboard`, `espeak-ng`, `LivePortrait`, `MuseTalk`, `LatentSync` | Blocked | `CC-BY-NC` Emilia weights / `GPL-3.0` / NC InsightFace / weight ambiguity | n/a | **Firewalled** (`scripts/supply_chain_guard.py`) |
 
 - **Two-pass blur-fusion decontamination (`src/chaos_cut/matting/fg_decontaminate.py`)**: `decontaminate_foreground()` removes background color spill across semi-transparent alpha edges (`0.05 < alpha < 0.95`) using resolution-scaled box-blur passes (`r1 = 90`, `r2 = 6` at `1920px` height) and quantifies residual color bleed with `halo_spill_score()`.

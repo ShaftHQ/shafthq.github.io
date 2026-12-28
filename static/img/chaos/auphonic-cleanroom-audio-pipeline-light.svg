@@ -43,5 +43,5 @@
   <path class="acc" d="M202 117H222M404 117H424M606 117H626"/>
   <rect class="card" x="24" y="196" width="772" height="60" rx="10"/>
   <text class="h2" x="40" y="218">Chaos Engine (+0 B L1) | Chaos Hub (AG-UI 1.0 Cuts) | SHAFT Engine Oracle | Automatest &amp; One More Game</text>
-  <text class="tx" x="40" y="238">Scoped &lt;scope&gt;:&lt;slug&gt; SHA-256 Presets | ROG GPU &lt;= 4,740 MiB + Cloud-VM CPU Parity | HTTPS + HMAC Webhooks</text>
+  <text class="tx" x="40" y="238">Scoped &lt;scope&gt;:&lt;slug&gt; SHA-256 Presets | Local GPU &lt;= 4,740 MiB + Cloud-VM CPU Parity | HTTPS + HMAC Webhooks</text>
 </svg>

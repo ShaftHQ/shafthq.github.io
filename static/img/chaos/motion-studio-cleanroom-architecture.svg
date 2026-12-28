@@ -47,7 +47,7 @@
   <text class="bd" x="582" y="104">- Analytical damped spring retargeting</text>
   <text class="bd" x="582" y="126">- Arc-length closed-ring shape morph</text>
   <text class="bd" x="582" y="148">- 16-bit PCM WAV peak &amp; -1.0 dBTP gate</text>
-  <text class="bd" x="582" y="170">- ROG GPU &amp; Cloud-VM CPU parity</text>
+  <text class="bd" x="582" y="170">- Local GPU &amp; Cloud-VM CPU parity</text>
   <text class="bd" x="582" y="192">- FFmpeg shell=False pipe boundary</text>
   <text class="bd" x="582" y="214">- docs.automatest.org (--merge only)</text>
   <path class="ln" d="M272 107 L298 107 M272 229 L298 229 M542 107 L568 107 M542 229 L568 229" />

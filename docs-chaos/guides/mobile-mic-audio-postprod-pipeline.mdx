@@ -56,7 +56,7 @@ Wave `AUP` documents the clean-room, zero-cloud audio post-production architectu
 
 | Surface | Status | Policy |
 | :--- | :--- | :--- |
-| Cloud web-service audio uploads & model training | Blocked | Local execution only (ROG GPU `<= 4,740 MiB` VRAM + Cloud-VM CPU failover) |
+| Cloud web-service audio uploads & model training | Blocked | Local execution only (local GPU `<= 4,740 MiB` VRAM + Cloud-VM CPU failover) |
 | Remote `curl \| sh` CLI installers & unsigned `http://` webhooks | Blocked | SHA-256 `<scope>:<slug>` presets; `HTTPS + HMAC-SHA256 + timestamp + nonce` JSON webhooks |
 | `auphonic/eyeD3` (`GPL-3.0`) & `auphonic/Yaafe` (`LGPL-3.0`) | Blocked | Copyleft firewalled (`0` GPL/LGPL runtime dependencies) |
 | `DeepFilterNet 0.5.6` (`MIT OR Apache-2.0`), `ClearerVoice-Studio` (`Apache-2.0`), `resemble-enhance` (`MIT`) | Approved local | Permissive clean-room DSP/ML counterparts |

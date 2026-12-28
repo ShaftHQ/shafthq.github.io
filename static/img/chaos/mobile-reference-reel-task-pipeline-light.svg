@@ -43,5 +43,5 @@
   <path class="acc" d="M202 117H222M404 117H424M606 117H626"/>
   <rect class="card" x="24" y="196" width="772" height="60" rx="10"/>
   <text class="h2" x="40" y="218">Chaos Engine (+0 B L1) | Chaos Hub (Storyboard Gate) | Automatest &amp; One More Game Overlays</text>
-  <text class="tx" x="40" y="238">Caliber Duo v1.0.0 | ROG GPU &lt;= 4,740 MiB + Cloud-VM CPU Parity | MIT &amp; Apache-2.0 Clean-Room Only</text>
+  <text class="tx" x="40" y="238">Caliber Duo v1.0.0 | Local GPU &lt;= 4,740 MiB + Cloud-VM CPU Parity | MIT &amp; Apache-2.0 Clean-Room Only</text>
 </svg>
