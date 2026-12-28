@@ -17,7 +17,7 @@ SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is 
 
 ## Current baseline
 
-- SHAFT Engine: `10.4.20261217`
+- SHAFT Engine: `10.4.20261227`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -29,7 +29,7 @@ SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is 
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261217</version>
+      <version>10.4.20261227</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -5126,7 +5126,7 @@ SHAFT Engine builds and executes on Java 25 LTS and Maven 3.9+.
 
 ## Supported baseline
 
-- SHAFT Engine: `10.4.20261217`
+- SHAFT Engine: `10.4.20261227`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -5144,7 +5144,7 @@ java -version && mvn -version
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261217</version>
+      <version>10.4.20261227</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -22601,7 +22601,7 @@ further down.
 
 ## Requirements
 
-- SHAFT Engine: `10.4.20261217`
+- SHAFT Engine: `10.4.20261227`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -23910,7 +23910,7 @@ driver.browser().navigateToURL("https://example.com");
 driver.element().click(By.id("submit"));
 ```
 
-- SHAFT Engine: `10.4.20261217`
+- SHAFT Engine: `10.4.20261227`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -24148,7 +24148,7 @@ Add the BOM and required engine dependency to `pom.xml`:
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261217</version>
+      <version>10.4.20261227</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -27539,7 +27539,7 @@ Write three lines of fluent Java 25, run `mvn test`, and inspect your automatic 
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261217</version>
+      <version>10.4.20261227</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
