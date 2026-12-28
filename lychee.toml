@@ -16,6 +16,11 @@ cache = true
 max_cache_age = "3d"
 include_mail = false
 exclude_all_private = true
+# Generated mirror of docs-shaft/reference/properties/PropertiesList.mdx (checked as markdown).
+# Lychee v0.24 fails URL parsing on literal placeholder "http://host:port/wd/hub" before `exclude` runs.
+exclude_path = [
+  '(^|/)src/data/properties-catalog\.json$',
+]
 exclude = [
   # Local and placeholder hosts used in code/config examples.
   '^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)(:|/|$)',
@@ -52,4 +57,9 @@ exclude = [
   # Template placeholders and GitHub UI actions that need auth.
   '\{\{',
   '^https://github\.com/[^/]+/[^/]+/(new|edit|compare|settings)(/|$)',
+  # Private companion repositories: workflow GITHUB_TOKEN lacks cross-repo access and returns 404.
+  # All referenced issue numbers were verified to exist (CLOSED) with an authorized token (#1489).
+  '^https://github\.com/AutomatestHQ/automatest-brain(?:/|$)',
+  '^https://github\.com/AutomatestHQ/omg-brain(?:/|$)',
+  '^https://github\.com/MohabMohie/chaos-hub(?:\.git)?(?:/|$)',
 ]
