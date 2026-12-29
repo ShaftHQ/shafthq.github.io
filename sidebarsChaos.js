@@ -148,5 +148,6 @@ module.exports = {
     'agents/grounded-structured-extraction-and-span-provenance',
     'agents/chaos-vr-omni-experiences-and-minecraft-survival-vr',
     'agents/aaa-game-subsystems-and-dcc-mcp-firewall',
+    'agents/meshic-procedural-patterns-and-caliber-ascii-banners',
   ],
 };
