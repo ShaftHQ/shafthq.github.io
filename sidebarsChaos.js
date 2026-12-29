@@ -149,5 +149,6 @@ module.exports = {
     'agents/chaos-vr-omni-experiences-and-minecraft-survival-vr',
     'agents/aaa-game-subsystems-and-dcc-mcp-firewall',
     'agents/meshic-procedural-patterns-and-caliber-ascii-banners',
+    'agents/physically-based-3d-visual-realism-and-shader-oracles',
   ],
 };
