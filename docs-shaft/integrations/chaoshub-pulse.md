@@ -8,7 +8,7 @@ tags: [chaoshub, pulse, ag-ui, telemetry, privacy]
 ---
 
 :::note Wave 10 specification status
-This integration documents the **Wave 10 (`v1.4.0`) specification contract** tracked in `AutomatestHQ/shaft#8523` (paired with `MohabMohie/chaos-hub#116` and `#114`), not a released Maven artifact. The emitter adds zero new Maven dependencies by using JDK `java.net.http.HttpClient` and internal JSON serialization.
+This integration documents the **Wave 10 (`v1.4.0`) specification contract** tracked in `AutomatestHQ/shaft#8523` (paired with the self-hosted ChaosHub control plane), not a released Maven artifact. The emitter adds zero new Maven dependencies by using JDK `java.net.http.HttpClient` and internal JSON serialization.
 :::
 
 ## Opt-in configuration

@@ -118,6 +118,7 @@ test('AGS docs MDX, paired Caliber v2.0 SVGs, and sidebar entry satisfy visual, 
   }
 
   assert.doesNotMatch(darkSvg.toUpperCase(), /#00335C/, 'dark SVG must avoid #00335C steel slab fills (obsidian-first)');
-  assert.match(darkSvg.toUpperCase(), /#E11D48/, 'dark SVG arrows must use >= 3.0:1 #E11D48 stroke on #0F172A');
+  assert.match(darkSvg.toUpperCase(), /\.AR\{FILL:NONE;STROKE:#64748B;/, 'dark SVG arrows must use >= 3.0:1 #64748B stroke on #0F172A');
+  assert.doesNotMatch(darkSvg.toUpperCase(), /#E11D48/, 'dark SVG must not contain banned #E11D48');
   assert.match(lightSvg.toUpperCase(), /#00335C/, 'light SVG must include Caliber Deep Navy');
 });

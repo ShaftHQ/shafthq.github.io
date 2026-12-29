@@ -43,11 +43,11 @@ Five multi-agent orchestration repositories were audited statically in clean-roo
 
 ## 2. Explicit `reads`/`writes` lineage and PG16 fork/diff replay
 
-In `MohabMohie/chaos-hub` (`migrations/018_durable_workflows_locks_and_lineage.sql` and `chaoshub/api/batch_b.py`), every durable workflow step records its declared `reads`, `writes`, and `state_snapshot` in `durable_operation_outputs`. Operators inspect state evolution and fork deterministic replays from any sequence point:
+In the self-hosted ChaosHub control plane (PostgreSQL 16 durable workflow store), every durable workflow step records its declared `reads`, `writes`, and `state_snapshot`. Operators inspect state evolution and fork deterministic replays from any sequence point:
 
-- **`GET /api/v1/workflows/{workflow_uuid}/diff`:** Computes RFC 6902 state diffs across step sequences with a hard `MAX_PREVIEW_CHARS = 2000` preview cap (`chaoshub/services/batch_b_w6.py`).
+- **`GET /api/v1/workflows/{workflow_uuid}/diff`:** Computes RFC 6902 state diffs across step sequences with a hard `MAX_PREVIEW_CHARS = 2000` preview cap in the control-plane workflow service.
 - **`POST /api/v1/workflows/{workflow_uuid}/fork`:** Creates a child workflow linked via `parent_workflow_uuid` and `fork_seq_no` so regression fixtures replay from an exact historical checkpoint without mutating parent history.
-- **`POST /api/v1/sop/artifacts` & `GET /api/v1/sop/artifacts`:** Routes typed SOP artifacts by subscribed tag in `sop_tag_artifacts`, replacing chatty `O(N^2)` multi-agent broadcasts.
+- **`POST /api/v1/sop/artifacts` & `GET /api/v1/sop/artifacts`:** Routes typed SOP artifacts by subscribed tag in the PostgreSQL 16 SOP artifact store, replacing chatty `O(N^2)` multi-agent broadcasts.
 
 ```bash
 # Inspect state diffs for a workflow run and fork a deterministic replay at seq_no=4

@@ -3,7 +3,7 @@ id: local-models-and-subrecipes
 title: Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes
 description: Engineering guide for quantized 7B-32B GGUF edit-format routing (whole vs method vs diff), the n_ctx >= 8192 law, Architect-Editor stage isolation, import-diff and python3 -P linter firewalls, and Ed25519-signed non-nesting declarative sub-recipes.
 sidebar_label: Local Models & Sub-Recipes
-keywords: [local models, GGUF, n_ctx 8192, CE_LOCAL_CTX_TOO_SMALL, LocalModelEditPolicy, safe_patch, Architect Editor, unauthorizedNewImports, python3 -P, sub_recipes, signed_recipes, migration 014]
+keywords: [local models, GGUF, n_ctx 8192, CE_LOCAL_CTX_TOO_SMALL, LocalModelEditPolicy, safe_patch, Architect Editor, unauthorizedNewImports, python3 -P, sub_recipes, signed_recipes]
 ---
 
 The `[AGB-*]` local-model and recipe architecture keeps quantized `7B–32B` `llama.cpp` and Ollama coding runs reliable within `<= 4,740 MiB` workstation VRAM by enforcing `n_ctx >= 8192`, routing small models to `whole`/`method` edits instead of fragile unified diffs, separating `Architect -> Editor` stages, and validating signed non-nesting sub-recipes before spawn (`0` upstream source lines copied).
@@ -50,7 +50,7 @@ Small quantized models frequently corrupt unified diff line numbers on short fil
 | Local quantized `<= 32B` | `> 350` lines | `method` | Scoped method/block edit keeps output inside KV budget |
 | Frontier / `> 32B` | Any | `diff` | Unified patch checked by `harness/runtime/safe_patch.py` (`AmbiguousHunk` raises `CE_AMBIGUOUS_HUNK` if a hunk matches `!= 1` location) |
 
-Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through ChaosHub `POST /api/v1/telemetry/edit-format` (`edit_format_yield_metrics` table in PG16 migration `014_skill_recipe_registries_actcache_and_access_audit.sql`, `CHECK (edit_format IN ('whole', 'udiff', 'diff'))`).
+Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through ChaosHub `POST /api/v1/telemetry/edit-format` (PostgreSQL 16 telemetry store enforcing `CHECK (edit_format IN ('whole', 'udiff', 'diff'))`).
 
 ## 3. `Architect -> Editor` isolation, import-diff firewall, and `python3 -P`
 
@@ -76,8 +76,8 @@ print("Local n_ctx gate verified")
 
 Declarative workflow recipes stay flat and verified before any subprocess spawns:
 
-- **Non-nesting depth cap (`signed_recipes`, PG16 migration `014`):** `POST /api/v1/recipes` enforces `sub_recipes_depth BETWEEN 0 AND 1` (at most one level of declarative sub-recipes; recursive nesting is rejected), requires an Ed25519 signature (`signature_b64`, failing `HTTP 503` if no policy signer is configured), and binds the recipe to its `bundle_sha256`.
-- **Pre-spawn manifest scanner (`Goose#10325`, `chaoshub/services/batch_a_governance.py`):** `_scan_recipe_manifest()` walks every extension entry and `retry.on_failure` hook (bounded by `_MAX_RECIPE_WALK_DEPTH`), returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
+- **Non-nesting depth cap (`signed_recipes`, PostgreSQL 16 recipe registry):** `POST /api/v1/recipes` enforces `sub_recipes_depth BETWEEN 0 AND 1` (at most one level of declarative sub-recipes; recursive nesting is rejected), requires an Ed25519 signature (`signature_b64`, failing `HTTP 503` if no policy signer is configured), and binds the recipe to its `bundle_sha256`.
+- **Pre-spawn manifest scanner (`Goose#10325`, ChaosHub governance service):** `_scan_recipe_manifest()` walks every extension entry and `retry.on_failure` hook (bounded by `_MAX_RECIPE_WALK_DEPTH`), returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
 
 ```bash
 # Publish and verify a signed declarative recipe in ChaosHub

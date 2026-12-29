@@ -48,10 +48,10 @@ Docker-sidecar MCP managers add two to three containers per local tool server an
 
 - **Host-gateway and IPv6 zone denial (`chaos-control/core/host_gateway_egress.py`):** `deny_host_gateway_egress()` blocks container host-gateway aliases (`DENY_HOST_GATEWAY`) and scoped IPv6 zone identifiers (`has_ipv6_zone`, `IPV6_ZONE_DENIED`).
 - **Bounded LSP worker lifecycle (`chaos-control/core/lsp_worker_lifecycle.py`):** Pins language servers to `LSP_HEAP_CAP = "-Xmx1024m"` via `lsp_launch_env()`, serializes workspace access with `LspWorkspaceLock` (`WORKSPACE_LOCK_BUSY`), and enforces `POST_EXIT_GRACE_S = 3.0` with `StdioWorkerRetry` (`HEALTHY_RETRY_RESET_S = 60.0`) instead of `-Xmx3G` JDTLS daemons.
-- **External PORC `httpv1` PDP (`MohabMohie/chaos-hub`):** Exposes `POST /api/v1/policy/mcp/porc` backed by PostgreSQL 16 migration `016_porc_mcp_pdp_and_cswsh_audit.sql`. Decisions write to an immutable WORM table (`porc_policy_decisions` guarded by `trg_porc_policy_decisions_immutable` and `trg_porc_policy_decisions_no_truncate`) with hash-chained verification (`verify_porc_chain`).
+- **External PORC `httpv1` PDP (self-hosted ChaosHub control plane):** Exposes `POST /api/v1/policy/mcp/porc` backed by PostgreSQL 16. Decisions write to an immutable WORM audit ledger (protected against update, delete, and truncate) with hash-chained verification (`verify_porc_chain`).
 
 ```bash
-# in chaos-hub: run the zero-pickle AST audit
+# in self-hosted ChaosHub: run the zero-pickle AST audit
 python3 scripts/ci/check_zero_pickle.py
 
 # in chaos-engine: run the CE-SC12 supply-chain lint against the repo root

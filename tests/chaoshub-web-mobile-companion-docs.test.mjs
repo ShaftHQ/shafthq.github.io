@@ -14,6 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MDX = path.join(ROOT, 'docs-chaos/guides/chaoshub-web-and-mobile-companion.mdx');
 const DARK = path.join(ROOT, 'static/img/chaos/chaoshub-web-mobile-companion-dark.svg');
 const LIGHT = path.join(ROOT, 'static/img/chaos/chaoshub-web-mobile-companion-light.svg');
+const SHOWCASE_COMPONENT = path.join(ROOT, 'src/components/Chaos/RedactedVideoShowcase.tsx');
 const MANIFEST = path.join(ROOT, 'static/img/brand/brand-manifest.json');
 
 function assertValidXml(raw, label) {
@@ -65,12 +66,24 @@ test('Chaos Hub companion guide is public-safe, avoids private/store links, cove
   assert.equal(/MohabMohie\/chaos-hub/i.test(mdx), false, 'Must not reference private MohabMohie/chaos-hub repo');
   assert.equal(/apps\.apple\.com|play\.google\.com/i.test(mdx), false, 'Must not invent public app store links');
   assert.equal(/\b(?:chp|chci)_[A-Za-z0-9_-]+/i.test(mdx), false, 'Must not contain token-like strings');
-  for (const term of ['chaoshub://pair', 'INV-03', 'MAX_APPROVALS = 1', 'ES256', 'SPKI', 'TLS 1.3', 'API 35', 'iOS 17+', 'CalVer', '1.<YYYYMMDD>.<INDEX>', '#005596']) {
+  assert.equal(/WEB-GOVERNANCE-CONSOLE-GUIDE|MOBILE-COMPANION-AND-SEALED-PAIRING-GUIDE/i.test(mdx), false, 'Must never link or excerpt private ops/sealing guides');
+  assert.equal(/Jv2bl1OWyLs/i.test(mdx), false, 'Must not embed unredacted video ID prior to owner frame-by-frame sign-off');
+  for (const term of ['chaoshub://pair', 'INV-03', 'MAX_APPROVALS = 1', 'ES256', 'SPKI', 'TLS 1.3', 'API 35', 'iOS 17+', 'CalVer', '1.<YYYYMMDD>.<INDEX>', '#005596', '<RedactedVideoShowcase']) {
     assert.ok(mdx.includes(term), `Missing required contract term: ${term}`);
   }
+  assert.match(mdx, /redactionStatus="pending-owner-signoff"/);
   assert.match(mdx, /<figure className="caliber-lockup-frame">/);
   assert.match(mdx, /className="caliber-only-dark"[^>]*src="\/img\/chaos\/chaoshub-web-mobile-companion-dark\.svg"/);
   assert.match(mdx, /className="caliber-only-light"[^>]*src="\/img\/chaos\/chaoshub-web-mobile-companion-light\.svg"/);
   assert.match(mdx, /width="840" height="310"/);
   assertRelatedLinksResolve(mdx);
+});
+
+test('RedactedVideoShowcase enforces privacy-enhanced youtube-nocookie.com, Zero-CLS 16:9, and Caliber v2.1 tokens', () => {
+  const tsx = fs.readFileSync(SHOWCASE_COMPONENT, 'utf8');
+  assert.match(tsx, /https:\/\/www\.youtube-nocookie\.com/, 'Must restrict embeds strictly to youtube-nocookie.com');
+  assert.doesNotMatch(tsx, /youtube\.com\/embed/i, 'Must never use standard youtube.com embed domain');
+  assert.match(tsx, /aspectRatio:\s*'16 \/ 9'/, 'Must enforce Zero-CLS 16:9 container');
+  assert.equal(CALIBER_RETIRED_RE.test(tsx), false, 'Showcase component must contain 0% banned Caliber hexes');
+  assert.doesNotMatch(tsx, /\bconsole\.(?:log|info|warn|error|debug)\(/, 'Showcase component must not log to console');
 });

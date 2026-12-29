@@ -6,7 +6,7 @@ keywords: [chaoshub, ag-ui, sse, streaming, last-event-id, state-delta, interrup
 ---
 
 :::note Wave 10 specification status
-This page documents the **Wave 10 (`v1.4.0`) specification contract**, not shipped release binaries. Tracking issues remain in progress across `MohabMohie/chaos-hub#116` (sub-issues `#111` to `#115`), `AutomatestHQ/chaos-terminal#114`, `AutomatestHQ/chaos-control#78`, `AutomatestHQ/shaft#8523`, and `AutomatestHQ/chaos-engine#1050`.
+This page documents the **Wave 10 (`v1.4.0`) specification contract**, not shipped release binaries. Tracking issues remain in progress across the ChaosHub control plane, `AutomatestHQ/chaos-terminal#114`, `AutomatestHQ/chaos-control#78`, `AutomatestHQ/shaft#8523`, and `AutomatestHQ/chaos-engine#1050`.
 :::
 
 ## Scope and clean-room provenance
@@ -32,8 +32,8 @@ The docs site Cloudflare Worker (`worker/index.js`) and browser fetch consumer (
 
 | Layer | Constant or contract | Value | Source anchor |
 | :--- | :--- | :--- | :--- |
-| ChaosHub SSE producer | `: keep-alive\n\n` heartbeat | `<= 15 s` (`15_000 ms`) | `MohabMohie/chaos-hub#111` |
-| ChaosHub Go Gatekeeper | `GATEKEEPER_AGUI_MAX_RUN_SECONDS` | `1800 s` default (`FlushInterval: -1`) | `MohabMohie/chaos-hub#111` |
+| ChaosHub SSE producer | `: keep-alive\n\n` heartbeat | `<= 15 s` (`15_000 ms`) | ChaosHub control plane |
+| ChaosHub Go Gatekeeper | `GATEKEEPER_AGUI_MAX_RUN_SECONDS` | `1800 s` default (`FlushInterval: -1`) | ChaosHub control plane |
 | Cloudflare Worker (chunk idle) | `STREAM_CHUNK_IDLE_TIMEOUT_MS` | `18_000 ms` (`18 s`) | `worker/index.js:31` |
 | Cloudflare Worker (Gemini first delta) | `FIRST_VISIBLE_DELTA_DEADLINE_MS` | `12_000 ms` (`12 s`) | `worker/index.js:28` |
 | Cloudflare Worker (LLM proxy first delta) | `LLM_PROXY_FIRST_DELTA_DEADLINE_MS` | `22_000 ms` (`22 s`) | `worker/index.js:29` |
@@ -190,7 +190,7 @@ sequenceDiagram
 
 Four cross-repo controls harden AG-UI 1.0 sessions across **ChaosEngine**, **ChaosControl**, **ChaosHub**, and **ChaosTerminal**:
 
-- **Degraded-startup diagnostic (`chaos.parts-not-loaded`):** When optional skills, MCP servers, or hooks fail to initialize, `chaos-engine/harness/runtime/cob_openbot.py` (`parts_not_loaded()`) emits a `CUSTOM` event named `chaos.parts-not-loaded` carrying printable-ASCII `part`, `reason`, and bounded `name` (`<= 80` chars). ChaosHub validates the envelope through `validate_parts_not_loaded_event()` in `chaoshub/services/batch_a_governance.py` so operators see an explicit degraded-startup banner instead of silent partial enforcement.
+- **Degraded-startup diagnostic (`chaos.parts-not-loaded`):** When optional skills, MCP servers, or hooks fail to initialize, `chaos-engine/harness/runtime/cob_openbot.py` (`parts_not_loaded()`) emits a `CUSTOM` event named `chaos.parts-not-loaded` carrying printable-ASCII `part`, `reason`, and bounded `name` (`<= 80` chars). ChaosHub validates the envelope through its control-plane governance validator so operators see an explicit degraded-startup banner instead of silent partial enforcement.
 - **Reach-scoped approval decisions & unswallowable holds (`AguiInterruptBridge`):** In `AutomatestHQ/chaos-control`, `core/agui_bridge.py` publishes `ALLOWED_DECISIONS = ("this_action", "this_campaign", "this_node", "none", "handled")` (`allow_once` -> `this_action`, `allow_campaign` -> `this_campaign`, `deny` -> `none`, `"I did it myself"` -> `handled`) while keeping `MAX_APPROVALS = 1`. Pending approval holds raise `ApprovalHeldError(BaseException)` so generic `except Exception:` tool wrappers cannot swallow an interrupt. In `AutomatestHQ/chaos-terminal`, `AguiInterruptEnvelope.ApprovalReach` renders `"this_conversation"` as `"Allow for this session"`.
 - **Two-plane structural + content action policy (`chaos-control/core/risk_gate.py`):** Plane 1 (`evaluate_action_policy`) enforces fail-closed Cedar semantics (`forbid` beats `permit`; empty policy sets return `EMPTY_POLICY`). Plane 2 (`scan_content_arguments` + `reject_caller_storage_overrides`) scans tool argument payloads for leaked credentials (`Authorization: Bearer ...`) and rejects caller-supplied `storage_path` overrides before execution.
 - **Click-to-Load external media anti-exfiltration:** External Markdown images and remote media links are never auto-fetched (`img-src 'self' data:` CSP on docs/UI surfaces, `sanitize_markdown_xss()` stripping dangerous URL schemes and raw HTML in ChaosHub shares, and `TerminalHyperlinkSupport.mayPrefetch()` returning `false` in ChaosTerminal so tracking pixels cannot leak operator IPs).

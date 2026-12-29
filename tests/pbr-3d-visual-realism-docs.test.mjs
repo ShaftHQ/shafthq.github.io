@@ -63,7 +63,7 @@ test('MDX frontmatter, 4 layers, 12 primitives, Filament FP16 math, Godot fallba
 
 test('Paired dark/light SVGs satisfy Caliber v2.0, <= 3584 B, strict XML, and 0% #005596/#00335C/#F2F7FC', () => {
   for (const [label, p, reqHex] of [
-    ['dark', darkSvgPath, ['#0F172A', '#162033', '#64748B', '#C4162A', '#E11D48']],
+    ['dark', darkSvgPath, ['#0F172A', '#162033', '#64748B', '#C4162A']],
     ['light', lightSvgPath, ['#FFFFFF', '#F8FAFC', '#181D27', '#526378', '#C4162A']],
   ]) {
     const buf = fs.readFileSync(p);
@@ -73,6 +73,7 @@ test('Paired dark/light SVGs satisfy Caliber v2.0, <= 3584 B, strict XML, and 0%
     assert.equal(SVG_UNSAFE_RE.test(svg), false, `${label} SVG contains unsafe construct`);
     assert.equal(CALIBER_RETIRED_RE.test(svg), false, `${label} SVG contains retired Caliber token`);
     assert.doesNotMatch(svg, PRIVATE_REF_RE);
+    assert.doesNotMatch(svg.toUpperCase(), /#E11D48/, `${label} SVG must not contain banned #E11D48`);
     assert.doesNotMatch(svg, /#(?:005596|00335C|004478|F2F7FC|FFB547)\b/i);
     assert.match(svg, /data-geometry="caliber-v1"/);
     assert.match(svg, /viewBox="0 0 960 420"\s+width="960"\s+height="420"/);

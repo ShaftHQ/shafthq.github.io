@@ -14,13 +14,16 @@ test('MDX frontmatter, sidebar, and all 6 canonical sibling modules are present'
   assert.match(mdx, /\/img\/chaos\/codegraph-cleanroom-pipeline\.svg/);
   assert.ok(!mdx.includes('COMPACT_TO_L0_RECEIPT'), 'Stale draft symbol COMPACT_TO_L0_RECEIPT must not appear');
   assert.ok(!mdx.includes('src/chaos_hub/'), 'Stale path src/chaos_hub/ must not appear');
+  assert.ok(!mdx.includes('chaoshub/services/'), 'Private chaoshub/services/ path must not appear');
+  assert.ok(!mdx.includes('codegraph_telemetry_and_porc_guard.py'), 'Private ChaosHub module filename must not appear');
+  assert.ok(!/MohabMohie\/chaos-hub/i.test(mdx), 'Private repo slug must not appear');
   const modules = [
     'codegraph_cleanroom_governor.py',
     'CodeGraphRouteBridgeImpactSlicer.java',
     'codegraph_phase0_guard.py',
     'codegraph_mesh_hud_probe.py',
     'codegraph_remotion_impact_gate.py',
-    'chaoshub/services/codegraph_telemetry_and_porc_guard.py',
+    'ChaosHub control plane',
   ];
   for (const mod of modules) {
     assert.ok(mdx.includes(mod), `Missing module reference: ${mod}`);

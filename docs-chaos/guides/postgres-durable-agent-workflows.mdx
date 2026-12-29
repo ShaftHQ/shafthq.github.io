@@ -3,10 +3,10 @@ id: postgres-durable-agent-workflows
 title: PG16 JSONB durable agent workflows and typed state graphs
 description: Clean-room architecture for PostgreSQL 16 strict-JSONB durable workflow journals, branch-keyed parallel gather determinism, rate-cap-aware SKIP LOCKED queues, typed state graphs, and monotonic UsageLimits.
 sidebar_label: PG16 Durable Workflows
-keywords: [PostgreSQL 16, JSONB, durable workflows, zero-pickle, SKIP LOCKED, typed state graph, UsageLimits, ChaosHub, migration 018, ComposableMcpToolset]
+keywords: [PostgreSQL 16, JSONB, durable workflows, zero-pickle, SKIP LOCKED, typed state graph, UsageLimits, ChaosHub, ComposableMcpToolset]
 ---
 
-The `[DBP-*]` architecture replaces external workflow servers and unsafe Python pickle serializers with a daemonless PostgreSQL 16 strict-`JSONB` step journal in **ChaosHub** (`migrations/018_durable_workflows_locks_and_lineage.sql`), paired with typed finite-state transitions and monotonic quota enforcement across **ChaosEngine**, **ChaosControl**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+The `[DBP-*]` architecture replaces external workflow servers and unsafe Python pickle serializers with a daemonless PostgreSQL 16 strict-`JSONB` step journal in the self-hosted **ChaosHub** control plane, paired with typed finite-state transitions and monotonic quota enforcement across **ChaosEngine**, **ChaosControl**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -30,24 +30,24 @@ The `[DBP-*]` architecture replaces external workflow servers and unsafe Python 
 </figure>
 
 :::danger Zero-pickle serialization law (`CWE-502`)
-ChaosHub forbids Python `pickle`, `dill`, `cloudpickle`, and `DefaultSerializer` (`py_pickle`) across all workflow checkpoints and queue payloads. Every durable record enforces `serialization: "jsonb_v1"` in `chaoshub/schemas/durable_workflow.v1.json`, and `scripts/security/ce_sc12_supply_chain_lint.py` (`SC12-PICKLE`, `SC12-CONDUCTOR-KEY`, `SC12-LOGFIRE`) fails CI if pickle loaders or external SaaS hooks appear.
+ChaosHub forbids Python `pickle`, `dill`, `cloudpickle`, and `DefaultSerializer` (`py_pickle`) across all workflow checkpoints and queue payloads. Every durable record enforces `serialization: "jsonb_v1"` in the control-plane durable-workflow schema, and `scripts/security/ce_sc12_supply_chain_lint.py` (`SC12-PICKLE`, `SC12-CONDUCTOR-KEY`, `SC12-LOGFIRE`) fails CI if pickle loaders or external SaaS hooks appear.
 :::
 
 ## 1. PG16 JSONB journal vs external workflow servers
 
 Running durable agent workflows inside PostgreSQL 16 removes separate Temporal, Redis, and Kafka clusters while keeping transactional step checkpoints alongside tenant Row-Level Security (`org_id`).
 
-| Design dimension | PG16 strict-JSONB (`ChaosHub` migration `018`) | External workflow server / `py_pickle` default |
+| Design dimension | PG16 strict-JSONB (ChaosHub control plane) | External workflow server / `py_pickle` default |
 | :--- | :--- | :--- |
 | Serialization contract | Strict `JSONB` (`jsonb_v1`, `allow_nan=False`), `0` binary pickle | Default `py_pickle` deserialization (`CWE-502` RCE surface) |
-| Parallel `gather` replay | Keyed by `(seq_no, branch_key)` in `durable_operation_outputs` | Positional step counters loop on non-deterministic `asyncio.gather` completion (`#688`) |
+| Parallel `gather` replay | Keyed by `(seq_no, branch_key)` in the durable operation output store | Positional step counters loop on non-deterministic `asyncio.gather` completion (`#688`) |
 | Workflow identity | Explicit 36-char UUID required (`workflow_uuid`) | Empty `workflow_uuid` ghost-forks duplicate runs on recovery (`#759`) |
-| Queue claiming under rate caps | `durable_queues` disables `FOR UPDATE SKIP LOCKED` when global rate/concurrency caps apply | Blind `SKIP LOCKED` oversubscribes global rate ceilings |
-| Control plane footprint | Single PG16 store with existing `app.org_id` isolation | Separate workflow server, SaaS conductor (`conductor_key`), and global OTel monkey-patching |
+| Queue claiming under rate caps | Durable queue claims disable `FOR UPDATE SKIP LOCKED` when global rate/concurrency caps apply | Blind `SKIP LOCKED` oversubscribes global rate ceilings |
+| Control plane footprint | Single PG16 store with tenant row-level security isolation | Separate workflow server, SaaS conductor (`conductor_key`), and global OTel monkey-patching |
 
 ## 2. Live PG16 schema and FastAPI workflow endpoints
 
-Migration `018_durable_workflows_locks_and_lineage.sql` in `MohabMohie/chaos-hub` creates `durable_workflow_status`, `durable_operation_outputs`, `durable_queues`, `resource_fifo_leases`, `zdr_interaction_bridges`, and `sop_tag_artifacts`. The `chaoshub/api/batch_b.py` router exposes strict-JSONB workflow and queue endpoints:
+The self-hosted ChaosHub PostgreSQL 16 durable workflow store persists workflow status, step outputs, rate-cap-aware queues, FIFO resource leases, ZDR interaction bridges, and typed SOP artifacts behind strict-JSONB API endpoints:
 
 ```bash
 # 1. Start a durable workflow with an explicit 36-char UUID (prevents #759 ghost-forking)
