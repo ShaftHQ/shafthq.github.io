@@ -69,7 +69,7 @@ print("Preflight issues:", len(issues))
 Interpolating untrusted `github.event.issue.title`, `github.event.issue.body`, or `github.event.comment.body` into a shell `run:` step—or checking out untrusted pull-request heads under `workflow_run` / `pull_request_target` with persisted credentials—enables prompt-injection RCE (`CVE-2026-85259`).
 :::
 
-In `MohabMohie/chaos-hub`, `POST /api/v1/security/audit-workflows` runs `audit_github_workflow_yaml()` (zero-PyYAML strict YAML parser) and persists findings into `workflow_ai_audit_findings` (PG16 migration `013_session_vault_watcher_tokens_and_otlp_drift.sql` with `FORCE ROW LEVEL SECURITY`):
+In the self-hosted ChaosHub control plane, `POST /api/v1/security/audit-workflows` runs a zero-PyYAML strict YAML workflow auditor and persists findings into a tenant-isolated PostgreSQL 16 store with `FORCE ROW LEVEL SECURITY`:
 
 | Rule ID | Severity | Blocked Workflow Anti-Pattern |
 | :--- | :---: | :--- |

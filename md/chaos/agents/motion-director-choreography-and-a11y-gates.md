@@ -41,7 +41,7 @@ Across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **Chaos Terminal**, *
 | 05 | `[LMD-CTL-E1]` | Tier 2 | `AutomatestHQ/chaos-control` | [`#248`](https://github.com/AutomatestHQ/chaos-control/issues/248) | `LocalVectorMotionExportLease` (`MAX_APPROVALS = 1`), `O_NOFOLLOW` `.lottie` v2 ZIP/SSRF guard |
 | 06 | `[LMD-SHF-E1]` | Tier 2 | `AutomatestHQ/shaft` | [`#8682`](https://github.com/AutomatestHQ/shaft/issues/8682) | Pure-JDK 17 8-rule motion, settle `transform: none`, and WCAG 2.3.3 oracle (`+0` Maven deps) |
 | 07 | `[LMD-CT-E1]` | Tier 2 | `AutomatestHQ/chaos-terminal` | [`#234`](https://github.com/AutomatestHQ/chaos-terminal/issues/234) | `<= 160ms` (`<= 35ms/item`) drawer choreography, `ANIMATOR_DURATION_SCALE == 0f`, `0 SIGWINCH` |
-| 08 | `[LMD-HUB-E1]` | Tier 2 | `MohabMohie/chaos-hub` | [`#228`](https://github.com/MohabMohie/chaos-hub/issues/228) | AG-UI stream cascade cap `<= 240ms`, post-settle `transform: none` audit |
+| 08 | `[LMD-HUB-E1]` | Tier 2 | Chaos Hub control plane | — | AG-UI stream cascade cap `<= 240ms`, post-settle `transform: none` audit |
 | 09 | `[LMD-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1459`](https://github.com/ShaftHQ/shafthq.github.io/issues/1459) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
 
 ## Planned defect remediations and security gates

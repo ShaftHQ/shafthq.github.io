@@ -41,10 +41,10 @@
   <text x="114" y="322" class="meta">findOrphanVirtualDisplays / negotiateFlags</text>
   <text x="114" y="344" class="badge">isFlagSecureBlackFrame(BufferedImage, win)</text>
 
-  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
+  <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#64748B" stroke-width="1.6"/>
   <text x="522" y="280" class="lbl">5. PG16 Compat &amp; CE-SC12 Pins</text>
-  <text x="522" y="302" class="meta">mig 017: mobile_bridge_compat_entries (RLS)</text>
-  <text x="522" y="322" class="meta">binder_chunk_bytes &lt;= 262144 + apk sha256</text>
+  <text x="522" y="302" class="meta">PG16 OEM compatibility registry (RLS)</text>
+  <text x="522" y="322" class="meta">Binder chunk &lt;= 256 KiB + APK SHA-256</text>
   <text x="522" y="344" class="warn">SC12-FLAG-SECURE / MOBILE-MIRROR / PIN</text>
 
   <!-- Connectors -->

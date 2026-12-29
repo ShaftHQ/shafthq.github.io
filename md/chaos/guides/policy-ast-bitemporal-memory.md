@@ -45,7 +45,7 @@ In `AutomatestHQ/chaos-engine`, `harness/runtime/policy_eval.py` implements defa
 | `evaluate_partial(...)` | Returns `Decision.DENY` immediately if a known `forbid` fires; otherwise returns `Decision.RESIDUAL` with `reasons=("reverify",)` and sorted `unknown_attributes` | `RESIDUAL` is never treated as `ALLOW`; callers must run full `evaluate()` once runtime attributes resolve |
 | `validate_schema(rows)` | Validates every policy row carries an `id` and an `effect` in `{"permit", "forbid"}` | Fails closed on malformed policy bundles |
 
-In `MohabMohie/chaos-hub`, `POST /api/v1/policy/cedar/evaluate` mirrors this contract on the control plane and records every decision in PostgreSQL 16 migration `020_bitemporal_knowledge_edges.sql` inside the WORM table `cedar_policy_decisions` (`trg_cedar_policy_decisions_immutable`, `trg_cedar_policy_decisions_no_truncate`).
+In the self-hosted ChaosHub control plane, `POST /api/v1/policy/cedar/evaluate` mirrors this contract and records every decision in an immutable PostgreSQL 16 WORM policy-decision ledger (protected against update, delete, and truncate).
 
 ## 3. Hardened MCP proxy (`mcp_gateway.py`) and 3-tier repo packer
 
@@ -58,16 +58,16 @@ In `MohabMohie/chaos-hub`, `POST /api/v1/policy/cedar/evaluate` mirrors this con
 
 ## 4. Bi-temporal knowledge lineage (SQLite WAL and PG16)
 
-Overwriting graph edges destroys historical truth when a symbol or architecture decision changes. Both `chaos-engine` and `chaos-hub` maintain bi-temporal validity (`valid_at` / `invalid_at`) alongside transaction time (`created_at` / `expired_at`):
+Overwriting graph edges destroys historical truth when a symbol or architecture decision changes. Both `chaos-engine` and the ChaosHub control plane maintain bi-temporal validity (`valid_at` / `invalid_at`) alongside transaction time (`created_at` / `expired_at`):
 
 - **Local SQLite WAL (`chaos-engine/harness/runtime/bitemporal_graph.py`):** `GraphStore.add_edge()` retires contradicting active edges non-destructively by stamping `invalid_at`, `expired_at`, and `superseded_by_edge_id`. `query_graph(as_of_valid=..., as_of_tx=...)` supports point-in-time replay, and `verify_index_manifest()` prevents silent embedding-model or dimension drift.
 - **Incremental delta lineage (`chaos-engine/harness/runtime/delta_indexer.py`):** `sync_paths()` and `sync()` hash live files (`SHA-256`), chunk code deterministically with `cast_chunk_file()`, retire deleted files via `expire_subject()`, and short-circuit `NONRETRY = {400, 401, 403, 404, 422}` responses via `should_retry()` to prevent 4xx retry storms.
-- **Control-plane PG16 (`chaos-hub` migration `020_bitemporal_knowledge_edges.sql`):** Stores tenant-isolated (RLS) `knowledge_edges` (`valid_from` / `valid_to`, `tx_created_at` / `tx_expired_at`, `superseded_by`) and `knowledge_source_lineage` behind `POST /api/v1/knowledge/edges`, `POST /api/v1/knowledge/edges/search`, and `POST /api/v1/knowledge/lineage/reconcile`.
+- **Control-plane PG16 (self-hosted ChaosHub):** Stores tenant-isolated (RLS) bi-temporal edges (`valid_from` / `valid_to`, `tx_created_at` / `tx_expired_at`, `superseded_by`) and source lineage behind `POST /api/v1/knowledge/edges`, `POST /api/v1/knowledge/edges/search`, and `POST /api/v1/knowledge/lineage/reconcile`.
 
 ```sql
--- Point-in-time bi-temporal query against ChaosHub PG16 knowledge_edges (migration 020)
+-- Illustrative point-in-time bi-temporal query pattern (PostgreSQL 16)
 SELECT edge_id, subject_id, predicate, object_id, fact_summary, valid_from, valid_to, tx_created_at, tx_expired_at
-FROM knowledge_edges
+FROM bi_temporal_edges
 WHERE group_id = 'repo:chaos-engine'
   AND valid_from <= TIMESTAMPTZ '2026-12-22T00:00:00Z'
   AND (valid_to IS NULL OR valid_to > TIMESTAMPTZ '2026-12-22T00:00:00Z')

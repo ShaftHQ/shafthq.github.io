@@ -23,10 +23,10 @@
   <text x="54" y="186" class="badge">Break-even warm switch theorem</text>
 
   <rect x="342" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
-  <text x="360" y="122" class="lbl">2. PG16 Lineage &amp; Replay (018)</text>
+  <text x="360" y="122" class="lbl">2. PG16 Lineage &amp; Replay</text>
   <text x="360" y="144" class="meta">parent_workflow_uuid + fork_seq_no</text>
   <text x="360" y="164" class="meta">GET /workflows/*/diff &amp; POST /fork</text>
-  <text x="360" y="186" class="pass">sop_tag_artifacts (0 O(N^2) chat)</text>
+  <text x="360" y="186" class="pass">Tag-routed SOP artifacts (0 O(N^2) chat)</text>
 
   <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
   <text x="666" y="122" class="lbl">3. Lossless Tool-Output Spill</text>
@@ -35,7 +35,7 @@
   <text x="666" y="186" class="pass">DTOC rehydrate_spill by sha256</text>
 
   <!-- Row 2 -->
-  <rect x="120" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
+  <rect x="120" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#64748B" stroke-width="1.6"/>
   <text x="138" y="282" class="lbl">4. Stack-1 CVE &amp; Redaction Guard</text>
   <text x="138" y="304" class="meta">trace_redactor.py (symmetric hide)</text>
   <text x="138" y="324" class="meta">CE-SC12: eval() / subprocess ban</text>

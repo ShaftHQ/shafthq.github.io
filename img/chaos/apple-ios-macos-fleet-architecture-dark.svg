@@ -2,7 +2,7 @@
 <title id="at">Chaos Control and Chaos Terminal iOS, iPadOS, macOS and Zero-Mac CI Architecture</title>
 <desc id="ad">Caliber v2.0 dark-theme diagram of Tier-1 sandboxed iOS, Tier-2 RemoteXPC bridge, macOS ScreenCaptureKit and launchd daemons, and Zero-Mac Linux to macos-15 loopback XCUITest CI.</desc>
 <style>
-:root{--bg:#0F172A;--c:#162033;--cs:#64748B;--i:#F8FAFC;--m:#CBD5E1;--e:#CBD5E1;--acc:#E11D48}
+:root{--bg:#0F172A;--c:#162033;--cs:#64748B;--i:#F8FAFC;--m:#CBD5E1;--e:#CBD5E1;--acc:#64748B}
 .bg{fill:var(--bg)}.c{fill:var(--c);stroke:var(--cs);stroke-width:1.5}.g,.ac{fill:var(--acc)}.af{fill:var(--e)}
 .t,.h{fill:var(--i);font:700 12px 'Caliber Display','Caliber Text',system-ui,sans-serif}.t{font-size:16px}
 .m{fill:var(--m);font:10.5px 'Caliber Text',system-ui,sans-serif}

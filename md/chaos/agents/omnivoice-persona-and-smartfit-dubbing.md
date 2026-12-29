@@ -52,7 +52,7 @@ Zero upstream lines are copied. Every commercial deliverable enforces the follow
 | 05 / 09 | `[OVS-CTL-E1]` | `AutomatestHQ/chaos-control` | [`#241`](https://github.com/AutomatestHQ/chaos-control/issues/241) | Offline local-voice dispatch and MCP policy |
 | 06 / 09 | `[OVS-SHF-E1]` | `AutomatestHQ/shaft` | [`#8673`](https://github.com/AutomatestHQ/shaft/issues/8673) | Pure-JDK **SHAFT Engine** verification fixtures |
 | 07 / 09 | `[OVS-CT-E1]` | `AutomatestHQ/chaos-terminal` | [`#227`](https://github.com/AutomatestHQ/chaos-terminal/issues/227) | Local voice studio CLI/TUI status and telemetry |
-| 08 / 09 | `[OVS-HUB-E1]` | `MohabMohie/chaos-hub` | [`#223`](https://github.com/MohabMohie/chaos-hub/issues/223) | `.ovsvoice` fleet compliance, MCP recipes, and AG-UI ledger |
+| 08 / 09 | `[OVS-HUB-E1]` | Chaos Hub control plane | — | `.ovsvoice` fleet compliance, MCP recipes, and AG-UI ledger |
 | 09 / 09 | `[OVS-DOC-E1]` | `ShaftHQ/shafthq.github.io` | [`#1452`](https://github.com/ShaftHQ/shafthq.github.io/issues/1452) | Architecture documentation and zero-CLS dual-theme Caliber v2.0 SVGs |
 
 ## Planned Key Contracts
@@ -64,7 +64,7 @@ Zero upstream lines are copied. Every commercial deliverable enforces the follow
 
 ## Redub Cache Key & Attention Contract (Wave OVS Spec)
 
-Contract schemas are tracked in `AutomatestHQ/chaos-engine#1327` and `MohabMohie/chaos-hub#223`:
+Contract schemas are tracked in `AutomatestHQ/chaos-engine#1327` and the Chaos Hub control plane:
 
 ```json
 {

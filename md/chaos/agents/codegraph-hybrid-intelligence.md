@@ -28,7 +28,7 @@ Wave `CGR` integrates clean-room polyglot code-graph impact slicing inspired by 
 | `AutomatestHQ/chaos-control` | `core/codegraph_phase0_guard.py` | Phase-0 execution guard (`MAX_APPROVALS = 1`, `verify_and_open_readonly_codegraph`, `evaluate_step_aside_and_wal_health`, `fence_borrowed_worktree_graph`, `enforce_phase0_codegraph_policy`). |
 | `AutomatestHQ/chaos-terminal` | `scripts/codegraph_mesh_hud_probe.py` | mTLS mesh HUD seqlock probe (`MAX_SEQLOCK_LOADS = 5`, `CTX_HIGH_RATIO = 0.70`, `WAL_RATIO_CAP = 0.25`, `GREEN_GRAPH_SYNCED`, `BLUE_STEP_ASIDE_REINDEXING`, `AMBER_BORROWED_WORKTREE_OR_CTX_HIGH`, `RED_GRAPH_QUARANTINED`). |
 | `AutomatestHQ/chaos-cut` | `shared/scripts/codegraph_remotion_impact_gate.py` | Cross-language Remotion `.tsx`, brand SVG, and Python audio blast-radius gate (`build_remotion_dependency_graph`, `compute_episode_blast_radius`, `detect_import_cycles`, `compact_studio_slice`). |
-| `MohabMohie/chaos-hub` | `chaoshub/services/codegraph_telemetry_and_porc_guard.py` | PoRC single-tool MCP policy (`SINGLE_TOOL_DEFAULT = "codegraph_explore"`), residual-context FinOps meter (`COMPACTION_OCCUPANCY_THRESHOLD = 0.25`), partial-graph quarantine (`DEFAULT_MAX_UNRESOLVED_RATIO = 0.20`), and AG-UI 1.0 lifecycle projector. |
+| ChaosHub control plane | Self-hosted governance module | PoRC single-tool MCP policy (`SINGLE_TOOL_DEFAULT = "codegraph_explore"`), residual-context FinOps meter (`COMPACTION_OCCUPANCY_THRESHOLD = 0.25`), partial-graph quarantine (`DEFAULT_MAX_UNRESOLVED_RATIO = 0.20`), and AG-UI 1.0 lifecycle projector. |
 
 ## Calibrated `L0`-`L2` Residual-Context Economics
 

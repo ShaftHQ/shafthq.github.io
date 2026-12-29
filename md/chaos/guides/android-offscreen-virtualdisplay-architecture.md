@@ -80,7 +80,7 @@ Android Binder enforces a shared `1 MB` per-process transaction buffer; sending 
 
 ## 4. PG16 Compatibility Matrix and Supply-Chain Pins
 
-- **Control-plane compatibility registry (`MohabMohie/chaos-hub`)**: migration `017_browser_sandbox_selector_mobile_registries.sql` creates `mobile_bridge_compat_entries` (`FORCE ROW LEVEL SECURITY` scoped by `org_id`) storing verified per-OEM `(sdk_int, manufacturer, rom_family)` combinations with `CHECK (sdk_int BETWEEN 31 AND 40)`, `CHECK (binder_chunk_bytes > 0 AND binder_chunk_bytes <= 262144)`, and a 64-hex `helper_apk_sha256` digest pin.
+- **Control-plane compatibility registry (self-hosted ChaosHub)**: the PostgreSQL 16 tenant-scoped compatibility store (`FORCE ROW LEVEL SECURITY`) records verified per-OEM Android SDK (`31`–`40`), manufacturer, and ROM-family combinations with bounded binder chunk limits (`<= 256 KiB`) and a 64-hex helper APK SHA-256 digest pin.
 - **Static security rules (`AutomatestHQ/chaos-engine`)**: `scripts/security/ce_sc12_supply_chain_lint.py` blocks `FLAG_SECURE` bypass attempts (`SC12-FLAG-SECURE`), rejects unofficial `shizuku*.apk` / `scrcpy-server*` download mirrors (`SC12-MOBILE-MIRROR`, allowing only `RikkaApps/Shizuku/releases/` and `Genymobile/scrcpy/releases/`), and requires a 64-hex SHA-256 digest pin alongside every release URL (`SC12-MOBILE-PIN`).
 
 ## Related

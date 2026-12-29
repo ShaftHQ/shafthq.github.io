@@ -43,7 +43,7 @@ In-repo checkpoint branches pollute `git status`, trigger user hooks, and risk `
 - **Isolated bare repo (`0700`):** Stores snapshots in `<state>/shadow.git` under `fcntl.flock` exclusion using `GIT_DIR` + `GIT_WORK_TREE`, never writing inside the target repo's `.git/` directory.
 - **Hookless and protocol-locked:** Runs every `git` command with `-c core.hooksPath=/dev/null -c protocol.allow=never` and literal pathspecs (`:(literal).`) so malicious repo hooks or glob metacharacters never execute.
 - **Symlink rejection and bounded retention:** `_reject_symlinks(work)` aborts `create()` and `restore()` with `ShadowError` if any symlink exists in the working tree. `prune(work, state, max_snaps=500, max_days=30)` trims expired `refs/snapshots/*` commits and runs `git gc --prune=now`.
-- **Mobile operator restore and budget envelopes:** `ChaosTerminal` exposes `MobileOverlayInspectors.OP_SHADOW_RESTORE` (`workspace.shadow_restore`) over pinned `mtls-1.3-spki`, while `MohabMohie/chaos-hub` migration `019_budget_envelopes_temporal_memory_and_local_otel.sql` persists per-run token and cost caps in `factory_budget_envelopes`.
+- **Mobile operator restore and budget envelopes:** `ChaosTerminal` exposes `MobileOverlayInspectors.OP_SHADOW_RESTORE` (`workspace.shadow_restore`) over pinned `mtls-1.3-spki`, while the self-hosted ChaosHub PostgreSQL 16 budget-envelope store persists per-run token and cost caps.
 
 ```bash
 # Verify per-action sub-action lease enforcement locally

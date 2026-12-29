@@ -85,8 +85,8 @@ function prompt {
 
 - **1-line stacked agent panes (`SessionSummary.stackedHeader()`):** Emits a compact `title · badge` line (`NEEDS_INPUT`, `WORKING`, `EXIT <code>`, or idle state), while the detected agent kind (`CRUSH`, `OPENCODE`, `CODEX`, `GEMINI`) is exposed separately on `SessionSummary.agentKind()` so mobile operators switch between concurrent agent panes without horizontal overflow.
 - **Per-tab mobile/desktop co-viewing (`WsEnvelope.TYPE_SESSION_WATCH_STATE`):** Broadcasts active viewer presence per tab without forcing destructive terminal resizing across attached clients.
-- **Hashed read-only watcher tokens (`MohabMohie/chaos-hub`, migration `013`):** `POST /api/v1/watcher-tokens` creates one-time login tokens stored as SHA-256 digests in `watcher_login_tokens` with a database `CHECK (allow_stdin = FALSE)` constraint (requesting `allow_stdin: true` returns `HTTP 403`). Exchanging via `POST /api/v1/watcher-tokens/{token_id}/exchange` consumes the login token atomically and sets an `HttpOnly; Secure; Path=/` session cookie (`watcher_session_tokens`); `DELETE` cascades revocation to every active watcher session.
-- **Fleet Attention Inbox (`attention_inbox_events`):** Records `NEEDS_INPUT`, `OSC_133_COMMAND_FAILED`, and `SESSION_RESURRECT_SUSPENDED` events (`<= 280` chars, pre-truncation secret scan) via `POST /api/v1/attention-inbox`.
+- **Hashed read-only watcher tokens (self-hosted ChaosHub control plane):** `POST /api/v1/watcher-tokens` creates one-time login tokens stored as SHA-256 digests with a database-enforced read-only constraint (requesting `allow_stdin: true` returns `HTTP 403`). Exchanging via `POST /api/v1/watcher-tokens/{token_id}/exchange` consumes the login token atomically and sets an `HttpOnly; Secure; Path=/` session cookie; `DELETE` cascades revocation to every active watcher session.
+- **Fleet Attention Inbox (ChaosHub control plane):** Records `NEEDS_INPUT`, `OSC_133_COMMAND_FAILED`, and `SESSION_RESURRECT_SUSPENDED` events (`<= 280` chars, pre-truncation secret scan) via `POST /api/v1/attention-inbox`.
 
 ## 4. VT escape and roaming resurrection security model
 
@@ -98,7 +98,7 @@ Every untrusted byte crossing the PTY, clipboard, hyperlink, or session-restore 
 | `OSC 8` deceptive hyperlinks & media prefetch | `TerminalHyperlinkSupport.java` | `classifyForOpen()` allows only absolute `http`/`https` (`MAX_URI_CHARS = 2048`), rejects `file:`, `javascript:`, `data:`, relative paths, and hidden/BiDi chars (`U+202A..202E`, `U+2066..2069`, `U+200B..200F`); `previewForConfirmation()` converts hosts to lowercase ASCII punycode; `mayPrefetch()` always returns `false` |
 | `OSC 52 ?` clipboard read exfiltration | `Osc52ClipboardArbiter.java` + `AnsiTerminalBuffer.java` | Silently denies `OSC 52 ; c ; ?` clipboard reads; accepts direct and `tmux` DCS-wrapped writes (`\ePtmux;...\e\\`) through a bounded `MAX_PENDING_WRITES = 16` queue with `DEDUPE_WINDOW_NANOS = 500 ms` SHA-256 deduplication |
 | Session scratch path traversal (`CVE-2026-138334`) | `chaos-engine/harness/hooks/session_scratch.py` | `folder_key(session_id)` hashes raw session identifiers to a 32-character lowercase hex SHA-256 prefix, stripping `../` traversal before creating state directories |
-| Resurrected command auto-execution | `attention_inbox_events` (`SESSION_RESURRECT_SUSPENDED`) | Reconnected roaming sessions restore as suspended read-only scrollback with an Attention Inbox alert; ChaosTerminal never auto-executes captured command lines on reconnect |
+| Resurrected command auto-execution | Attention Inbox (`SESSION_RESURRECT_SUSPENDED`) | Reconnected roaming sessions restore as suspended read-only scrollback with an Attention Inbox alert; ChaosTerminal never auto-executes captured command lines on reconnect |
 
 ## Related
 

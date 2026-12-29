@@ -49,7 +49,7 @@ Small quantized models frequently corrupt unified diff line numbers on short fil
 | Local quantized `<= 32B` | `> 350` lines | `method` | Scoped method/block edit keeps output inside KV budget |
 | Frontier / `> 32B` | Any | `diff` | Unified patch checked by `harness/runtime/safe_patch.py` (`AmbiguousHunk` raises `CE_AMBIGUOUS_HUNK` if a hunk matches `!= 1` location) |
 
-Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through ChaosHub `POST /api/v1/telemetry/edit-format` (`edit_format_yield_metrics` table in PG16 migration `014_skill_recipe_registries_actcache_and_access_audit.sql`, `CHECK (edit_format IN ('whole', 'udiff', 'diff'))`).
+Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through ChaosHub `POST /api/v1/telemetry/edit-format` (PostgreSQL 16 telemetry store restricting edit formats to `whole`, `udiff`, or `diff`).
 
 ## 3. `Architect -> Editor` isolation, import-diff firewall, and `python3 -P`
 
@@ -75,8 +75,8 @@ print("Local n_ctx gate verified")
 
 Declarative workflow recipes stay flat and verified before any subprocess spawns:
 
-- **Non-nesting depth cap (`signed_recipes`, PG16 migration `014`):** `POST /api/v1/recipes` enforces `sub_recipes_depth BETWEEN 0 AND 1` (at most one level of declarative sub-recipes; recursive nesting is rejected), requires an Ed25519 signature (`signature_b64`, failing `HTTP 503` if no policy signer is configured), and binds the recipe to its `bundle_sha256`.
-- **Pre-spawn manifest scanner (`Goose#10325`, `chaoshub/services/batch_a_governance.py`):** `_scan_recipe_manifest()` walks every extension entry and `retry.on_failure` hook (bounded by `_MAX_RECIPE_WALK_DEPTH`), returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
+- **Non-nesting depth cap (PostgreSQL 16 signed recipe registry):** `POST /api/v1/recipes` enforces at most one level of declarative sub-recipes (recursive nesting is rejected), requires an Ed25519 signature (`HTTP 503` if no policy signer is configured), and binds the recipe to its SHA-256 bundle digest.
+- **Pre-spawn manifest scanner (`Goose#10325`, ChaosHub governance service):** Walks every extension entry and `retry.on_failure` hook with a bounded recursion depth, returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
 
 ```bash
 # Publish and verify a signed declarative recipe in ChaosHub

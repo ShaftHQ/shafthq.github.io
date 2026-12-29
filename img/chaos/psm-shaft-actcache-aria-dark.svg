@@ -44,7 +44,7 @@
   <rect x="504" y="254" width="360" height="108" rx="10" fill="#1E293B" stroke="#CBD5E1" stroke-width="1.6"/>
   <text x="522" y="280" class="lbl">5. Bounded Heal &amp; Team Cache Sync</text>
   <text x="522" y="302" class="meta">healStaleEntry() + PUT /api/v1/act-cache</text>
-  <text x="522" y="322" class="meta">PG16 mig 014 team_act_cache (2+ confirmers)</text>
+  <text x="522" y="322" class="meta">PG16 team action cache (2+ confirmers)</text>
   <text x="522" y="344" class="badge">Block browser_run_code_unsafe &amp; 0.0.0.0</text>
 
   <!-- Connectors -->

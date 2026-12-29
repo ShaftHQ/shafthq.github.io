@@ -76,7 +76,7 @@ Hosted third-party consoles often mix Zero-Data-Retention endpoints with free ti
 | :--- | :--- | :--- |
 | Local `llama.cpp` / Ollama (`127.0.0.1`) | Data never leaves workstation | Enforce `n_ctx >= 8192` and `<= 4,740 MiB` VRAM cap |
 | Direct enterprise BYOK provider API | Contractual ZDR on synchronous endpoints | Never store BYOK API keys in hosted third-party consoles; keep Batch API off for regulated repos |
-| Hosted free-tier models (e.g., `tidepool-alpha`) | `may-train` retention risk | Set `OPENCODE_DISABLE_FREE_MODELS=1` and enforce `GET /api/v1/finops/models/policy` (`blocked_free_may_train_models`) in `MohabMohie/chaos-hub` |
+| Hosted free-tier models (e.g., `tidepool-alpha`) | `may-train` retention risk | Set `OPENCODE_DISABLE_FREE_MODELS=1` and enforce `GET /api/v1/finops/models/policy` (`blocked_free_may_train_models`) in the ChaosHub control plane |
 
 When delegating local or free-tier edits through `harness/skills/local-agency/scripts/dispatch.py`, prompts pass strictly via `stdin=subprocess.PIPE` (`proc.stdin.write`) rather than process `argv` so credentials and source excerpts never leak into `ps` listings (`#64750`).
 
@@ -90,7 +90,7 @@ Three layers enforce workstation hardening across the ecosystem:
 
 - **PreToolUse config firewall (`chaos-engine/harness/hooks/_secret_sandbox_guard.py`):** `_OPENCODE_UNSAFE_RE` blocks writes or shell commands introducing `"formatter":`, `{file:~/.ssh/`, `"external_directory": "allow"`, `--allowed-hosts *`, or `--host 0.0.0.0` inside `opencode.json`, `opencode.jsonc`, or `.mcp.json`.
 - **Passive viewport alert (`chaos-terminal/.../TerminalSecurityWarningDetector.java`):** Scans PTY text with zero network I/O and surfaces `WarningKind.UNAUTH_OPENCODE_LISTENER` when `opencode serve`/`web` binds `0.0.0.0`/`--mdns` or reports `OPENCODE_SERVER_PASSWORD is not set`, and `WarningKind.PUBLIC_SHARE_URL` whenever `https://opencode.ai/s/*` appears.
-- **Internal Share Vault (`MohabMohie/chaos-hub`, migration `013_session_vault_watcher_tokens_and_otlp_drift.sql`):** Keep `"share": "disabled"` in OpenCode and publish internal transcripts through `POST /api/v1/sessions/shares` (table `session_shares` with `FORCE ROW LEVEL SECURITY` by `app.org_id`). ChaosHub scrubs secrets and strips XSS tags via `sanitize_markdown_xss()`, enforces `visibility IN ('tenant', 'team', 'incident_ttl')`, and supports exact turn-sequence forking via `POST /api/v1/sessions/shares/{share_id}/fork` alongside signed host policy bundles at `GET /api/v1/policies/agent-bundle?host=opencode`.
+- **Internal Share Vault (self-hosted ChaosHub control plane):** Keep `"share": "disabled"` in OpenCode and publish internal transcripts through `POST /api/v1/sessions/shares` (tenant-isolated PostgreSQL 16 share vault with `FORCE ROW LEVEL SECURITY`). ChaosHub scrubs secrets and strips XSS tags during Markdown sanitization, enforces visibility scopes (`tenant`, `team`, or `incident_ttl`), and supports exact turn-sequence forking via `POST /api/v1/sessions/shares/{share_id}/fork` alongside signed host policy bundles at `GET /api/v1/policies/agent-bundle?host=opencode`.
 
 ```bash
 # 1. Verify ChaosEngine OpenCode plugin and host preflight hygiene

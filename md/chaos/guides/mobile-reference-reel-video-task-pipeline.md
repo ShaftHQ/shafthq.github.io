@@ -48,7 +48,7 @@ Dispatching animated technical deep-dives and gaming Shorts from a phone needs o
 | Wave 2 | `[HFW-CTL-E1]` | `AutomatestHQ/chaos-control` | [`#242`](https://github.com/AutomatestHQ/chaos-control/issues/242) | Zero-popup mobile ingress and `RENDER_OWNER_PID` governor |
 | Wave 2 | `[HFW-SHF-E1]` | `AutomatestHQ/shaft` | [`#8675`](https://github.com/AutomatestHQ/shaft/issues/8675) | Timeline and FFmpeg contract oracle |
 | Wave 2 | `[HFW-CT-E1]` | `AutomatestHQ/chaos-terminal` | [`#229`](https://github.com/AutomatestHQ/chaos-terminal/issues/229) | Mobile Tap-Task dispatcher and HUD spoke |
-| Wave 2 | `[HFW-HUB-E1]` | `MohabMohie/chaos-hub` | [`#224`](https://github.com/MohabMohie/chaos-hub/issues/224) | AG-UI 1.0 storyboard gate and word-strike cut spoke |
+| Wave 2 | `[HFW-HUB-E1]` | Chaos Hub control plane | — | AG-UI 1.0 storyboard gate and word-strike cut spoke |
 | Wave 3 | `[HFW-DOC-E1]` | `ShaftHQ/shafthq.github.io` | [`#1453`](https://github.com/ShaftHQ/shafthq.github.io/issues/1453) | Portal architecture guide and zero-CLS dual-theme SVGs |
 
 ## Upstream clean-room and firewall matrix

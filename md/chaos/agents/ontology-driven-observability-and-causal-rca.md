@@ -41,7 +41,7 @@ Wave `ODO` defines a clean-room architecture for turning fragmented telemetry, d
 | 05 | `[ODO-CUT-E1]` | Tier 2 | `AutomatestHQ/chaos-cut` | [`#85`](https://github.com/AutomatestHQ/chaos-cut/issues/85) | `cut:Stage` render/loudness/VRAM slow-drift telemetry (`6h` MAD window) |
 | 06 | `[ODO-ATB-E1]` | Tier 2 | `AutomatestHQ/automatest-brain` | [`#66`](https://github.com/AutomatestHQ/automatest-brain/issues/66) | Pre-registered course eval labs and Holm-Bonferroni grading (**Automatest**) |
 | 07 | `[ODO-OMG-E1]` | Tier 2 | `AutomatestHQ/omg-brain` | [`#30`](https://github.com/AutomatestHQ/omg-brain/issues/30) | `omg:GameEntity` catalog and retention-drift signals (**One More Game**) |
-| 08 | `[ODO-HUB-E1]` | Tier 2 | `MohabMohie/chaos-hub` | [`#229`](https://github.com/MohabMohie/chaos-hub/issues/229) | AG-UI 1.0 graph projection and operator `RejectedHypothesis` store |
+| 08 | `[ODO-HUB-E1]` | Tier 2 | Chaos Hub control plane | — | AG-UI 1.0 graph projection and operator `RejectedHypothesis` store |
 | 09 | `[ODO-DOC-E1]` | Tier 3 | `ShaftHQ/shafthq.github.io` | [`#1460`](https://github.com/ShaftHQ/shafthq.github.io/issues/1460) | Docs portal guide, zero-CLS dual-theme SVGs, and contract test |
 
 ## 14-namespace clean-room ontology

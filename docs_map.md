@@ -289,6 +289,7 @@
   - [Zero-code approvals (INV-03) and AG-UI SSE streaming](https://docs.automatest.org/chaos/guides/chaoshub-web-and-mobile-companion#zero-code-approvals-inv-03-and-ag-ui-sse-streaming)
   - [Seven-screen mobile parity](https://docs.automatest.org/chaos/guides/chaoshub-web-and-mobile-companion#seven-screen-mobile-parity)
   - [Universal CalVer (MAJOR = 1) and platform verification](https://docs.automatest.org/chaos/guides/chaoshub-web-and-mobile-companion#universal-calver-major--1-and-platform-verification)
+  - [Public product walkthrough showcase](https://docs.automatest.org/chaos/guides/chaoshub-web-and-mobile-companion#public-product-walkthrough-showcase)
   - [Related](https://docs.automatest.org/chaos/guides/chaoshub-web-and-mobile-companion#related)
 - [ChaosTerminal operator guide](https://docs.automatest.org/chaos/guides/chaosterminal) ([md](https://docs.automatest.org/md/chaos/guides/chaosterminal.md))
   - [Cross-OS workstation and privilege model](https://docs.automatest.org/chaos/guides/chaosterminal#cross-os-workstation-and-privilege-model)

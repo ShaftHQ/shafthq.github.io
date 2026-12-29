@@ -40,7 +40,7 @@ ChaosEngine separates long-context authoring from zero-conversation verification
 | `AutomatestHQ/chaos-control` | `seg_runtime_channel_and_dast_guard.py` | Offline Drive Queue Bus `MAX_APPROVALS = 1` invariant, signed DAST target scope guard, and host-pinned SSRF/cookie firewall. |
 | `AutomatestHQ/chaos-terminal` | `seg_review_and_security_hud_probe.py` | `0600` `O_NOFOLLOW` seqlock 4-color Caliber v2.0 mobile HUD projection for `phone` (`0` `SIGWINCH`, loopback viewer token redaction). |
 | `AutomatestHQ/chaos-cut` | `seg_studio_comprehension_and_reach_gate.py` | Stage-6 naive-viewer script comprehension, script-vs-timeline drift detector, and `--no-playlist` `30s` human-first subtitle media probe. |
-| `MohabMohie/chaos-hub` | `seg_swarm_and_sarif_governance.py` | Read-only Goldfish toolset guard, Elephant-vs-Goldfish prompt-cache FinOps meter, SARIF deduplicator, and AG-UI 1.0 stage telemetry. |
+| ChaosHub control plane | Self-hosted governance module | Read-only Goldfish toolset guard, Elephant-vs-Goldfish prompt-cache FinOps meter, SARIF deduplicator, and AG-UI 1.0 stage telemetry. |
 
 ## Clean-Room Permissive Attribution & Security Firewalls
 
