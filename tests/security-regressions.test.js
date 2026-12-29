@@ -185,6 +185,17 @@ for (const entry of lockedPackages(lockText, 'css-what')) {
   console.log(`css-what ${entry.version} >= ${cssWhatFloor}`);
 }
 
+assert.strictEqual(
+  fs.existsSync(path.join(repoRoot, 'package-lock.json')),
+  false,
+  'yarn.lock is the single canonical lockfile; package-lock.json must not exist (#825/#1514).',
+);
+assert.match(
+  packageJson.scripts['test:security'],
+  /scripts\/check-private-ip-leaks\.mjs/,
+  'test:security must execute the private IP leak guard before building the site (#1509).',
+);
+
 const tinypoolFloor = '2.1.2';
 for (const pin of [packageJson.resolutions.tinypool, packageJson.overrides.tinypool]) {
   const floor = String(pin).replace(/^[^\d]*/, '');

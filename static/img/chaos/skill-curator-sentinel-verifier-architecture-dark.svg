@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" data-geometry="caliber-v1" width="840" height="310" viewBox="0 0 840 310" role="img" aria-label="Skill Curation, Sentinel Outbound Governance, and Non-Author Verification Architecture">
 <title>Wave MSK: Skill Curation, Sentinel Governance and Non-Author Verification</title>
 <style>
-.bg{fill:#0F172A}.c{fill:#162033;stroke:#64748B;stroke-width:1.5}.k{fill:#E11D48}.m{fill:#64748B}
+.bg{fill:#0F172A}.c{fill:#162033;stroke:#64748B;stroke-width:1.5}.k{fill:#64748B}.m{fill:#64748B}
 .t,.l,.s{font-family:'Caliber Text',system-ui,sans-serif}.t{font-family:'Caliber Display','Caliber Text',system-ui,sans-serif;font-size:16px;font-weight:700;fill:#F8FAFC}
 .l{font-size:12px;font-weight:600;fill:#F8FAFC}.s{font-size:10px;fill:#CBD5E1}
 .e{stroke:#64748B;stroke-width:1.8;fill:none;marker-end:url(#a)}.v{stroke:#64748B;stroke-width:1.5;fill:none}

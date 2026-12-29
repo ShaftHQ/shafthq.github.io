@@ -21,7 +21,9 @@ test('icm-filesystem-architecture MDX has valid frontmatter and cross-repo cover
   assert.match(mdx, /icm_stage_gate_guard\.py/);
   assert.match(mdx, /icm_pipeline_probe\.py/);
   assert.match(mdx, /icm_episode_bundle_gate\.py/);
-  assert.match(mdx, /chaoshub\/services\/icm_telemetry\.py/);
+  assert.match(mdx, /ChaosHub control plane/);
+  assert.ok(!mdx.includes('chaoshub/services/'), 'Private chaoshub/services/ path must not appear');
+  assert.ok(!mdx.includes('icm_telemetry.py'), 'Private ChaosHub module filename must not appear');
 });
 
 test('icm-five-layer-pipeline SVG is < 2.9 KB, zero-CLS 780x272, dual-theme Caliber v2.0, reduced-motion', () => {

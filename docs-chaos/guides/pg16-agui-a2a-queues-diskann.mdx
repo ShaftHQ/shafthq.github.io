@@ -28,12 +28,12 @@ ChaosHub consolidates agent streaming, durable fair-tenant queues, federated dis
 
 ## Four single-store PG16 planes
 
-| Plane / Migration | Upstream Protocol Basis | Hardened Invariant |
+| Plane | Upstream Protocol Basis | Hardened Invariant |
 | :--- | :--- | :--- |
-| **AG-UI 1.0 / 1.1 streaming & interrupts** (`021_agui_interrupt_leases.sql`) | `ag-ui-protocol/ag-ui` (`MIT`) — 31 typed SSE wire events and 8-rule interrupt/resume state machine | Hardened SSE codec closing 6 2026 SDK CVEs (`CVE-2026-92362`, `CVE-2026-92363`, `CVE-2026-92184`, `CVE-2026-120233`, `CVE-2026-120236`, `CVE-2026-120237`) |
-| **Durable fair-tenant queues** (`022_pgmq_fair_tenant_queues.sql`) | `pgmq >= v1.13.2` + Hatchet fairness (`MIT`) | `FOR UPDATE SKIP LOCKED` visibility timeouts, `<queue>_dlq` archival, pinned `search_path` + `pg_monitor` payload revocation, `GROUP_ROUND_ROBIN` concurrency, and PG16 RLS closing `CVE-2026-54746`, `CVE-2026-88978`, `CVE-2026-61681` |
-| **A2A v1.0.1 federation** (`023_a2a_federation_diskann.sql`) | `a2aproject/A2A` `v1.0.1` (`Apache-2.0`) | `/.well-known/agent-card.json` with `supportedInterfaces[]`, JCS RFC 8785 + JWS RFC 7515 `signatures[]`, unified `Part` (`kind` removed), `TASK_STATE_*` enums, `pkceRequired: true` OAuth2, and mTLS |
-| **Filtered vector & FinOps** (`023_a2a_federation_diskann.sql`) | `pgvectorscale >= 0.9.1` + `pgvector 0.8.7` + `OpenInference` | SBQ `StreamingDiskANN` (`SMALLINT[]` filtered labels, `CVE-2026-116489` schema lock) with automatic managed-cloud `pgvector` HNSW `iterative_scan` fallback and redacted `gen_ai.*` circuit breakers |
+| **AG-UI 1.0 / 1.1 streaming & interrupts** | `ag-ui-protocol/ag-ui` (`MIT`) — 31 typed SSE wire events and 8-rule interrupt/resume state machine | Hardened SSE codec closing 6 2026 SDK CVEs (`CVE-2026-92362`, `CVE-2026-92363`, `CVE-2026-92184`, `CVE-2026-120233`, `CVE-2026-120236`, `CVE-2026-120237`) |
+| **Durable fair-tenant queues** | `pgmq >= v1.13.2` + Hatchet fairness (`MIT`) | `FOR UPDATE SKIP LOCKED` visibility timeouts, `<queue>_dlq` archival, pinned `search_path` + `pg_monitor` payload revocation, `GROUP_ROUND_ROBIN` concurrency, and PG16 RLS closing `CVE-2026-54746`, `CVE-2026-88978`, `CVE-2026-61681` |
+| **A2A v1.0.1 federation** | `a2aproject/A2A` `v1.0.1` (`Apache-2.0`) | `/.well-known/agent-card.json` with `supportedInterfaces[]`, JCS RFC 8785 + JWS RFC 7515 `signatures[]`, unified `Part` (`kind` removed), `TASK_STATE_*` enums, `pkceRequired: true` OAuth2, and mTLS |
+| **Filtered vector & FinOps** | `pgvectorscale >= 0.9.1` + `pgvector 0.8.7` + `OpenInference` | SBQ `StreamingDiskANN` (`SMALLINT[]` filtered labels, `CVE-2026-116489` schema lock) with automatic managed-cloud `pgvector` HNSW `iterative_scan` fallback and redacted `gen_ai.*` circuit breakers |
 
 ## Supply-chain and security boundaries
 

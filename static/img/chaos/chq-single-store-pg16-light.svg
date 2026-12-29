@@ -17,13 +17,13 @@
 
   <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="54" y="122" class="lbl">1. AG-UI 1.0/1.1 SSE Plane</text>
-  <text x="54" y="144" class="meta">021_agui_interrupt_leases.sql</text>
+  <text x="54" y="144" class="meta">PG16 AG-UI interrupt leases</text>
   <text x="54" y="164" class="meta">31 typed events, 8-rule resume</text>
   <text x="54" y="186" class="warn">6-CVE hardened SSE codec</text>
 
   <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
   <text x="360" y="122" class="lbl">2. PGMQ Fair Tenant Queues</text>
-  <text x="360" y="144" class="meta">022_pgmq_fair_tenant_queues.sql</text>
+  <text x="360" y="144" class="meta">PG16 fair-tenant PGMQ queues</text>
   <text x="360" y="164" class="meta">pgmq &gt;= v1.13.2 + DLQ archival</text>
   <text x="360" y="186" class="pass">GROUP_ROUND_ROBIN + PG16 RLS</text>
 

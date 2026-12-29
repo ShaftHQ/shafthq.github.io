@@ -58,11 +58,11 @@ print(thresholds.to_dict(), len(window))
 
 ## 2. PG16 FIFO resource leases and WORM loop alerts
 
-In `MohabMohie/chaos-hub`, event-sourced concurrency and telemetry are backed by PostgreSQL 16 tables with zero pickle state:
+In the self-hosted ChaosHub control plane, event-sourced concurrency and telemetry are backed by PostgreSQL 16 with zero pickle state:
 
-- **`resource_fifo_leases` (migration `018`):** `POST /api/v1/locks/fifo` acquires named resource locks in strict lexicographic order (up to `MAX_FIFO_RESOURCES = 64`) to prevent deadlocks across parallel subagents.
-- **`loop_breaker_alerts` (migration `019`):** Persists stuck-loop and token-burn verdicts behind a PostgreSQL `forbid_loop_breaker_alerts_mutation` trigger so alert history remains append-only (WORM).
-- **Per-workflow `stuck_thresholds`:** Stored inside `durable_workflow_status` (`durable_workflow.v1.json`) so custom thresholds survive worker restarts and API round-trips.
+- **FIFO resource leases:** `POST /api/v1/locks/fifo` acquires named resource locks in strict lexicographic order (up to `MAX_FIFO_RESOURCES = 64`) to prevent deadlocks across parallel subagents.
+- **Immutable loop-breaker alert ledger:** Persists stuck-loop and token-burn verdicts behind a PostgreSQL mutation-blocking trigger so alert history remains append-only (WORM).
+- **Per-workflow `stuck_thresholds`:** Stored inside the durable workflow state record so custom thresholds survive worker restarts and API round-trips.
 
 ## 3. Sandbox-session ownership firewall (`GHSA-f55r-3mcp-7vvh`)
 

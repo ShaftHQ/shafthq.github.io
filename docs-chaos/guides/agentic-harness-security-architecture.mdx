@@ -61,7 +61,7 @@ Three layers close this vector across the stack:
 
 - **`chaos-control/core/cswsh_origin_gate.py`:** `authorize_upgrade(host=..., origin=..., secret=..., require_origin=...)` rejects non-loopback `Host` headers, empty secrets (`reason: "empty_secret"`), non-HTTP(S) schemes, `@` userinfo tricks, and non-loopback `Origin` headers with `CSWSH_DENIED`, and bounds streaming buffers via `FrameCap(STREAM_FRAME_CAP = 64)`.
 - **`shaft/shaft-mcp` (`McpHttpHostOriginFilter.java`):** Enforces loopback `Host` and `Origin` checks on local HTTP transports.
-- **`chaos-hub` (migration `016_porc_mcp_pdp_and_cswsh_audit.sql`):** Records denials in immutable WORM table `cswsh_gate_events`.
+- **ChaosHub control plane:** Records denials in an immutable WORM audit ledger backed by PostgreSQL 16.
 
 ## 4. Exact-match focus-free atomic patching vs. fuzzy drift
 

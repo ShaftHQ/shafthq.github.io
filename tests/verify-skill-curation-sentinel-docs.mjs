@@ -47,7 +47,7 @@ test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, sa
     assert.equal(svg.includes("[data-theme='light']"), false, `${name} SVG must not contain dead [data-theme='light'] selectors`);
     if (mode === 'base') {
       assert.ok(svg.includes('@media (prefers-color-scheme: light)'), 'base SVG must keep prefers-color-scheme fallback');
-      assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#E11D48') && svg.includes('#64748B'));
+      assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#64748B'));
       assert.ok(svg.includes('#F2F7FC') && svg.includes('#FFFFFF') && svg.includes('#181D27') && svg.includes('#C4162A'));
       const mediaLightMatch = svg.match(/@media\s*\(prefers-color-scheme:\s*light\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/i);
       assert.ok(mediaLightMatch, 'Missing @media (prefers-color-scheme: light) block');
@@ -58,13 +58,15 @@ test('SVG complies with caliber-v1 size, XML, geometry, dual-theme, contrast, sa
       assert.match(svg, /\.c\s*\{[^}]*stroke\s*:\s*#526378/i);
     } else {
       assert.equal(/@media\s*\(\s*prefers-color-scheme\s*:/i.test(svg), false, 'dark SVG must not include prefers-color-scheme');
-      assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#64748B') && svg.includes('#E11D48') && svg.includes('#F8FAFC') && svg.includes('#CBD5E1'));
+      assert.ok(svg.includes('#0F172A') && svg.includes('#162033') && svg.includes('#64748B') && svg.includes('#F8FAFC') && svg.includes('#CBD5E1'));
       assert.match(svg, /\.c\s*\{[^}]*stroke\s*:\s*#64748B/i);
+      assert.match(svg, /\.k\s*\{[^}]*fill\s*:\s*#64748B/i);
     }
     assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#cbd5e1/i, `${name} SVG .c stroke must not use #CBD5E1`);
     assert.equal((svg.match(/width="175" height="88"/g) || []).length, 4, `${name} SVG top 4 stage cards must share equal width="175"`);
     assert.equal((svg.match(/<path class="e"/g) || []).length, 3, `${name} SVG expected 3 directed arrow paths between top cards`);
     assert.equal(svg.toLowerCase().includes('#005596'), false, `${name} SVG forbidden Sapphire hex #005596 found`);
+    assert.doesNotMatch(svg.toUpperCase(), /#E11D48/, `${name} SVG must not contain banned #E11D48`);
     assert.doesNotMatch(svg, CALIBER_RETIRED_RE, `${name} SVG retired Caliber hex or token found`);
     assert.equal(hasUnsafeSvg(svg), false, `${name} SVG contains unsafe constructs`);
     assert.equal(svg.includes('\u2014'), false, `${name} SVG must not contain U+2014 em-dash`);

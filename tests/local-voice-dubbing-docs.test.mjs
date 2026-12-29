@@ -19,11 +19,14 @@ test('MDX frontmatter and 6-repository architecture table exist', () => {
     'voice_worker_and_mcp_guard.py',
     'voice_media_contract_oracle.py',
     'voice_dictation_and_dub_mesh_probe.py',
-    'chaoshub/services/voice_studio_governance.py',
+    'ChaosHub control plane',
   ]) {
     assert.ok(mdx.includes(needle), `missing ${needle}`);
   }
   assert.ok(!mdx.includes('src/chaos_hub/voice_studio_governance.py'), 'stale pre-merge path');
+  assert.ok(!mdx.includes('chaoshub/services/'), 'Private chaoshub/services/ path must not appear');
+  assert.ok(!mdx.includes('voice_studio_governance.py'), 'Private ChaosHub module filename must not appear');
+  assert.ok(!/MohabMohie\/chaos-hub/i.test(mdx), 'Private repo slug must not appear');
 });
 
 test('SVG obeys Caliber v2.0 strict Chaos palette, <=3584B cap, zero-CLS & reduced-motion', () => {

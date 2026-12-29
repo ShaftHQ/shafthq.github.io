@@ -206,6 +206,7 @@ test('Caliber v2.0 Apple fleet SVGs satisfy size, XML, WCAG contrast, bounds, an
     assert.equal(svg.includes('viewBox="0 0 840 310" width="840" height="310"'), true, `${rel} wrong viewBox/dimensions`);
     assert.equal(svg.includes('prefers-reduced-motion:reduce'), true, `${rel} missing reduced-motion rule`);
     assert.equal(svg.toUpperCase().includes('#' + '005596'), false, `${rel} contains banned sapphire hex`);
+    assert.doesNotMatch(svg.toUpperCase(), /#E11D48/, `${rel} contains banned #E11D48`);
     assert.doesNotMatch(svg, CALIBER_RETIRED_RE, `${rel} contains retired Caliber hex/token`);
     assert.equal(hasUnsafeSvg(svg), false, `${rel} contains unsafe SVG constructs`);
     assert.equal(svg.includes('\u2014'), false, `${rel} must not contain U+2014 em-dash`);
@@ -223,7 +224,7 @@ test('Caliber v2.0 Apple fleet SVGs satisfy size, XML, WCAG contrast, bounds, an
       assert.ok(darkMediaMatch, `${rel} missing dark media override`);
       const darkVars = parseCssVars(darkMediaMatch[1]);
       assert.equal(darkVars.get('--bg'), '#0F172A', `${rel} dual-theme dark bg mismatch`);
-      assert.equal(darkVars.get('--acc'), '#E11D48', `${rel} dual-theme dark accent mismatch`);
+      assert.equal(darkVars.get('--acc'), '#64748B', `${rel} dual-theme dark accent mismatch`);
       assertPaletteContrast(darkVars, `${rel} (dark media)`);
     } else if (mode === 'light') {
       assert.equal(rootVars.get('--bg'), '#F2F7FC', `${rel} light bg mismatch`);
@@ -231,7 +232,7 @@ test('Caliber v2.0 Apple fleet SVGs satisfy size, XML, WCAG contrast, bounds, an
       assert.equal(darkMediaMatch, null, `${rel} light SVG must not include prefers-color-scheme:dark`);
     } else {
       assert.equal(rootVars.get('--bg'), '#0F172A', `${rel} dark bg mismatch`);
-      assert.equal(rootVars.get('--acc'), '#E11D48', `${rel} dark accent mismatch`);
+      assert.equal(rootVars.get('--acc'), '#64748B', `${rel} dark accent mismatch`);
       assert.equal(darkMediaMatch, null, `${rel} dark SVG must not include prefers-color-scheme:dark`);
     }
     assert.equal(doc.styleText.includes("[data-theme='dark']"), false, `${rel} must not ship dead [data-theme='dark'] inside standalone SVG`);

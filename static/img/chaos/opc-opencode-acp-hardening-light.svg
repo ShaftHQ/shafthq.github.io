@@ -13,7 +13,7 @@
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[OPC-*] OpenCode V1/V2 Dual-Plugin, Zero-Port ACP &amp; ZDR Hardening</text>
-  <text x="36" y="64" class="sub">Zero-Dep JS Bridge  |  Stdio-Only ACP Pipes  |  ZDR Model Policy  |  Share Vault (mig 013)</text>
+  <text x="36" y="64" class="sub">Zero-Dep JS Bridge  |  Stdio-Only ACP Pipes  |  ZDR Model Policy  |  Internal Share Vault</text>
 
   <!-- Row 1 -->
   <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
@@ -36,7 +36,7 @@
 
   <!-- Row 2 -->
   <rect x="96" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
-  <text x="114" y="280" class="lbl">4. ChaosHub Share Vault (mig 013)</text>
+  <text x="114" y="280" class="lbl">4. ChaosHub Internal Share Vault</text>
   <text x="114" y="302" class="meta">POST /api/v1/sessions/shares (share: disabled)</text>
   <text x="114" y="322" class="meta">Secret scrub + sanitize_markdown_xss + RLS</text>
   <text x="114" y="344" class="pass">Tenant/team/incident_ttl visibility + fork</text>

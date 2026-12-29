@@ -1,6 +1,6 @@
 <svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="tzp-title-light tzp-desc-light">
   <title id="tzp-title-light">PG16 Episodic Feedback, Tenant-Scoped DICL, CVE-2026-54457 Hardening, and Content-Addressed Eval CI (Light)</title>
-  <desc id="tzp-desc-light">Five-stage self-hosted LLM gateway and eval CI architecture showing PG16 under 100 RPS episodic inferences and UUIDv7 feedback, tenant-scoped DICL examples, BoundedTelemetryWriter with include_content false and CVE-2026-54457 ingress isolation, content-addressed eval cache, and CE_EVAL_SAFE_MODE CI exit-code gating.</desc>
+  <desc id="tzp-desc-light">Five-stage self-hosted LLM gateway and eval CI architecture showing PG16 under 100 RPS episodic inferences and UUIDv7 feedback, tenant-scoped DICL examples, bounded async telemetry with include_content false and CVE-2026-54457 ingress isolation, content-addressed eval cache, and CE_EVAL_SAFE_MODE CI exit-code gating.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 17px system-ui, -apple-system, sans-serif; fill: #00335C; }
@@ -13,24 +13,24 @@
   </style>
   <rect x="1" y="1" width="958" height="418" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="36" y="42" class="hdr">[TZP-*] PG16 (&lt;100 RPS) Episodic DICL, OTel Privacy &amp; Eval-Driven CI</text>
-  <text x="36" y="64" class="sub">Migration 015 RLS  |  UUIDv7 Feedback  |  include_content=false  |  0-Token Eval Cache &amp; Exit 100</text>
+  <text x="36" y="64" class="sub">Tenant-Scoped RLS  |  UUIDv7 Feedback  |  include_content=false  |  0-Token Eval Cache &amp; Exit 100</text>
 
   <!-- Row 1 -->
   <rect x="36" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#526378" stroke-width="1.6"/>
   <text x="52" y="122" class="lbl">1. PG16 Episodic Store</text>
-  <text x="52" y="144" class="meta">episodic_inferences (UUIDv7)</text>
-  <text x="52" y="164" class="meta">episodic_feedback_events</text>
-  <text x="52" y="186" class="badge">FORCE RLS by app.org_id</text>
+  <text x="52" y="144" class="meta">Episodic telemetry (UUIDv7)</text>
+  <text x="52" y="164" class="meta">Typed feedback events</text>
+  <text x="52" y="186" class="badge">FORCE RLS tenant-scoped</text>
 
   <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
   <text x="358" y="122" class="lbl">2. Tenant-Scoped DICL</text>
   <text x="358" y="144" class="meta">GET /api/v1/episodic/dicl</text>
-  <text x="358" y="164" class="meta">dicl_examples (&lt;= 1024 chars)</text>
+  <text x="358" y="164" class="meta">DICL exemplars (&lt;= 1024 chars)</text>
   <text x="358" y="186" class="pass">Scrubbed demonstrations only</text>
 
   <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#C4162A" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. OTel &amp; CVE-2026-54457</text>
-  <text x="664" y="144" class="meta">BoundedTelemetryWriter queue</text>
+  <text x="664" y="144" class="meta">Bounded async telemetry queue</text>
   <text x="664" y="164" class="meta">include_content = false</text>
   <text x="664" y="186" class="warn">Deny /internal/* path overrides</text>
 
@@ -45,7 +45,7 @@
   <text x="522" y="280" class="lbl">5. SAFE_MODE &amp; Exit 100 vs 1</text>
   <text x="522" y="302" class="meta">CE_EVAL_SAFE_MODE=1 + non-invertible not-*</text>
   <text x="522" y="322" class="meta">exit 100 (assert fail) vs exit 1 (infra err)</text>
-  <text x="522" y="344" class="badge">heal_ci_bench_verdicts + OWASP ASI01-ASI10</text>
+  <text x="522" y="344" class="badge">Heal-CI verdicts + OWASP ASI01-ASI10</text>
 
   <!-- Connectors -->
   <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>

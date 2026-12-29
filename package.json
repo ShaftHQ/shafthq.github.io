@@ -21,7 +21,7 @@
     "test:a11y:contract": "node tests/accessibility-audit-contract.test.js",
     "test:playwright:contract": "node tests/playwright-worktree-isolation.test.js",
     "test:graphify": "node tests/graphify-maintenance.test.js",
-    "test:security": "node tests/security-regressions.test.js && node tests/codeql-sink-guards.test.mjs",
+    "test:security": "node scripts/check-private-ip-leaks.mjs && node --test tests/private-ip-leak-guard.test.mjs && node tests/security-regressions.test.js && node tests/codeql-sink-guards.test.mjs",
     "test:history": "node tests/chat-history.test.js",
     "test:homepage": "node scripts/verify_brand_manifest.mjs && node tests/homepage-performance.test.js && node tests/project-signals.test.mjs && node tests/seo-ai-visibility.test.js && node tests/community-logo-files.test.js",
     "test:seo:built": "node tests/seo-ai-visibility.test.js --require-build",

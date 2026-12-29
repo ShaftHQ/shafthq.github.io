@@ -3,7 +3,7 @@ id: commercial-safe-vector-and-ml-pipeline
 title: Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline
 description: Zero-Chromium Typst and vello_cpu vector plates, Arabic Harakat cluster guards, <= 4,740 MiB BiRefNet and BEN2 matting with triple-SPDX firewalls, zero-torchaudio Silero-VAD ONNX, unmodified MPL-2.0 mediabunny muxing, and PG16 WORM provenance receipts.
 sidebar_label: Commercial Vector & ML Media Pipeline
-keywords: [Typst 0.15.1, vello_cpu, harakat_guard, BiRefNet_lite-matting, BEN2, BEN3 firewall, silero_onnx_vad, vocal_dereverb, mediabunny, 024_media_provenance_ledger, media_render_receipts]
+keywords: [Typst 0.15.1, vello_cpu, harakat_guard, BiRefNet_lite-matting, BEN2, BEN3 firewall, silero_onnx_vad, vocal_dereverb, mediabunny, media provenance ledger, WORM receipts]
 ---
 
 The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU vector typography, `<= 4,740 MiB` presenter matting, zero-`torchaudio` ONNX voice gating, unmodified `MPL-2.0` WebCodecs preview muxing, and PG16 triple-SPDX provenance across **ChaosCut**, **ChaosEngine**, and **ChaosHub** (`0` upstream source lines copied).
@@ -37,7 +37,7 @@ The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU v
 
 ## 2. `<= 4,740 MiB` Presenter Matting and Triple-SPDX Firewall
 
-`chaos-cut/PROVENANCE.md` and `src/chaos_cut/matting/model_gate.py` (`assert_model_allowed`, `trust_remote_code=False`, allowlist `status == "allowed"`, optional 40-hex `revision`, `VRAM_CAP_MIB = 4740`, `NonPermissiveBackboneOrVramCapError`) enforce runtime matting admission, while triple-SPDX (`code_spdx`, `weights_spdx`, `backbone_spdx`) provenance and `.ckpt`/`.pth` pickle rejection are enforced by `chaos-engine/scripts/supply_chain_guard.py` (`SC12-TRIPLE-SPDX`, `SC12-PICKLE-WEIGHTS`) with `harness/contracts/commercial_model_allowlist.json` and by PG16 `media_model_registry` (`024_media_provenance_ledger.sql`):
+`chaos-cut/PROVENANCE.md` and `src/chaos_cut/matting/model_gate.py` (`assert_model_allowed`, `trust_remote_code=False`, allowlist `status == "allowed"`, optional 40-hex `revision`, `VRAM_CAP_MIB = 4740`, `NonPermissiveBackboneOrVramCapError`) enforce runtime matting admission, while triple-SPDX (`code_spdx`, `weights_spdx`, `backbone_spdx`) provenance and `.ckpt`/`.pth` pickle rejection are enforced by `chaos-engine/scripts/supply_chain_guard.py` (`SC12-TRIPLE-SPDX`, `SC12-PICKLE-WEIGHTS`) with `harness/contracts/commercial_model_allowlist.json` and by the PostgreSQL 16 media model registry:
 
 | Model / Repository | Pinned 40-Hex HF Revision | License / Backbone Finding | Peak VRAM | Verdict |
 | :--- | :--- | :--- | :---: | :---: |
@@ -59,10 +59,10 @@ The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU v
 
 ## 4. PG16 Triple-SPDX Registry and WORM Render Receipt Ledger
 
-`MohabMohie/chaos-hub` migration `024_media_provenance_ledger.sql` enforces database-level compliance with `FORCE ROW LEVEL SECURITY` scoped by `app.org_id`:
+The self-hosted ChaosHub PostgreSQL 16 append-only media provenance ledger enforces database-level compliance with tenant `FORCE ROW LEVEL SECURITY`:
 
-- **`media_model_registry`**: enforces HTTPS URLs, `40`-hex `hf_commit_sha40`, `64`-hex `artifact_sha256`, `artifact_format IN ('safetensors', 'onnx', 'pure_code')`, regex blocks against `ben3|dinov3|f5tts` and `.pt/.pth/.ckpt/.pkl/.pickle/.dill/.joblib`, explicit permissive allowlist regexes on `code_spdx`, `weights_spdx`, and `backbone_spdx` (including unmodified `MPL-2.0`), and `max_vram_mib <= 4740`.
-- **`media_render_receipts`**: append-only WORM table (`BEFORE UPDATE OR DELETE` and `BEFORE TRUNCATE` triggers raising exceptions) recording `output_sha256`, `models_used`, `fonts_sha256`, `stage_kind` (`media_cpu_prep` / `media_gpu_lease`), `peak_vram_mib <= 4740`, `integrated_lufs`, `true_peak_dbtp <= -1.50`, `center_x`, `center_y`, `harakat_ligature_qc_pass`, and hash-chained `prev_hash` / `entry_hash`.
+- **Model allowlist registry**: enforces HTTPS URLs, 40-hex commit pins, 64-hex artifact SHA-256 digests, safe artifact formats (`safetensors`, `onnx`, or `pure_code`), explicit blocks against `ben3|dinov3|f5tts` and pickle formats (`.pt/.pth/.ckpt/.pkl/.pickle/.dill/.joblib`), permissive SPDX allowlists across code, weights, and backbone licenses (including unmodified `MPL-2.0`), and a `4,740 MiB` VRAM ceiling.
+- **Append-only render receipt ledger**: immutable WORM ledger (mutation and truncation rejected at the database layer) recording output digests, model and font provenance hashes, CPU/GPU stage classification, peak VRAM (`<= 4740 MiB`), loudness and true-peak checks (`<= -1.50 dBTP`), framing coordinates, Arabic Harakat/ligature QC status, and cryptographic hash-chaining.
 
 ```bash
 # Audit ChaosEngine commercial media allowlist and CE-SC12 rules

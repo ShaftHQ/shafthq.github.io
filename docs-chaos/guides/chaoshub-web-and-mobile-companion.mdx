@@ -6,6 +6,8 @@ description: Public architecture guide for the self-hosted Chaos Hub web console
 keywords: [chaos hub, mobile companion, android api 35, ios 17, caliber v2, chaoshub pair, spki pinning, es256, inv-03, max_approvals, calver]
 ---
 
+import RedactedVideoShowcase from '@site/src/components/Chaos/RedactedVideoShowcase';
+
 :::note Self-hosted enterprise companion architecture
 Chaos Hub is distributed as a **self-hosted enterprise companion** targeting **Android API 35** (`minSdk 28`) and **iOS 17+**. It is not published on public consumer app stores; organizations build and distribute signed binaries internally against their own pinned TLS 1.3 endpoint.
 :::
@@ -93,6 +95,55 @@ Both companions adopt Universal CalVer with `MAJOR = 1`:
 - **Version string:** `1.<YYYYMMDD>.<INDEX>` using the UTC commit date and a 0-based daily index (`.0` for the first release commit of the day).
 - **Monotonic build code:** `1 * 100_000_000 + (date - 2026-01-01).days * 1_000 + INDEX` (invertible and strictly `<= 2_100_000_000`).
 - **Build verification:** Android packaging validates package ID, `versionCode`, `versionName`, and `targetSdkVersion` (`35`) with `aapt2 dump badging` before returning success. On Linux CI runners without a macOS toolchain, iOS runs an explicit structural, token, icon, and contract parity gate (never faking Swift compilation); full `swift test` and XcodeGen builds run opt-in on macOS runners.
+
+## Public product walkthrough showcase
+
+This public showcase summarizes the end-to-end operator journey across the self-hosted web console and native mobile companion without exposing private deployment endpoints, pinned SPKI digests, personal device names, or internal sealing procedures.
+
+<RedactedVideoShowcase
+  title="Chaos Hub Web Console & Mobile Companion Walkthrough"
+  subtitle="End-to-end Caliber v2.0 tour covering DayNight parity, secret-free chaoshub://pair QR enrollment, TLS 1.3 SPKI pinning, biometric ES256 hardware signing, INV-03 zero-code approvals, and AG-UI 1.0 SSE replay."
+  redactionStatus="pending-owner-signoff"
+  captionsNote="Closed captions and structured stage summaries cover every operator decision point. All hostnames, fingerprints, and device labels shown in public materials are synthetic placeholders."
+  boundaryNote="Internal operations runbooks, sealing checklists, and deployment procedures remain strictly private to the self-hosted Chaos Hub repository and are never linked or excerpted on docs.automatest.org."
+  chapters={[
+    {
+      timecode: '01',
+      title: 'Web Console & DayNight Shell',
+      summary: 'Light, Dark, and System theme parity with Stealth Obsidian (#0F172A) dark surfaces, Calm Canvas (#FFFFFF) light plates, and WCAG 2.2 SC 1.4.11 interactive borders.',
+    },
+    {
+      timecode: '02',
+      title: 'Secret-Free QR Enrollment',
+      summary: 'Inline SVG QR rendering of chaoshub://pair?v=1 URIs carrying only HTTPS origin, SPKI pin, org slug, ES256 algorithm, and 300 s expiry with zero bearer tokens.',
+    },
+    {
+      timecode: '03',
+      title: 'TLS 1.3 SPKI Pinning & Hardware Key Registration',
+      summary: 'Pinned TLS 1.3 handshake followed by non-exportable Android Keystore or Apple Secure Enclave P-256 key generation and public-key enrollment.',
+    },
+    {
+      timecode: '04',
+      title: 'Zero-Code Approval Queue (INV-03)',
+      summary: 'Diff-free approval cards displaying gate type, repository slug, 8-character commit SHA, sanitized summary, and live 300 s countdown.',
+    },
+    {
+      timecode: '05',
+      title: 'Biometric ES256 Decision Signing (MAX_APPROVALS = 1)',
+      summary: 'Hardware-gated ALLOW/REJECT signing with immediate single-approval lock, replay-safe nonce verification, and zero raw source diffs.',
+    },
+    {
+      timecode: '06',
+      title: 'Live AG-UI 1.0 SSE Stream & Interrupt Resume',
+      summary: 'Header-authenticated SSE feed with Last-Event-ID reconnect, 256 KiB frame cap, ETag STATE_SNAPSHOT resync, and signed interrupt resume.',
+    },
+    {
+      timecode: '07',
+      title: 'Device Revocation & Redacted Diagnostics',
+      summary: 'Two-step hardware key revocation, truncated SHA-256 key fingerprints, CalVer build identity, and exception-class-only offline diagnostics.',
+    },
+  ]}
+/>
 
 ## Related
 

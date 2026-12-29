@@ -355,7 +355,7 @@ test('SVG_UNSAFE_RE, hasUnsafeSvg, and CALIBER_RETIRED_RE enforce safety and tok
   assert.equal(hasUnsafeSvg('@import '.repeat(20000)), false);
   assert.equal(hasUnsafeSvg('<svg xmlns="http://www.w3.org/2000/svg"><text>https://docs.automatest.org/</text></svg>'), false);
   assert.equal(hasUnsafeSvg('<svg xmlns="http://www.w3.org/2000/svg"><text>Browser.navigateToURL("https://docs.automatest.org/")</text></svg>'), false);
-  for (const retired of ['#0060a8', 'quantum-mandate', 'Quantum Mandate', 'shaft-monochrome']) {
+  for (const retired of ['#0060a8', '#E11D48', '#e11d48', 'quantum-mandate', 'Quantum Mandate', 'shaft-monochrome']) {
     assert.equal(CALIBER_RETIRED_RE.test(retired), true, `expected CALIBER_RETIRED_RE to reject: ${retired}`);
   }
 });

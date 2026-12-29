@@ -3,7 +3,7 @@ id: cached-ai-self-healing-and-aria-snapshots
 title: Zero-token cached AI self-healing and generation-fenced ARIA snapshots
 description: "Operator guide for SHAFT .shaft/act-cache zero-LLM CI replay, execution-only %secret:key% isolation, generation-fenced g<gen>:f<ord>-e<seq> ARIA snapshots with 48 KiB spill, and compound modal/loopback security guards."
 sidebar_label: Zero-Token Act Cache & ARIA
-keywords: [act-cache, McpActionCache, ActCacheStore, "%secret:key%", McpAriaSnapshotFencer, GenerationFencedAriaSnapshot, SHAFT_STALE_SNAPSHOT_REF, McpBrowserSecurityGuard, ModalQueue, team_act_cache]
+keywords: [act-cache, McpActionCache, ActCacheStore, "%secret:key%", McpAriaSnapshotFencer, GenerationFencedAriaSnapshot, SHAFT_STALE_SNAPSHOT_REF, McpBrowserSecurityGuard, ModalQueue, team cache sync]
 ---
 
 The `[PSM-*]` architecture (shipped on `AutomatestHQ/shaft` `main` via closed epic [#8559](https://github.com/AutomatestHQ/shaft/issues/8559) with `+0` Maven runtime dependencies) turns interactive `shaft-mcp` exploration into deterministic, **zero-LLM-token CI execution** via local `.shaft/act-cache/` JSON files, execution-only `%secret:key%` / `%SECRET_KEY%` binding, generation-fenced ARIA YAML snapshots, and non-blocking compound modal queues.
@@ -39,7 +39,7 @@ Two complementary classes implement local zero-LLM caching in `AutomatestHQ/shaf
 
 - **Suite-level Git-versionable cache (`shaft-mcp/.../McpActionCache.java`):** Stores confirmed locator chains (`ShaftLocatorChain` JSON + generated SHAFT Java code) in `.shaft/act-cache/<suite>.json`, keyed by `SHA-256(normalizedUrl \0 actionVerb \0 instructionHash \0 scopeHash)`. `normalizeUrl()` strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `dclid`, `msclkid`, `mc_cid`, `mc_eid`, `_ga`, `_gl`), drops `userinfo@`/fragments, and redacts OAuth tokens. Once `confirmationCount >= confirmationThreshold`, `lookup()` returns `CacheStatus.HIT` with `llmCallsUsed = 0`. When a UI change breaks a cached selector, `healStaleEntry()` atomically replaces the stale entry after bounded healing.
 - **Engine-level content-addressed store (`shaft-engine/.../ActCacheStore.java`):** Persists individual `<keyHex>.json` files under `.shaft/act-cache/` with atomic `0600` POSIX permissions, UTC `expiresAtEpochSeconds` TTL eviction, and structural AXTree hash keying (`SHA-256(urlOrigin \0 intent \0 axStructuralHash)`).
-- **Optional team cache sync (`MohabMohie/chaos-hub`, migration `014`):** Sync verified entries across CI runners via `PUT /api/v1/act-cache/{project_id}` (`team_act_cache` table). ChaosHub requires **distinct confirming principals** (`threshold >= 2`) before promoting an entry to `HIT` and rejects any payload containing `%SECRET%` or inline credential keys (`HTTP 422`).
+- **Optional team cache sync (self-hosted ChaosHub control plane):** Sync verified entries across CI runners via `PUT /api/v1/act-cache/{project_id}` (tenant-scoped PostgreSQL 16 action-cache store). ChaosHub requires **distinct confirming principals** (`threshold >= 2`) before promoting an entry to `HIT` and rejects any payload containing `%SECRET%` or inline credential keys (`HTTP 422`).
 
 ```java
 // Zero-LLM lookup and execution-only secret binding (+0 Maven runtime deps)

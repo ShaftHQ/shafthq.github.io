@@ -61,7 +61,7 @@ In `AutomatestHQ/chaos-engine`, `scripts/memory/hybrid_temporal_retriever.py` cl
 
 Before returning retrieved code chunks, `crag_verify_chunks()` checks real-path containment (blocking symlinks and `..` traversal) and re-hashes the live file slice on disk so stale chunks are marked `Incorrect` or `Ambiguous`. Non-commercial rerankers (`jina-reranker`) are rejected via `_BLOCKED_RERANKERS`.
 
-In `MohabMohie/chaos-hub`, migration `019_budget_envelopes_temporal_memory_and_local_otel.sql` (plus `020_bitemporal_knowledge_edges.sql`) backs single-pass `ADD`-only temporal memory with strict write receipts (`#7066`), JSON agent snapshots (`agent_snapshots`), and hierarchical Co-STORM citation trees (`costorm_mindmaps`) via `/api/v1/memory/temporal`, `/api/v1/memory/temporal/search`, `/api/v1/memory/agent-snapshots`, and `/api/v1/research/costorm`.
+In the self-hosted ChaosHub control plane, the PostgreSQL 16 temporal memory and bi-temporal knowledge store backs single-pass `ADD`-only temporal memory with strict write receipts (`#7066`), JSON agent snapshots, and hierarchical Co-STORM citation trees via `/api/v1/memory/temporal`, `/api/v1/memory/temporal/search`, `/api/v1/memory/agent-snapshots`, and `/api/v1/research/costorm`.
 
 ## 3. Why `restrict_pickle=True` still fails four ways (`DSPy #10854`)
 
