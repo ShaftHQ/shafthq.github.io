@@ -61,8 +61,8 @@ The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU v
 
 The self-hosted ChaosHub PostgreSQL 16 append-only media provenance ledger enforces database-level compliance with tenant `FORCE ROW LEVEL SECURITY`:
 
-- **Model allowlist registry**: enforces HTTPS URLs, `40`-hex `hf_commit_sha40`, `64`-hex `artifact_sha256`, `artifact_format IN ('safetensors', 'onnx', 'pure_code')`, regex blocks against `ben3|dinov3|f5tts` and `.pt/.pth/.ckpt/.pkl/.pickle/.dill/.joblib`, explicit permissive allowlist regexes on `code_spdx`, `weights_spdx`, and `backbone_spdx` (including unmodified `MPL-2.0`), and `max_vram_mib <= 4740`.
-- **Append-only render receipt ledger**: immutable WORM table (`BEFORE UPDATE OR DELETE` and `BEFORE TRUNCATE` triggers raising exceptions) recording `output_sha256`, `models_used`, `fonts_sha256`, `stage_kind` (`media_cpu_prep` / `media_gpu_lease`), `peak_vram_mib <= 4740`, `integrated_lufs`, `true_peak_dbtp <= -1.50`, `center_x`, `center_y`, `harakat_ligature_qc_pass`, and hash-chained `prev_hash` / `entry_hash`.
+- **Model allowlist registry**: enforces HTTPS URLs, 40-hex commit pins, 64-hex artifact SHA-256 digests, safe artifact formats (`safetensors`, `onnx`, or `pure_code`), explicit blocks against `ben3|dinov3|f5tts` and pickle formats (`.pt/.pth/.ckpt/.pkl/.pickle/.dill/.joblib`), permissive SPDX allowlists across code, weights, and backbone licenses (including unmodified `MPL-2.0`), and a `4,740 MiB` VRAM ceiling.
+- **Append-only render receipt ledger**: immutable WORM ledger (mutation and truncation rejected at the database layer) recording output digests, model and font provenance hashes, CPU/GPU stage classification, peak VRAM (`<= 4740 MiB`), loudness and true-peak checks (`<= -1.50 dBTP`), framing coordinates, Arabic Harakat/ligature QC status, and cryptographic hash-chaining.
 
 ```bash
 # Audit ChaosEngine commercial media allowlist and CE-SC12 rules

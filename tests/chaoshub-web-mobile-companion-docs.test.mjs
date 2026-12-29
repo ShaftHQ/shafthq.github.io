@@ -79,10 +79,12 @@ test('Chaos Hub companion guide is public-safe, avoids private/store links, cove
   assertRelatedLinksResolve(mdx);
 });
 
-test('RedactedVideoShowcase enforces privacy-enhanced youtube-nocookie.com, Zero-CLS 16:9, and Caliber v2.1 tokens', () => {
+test('RedactedVideoShowcase enforces privacy-enhanced youtube-nocookie.com, sandbox, Zero-CLS 16:9, and Caliber v2.1 tokens', () => {
   const tsx = fs.readFileSync(SHOWCASE_COMPONENT, 'utf8');
   assert.match(tsx, /https:\/\/www\.youtube-nocookie\.com/, 'Must restrict embeds strictly to youtube-nocookie.com');
   assert.doesNotMatch(tsx, /youtube\.com\/embed/i, 'Must never use standard youtube.com embed domain');
+  assert.match(tsx, /sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"/, 'Iframe must enforce least-privilege sandbox attribute');
+  assert.match(tsx, /static\/_headers/, 'Must document static/_headers frame-src CSP gate prior to enabling embed');
   assert.match(tsx, /aspectRatio:\s*'16 \/ 9'/, 'Must enforce Zero-CLS 16:9 container');
   assert.equal(CALIBER_RETIRED_RE.test(tsx), false, 'Showcase component must contain 0% banned Caliber hexes');
   assert.doesNotMatch(tsx, /\bconsole\.(?:log|info|warn|error|debug)\(/, 'Showcase component must not log to console');

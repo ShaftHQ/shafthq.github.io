@@ -1,6 +1,6 @@
 <svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="dml-title-light dml-desc-light">
   <title id="dml-title-light">Agent Memory Architecture: Bounded MemFS, 3-Way Temporal Fusion and Zero-Pickle GEPA (Light)</title>
-  <desc id="dml-desc-light">Agent memory and prompt compilation stack combining bounded Git-backed MemFS blocks, 3-way hybrid temporal retrieval with weighted RRF, MMR and CRAG disk verification, PG16 migration 019 temporal memory and Co-STORM mindmaps, zero-pickle GEPA prompt proposals, and Stack-3 CVE firewalls.</desc>
+  <desc id="dml-desc-light">Agent memory and prompt compilation stack combining bounded Git-backed MemFS blocks, 3-way hybrid temporal retrieval with weighted RRF, MMR and CRAG disk verification, PG16 temporal memory and Co-STORM mindmaps, zero-pickle GEPA prompt proposals, and Stack-3 CVE firewalls.</desc>
   <style>
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .hdr { font: 700 18px system-ui, -apple-system, sans-serif; fill: #00335C; }
@@ -29,9 +29,9 @@
   <text x="360" y="186" class="pass">MMR diversity + CRAG disk hash</text>
 
   <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
-  <text x="666" y="122" class="lbl">3. PG16 Memory &amp; Co-STORM (019)</text>
+  <text x="666" y="122" class="lbl">3. PG16 Memory &amp; Co-STORM</text>
   <text x="666" y="144" class="meta">temporal_hybrid_memories</text>
-  <text x="666" y="164" class="meta">agent_snapshots + costorm_mindmaps</text>
+  <text x="666" y="164" class="meta">JSON snapshots + Co-STORM trees</text>
   <text x="666" y="186" class="pass">Strict JSON + write receipts (#7066)</text>
 
   <!-- Row 2 -->

@@ -38,7 +38,7 @@
   <rect x="96" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
   <text x="114" y="280" class="lbl">4. WebCodecs &amp; PG16 WORM Ledger</text>
   <text x="114" y="302" class="meta">mediabunny@1.66.8 (unmodified MPL-2.0 npm)</text>
-  <text x="114" y="322" class="meta">mig 024: media_model_registry + receipts</text>
+  <text x="114" y="322" class="meta">PG16 WORM media allowlist + receipts</text>
   <text x="114" y="344" class="pass">RLS + hash-chained WORM (true_peak &lt;= -1.5)</text>
 
   <rect x="504" y="254" width="360" height="108" rx="10" fill="#FFFFFF" stroke="#C4162A" stroke-width="1.6"/>

@@ -35,7 +35,7 @@ ChaosHub forbids Python `pickle`, `dill`, `cloudpickle`, and `DefaultSerializer`
 
 ## 1. PG16 JSONB journal vs external workflow servers
 
-Running durable agent workflows inside PostgreSQL 16 removes separate Temporal, Redis, and Kafka clusters while keeping transactional step checkpoints alongside tenant Row-Level Security (`org_id`).
+Running durable agent workflows inside PostgreSQL 16 removes separate Temporal, Redis, and Kafka clusters while keeping transactional step checkpoints alongside tenant Row-Level Security.
 
 | Design dimension | PG16 strict-JSONB (ChaosHub control plane) | External workflow server / `py_pickle` default |
 | :--- | :--- | :--- |

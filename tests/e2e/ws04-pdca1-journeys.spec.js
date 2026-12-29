@@ -1,8 +1,5 @@
 const {expect, test} = require('@playwright/test');
 
-const PRIVATE_LEAK_RE =
-  /MohabMohie\/chaos-hub|chaoshub\/(?:api|services|schemas)\/|\b0(?:1[3-9]|2[0-4])_[a-z0-9_]+\.sql\b|WEB-GOVERNANCE-CONSOLE-GUIDE|MOBILE-COMPANION-AND-SEALED-PAIRING-GUIDE|Jv2bl1OWyLs|forbid_loop_breaker_alerts_mutation|cswsh_gate_events/i;
-
 const SVG_AND_CSS_ROUTES = [
   '/chaos/guides/caliber-v2-1-motion-and-components',
   '/chaos/guides/ios-and-macos-fleet-and-zeromac-ci',
@@ -14,6 +11,15 @@ const SCRUBBED_CHAOSHUB_ROUTES = [
   '/chaos/guides/postgres-durable-agent-workflows',
   '/chaos/guides/llm-gateway-episodic-dicl-and-eval-ci',
 ];
+
+let cachedScanContent = null;
+async function getScanContent() {
+  if (!cachedScanContent) {
+    const mod = await import('../../scripts/check-private-ip-leaks.mjs');
+    cachedScanContent = mod.scanContent;
+  }
+  return cachedScanContent;
+}
 
 async function setTheme(page, theme) {
   await page.emulateMedia({colorScheme: theme});
@@ -52,6 +58,7 @@ for (const theme of ['light', 'dark']) {
     test(`ChaosHub companion showcase renders Zero-CLS 16:9, interactive chapters, and 0 leaks (${label})`, async ({
       page,
     }) => {
+      const scanContent = await getScanContent();
       const errors = [];
       page.on('pageerror', (err) => errors.push(err.message));
       page.on('console', (msg) => {
@@ -74,12 +81,10 @@ for (const theme of ['light', 'dark']) {
       expect(box, 'walkthrough stage must have non-zero bounding box').not.toBeNull();
       expect(box.width).toBeGreaterThan(250);
       expect(box.height).toBeGreaterThan(140);
+      // Enforce strict Zero-CLS 16:9 aspect ratio on both 1440px and 375px viewports.
       const ratio = box.width / box.height;
-      // 16:9 stage on desktop; taller vertical text wrap allowed on 375px while preserving zero overflow.
-      if (viewport.width >= 1024) {
-        expect(ratio).toBeGreaterThan(1.6);
-        expect(ratio).toBeLessThan(1.95);
-      }
+      expect(ratio, `${label} stage ratio`).toBeGreaterThan(1.6);
+      expect(ratio, `${label} stage ratio`).toBeLessThan(1.95);
 
       // Live unredacted YouTube embed must remain gated prior to owner sign-off.
       await expect(page.locator('iframe[src*="youtube"]')).toHaveCount(0);
@@ -96,15 +101,20 @@ for (const theme of ['light', 'dark']) {
       expect(ctaToken.toUpperCase()).toBe('#C4162A');
 
       const bodyText = await page.locator('article').innerText();
-      expect(bodyText).not.toMatch(PRIVATE_LEAK_RE);
+      expect(scanContent(bodyText, '/chaos/guides/chaoshub-web-and-mobile-companion')).toEqual([]);
 
-      await assertZeroOverflowAndLoadedImages(page, '/chaos/guides/chaoshub-web-and-mobile-companion', label);
+      await assertZeroOverflowAndLoadedImages(
+        page,
+        '/chaos/guides/chaoshub-web-and-mobile-companion',
+        label,
+      );
       expect(errors, `runtime/console errors (${label})`).toEqual([]);
     });
 
     test(`Migrated Caliber v2.1 SVG pages & scrubbed ChaosHub guides render cleanly (${label})`, async ({
       page,
     }) => {
+      const scanContent = await getScanContent();
       const errors = [];
       page.on('pageerror', (err) => errors.push(err.message));
       page.on('console', (msg) => {
@@ -115,11 +125,11 @@ for (const theme of ['light', 'dark']) {
       await page.setViewportSize(viewport);
 
       for (const route of [...SVG_AND_CSS_ROUTES, ...SCRUBBED_CHAOSHUB_ROUTES]) {
-        await page.goto(route, {waitUntil: 'domcontentloaded'});
+        await page.goto(route, {waitUntil: 'networkidle'});
         await expect(page.locator('article h1').first()).toBeVisible();
         await assertZeroOverflowAndLoadedImages(page, route, label);
         const text = await page.locator('article').innerText();
-        expect(text, `${route} leaked private identifier`).not.toMatch(PRIVATE_LEAK_RE);
+        expect(scanContent(text, route), `${route} leaked private identifier`).toEqual([]);
       }
 
       expect(errors, `runtime/console errors (${label})`).toEqual([]);

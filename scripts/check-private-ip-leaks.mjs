@@ -1,13 +1,19 @@
 #!/usr/bin/env node
 /**
- * Permanent CI leak guard for private ChaosHub IP in public docs.
- * Pure Node ESM, zero external dependencies, zero allowlists.
+ * Permanent CI leak guard for private ChaosHub IP in public docs and Chaos SVGs.
+ * Pure Node ESM, zero external dependencies, zero allowlists, fail-closed CLI.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const DOCS_ROOTS = ['docs-chaos', 'docs-shaft'];
+export const SCAN_ROOTS = [
+  { dir: 'docs-chaos', extRe: /\.(?:md|mdx)$/i },
+  { dir: 'docs-shaft', extRe: /\.(?:md|mdx)$/i },
+  { dir: 'static/img/chaos', extRe: /\.svg$/i },
+];
+
+export const DOCS_ROOTS = SCAN_ROOTS.map((entry) => entry.dir);
 
 export const LEAK_RULES = [
   {
@@ -16,23 +22,23 @@ export const LEAK_RULES = [
   },
   {
     id: 'chaoshub-internal-path',
-    re: /chaoshub\/(?:api|app|core|db|models|services|schemas|workers|routes|middleware|security|migrations)\/[A-Za-z0-9_./-]+/gi,
+    re: /(?:chaoshub|src\/chaos_hub)\/(?:api|app|auth|cli|config|core|db|middleware|migrations|models|policy|routes|schemas|security|services|telemetry|utils|workers)\/[A-Za-z0-9_./-]+/gi,
   },
   {
     id: 'chaoshub-py-file',
-    re: /chaoshub\/[A-Za-z0-9_./-]*\.py\b/gi,
+    re: /(?:chaoshub|src\/chaos_hub)\/[A-Za-z0-9_./-]*\.py\b/gi,
   },
   {
     id: 'chaoshub-dotted-module',
-    re: /\bchaoshub\.(?:api|app|core|db|models|services|schemas|workers|routes|middleware|security)\.[A-Za-z0-9_.]+\b/gi,
+    re: /\b(?:chaoshub|chaos_hub)\.(?:api|app|auth|cli|config|core|db|middleware|models|policy|routes|schemas|security|services|telemetry|utils|workers)\.[A-Za-z0-9_.]+\b/gi,
   },
   {
     id: 'private-migration-file',
-    re: /(?:migrations|alembic)\/\d{2,4}_[a-z0-9_]+\.sql\b|\b0\d{2,3}_[a-z0-9_]+\.sql\b|\b0(?:1[3-9]|2[0-4])_[a-z][a-z0-9_]+\b/gi,
+    re: /(?:migrations|alembic)\/\d{2,4}_[a-z0-9_]+\.sql\b|\b0\d{2,3}_[a-z][a-z0-9_]+\.sql\b|\b0(?:0[1-9]|[1-3]\d)_[a-z][a-z0-9_]+\b/gi,
   },
   {
     id: 'private-migration-number',
-    re: /\bmigrations?\s+`?0\d{2,3}`?(?![0-9A-Za-z_])/gi,
+    re: /\b(?:migrations?|mig)\s*(?:#|:|\*\*|`)?\s*0\d{2,3}(?![0-9A-Za-z_])/gi,
   },
   {
     id: 'internal-v1-path',
@@ -43,8 +49,12 @@ export const LEAK_RULES = [
     re: /\b(?:WEB-GOVERNANCE-CONSOLE-GUIDE|MOBILE-COMPANION-AND-SEALED-PAIRING-GUIDE)\.md\b/gi,
   },
   {
+    id: 'unredacted-walkthrough-video-id',
+    re: /\bJv2bl1OWyLs\b/g,
+  },
+  {
     id: 'private-sql-or-module-name',
-    re: /\b(?:cswsh_gate_events|media_render_receipts|loop_breaker_alerts|forbid_loop_breaker_alerts_mutation|session_shares|cedar_policy_decisions|durable_workflow_status|durable_operation_outputs|durable_queues?|team_act_cache|edit_format_yield_metrics|mobile_bridge_compat[a-z0-9_]*|seg_swarm_and_sarif_governance\.py|batch_a_governance\.py|batch_b_w6\.py|codegraph_telemetry_and_porc_guard\.py|icm_telemetry\.py|voice_studio_governance\.py|app\.org_id)\b/gi,
+    re: /\b(?:cswsh_gate_events|media_render_receipts|media_model_registry|factory_budget_envelopes|loop_breaker_alerts|forbid_loop_breaker_alerts_mutation|session_shares|cedar_policy_decisions|durable_workflow_status|durable_operation_outputs|durable_queues?|team_act_cache|edit_format_yield_metrics|mobile_bridge_compat[a-z0-9_]*|episodic_inferences|episodic_feedback_events|dicl_examples|eval_cache_entries|heal_ci_bench_verdicts|attention_inbox_events|signed_recipes|agent_snapshots|costorm_mindmaps|agui_run_events|agui_state_snapshots|agui_runs|session_receipts|agui_pending_interrupts|mobile_approval_devices|audit_security_events|CHAOSHUB_DB_POOL_MAX|BoundedTelemetryWriter|assert_no_internal_path_override|seg_swarm_and_sarif_governance\.py|batch_a_governance\.py|batch_b_w6\.py|codegraph_telemetry_and_porc_guard\.py|icm_telemetry\.py|voice_studio_governance\.py|app\.org_id)\b/gi,
   },
 ];
 
@@ -69,14 +79,14 @@ export function scanContent(text, relPath = '<input>') {
   return findings;
 }
 
-function walkDocFiles(dir) {
+function walkMatchingFiles(dir, extRe) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      out.push(...walkDocFiles(full));
-    } else if (entry.isFile() && /\.(?:md|mdx)$/i.test(entry.name)) {
+      out.push(...walkMatchingFiles(full, extRe));
+    } else if (entry.isFile() && extRe.test(entry.name)) {
       out.push(full);
     }
   }
@@ -85,8 +95,8 @@ function walkDocFiles(dir) {
 
 export function scanDocsRoots(rootDir) {
   const files = [];
-  for (const relRoot of DOCS_ROOTS) {
-    files.push(...walkDocFiles(path.join(rootDir, relRoot)));
+  for (const { dir, extRe } of SCAN_ROOTS) {
+    files.push(...walkMatchingFiles(path.join(rootDir, dir), extRe));
   }
   files.sort();
   const findings = [];
@@ -102,22 +112,39 @@ function main() {
   const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const args = process.argv.slice(2);
   let rootDir = defaultRoot;
-  if (args[0] === '--root' && args[1]) {
-    rootDir = path.resolve(args[1]);
-  } else if (args[0]) {
-    rootDir = path.resolve(args[0]);
+  if (args.length > 0) {
+    if (args[0] === '--root') {
+      if (!args[1] || args[1].startsWith('-')) {
+        console.error('Private IP leak check FAILED: --root requires a directory path.');
+        process.exit(1);
+      }
+      rootDir = path.resolve(args[1]);
+    } else if (args[0].startsWith('-')) {
+      console.error(`Private IP leak check FAILED: unknown flag ${args[0]}.`);
+      process.exit(1);
+    } else {
+      rootDir = path.resolve(args[0]);
+    }
+  }
+  if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
+    console.error(`Private IP leak check FAILED: root directory does not exist: ${rootDir}`);
+    process.exit(1);
   }
   const { fileCount, findings } = scanDocsRoots(rootDir);
+  if (fileCount === 0) {
+    console.error(`Private IP leak check FAILED: 0 scannable files found under ${rootDir}.`);
+    process.exit(1);
+  }
   if (findings.length > 0) {
     for (const f of findings) {
       console.error(`${f.file}:${f.line} [${f.rule}] ${f.match}`);
     }
-    console.error(`Private IP leak check FAILED: ${findings.length} finding(s) across ${fileCount} doc file(s).`);
+    console.error(`Private IP leak check FAILED: ${findings.length} finding(s) across ${fileCount} file(s).`);
     process.exit(1);
   }
-  console.log(`Private IP leak check passed: 0 findings across ${fileCount} doc file(s).`);
+  console.log(`Private IP leak check passed: 0 findings across ${fileCount} file(s).`);
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main();
 }
