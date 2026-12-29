@@ -115,7 +115,12 @@ export default function MaturityDiagnostic(): React.JSX.Element {
   };
 
   return (
-    <main className={styles.shell} data-testid="maturity-assessment-main" data-product="chaos">
+    <main
+      className={styles.shell}
+      style={{maxWidth: '1120px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '2rem 1rem 3.5rem'}}
+      data-testid="maturity-assessment-main"
+      data-product="chaos"
+    >
       <section className={styles.hero}>
         <div className={styles.eyebrowRow}>
           <span className={styles.brandPlate}>

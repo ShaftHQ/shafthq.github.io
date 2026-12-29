@@ -107,7 +107,8 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
       return {
         title: 'Windows PowerShell — ChaosHub Loopback Evaluation Sandbox (docker-compose.eval.yml)',
         command: [
-          'git clone https://github.com/MohabMohie/chaos-hub.git; Set-Location chaos-hub',
+          "# Run from your organization's self-hosted ChaosHub enterprise checkout:",
+          'Set-Location <path-to-chaoshub-checkout>',
           '# Build eval image locally (or set $env:CHAOSHUB_EVAL_IMAGE to a signed @sha256: digest)',
           'docker build -f Dockerfile.app -t chaoshub-app:ci .',
           '$env:CHAOS_DEV_EVAL = "1"',
@@ -124,7 +125,8 @@ function buildQuickstartCommand(os: OsTarget, stack: StackProfile): { title: str
     return {
       title: `${OS_OPTIONS.find((item) => item.id === os)?.label} — ChaosHub Loopback Evaluation Sandbox`,
       command: [
-        'git clone https://github.com/MohabMohie/chaos-hub.git && cd chaos-hub',
+        "# Run from your organization's self-hosted ChaosHub enterprise checkout:",
+        'cd <path-to-chaoshub-checkout>',
         '# Build eval image locally (or export CHAOSHUB_EVAL_IMAGE=<signed @sha256: digest>)',
         'docker build -f Dockerfile.app -t chaoshub-app:ci .',
         'export CHAOS_DEV_EVAL=1',
@@ -225,7 +227,12 @@ export default function TrySandbox(): React.JSX.Element {
   };
 
   return (
-    <main className={styles.shell} data-testid="try-sandbox-main" data-product="shaft">
+    <main
+      className={styles.shell}
+      style={{maxWidth: '1100px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '2rem 1rem 3.5rem'}}
+      data-testid="try-sandbox-main"
+      data-product="shaft"
+    >
       <section className={styles.hero}>
         <div className={styles.brandRow}>
           <span className={styles.brandPlate}>

@@ -879,6 +879,35 @@ test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof
     assert.ok(res.errors.some((e) => e.includes('Caliber scan') && e.includes('root-encoded.svg') && e.includes('#0060A8')), res.errors.join('\n'));
   });
 
+  // Item 7: Banned #E11D48 hex (raw and CSS-escaped) injected into src/css/** or static/img/** fails closed (#1515)
+  withFixture((tmp) => {
+    const cssDir = path.join(tmp, 'src', 'css');
+    const chaosDir = path.join(tmp, 'static', 'img', 'chaos');
+    fs.mkdirSync(cssDir, { recursive: true });
+    fs.mkdirSync(chaosDir, { recursive: true });
+    fs.writeFileSync(path.join(cssDir, 'regression.css'), '.bad { color: #E11D48; }\n', 'utf8');
+    fs.writeFileSync(path.join(cssDir, 'escaped.css'), '.sneaky { color: \\23 E11D48; }\n', 'utf8');
+    fs.writeFileSync(
+      path.join(chaosDir, 'regression.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#E11D48"/></svg>',
+      'utf8',
+    );
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(
+      res.errors.some((e) => e.includes('src/css/regression.css') && e.includes('#E11D48')),
+      res.errors.join('\n'),
+    );
+    assert.ok(
+      res.errors.some((e) => e.includes('src/css/escaped.css') && e.includes('#E11D48')),
+      res.errors.join('\n'),
+    );
+    assert.ok(
+      res.errors.some((e) => e.includes('regression.svg') && e.includes('#E11D48')),
+      res.errors.join('\n'),
+    );
+  });
+
   // Item 6: unreadable subdirectory error path in scanFontDir()
   if (process.platform !== 'win32' && (typeof process.getuid !== 'function' || process.getuid() !== 0)) {
     withFixture((tmp) => {

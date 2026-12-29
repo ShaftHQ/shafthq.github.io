@@ -636,6 +636,28 @@ input[aria-label='Search']:focus-visible {
    appearing on hover. */
 .theme-code-block {
   border: 1px solid var(--b-line);
+  max-width: 100%;
+}
+
+[data-theme='dark'] :is(.doc-card, .doc-orientation, .theme-code-block) {
+  border-color: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.doc-card, .doc-orientation, .theme-code-block) {
+    border-color: #64748b;
+  }
+}
+
+@media (max-width: 375px) {
+  :where(.theme-doc-markdown, .markdown) :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+
+  .theme-code-block pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
 
 .theme-code-block button[aria-label='Copy code to clipboard'] {

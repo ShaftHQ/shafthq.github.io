@@ -10,7 +10,7 @@
     "AutomatestHQ/chaos-control",
     "AutomatestHQ/chaos-terminal",
     "AutomatestHQ/chaos-cut",
-    "MohabMohie/chaos-hub",
+    "ChaosHub (self-hosted)",
     "AutomatestHQ/omg-brain"
   ],
   "brands": {
@@ -1060,7 +1060,7 @@
     },
     "chaoshub-web-mobile-companion-dark.svg": {
       "path": "static/img/chaos/chaoshub-web-mobile-companion-dark.svg",
-      "sha256": "411cf4f239796274c5bddba16e887ca3149045eb6156b4a814ed204016f75d38",
+      "sha256": "2a3ec25b20ff9beec92b93b4dacd0d982cd3921b5b3b5043c917fd8e8fa740da",
       "bytes": 3356
     },
     "chaoshub-web-mobile-companion-light.svg": {

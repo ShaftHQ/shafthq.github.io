@@ -73,11 +73,10 @@ function ContenderMetricChart({
         aria-labelledby="bench-chart-title bench-chart-desc"
       >
         <title id="bench-chart-title">
-          AutomatestBench {spec.label} ({isSynthetic ? 'Synthetic Fixture Preview' : 'Measured'})
+          {`AutomatestBench ${spec.label} (${isSynthetic ? 'Synthetic Fixture Preview' : 'Measured'})`}
         </title>
         <desc id="bench-chart-desc">
-          Horizontal bar comparison across SHAFT, Playwright MCP, Browser-Use, and raw VLM for {spec.label}. Data
-          origin is {benchmarkData.data_origin} with status {benchmarkData.status}.
+          {`Horizontal bar comparison across SHAFT, Playwright MCP, Browser-Use, and raw VLM for ${spec.label}. Data origin is ${benchmarkData.data_origin} with status ${benchmarkData.status}.`}
         </desc>
 
         <text x={8} y={22} fill="currentColor" fontSize={12} fontWeight={700}>
@@ -90,7 +89,7 @@ function ContenderMetricChart({
           const ratio = Math.min(1, Math.max(0, datum.value / spec.maxDomain));
           const barWidth = Math.round(ratio * maxBarWidth);
           const isActive = selectedContender === 'all' || selectedContender === contender.name;
-          const barFill = contender.name === 'SHAFT' ? '#005596' : '#526378';
+          const barClass = contender.name === 'SHAFT' ? styles.barShaft : styles.barOther;
           const ciLow = Math.max(0, (datum.value - datum.margin) / spec.maxDomain) * maxBarWidth;
           const ciHigh = Math.min(1, (datum.value + datum.margin) / spec.maxDomain) * maxBarWidth;
 
@@ -108,7 +107,7 @@ function ContenderMetricChart({
                 fill="currentColor"
                 fillOpacity={0.12}
               />
-              <rect x={leftOffset} y={y + 5} width={barWidth} height={22} rx={5} fill={barFill} />
+              <rect x={leftOffset} y={y + 5} width={barWidth} height={22} rx={5} className={barClass} />
               {datum.margin > 0 ? (
                 <g stroke="currentColor" strokeWidth={2}>
                   <line x1={leftOffset + ciLow} y1={y + 16} x2={leftOffset + ciHigh} y2={y + 16} />
@@ -151,7 +150,12 @@ export default function BenchmarkExplorer(): React.JSX.Element {
   );
 
   return (
-    <main className={styles.shell} data-testid="benchmarks-main" data-product="shaft">
+    <main
+      className={styles.shell}
+      style={{maxWidth: '1120px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '2rem 1rem 3.5rem'}}
+      data-testid="benchmarks-main"
+      data-product="shaft"
+    >
       <section className={styles.hero}>
         <div className={styles.eyebrowRow}>
           <span className={styles.brandPlate}>

@@ -231,8 +231,9 @@ test('DOC-W3 route-split pages, AutomatestBench fixture, llms registration, and 
     }
   }
 
-  // Verify TrySandbox quickstart commands stay aligned with live repos (DOC-1416-R1).
+  // Verify TrySandbox quickstart commands stay aligned with live repos (DOC-1416-R1) and never leak private repo slugs (#1516).
   const trySrc = fs.readFileSync(path.join(ROOT, 'src/components/TrySandbox/TrySandbox.tsx'), 'utf8');
+  assert.equal(/MohabMohie\/chaos-hub/i.test(trySrc), false, 'TrySandbox must never leak private MohabMohie/chaos-hub clone URLs');
   assert.equal(trySrc.includes('v1.0.0'), false, 'TrySandbox must use automatest-shop-demo v1.1.0 (D1-D6)');
   assert.equal(trySrc.includes('127.0.0.1:18080/health'), false, 'TrySandbox must use --healthcheck, not 403ing /health');
   assert.ok(trySrc.includes('v1.1.0/automatest-shop-demo.jar'));
