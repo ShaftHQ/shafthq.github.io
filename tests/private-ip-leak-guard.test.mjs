@@ -17,6 +17,9 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Implemented in chaoshub/api/foo.py.', 'chaoshub-internal-path'],
     ['Standalone chaos_hub/services/batch_a_governance.py leaked.', 'chaoshub-internal-path'],
     ['JSON-escaped MohabMohie\\/chaos-hub or URL-encoded MohabMohie%2Fchaos-hub leaked.', 'private-repo-slug'],
+    ['Percent-letter MohabMohie/%63haos-hub and double-encoded MohabMohie%252Fchaos-hub leaked.', 'private-repo-slug'],
+    ['JS-escaped MohabMohie\\u002fchaos-hub and hex chaoshub\\x2fapi\\x2ffoo.py leaked.', 'private-repo-slug'],
+    ['HTML-entity MohabMohie&#x2f;chaos-hub and MohabMohie&sol;chaos-hub leaked.', 'private-repo-slug'],
     ['URL-encoded chaoshub%2Fapi%2Froutes.py leaked.', 'chaoshub-internal-path'],
     ['Backed by src/chaos_hub/auth/session.py.', 'chaoshub-internal-path'],
     ['Module chaoshub/services/batch_a_governance.py enforces caps.', 'chaoshub-internal-path'],
@@ -43,8 +46,13 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Public-Key-Pins: pin-sha256="47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="', 'operational-spki-pin'],
     ["Public-Key-Pins: pin-sha256='47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='", 'operational-spki-pin'],
     ['{"spki": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"}', 'operational-spki-pin'],
+    ['{\n  "spki":\n    "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"\n}', 'operational-spki-pin'],
+    ['spki: 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU', 'operational-spki-pin'],
     ['cli --spki 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU', 'operational-spki-pin'],
     ['chaoshub://pair?v=1&host=https%3A%2F%2Fhub.corp.internal&token=secret123', 'pairing-uri-embedded-secret'],
+    ['chaoshub://pair?token=secret123', 'pairing-uri-embedded-secret'],
+    ['chaoshub://pair/?api_key=abc123', 'pairing-uri-embedded-secret'],
+    ['chaoshub://pair?v=1&amp;token=secret123', 'pairing-uri-embedded-secret'],
     ['chaoshub://pair/?v=1&access_token=secret123', 'pairing-uri-embedded-secret'],
     ['chaoshub://pair?v=1&api-key=secret123', 'pairing-uri-embedded-secret'],
     ['Protected by forbid_loop_breaker_alerts_mutation trigger.', 'private-sql-or-module-name'],
@@ -222,6 +230,15 @@ test('CLI fails closed on doc leak, SVG leak, missing --root arg, and empty root
       assert.match(aliasRes.stderr, /MohabMohie\/chaos-hub/);
       fs.rmSync(inRepoLink);
       fs.rmSync(hiddenLeak);
+
+      // 8. Broken top-level scan root symlink must fail closed even when another root has clean files
+      const rootWithBroken = path.join(tmp, 'broken-root');
+      fs.mkdirSync(path.join(rootWithBroken, 'docs-shaft'), { recursive: true });
+      fs.writeFileSync(path.join(rootWithBroken, 'docs-shaft', 'ok.md'), 'Clean doc\n', 'utf8');
+      fs.symlinkSync(path.join(rootWithBroken, 'does-not-exist-target'), path.join(rootWithBroken, 'docs-chaos'));
+      const brokenRootRes = spawnSync(process.execPath, [SCRIPT, '--root', rootWithBroken], { encoding: 'utf8' });
+      assert.notEqual(brokenRootRes.status, 0, 'CLI must fail closed on broken top-level scan root symlink');
+      assert.match(brokenRootRes.stderr, /broken-symlink/);
     } finally {
       fs.rmSync(outside, { recursive: true, force: true });
     }

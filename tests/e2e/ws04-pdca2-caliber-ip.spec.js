@@ -56,6 +56,9 @@ async function measureCls(page) {
         obs.observe({type: 'layout-shift', buffered: true});
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
+            for (const entry of obs.takeRecords()) {
+              if (!entry.hadRecentInput) cls += entry.value;
+            }
             obs.disconnect();
             resolve(cls);
           }),
@@ -71,13 +74,22 @@ async function assertResponsiveAndImages(page, route, label) {
   expect(overflow, `${route} (${label}) document horizontal overflow`).toBeLessThanOrEqual(1);
 
   // Guard against overflow-x: clip masking overflowing children: verify real bounding boxes
-  // of visible elements outside intentional horizontal scroll containers (.table-scroll, pre).
+  // of visible elements outside intentional horizontal scroll containers (overflow-x: auto|scroll).
   const clippedOverflow = await page.evaluate(() => {
     const vw = window.innerWidth;
+    const isInsideHorizontalScroller = (el) => {
+      let cur = el.parentElement;
+      while (cur && cur !== document.documentElement && cur !== document.body) {
+        const ox = window.getComputedStyle(cur).overflowX;
+        if (ox === 'auto' || ox === 'scroll') return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    };
     const offenders = [];
-    const selector = 'header a, header button, main h1, main h2, main p, main section, main article, footer a';
+    const selector = 'header a, header button, main h1, main h2, main p, main button, main img, main section, main article, footer a';
     for (const el of document.querySelectorAll(selector)) {
-      if (el.closest('.table-scroll, pre, .prism-code, [role="region"][tabindex]')) continue;
+      if (isInsideHorizontalScroller(el)) continue;
       const style = window.getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
       const rect = el.getBoundingClientRect();

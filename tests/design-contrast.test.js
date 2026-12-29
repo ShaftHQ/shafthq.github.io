@@ -379,3 +379,16 @@ assert(
 );
 assert(contrastRatio('#64748B', '#1E293B') >= 3.0, '#64748B on #1E293B must pass SC 1.4.11 >= 3.0:1');
 assert(contrastRatio('#CBD5E1', '#1E293B') >= 3.0, '#CBD5E1 SHAFT bar on #1E293B must pass SC 1.4.11 >= 3.0:1');
+assert(
+  /:global\(\[data-theme='dark'\]\)\s*\.barOther\s*\{\s*fill:\s*#94a3b8/i.test(benchCss),
+  'BenchmarkExplorer dark-mode .barOther must use #94a3b8 (>= 3.0:1 SC 1.4.11 over composited 12% white track)',
+);
+// Composited track: #FFFFFF at 12% opacity over #1E293B = #394353 (rgb(57, 67, 83))
+assert(
+  contrastRatio('#94A3B8', '#394353') >= 3.0,
+  '#94A3B8 .barOther over composited dark track #394353 must pass SC 1.4.11 >= 3.0:1',
+);
+assert(
+  contrastRatio('#CBD5E1', '#394353') >= 3.0,
+  '#CBD5E1 .barShaft over composited dark track #394353 must pass SC 1.4.11 >= 3.0:1',
+);

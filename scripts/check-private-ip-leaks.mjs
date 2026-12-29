@@ -17,13 +17,24 @@ export const SCAN_ROOTS = [
   { dir: 'worker', extRe: /\.(?:js|mjs|cjs|ts|json)$/i },
   { dir: 'functions', extRe: /\.(?:js|mjs|cjs|ts|json)$/i },
   { dir: 'shared', extRe: /\.(?:js|mjs|cjs|ts|json)$/i },
-  { dir: 'static', extRe: /\.(?:svg|json|txt|md|xml|html|js|mjs|cjs|css|sh|ps1|webmanifest|ya?ml)$|^(?:_headers|_redirects|install)$/i },
+  {
+    dir: 'static',
+    extRe:
+      /\.(?:svg|json|txt|md|mdx|xml|html|js|mjs|cjs|css|sh|ps1|bat|cmd|sql|py|toml|env|csv|ini|conf|webmanifest|ya?ml)$|^(?:_headers|_redirects|install)$/i,
+  },
 ];
 
 export const BUILD_FILE_EXT_RE =
-  /\.(?:html|js|mjs|cjs|json|svg|txt|md|xml|css|sh|ps1|map|webmanifest|ya?ml)$|^(?:_headers|_redirects|install)$/i;
+  /\.(?:html|js|mjs|cjs|json|svg|txt|md|mdx|xml|css|sh|ps1|bat|cmd|sql|py|toml|env|csv|ini|conf|map|webmanifest|ya?ml)$|^(?:_headers|_redirects|install)$/i;
 
 export const DOCS_ROOTS = SCAN_ROOTS.map((entry) => entry.dir);
+
+const SPKI_PIN_SOURCE =
+  '\\bspki\\s*=\\s*[\'"]?(?!([A-Za-z0-9_-])\\1{42}(?:=?)(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}=?(?![A-Za-z0-9_-])' +
+  '|\\bpin-sha256\\s*=\\s*[\'"](?!([A-Za-z0-9+\\/])\\2{42}=)[A-Za-z0-9+\\/]{43}=[\'"]' +
+  '|[\'"]spki[\'"]\\s*:\\s*[\'"](?!([A-Za-z0-9_-])\\3{42}=?[\'"])[A-Za-z0-9_-]{43}=?[\'"]' +
+  '|(?:^|[\\s,{])spki\\s*:\\s*[\'"]?(?!([A-Za-z0-9_-])\\4{42}=?(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}=?(?![A-Za-z0-9_-])' +
+  '|--spki(?:\\s+|=)[\'"]?(?!([A-Za-z0-9_-])\\5{42}=?(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}=?(?![A-Za-z0-9_-])';
 
 const RULE_DEFS = Object.freeze([
   Object.freeze({
@@ -86,17 +97,14 @@ const RULE_DEFS = Object.freeze([
   }),
   Object.freeze({
     id: 'operational-spki-pin',
-    source:
-      '\\bspki=(?!([A-Za-z0-9_-])\\1{42}(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])' +
-      '|\\bpin-sha256=[\'"](?!([A-Za-z0-9+\\/])\\2{42}=)[A-Za-z0-9+\\/]{43}=[\'"]' +
-      '|"spki"\\s*:\\s*"(?!([A-Za-z0-9_-])\\3{42}")[A-Za-z0-9_-]{43}"' +
-      '|--spki(?:\\s+|=)[\'"]?(?!([A-Za-z0-9_-])\\4{42}(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])',
+    source: SPKI_PIN_SOURCE,
     flags: 'gi',
+    multiline: true,
   }),
   Object.freeze({
     id: 'pairing-uri-embedded-secret',
     source:
-      'chaoshub:\\/\\/pair\\/?\\?[^\\s"\'<>]{0,512}?(?:^|[?&])[A-Za-z0-9_-]*(?:token|bearer|secret|password|jwt|hmac|api[-_]?key|private[-_]?key)=',
+      'chaoshub:\\/\\/pair\\/?(?=\\?)[^\\s"\'<>]{0,512}?(?:[?&]|&amp;)[A-Za-z0-9_-]*(?:token|bearer|secret|password|jwt|hmac|api[-_]?key|private[-_]?key)=',
     flags: 'gi',
   }),
   Object.freeze({
@@ -111,52 +119,120 @@ export const LEAK_RULES = Object.freeze(
   RULE_DEFS.map((r) => Object.freeze({ id: r.id, re: new RegExp(r.source, r.flags) })),
 );
 
-function normalizeEncodedLine(line) {
-  let decoded = line.replace(/\\\//g, '/');
-  if (/%[0-9a-fA-F]{2}/.test(decoded)) {
-    decoded = decoded.replace(/%(?:2[0-9a-fA-F]|3[0-9a-fA-F]|5[b-fB-F])/g, (hex) => {
-      try {
-        return decodeURIComponent(hex);
-      } catch {
-        return hex;
-      }
-    });
+const HTML_NAMED_ENTITIES = Object.freeze({
+  sol: '/',
+  colon: ':',
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  equals: '=',
+  quest: '?',
+});
+
+function decodePrintableAsciiOnce(text) {
+  let out = text.replace(/\\\//g, '/');
+  if (/\\[ux]/i.test(out)) {
+    out = out.replace(/\\(?:u00|x)([2-6][0-9a-fA-F]|7[0-9a-eA-E])/g, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
   }
-  return decoded;
+  if (out.includes('&')) {
+    out = out.replace(
+      /&(?:#x0*([2-6][0-9a-fA-F]|7[0-9a-eA-E]);|#0*(3[2-9]|[4-9]\d|1[01]\d|12[0-6]);|(sol|colon|amp|quot|apos|equals|quest);)/gi,
+      (_, hex, dec, named) => {
+        if (named) return HTML_NAMED_ENTITIES[named.toLowerCase()] || _;
+        return String.fromCharCode(hex ? parseInt(hex, 16) : parseInt(dec, 10));
+      },
+    );
+  }
+  if (out.includes('%')) {
+    out = out.replace(/%([2-6][0-9a-fA-F]|7[0-9a-eA-E])/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  }
+  return out;
+}
+
+function normalizeEncodedLine(line) {
+  let prev = line;
+  for (let pass = 0; pass < 2; pass += 1) {
+    const next = decodePrintableAsciiOnce(prev);
+    if (next === prev) break;
+    prev = next;
+  }
+  return prev;
 }
 
 export function scanContent(text, relPath = '<input>') {
   const findings = [];
-  const rules = RULE_DEFS.map((r) => ({ id: r.id, re: new RegExp(r.source, r.flags) }));
-  const lines = String(text || '').split(/\r?\n/);
+  const rules = RULE_DEFS.map((r) => ({ id: r.id, re: new RegExp(r.source, r.flags), multiline: Boolean(r.multiline) }));
+  const rawText = String(text || '');
+  const lines = rawText.split(/\r?\n/);
+  const seenKeys = new Set();
+
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     const normLine = normalizeEncodedLine(rawLine);
     const variants = normLine === rawLine ? [rawLine] : [rawLine, normLine];
-    const seenOnLine = new Set();
     for (const variant of variants) {
       for (const rule of rules) {
         rule.re.lastIndex = 0;
         let match;
         while ((match = rule.re.exec(variant)) !== null) {
-          const key = `${rule.id}\0${match[0]}`;
-          if (seenOnLine.has(key)) continue;
-          seenOnLine.add(key);
+          const trimmed = match[0].trim();
+          const key = `${i + 1}\0${rule.id}\0${trimmed}`;
+          if (seenKeys.has(key)) continue;
+          seenKeys.add(key);
           findings.push({
             file: relPath,
             line: i + 1,
             rule: rule.id,
-            match: match[0],
+            match: trimmed,
           });
         }
       }
     }
   }
+
+  // Catch multiline SPKI declarations (e.g. JSON `"spki":\n  "<43>"` or CLI `--spki\n  <43>`).
+  if (lines.length > 1) {
+    const normFull = lines.map(normalizeEncodedLine).join('\n');
+    for (const rule of rules.filter((r) => r.multiline)) {
+      rule.re.lastIndex = 0;
+      let match;
+      while ((match = rule.re.exec(normFull)) !== null) {
+        if (!match[0].includes('\n')) continue;
+        const lineNum = normFull.slice(0, match.index).split('\n').length;
+        const trimmed = match[0].replace(/\s+/g, ' ').trim();
+        const key = `${lineNum}\0${rule.id}\0${trimmed}`;
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        findings.push({
+          file: relPath,
+          line: lineNum,
+          rule: rule.id,
+          match: trimmed,
+        });
+      }
+    }
+  }
+
   return findings;
 }
 
 function walkMatchingFiles(dir, extRe, baseRealDir, visited = new Set(), symlinkErrors = []) {
-  if (!fs.existsSync(dir)) return [];
+  let lstat;
+  try {
+    lstat = fs.lstatSync(dir);
+  } catch (err) {
+    if (err?.code === 'ENOENT') return [];
+    symlinkErrors.push({
+      file: path.relative(baseRealDir, dir).split(path.sep).join('/') || '.',
+      line: 1,
+      rule: 'symlink-integrity',
+      match: err.message,
+    });
+    return [];
+  }
+
   let realDir;
   try {
     realDir = fs.realpathSync(dir);
@@ -164,8 +240,8 @@ function walkMatchingFiles(dir, extRe, baseRealDir, visited = new Set(), symlink
     symlinkErrors.push({
       file: path.relative(baseRealDir, dir).split(path.sep).join('/') || '.',
       line: 1,
-      rule: 'symlink-integrity',
-      match: `unresolvable directory (${err.message})`,
+      rule: lstat.isSymbolicLink() ? 'broken-symlink' : 'symlink-integrity',
+      match: err.message,
     });
     return [];
   }
@@ -178,6 +254,7 @@ function walkMatchingFiles(dir, extRe, baseRealDir, visited = new Set(), symlink
     });
     return [];
   }
+  if (!fs.statSync(realDir).isDirectory()) return [];
   if (visited.has(realDir)) return [];
   visited.add(realDir);
   const out = [];

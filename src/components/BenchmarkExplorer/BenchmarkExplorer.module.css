@@ -96,7 +96,7 @@
 }
 
 :global([data-theme='dark']) .barOther {
-  fill: #64748b;
+  fill: #94a3b8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -105,7 +105,7 @@
   }
 
   :global(:root:not([data-theme='light'])) .barOther {
-    fill: #64748b;
+    fill: #94a3b8;
   }
 }
 
@@ -251,6 +251,16 @@
 
 :global([data-theme='dark']) .markDark {
   display: inline-block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .markLight {
+    display: none;
+  }
+
+  :global(:root:not([data-theme='light'])) .markDark {
+    display: inline-block;
+  }
 }
 
 .schemaDetails {
