@@ -181,6 +181,10 @@ function copyFixture(tmp) {
   for (const name of ['favicon.svg', 'apple-touch-icon.png', 'shaft-social-card.png', 'social-card.png']) {
     fs.copyFileSync(path.join(REPO_ROOT, 'static', 'img', name), path.join(tmp, 'static', 'img', name));
   }
+  fs.mkdirSync(path.join(tmp, 'static', 'img', 'chaos'), { recursive: true });
+  for (const name of ['chaoshub-web-mobile-companion-dark.svg', 'chaoshub-web-mobile-companion-light.svg']) {
+    fs.copyFileSync(path.join(REPO_ROOT, 'static', 'img', 'chaos', name), path.join(tmp, 'static', 'img', 'chaos', name));
+  }
 }
 
 function withFixture(fn) {
