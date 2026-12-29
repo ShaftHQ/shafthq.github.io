@@ -1,0 +1,185 @@
+/* SPDX-License-Identifier: MIT */
+/* Caliber Design System v2.1 Read-Mode Docs Kit (<= 64 KiB, @layer caliber-base) */
+@layer caliber-base {
+  :root,
+  [data-theme='light'] {
+    --cal-v21-l0: #FFFFFF;
+    --cal-v21-l1: #F8FAFC;
+    --cal-v21-l2: #FFFFFF;
+    --cal-v21-ink: #181D27;
+    --cal-v21-muted: #526378;
+    --cal-v21-border: #526378;
+    --cal-v21-divider: #CBD5E1;
+    --cal-v21-focus: #526378;
+    --cal-v21-cta: #C4162A;
+    --cal-v21-cta-ink: #FFFFFF;
+    --cal-v21-emerald: #3C8527;
+    --cal-v21-emerald-luminous: #4ADE32;
+    --cal-v21-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05);
+    --cal-v21-shadow-2: 0 4px 10px rgba(15, 23, 42, 0.08), 0 14px 32px rgba(15, 23, 42, 0.08);
+    --cal-v21-radius-inner: 8px;
+    --cal-v21-radius-pad: 8px;
+    --cal-v21-radius-outer: calc(var(--cal-v21-radius-inner) + var(--cal-v21-radius-pad));
+    --cal-v21-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --cal-v21-dur-feedback: 100ms;
+    --cal-v21-dur-icon: 180ms;
+    --cal-v21-dur-scrim: 200ms;
+    --cal-v21-dur-settle: 320ms;
+  }
+
+  [data-theme='dark'] {
+    --cal-v21-l0: #0F172A;
+    --cal-v21-l1: #162033;
+    --cal-v21-l2: #1E293B;
+    --cal-v21-ink: #F8FAFC;
+    --cal-v21-muted: #CBD5E1;
+    --cal-v21-border: #64748B;
+    --cal-v21-focus: #64748B;
+    --cal-v21-cta: #E11D48;
+    --cal-v21-cta-ink: #FFFFFF;
+    --cal-v21-shadow-1: 0 1px 2px rgba(2, 6, 23, 0.45), 0 6px 18px rgba(2, 6, 23, 0.35);
+    --cal-v21-shadow-2: 0 6px 16px rgba(2, 6, 23, 0.52), 0 18px 40px rgba(2, 6, 23, 0.45);
+  }
+
+  .cal-v21-prose {
+    max-inline-size: 65ch;
+    text-align: start;
+    font-weight: 400;
+  }
+
+  .cal-v21-prose :is(h1, h2, h3) {
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-block: 48px 10px;
+  }
+
+  .cal-v21-num,
+  .cal-v21-metric-value {
+    font-variant-numeric: tabular-nums slashed-zero;
+    text-align: end;
+  }
+
+  .cal-v21-sheet {
+    min-block-size: 100svh;
+    padding-block-end: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .cal-v21-destructive {
+    margin-inline-end: auto;
+  }
+
+  .cal-v21-kit {
+    background: var(--cal-v21-l1);
+    color: var(--cal-v21-ink);
+    border: 1px solid var(--cal-v21-border);
+    border-radius: var(--cal-v21-radius-outer);
+    box-shadow: var(--cal-v21-shadow-1);
+    padding: var(--cal-v21-radius-pad);
+  }
+
+  .cal-v21-kit :is(button, a, summary, input, select, textarea, [tabindex]):focus-visible,
+  [data-caliber-kit]:focus-visible {
+    outline: 2px solid var(--cal-v21-focus);
+    outline-offset: 2px;
+  }
+
+  [data-caliber-kit] {
+    border-radius: var(--cal-v21-radius-inner);
+    transition: transform var(--cal-v21-dur-feedback) var(--cal-v21-ease-out),
+      opacity var(--cal-v21-dur-feedback) var(--cal-v21-ease-out);
+  }
+
+  [data-caliber-kit='CaliberActionButton'] {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+    padding-inline: 1rem;
+    font-weight: 600;
+  }
+
+  [data-caliber-kit='CaliberActionButton'][data-cta='primary'] {
+    background: var(--cal-v21-cta);
+    color: var(--cal-v21-cta-ink);
+  }
+
+  [data-caliber-kit][data-state='active'] {
+    transform: scale(0.98);
+  }
+
+  [data-caliber-kit][data-state='disabled'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  [data-caliber-kit][data-state='loading'] {
+    opacity: 0.72;
+  }
+
+  [data-caliber-kit][data-state='empty'],
+  [data-caliber-kit][data-state='error'] {
+    background: var(--cal-v21-l2);
+    border: 1px solid var(--cal-v21-border);
+  }
+
+  [data-caliber-kit][data-state='focus_visible'] {
+    outline: 2px solid var(--cal-v21-focus);
+    outline-offset: 2px;
+  }
+
+  /* [11] ConfirmPulse & [13] OpticalIconSwap */
+  .cal-v21-confirm-pulse {
+    transition: transform var(--cal-v21-dur-icon) var(--cal-v21-ease-out),
+      opacity var(--cal-v21-dur-icon) var(--cal-v21-ease-out);
+  }
+
+  .cal-v21-icon-swap {
+    transition: opacity var(--cal-v21-dur-icon) var(--cal-v21-ease-out),
+      transform var(--cal-v21-dur-icon) var(--cal-v21-ease-out),
+      filter var(--cal-v21-dur-icon) var(--cal-v21-ease-out);
+    transform: scale(0.92);
+    filter: blur(2px);
+    opacity: 0;
+  }
+
+  .cal-v21-icon-swap[data-active='true'] {
+    transform: scale(1);
+    filter: blur(0);
+    opacity: 1;
+  }
+
+  /* [15] MaskedDirectionalReveal & [16] StagedFocusScrim */
+  .cal-v21-reveal {
+    transition: clip-path var(--cal-v21-dur-settle) var(--cal-v21-ease-out),
+      opacity var(--cal-v21-dur-settle) var(--cal-v21-ease-out);
+  }
+
+  .cal-v21-scrim {
+    transition: opacity var(--cal-v21-dur-scrim) var(--cal-v21-ease-out);
+  }
+
+  /* [17] FrequencyZeroGate: 0ms for high-frequency keyboard paths
+     (site sidebar/search transitions are owned by unlayered custom.css). */
+  .cal-v21-freq-zero {
+    transition-duration: 0ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-caliber-kit]:not([data-state='disabled']):hover {
+      box-shadow: var(--cal-v21-shadow-2);
+    }
+  }
+
+  /* Decorative cal-v21-* motion collapses to 0ms; Docusaurus collapsibles keep
+     0.01ms !important in unlayered custom.css so transitionend still fires. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-caliber-kit],
+    .cal-v21-confirm-pulse,
+    .cal-v21-icon-swap,
+    .cal-v21-reveal,
+    .cal-v21-scrim {
+      animation-duration: 0ms;
+      transition-duration: 0ms;
+      transform: none;
+      filter: none;
+    }
+  }
+}

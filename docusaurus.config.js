@@ -275,7 +275,7 @@ async function createConfigAsync() {
             rehypePlugins: [rehypeTableRegion],
           },
           theme: {
-            customCss: ['./src/css/tokens.css', './src/css/custom.css'],
+            customCss: ['./src/css/tokens.css', './src/css/custom.css', './src/css/caliber-v21-docs-kit.css'],
           },
           sitemap: {
             changefreq: 'weekly',

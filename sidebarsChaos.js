@@ -35,6 +35,7 @@ module.exports = {
         'guides/ios-and-macos-fleet-and-zeromac-ci',
         'guides/chaoshub-agui-streaming',
         'guides/chaoshub-web-and-mobile-companion',
+        'guides/caliber-v2-1-motion-and-components',
         'guides/live-desktop-runbooks',
         'guides/chaos-control-fleet-mesh-and-shared-remote-ui',
         'guides/offline-zero-vram-voice-ptt',
