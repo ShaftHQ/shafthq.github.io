@@ -32,6 +32,9 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Replays agui_run_events and agui_pending_interrupts.', 'private-sql-or-module-name'],
     ['Scoped via app.org_id session setting.', 'private-sql-or-module-name'],
     ['Configured with CHAOSHUB_DB_POOL_MAX=12.', 'private-sql-or-module-name'],
+    ['Backed by temporal_hybrid_memories and resource_fifo_leases.', 'private-sql-or-module-name'],
+    ['Checks sub_recipes_depth via _scan_recipe_manifest and _MAX_RECIPE_WALK_DEPTH.', 'private-sql-or-module-name'],
+    ['Runs scripts/ci/check_zero_pickle.py with binder_chunk_bytes.', 'private-sql-or-module-name'],
   ];
 
   for (const [sample, expectedRule] of positiveFixtures) {
@@ -68,10 +71,24 @@ test('CLI fails closed on doc leak, SVG leak, missing --root arg, and empty root
     assert.notEqual(emptyRes.status, 0, 'CLI must fail closed when 0 files are scanned');
     assert.match(emptyRes.stderr, /0 scannable files/);
 
-    // 2. Missing --root value fails closed
+    // 2. Missing --root value, unknown flag, nonexistent dir, and trailing extra args fail closed
     const missingArgRes = spawnSync(process.execPath, [SCRIPT, '--root'], { encoding: 'utf8' });
     assert.notEqual(missingArgRes.status, 0, 'CLI must fail closed when --root lacks a value');
     assert.match(missingArgRes.stderr, /--root requires/);
+
+    const unknownFlagRes = spawnSync(process.execPath, [SCRIPT, '--bogus'], { encoding: 'utf8' });
+    assert.notEqual(unknownFlagRes.status, 0, 'CLI must fail closed on unknown flags');
+    assert.match(unknownFlagRes.stderr, /unknown flag/);
+
+    const missingDirRes = spawnSync(process.execPath, [SCRIPT, '--root', path.join(tmp, 'does-not-exist')], { encoding: 'utf8' });
+    assert.notEqual(missingDirRes.status, 0, 'CLI must fail closed on nonexistent root directory');
+    assert.match(missingDirRes.stderr, /does not exist/);
+
+    const extraFlagArgsRes = spawnSync(process.execPath, [SCRIPT, '--root', tmp, '--extra'], { encoding: 'utf8' });
+    assert.notEqual(extraFlagArgsRes.status, 0, 'CLI must fail closed on extra args after --root <dir>');
+
+    const extraPosArgsRes = spawnSync(process.execPath, [SCRIPT, tmp, 'extra'], { encoding: 'utf8' });
+    assert.notEqual(extraPosArgsRes.status, 0, 'CLI must fail closed on extra positional arguments');
 
     // 3. Synthetic doc leak fails closed
     const docsDir = path.join(tmp, 'docs-chaos', 'guides');

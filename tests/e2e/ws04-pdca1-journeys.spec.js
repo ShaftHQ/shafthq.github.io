@@ -81,10 +81,10 @@ for (const theme of ['light', 'dark']) {
       expect(box, 'walkthrough stage must have non-zero bounding box').not.toBeNull();
       expect(box.width).toBeGreaterThan(250);
       expect(box.height).toBeGreaterThan(140);
-      // Enforce strict Zero-CLS 16:9 aspect ratio on both 1440px and 375px viewports.
+      // Enforce strict Zero-CLS 16:9 aspect ratio (1.778 +/- 0.05) on both 1440px and 375px viewports.
       const ratio = box.width / box.height;
-      expect(ratio, `${label} stage ratio`).toBeGreaterThan(1.6);
-      expect(ratio, `${label} stage ratio`).toBeLessThan(1.95);
+      expect(ratio, `${label} stage ratio ${ratio.toFixed(3)}`).toBeGreaterThan(1.728);
+      expect(ratio, `${label} stage ratio ${ratio.toFixed(3)}`).toBeLessThan(1.828);
 
       // Live unredacted YouTube embed must remain gated prior to owner sign-off.
       await expect(page.locator('iframe[src*="youtube"]')).toHaveCount(0);

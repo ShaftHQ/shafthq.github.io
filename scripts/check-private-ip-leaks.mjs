@@ -26,7 +26,7 @@ export const LEAK_RULES = [
   },
   {
     id: 'chaoshub-py-file',
-    re: /(?:chaoshub|src\/chaos_hub)\/[A-Za-z0-9_./-]*\.py\b/gi,
+    re: /(?:chaoshub|src\/chaos_hub)\/(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.py\b/gi,
   },
   {
     id: 'chaoshub-dotted-module',
@@ -34,7 +34,7 @@ export const LEAK_RULES = [
   },
   {
     id: 'private-migration-file',
-    re: /(?:migrations|alembic)\/\d{2,4}_[a-z0-9_]+\.sql\b|\b0\d{2,3}_[a-z][a-z0-9_]+\.sql\b|\b0(?:0[1-9]|[1-3]\d)_[a-z][a-z0-9_]+\b/gi,
+    re: /(?:migrations|alembic)\/\d{2,4}_[a-z0-9_]+\.sql\b|\b0\d{2,3}_[a-z][a-z0-9_]+\.sql\b|\b0(?:0[1-9]|[1-9]\d)_[a-z][a-z0-9_]+\b/gi,
   },
   {
     id: 'private-migration-number',
@@ -54,7 +54,7 @@ export const LEAK_RULES = [
   },
   {
     id: 'private-sql-or-module-name',
-    re: /\b(?:cswsh_gate_events|media_render_receipts|media_model_registry|factory_budget_envelopes|loop_breaker_alerts|forbid_loop_breaker_alerts_mutation|session_shares|cedar_policy_decisions|durable_workflow_status|durable_operation_outputs|durable_queues?|team_act_cache|edit_format_yield_metrics|mobile_bridge_compat[a-z0-9_]*|episodic_inferences|episodic_feedback_events|dicl_examples|eval_cache_entries|heal_ci_bench_verdicts|attention_inbox_events|signed_recipes|agent_snapshots|costorm_mindmaps|agui_run_events|agui_state_snapshots|agui_runs|session_receipts|agui_pending_interrupts|mobile_approval_devices|audit_security_events|CHAOSHUB_DB_POOL_MAX|BoundedTelemetryWriter|assert_no_internal_path_override|seg_swarm_and_sarif_governance\.py|batch_a_governance\.py|batch_b_w6\.py|codegraph_telemetry_and_porc_guard\.py|icm_telemetry\.py|voice_studio_governance\.py|app\.org_id)\b/gi,
+    re: /\b(?:cswsh_gate_events|media_render_receipts|media_model_registry|factory_budget_envelopes|loop_breaker_alerts|forbid_loop_breaker_alerts_mutation|session_shares|cedar_policy_decisions|durable_workflow_status|durable_operation_outputs|durable_queues?|team_act_cache|edit_format_yield_metrics|mobile_bridge_compat[a-z0-9_]*|episodic_inferences|episodic_feedback_events|dicl_examples|eval_cache_entries|heal_ci_bench_verdicts|attention_inbox_events|signed_recipes|agent_snapshots|costorm_mindmaps|temporal_hybrid_memories|resource_fifo_leases|sub_recipes_depth|binder_chunk_bytes|agui_run_events|agui_state_snapshots|agui_runs|session_receipts|agui_pending_interrupts|mobile_approval_devices|audit_security_events|CHAOSHUB_DB_POOL_MAX|BoundedTelemetryWriter|assert_no_internal_path_override|_scan_recipe_manifest|_MAX_RECIPE_WALK_DEPTH|check_zero_pickle\.py|seg_swarm_and_sarif_governance\.py|batch_a_governance\.py|batch_b_w6\.py|codegraph_telemetry_and_porc_guard\.py|icm_telemetry\.py|voice_studio_governance\.py|app\.org_id)\b/gi,
   },
 ];
 
@@ -114,13 +114,16 @@ function main() {
   let rootDir = defaultRoot;
   if (args.length > 0) {
     if (args[0] === '--root') {
-      if (!args[1] || args[1].startsWith('-')) {
-        console.error('Private IP leak check FAILED: --root requires a directory path.');
+      if (args.length !== 2 || !args[1] || args[1].startsWith('-')) {
+        console.error('Private IP leak check FAILED: --root requires exactly one directory path.');
         process.exit(1);
       }
       rootDir = path.resolve(args[1]);
     } else if (args[0].startsWith('-')) {
       console.error(`Private IP leak check FAILED: unknown flag ${args[0]}.`);
+      process.exit(1);
+    } else if (args.length !== 1) {
+      console.error(`Private IP leak check FAILED: unexpected extra arguments: ${args.slice(1).join(' ')}`);
       process.exit(1);
     } else {
       rootDir = path.resolve(args[0]);

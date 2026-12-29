@@ -24,7 +24,7 @@
 
   <rect x="342" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
   <text x="360" y="122" class="lbl">2. PG16 Event &amp; FIFO Leases</text>
-  <text x="360" y="144" class="meta">resource_fifo_leases (/locks/fifo)</text>
+  <text x="360" y="144" class="meta">FIFO resource leases (/locks/fifo)</text>
   <text x="360" y="164" class="meta">Stuck-loop verdicts (WORM ledger)</text>
   <text x="360" y="186" class="badge">Lossless StuckThresholds (#6242)</text>
 

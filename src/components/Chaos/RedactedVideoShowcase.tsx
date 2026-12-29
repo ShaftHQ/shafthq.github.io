@@ -99,8 +99,8 @@ export default function RedactedVideoShowcase({
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'flex-start',
-              padding: '1rem',
-              gap: '0.5rem',
+              padding: 'clamp(0.625rem, 2.5vw, 1rem)',
+              gap: '0.375rem',
               boxSizing: 'border-box',
             }}
           >

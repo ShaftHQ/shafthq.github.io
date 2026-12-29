@@ -30,7 +30,7 @@
 
   <rect x="648" y="96" width="276" height="114" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.6"/>
   <text x="666" y="122" class="lbl">3. PG16 Memory &amp; Co-STORM</text>
-  <text x="666" y="144" class="meta">temporal_hybrid_memories</text>
+  <text x="666" y="144" class="meta">Temporal hybrid memory store</text>
   <text x="666" y="164" class="meta">JSON snapshots + Co-STORM trees</text>
   <text x="666" y="186" class="pass">Strict JSON + write receipts (#7066)</text>
 
@@ -41,7 +41,7 @@
   <text x="138" y="324" class="meta">TenantScopeAndCitationValidator</text>
   <text x="138" y="346" class="badge">Blocks CVE-2026-116575 scope hijack</text>
 
-  <rect x="500" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#C4162A" stroke-width="1.6"/>
+  <rect x="500" y="256" width="340" height="106" rx="10" fill="#1E293B" stroke="#64748B" stroke-width="1.6"/>
   <text x="518" y="282" class="lbl">5. Stack-3 CVE &amp; SPDX Firewall</text>
   <text x="518" y="304" class="meta">SC12-DISKCACHE / SC12-POSTHOG-HOST</text>
   <text x="518" y="324" class="meta">DSPy #10854: 4x restrict_pickle bypass</text>

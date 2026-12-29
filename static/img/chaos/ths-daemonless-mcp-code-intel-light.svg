@@ -45,7 +45,7 @@
   <text x="522" y="280" class="lbl">5. Component-SPDX &amp; HUD Alerts</text>
   <text x="522" y="302" class="meta">SC12-MIT-GPL, SC12-PICKLE, SC12-UVX-GIT</text>
   <text x="522" y="322" class="meta">HUD: MCP-UNPINNED, MCP-COPYLEFT, LSP-HEAP</text>
-  <text x="522" y="344" class="pass">check_zero_pickle.py + SHA-256 pins</text>
+  <text x="522" y="344" class="pass">Zero-pickle AST audit + SHA-256 pins</text>
 
   <!-- Connectors -->
   <line x1="312" y1="153" x2="336" y2="153" stroke="#526378" stroke-width="2"/>

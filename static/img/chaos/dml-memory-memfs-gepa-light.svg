@@ -30,7 +30,7 @@
 
   <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#14804A" stroke-width="1.6"/>
   <text x="666" y="122" class="lbl">3. PG16 Memory &amp; Co-STORM</text>
-  <text x="666" y="144" class="meta">temporal_hybrid_memories</text>
+  <text x="666" y="144" class="meta">Temporal hybrid memory store</text>
   <text x="666" y="164" class="meta">JSON snapshots + Co-STORM trees</text>
   <text x="666" y="186" class="pass">Strict JSON + write receipts (#7066)</text>
 
