@@ -105,7 +105,7 @@ test('MDX documents 5-tier table, 9 effects, firewalls, accurate oracle scope, a
   for (const tier of EXPECTED_TIERS) {
     assert.ok(mdx.includes(`\`${tier}\``), `Missing tier ${tier}`);
   }
-  for (const term of ['meshic.app', 'chafa', '.flf', '.tlf', 'ShaftAsciiAndMeshicPatternOracle', 'shaft-monochrome-v1', 'color_type == 6']) {
+  for (const term of ['meshic.app', 'chafa', '.flf', '.tlf', 'ShaftAsciiAndMeshicPatternOracle', 'monochrome SHAFT oracle palette', 'color_type == 6']) {
     assert.ok(mdx.includes(term), `Missing required term: ${term}`);
   }
   for (const [fg, bg, expected] of [

@@ -55,7 +55,7 @@ This guide documents the clean-room procedural pattern compiler (**9 effects**: 
 ## Clean-Room Firewalls & Verification Oracle
 
 - Proprietary pattern web apps (`meshic.app`), `LGPL-3.0-or-later` `chafa`, and unverified third-party FIGlet `.flf`/`.tlf` fonts remain **hard-firewalled** (`0` copied lines or bundled fonts).
-- `ShaftAsciiAndMeshicPatternOracle` in SHAFT Engine enforces a separate **width-driven TTY fallback ladder** (Tier 1 wide `>= 88` cols, Tier 2 `>= 54` cols, Tier 3 `< 54` cols, Tier 4 `!stdoutTty && hasDevTty`, Tier 5 `screenReader || noColor || !stdoutTty` plain semantic header), which orders tiers opposite to the `/install` capability table above. It checks `shaft-monochrome-v1` palette purity (rejecting `#C4162A`), XML/XXE/entity/script safety, SVG node counts, RGBA PNG `color_type == 6`, SHA-256 golden digests, and `18x20` moat touches with zero external Maven dependencies.
+- `ShaftAsciiAndMeshicPatternOracle` in SHAFT Engine enforces a separate **width-driven TTY fallback ladder** (Tier 1 wide `>= 88` cols, Tier 2 `>= 54` cols, Tier 3 `< 54` cols, Tier 4 `!stdoutTty && hasDevTty`, Tier 5 `screenReader || noColor || !stdoutTty` plain semantic header), which orders tiers opposite to the `/install` capability table above. It checks the monochrome SHAFT oracle palette (rejecting `#C4162A`), XML/XXE/entity/script safety, SVG node counts, RGBA PNG `color_type == 6`, SHA-256 golden digests, and `18x20` moat touches with zero external Maven dependencies.
 - Separately from the SHAFT oracle, mobile terminal views clamp ASCII banners to `54` columns with zero SIGWINCH churn, and daemon artwork upload endpoints enforce `XXE`, `SSRF`, and `16 MP` bomb guards.
 
 ```json
