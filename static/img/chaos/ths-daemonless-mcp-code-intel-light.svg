@@ -26,7 +26,7 @@
   <text x="358" y="122" class="lbl">2. Fail-Risky Hints &amp; PORC</text>
   <text x="358" y="144" class="meta">cache_tools_list_hints (server)</text>
   <text x="358" y="164" class="meta">POST /api/v1/policy/mcp/porc</text>
-  <text x="358" y="186" class="pass">WORM porc_policy_decisions (016)</text>
+  <text x="358" y="186" class="pass">WORM policy decision ledger</text>
 
   <rect x="648" y="96" width="276" height="114" rx="10" fill="#FFFFFF" stroke="#C4162A" stroke-width="1.6"/>
   <text x="664" y="122" class="lbl">3. Host-Gateway &amp; LSP Cap</text>

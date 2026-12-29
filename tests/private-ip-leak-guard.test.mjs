@@ -35,6 +35,7 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Backed by temporal_hybrid_memories and resource_fifo_leases.', 'private-sql-or-module-name'],
     ['Checks sub_recipes_depth via _scan_recipe_manifest and _MAX_RECIPE_WALK_DEPTH.', 'private-sql-or-module-name'],
     ['Runs scripts/ci/check_zero_pickle.py with binder_chunk_bytes.', 'private-sql-or-module-name'],
+    ['WORM porc_policy_decisions guarded by trg_porc_policy_decisions_worm and sop_tag_artifacts.', 'private-sql-or-module-name'],
   ];
 
   for (const [sample, expectedRule] of positiveFixtures) {
