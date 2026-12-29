@@ -1483,7 +1483,7 @@
     "type": "number",
     "defaultValue": "5",
     "possibleValues": "Integer megabytes",
-    "description": "Maximum inline MP4 size in MiB when allure.singleFile is enabled (0 always externalizes)."
+    "description": "Maximum inline MP4 size in MiB when allure.singleFile is enabled (0 always externalizes; < 0 disables externalization)."
   },
   {
     "section": "Reporting",
@@ -1492,7 +1492,7 @@
     "type": "number",
     "defaultValue": "4",
     "possibleValues": "Integer megabytes",
-    "description": "Maximum inline animated GIF size in MiB when allure.singleFile is enabled (0 always externalizes)."
+    "description": "Maximum inline animated GIF size in MiB when allure.singleFile is enabled (0 always externalizes; < 0 disables externalization)."
   },
   {
     "section": "Reporting",
@@ -1519,7 +1519,7 @@
     "type": "text",
     "defaultValue": "540:960",
     "possibleValues": "width:height or widthxheight",
-    "description": "Target mobile recording scale (width:height on iOS XCUITest and widthxheight on Android)."
+    "description": "Target mobile recording scale (width:height on iOS XCUITest and widthxheight on Android; invalid values fall back to 540:960 / 540x960)."
   },
   {
     "section": "Reporting",
@@ -1528,7 +1528,7 @@
     "type": "number",
     "defaultValue": "1000000",
     "possibleValues": "Integer bps",
-    "description": "Target Android Appium H.264 recording bitrate in bits per second."
+    "description": "Target Android Appium H.264 recording bitrate in bits per second (clamped to a minimum of 250000 bps)."
   },
   {
     "section": "Reporting",
@@ -1537,7 +1537,7 @@
     "type": "number",
     "defaultValue": "512",
     "possibleValues": "Integer kibibytes",
-    "description": "Maximum inline UTF-8 size in KiB for page snapshots when allure.singleFile is enabled."
+    "description": "Maximum inline UTF-8 size in KiB for page snapshots when allure.singleFile is enabled (<= 0 disables truncation)."
   },
   {
     "section": "Allure",
@@ -2068,7 +2068,7 @@
     "type": "text",
     "defaultValue": "AUTO",
     "possibleValues": "AUTO, JPEG, PNG, WEBP",
-    "description": "Report screenshot codec."
+    "description": "Report screenshot codec (JPG aliases JPEG; blank/unknown defaults to AUTO; WEBP falls back to AUTO without an ImageIO WebP writer SPI)."
   },
   {
     "section": "Visuals",
@@ -2077,7 +2077,7 @@
     "type": "number",
     "defaultValue": "0.82",
     "possibleValues": "0.10 to 1.00",
-    "description": "Perceptual quality for lossy report screenshot encoders."
+    "description": "Perceptual quality for lossy report screenshot encoders (clamped to 0.10–1.00; non-finite values reset to 0.82)."
   },
   {
     "section": "Visuals",
@@ -2086,7 +2086,7 @@
     "type": "number",
     "defaultValue": "1920",
     "possibleValues": "Integer pixels",
-    "description": "Max viewport edge in pixels when downscaling report screenshots (0 keeps native size)."
+    "description": "Max viewport edge in pixels when downscaling report screenshots (<= 0 keeps native size up to 16383 px; aspect ratios > 2.5 clamp minor edge to min(maxDim, 1440) and major edge to 16383 px)."
   },
   {
     "section": "Visuals",
