@@ -195,6 +195,16 @@ assert.match(
   /scripts\/check-private-ip-leaks\.mjs/,
   'test:security must execute the private IP leak guard before building the site (#1509).',
 );
+assert.match(
+  prBuild,
+  /node scripts\/check-private-ip-leaks\.mjs --build-dir build/,
+  'pr-build.yml must run the post-build private IP boundary firewall on build/ (#1516).',
+);
+assert.match(
+  fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'deploy.yml'), 'utf8'),
+  /node scripts\/check-private-ip-leaks\.mjs --build-dir build/,
+  'deploy.yml must run the post-build private IP boundary firewall before publishing to gh-pages (#1516).',
+);
 
 const tinypoolFloor = '2.1.2';
 for (const pin of [packageJson.resolutions.tinypool, packageJson.overrides.tinypool]) {

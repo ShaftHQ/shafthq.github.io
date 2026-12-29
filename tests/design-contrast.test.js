@@ -316,3 +316,66 @@ assert(
     brandFailures.map((r) => `[${r.scope}] ${r.pair} (${r.fgHex}/${r.bgHex} = ${r.ratio.toFixed(2)}:1)`).join(', '),
 );
 console.log(`\n${brandRows.length} of ${brandRows.length} --b-* contrast pairs meet WCAG AA.`);
+
+// --- Caliber v2.1 docs kit SC 1.4.11 & AA audit (src/css/caliber-v21-docs-kit.css, #1515) ---
+const caliberKitCss = readFileSync(
+  fileURLToPath(new URL('../src/css/caliber-v21-docs-kit.css', import.meta.url)),
+  'utf8',
+);
+
+function parseCaliberTokens(block) {
+  const palette = new Map();
+  for (const match of block.matchAll(/--cal-v21-([a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
+    if (blockedPaletteNames.has(match[1])) continue;
+    palette.set(match[1], match[2]);
+  }
+  return palette;
+}
+
+const calLight = parseCaliberTokens(extractBlock(caliberKitCss, /:root,\s*\[data-theme='light'\]\s*\{/));
+const calDark = parseCaliberTokens(extractBlock(caliberKitCss, /\[data-theme='dark'\]\s*\{/));
+
+assert(calDark.get('l0')?.toUpperCase() === '#0F172A', 'Caliber v2.1 dark canvas must be #0F172A');
+assert(calDark.get('border')?.toUpperCase() === '#64748B', 'Caliber v2.1 dark border must be #64748B');
+assert(calDark.get('cta')?.toUpperCase() === '#C4162A', 'Caliber v2.1 dark CTA fill must be #C4162A');
+assert(calDark.get('cta-ink')?.toUpperCase() === '#FFFFFF', 'Caliber v2.1 dark CTA ink must be #FFFFFF');
+
+const calChecks = [
+  ['dark:cal-v21 border/l0 (SC 1.4.11)', calDark.get('border'), calDark.get('l0'), 3.0],
+  ['dark:cal-v21 border/l1 (SC 1.4.11)', calDark.get('border'), calDark.get('l1'), 3.0],
+  ['dark:cal-v21 border/l2 (SC 1.4.11)', calDark.get('border'), calDark.get('l2'), 3.0],
+  ['dark:cal-v21 cta-ink/cta (AA)', calDark.get('cta-ink'), calDark.get('cta'), 4.5],
+  ['dark:cal-v21 ink/l0 (AA)', calDark.get('ink'), calDark.get('l0'), 4.5],
+  ['dark:cal-v21 ink/l1 (AA)', calDark.get('ink'), calDark.get('l1'), 4.5],
+  ['dark:cal-v21 ink/l2 (AA)', calDark.get('ink'), calDark.get('l2'), 4.5],
+  ['dark:cal-v21 muted/l0 (AA)', calDark.get('muted'), calDark.get('l0'), 4.5],
+  ['dark:cal-v21 muted/l1 (AA)', calDark.get('muted'), calDark.get('l1'), 4.5],
+  ['dark:cal-v21 muted/l2 (AA)', calDark.get('muted'), calDark.get('l2'), 4.5],
+  ['light:cal-v21 border/l0 (SC 1.4.11)', calLight.get('border'), calLight.get('l0'), 3.0],
+  ['light:cal-v21 border/l1 (SC 1.4.11)', calLight.get('border'), calLight.get('l1'), 3.0],
+  ['light:cal-v21 cta-ink/cta (AA)', calLight.get('cta-ink'), calLight.get('cta'), 4.5],
+  ['light:cal-v21 ink/l0 (AA)', calLight.get('ink'), calLight.get('l0'), 4.5],
+  ['light:cal-v21 muted/l0 (AA)', calLight.get('muted'), calLight.get('l0'), 4.5],
+];
+
+for (const [label, fgHex, bgHex, threshold] of calChecks) {
+  assert(fgHex && bgHex, `Missing Caliber v2.1 token for ${label}`);
+  const ratio = contrastRatio(fgHex, bgHex);
+  assert(
+    ratio >= threshold,
+    `Caliber v2.1 contrast failure [${label}]: ${fgHex} on ${bgHex} = ${ratio.toFixed(2)}:1 (needs >= ${threshold}:1)`,
+  );
+}
+console.log(`${calChecks.length} of ${calChecks.length} Caliber v2.1 docs-kit contrast pairs meet WCAG 2.2 AA / SC 1.4.11.`);
+
+// Verify BenchmarkExplorer dark-mode SC 1.4.11 overrides (#64748b >= 3.0:1 on #1E293B, #cbd5e1 SHAFT bars >= 3.0:1)
+const benchCss = readFileSync(
+  fileURLToPath(new URL('../src/components/BenchmarkExplorer/BenchmarkExplorer.module.css', import.meta.url)),
+  'utf8',
+);
+assert(
+  /:global\(\[data-theme='dark'\]\)[^{]*\.noticeBanner[^{]*\{[^}]*border-color:\s*#64748b/i.test(benchCss),
+  'BenchmarkExplorer dark-mode .noticeBanner must use #64748b border (>= 3.0:1 SC 1.4.11), keeping #C4162A fill-only',
+);
+assert(contrastRatio('#64748B', '#1E293B') >= 3.0, '#64748B on #1E293B must pass SC 1.4.11 >= 3.0:1');
+assert(contrastRatio('#CBD5E1', '#1E293B') >= 3.0, '#CBD5E1 SHAFT bar on #1E293B must pass SC 1.4.11 >= 3.0:1');

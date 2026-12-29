@@ -27,6 +27,21 @@
     --cal-v21-dur-settle: 320ms;
   }
 
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --cal-v21-l0: #0F172A;
+      --cal-v21-l1: #162033;
+      --cal-v21-l2: #1E293B;
+      --cal-v21-ink: #F8FAFC;
+      --cal-v21-muted: #CBD5E1;
+      --cal-v21-border: #64748B;
+      --cal-v21-divider: #475569;
+      --cal-v21-focus: #64748B;
+      --cal-v21-cta: #C4162A;
+      --cal-v21-cta-ink: #FFFFFF;
+    }
+  }
+
   [data-theme='dark'] {
     --cal-v21-l0: #0F172A;
     --cal-v21-l1: #162033;
@@ -76,6 +91,24 @@
     border-radius: var(--cal-v21-radius-outer);
     box-shadow: var(--cal-v21-shadow-1);
     padding: var(--cal-v21-radius-pad);
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+
+  /* [R01]..[R05] 375px/320px responsive zero-overflow containment */
+  .cal-v21-kit :is(pre, table) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .cal-v21-kit :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 375px) {
+    .cal-v21-kit {
+      padding: 0.75rem;
+    }
   }
 
   .cal-v21-kit :is(button, a, summary, input, select, textarea, [tabindex]):focus-visible,

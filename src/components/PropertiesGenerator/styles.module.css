@@ -151,7 +151,7 @@
   position: sticky;
   top: calc(var(--ifm-navbar-height) + 1rem);
   display: flex;
-  max-height: calc(100vh - var(--ifm-navbar-height) - 2rem);
+  max-height: calc(100svh - var(--ifm-navbar-height) - 2rem);
   flex-direction: column;
   gap: 0.15rem;
   overflow: auto;
@@ -359,7 +359,7 @@
   position: sticky;
   top: calc(var(--ifm-navbar-height) + 1rem);
   display: flex;
-  max-height: calc(100vh - var(--ifm-navbar-height) - 2rem);
+  max-height: calc(100svh - var(--ifm-navbar-height) - 2rem);
   flex-direction: column;
   overflow: auto;
   padding: 1rem;

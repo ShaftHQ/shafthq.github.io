@@ -235,6 +235,16 @@
   text-decoration: none;
 }
 
+:global([data-theme='dark']) :is(.hero, .panel, .choiceBtn:not(.choiceBtnActive), .commandBlock, .guardBox, .stepCard, .navLink) {
+  border-color: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) :is(.hero, .panel, .choiceBtn:not(.choiceBtnActive), .commandBlock, .guardBox, .stepCard, .navLink) {
+    border-color: #64748b;
+  }
+}
+
 @media (max-width: 820px) {
   .controlsGrid,
   .stepGrid {

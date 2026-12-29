@@ -68,6 +68,47 @@
   margin-bottom: 1.5rem;
 }
 
+:global([data-theme='dark']) :is(.noticeBanner, .panel, .filterBtn:not(.filterBtnActive), .navLink, .methodCard, .brandTile, .schemaDetails, .jsonBlock) {
+  border-color: #64748b;
+}
+
+:global([data-theme='dark']) .hero {
+  border-color: #64748b;
+  border-inline-start-color: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) :is(.noticeBanner, .hero, .panel, .filterBtn:not(.filterBtnActive), .navLink, .methodCard, .brandTile, .schemaDetails, .jsonBlock) {
+    border-color: #64748b;
+  }
+}
+
+.barShaft {
+  fill: #005596;
+}
+
+.barOther {
+  fill: #526378;
+}
+
+:global([data-theme='dark']) .barShaft {
+  fill: #cbd5e1;
+}
+
+:global([data-theme='dark']) .barOther {
+  fill: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .barShaft {
+    fill: #cbd5e1;
+  }
+
+  :global(:root:not([data-theme='light'])) .barOther {
+    fill: #64748b;
+  }
+}
+
 .noticeTitle {
   display: flex;
   flex-wrap: wrap;

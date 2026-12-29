@@ -88,4 +88,7 @@ test('RedactedVideoShowcase enforces privacy-enhanced youtube-nocookie.com, sand
   assert.match(tsx, /aspectRatio:\s*'16 \/ 9'/, 'Must enforce Zero-CLS 16:9 container');
   assert.equal(CALIBER_RETIRED_RE.test(tsx), false, 'Showcase component must contain 0% banned Caliber hexes');
   assert.doesNotMatch(tsx, /\bconsole\.(?:log|info|warn|error|debug)\(/, 'Showcase component must not log to console');
+  assert.match(tsx, /YOUTUBE_VIDEO_ID_RE\s*=\s*\/\^\[A-Za-z0-9_-\]\{11\}\$\//, 'Video ID validation must strictly enforce 11-char YouTube IDs');
+  assert.match(tsx, /return `\$\{NOCOOKIE_ORIGIN\}\/embed\/\$\{videoId\}\?rel=0&modestbranding=1`/, 'Embed URL builder must target youtube-nocookie.com with rel=0');
+  assert.match(tsx, /redactionStatus === 'approved'/, 'Iframe playback must remain gated until redactionStatus === approved');
 });

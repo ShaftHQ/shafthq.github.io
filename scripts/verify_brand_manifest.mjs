@@ -1517,7 +1517,8 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set(), checked
       }
     } else {
       const content = fs.readFileSync(file, 'utf8');
-      const hits = [...new Set((content.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+      const scanText = /\.css$/i.test(file) ? `${content}\n${decodeCssEscapes(content)}` : content;
+      const hits = [...new Set((scanText.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
       if (hits.length > 0) {
         errors.push(`Caliber v2.0 banned legacy hex(es) in ${realRel}: ${hits.join(', ')}`);
       }
