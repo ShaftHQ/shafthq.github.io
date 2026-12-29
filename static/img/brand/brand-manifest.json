@@ -1057,6 +1057,16 @@
       "path": "static/img/brand/omg-lockup-dark.svg",
       "sha256": "4976cca7dafcbf836da5d7fe86f0d31be382c75d3a0fc4d00247025b5c6936e3",
       "bytes": 1590
+    },
+    "chaoshub-web-mobile-companion-dark.svg": {
+      "path": "static/img/chaos/chaoshub-web-mobile-companion-dark.svg",
+      "sha256": "411cf4f239796274c5bddba16e887ca3149045eb6156b4a814ed204016f75d38",
+      "bytes": 3356
+    },
+    "chaoshub-web-mobile-companion-light.svg": {
+      "path": "static/img/chaos/chaoshub-web-mobile-companion-light.svg",
+      "sha256": "6e05272e270b799bfa9eaf2c6e5754c5808d425e53d2030d56292387326a308b",
+      "bytes": 3357
     }
   },
   "fonts_manifest": "fonts/caliber-duo/caliber-duo-font-manifest.json"

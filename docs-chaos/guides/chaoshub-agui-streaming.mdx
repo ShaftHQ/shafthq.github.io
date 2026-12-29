@@ -204,6 +204,7 @@ Four cross-repo controls harden AG-UI 1.0 sessions across **ChaosEngine**, **Cha
 
 ## Related
 
+- [Chaos Hub Web & Mobile Companion Overview](/chaos/guides/chaoshub-web-and-mobile-companion)
 - [Optional ChaosEngine add-on skill packs](/chaos/guides/addons)
 - [Configuration and environment variables](/chaos/reference/configuration-and-env)
 - [SHAFT Pulse ChaosHub integration](/shaft/integrations/chaoshub-pulse)
