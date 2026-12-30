@@ -2,11 +2,11 @@
   <title id="cmc-title">Chaos VR Real-Time Cinema Media Core Pipeline</title>
   <desc id="cmc-desc">Zero-copy Android Open-With media player flow through 50ms 2D/3D classification, async NPU Depth-Anything-V2-Small 2D-to-OU-3D push-pull disocclusion fill, seam-clamped SGSR/FSR super-resolution, and True/Simulated 7.1 HRTF cinema surround.</desc>
   <rect x="0" y="0" width="840" height="320" rx="16" fill="#0F172A" stroke="#64748B" stroke-width="2"/>
-  <text x="28" y="38" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">Chaos VR Wave CMC: Real-Time Cinema Media Player, 2D-to-OU-3D VSR &amp; Spatial Surround</text>
+  <text x="28" y="38" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700">Chaos VR Wave CMC: Real-Time Cinema Media Player, 2D-to-OU-3D VSR &amp; Spatial Surround</text>
   <text x="28" y="58" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="12">60Hz Mobile VR (CardoO 40mm) / 90Hz Paired PCVR (&lt;= 4,740 MiB VRAM) | W8 &lt;= 1.5 deg Disparity | -1.0 dBTP / &lt;= 82 dBA</text>
 
   <rect x="24" y="82" width="182" height="196" rx="12" fill="#162033" stroke="#4ADE32" stroke-width="2"/>
-  <text x="38" y="108" fill="#4ADE32" font-family="system-ui, sans-serif" font-size="13" font-weight="700">1. Android Open-With &amp; SAF</text>
+  <text x="38" y="108" fill="#4ADE32" font-family="system-ui, sans-serif" font-size="12" font-weight="700">1. Android Open-With &amp; SAF</text>
   <text x="38" y="132" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11">3-Block ACTION_VIEW Filter</text>
   <text x="38" y="152" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">video/* + x-matroska +</text>
   <text x="38" y="168" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">octet-stream 7-dot .mkv</text>

@@ -487,7 +487,7 @@ body.dark {
 }
 
 @media (min-width: 577px) {
-  .navbar__search[data-caliber-kit='CaliberSearchCommandBar'] {
+  [data-caliber-kit='CaliberSearchCommandBar'] .navbar__search {
     margin-left: 16px;
   }
 }
@@ -524,6 +524,18 @@ input[aria-label='Search']::placeholder {
   --search-local-highlight-color: #00335c;
   --search-local-hit-active-color: #ffffff;
   --search-local-input-active-border-color: #526378;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --search-local-modal-background: #0f172a;
+    --search-local-hit-background: #162033;
+    --search-local-hit-color: #f8fafc;
+    --search-local-muted-color: #cbd5e1;
+    --search-local-highlight-color: #f8fafc;
+    --search-local-hit-active-color: #0f172a;
+    --search-local-input-active-border-color: #64748b;
+  }
 }
 
 [data-theme='dark'] {

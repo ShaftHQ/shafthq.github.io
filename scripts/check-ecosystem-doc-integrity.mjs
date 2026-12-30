@@ -70,9 +70,9 @@ function walkDocs(dir, out = []) {
   return out.sort();
 }
 
-export function findConcatenatedBrandNamesInProse(rawText) {
-  const findings = [];
+export function stripFrontmatterAndFences(rawText) {
   const lines = String(rawText || '').split(/\r?\n/);
+  const kept = [];
   let inFrontmatter = false;
   let inFence = false;
   let fenceChar = '';
@@ -83,10 +83,12 @@ export function findConcatenatedBrandNamesInProse(rawText) {
     const trimmed = line.trim();
     if (i === 0 && trimmed === '---') {
       inFrontmatter = true;
+      kept.push('');
       continue;
     }
     if (inFrontmatter) {
       if (trimmed === '---') inFrontmatter = false;
+      kept.push('');
       continue;
     }
     const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
@@ -97,12 +99,27 @@ export function findConcatenatedBrandNamesInProse(rawText) {
         inFence = true;
         fenceChar = ch;
         fenceLen = len;
-      } else if (ch === fenceChar && len >= fenceLen && trimmed === ch.repeat(len)) {
-        inFence = false;
+        kept.push('');
+        continue;
       }
-      continue;
+      if (ch === fenceChar && len >= fenceLen && trimmed === ch.repeat(trimmed.length)) {
+        inFence = false;
+        kept.push('');
+        continue;
+      }
     }
-    if (inFence) continue;
+    kept.push(inFence ? '' : line);
+  }
+  return kept;
+}
+
+export function findConcatenatedBrandNamesInProse(rawText) {
+  const findings = [];
+  const lines = stripFrontmatterAndFences(rawText);
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (!line) continue;
     const ltrim = line.trimStart();
     if (ltrim.startsWith('import ') || ltrim.startsWith('export ')) continue;
 
@@ -160,29 +177,29 @@ export function validateEcosystemDocIntegrity(rootDir) {
   }
 
   // 2. Doc asset resolution, Zero-CLS <img> width/height, and spaced Chaos display names
-  const docRoots = ['docs-chaos', 'docs-shaft', 'blog'];
+  const docRoots = ['docs-chaos', 'docs-shaft', 'blog', 'docs/maintainers'];
   for (const dirRel of docRoots) {
     for (const filePath of walkDocs(path.join(rootDir, dirRel))) {
       checkedDocs += 1;
       const rel = path.relative(rootDir, filePath).split(path.sep).join('/');
       const raw = fs.readFileSync(filePath, 'utf8');
 
-      // Strip fenced code blocks before checking <img> tags and /img/ references
-      const noFences = raw.replace(/(?:^|\n)[ \t]*(?:```|~~~)[^\n]*\n[\s\S]*?(?:\n[ \t]*(?:```|~~~)[ \t]*(?=\n|$)|$)/g, '\n');
-      const noInlineCode = noFences.replace(/`[^`\n]+`/g, '');
+      // Reuse stateful fence stripper before checking <img> tags and /img/ references
+      const noFences = stripFrontmatterAndFences(raw).join('\n');
+      const noInlineCode = noFences.replace(/``[^`\n]+``|`[^`\n]+`/g, '');
 
-      for (const imgMatch of noInlineCode.matchAll(/<img\b[^>]*>/gs)) {
+      for (const imgMatch of noInlineCode.matchAll(/<img\b(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*>/gs)) {
         const tag = imgMatch[0];
-        if (!/\bwidth\s*=/.test(tag) || !/\bheight\s*=/.test(tag)) {
-          // Ignore prose mentions like bare "<img>" without src=
-          if (/\bsrc\s*=/.test(tag)) {
-            errors.push(`${rel}: <img> tag missing explicit width/height for Zero-CLS: ${tag.slice(0, 100)}`);
-          }
+        if (!/\bsrc\s*=/.test(tag)) continue;
+        const hasPosWidth = /\bwidth\s*=\s*(?:["'][1-9]\d*(?:px)?["']|\{\s*[1-9]\d*\s*\})/.test(tag);
+        const hasPosHeight = /\bheight\s*=\s*(?:["'][1-9]\d*(?:px)?["']|\{\s*[1-9]\d*\s*\})/.test(tag);
+        if (!hasPosWidth || !hasPosHeight) {
+          errors.push(`${rel}: <img> tag missing explicit positive width/height for Zero-CLS: ${tag.slice(0, 100)}`);
         }
       }
 
       const staticRoot = path.resolve(rootDir, 'static');
-      for (const srcMatch of noInlineCode.matchAll(/(?:src|href)=["'](\/img\/[^"'?#]+)["']|!\[[^\]]*\]\((\/img\/[^)?#\s]+)\)/g)) {
+      for (const srcMatch of noInlineCode.matchAll(/(?:src|href)=\s*\{?\s*["'](\/img\/[^"'?#]+)["']\s*\}?|!\[[^\]]*\]\((\/img\/[^)?#\s]+)\)/g)) {
         const imgUrl = srcMatch[1] || srcMatch[2];
         if (!imgUrl) continue;
         checkedImages += 1;

@@ -138,44 +138,80 @@ for (const theme of ['light', 'dark']) {
         .evaluate((el) => window.getComputedStyle(el).transitionDuration);
       expect(transitionDuration).toBe('0s');
 
-      // Real keyboard Ctrl+K cold open latency <= 400ms (synchronous Doherty focus feedback)
-      const t0 = Date.now();
+      // Focus a visible navbar link before Ctrl+K so Escape focus restoration is genuinely verified
+      const priorControl = page.locator('.navbar__brand').first();
+      await priorControl.focus();
+      await expect(priorControl).toBeFocused();
+
+      // Measure true in-page Ctrl+K -> search input focus latency (<= 400ms Doherty budget)
+      // without Playwright IPC polling jitter.
+      await page.evaluate(() => {
+        window.__caliberSearchTiming = { t0: 0, latencyMs: -1 };
+        const onKey = (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            window.__caliberSearchTiming.t0 = performance.now();
+            document.removeEventListener('keydown', onKey, true);
+          }
+        };
+        const onFocus = (e) => {
+          if (e.target instanceof HTMLInputElement && e.target.classList.contains('navbar__search-input')) {
+            if (window.__caliberSearchTiming.t0 > 0) {
+              window.__caliberSearchTiming.latencyMs = performance.now() - window.__caliberSearchTiming.t0;
+              document.removeEventListener('focusin', onFocus, true);
+            }
+          }
+        };
+        document.addEventListener('keydown', onKey, true);
+        document.addEventListener('focusin', onFocus, true);
+      });
       await page.keyboard.press('Control+k');
       const searchInput = page.locator('.navbar__search-input').first();
       await expect(searchInput).toBeFocused({ timeout: 2000 });
-      const openLatencyMs = Date.now() - t0;
-      expect(openLatencyMs, `Ctrl+K focus open latency (${label})`).toBeLessThanOrEqual(400);
+      const openLatencyMs = await page.evaluate(() => window.__caliberSearchTiming.latencyMs);
+      expect(openLatencyMs, `in-page Ctrl+K focus open latency (${label})`).toBeGreaterThanOrEqual(0);
+      expect(openLatencyMs, `in-page Ctrl+K focus open latency (${label})`).toBeLessThanOrEqual(400);
 
       // Type query and wait for search index results dropdown
       await searchInput.fill('Mechanical Done-Gate');
       const selectedOption = page.locator('[role="listbox"] [role="option"][aria-selected="true"]').first();
       await expect(selectedOption).toBeVisible({ timeout: 10_000 });
 
+      // Assert open search dropdown fits cleanly inside viewport (especially at 375px mobile)
+      const listboxRight = await page.locator('[role="listbox"]').first().evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return { right: Math.round(rect.right), vw: window.innerWidth };
+      });
+      expect(listboxRight.right, `open listbox right edge (${label})`).toBeLessThanOrEqual(listboxRight.vw + 2);
+
       // Verify WCAG AA contrast (>= 4.5:1) on active suggestion row, nested <mark>, and .hitPath
       const activeColors = await selectedOption.evaluate((el) => {
         const style = window.getComputedStyle(el);
         const mark = el.querySelector('mark');
         const hitPath = el.querySelector('[class*="hitPath"]');
+        const markBg = mark ? window.getComputedStyle(mark).backgroundColor : 'rgba(0, 0, 0, 0)';
+        const useMarkBg = markBg && markBg !== 'rgba(0, 0, 0, 0)' && markBg !== 'transparent';
         return {
           bg: style.backgroundColor,
           fg: style.color,
           markFg: mark ? window.getComputedStyle(mark).color : style.color,
+          markBg: useMarkBg ? markBg : style.backgroundColor,
           pathFg: hitPath ? window.getComputedStyle(hitPath).color : style.color,
         };
       });
-      for (const [part, fg] of [
-        ['row', activeColors.fg],
-        ['mark', activeColors.markFg],
-        ['hitPath', activeColors.pathFg],
+      for (const [part, fg, bg] of [
+        ['row', activeColors.fg, activeColors.bg],
+        ['mark', activeColors.markFg, activeColors.markBg],
+        ['hitPath', activeColors.pathFg, activeColors.bg],
       ]) {
-        const ratio = contrastRatio(fg, activeColors.bg);
+        const ratio = contrastRatio(fg, bg);
         expect(ratio, `active suggestion ${part} contrast ${ratio.toFixed(2)}:1 (${label})`).toBeGreaterThanOrEqual(4.5);
       }
 
-      // Escape dismisses search focus and collapses listbox cleanly
+      // Escape dismisses search focus, collapses listbox, and restores focus to priorControl
       await page.keyboard.press('Escape');
       await expect(searchInput).not.toBeFocused();
       await expect(selectedOption).toBeHidden({ timeout: 3000 });
+      await expect(priorControl).toBeFocused({ timeout: 2000 });
 
       // Reopen via Ctrl+K, confirm results dropdown opens, press Enter to navigate, and verify CLS <= 0.05
       await page.keyboard.press('Control+k');
@@ -293,7 +329,13 @@ for (const theme of ['light', 'dark']) {
           for (const a of document.querySelectorAll('main a[href^="#"], nav a[href^="#"]')) {
             const href = a.getAttribute('href');
             if (!href || href === '#') continue;
-            const id = decodeURIComponent(href.slice(1));
+            let id = '';
+            try {
+              id = decodeURIComponent(href.slice(1));
+            } catch {
+              bad.push(href);
+              continue;
+            }
             if (id && !document.getElementById(id)) {
               bad.push(href);
             }
@@ -307,6 +349,16 @@ for (const theme of ['light', 'dark']) {
 
         const mainText = await page.locator('main').innerText();
         expect(scanContent(mainText, route), `${route} (${label}) IP leak findings`).toEqual([]);
+      }
+
+      // Real sidebar click-through journey on desktop viewport
+      if (viewport.width >= 1024) {
+        await gotoWithTheme(page, '/chaos/', theme);
+        const sidebarLink = page.locator('.theme-doc-sidebar-menu a[href="/chaos/walkthroughs/first-5-minutes"]').first();
+        await expect(sidebarLink).toBeVisible();
+        await sidebarLink.click();
+        await expect(page).toHaveURL(/\/chaos\/walkthroughs\/first-5-minutes/);
+        await expect(page.locator('main h1').first()).toBeVisible();
       }
 
       expect(errors, `runtime/console errors (${label})`).toEqual([]);

@@ -101,6 +101,7 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
   const [shouldLoad, setShouldLoad] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [handoffComplete, setHandoffComplete] = useState(false);
+  const [pendingValue, setPendingValue] = useState('');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const placeholderInputRef = useRef<HTMLInputElement | null>(null);
   const wantsFocusRef = useRef(false);
@@ -164,35 +165,53 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
       }
     };
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.isComposing) return;
       const active = document.activeElement;
       if (!isInsideSearch(active)) return;
       // Cancel any in-flight lazy FocusHandoff so Escape during load never steals focus back.
       wantsFocusRef.current = false;
       pendingValueRef.current = '';
-      if (active instanceof HTMLElement) {
-        active.blur();
-      }
+      setPendingValue('');
       const prev = returnFocusRef.current;
       returnFocusRef.current = null;
-      if (prev && prev.isConnected && prev !== active) {
-        prev.focus();
-      }
+      // Capture phase runs before autocomplete.js closes its listbox and blurs the input;
+      // restore focus on the next animation frame so autocomplete blur and mobile :focus-within
+      // visibility transitions settle cleanly before focusing prev.
+      window.requestAnimationFrame(() => {
+        const cur = document.activeElement;
+        if (isInsideSearch(cur) && cur instanceof HTMLElement) {
+          cur.blur();
+        }
+        if (prev && prev.isConnected && prev !== cur) {
+          prev.focus();
+        }
+      });
     };
     const onFocusOut = (event: FocusEvent) => {
+      if (wantsFocusRef.current) return;
       const from = event.target instanceof Node ? event.target : null;
       const to = event.relatedTarget instanceof Node ? event.relatedTarget : null;
-      if (isInsideSearch(from) && !isInsideSearch(to)) {
+      // Ignore transient null relatedTarget blurs (e.g. autocomplete.js reparenting <input>);
+      // clear returnFocusRef when focus moves to an explicit element outside search.
+      if (isInsideSearch(from) && to !== null && !isInsideSearch(to)) {
+        returnFocusRef.current = null;
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target instanceof Node ? event.target : null;
+      if (!isInsideSearch(target)) {
         returnFocusRef.current = null;
       }
     };
     document.addEventListener('keydown', onCaptureShortcut, true);
-    document.addEventListener('keydown', onEscape);
+    document.addEventListener('keydown', onEscape, true);
     document.addEventListener('focusout', onFocusOut);
+    document.addEventListener('pointerdown', onPointerDown, true);
     return () => {
       document.removeEventListener('keydown', onCaptureShortcut, true);
-      document.removeEventListener('keydown', onEscape);
+      document.removeEventListener('keydown', onEscape, true);
       document.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('pointerdown', onPointerDown, true);
     };
   }, [props.hidden]);
 
@@ -245,12 +264,12 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
   const placeholder = (
     <div
       className="navbar__search cal-v21-freq-zero"
-      data-caliber-kit="CaliberSearchCommandBar"
       hidden={props.hidden}
       dir="ltr"
     >
       <input
         ref={placeholderInputRef}
+        value={pendingValue}
         placeholder={label}
         aria-label={label}
         className="navbar__search-input cal-v21-freq-zero"
@@ -265,7 +284,9 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
           setShouldLoad(true);
         }}
         onChange={(event) => {
-          pendingValueRef.current = event.currentTarget.value;
+          const val = event.currentTarget.value;
+          pendingValueRef.current = val;
+          setPendingValue(val);
           wantsFocusRef.current = true;
           setShouldLoad(true);
         }}
@@ -284,10 +305,6 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
     </div>
   );
 
-  if (props.hidden || !shouldLoad) {
-    return placeholder;
-  }
-
   return (
     <div
       ref={containerRef}
@@ -295,19 +312,23 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
       data-caliber-kit="CaliberSearchCommandBar"
       style={{ display: 'contents' }}
     >
-      <SearchBarErrorBoundary fallback={errorFallback}>
-        <Suspense fallback={placeholder}>
-          <LazyOriginalSearchBar {...props} />
-          <FocusHandoff
-            containerRef={containerRef}
-            placeholderInputRef={placeholderInputRef}
-            wantsFocusRef={wantsFocusRef}
-            pendingValueRef={pendingValueRef}
-            onMounted={handleMounted}
-            onHandoffComplete={handleHandoffComplete}
-          />
-        </Suspense>
-      </SearchBarErrorBoundary>
+      {props.hidden || !shouldLoad ? (
+        placeholder
+      ) : (
+        <SearchBarErrorBoundary fallback={errorFallback}>
+          <Suspense fallback={placeholder}>
+            <LazyOriginalSearchBar {...props} />
+            <FocusHandoff
+              containerRef={containerRef}
+              placeholderInputRef={placeholderInputRef}
+              wantsFocusRef={wantsFocusRef}
+              pendingValueRef={pendingValueRef}
+              onMounted={handleMounted}
+              onHandoffComplete={handleHandoffComplete}
+            />
+          </Suspense>
+        </SearchBarErrorBoundary>
+      )}
     </div>
   );
 }

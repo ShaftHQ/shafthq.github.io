@@ -56,7 +56,7 @@ test('validateEcosystemDocIntegrity fails closed on broken sidebar, missing imag
 
     const res = validateEcosystemDocIntegrity(tmp);
     assert.ok(res.errors.some((e) => e.includes('missing-doc')), `Expected missing sidebar error, got: ${res.errors}`);
-    assert.ok(res.errors.some((e) => e.includes('missing explicit width/height')), `Expected Zero-CLS img error, got: ${res.errors}`);
+    assert.ok(res.errors.some((e) => e.includes('missing explicit positive width/height')), `Expected Zero-CLS img error, got: ${res.errors}`);
     assert.ok(res.errors.some((e) => e.includes('/img/missing.svg')), `Expected missing image error, got: ${res.errors}`);
     assert.ok(res.errors.some((e) => e.includes('ChaosHub')), `Expected concatenated brand error, got: ${res.errors}`);
     assert.ok(res.errors.some((e) => e.includes('chaosvr-symbol-primary.svg')), `Expected Green Lantern asset error, got: ${res.errors}`);

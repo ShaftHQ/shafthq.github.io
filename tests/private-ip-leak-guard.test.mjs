@@ -74,7 +74,12 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Encoded path gauge-holdouts%2Fsecret.json, octal gauge-holdouts\\057x, and backslash gauge-holdouts\\suite leaked.', 'chaosgauge-holdout-dir'],
     ['Holdout task chaosgauge-java-private-001, short chaosgauge-private-01, and 4-digit chaosgauge-agent_eval-private-0042 leaked.', 'chaosgauge-private-task-id'],
     ['Private grader receipt opaque_receipt.json, opaque-receipt.jsonl, HTML opaque&lowbar;receipt&period;json, and cross-line opaque_\nreceipt.json leaked.', 'chaosgauge-opaque-receipt'],
-    ['Prefixed standard Base64 server_spki=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU= leaked.', 'operational-spki-pin'],
+    ['Octal 1xx escapes opaque\\137receipt.json and ShaftHQ/ChaosGauge-\\160rivate leaked.', 'chaosgauge-opaque-receipt'],
+    ['Octal letter escape ShaftHQ/ChaosGauge-\\160rivate leaked.', 'chaosgauge-private-repo'],
+    ['Word-joiner opaque_\u2060receipt.json and semicolon-less HTML ShaftHQ&#x2fChaosGauge-private leaked.', 'chaosgauge-opaque-receipt'],
+    ['Underscore ChaosGauge_private, gauge_holdout, and 1-digit chaosgauge-private-1 leaked.', 'chaosgauge-private-task-id'],
+    ['Prefixed standard Base64 server_spki=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU= and spkiPin="sha256/47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=" leaked.', 'operational-spki-pin'],
+    ['Pairing URI fragment secret chaoshub://pair#token=abc123 leaked.', 'pairing-uri-embedded-secret'],
   ];
 
   for (const [sample, expectedRule] of positiveFixtures) {

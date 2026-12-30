@@ -353,7 +353,7 @@ assert(
   'agent-tooling.md must describe the source-backed missing-runtime probes, CPython 3.14.6 bootstrap, and passed Maven Tools verification.',
 );
 assert(
-  agentToolingGuide.includes('![ChaosEngine --with-maven-tools install with no preinstalled Python or Node: command -v python, python3, node, and npm miss, uv bootstraps cpython-3.14.6, and Install Maven Tools plus Verify installation pass.](/img/agentic/chaos-engine-installer-managed-runtimes.png)'),
+  agentToolingGuide.includes('![Chaos Engine --with-maven-tools install with no preinstalled Python or Node: command -v python, python3, node, and npm miss, uv bootstraps cpython-3.14.6, and Install Maven Tools plus Verify installation pass.](/img/agentic/chaos-engine-installer-managed-runtimes.png)'),
   'agent-tooling.md must use the accurate single installer evidence capture and alt text.',
 );
 assert(
