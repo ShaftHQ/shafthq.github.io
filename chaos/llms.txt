@@ -1,6 +1,6 @@
 # ChaosEngine Documentation
 
-> Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine).
+> Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine) plus Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR docs.
 
 ## Pages
 
@@ -109,6 +109,7 @@
 - [Core skills catalog (29 skills)](https://docs.automatest.org/md/chaos/reference/skills-catalog.md): Complete catalog of ChaosEngine built-in SDLC skills (29 core skills plus 7 optional add-on packs and 3 vendor companions).
 - [ChaosCut studio architecture and brand overlays](https://docs.automatest.org/md/chaos/studio/chaos-cut-overview.md): Brand-neutral architecture guide for AutomatestHQ/chaos-cut covering ffmpeg, Remotion, Motion Canvas, fframes, 4.8 GB VRAM stage gates, 17-point qa_gate.sh, and CHAOSCUT_BRAND_OVERLAY_PATH.
 - [ChaosEngine Interactive Troubleshooting Decision Tree](https://docs.automatest.org/md/chaos/troubleshooting.md): Diagnostic decision tree and recovery commands for ChaosEngine install, doctor, stale Graphify indexes, Python 3.14 repair, budget alerts, and hook worker issues.
+- [Chaos VR — Dual-Eye CardoO VR Max Player & Survival VR Engine](https://docs.automatest.org/md/chaos/vr.md): MIT-licensed, kid-safe Android and iOS VR cinema and clean-room voxel survival engine built with Caliber Design System v2.1 and Voxel Emerald accents.
 - [Unified 60-second ecosystem onboarding](https://docs.automatest.org/md/chaos/walkthroughs/ecosystem-60s-onboarding.md): Single-path 60-second onboarding journey connecting ChaosEngine, SHAFT Engine, ChaosControl, ChaosTerminal, and ChaosCut with shipped vs. planned boundaries.
 - [First 5 minutes with ChaosEngine](https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md): Visual walkthrough from running the ChaosEngine one-line installer to passing the 20/20 doctor check and opening your first coding agent session.
 - [IDE and CLI host tour](https://docs.automatest.org/md/chaos/walkthroughs/ide-and-host-tour.md): Tour how ChaosEngine activates 10 AI CLI and IDE hosts with thin pointer files and native lifecycle hooks.

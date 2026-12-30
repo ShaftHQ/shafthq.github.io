@@ -11,6 +11,26 @@ SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is 
 
 ![SHAFT Engine 3-line Java 25 test to Allure 3 report](/img/walkthroughs/shaft-3line-to-allure-animated.svg)
 
+## Watch the 26-second hero clip
+
+<video
+  controls
+  preload="metadata"
+  width={1280}
+  height={720}
+  aria-label="SHAFT Engine 26-second hero demo clip"
+  style={{width: '100%', height: 'auto', aspectRatio: '16 / 9', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-300)'}}
+>
+  <source src="/video/shaft-hero-1280x720.mp4" type="video/mp4" />
+  <track
+    kind="captions"
+    src="/video/shaft-hero.en.vtt"
+    srcLang="en"
+    label="English"
+    default
+  />
+</video>
+
 ## Current baseline
 
 - SHAFT Engine: `10.4.20261227`
