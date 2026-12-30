@@ -1,6 +1,6 @@
 # Automatest Documentation Portal
 
-> Dual-product Docusaurus v2 documentation portal (`docs.automatest.org`) covering SHAFT Engine, Chaos Engine, Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR under Caliber Design System v2.1.
+> Dual-product Docusaurus v3 documentation portal (`docs.automatest.org`) covering SHAFT Engine, Chaos Engine, Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR under Caliber Design System v2.1.
 
 ## Portal & Generated Indexes
 

@@ -3,7 +3,7 @@ id: index
 title: Chaos VR — Dual-Eye CardoO VR Max Player & Survival VR Engine
 sidebar_label: Chaos VR
 description: MIT-licensed, kid-safe Android and iOS VR cinema and clean-room voxel survival engine built with Caliber Design System v2.1 and Voxel Emerald accents.
-keywords: [Chaos VR, chaos-vr, CardoO VR Max, Android NDK, GLES 3.2, OpenXR, Voxel Emerald, Automatest]
+keywords: [Chaos VR, chaos-vr, CardoO VR Max, Android NDK, GLES 3.2, Cardboard, Voxel Emerald, Automatest]
 ---
 
 # Chaos VR overview
@@ -16,7 +16,7 @@ Chaos VR ([`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr)) i
 
 | Pillar | Architecture | Safety & License Contract |
 | :--- | :--- | :--- |
-| **Dual-Context Compositor** | GLES 3.2 + 120 Hz Asynchronous TimeWarp (ATW), CardoO VR Max 40 mm Brown-Conrady pre-warp, 50–70 mm IPD | `200 Hz` `GAME_ROTATION_VECTOR` + ADPF 4-tier thermal governor |
+| **Dual-Context Compositor** | GLES 3.2 + 120 Hz Asynchronous TimeWarp (ATW), CardoO VR Max 40 mm Brown-Conrady pre-warp, 50–70 mm IPD | `200 Hz` `TYPE_GAME_ROTATION_VECTOR` + ADPF 4-tier thermal governor |
 | **Live 2D-to-3D & Cinema** | `androidx.media3` zero-copy playback, `Depth-Anything-V2-Small` (`Apache-2.0`, `w8a16`), SGSR 4K pre-warp | `<= 1.5 deg` parallax, `<= 3.0 Hz` WCAG 2.3.1 flash clamp |
 | **Kid-Safety Guard** | 5.0 s visor touch-shield, non-skippable 20-20-20 Voxel Emerald rest timer, ITU-R BS.1770 HRTF audio cap | `82 dBA` cap, COPPA zero-egress, zero hardware capture perms |
 | **Remote Co-Pilot** | Chaos Control TLS 1.3 leaf-SPKI mTLS + `ChaosEnvelope v3` | Clean-room MIT/Apache-2.0/BSD-3/CC0/LGPL-2.1+ stack |
@@ -34,7 +34,6 @@ git clone https://github.com/AutomatestHQ/chaos-vr.git && cd chaos-vr && python3
 - [Chaos VR 15-Modality Glasses Engine & Clean-Room Minecraft Survival VR](/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr)
 - [Chaos VR Real-Time Cinema Media Core (Wave CMC)](/chaos/agents/chaos-vr-realtime-cinema-media-core)
 - [Chaos VR Predictive Back, Zero-PII Crash Forensics & 4-Layer VR Test Pyramid](/chaos/agents/chaos-vr-navigation-diagnostics-and-test-pyramid)
-- [Chaos documentation index](/chaos/llms.txt)
+- [Chaos documentation index](https://docs.automatest.org/chaos/llms.txt)
 - [Chaos VR repository on GitHub](https://github.com/AutomatestHQ/chaos-vr)
-- [Chaos VR `llms.txt` discovery index](https://github.com/AutomatestHQ/chaos-vr/blob/main/llms.txt)
-- [Chaos VR `AGENTS.md` operating contract](https://github.com/AutomatestHQ/chaos-vr/blob/main/AGENTS.md)
+- [Automatest Documentation Portal `llms.txt` index](https://docs.automatest.org/llms.txt)
