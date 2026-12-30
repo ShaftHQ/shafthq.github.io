@@ -284,26 +284,34 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
     const metrics = await page.evaluate(() => {
       const shellEl = document.querySelector('[data-caliber-kit="CaliberMotionPhysicsPreview"]');
       const stageEl = document.querySelector('[data-testid="dmp-async-stage"]');
-      const btnEl = document.querySelector('[data-testid="async-refresh-btn"]');
-      if (!shellEl || !stageEl || !btnEl) return null;
+      if (!shellEl || !stageEl) return null;
       const shellRect = shellEl.getBoundingClientRect();
       const stageRect = stageEl.getBoundingClientRect();
-      const btnRect = btnEl.getBoundingClientRect();
+      const controlIds = ['async-refresh-btn', 'async-outcome-success', 'async-outcome-error', 'async-retry-btn'];
+      const controls = controlIds
+        .map((id) => document.querySelector(`[data-testid="${id}"]`))
+        .filter((el): el is Element => el !== null)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {id: el.getAttribute('data-testid'), left: r.left, right: r.right};
+        });
       return {
         viewport: window.innerWidth,
         scrollWidth: document.documentElement.scrollWidth,
         shellRight: shellRect.right,
         stageLeft: stageRect.left,
         stageRight: stageRect.right,
-        btnLeft: btnRect.left,
-        btnRight: btnRect.right,
+        controls,
       };
     });
     expect(metrics).not.toBeNull();
     expect(metrics!.scrollWidth).toBeLessThanOrEqual(metrics!.viewport + 1);
     expect(metrics!.shellRight).toBeLessThanOrEqual(metrics!.viewport + 1);
-    expect(metrics!.btnLeft).toBeGreaterThanOrEqual(metrics!.stageLeft - 1);
-    expect(metrics!.btnRight).toBeLessThanOrEqual(metrics!.stageRight + 1);
+    expect(metrics!.controls.length).toBeGreaterThanOrEqual(3);
+    for (const ctrl of metrics!.controls) {
+      expect(ctrl.left, `${ctrl.id} left`).toBeGreaterThanOrEqual(metrics!.stageLeft - 1);
+      expect(ctrl.right, `${ctrl.id} right`).toBeLessThanOrEqual(metrics!.stageRight + 1);
+    }
   };
 
   // 1. Light theme + reducedMotion: 'reduce' (0ms motion parity)
@@ -315,6 +323,7 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
   await page.getByRole('button', {name: '4-Phase Refresh'}).click();
   const asyncStage = page.getByTestId('dmp-async-stage');
   const refreshBtn = page.getByTestId('async-refresh-btn');
+  const refreshIcon = page.getByTestId('async-refresh-icon');
   const telemetry = page.getByTestId('dmp-motion-telemetry');
   const staleness = page.getByTestId('async-staleness');
 
@@ -323,16 +332,15 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
   await expect(asyncStage).toHaveAttribute('data-reduced-motion', 'true');
   await expect(telemetry).toContainText('motion=0ms (reduced)');
 
-  // Verify 0ms CSS transition/animation duration under prefers-reduced-motion: reduce
-  const reducedDur = await refreshBtn.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return {
-      transitionMs: parseFloat(cs.transitionDuration) * 1000,
-      animationName: cs.animationName,
-    };
-  });
-  expect(reducedDur.transitionMs).toBe(0);
-  expect(reducedDur.animationName).toBe('none');
+  // Verify tabular-nums slashed-zero on staleness timestamp
+  const stalenessFvn = await staleness.evaluate((el) => getComputedStyle(el).fontVariantNumeric);
+  expect(stalenessFvn).toContain('tabular-nums');
+
+  // Verify 0ms CSS transition duration on async controls under prefers-reduced-motion: reduce
+  for (const tid of ['async-refresh-btn', 'async-outcome-success', 'async-outcome-error']) {
+    const durMs = await page.getByTestId(tid).evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) * 1000);
+    expect(durMs, `${tid} reduced-motion transitionDuration`).toBe(0);
+  }
 
   const idleBox = await refreshBtn.boundingBox();
   expect(idleBox).not.toBeNull();
@@ -345,21 +353,35 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
   });
   await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
   await expect(refreshBtn).toHaveAttribute('aria-busy', 'true');
+
+  // Non-tautological reduced-motion assertion: spinner animation on .asyncIcon while data-phase="loading" MUST be disabled
+  const reducedIcon = await refreshIcon.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      transitionMs: parseFloat(cs.transitionDuration) * 1000,
+      animationName: cs.animationName,
+    };
+  });
+  expect(reducedIcon.transitionMs).toBe(0);
+  expect(reducedIcon.animationName).toBe('none');
+
   const loadingBox = await refreshBtn.boundingBox();
   expect(loadingBox).not.toBeNull();
   expect(Math.abs(loadingBox!.width - idleBox!.width)).toBeLessThanOrEqual(1);
   await expect(telemetry).toContainText('executed=1');
   await expect(telemetry).toContainText('deduped=2');
 
-  // Settles into ✓ Updated (success), then lifecycle-safe auto-reset back to idle after 1.2s
+  // Settles into single "✓ Updated" (success), then lifecycle-safe auto-reset back to idle after 1.2s
   await expect(asyncStage).toHaveAttribute('data-phase', 'success', {timeout: 3000});
-  await expect(refreshBtn).toContainText('✓ Updated');
+  await expect(refreshBtn).toHaveText('✓ Updated');
   await expect(staleness).toHaveText('Updated 0s ago');
+  await expect(staleness).toHaveAttribute('data-stale', 'false');
   const successBox = await refreshBtn.boundingBox();
   expect(Math.abs(successBox!.width - idleBox!.width)).toBeLessThanOrEqual(1);
 
   await expect(asyncStage).toHaveAttribute('data-phase', 'idle', {timeout: 4000});
   await expect(refreshBtn).toContainText('Refresh');
+  await expect(telemetry).toContainText('executed=1');
   expect(await measureCls()).toBe(0);
 
   // Error + Retry lifecycle with redacted error code and Android Doze recovery hint
@@ -368,15 +390,22 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
   await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
   await expect(asyncStage).toHaveAttribute('data-phase', 'error', {timeout: 3000});
   await expect(telemetry).toContainText('haptic=REJECT');
+  await expect(staleness).toHaveAttribute('data-stale', 'true');
+  await expect(page.getByTestId('async-status-banner')).toHaveAttribute('role', 'alert');
+  await expect(page.getByTestId('async-status-banner')).toHaveAttribute('aria-live', 'assertive');
   await expect(page.getByTestId('async-error-text')).toContainText('[HTTP 503]');
   await expect(page.getByTestId('async-error-text')).toContainText('Doze');
   const retryBtn = page.getByTestId('async-retry-btn');
   await expect(retryBtn).toBeVisible();
+  expect(await retryBtn.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) * 1000)).toBe(0);
 
   await retryBtn.click();
   await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
   await expect(asyncStage).toHaveAttribute('data-phase', 'success', {timeout: 3000});
-  await expect(refreshBtn).toContainText('✓ Updated');
+  await expect(refreshBtn).toHaveText('✓ Updated');
+  await expect(staleness).toHaveText('Updated 0s ago');
+  await expect(staleness).toHaveAttribute('data-stale', 'false');
+  await expect(page.getByTestId('async-error-text')).toHaveCount(0);
   await expect(asyncStage).toHaveAttribute('data-phase', 'idle', {timeout: 4000});
 
   // Light mobile 375px + 320px containment & WCAG 2.2 AA
@@ -387,7 +416,7 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
   expect(await measureCls()).toBe(0);
   expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
 
-  // 2. Dark theme + no-preference motion + RTL + mobile 375px/320px + WCAG 2.2 AA
+  // 2. Dark theme + no-preference motion (verify real spin animation + transitionDuration > 0) + RTL + mobile 375px/320px + WCAG 2.2 AA
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'no-preference'});
   await page.goto('/chaos/agents/disney-12-motion-principles-and-ui-physics?docusaurus-theme=dark');
   for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
@@ -401,12 +430,23 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
 
   await page.getByTestId('async-outcome-error').click();
   await refreshBtn.click();
+  await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
+  const activeMotion = await refreshIcon.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      animationName: cs.animationName,
+      transitionMs: parseFloat(cs.transitionDuration) * 1000,
+    };
+  });
+  expect(activeMotion.animationName).not.toBe('none');
+  expect(activeMotion.transitionMs).toBeGreaterThan(0);
+
   await expect(asyncStage).toHaveAttribute('data-phase', 'error', {timeout: 3000});
   await expect(page.getByTestId('async-retry-btn')).toBeVisible();
   expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
   expect(await measureCls()).toBe(0);
 
-  // Dark mobile 375px + 320px containment in LTR and RTL
+  // Dark mobile 375px + 320px containment in LTR and RTL (including visible Retry button)
   for (const width of [375, 320]) {
     await assertAsyncMobileContainment(width);
   }

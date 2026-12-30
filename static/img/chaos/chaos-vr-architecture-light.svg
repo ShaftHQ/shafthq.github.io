@@ -17,7 +17,7 @@
     .arr { stroke: #334155; stroke-width: 2; fill: none; }
   </style>
   <rect class="bg" x="1" y="1" width="838" height="318" rx="12"/>
-  <text class="h" x="28" y="34">Chaos VR: ADR-001..007 Optics, Cinema &amp; Kid-Safety Architecture (Light)</text>
+  <text class="h" x="28" y="34">Chaos VR: ADR-001..007 Optics &amp; Kid-Safety</text>
   <rect class="b1" x="526" y="18" width="128" height="22" rx="4"/>
   <text class="b1t" x="590" y="33" text-anchor="middle">VOXEL EMERALD</text>
   <rect class="b2" x="664" y="18" width="148" height="22" rx="4"/>

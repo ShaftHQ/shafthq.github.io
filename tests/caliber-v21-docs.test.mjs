@@ -125,7 +125,24 @@ test('Chaos VR /chaos/vr/ Diataxis docs and dual-theme architecture SVGs satisfy
     const mdx = fs.readFileSync(path.join(ROOT, 'docs-chaos', `${docId}.mdx`), 'utf8');
     assert.doesNotMatch(mdx, /\u2014/, `${docId}.mdx must contain zero em-dashes`);
     assert.doesNotMatch(mdx, /MohabMohie\//i, `${docId}.mdx must not reference private repo slugs`);
+    assert.equal(CALIBER_RETIRED_RE.test(mdx), false, `${docId}.mdx must not contain retired Caliber hex`);
     assert.match(mdx, /^## Related\b/m, `${docId}.mdx must have ## Related`);
+
+    const relSection = mdx.split(/^##\s+Related\b/m)[1] ?? '';
+    const relLinks = [...relSection.matchAll(/\]\((\/chaos\/[^)#]*)\)/g)].map((m) => m[1]);
+    assert.ok(relLinks.length >= 2, `${docId}.mdx must have >= 2 internal Related links`);
+    for (const href of relLinks) {
+      const stripped = href.replace(/^\/chaos\/?/, '').replace(/\/$/, '');
+      const candidates = stripped
+        ? [
+            path.join(ROOT, 'docs-chaos', `${stripped}.mdx`),
+            path.join(ROOT, 'docs-chaos', `${stripped}.md`),
+            path.join(ROOT, 'docs-chaos', stripped, 'index.mdx'),
+            path.join(ROOT, 'docs-chaos', stripped, 'index.md'),
+          ]
+        : [path.join(ROOT, 'docs-chaos', 'index.mdx'), path.join(ROOT, 'docs-chaos', 'index.md')];
+      assert.ok(candidates.some((p) => fs.existsSync(p)), `${docId}.mdx broken Related link: ${href}`);
+    }
   }
 
   for (const [theme, forbidNavy] of [['light', false], ['dark', true]]) {
@@ -140,6 +157,7 @@ test('Chaos VR /chaos/vr/ Diataxis docs and dual-theme architecture SVGs satisfy
     assert.match(svg, /data-product="chaos-vr"/);
     assert.match(svg, /width="840"/);
     assert.match(svg, /height="320"/);
+    assert.match(svg, /viewBox="0 0 840 320"/);
     assert.match(svg, /#3C8527/i);
     if (forbidNavy) {
       assert.doesNotMatch(svg, /#00335C/i, 'dark Chaos VR SVG must avoid #00335C');

@@ -68,6 +68,7 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
   const [inFlightCount, setInFlightCount] = useState(0);
   const [dedupedCount, setDedupedCount] = useState(0);
   const [stalenessLabel, setStalenessLabel] = useState('Synced 12s ago');
+  const [isStale, setIsStale] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -75,6 +76,19 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
   const inFlightRef = useRef(false);
   const loadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelAsyncTimers = () => {
+    if (loadTimerRef.current) {
+      clearTimeout(loadTimerRef.current);
+      loadTimerRef.current = null;
+    }
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    tokenRef.current += 1;
+    inFlightRef.current = false;
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -89,11 +103,19 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
 
   useEffect(() => {
     return () => {
-      if (loadTimerRef.current) clearTimeout(loadTimerRef.current);
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-      inFlightRef.current = false;
+      cancelAsyncTimers();
     };
   }, []);
+
+  const handleSelectPreset = (nextPreset: MotionPreset) => {
+    if (preset === 'async' && nextPreset !== 'async') {
+      cancelAsyncTimers();
+      setPhase('idle');
+      setHapticCue('NONE');
+      setErrorCode(null);
+    }
+    setPreset(nextPreset);
+  };
 
   const triggerAsyncAction = (forceSuccess = false) => {
     if (inFlightRef.current) {
@@ -101,17 +123,8 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
       return;
     }
 
-    if (loadTimerRef.current) {
-      clearTimeout(loadTimerRef.current);
-      loadTimerRef.current = null;
-    }
-    if (resetTimerRef.current) {
-      clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
-
-    const token = tokenRef.current + 1;
-    tokenRef.current = token;
+    cancelAsyncTimers();
+    const token = tokenRef.current;
     inFlightRef.current = true;
     setInFlightCount((prev) => prev + 1);
     setPhase('loading');
@@ -130,6 +143,7 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
         setHapticCue('REJECT');
         setErrorCode('[HTTP 503]');
         setStalenessLabel('Offline · 31m ago');
+        setIsStale(true);
         return;
       }
 
@@ -137,6 +151,7 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
       setHapticCue('CONFIRM');
       setErrorCode(null);
       setStalenessLabel('Updated 0s ago');
+      setIsStale(false);
 
       resetTimerRef.current = setTimeout(() => {
         if (token !== tokenRef.current) return;
@@ -148,27 +163,19 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
   };
 
   const selectOutcome = (nextOutcome: AsyncOutcome) => {
-    if (loadTimerRef.current) {
-      clearTimeout(loadTimerRef.current);
-      loadTimerRef.current = null;
-    }
-    if (resetTimerRef.current) {
-      clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
-    tokenRef.current += 1;
-    inFlightRef.current = false;
+    cancelAsyncTimers();
     setOutcomeMode(nextOutcome);
     setPhase('idle');
     setHapticCue('NONE');
     setErrorCode(null);
     setStalenessLabel(nextOutcome === 'error' ? 'Offline · 31m ago' : 'Synced 12s ago');
+    setIsStale(nextOutcome === 'error');
   };
 
   const current = PRESETS.find((item) => item.id === preset) ?? PRESETS[0];
   const isAsync = preset === 'async';
   const refreshLabel =
-    phase === 'loading' ? 'Syncing...' : phase === 'success' ? '✓ Updated' : 'Refresh';
+    phase === 'loading' ? 'Syncing...' : phase === 'success' ? 'Updated' : 'Refresh';
 
   return (
     <section
@@ -188,7 +195,7 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
                   type="button"
                   className={`${styles.presetBtn} ${isSelected ? styles.presetActive : ''}`}
                   aria-pressed={isSelected}
-                  onClick={() => setPreset(item.id)}
+                  onClick={() => handleSelectPreset(item.id)}
                 >
                   {item.label}
                 </button>
@@ -234,7 +241,7 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
               <span
                 className={styles.asyncStaleness}
                 data-testid="async-staleness"
-                data-stale={phase === 'error' || outcomeMode === 'error' ? 'true' : 'false'}
+                data-stale={isStale ? 'true' : 'false'}
               >
                 {stalenessLabel}
               </span>
@@ -271,9 +278,10 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
                 aria-busy={phase === 'loading'}
                 onClick={() => triggerAsyncAction(false)}
               >
-                <span className={styles.asyncIcon} data-phase={phase} aria-hidden="true">
+                <span className={styles.asyncIcon} data-testid="async-refresh-icon" data-phase={phase} aria-hidden="true">
                   {phase === 'loading' ? '◌' : phase === 'success' ? '✓' : '↻'}
                 </span>
+                {' '}
                 <span className={styles.asyncBtnLabel}>{refreshLabel}</span>
               </button>
             </div>
@@ -284,7 +292,7 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
             data-testid="async-status-banner"
             data-phase={phase}
             role={phase === 'error' ? 'alert' : 'status'}
-            aria-live="polite"
+            aria-live={phase === 'error' ? 'assertive' : 'polite'}
           >
             {phase === 'error' ? (
               <div className={styles.asyncErrorRow}>
@@ -302,22 +310,26 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
               </div>
             ) : phase === 'success' ? (
               <span className={styles.asyncSuccessText}>
-                ConfirmPulse 220ms settled; peer fresh, auto-reset in 1.2s.
+                Sync confirmed (220ms pulse); peer state fresh, auto-reset in 1.2s.
               </span>
             ) : phase === 'loading' ? (
               <span className={styles.asyncInfoText}>
-                OpticalIconSwap 180ms lock active; duplicate taps coalesced.
+                Sync in flight (180ms icon swap); duplicate taps are coalesced.
               </span>
             ) : (
               <span className={styles.asyncInfoText}>
-                Quiet K03 secondary control ready; tap rapidly to test dedup.
+                Quiet K03 secondary control ready; tap rapidly to verify dedup.
               </span>
             )}
           </div>
         </div>
       )}
 
-      <div className={styles.telemetry} aria-live="polite" data-testid="dmp-motion-telemetry">
+      <div
+        className={styles.telemetry}
+        aria-live={isAsync ? 'off' : 'polite'}
+        data-testid="dmp-motion-telemetry"
+      >
         {isAsync
           ? `mode=async | phase=${phase} | haptic=${hapticCue} | executed=${inFlightCount} | deduped=${dedupedCount} | motion=${reducedMotion ? '0ms (reduced)' : '180ms/220ms'} | CLS=0`
           : `mode=${current.id} | visualDuration=${current.visualDurationMs}ms | bounce=${current.bounce.toFixed(2)} | ${current.exitRatio} | ${current.invariant}`}
