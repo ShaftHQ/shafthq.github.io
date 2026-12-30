@@ -6,7 +6,7 @@ sidebar_label: Daemonless MCP & Code Intel
 keywords: [MCP policy, "Cedar arg_*", tools_override, PORC httpv1, JdkDirtyFileSymbolOverlay, StreamableHttpPingCoordinator, ShaftCodeExploreSlicer, SC12-MIT-GPL, zero-pickle, Automatest]
 ---
 
-The `[THS-*]` security and code-intelligence architecture combines daemonless MCP policy evaluation, post-normalization Cedar `arg_*` flattening, ChaosHub PORC `httpv1` WORM auditing, and zero-pickle JDK 25 `JavacTask` AST overlays across **ChaosEngine**, **ChaosControl**, **ChaosHub**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+The `[THS-*]` security and code-intelligence architecture combines daemonless MCP policy evaluation, post-normalization Cedar `arg_*` flattening, Chaos Hub PORC `httpv1` WORM auditing, and zero-pickle JDK 25 `JavacTask` AST overlays across **Chaos Engine**, **Chaos Control**, **Chaos Hub**, **SHAFT**, and **Chaos Terminal** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -42,13 +42,13 @@ Evaluating authorization policies before argument normalization lets percent-enc
 
 In `AutomatestHQ/chaos-engine`, `harness/runtime/mcp_cli_config.py` sanitizes untrusted tool metadata through `sanitize_tool_description(text, max_chars=OVERRIDE_DESC_MAX)` (`OVERRIDE_DESC_MAX = 160`) and applies pinned `tools_override` / `toolsOverride` definitions before model exposure. `harness/runtime/mcp_cli_lease.py` evaluates `evaluate_broker_policy()` to enforce `enableTools` / `disableTools` selectors, `assert_tool_role_allowed`, `denied_digests` sticky-deny, and canonical arg-digest HITL fencing via `approved_digests`. Upfront single-approval enforcement (`MAX_APPROVALS = 1`) lives in `AutomatestHQ/chaos-control` (`security/chaos_crypto.py` and `core/cedar_mcp_args.py`).
 
-## 2. Host-gateway egress denial, LSP heap caps, and ChaosHub PORC PDP
+## 2. Host-gateway egress denial, LSP heap caps, and Chaos Hub PORC PDP
 
 Docker-sidecar MCP managers add two to three containers per local tool server and expose raw-TCP `dnsmasq` blind spots (`toolhive#5640`). Automatest replaces container sidecars with three lightweight local controls:
 
 - **Host-gateway and IPv6 zone denial (`chaos-control/core/host_gateway_egress.py`):** `deny_host_gateway_egress()` blocks container host-gateway aliases (`DENY_HOST_GATEWAY`) and scoped IPv6 zone identifiers (`has_ipv6_zone`, `IPV6_ZONE_DENIED`).
 - **Bounded LSP worker lifecycle (`chaos-control/core/lsp_worker_lifecycle.py`):** Pins language servers to `LSP_HEAP_CAP = "-Xmx1024m"` via `lsp_launch_env()`, serializes workspace access with `LspWorkspaceLock` (`WORKSPACE_LOCK_BUSY`), and enforces `POST_EXIT_GRACE_S = 3.0` with `StdioWorkerRetry` (`HEALTHY_RETRY_RESET_S = 60.0`) instead of `-Xmx3G` JDTLS daemons.
-- **External PORC `httpv1` PDP (self-hosted ChaosHub control plane):** Exposes `POST /api/v1/policy/mcp/porc` backed by PostgreSQL 16. Decisions write to an immutable WORM audit ledger (protected against update, delete, and truncate) with cryptographic hash-chain verification.
+- **External PORC `httpv1` PDP (self-hosted Chaos Hub control plane):** Exposes `POST /api/v1/policy/mcp/porc` backed by PostgreSQL 16. Decisions write to an immutable WORM audit ledger (protected against update, delete, and truncate) with cryptographic hash-chain verification.
 
 ```bash
 # in chaos-engine: run the CE-SC12 supply-chain lint against the repo root

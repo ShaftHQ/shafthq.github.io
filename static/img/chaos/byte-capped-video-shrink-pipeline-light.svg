@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-label="Wave VSK Byte-Capped Video Shrink and SHAFT Evidence Pipeline (Light)" data-geometry="caliber-v1">
+  <style>
+    .bg{fill:#F8FAFC}.card{fill:#FFFFFF;stroke:#526378;stroke-width:1.5}.accent{fill:#00335C}
+    .t{font-family:system-ui,sans-serif;fill:#181D27}.m{font-family:system-ui,sans-serif;fill:#475569;font-size:11px}
+    .ln{stroke:#00335C;stroke-width:2;fill:none}
+    @media (prefers-reduced-motion: no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{0%,100%{opacity:1}50%{opacity:.55}}}
+  </style>
+  <rect class="bg" width="840" height="310" rx="12"/>
+  <text class="t" x="28" y="34" font-size="16" font-weight="700">Wave VSK: Byte-Capped Video Shrink &amp; Evidence Pipeline</text>
+  <text class="m" x="28" y="54">Zero-Copy GPU Proxy + SHAFT [-5s, +2s] Failure-Window Compaction (Caliber v2.0)</text>
+  <rect class="card" x="28" y="82" width="220" height="82" rx="8"/>
+  <text class="t" x="44" y="108" font-size="13" font-weight="600">Chaos Cut Studio Master</text>
+  <text class="m" x="44" y="128">1080p/4K source, -c:a copy</text>
+  <text class="m" x="44" y="146">CFR + movflags +faststart</text>
+  <rect class="card" x="28" y="190" width="220" height="82" rx="8"/>
+  <text class="t" x="44" y="216" font-size="13" font-weight="600">SHAFT E2E Recording</text>
+  <text class="m" x="44" y="236">Failure ROI [-5.0s, +2.0s]</text>
+  <text class="m" x="44" y="254">1x clarity, bppf &gt;= 0.055</text>
+  <rect class="card" x="310" y="124" width="220" height="104" rx="8"/>
+  <rect class="accent pulse" x="310" y="124" width="220" height="6" rx="3"/>
+  <text class="t" x="326" y="156" font-size="13" font-weight="600">Byte-Cap Engine (GPU/CPU)</text>
+  <text class="m" x="326" y="176">NVENC / VAAPI / QSV / x264</text>
+  <text class="m" x="326" y="194">4-core mask, &lt;= 4,740 MiB VRAM</text>
+  <text class="m" x="326" y="212">GIF89a + evidence-time-map/v1</text>
+  <rect class="card" x="592" y="124" width="220" height="104" rx="8"/>
+  <text class="t" x="608" y="156" font-size="13" font-weight="600">ChaosByteCapBench Oracle</text>
+  <text class="m" x="608" y="176">Allure 15M | PR 9.5M | Hook 7.5M</text>
+  <text class="m" x="608" y="194">VMAF &gt;= 85 | OCR &gt;= 0.97</text>
+  <text class="m" x="608" y="212">LUFS drift &lt;= 0.5 dB</text>
+  <path class="ln" d="M248 123 L310 162"/>
+  <path class="ln" d="M248 231 L310 190"/>
+  <path class="ln" d="M530 176 L592 176"/>
+</svg>

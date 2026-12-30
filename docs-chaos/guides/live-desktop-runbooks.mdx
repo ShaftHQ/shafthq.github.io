@@ -9,13 +9,13 @@ keywords: [live desktop, Wayland, AT-SPI2, libei, Shizuku, doctor, mcp, ChaosCon
 Verified against `AutomatestHQ/chaos-control` `main` at `86eb968`, `AutomatestHQ/chaos-engine` `main` at `23c7f3e3`, `AutomatestHQ/shaft` `main` at `d2ac568`, and `AutomatestHQ/chaos-terminal` `main` at `328f80c`.
 
 - `./chaos-control doctor --json`: **Shipped**. Checks `secrets_permissions`, `spki_and_vault`, `queue_bus`, `systemd_service`, and `path_wrapper`.
-- `python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json`: **Shipped** in ChaosEngine. Reports add-on binaries and `maxApprovals: 1`.
-- `python3 mcp_server.py` (`stdio` default, `--http --host 127.0.0.1 --port <P>`, `--slot desktop|mobile`): **Shipped** in ChaosControl.
-- `python3 tool.py mcp --connect-preset chaos-control-live`: **Shipped** in ChaosEngine. Writes the live desktop preset into the host MCP files listed below.
-- `java -jar chaos-terminal-daemon.jar --doctor --offline`: **Shipped** in ChaosTerminal.
-- ChaosTerminal Android `PTT` button: **Shipped**. Press starts a voice frame only when `RECORD_AUDIO` is granted.
+- `python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json`: **Shipped** in Chaos Engine. Reports add-on binaries and `maxApprovals: 1`.
+- `python3 mcp_server.py` (`stdio` default, `--http --host 127.0.0.1 --port <P>`, `--slot desktop|mobile`): **Shipped** in Chaos Control.
+- `python3 tool.py mcp --connect-preset chaos-control-live`: **Shipped** in Chaos Engine. Writes the live desktop preset into the host MCP files listed below.
+- `java -jar chaos-terminal-daemon.jar --doctor --offline`: **Shipped** in Chaos Terminal.
+- Chaos Terminal Android `PTT` button: **Shipped**. Press starts a voice frame only when `RECORD_AUDIO` is granted.
 - `chaos-control bench --json`: **Shipped** (`core/bench_runner.py`, `scripts/chaos_control.py`, flags `--ci-synthetic`, `--with-local-gpu`, `--output`, `--json`; closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)).
-- `chaos-control mcp --connect <host>`: **Shipped** on the ChaosControl CLI (`scripts/chaos_control.py` `cmd_mcp`; allowed hosts `claude|codex|cursor|opencode|grok|gemini|antigravity`; flags `--config-path`, `--print-config`, `--headless`).
+- `chaos-control mcp --connect <host>`: **Shipped** on the Chaos Control CLI (`scripts/chaos_control.py` `cmd_mcp`; allowed hosts `claude|codex|cursor|opencode|grok|gemini|antigravity`; flags `--config-path`, `--print-config`, `--headless`).
 - `shaft-cli doctor desktop-bench`: **Shipped**. Emits `shaft.desktop-bench/v1` JSON via `DoctorCommand.java` / `DesktopBenchReport.java` (closed epic [AutomatestHQ/shaft#8514](https://github.com/AutomatestHQ/shaft/issues/8514)).
 - HUD-excluded native capture backends (`desktop-agent/capture_driver.py`): **Shipped** (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)): `x11-mit-shm`, `wayland-pipewire`, `win32-dib` (`WDA_EXCLUDEFROMCAPTURE`), and `screencapturekit` (`SCContentFilter`).
 :::
@@ -44,7 +44,7 @@ echo "WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-unset}"
 echo "DISPLAY=${DISPLAY:-unset}"
 ```
 
-2. Keep the Portal restore token in the owner secrets directory. ChaosControl writes `wayland_portal_restore.token` at mode `0600` under `~/.chaos-control/secrets/`:
+2. Keep the Portal restore token in the owner secrets directory. Chaos Control writes `wayland_portal_restore.token` at mode `0600` under `~/.chaos-control/secrets/`:
 
 ```bash
 ls -l ~/.chaos-control/secrets/
@@ -53,7 +53,7 @@ ls -l ~/.chaos-control/secrets/
 
 3. Read the secret-free Wayland probe fields from desktop readiness: `session_type`, `restore_token_present`, `libei_available`, `dbus_portal_available`, and `fallback_mode` (`libei-portal`, `dbus-at-spi2`, or `xvfb-headless`).
 4. Verify Guide HUD takeover on a dry run. `desktop-agent/guide_hud.py` uses consent color `#F59E0B`, reports `click_through: true` and `focus_stolen: false`, and binds `Ctrl+Alt+Shift+C` to `USER_TAKEOVER_EPOCH_REVOKED`.
-5. Check ChaosTerminal health and keep the desktop service on its own plane ([ADR-006](https://github.com/AutomatestHQ/chaos-control/blob/main/docs/ADR-006-chaos-terminal-handoff.md)):
+5. Check Chaos Terminal health and keep the desktop service on its own plane ([ADR-006](https://github.com/AutomatestHQ/chaos-control/blob/main/docs/ADR-006-chaos-terminal-handoff.md)):
 
 ```bash
 java -jar ~/chaos-terminal-bin/chaos-terminal-daemon.jar --doctor --offline
@@ -71,8 +71,8 @@ systemctl --user is-active chaos-control-desktop.service
 ### macOS (`AXUIElement`)
 
 1. Grant Accessibility to the daemon runtime host so the `AXUIElement` bridge can inspect and act.
-2. Confirm the ChaosControl LaunchAgent path `~/Library/LaunchAgents/org.automatest.chaoscontrol.desktop.plist`.
-3. Confirm the ChaosTerminal LaunchAgent and daemon health:
+2. Confirm the Chaos Control LaunchAgent path `~/Library/LaunchAgents/org.automatest.chaoscontrol.desktop.plist`.
+3. Confirm the Chaos Terminal LaunchAgent and daemon health:
 
 ```bash
 launchctl list | grep org.automatest.chaos-terminal
@@ -93,9 +93,9 @@ java -jar ~/chaos-terminal-bin/chaos-terminal-daemon.jar --doctor --offline
   - Use `desktop-agent/ios_companion.py` against a loopback WebDriverAgent `/status` endpoint on ports `8100..8199`.
   - Keep the companion port inside that range. The helper rejects any other `wda_local_port`.
 
-## ChaosTerminal voice button
+## Chaos Terminal voice button
 
-The Android ChaosTerminal workspace shows a `PTT` button. Holding it calls the push-to-talk controller, which stays idle unless `android.permission.RECORD_AUDIO` is granted. See the [ChaosTerminal operator guide](/chaos/guides/chaosterminal).
+The Android Chaos Terminal workspace shows a `PTT` button. Holding it calls the push-to-talk controller, which stays idle unless `android.permission.RECORD_AUDIO` is granted. See the [Chaos Terminal operator guide](/chaos/guides/chaosterminal).
 
 ## Shipped `doctor` checks and host MCP wiring
 
@@ -115,7 +115,7 @@ The Android ChaosTerminal workspace shows a `PTT` button. Holding it calls the p
 
 Optional flags: `--secrets-dir`, `--bus-root`, `--install-dir`, `--bin-dir`, `--service-manifest`, `--skip-systemd`, `--json`.
 
-### ChaosEngine add-on doctor
+### Chaos Engine add-on doctor
 
 ```bash
 python3 addons/chaos-control-playbooks/scripts/chaos_ctl.py doctor --json
@@ -131,7 +131,7 @@ chaos-control bench --json
 
 Implemented in `core/bench_runner.py` and `scripts/chaos_control.py` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Supported flags: `--ci-synthetic`, `--with-local-gpu`, `--output`, and `--json`.
 
-### ChaosControl CLI MCP wiring
+### Chaos Control CLI MCP wiring
 
 `chaos-control mcp --connect <host>` is **Shipped** in `scripts/chaos_control.py` (`cmd_mcp`). Allowed host values are `claude`, `codex`, `cursor`, `opencode`, `grok`, `gemini`, and `antigravity`. Supported flags: `--config-path`, `--print-config`, and `--headless`. Pass an explicit host name, for example:
 
@@ -139,9 +139,9 @@ Implemented in `core/bench_runner.py` and `scripts/chaos_control.py` (closed epi
 chaos-control mcp --connect claude --print-config
 ```
 
-### ChaosEngine host wiring
+### Chaos Engine host wiring
 
-ChaosEngine ships one command that writes the `chaos-control-live` preset into the user MCP files for Claude, Codex, Grok, Gemini, Copilot, Copilot IntelliJ, OpenCode, Cursor, Antigravity, and Grok Bot:
+Chaos Engine ships one command that writes the `chaos-control-live` preset into the user MCP files for Claude, Codex, Grok, Gemini, Copilot, Copilot IntelliJ, OpenCode, Cursor, Antigravity, and Grok Bot:
 
 ```bash
 python3 tool.py mcp --connect-preset chaos-control-live
@@ -149,21 +149,21 @@ python3 tool.py mcp --connect-preset chaos-control-live
 
 The preset uses stdio `python3 -m chaos_control.mcp_server` unless `CHAOS_CONTROL_HTTP_URL` is set, in which case it uses that loopback HTTP URL and `Authorization: Bearer ${CHAOS_MCP_BEARER_TOKEN}`. The live preset sets `liveDesktop: true`.
 
-Until a ChaosControl checkout is installed as that module, start the repository server directly:
+Until a Chaos Control checkout is installed as that module, start the repository server directly:
 
 ```bash
 python3 mcp_server.py --slot desktop
 python3 mcp_server.py --http --host 127.0.0.1 --port 8765 --slot desktop
 ```
 
-## ChaosEngine desktop guardrails
+## Chaos Engine desktop guardrails
 
-ChaosEngine `harness/runtime/bench_gate.py` enforces a `4,740 MiB` VRAM ceiling, thermal pause at `88C`, and thermal abort at `95C`. The ChaosEngine desktop skills list the SPDX allow and reject sets for optional local models. Those model files are skill policy. ChaosControl playbooks store locators as `tier1_a11y`, `tier2_oculix`, and `tier3_norm_coords`.
+Chaos Engine `harness/runtime/bench_gate.py` enforces a `4,740 MiB` VRAM ceiling, thermal pause at `88C`, and thermal abort at `95C`. The Chaos Engine desktop skills list the SPDX allow and reject sets for optional local models. Those model files are skill policy. Chaos Control playbooks store locators as `tier1_a11y`, `tier2_oculix`, and `tier3_norm_coords`.
 
 ## Related
 
 - [Live desktop capture and benchmark verification (SHAFT)](/shaft/guides/desktop-live-capture)
 - [Desktop architecture and safety reference](/chaos/reference/desktop-architecture-and-safety)
 - [AI host configurations and thin pointers](/chaos/agents/host-configs)
-- [ChaosEngine quickstart installation](/chaos/install/quickstart)
+- [Chaos Engine quickstart installation](/chaos/install/quickstart)
 - [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)

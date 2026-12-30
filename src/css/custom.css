@@ -507,6 +507,40 @@ input[aria-label='Search']::placeholder {
   color: var(--site-color-muted);
 }
 
+/* CaliberSearchCommandBar (Caliber v2.1): 0ms FrequencyZeroGate on rapid typing
+   and WCAG 2.2 AA contrast for @easyops-cn/docusaurus-search-local dropdowns
+   in both Light and Dark themes (fixes dark-mode white-on-white active row). */
+:root {
+  --search-local-modal-background: #f8fafc;
+  --search-local-hit-background: #ffffff;
+  --search-local-hit-color: #0f172a;
+  --search-local-muted-color: #475569;
+  --search-local-highlight-color: #00335c;
+  --search-local-hit-active-color: #ffffff;
+  --search-local-input-active-border-color: #526378;
+}
+
+[data-theme='dark'] {
+  --search-local-modal-background: #0f172a;
+  --search-local-hit-background: #162033;
+  --search-local-hit-color: #f8fafc;
+  --search-local-muted-color: #cbd5e1;
+  --search-local-highlight-color: #f8fafc;
+  --search-local-hit-active-color: #0f172a;
+  --search-local-input-active-border-color: #64748b;
+}
+
+[data-caliber-kit='CaliberSearchCommandBar'],
+[data-caliber-kit='CaliberSearchCommandBar'] .navbar__search-input,
+[data-caliber-kit='CaliberSearchCommandBar'] [class*='dropdownMenu'],
+[data-caliber-kit='CaliberSearchCommandBar'] [class*='suggestion'] {
+  transition-duration: 0ms;
+}
+
+[data-theme='dark'] [data-caliber-kit='CaliberSearchCommandBar'] [class*='dropdownMenu'] {
+  border: 1px solid #64748b;
+}
+
 /* Focus ring on the local search input for accessibility. Ported from the
    removed Algolia rules so the intended focus outline actually applies
    to the element the local search plugin renders. */

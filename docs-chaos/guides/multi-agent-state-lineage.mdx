@@ -6,7 +6,7 @@ sidebar_label: Multi-Agent State Lineage
 keywords: [state lineage, fork_from_sequence_id, export_test_case, prompt-prefix caching, tool_output_spill, SOP routing, CVE-2026-6110, CVE-2026-51857, CVE-2026-5972, trace_redactor]
 ---
 
-The `[MAO-*]` architecture brings deterministic state-slice lineage, prompt-prefix cache stability, lossless tool-output spilling, and tag-subscribed SOP routing to **ChaosEngine**, **ChaosHub**, and **SHAFT**, backed by a five-repository clean-room SPDX and CVE firewall (`0` upstream source lines copied).
+The `[MAO-*]` architecture brings deterministic state-slice lineage, prompt-prefix cache stability, lossless tool-output spilling, and tag-subscribed SOP routing to **Chaos Engine**, **Chaos Hub**, and **SHAFT**, backed by a five-repository clean-room SPDX and CVE firewall (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -43,7 +43,7 @@ Five multi-agent orchestration repositories were audited statically in clean-roo
 
 ## 2. Explicit `reads`/`writes` lineage and PG16 fork/diff replay
 
-In the self-hosted ChaosHub control plane (PostgreSQL 16 durable workflow store), every durable workflow step records its declared `reads`, `writes`, and `state_snapshot`. Operators inspect state evolution and fork deterministic replays from any sequence point:
+In the self-hosted Chaos Hub control plane (PostgreSQL 16 durable workflow store), every durable workflow step records its declared `reads`, `writes`, and `state_snapshot`. Operators inspect state evolution and fork deterministic replays from any sequence point:
 
 - **`GET /api/v1/workflows/{workflow_uuid}/diff`:** Computes RFC 6902 state diffs across step sequences with a hard `MAX_PREVIEW_CHARS = 2000` preview cap in the control-plane workflow service.
 - **`POST /api/v1/workflows/{workflow_uuid}/fork`:** Creates a child workflow linked via `parent_workflow_uuid` and `fork_seq_no` so regression fixtures replay from an exact historical checkpoint without mutating parent history.
@@ -60,7 +60,7 @@ curl -sS -X POST "https://chaoshub.example.internal/api/v1/workflows/0194b8c0-7a
   -d '{"fork_seq_no": 4, "workflow_name": "pr-verification-replay"}'
 ```
 
-In `AutomatestHQ/shaft`, browser contract and HAR replay are shipped via `BrowserContractReplay` and `HarReplayRules`. Deterministic step-diff replay fixture export (tracked in `AutomatestHQ/shaft#8580` alongside remaining open items in `AutomatestHQ/shaft#8571`) is not yet shipped as a Java API on `shaft` `main` and runs server-side through the ChaosHub JSON diff and fork endpoints above.
+In `AutomatestHQ/shaft`, browser contract and HAR replay are shipped via `BrowserContractReplay` and `HarReplayRules`. Deterministic step-diff replay fixture export (tracked in `AutomatestHQ/shaft#8580` alongside remaining open items in `AutomatestHQ/shaft#8571`) is not yet shipped as a Java API on `shaft` `main` and runs server-side through the Chaos Hub JSON diff and fork endpoints above.
 
 ## 3. Static-vs-dynamic prompt-prefix caching and lossless tool spill
 

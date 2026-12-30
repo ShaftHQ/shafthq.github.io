@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-labelledby="cmc-title cmc-desc" data-geometry="caliber-v1">
+  <title id="cmc-title">Chaos VR Real-Time Cinema Media Core Pipeline</title>
+  <desc id="cmc-desc">Zero-copy Android Open-With media player flow through 50ms 2D/3D classification, async NPU Depth-Anything-V2-Small 2D-to-OU-3D push-pull disocclusion fill, seam-clamped SGSR/FSR super-resolution, and True/Simulated 7.1 HRTF cinema surround.</desc>
+  <rect x="0" y="0" width="840" height="320" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="28" y="38" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">Chaos VR Wave CMC: Real-Time Cinema Media Player, 2D-to-OU-3D VSR &amp; Spatial Surround</text>
+  <text x="28" y="58" fill="#526378" font-family="system-ui, -apple-system, sans-serif" font-size="12">60Hz Mobile VR (CardoO 40mm) / 90Hz Paired PCVR (&lt;= 4,740 MiB VRAM) | W8 &lt;= 1.5 deg Disparity | -1.0 dBTP / &lt;= 82 dBA</text>
+
+  <rect x="24" y="82" width="182" height="196" rx="12" fill="#F8FAFC" stroke="#3C8527" stroke-width="2"/>
+  <text x="38" y="108" fill="#3C8527" font-family="system-ui, sans-serif" font-size="13" font-weight="700">1. Android Open-With &amp; SAF</text>
+  <text x="38" y="132" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">3-Block ACTION_VIEW Filter</text>
+  <text x="38" y="152" fill="#526378" font-family="system-ui, sans-serif" font-size="11">video/* + x-matroska +</text>
+  <text x="38" y="168" fill="#526378" font-family="system-ui, sans-serif" font-size="11">octet-stream 7-dot .mkv</text>
+  <text x="38" y="194" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">64-bit ParcelFileDescriptor</text>
+  <text x="38" y="212" fill="#526378" font-family="system-ui, sans-serif" font-size="11">9.21 GB+ zero-copy Media3</text>
+  <text x="38" y="238" fill="#3C8527" font-family="system-ui, sans-serif" font-size="11" font-weight="600">&lt; 50 ms 3-Tier Classifier</text>
+  <text x="38" y="256" fill="#526378" font-family="system-ui, sans-serif" font-size="10">EBML 0x53B8 / st3d / Crop ROI</text>
+
+  <rect x="228" y="82" width="194" height="196" rx="12" fill="#F8FAFC" stroke="#00335C" stroke-width="2"/>
+  <text x="242" y="108" fill="#3C8527" font-family="system-ui, sans-serif" font-size="13" font-weight="700">2. Async 2D-&gt;OU-3D DIBR</text>
+  <text x="242" y="132" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">DA-V2-Small (Apache-2.0)</text>
+  <text x="242" y="150" fill="#526378" font-family="system-ui, sans-serif" font-size="11">24-30Hz Async NPU / TRT FP16</text>
+  <text x="242" y="176" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">Joint Bilateral + Cut EMA</text>
+  <text x="242" y="194" fill="#526378" font-family="system-ui, sans-serif" font-size="11">Zero lookahead depth lock</text>
+  <text x="242" y="220" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">2-Layer Peel + Push-Pull</text>
+  <text x="242" y="238" fill="#526378" font-family="system-ui, sans-serif" font-size="11">Disocclusion Fill + FSW</text>
+  <text x="242" y="258" fill="#C4162A" font-family="system-ui, sans-serif" font-size="10" font-weight="600">NC Base/Large &amp; AGPL Firewalled</text>
+
+  <rect x="444" y="82" width="176" height="196" rx="12" fill="#F8FAFC" stroke="#00335C" stroke-width="2"/>
+  <text x="458" y="108" fill="#3C8527" font-family="system-ui, sans-serif" font-size="13" font-weight="700">3. VSR &amp; Direct Cinema</text>
+  <text x="458" y="132" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">OU v=0.5 Seam UV Clamp</text>
+  <text x="458" y="150" fill="#526378" font-family="system-ui, sans-serif" font-size="11">Zero L/R eye edge bleed</text>
+  <text x="458" y="176" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">SGSR v1 / FSR 1.0 RCAS</text>
+  <text x="458" y="194" fill="#526378" font-family="system-ui, sans-serif" font-size="11">+ Anime4K v4 OMG toggle</text>
+  <text x="458" y="220" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">&lt; 400 ms Zero-Lobby Insert</text>
+  <text x="458" y="238" fill="#526378" font-family="system-ui, sans-serif" font-size="11">Curved IMAX + Yaw Recenter</text>
+  <text x="458" y="256" fill="#526378" font-family="system-ui, sans-serif" font-size="10">3 Frame-Fill Modes + CA Warp</text>
+
+  <rect x="642" y="82" width="174" height="196" rx="12" fill="#F8FAFC" stroke="#3C8527" stroke-width="2"/>
+  <text x="656" y="108" fill="#3C8527" font-family="system-ui, sans-serif" font-size="13" font-weight="700">4. Dual Spatial Audio</text>
+  <text x="656" y="132" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">&gt;= 6ch: True 5.1/7.1 HRTF</text>
+  <text x="656" y="150" fill="#526378" font-family="system-ui, sans-serif" font-size="11">SADIE II KU100 .sofa +</text>
+  <text x="656" y="166" fill="#526378" font-family="system-ui, sans-serif" font-size="11">Head-Tracked 7.1 Array</text>
+  <text x="656" y="194" fill="#0F172A" font-family="system-ui, sans-serif" font-size="11">1-2ch: Cinema 7.1 Upmix</text>
+  <text x="656" y="212" fill="#526378" font-family="system-ui, sans-serif" font-size="11">Center Speech Lock + 90deg</text>
+  <text x="656" y="228" fill="#526378" font-family="system-ui, sans-serif" font-size="11">14/22ms Haas + 80Hz LFE</text>
+  <text x="656" y="256" fill="#3C8527" font-family="system-ui, sans-serif" font-size="10" font-weight="600">Mono-Safe | -1.0 dBTP Cap</text>
+</svg>

@@ -65,6 +65,12 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Checks sub_recipes_depth via _scan_recipe_manifest and _MAX_RECIPE_WALK_DEPTH.', 'private-sql-or-module-name'],
     ['Runs scripts/ci/check_zero_pickle.py with binder_chunk_bytes.', 'private-sql-or-module-name'],
     ['WORM porc_policy_decisions guarded by trg_porc_policy_decisions_worm and sop_tag_artifacts.', 'private-sql-or-module-name'],
+    ['Private holdout mirror ShaftHQ/ChaosGauge-private must never be linked publicly.', 'chaosgauge-private-repo'],
+    ['Encoded ShaftHQ%2FChaosGauge-private and ShaftHQ\\u002fChaosGauge-private leaked.', 'chaosgauge-private-repo'],
+    ['Fixture path benchmarks/gauge-holdouts/task-001.yaml leaked.', 'chaosgauge-holdout-dir'],
+    ['Encoded path gauge-holdouts%2Fsecret.json and gauge-holdouts\\x2fsuite leaked.', 'chaosgauge-holdout-dir'],
+    ['Holdout task chaosgauge-java-private-001 and chaosgauge-agent-eval-private-042_sol.json leaked.', 'chaosgauge-private-task-id'],
+    ['Private grader receipt opaque_receipt.json and encoded opaque%5Freceipt%2Ejson leaked.', 'chaosgauge-opaque-receipt'],
   ];
 
   for (const [sample, expectedRule] of positiveFixtures) {
@@ -88,6 +94,8 @@ test('scanContent allows clean public ChaosHub prose, SHAFT SQL examples, and ch
     'Terminal command: psql -U testuser -d testdb -f src/test/resources/seed.sql',
     'Maximum token budget is 1_020_000 bytes with zero pickle serialization.',
     'Privacy-enhanced embeds use https://www.youtube-nocookie.com/embed/ only after redaction.',
+    'Public benchmark harness ShaftHQ/ChaosGauge evaluates open tasks like chaosgauge-java-public-001.',
+    'Clean public verification artifacts use public_receipt.json under gauge-public/ fixtures.',
   ];
 
   for (const sample of cleanFixtures) {
@@ -153,6 +161,7 @@ test('CLI fails closed on doc leak, SVG leak, missing --root arg, and empty root
     // 5. Synthetic component, worker, and static asset leaks fail closed
     for (const [relFile, body, expectedErr] of [
       ['src/components/Leaky.tsx', 'export const url = "https://github.com/MohabMohie/chaos-hub.git";\n', /MohabMohie\/chaos-hub/],
+      ['docs-chaos/guides/gauge-leak.mdx', 'See ShaftHQ/ChaosGauge-private and gauge-holdouts/001 and chaosgauge-core-private-007 with opaque_receipt.json.\n', /chaosgauge-private-repo/],
       ['worker/index.js', 'const tunnel = "https://prod-ops.trycloudflare.com/api";\n', /trycloudflare\.com/],
       ['static/manifest.json', '{"spki":"chaoshub://pair?v=1&spki=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"}\n', /operational-spki-pin/],
     ]) {

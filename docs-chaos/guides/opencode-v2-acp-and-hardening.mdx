@@ -6,7 +6,7 @@ sidebar_label: OpenCode V2, ACP & ZDR
 keywords: [OpenCode, opencode acp, Plugin.define, ZDR, OPENCODE_DISABLE_FREE_MODELS, Share Vault, TerminalSecurityWarningDetector, acp_worker_mux, shaft-mcp]
 ---
 
-The `[OPC-*]` integration runs **OpenCode** across both the V1 (`@opencode-ai/plugin`) and V2 (`@opencode/plugin`) plugin generations with zero npm dependencies, zero open TCP ports over `opencode acp`, strict Zero-Data-Retention (ZDR) model gates, and ChaosHub Share Vault transcript redaction (`0` upstream source lines copied).
+The `[OPC-*]` integration runs **OpenCode** across both the V1 (`@opencode-ai/plugin`) and V2 (`@opencode/plugin`) plugin generations with zero npm dependencies, zero open TCP ports over `opencode acp`, strict Zero-Data-Retention (ZDR) model gates, and Chaos Hub Share Vault transcript redaction (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -31,9 +31,9 @@ The `[OPC-*]` integration runs **OpenCode** across both the V1 (`@opencode-ai/pl
 
 ## 1. Zero-dependency V1/V2 plugin surface
 
-ChaosEngine keeps `AGENTS.md` as the single thin instruction pointer and generates the OpenCode guard plugin via `opencode_plugin_source()` (`harness/runtime/hook_surfaces.py`), emitting `import { Plugin } from '@opencode/plugin'; export default Plugin.define({ id: 'chaos-engine', async setup(ctx) { ... } });` with zero `.opencode/package.json` and zero implicit `bun install` step. (In the ChaosEngine source repo, the lightweight 6-line `.opencode/plugins/chaos-engine/index.js` exporting `setup(ctx)` and `server(input)` serves strictly as a V1/V2 compatibility shim without guard hooks.)
+Chaos Engine keeps `AGENTS.md` as the single thin instruction pointer and generates the OpenCode guard plugin via `opencode_plugin_source()` (`harness/runtime/hook_surfaces.py`), emitting `import { Plugin } from '@opencode/plugin'; export default Plugin.define({ id: 'chaos-engine', async setup(ctx) { ... } });` with zero `.opencode/package.json` and zero implicit `bun install` step. (In the Chaos Engine source repo, the lightweight 6-line `.opencode/plugins/chaos-engine/index.js` exporting `setup(ctx)` and `server(input)` serves strictly as a V1/V2 compatibility shim without guard hooks.)
 
-- **Blocking hooks:** `ctx.tool.hook("execute.before")` and `ctx.shell.hook("create.before")` throw when ChaosEngine guards deny a call; `ctx.session.hook("prompt")` filters admitted text and `ctx.session.hook("compaction")` supplies the active ledger summary.
+- **Blocking hooks:** `ctx.tool.hook("execute.before")` and `ctx.shell.hook("create.before")` throw when Chaos Engine guards deny a call; `ctx.session.hook("prompt")` filters admitted text and `ctx.session.hook("compaction")` supplies the active ledger summary.
 - **Load-stamp order:** Run `python3 .chaos-engine/install.py doctor --project .`, then `python3 .chaos-engine/tool.py entry --full` to refresh the 40-minute `entry-stamp` (`LOAD_STAMP_MAX_AGE`) before calling `retrieve`, `resume`, or `checkpoint`. Because `process_exit2_honored` stays `false` in OpenCode, pair hooks with `tool.py pre-done --gate` and `tool.py delete-check`.
 - **Protected manifest guard:** In `AutomatestHQ/chaos-engine`, `harness/hooks/_secret_sandbox_guard.py` lists `.opencode/package.json` in `PROTECTED_WORKTREE_CONFIG_RELPATHS` (`DENY_PROTECTED_WORKTREE_CONFIG`) so agent edits cannot sneak transitive package installs into the plugin directory.
 
@@ -77,11 +77,11 @@ Hosted third-party consoles often mix Zero-Data-Retention endpoints with free ti
 | :--- | :--- | :--- |
 | Local `llama.cpp` / Ollama (`127.0.0.1`) | Data never leaves workstation | Enforce `n_ctx >= 8192` and `<= 4,740 MiB` VRAM cap |
 | Direct enterprise BYOK provider API | Contractual ZDR on synchronous endpoints | Never store BYOK API keys in hosted third-party consoles; keep Batch API off for regulated repos |
-| Hosted free-tier models (e.g., `tidepool-alpha`) | `may-train` retention risk | Set `OPENCODE_DISABLE_FREE_MODELS=1` and enforce `GET /api/v1/finops/models/policy` (`blocked_free_may_train_models`) in the ChaosHub control plane |
+| Hosted free-tier models (e.g., `tidepool-alpha`) | `may-train` retention risk | Set `OPENCODE_DISABLE_FREE_MODELS=1` and enforce `GET /api/v1/finops/models/policy` (`blocked_free_may_train_models`) in the Chaos Hub control plane |
 
 When delegating local or free-tier edits through `harness/skills/local-agency/scripts/dispatch.py`, prompts pass strictly via `stdin=subprocess.PIPE` (`proc.stdin.write`) rather than process `argv` so credentials and source excerpts never leak into `ps` listings (`#64750`).
 
-## 4. Workstation hardening and ChaosHub Share Vault migration
+## 4. Workstation hardening and Chaos Hub Share Vault migration
 
 :::danger Unsupported anti-patterns
 Never expose `opencode serve --mdns`, `opencode web` bound to `0.0.0.0` without `OPENCODE_SERVER_PASSWORD`, public `/share` URLs (`https://opencode.ai/s/*`), or repository-defined `"formatter"` hooks in untrusted workspaces.
@@ -91,7 +91,7 @@ Three layers enforce workstation hardening across the ecosystem:
 
 - **PreToolUse config firewall (`chaos-engine/harness/hooks/_secret_sandbox_guard.py`):** `_OPENCODE_UNSAFE_RE` blocks writes or shell commands introducing `"formatter":`, `{file:~/.ssh/`, `"external_directory": "allow"`, `--allowed-hosts *`, or `--host 0.0.0.0` inside `opencode.json`, `opencode.jsonc`, or `.mcp.json`.
 - **Passive viewport alert (`chaos-terminal/.../TerminalSecurityWarningDetector.java`):** Scans PTY text with zero network I/O and surfaces `WarningKind.UNAUTH_OPENCODE_LISTENER` when `opencode serve`/`web` binds `0.0.0.0`/`--mdns` or reports `OPENCODE_SERVER_PASSWORD is not set`, and `WarningKind.PUBLIC_SHARE_URL` whenever `https://opencode.ai/s/*` appears.
-- **Internal Share Vault (self-hosted ChaosHub control plane):** Keep `"share": "disabled"` in OpenCode and publish internal transcripts through `POST /api/v1/sessions/shares` (tenant-isolated PostgreSQL 16 share vault with `FORCE ROW LEVEL SECURITY`). ChaosHub scrubs secrets and strips XSS tags during Markdown sanitization, enforces visibility scopes (`tenant`, `team`, or `incident_ttl`), and supports exact turn-sequence forking via `POST /api/v1/sessions/shares/{share_id}/fork` alongside signed host policy bundles at `GET /api/v1/policies/agent-bundle?host=opencode`.
+- **Internal Share Vault (self-hosted Chaos Hub control plane):** Keep `"share": "disabled"` in OpenCode and publish internal transcripts through `POST /api/v1/sessions/shares` (tenant-isolated PostgreSQL 16 share vault with `FORCE ROW LEVEL SECURITY`). Chaos Hub scrubs secrets and strips XSS tags during Markdown sanitization, enforces visibility scopes (`tenant`, `team`, or `incident_ttl`), and supports exact turn-sequence forking via `POST /api/v1/sessions/shares/{share_id}/fork` alongside signed host policy bundles at `GET /api/v1/policies/agent-bundle?host=opencode`.
 
 ```bash
 # 1. Verify ChaosEngine OpenCode plugin and host preflight hygiene
@@ -110,4 +110,4 @@ curl -sS "https://chaoshub.example.internal/api/v1/policies/agent-bundle?host=op
 - [AI host configurations and thin pointers](/chaos/agents/host-configs)
 - [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](/chaos/guides/codex-gemini-cli-and-ci-triage)
 - [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](/chaos/guides/local-models-and-subrecipes)
-- [ChaosTerminal VT fidelity and escape security model](/chaos/guides/chaosterminal-vt-and-escape-security)
+- [Chaos Terminal VT fidelity and escape security model](/chaos/guides/chaosterminal-vt-and-escape-security)

@@ -99,7 +99,7 @@ SHAFT.Validations.assertThat()
 ```
 
 :::info
-Run these checks in CI alongside the [ChaosCut commercial-safe SPDX and dataset gates](/chaos/guides/chaoscut#commercial-safe-spdx-and-dataset-gates) so synthesized voice outputs satisfy both acoustic quality SLAs and commercial license compliance.
+Run these checks in CI alongside the [Chaos Cut commercial-safe SPDX and dataset gates](/chaos/guides/chaoscut#commercial-safe-spdx-and-dataset-gates) so synthesized voice outputs satisfy both acoustic quality SLAs and commercial license compliance.
 :::
 
 ## Related
@@ -107,4 +107,4 @@ Run these checks in CI alongside the [ChaosCut commercial-safe SPDX and dataset 
 - [API testing guide](/shaft/guides/api-testing)
 - [CLI, SSH, and file testing guide](/shaft/guides/cli-ssh-and-files)
 - [Java 25 fluent API reference](/shaft/reference/java-api/)
-- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+- [Chaos Cut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)

@@ -28,11 +28,11 @@ Keeping every leaf stage skill visible in the model's L1 catalog wastes context 
 | `false` | `false` | Model-visible background knowledge; hidden from user picker | Internal reference conventions |
 | `true` | `false` | Disabled for both model auto-trigger and user picker | Deprecated or quarantined skills |
 
-Always write **unquoted bare YAML booleans** (`disable-model-invocation: true`, never `"true"` or `'true'`). Quoted strings bypass strict boolean parsers and fail CI and runtime policy checks (`validate_invocation_frontmatter` in `harness/runtime/skill_invocation_policy.py` and `INVALID_DISABLE_MODEL_INVOCATION_TYPE` in ChaosControl `core/verification_harness_guard.py`).
+Always write **unquoted bare YAML booleans** (`disable-model-invocation: true`, never `"true"` or `'true'`). Quoted strings bypass strict boolean parsers and fail CI and runtime policy checks (`validate_invocation_frontmatter` in `harness/runtime/skill_invocation_policy.py` and `INVALID_DISABLE_MODEL_INVOCATION_TYPE` in Chaos Control `core/verification_harness_guard.py`).
 
 ## 10-Host Invocation-Visibility Matrix
 
-ChaosEngine compiles invocation-visibility rules across its 10 supported host targets (`SUPPORTED_HOSTS` in `harness/runtime/skill_invocation_policy.py`: 8 hook-integrated hosts plus 2 instruction-only bots) alongside ChaosControl's runtime trigger firewall:
+Chaos Engine compiles invocation-visibility rules across its 10 supported host targets (`SUPPORTED_HOSTS` in `harness/runtime/skill_invocation_policy.py`: 8 hook-integrated hosts plus 2 instruction-only bots) alongside Chaos Control's runtime trigger firewall:
 
 | Host / Runtime | Primary visibility key | Sidecar / config | Manual-only enforcement |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ ChaosEngine compiles invocation-visibility rules across its 10 supported host ta
 | Antigravity (`antigravity`) | `disable-model-invocation: true` | `SKILL.md` frontmatter | Router-only L1 catalog exposure |
 | Grok Bot (`grok-bot`) | Instruction-only router | `.grok-bot/mcp-server.json` | Turn-1 `chaos_bootstrap` gate |
 | OpenBot (`openbot`) | Instruction-only / Cedar | `.openbot/chaos-engine.json` | ACP shim / Cedar entry gate |
-| ChaosControl Runtime | `check_skill_trigger_firewall` | `core/verification_harness_guard.py` | Blocks `autonomous` / `scheduled` / `subagent_batch` |
+| Chaos Control Runtime | `check_skill_trigger_firewall` | `core/verification_harness_guard.py` | Blocks `autonomous` / `scheduled` / `subagent_batch` |
 
 ## Codex `agents/openai.yaml` sidecar
 

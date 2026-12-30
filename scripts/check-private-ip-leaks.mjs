@@ -43,6 +43,26 @@ const RULE_DEFS = Object.freeze([
     flags: 'gi',
   }),
   Object.freeze({
+    id: 'chaosgauge-private-repo',
+    source: 'ShaftHQ\\/ChaosGauge-private\\b',
+    flags: 'gi',
+  }),
+  Object.freeze({
+    id: 'chaosgauge-holdout-dir',
+    source: 'gauge-holdouts\\/',
+    flags: 'gi',
+  }),
+  Object.freeze({
+    id: 'chaosgauge-private-task-id',
+    source: '(?<![A-Za-z0-9])chaosgauge-[a-z0-9-]+-private-\\d{3}(?!\\d)',
+    flags: 'gi',
+  }),
+  Object.freeze({
+    id: 'chaosgauge-opaque-receipt',
+    source: '\\bopaque_receipt\\.json\\b',
+    flags: 'gi',
+  }),
+  Object.freeze({
     id: 'chaoshub-internal-path',
     source:
       '(?:chaoshub|(?:src\\/)?chaos[_-]hub)\\/(?:api|app|auth|cli|config|core|db|middleware|migrations|models|policy|routes|schemas|security|services|telemetry|utils|workers)\\/[A-Za-z0-9_./-]+',

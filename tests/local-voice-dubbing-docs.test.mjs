@@ -19,7 +19,7 @@ test('MDX frontmatter and 6-repository architecture table exist', () => {
     'voice_worker_and_mcp_guard.py',
     'voice_media_contract_oracle.py',
     'voice_dictation_and_dub_mesh_probe.py',
-    'ChaosHub control plane',
+    'Chaos Hub control plane',
   ]) {
     assert.ok(mdx.includes(needle), `missing ${needle}`);
   }

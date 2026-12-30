@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-label="Wave CVX Chaos VR Predictive Back, Zero-PII Diagnostics, and 4-Layer VR Test Pyramid (Light)" data-geometry="caliber-v1">
+  <style>
+    .bg{fill:#FFFFFF}.card{fill:#F8FAFC;stroke:#64748B;stroke-width:1.5}.em{fill:#3C8527}.nv{fill:#00335C}
+    .t{font-family:system-ui,sans-serif;fill:#0F172A}.m{font-family:system-ui,sans-serif;fill:#475569;font-size:11px}
+    .ln{stroke:#3C8527;stroke-width:2;fill:none}
+    @media (prefers-reduced-motion: no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{0%,15%,100%{opacity:1}55%{opacity:.6}}}
+  </style>
+  <rect class="bg" width="840" height="320" rx="12" stroke="#CBD5E1"/>
+  <text class="t" x="28" y="34" font-size="16" font-weight="700">Wave CVX: Chaos VR Predictive Back, Zero-PII Forensics &amp; 4-Layer VR Test Cycle</text>
+  <text class="m" x="28" y="54">Caliber Design System v2.1 + Voxel Emerald (#3C8527 / #4ADE32) Cross-Chaos Parity</text>
+  <rect class="card" x="28" y="78" width="240" height="100" rx="8"/>
+  <rect class="em pulse" x="28" y="78" width="240" height="5" rx="2.5"/>
+  <text class="t" x="44" y="104" font-size="13" font-weight="600">1. Side-Swipe Back &amp; Exit Toast</text>
+  <text class="m" x="44" y="124">OnBackInvoked + 28dp One UI Gutter</text>
+  <text class="m" x="44" y="142">180ms Dedup | Pop-by-1 Unwind</text>
+  <text class="m" x="44" y="160">2.2s 2D + Stereo HUD (&lt;=1.5 deg) Toast</text>
+  <rect class="card" x="28" y="194" width="240" height="100" rx="8"/>
+  <rect class="nv" x="28" y="194" width="240" height="5" rx="2.5"/>
+  <text class="t" x="44" y="220" font-size="13" font-weight="600">2. 90Hz Zero-PII Ring Forensics</text>
+  <text class="m" x="44" y="240">Lock-Free Queue + 10^k Storm Sample</text>
+  <text class="m" x="44" y="258">3x256 KiB 0600 JSONL + SIGKILL(9)</text>
+  <text class="m" x="44" y="276">128B StateSummary + Shader Self-Heal</text>
+  <rect class="card" x="316" y="116" width="232" height="142" rx="8"/>
+  <text class="t" x="332" y="144" font-size="13" font-weight="600">3. Caliber v2.1 Spatial UX Cycle</text>
+  <text class="m" x="332" y="166">1.75m Focal Plane | Center 41 deg FoV</text>
+  <text class="m" x="332" y="184">&gt;= 56dp Spatial / 48dp Touch Targets</text>
+  <text class="m" x="332" y="202">Dynamic Yaw/Speed Comfort Vignette</text>
+  <text class="m" x="332" y="220">In-Place Light/Dark (0 recreate)</text>
+  <text class="m" x="332" y="238">12 CaliberKit Widgets x 8 States</text>
+  <rect class="card" x="596" y="96" width="216" height="182" rx="8"/>
+  <text class="t" x="612" y="124" font-size="13" font-weight="600">4. ISO 29119 VR Test Pyramid</text>
+  <text class="m" x="612" y="148">L1: JVM/Py Unit (&gt;=92% JaCoCo)</text>
+  <text class="m" x="612" y="170">L2: Headless EGL sRGB &amp; &lt;=3Hz</text>
+  <text class="m" x="612" y="192">L3: Chaos Control + SHAFT 125%</text>
+  <text class="m" x="612" y="214">L4: 16.6/11.1ms, 4740M, 82dBA</text>
+  <text class="m" x="612" y="242">Chaos Hub + Chaos Cut Spectator</text>
+  <path class="ln" d="M268 128 L316 168"/>
+  <path class="ln" d="M268 244 L316 206"/>
+  <path class="ln" d="M548 187 L596 187"/>
+</svg>

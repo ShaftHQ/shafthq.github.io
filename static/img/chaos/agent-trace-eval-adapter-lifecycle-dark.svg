@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" data-geometry="caliber-v1">
+<title>Wave OVM Lifecycle (Dark)</title>
+<style>text{font-family:system-ui,sans-serif}.bg{fill:#0F172A}.c{fill:#1E293B;stroke:#64748B;stroke-width:1.5}.h{fill:#162033;stroke:#64748B;stroke-width:1}.ok{fill:#3C8527}.w{fill:#C4162A}.t1{font-size:18px;font-weight:700;fill:#F8FAFC}.t2{font-size:12px;fill:#CBD5E1}.th{font-size:12px;font-weight:700;fill:#FFFFFF}.tl{font-size:12px;font-weight:700;fill:#E2E8F0}.tb{font-size:11px;fill:#F1F5F9}.l{stroke:#94A3B8;stroke-width:2;fill:none}@media (prefers-reduced-motion:no-preference){.p{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.6}}}</style>
+<rect class="bg" width="840" height="320" rx="12"/>
+<text class="t1" x="28" y="38">Wave OVM: Trace Eval &amp; 8-State Adapter Lifecycle</text>
+<text class="t2" x="28" y="58">4-way provenance · group-disjoint · simplex calibration · zero telemetry · VRAM &lt;= 4740 MiB</text>
+<g text-anchor="middle">
+<rect class="c" x="28" y="80" width="118" height="92" rx="8"/><rect class="h" x="28" y="80" width="118" height="24" rx="8"/><text class="th" x="87" y="96">1. Capture</text><text class="tb" x="87" y="130">user / agent</text><text class="tb" x="87" y="148">env / harness</text><path class="l" d="M146 126h14"/>
+<rect class="c" x="160" y="80" width="118" height="92" rx="8"/><rect class="h" x="160" y="80" width="118" height="24" rx="8"/><text class="th" x="219" y="96">2. Scrub</text><text class="tb" x="219" y="130">PEM / tokens</text><text class="tb" x="219" y="148">O_NOFOLLOW</text><path class="l" d="M278 126h14"/>
+<rect class="c" x="292" y="80" width="118" height="92" rx="8"/><rect class="h" x="292" y="80" width="118" height="24" rx="8"/><text class="th" x="351" y="96">3. Cell</text><text class="tb" x="351" y="130">SHA-256 pin</text><text class="tb" x="351" y="148">Group-disjoint</text><path class="l" d="M410 126h14"/>
+<rect class="c" x="424" y="80" width="118" height="92" rx="8"/><rect class="h" x="424" y="80" width="118" height="24" rx="8"/><text class="th" x="483" y="96">4. Score</text><text class="tb" x="483" y="130">Simplex EV</text><text class="tb" x="483" y="148">Entropy / Brier</text><path class="l" d="M542 126h14"/>
+<rect class="c" x="556" y="80" width="118" height="92" rx="8"/><rect class="h" x="556" y="80" width="118" height="24" rx="8"/><text class="th" x="615" y="96">5. Gate</text><text class="tb" x="615" y="130">VRAM &amp; Temp</text><text class="tb" x="615" y="148">Budget cap</text><path class="l" d="M674 126h14"/>
+<rect class="c" x="688" y="80" width="124" height="92" rx="8"/><rect class="ok p" x="688" y="80" width="124" height="24" rx="8"/><text class="th" x="750" y="96">6. Promote</text><text class="tb" x="750" y="130">8-state chain</text><text class="tb" x="750" y="148">Active alias</text>
+<rect class="c" x="28" y="198" width="784" height="94" rx="8"/>
+<text class="tl" x="420" y="222">Monotonic 8-State Lifecycle Prefix</text>
+<text class="tb" x="420" y="246">prepared → trained → reload_verified → deployment_ready → worker_warm → benchmarked → active → application_connected</text>
+<rect class="w" x="46" y="258" width="230" height="22" rx="4"/><text class="th" x="161" y="273">AGPL-3.0 &amp; PostHog Blocked</text>
+<rect class="ok" x="292" y="258" width="220" height="22" rx="4"/><text class="th" x="402" y="273">MIT / Apache-2.0 Clean Room</text>
+<rect class="h" x="528" y="258" width="266" height="22" rx="4"/><text class="th" x="661" y="273">SIGWINCH-Free · 0% Legacy Blue</text>
+</g></svg>

@@ -1,0 +1,79 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" role="img" aria-labelledby="mdg-title-dark mdg-desc-dark">
+  <title id="mdg-title-dark">Mechanical Done-Gate and Test Integrity Pipeline (Dark)</title>
+  <desc id="mdg-desc-dark">Seven-stage deterministic verification flow from base-commit immutable policy through move-safe test hashing, 6-tier assertion lattice, oracle-literal leak detection, slopsquatting gate, worktree triage, and local CAS receipts.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .bg { fill: #0F172A; stroke: #94A3B8; stroke-width: 1.5; }
+    .card { fill: #162033; stroke: #64748B; stroke-width: 1.5; }
+    .h { fill: #F8FAFC; font: 700 13px system-ui, -apple-system, sans-serif; }
+    .sub { fill: #E2E8F0; font: 500 11px ui-monospace, SFMono-Regular, monospace; }
+    .a1 { fill: #CBD5E1; font: 700 11px ui-monospace, SFMono-Regular, monospace; }
+    .a2 { fill: #FCA5A5; font: 700 11px ui-monospace, SFMono-Regular, monospace; }
+    .b1 { fill: #1E293B; stroke: #64748B; stroke-width: 1.5; }
+    .b1t { fill: #F8FAFC; font: 700 10px ui-monospace, SFMono-Regular, monospace; }
+    .b2 { fill: #C4162A; }
+    .b2t { fill: #FFFFFF; font: 700 10px ui-monospace, SFMono-Regular, monospace; }
+    .arr { stroke: #94A3B8; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" x="1" y="1" width="838" height="318" rx="12"/>
+  <text class="h" x="28" y="34">Wave SKY: Mechanical Done-Gate &amp; Test Integrity Pipeline (Dark)</text>
+  <rect class="b1" x="640" y="18" width="172" height="22" rx="4"/>
+  <text class="b1t" x="726" y="33" text-anchor="middle">ZERO-LLM DETERMINISTIC</text>
+
+  <!-- Row 1: 4 cards -->
+  <rect class="card" x="28" y="60" width="180" height="92" rx="8"/>
+  <text class="a1" x="40" y="82">1. BASE POLICY</text>
+  <text class="sub" x="40" y="104">Immutable ref from</text>
+  <text class="sub" x="40" y="120">base commit; head</text>
+  <text class="sub" x="40" y="136">cannot relax rules</text>
+
+  <line class="arr" x1="208" y1="106" x2="228" y2="106"/>
+  <rect class="card" x="228" y="60" width="180" height="92" rx="8"/>
+  <text class="a1" x="240" y="82">2. MOVE-SAFE HASH</text>
+  <text class="sub" x="240" y="104">AST normalized body</text>
+  <text class="sub" x="240" y="120">SHA-256 tracks</text>
+  <text class="sub" x="240" y="136">renames &amp; deletes</text>
+
+  <line class="arr" x1="408" y1="106" x2="428" y2="106"/>
+  <rect class="card" x="428" y="60" width="180" height="92" rx="8"/>
+  <text class="a1" x="440" y="82">3. 6-TIER LATTICE</text>
+  <text class="sub" x="440" y="104">exact(6) &gt; in(5) &gt;</text>
+  <text class="sub" x="440" y="120">&gt;0(4) &gt; type(3) &gt;</text>
+  <text class="sub" x="440" y="136">non-null(2) &gt; bool(1)</text>
+
+  <line class="arr" x1="608" y1="106" x2="628" y2="106"/>
+  <rect class="card" x="628" y="60" width="184" height="92" rx="8"/>
+  <text class="a2" x="640" y="82">4. ORACLE LEAK</text>
+  <text class="sub" x="640" y="104">Blocks hardcoded</text>
+  <text class="sub" x="640" y="120">constant returns</text>
+  <text class="sub" x="640" y="136">matching fixtures</text>
+
+  <!-- Connector down -->
+  <line class="arr" x1="720" y1="152" x2="720" y2="178"/>
+  <line class="arr" x1="720" y1="178" x2="120" y2="178"/>
+  <line class="arr" x1="120" y1="178" x2="120" y2="196"/>
+
+  <!-- Row 2: 3 cards -->
+  <rect class="card" x="28" y="196" width="246" height="92" rx="8"/>
+  <text class="a2" x="40" y="218">5. SLOPSQUAT GATE</text>
+  <text class="sub" x="40" y="240">Offline fail-closed check;</text>
+  <text class="sub" x="40" y="256">exact == pins &amp; edit-dist 1</text>
+  <text class="sub" x="40" y="272">typosquat detection</text>
+
+  <line class="arr" x1="274" y1="242" x2="298" y2="242"/>
+  <rect class="card" x="298" y="196" width="246" height="92" rx="8"/>
+  <text class="a1" x="310" y="218">6. WORKTREE TRIAGE</text>
+  <text class="sub" x="310" y="240">Ephemeral base worktree</text>
+  <text class="sub" x="310" y="256">isolates pre-existing fails</text>
+  <text class="sub" x="310" y="272">from new regressions</text>
+
+  <line class="arr" x1="544" y1="242" x2="568" y2="242"/>
+  <rect class="card" x="568" y="196" width="244" height="92" rx="8"/>
+  <text class="a1" x="580" y="218">7. LOCAL CAS RECEIPT</text>
+  <text class="sub" x="580" y="240">Zero-SaaS content-addressed</text>
+  <text class="sub" x="580" y="256">SHA-256 verdict bundle for</text>
+  <text class="sub" x="580" y="272">all 10 ecosystem repos</text>
+
+  <rect class="b2" x="688" y="264" width="112" height="18" rx="4"/>
+  <text class="b2t" x="744" y="277" text-anchor="middle">CALIBER V1</text>
+</svg>

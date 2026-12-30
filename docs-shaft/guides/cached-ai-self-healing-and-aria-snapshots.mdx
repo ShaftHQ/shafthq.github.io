@@ -39,7 +39,7 @@ Two complementary classes implement local zero-LLM caching in `AutomatestHQ/shaf
 
 - **Suite-level Git-versionable cache (`shaft-mcp/.../McpActionCache.java`):** Stores confirmed locator chains (`ShaftLocatorChain` JSON + generated SHAFT Java code) in `.shaft/act-cache/<suite>.json`, keyed by `SHA-256(normalizedUrl \0 actionVerb \0 instructionHash \0 scopeHash)`. `normalizeUrl()` strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `dclid`, `msclkid`, `mc_cid`, `mc_eid`, `_ga`, `_gl`), drops `userinfo@`/fragments, and redacts OAuth tokens. Once `confirmationCount >= confirmationThreshold`, `lookup()` returns `CacheStatus.HIT` with `llmCallsUsed = 0`. When a UI change breaks a cached selector, `healStaleEntry()` atomically replaces the stale entry after bounded healing.
 - **Engine-level content-addressed store (`shaft-engine/.../ActCacheStore.java`):** Persists individual `<keyHex>.json` files under `.shaft/act-cache/` with atomic `0600` POSIX permissions, UTC `expiresAtEpochSeconds` TTL eviction, and structural AXTree hash keying (`SHA-256(urlOrigin \0 intent \0 axStructuralHash)`).
-- **Optional team cache sync (self-hosted ChaosHub control plane):** Sync verified entries across CI runners via `PUT /api/v1/act-cache/{project_id}` (tenant-scoped PostgreSQL 16 action-cache store). ChaosHub requires **distinct confirming principals** (`threshold >= 2`) before promoting an entry to `HIT` and rejects any payload containing `%SECRET%` or inline credential keys (`HTTP 422`).
+- **Optional team cache sync (self-hosted Chaos Hub control plane):** Sync verified entries across CI runners via `PUT /api/v1/act-cache/{project_id}` (tenant-scoped PostgreSQL 16 action-cache store). Chaos Hub requires **distinct confirming principals** (`threshold >= 2`) before promoting an entry to `HIT` and rejects any payload containing `%SECRET%` or inline credential keys (`HTTP 422`).
 
 ```java
 // Zero-LLM lookup and execution-only secret binding (+0 Maven runtime deps)
@@ -64,7 +64,7 @@ String secretValue = com.shaft.gui.internal.actcache.ActCacheStore.resolveSecret
 Both `McpActionCache.lookup()` and `recordVerified()` return `CacheStatus.DISABLED` whenever any argument contains a `%SECRET_KEY%` or `%secret:key%` placeholder. `ActCacheStore.put()` throws `IllegalArgumentException` if any value in `forbiddenSecretValues` appears in `actionTemplate` or `locatorValue`.
 :::
 
-- Placeholders (`%secret:key%`, `%SECRET_KEY%`, and ChaosEngine's `%CE_SECRET:key%` in `mcp_cli_transport.py`) stay opaque in prompts, transcripts, and cache metadata.
+- Placeholders (`%secret:key%`, `%SECRET_KEY%`, and Chaos Engine's `%CE_SECRET:key%` in `mcp_cli_transport.py`) stay opaque in prompts, transcripts, and cache metadata.
 - `resolveSecretsForExecution()` expands placeholders strictly in memory immediately before browser input and throws `IllegalStateException` if a referenced vault key is missing.
 - Never enable `browser_run_code_unsafe`, `--allowed-hosts *`, or `--host 0.0.0.0` on browser MCP servers; `chaos-engine/harness/runtime/host_preflight.py` (`mcp_browser_lint`) and `harness/hooks/_secret_sandbox_guard.py` fail closed if any of those appear in `.mcp.json`.
 

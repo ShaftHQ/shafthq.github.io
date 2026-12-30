@@ -83,7 +83,15 @@ export function McpApplications(): JSX.Element {
             >
               <div className={styles.identity}>
                 <span className={styles.icon} aria-hidden="true">
-                  <img className={styles.logo} src={application.logo} alt="" loading="lazy" decoding="async" />
+                  <img
+                    className={styles.logo}
+                    src={application.logo}
+                    alt=""
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </span>
                 <span>
                   <strong>{application.name}</strong>

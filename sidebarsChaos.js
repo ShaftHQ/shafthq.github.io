@@ -150,5 +150,12 @@ module.exports = {
     'agents/aaa-game-subsystems-and-dcc-mcp-firewall',
     'agents/meshic-procedural-patterns-and-caliber-ascii-banners',
     'agents/physically-based-3d-visual-realism-and-shader-oracles',
+    'agents/byte-capped-video-shrink-and-evidence-pipeline',
+    'agents/chaos-vr-realtime-cinema-media-core',
+    'agents/chaos-vr-navigation-diagnostics-and-test-pyramid',
+    'agents/strata-hybrid-moe-tiering-and-rog-acceleration',
+    'agents/specialized-agent-trace-eval-and-adapter-lifecycle',
+    'agents/self-improving-agent-trajectories-and-evals',
+    'agents/mechanical-done-gate-and-test-integrity',
   ],
 };

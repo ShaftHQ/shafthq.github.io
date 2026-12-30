@@ -80,9 +80,9 @@ Large-scale agentic evaluation and UI stabilization loops waste compute re-runni
 
 | Surface | Module / Package | Primary Primitives | Hard Guardrail |
 | :--- | :--- | :--- | :--- |
-| **ChaosEngine** | `harness/runtime/adaptive_portfolio.py` | `AdaptiveResidualSieve`, `WorkflowPortfolio`, `PortfolioVariant`, `CascadeStageEvaluator`, `EvaluationArtifacts` | `+0 B` L1 (`7,086 B`), `0600` JSON (`0` `pickle`/`exec`), `# EVOLVE-BLOCK` skeleton lock |
+| **Chaos Engine** | `harness/runtime/adaptive_portfolio.py` | `AdaptiveResidualSieve`, `WorkflowPortfolio`, `PortfolioVariant`, `CascadeStageEvaluator`, `EvaluationArtifacts` | `+0 B` L1 (`7,086 B`), `0600` JSON (`0` `pickle`/`exec`), `# EVOLVE-BLOCK` skeleton lock |
 | **SHAFT** *(tracked in `AutomatestHQ/shaft#8617`, pending PR merge)* | `com.shaft.heal.portfolio` (`shaft-heal`) | `AdaptiveResidualSieve`, `CoarseToFineTransitionCascade`, `StrategyVariant`, `SubTransition` | `+0` Maven runtime deps, composes `OracleLockWitnessVerifier` (`MAX_PORTFOLIO_VARIANTS = 4`) |
-| **ChaosControl** | `core/adaptive_cascade.py` & `core/learning_engine.py` | `OrderedRecoveryPortfolio`, `ResidualIntentSieve`, `CoarseToFineStageCascade`, `RecoveryVariant` | `MAX_APPROVALS = 1`, `0` mid-run prompts, `0 MiB` Stage-1 A11y (`<= 4,740 MiB` VRAM cap) |
+| **Chaos Control** | `core/adaptive_cascade.py` & `core/learning_engine.py` | `OrderedRecoveryPortfolio`, `ResidualIntentSieve`, `CoarseToFineStageCascade`, `RecoveryVariant` | `MAX_APPROVALS = 1`, `0` mid-run prompts, `0 MiB` Stage-1 A11y (`<= 4,740 MiB` VRAM cap) |
 
 ## Three Core Mechanisms
 
@@ -98,7 +98,7 @@ Large-scale agentic evaluation and UI stabilization loops waste compute re-runni
 
 ## Verification & CLI Usage
 
-Run the built-in self-verification check in **ChaosEngine** to confirm sieve witness freezing, `PROMOTION_GATE` full replay, 4-variant fallback ordering, and secret/ANSI scrubbing:
+Run the built-in self-verification check in **Chaos Engine** to confirm sieve witness freezing, `PROMOTION_GATE` full replay, 4-variant fallback ordering, and secret/ANSI scrubbing:
 
 ```bash
 python3 harness/runtime/adaptive_portfolio.py --verify-self --json
