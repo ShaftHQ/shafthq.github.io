@@ -17,7 +17,9 @@
     .arr { stroke: #334155; stroke-width: 2; fill: none; }
   </style>
   <rect class="bg" x="1" y="1" width="838" height="338" rx="12"/>
-  <text class="h" x="28" y="34">Wave DMP: Disney 12 Animation Principles &amp; Modern UI Physics Engine (Light)</text>
+  <text class="h" x="28" y="34">Wave DMP: Disney 12 Principles &amp; UI Physics (Light)</text>
+  <rect class="b2" x="498" y="18" width="112" height="22" rx="4"/>
+  <text class="b2t" x="554" y="33" text-anchor="middle">CALIBER V2.1</text>
   <rect class="b1" x="622" y="18" width="190" height="22" rx="4"/>
   <text class="b1t" x="717" y="33" text-anchor="middle">ANALYTIC SPRING + 0 DEPS</text>
 
@@ -71,7 +73,4 @@
   <text class="sub" x="580" y="250">PROD_DEVTOOLS_STRIP enforced;</text>
   <text class="sub" x="580" y="266">10-source license firewall;</text>
   <text class="sub" x="580" y="282">SHA-256 CAS + AG-UI 1.0 stream</text>
-
-  <rect class="b2" x="688" y="284" width="112" height="18" rx="4"/>
-  <text class="b2t" x="744" y="297" text-anchor="middle">CALIBER V2.1</text>
 </svg>

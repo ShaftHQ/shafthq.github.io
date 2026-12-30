@@ -195,6 +195,24 @@ assert.match(
   /future:\s*\{\s*v4:\s*true\s*,\s*faster:\s*true\s*\}/,
   'docusaurus.config.js must keep future.faster enabled so production HTML minification uses @swc/html rather than vulnerable html-minifier-terser (#1514).',
 );
+// Upstream-blocked domutils alerts (#322-#326, #330 in #1514): cheerio / cheerio-select
+// depend on domutils 3.x `.isTag` exports removed in ESM-only domutils@4.x, so forcing
+// a domutils@4 override breaks the Docusaurus blog plugin at runtime. Guard that no broken
+// resolution/override is forced while domutils remains in yarn.lock.
+assert.strictEqual(
+  packageJson.resolutions.domutils,
+  undefined,
+  'Do not force an incompatible domutils@4 resolution while Docusaurus/cheerio require domutils 3.x (#1514).',
+);
+assert.strictEqual(
+  packageJson.overrides.domutils,
+  undefined,
+  'Do not force an incompatible domutils@4 override while Docusaurus/cheerio require domutils 3.x (#1514).',
+);
+assert.ok(
+  lockedPackages(lockText, 'domutils').length > 0,
+  'domutils presence in yarn.lock is tracked under #1514 until upstream Docusaurus/cheerio drops domutils 3.x.',
+);
 assert.match(
   packageJson.scripts['test:security'],
   /scripts\/check-private-ip-leaks\.mjs/,
