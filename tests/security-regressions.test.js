@@ -191,6 +191,41 @@ assert.strictEqual(
   'yarn.lock is the single canonical lockfile; package-lock.json must not exist (#825/#1514).',
 );
 assert.match(
+  fs.readFileSync(path.join(repoRoot, 'docusaurus.config.js'), 'utf8'),
+  /future:\s*\{\s*v4:\s*true\s*,\s*faster:\s*true\s*\}/,
+  'docusaurus.config.js must keep future.faster enabled so production HTML minification uses @swc/html rather than vulnerable html-minifier-terser (#1514).',
+);
+// Upstream-blocked domutils alerts (#322-#326, #330 in #1514): cheerio / cheerio-select
+// depend on domutils 3.x `.isTag` exports removed in ESM-only domutils@4.x, so forcing
+// a domutils@4 override breaks the Docusaurus blog plugin at runtime. Guard that no broken
+// resolution/override (top-level or scoped) is forced while domutils < 4 remains in yarn.lock.
+function hasNestedOverrideKey(obj, targetKey) {
+  if (!obj || typeof obj !== 'object') return false;
+  for (const [key, val] of Object.entries(obj)) {
+    if (key === targetKey || key.endsWith(`/${targetKey}`)) return true;
+    if (val && typeof val === 'object' && hasNestedOverrideKey(val, targetKey)) return true;
+  }
+  return false;
+}
+assert.strictEqual(
+  hasNestedOverrideKey(packageJson.resolutions, 'domutils'),
+  false,
+  'Do not force an incompatible domutils@4 resolution while Docusaurus/cheerio require domutils 3.x (#1514).',
+);
+assert.strictEqual(
+  hasNestedOverrideKey(packageJson.overrides, 'domutils'),
+  false,
+  'Do not force an incompatible domutils@4 override while Docusaurus/cheerio require domutils 3.x (#1514).',
+);
+if (/^"?domutils@/m.test(lockText)) {
+  for (const entry of lockedPackages(lockText, 'domutils')) {
+    assert.ok(
+      Number(entry.version.split('.')[0]) < 4,
+      `installed domutils ${entry.version} must stay < 4 while Docusaurus/cheerio require domutils 3.x (#1514).`,
+    );
+  }
+}
+assert.match(
   packageJson.scripts['test:security'],
   /scripts\/check-private-ip-leaks\.mjs/,
   'test:security must execute the private IP leak guard before building the site (#1509).',

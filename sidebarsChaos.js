@@ -157,5 +157,6 @@ module.exports = {
     'agents/specialized-agent-trace-eval-and-adapter-lifecycle',
     'agents/self-improving-agent-trajectories-and-evals',
     'agents/mechanical-done-gate-and-test-integrity',
+    'agents/disney-12-motion-principles-and-ui-physics',
   ],
 };

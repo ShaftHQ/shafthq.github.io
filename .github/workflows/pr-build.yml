@@ -119,7 +119,7 @@ jobs:
       # Run accessibility + remaining Chromium specs in one Playwright invocation to
       # avoid restarting `yarn serve` separately for each suite (#1130 review).
       - name: Chromium accessibility, portal, docs, layout, and ChaosDock browser tests
-        run: yarn playwright test tests/e2e/accessibility.spec.js tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js tests/e2e/ws04-pdca1-journeys.spec.js tests/e2e/ws04-pdca2-caliber-ip.spec.js tests/e2e/ws04-pdca3-journeys.spec.js --project=chromium
+        run: yarn playwright test tests/e2e/accessibility.spec.js tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js tests/e2e/ws04-pdca1-journeys.spec.js tests/e2e/ws04-pdca2-caliber-ip.spec.js tests/e2e/ws04-pdca3-journeys.spec.js tests/e2e/caliber-v21-docs-visual-qa.spec.ts --project=chromium
 
       - name: Project generator cross-browser smoke test
         if: steps.scope.outputs.cross_browser == 'true'
