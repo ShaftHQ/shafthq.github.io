@@ -1,0 +1,18 @@
+# Automatest Documentation Portal
+
+> Dual-product Docusaurus v3 documentation portal (`docs.automatest.org`) covering SHAFT Engine, Chaos Engine, Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR under Caliber Design System v2.1.
+
+## Portal & Generated Indexes
+
+- [README.md](README.md): Portal overview, local build, dual-theme hero demos, and quickstart commands.
+- [Root llms.txt](https://docs.automatest.org/llms.txt): Hub router linking all product indexes and interactive portal pages.
+- [Chaos Suite llms.txt](https://docs.automatest.org/chaos/llms.txt): Generated Chaos Engine, Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR documentation index.
+- [SHAFT Engine llms.txt](https://docs.automatest.org/shaft/llms.txt): Generated SHAFT Engine documentation index.
+- [Full Heading Map](https://docs.automatest.org/docs_map.md): Complete H2/H3 anchor map for published portal pages.
+
+## Source & Build
+
+- `docs-shaft/`: SHAFT Engine user guide and reference (`sidebarsShaft.js`).
+- `docs-chaos/`: Chaos Engine, Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR documentation (`sidebarsChaos.js`).
+- `scripts/build-dual-llms-txt.mjs`: Deterministic generator for `static/llms.txt`, `static/*/llms.txt`, `static/docs_map.md`, and `static/md/*`.
+- Build & check: `yarn build:llms && yarn test:docs && yarn test:security && yarn test:homepage && yarn typecheck && yarn build`.

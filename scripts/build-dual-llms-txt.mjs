@@ -66,6 +66,7 @@ const CURATED_SHAFT_ROUTES = [
 
 const CURATED_CHAOS_ROUTES = [
   '/chaos',
+  '/chaos/vr',
   '/chaos/install/quickstart',
   '/chaos/walkthroughs/first-5-minutes',
   '/chaos/agents/host-configs',
@@ -777,7 +778,7 @@ export function buildArtifacts(rootDir = REPO_ROOT) {
   const maintainerDocs = collectCorpusDocs(rootDir, 'docs/maintainers', '/docs/maintainers', snippetsMap);
   assertNonEmptyCorpora(chaosDocs, shaftDocs, maintainerDocs);
 
-  const chaosSummary = 'Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine).';
+  const chaosSummary = 'Portable Python 3.14 SDLC agentic engineering harness across 10 AI hosts (8 hook-integrated + 2 instruction-only; AutomatestHQ/chaos-engine) plus Chaos Control, Chaos Terminal, Chaos Cut, and Chaos VR docs.';
   const shaftSummary = 'Unified Java 25 and agentic E2E test automation engine across Web, Mobile, API, Database, CLI, and Desktop (AutomatestHQ/shaft).';
 
   const allDocs = [...chaosDocs, ...shaftDocs, ...maintainerDocs];
