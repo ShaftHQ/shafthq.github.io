@@ -7,7 +7,7 @@ keywords: [upgrade, repair, rollback, uninstall, verify, restore-edits]
 
 # Upgrade, repair, and uninstall
 
-ChaosEngine separates targeted single-component repair from version upgrades and clean rollback.
+Chaos Engine separates targeted single-component repair from version upgrades and clean rollback.
 
 ## Targeted repair (zero LLM tokens)
 
@@ -19,7 +19,7 @@ python3 .chaos-engine/install.py repair --project . --component graphify
 
 ## Upgrade to a pinned release
 
-ChaosEngine pins upgrades to an immutable 40-character commit SHA and refuses mutable `HEAD` references:
+Chaos Engine pins upgrades to an immutable 40-character commit SHA and refuses mutable `HEAD` references:
 
 ```bash
 python3 .chaos-engine/install.py upgrade --project .

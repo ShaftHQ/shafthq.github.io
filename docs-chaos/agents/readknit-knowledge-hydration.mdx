@@ -7,26 +7,26 @@ keywords: [readknit, rknit, hydration, spdx, ssrf, tdmrep, seqlock, hud, mcp]
 
 # ReadKnit knowledge hydration
 
-Hydrates external documentation portals and 5-ecosystem dependency corpora (full official user guides + version-pinned source code) into verified packs across **ChaosEngine**, **SHAFT**, **ChaosControl**, **ChaosTerminal**, **ChaosCut**, and **docs.automatest.org**, clean-room adapting patterns from both **ReadKnit/rknit** CLI/MCP and **ReadKnit/chrome-extension**.
+Hydrates external documentation portals and 5-ecosystem dependency corpora (full official user guides + version-pinned source code) into verified packs across **Chaos Engine**, **SHAFT**, **Chaos Control**, **Chaos Terminal**, **Chaos Cut**, and **docs.automatest.org**, clean-room adapting patterns from both **ReadKnit/rknit** CLI/MCP and **ReadKnit/chrome-extension**.
 
 <img src="/img/chaos/readknit-knowledge-hydration.svg" alt="ReadKnit 4-stage pipeline" width="780" height="272" loading="lazy" decoding="async" />
 
 ## Four-stage pipeline
 
 1. **Discover & Gate** — Canonicalize URLs, enforce SSRF blocklist, honor `robots.txt` `Content-Signal` and `/.well-known/tdmrep.json` AI reservations, ban `.js` plugins, and allow only `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `CC-BY-4.0`, `CC0-1.0`.
-2. **Fetch & Normalize** — Escalate cleanly from Static HTTP to SHAFT BiDi (`--remote-debugging-pipe` / Shadow DOM + `<slot>` flattening + TeX math preservation) or ChaosControl auth session (`MAX_APPROVALS = 1`); keep fenced code, `$$...$$` math, and GFM tables intact.
-3. **Quarantine & Verify** — Stage dual-arm outputs (`product_domain` vs `technical_wiki` + `raw/deps/<eco>/<pkg>/<ver>`) as `trust: quarantined` until checksum/SPDX pass; publish `0600` even-`seq` seqlock snapshots for **ChaosTerminal**.
-4. **Consume & Narrate** — **ChaosEngine** serves read-only MCP/FTS excerpts (`>= 2`-char symbol tokens); **ChaosCut** emits `chaoscut-doc-beats/1` beats; **docs.automatest.org** publishes audited MDX.
+2. **Fetch & Normalize** — Escalate cleanly from Static HTTP to SHAFT BiDi (`--remote-debugging-pipe` / Shadow DOM + `<slot>` flattening + TeX math preservation) or Chaos Control auth session (`MAX_APPROVALS = 1`); keep fenced code, `$$...$$` math, and GFM tables intact.
+3. **Quarantine & Verify** — Stage dual-arm outputs (`product_domain` vs `technical_wiki` + `raw/deps/<eco>/<pkg>/<ver>`) as `trust: quarantined` until checksum/SPDX pass; publish `0600` even-`seq` seqlock snapshots for **Chaos Terminal**.
+4. **Consume & Narrate** — **Chaos Engine** serves read-only MCP/FTS excerpts (`>= 2`-char symbol tokens); **Chaos Cut** emits `chaoscut-doc-beats/1` beats; **docs.automatest.org** publishes audited MDX.
 
 ## Fetch thresholds & surfaces
 
 | Surface | Tier / Role | Guardrail |
 | --- | --- | --- |
-| **ChaosEngine** | Static HTTP, 5-ecosystem dep hydrator & retrieval | Public docs & registry sources; SSRF blocklist, no `.js` plugins |
+| **Chaos Engine** | Static HTTP, 5-ecosystem dep hydrator & retrieval | Public docs & registry sources; SSRF blocklist, no `.js` plugins |
 | **SHAFT** | Headless BiDi & Shadow DOM serializer | SPA DOM hydration, KaTeX/MathJax TeX extraction, isolated context |
-| **ChaosControl** | Auth session, TDM & MCP bridge guard | SSO portals (`MAX_APPROVALS = 1`), `Retry-After <= 60s`, `512 KiB` MCP cap |
-| **ChaosTerminal** | Mobile HUD probe | `0600` `O_NOFOLLOW` seqlock + 4-color badges + `mcp_mode` |
-| **ChaosCut** | Lesson planner | Atomic code, math, and table beats + SPDX receipt |
+| **Chaos Control** | Auth session, TDM & MCP bridge guard | SSO portals (`MAX_APPROVALS = 1`), `Retry-After <= 60s`, `512 KiB` MCP cap |
+| **Chaos Terminal** | Mobile HUD probe | `0600` `O_NOFOLLOW` seqlock + 4-color badges + `mcp_mode` |
+| **Chaos Cut** | Lesson planner | Atomic code, math, and table beats + SPDX receipt |
 | **docs.automatest.org** | Portal | Audited MDX + zero-CLS theme-aware SVG |
 
 ## Firewalls

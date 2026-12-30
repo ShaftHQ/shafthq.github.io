@@ -15,7 +15,7 @@ Run `install.py` from `.chaos-engine/install.py` (project scope) or `~/.local/sh
 
 | Subcommand | Purpose | Example |
 | :--- | :--- | :--- |
-| `install` | Install or update ChaosEngine into a project or user space | `python3 .chaos-engine/install.py install --project .` |
+| `install` | Install or update Chaos Engine into a project or user space | `python3 .chaos-engine/install.py install --project .` |
 | `doctor` | Run 20 deterministic health checks (`--json` supported) | `python3 .chaos-engine/install.py doctor --project . --json` |
 | `repair` | Targeted zero-LLM repair for one component | `python3 .chaos-engine/install.py repair --project . --component graphify` |
 | `heal` | Deterministically repair safe issues and print consolidated agentic heal prompt | `python3 .chaos-engine/install.py heal --project .` |
@@ -32,7 +32,7 @@ Run `install.py` from `.chaos-engine/install.py` (project scope) or `~/.local/sh
 | `restore-edits` | Copy kept-edits stamp back into `.chaos-engine` | `python3 .chaos-engine/install.py restore-edits <stamp> --project .` |
 | `restore` | Undo a `--mode replace` installation | `python3 .chaos-engine/install.py restore --project .` |
 | `rollback` | Roll back the last overlay change | `python3 .chaos-engine/install.py rollback --project .` |
-| `uninstall` | Remove ChaosEngine adapters and hooks cleanly | `python3 .chaos-engine/install.py uninstall --project .` |
+| `uninstall` | Remove Chaos Engine adapters and hooks cleanly | `python3 .chaos-engine/install.py uninstall --project .` |
 
 ## Example health check
 

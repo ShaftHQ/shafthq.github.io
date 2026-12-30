@@ -11,7 +11,7 @@ Wave `RD-W11` audited 13 open-source AI coding tools (`0` copied lines) to separ
 
 <img
   src="/img/architecture/rdw11-cleanroom-stack.svg"
-  alt="Three-column flow from 13 audited open-source AI coding tools through license, telemetry, and 19-GHSA firewalls into ChaosEngine, SHAFT Engine, and ChaosControl"
+  alt="Three-column flow from 13 audited open-source AI coding tools through license, telemetry, and 19-GHSA firewalls into Chaos Engine, SHAFT Engine, and Chaos Control"
   width="880"
   height="260"
   decoding="async"

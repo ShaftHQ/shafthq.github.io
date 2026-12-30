@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faCheck, faCopy} from '@fortawesome/free-solid-svg-icons';
@@ -41,9 +41,15 @@ function commandFor(application: Application, operatingSystem: OperatingSystem):
 export function McpApplications(): JSX.Element {
   const [operatingSystem, setOperatingSystem] = useState<OperatingSystem>('unknown');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setOperatingSystem(detectOperatingSystem());
+    return () => {
+      if (copyTimerRef.current !== null) {
+        globalThis.clearTimeout(copyTimerRef.current);
+      }
+    };
   }, []);
 
   const applications = useMemo(
@@ -55,9 +61,19 @@ export function McpApplications(): JSX.Element {
   );
 
   async function copyCommand(application: Application): Promise<void> {
-    await navigator.clipboard.writeText(commandFor(application, operatingSystem));
+    try {
+      await navigator.clipboard.writeText(commandFor(application, operatingSystem));
+    } catch {
+      return;
+    }
     setCopiedId(application.id);
-    globalThis.setTimeout(() => setCopiedId(null), 1800);
+    if (copyTimerRef.current !== null) {
+      globalThis.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = globalThis.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedId(null);
+    }, 1800);
   }
 
   return (
@@ -83,7 +99,15 @@ export function McpApplications(): JSX.Element {
             >
               <div className={styles.identity}>
                 <span className={styles.icon} aria-hidden="true">
-                  <img className={styles.logo} src={application.logo} alt="" loading="lazy" decoding="async" />
+                  <img
+                    className={styles.logo}
+                    src={application.logo}
+                    alt=""
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </span>
                 <span>
                   <strong>{application.name}</strong>

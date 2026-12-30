@@ -7,9 +7,10 @@ interface SearchBarProps {
   [key: string]: unknown;
 }
 
-const LazyOriginalSearchBar = React.lazy(
-  () => import('@theme-original/SearchBar') as Promise<{ default: React.ComponentType<SearchBarProps> }>,
-);
+const loadOriginalSearchBar = () =>
+  import('@theme-original/SearchBar') as Promise<{ default: React.ComponentType<SearchBarProps> }>;
+
+const LazyOriginalSearchBar = React.lazy(loadOriginalSearchBar);
 
 class SearchBarErrorBoundary extends Component<
   { fallback: React.ReactNode; children: React.ReactNode },
@@ -38,12 +39,14 @@ function FocusHandoff({
   wantsFocusRef,
   pendingValueRef,
   onMounted,
+  onHandoffComplete,
 }: {
   containerRef: React.RefObject<HTMLDivElement | null>;
   placeholderInputRef: React.RefObject<HTMLInputElement | null>;
   wantsFocusRef: React.MutableRefObject<boolean>;
   pendingValueRef: React.MutableRefObject<string>;
   onMounted: () => void;
+  onHandoffComplete: () => void;
 }): null {
   useEffect(() => {
     onMounted();
@@ -77,13 +80,14 @@ function FocusHandoff({
         } else {
           wantsFocusRef.current = false;
         }
+        onHandoffComplete();
       }, 0);
     });
     return () => {
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(timerId);
     };
-  }, [containerRef, placeholderInputRef, wantsFocusRef, pendingValueRef, onMounted]);
+  }, [containerRef, placeholderInputRef, wantsFocusRef, pendingValueRef, onMounted, onHandoffComplete]);
 
   return null;
 }
@@ -96,18 +100,54 @@ function FocusHandoff({
 export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Element {
   const [shouldLoad, setShouldLoad] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [handoffComplete, setHandoffComplete] = useState(false);
+  const [pendingValue, setPendingValue] = useState('');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const placeholderInputRef = useRef<HTMLInputElement | null>(null);
   const wantsFocusRef = useRef(false);
   const pendingValueRef = useRef('');
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const handleMounted = useCallback(() => {
     setIsMounted(true);
   }, []);
 
+  const handleHandoffComplete = useCallback(() => {
+    setHandoffComplete(true);
+  }, []);
+
+  // [P01]..[P04] Cold-start waterfall elimination: warm the async SearchBar chunk
+  // during browser idle without blocking initial hydration or enlarging main.*.js,
+  // keeping first Ctrl/Cmd+K open latency well below the 400ms Doherty budget.
   useEffect(() => {
-    if (isMounted || props.hidden) return undefined;
-    const onKeyDown = (event: KeyboardEvent) => {
+    if (props.hidden || shouldLoad) return undefined;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => {
+        void loadOriginalSearchBar();
+      }, { timeout: 250 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timerId = window.setTimeout(() => {
+      void loadOriginalSearchBar();
+    }, 150);
+    return () => window.clearTimeout(timerId);
+  }, [props.hidden, shouldLoad]);
+
+  // Escape dismisses CaliberSearchCommandBar cleanly and restores prior focus
+  // when opened via keyboard shortcut without trapping focus inside the navbar.
+  useEffect(() => {
+    if (props.hidden) return undefined;
+    const isInsideSearch = (node: Node | null): boolean =>
+      Boolean(
+        node &&
+          (node === placeholderInputRef.current ||
+            (containerRef.current && containerRef.current.contains(node))),
+      );
+    const onCaptureShortcut = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
         event.isComposing ||
@@ -119,7 +159,86 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
       ) {
         return;
       }
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== document.body && !isInsideSearch(active)) {
+        returnFocusRef.current = active;
+      }
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      const active = document.activeElement;
+      if (!isInsideSearch(active)) return;
+      // Cancel any in-flight lazy FocusHandoff so Escape during load never steals focus back.
+      wantsFocusRef.current = false;
+      pendingValueRef.current = '';
+      setPendingValue('');
+      const prev = returnFocusRef.current;
+      returnFocusRef.current = null;
+      // Capture phase runs before autocomplete.js closes its listbox and blurs the input;
+      // restore focus on the next animation frame so autocomplete blur and mobile :focus-within
+      // visibility transitions settle cleanly before focusing prev.
+      window.requestAnimationFrame(() => {
+        const cur = document.activeElement;
+        if (isInsideSearch(cur) && cur instanceof HTMLElement) {
+          cur.blur();
+        }
+        if (prev && prev.isConnected && prev !== cur) {
+          prev.focus();
+        }
+      });
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (wantsFocusRef.current) return;
+      const from = event.target instanceof Node ? event.target : null;
+      const to = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+      // Ignore transient null relatedTarget blurs (e.g. autocomplete.js reparenting <input>);
+      // clear returnFocusRef when focus moves to an explicit element outside search.
+      if (isInsideSearch(from) && to !== null && !isInsideSearch(to)) {
+        returnFocusRef.current = null;
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target instanceof Node ? event.target : null;
+      if (!isInsideSearch(target)) {
+        returnFocusRef.current = null;
+      }
+    };
+    document.addEventListener('keydown', onCaptureShortcut, true);
+    document.addEventListener('keydown', onEscape, true);
+    document.addEventListener('focusout', onFocusOut);
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      document.removeEventListener('keydown', onCaptureShortcut, true);
+      document.removeEventListener('keydown', onEscape, true);
+      document.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [props.hidden]);
+
+  useEffect(() => {
+    if (handoffComplete || props.hidden) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        isMounted ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== 'k' ||
+        isEditableTarget(event.target)
+      ) {
+        return;
+      }
       event.preventDefault();
+      if (
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement !== document.body &&
+        document.activeElement !== placeholderInputRef.current
+      ) {
+        returnFocusRef.current = document.activeElement;
+      }
+      placeholderInputRef.current?.focus();
       wantsFocusRef.current = true;
       setShouldLoad(true);
     };
@@ -134,7 +253,7 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('focusin', onFocusIn);
     };
-  }, [isMounted, props.hidden]);
+  }, [isMounted, handoffComplete, props.hidden]);
 
   const label = translate({
     id: 'theme.SearchBar.label',
@@ -143,14 +262,20 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
   });
 
   const placeholder = (
-    <div className="navbar__search" hidden={props.hidden} dir="ltr" style={{ marginLeft: '16px' }}>
+    <div
+      className="navbar__search cal-v21-freq-zero"
+      hidden={props.hidden}
+      dir="ltr"
+    >
       <input
         ref={placeholderInputRef}
+        value={pendingValue}
         placeholder={label}
         aria-label={label}
-        className="navbar__search-input"
+        className="navbar__search-input cal-v21-freq-zero"
         onMouseEnter={() => setShouldLoad(true)}
         onPointerDown={() => {
+          returnFocusRef.current = null;
           wantsFocusRef.current = true;
           setShouldLoad(true);
         }}
@@ -159,7 +284,9 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
           setShouldLoad(true);
         }}
         onChange={(event) => {
-          pendingValueRef.current = event.currentTarget.value;
+          const val = event.currentTarget.value;
+          pendingValueRef.current = val;
+          setPendingValue(val);
           wantsFocusRef.current = true;
           setShouldLoad(true);
         }}
@@ -168,7 +295,7 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
   );
 
   const errorFallback = (
-    <div className="navbar__search" hidden={props.hidden} dir="ltr" style={{ marginLeft: '16px' }}>
+    <div className="navbar__search" hidden={props.hidden} dir="ltr">
       <input
         placeholder={label}
         aria-label={label}
@@ -178,24 +305,30 @@ export default function SearchBarWrapper(props: SearchBarProps): React.JSX.Eleme
     </div>
   );
 
-  if (props.hidden || !shouldLoad) {
-    return placeholder;
-  }
-
   return (
-    <div ref={containerRef} hidden={props.hidden} style={{ display: 'contents' }}>
-      <SearchBarErrorBoundary fallback={errorFallback}>
-        <Suspense fallback={placeholder}>
-          <LazyOriginalSearchBar {...props} />
-          <FocusHandoff
-            containerRef={containerRef}
-            placeholderInputRef={placeholderInputRef}
-            wantsFocusRef={wantsFocusRef}
-            pendingValueRef={pendingValueRef}
-            onMounted={handleMounted}
-          />
-        </Suspense>
-      </SearchBarErrorBoundary>
+    <div
+      ref={containerRef}
+      className="cal-v21-freq-zero"
+      data-caliber-kit="CaliberSearchCommandBar"
+      style={{ display: 'contents' }}
+    >
+      {props.hidden || !shouldLoad ? (
+        placeholder
+      ) : (
+        <SearchBarErrorBoundary fallback={errorFallback}>
+          <Suspense fallback={placeholder}>
+            <LazyOriginalSearchBar {...props} />
+            <FocusHandoff
+              containerRef={containerRef}
+              placeholderInputRef={placeholderInputRef}
+              wantsFocusRef={wantsFocusRef}
+              pendingValueRef={pendingValueRef}
+              onMounted={handleMounted}
+              onHandoffComplete={handleHandoffComplete}
+            />
+          </Suspense>
+        </SearchBarErrorBoundary>
+      )}
     </div>
   );
 }

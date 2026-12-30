@@ -9,7 +9,7 @@ A new Major feature approaches!
 
 # <b>SHAFT_Engine</b> will now manage its own Appium Execution Environment 🎉🎉
 
-<a href="https://github.com/ShaftHQ/SHAFT_ENGINE" target="_blank"><img src="/img/shaft.svg" alt="SHAFT_Engine" height="50px"></img></a>    🤝    <a href="https://appium.github.io/appium/docs/en/2.0/" target="_blank"><img src="https://appium.github.io/appium/docs/en/2.0/assets/images/appium-logo-horiz.png" alt="Appium" height="50px"></img></a>
+<a href="https://github.com/ShaftHQ/SHAFT_ENGINE" target="_blank"><img src="/img/shaft.svg" alt="SHAFT_Engine" width="50" height="50"></img></a>    🤝    <a href="https://appium.github.io/appium/docs/en/2.0/" target="_blank"><img src="https://appium.github.io/appium/docs/en/2.0/assets/images/appium-logo-horiz.png" alt="Appium" width="140" height="50"></img></a>
 
 <!-- truncate -->
 

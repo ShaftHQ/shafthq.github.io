@@ -31,9 +31,9 @@ The `[AGB-*]` local-model and recipe architecture keeps quantized `7B–32B` `ll
 
 ## 1. The `n_ctx >= 8192` law (preventing silent truncation)
 
-Default `2,048`-token Ollama and `llama.cpp` context windows silently drop system instructions and tool schemas as soon as a file read or test log enters the prompt. Both **ChaosEngine** and **SHAFT** enforce an `8,192`-token floor fail-closed:
+Default `2,048`-token Ollama and `llama.cpp` context windows silently drop system instructions and tool schemas as soon as a file read or test log enters the prompt. Both **Chaos Engine** and **SHAFT** enforce an `8,192`-token floor fail-closed:
 
-- **ChaosEngine (`harness/runtime/local_writer_health.py`):** `MIN_N_CTX = 8192` and `require_n_ctx(n_ctx)` raise `ValueError("CE_LOCAL_CTX_TOO_SMALL")` below `8,192`. `select_rung(fixture)` also escalates to the `paid` rung when generation speed drops below half of `benchmark_tok_s` or `swap_free < 0.10`.
+- **Chaos Engine (`harness/runtime/local_writer_health.py`):** `MIN_N_CTX = 8192` and `require_n_ctx(n_ctx)` raise `ValueError("CE_LOCAL_CTX_TOO_SMALL")` below `8,192`. `select_rung(fixture)` also escalates to the `paid` rung when generation speed drops below half of `benchmark_tok_s` or `swap_free < 0.10`.
 - **SHAFT MCP (`shaft-mcp/.../LocalModelEditPolicy.java`):** `requireContextWindow(int configuredNumCtx)` throws `IllegalStateException` when `configuredNumCtx < MIN_NUM_CTX` (`8_192`).
 
 :::info Upstream SHAFT tracking status
@@ -50,7 +50,7 @@ Small quantized models frequently corrupt unified diff line numbers on short fil
 | Local quantized `<= 32B` | `> 350` lines | `method` | Scoped method/block edit keeps output inside KV budget |
 | Frontier / `> 32B` | Any | `diff` | Unified patch checked by `harness/runtime/safe_patch.py` (`AmbiguousHunk` raises `CE_AMBIGUOUS_HUNK` if a hunk matches `!= 1` location) |
 
-Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through ChaosHub `POST /api/v1/telemetry/edit-format` (PostgreSQL 16 telemetry store restricting edit formats to `whole`, `udiff`, or `diff`).
+Track real-world malformed-patch and first-pass lint rates per `(model_id, quant, n_ctx, edit_format)` through Chaos Hub `POST /api/v1/telemetry/edit-format` (PostgreSQL 16 telemetry store restricting edit formats to `whole`, `udiff`, or `diff`).
 
 ## 3. `Architect -> Editor` isolation, import-diff firewall, and `python3 -P`
 
@@ -77,7 +77,7 @@ print("Local n_ctx gate verified")
 Declarative workflow recipes stay flat and verified before any subprocess spawns:
 
 - **Non-nesting depth cap (PostgreSQL 16 signed recipe registry):** `POST /api/v1/recipes` enforces at most one level of declarative sub-recipes (recursive nesting is rejected), requires an Ed25519 signature (`HTTP 503` if no policy signer is configured), and binds the recipe to its SHA-256 bundle digest.
-- **Pre-spawn manifest scanner (`Goose#10325`, ChaosHub governance service):** Walks every extension entry and `retry.on_failure` hook with a bounded recursion depth, returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
+- **Pre-spawn manifest scanner (`Goose#10325`, Chaos Hub governance service):** Walks every extension entry and `retry.on_failure` hook with a bounded recursion depth, returning `HTTP 422` if any entry contains raw secrets (`sk-*`, API keys) or shell downloaders such as `/usr/bin/curl`.
 
 ```bash
 # Publish and verify a signed declarative recipe in ChaosHub

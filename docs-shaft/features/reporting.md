@@ -174,7 +174,7 @@ wait-heavy, stale, healed, or failing actions.
 
 ## Verification-Driven Coding (VDC) receipts and visual evidence review
 
-Across the Automatest reporting and desktop capture loop, post-condition checks follow the **3-state VDC contract** (`measured` | `not_measured` | `unverified`) bound to an `O_NOFOLLOW` `{size}:{mtime_ns}` `output_identity` fingerprint (shipped in ChaosEngine `harness/runtime/vdc_verifier.py` and ChaosControl `core/receipt_journal.py` + `desktop.capture_look`):
+Across the Automatest reporting and desktop capture loop, post-condition checks follow the **3-state VDC contract** (`measured` | `not_measured` | `unverified`) bound to an `O_NOFOLLOW` `{size}:{mtime_ns}` `output_identity` fingerprint (shipped in Chaos Engine `harness/runtime/vdc_verifier.py` and Chaos Control `core/receipt_journal.py` + `desktop.capture_look`):
 
 - Any `not_measured` or mismatched `output_identity` fails closed (`ok: false`, `attribution: "unresolved"`), blocking blind retries on stale artifacts.
 - `3x2` / `4x3` `1280px` `look` contact sheets compress long video recordings into a single low-token visual review image for AI triage.

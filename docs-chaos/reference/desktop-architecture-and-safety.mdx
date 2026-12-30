@@ -7,7 +7,7 @@ keywords: [ChaosControl, desktop architecture, ADR-003, ADR-005, hybrid groundin
 
 import ThemedImage from '@theme/ThemedImage';
 
-This reference describes the ChaosControl desktop contract on current `main`. Operator setup steps live in the [live desktop runbooks](/chaos/guides/live-desktop-runbooks).
+This reference describes the Chaos Control desktop contract on current `main`. Operator setup steps live in the [live desktop runbooks](/chaos/guides/live-desktop-runbooks).
 
 :::info Status
 `chaos-control doctor --json` reports vault, SPKI, queue, service, and path-wrapper health. HUD-excluded desktop capture (`desktop-agent/capture_driver.py`) and `chaos-control bench --json` (`core/bench_runner.py`, `scripts/chaos_control.py`) are shipped on `AutomatestHQ/chaos-control` `main` (closed epic [AutomatestHQ/chaos-control#79](https://github.com/AutomatestHQ/chaos-control/issues/79)). Approval law on current product `main` is `ADR-003`, amended by `ADR-005`.
@@ -16,7 +16,7 @@ This reference describes the ChaosControl desktop contract on current `main`. Op
 ## Campaign and grounding diagram
 
 <ThemedImage
-  alt="ChaosControl campaign phases above the three-tier playbook locator stack"
+  alt="Chaos Control campaign phases above the three-tier playbook locator stack"
   sources={{
     light: '/img/diagrams/chaos-5-role-routing-light.svg',
     dark: '/img/diagrams/chaos-5-role-routing-dark.svg',
@@ -57,9 +57,9 @@ Desktop actions prefer background actuation. Guide HUD snapshots report `focus_s
 | :--- | :--- |
 | `ADR-003` | At most one upfront execution approval. `MAX_APPROVALS = 1`. Zero mid-run and zero post-run prompts. |
 | `ADR-005` | Optional discovery gate `MAX_DISCOVERY_GATE_APPROVALS = 1`. Campaign total `TOTAL_CAMPAIGN_APPROVALS_MAX = 2`. Execution lease stays at `MAX_APPROVALS = 1`. |
-| `ADR-006` | ChaosControl owns sealing, leases, and `stop_bg()`. ChaosTerminal owns the interactive PTY session. |
+| `ADR-006` | Chaos Control owns sealing, leases, and `stop_bg()`. Chaos Terminal owns the interactive PTY session. |
 
-Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window and call `setFilterTouchesWhenObscured(true)` in `PhysicalTouchApprovalGuard`.
+Android approval sheets in Chaos Terminal set `FLAG_SECURE` on the confirm window and call `setFilterTouchesWhenObscured(true)` in `PhysicalTouchApprovalGuard`.
 
 ### Two-plane action policy and reach-scoped AG-UI holds
 
@@ -81,11 +81,11 @@ Android approval sheets in ChaosTerminal set `FLAG_SECURE` on the confirm window
 
 ## Local benchmark gate
 
-ChaosEngine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. ChaosControl ships `chaos-control bench --json` (`core/bench_runner.py`, supporting `--ci-synthetic` and `--with-local-gpu`) alongside HUD-excluded capture in `desktop-agent/capture_driver.py`.
+Chaos Engine `bench_gate.py` fails closed when peak VRAM exceeds `4,740 MiB`, when thermal drift exceeds `4.0 C`, or when temperature reaches the `95C` abort line. Pause starts at `88C`. Chaos Control ships `chaos-control bench --json` (`core/bench_runner.py`, supporting `--ci-synthetic` and `--with-local-gpu`) alongside HUD-excluded capture in `desktop-agent/capture_driver.py`.
 
 ## Sandboxed capture evidence, `safe_fs`, HW fallback, and `output_identity` receipts
 
-ChaosControl ships zero-shell media evidence tooling in `desktop-agent/capture_evidence.py`, `core/safe_fs.py`, `desktop-agent/gpu_readiness.py`, and `core/receipt_journal.py`:
+Chaos Control ships zero-shell media evidence tooling in `desktop-agent/capture_evidence.py`, `core/safe_fs.py`, `desktop-agent/gpu_readiness.py`, and `core/receipt_journal.py`:
 
 | Surface | Phase / Approval | Security & Verification Contract |
 | :--- | :--- | :--- |
@@ -125,5 +125,5 @@ ChaosControl ships zero-shell media evidence tooling in `desktop-agent/capture_e
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
 - [Offline zero-VRAM push-to-talk voice guide](/chaos/guides/offline-zero-vram-voice-ptt)
 - [Live desktop capture and benchmark verification](/shaft/guides/desktop-live-capture)
-- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
 - [Configuration and environment variables](/chaos/reference/configuration-and-env)

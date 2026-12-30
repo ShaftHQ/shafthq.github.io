@@ -23,7 +23,7 @@ test('MDX frontmatter, sidebar, and all 6 canonical sibling modules are present'
     'codegraph_phase0_guard.py',
     'codegraph_mesh_hud_probe.py',
     'codegraph_remotion_impact_gate.py',
-    'ChaosHub control plane',
+    'Chaos Hub control plane',
   ];
   for (const mod of modules) {
     assert.ok(mdx.includes(mod), `Missing module reference: ${mod}`);

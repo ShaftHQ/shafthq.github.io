@@ -64,7 +64,7 @@ test('Wave SEG MDX documents 4 pillars, 6 spoke modules, permissive licenses, fi
     'seg_runtime_channel_and_dast_guard.py',
     'seg_review_and_security_hud_probe.py',
     'seg_studio_comprehension_and_reach_gate.py',
-    'ChaosHub control plane',
+    'Chaos Hub control plane',
   ]) {
     assert.ok(mdx.includes(needle), `Expected MDX to include ${needle}`);
   }
