@@ -2,7 +2,7 @@
   <style>
     .bg{fill:#0F172A}.card{fill:#162033;stroke:#64748B;stroke-width:1.5}.accent{fill:#C4162A}
     .t{font-family:system-ui,sans-serif;fill:#F8FAFC}.m{font-family:system-ui,sans-serif;fill:#CBD5E1;font-size:11px}
-    .ln{stroke:#C4162A;stroke-width:2;fill:none}
+    .ln{stroke:#F87171;stroke-width:2;fill:none}
     @media (prefers-reduced-motion: no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{0%,100%{opacity:1}50%{opacity:.55}}}
   </style>
   <rect class="bg" width="840" height="310" rx="12"/>

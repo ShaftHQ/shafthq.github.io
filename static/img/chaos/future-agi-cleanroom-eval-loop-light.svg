@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" data-geometry="caliber-v1">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-labelledby="fag-title-light" data-geometry="caliber-v1">
+  <title id="fag-title-light">Wave FAG Clean-Room Trajectory and Release-Proof Loop (Light)</title>
   <rect x="0" y="0" width="840" height="340" rx="12" fill="#F8FAFC" stroke="#00335C" stroke-width="2"/>
   <text x="420" y="38" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A">Wave FAG Clean-Room Trajectory &amp; Release-Proof Loop</text>
   <rect x="40" y="90" width="160" height="90" rx="8" fill="#FFFFFF" stroke="#00335C" stroke-width="2"/>

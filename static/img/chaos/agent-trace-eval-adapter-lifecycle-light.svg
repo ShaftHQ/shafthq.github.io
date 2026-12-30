@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" data-geometry="caliber-v1">
-<title>Wave OVM Lifecycle (Light)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-labelledby="ovm-title-light" data-geometry="caliber-v1">
+<title id="ovm-title-light">Wave OVM Lifecycle (Light)</title>
 <style>text{font-family:system-ui,sans-serif}.bg{fill:#F8FAFC}.c{fill:#FFFFFF;stroke:#526378;stroke-width:1.5}.h{fill:#00335C}.ok{fill:#3C8527}.w{fill:#C4162A}.t1{font-size:18px;font-weight:700;fill:#0F172A}.t2{font-size:12px;fill:#334155}.th{font-size:12px;font-weight:700;fill:#FFFFFF}.tl{font-size:12px;font-weight:700;fill:#00335C}.tb{font-size:11px;fill:#1E293B}.l{stroke:#00335C;stroke-width:2;fill:none}@media (prefers-reduced-motion:no-preference){.p{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.6}}}</style>
 <rect class="bg" width="840" height="320" rx="12"/>
 <text class="t1" x="28" y="38">Wave OVM: Trace Eval &amp; 8-State Adapter Lifecycle</text>

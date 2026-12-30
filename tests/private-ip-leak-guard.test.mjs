@@ -66,11 +66,15 @@ test('scanContent catches every private ChaosHub IP leak class', () => {
     ['Runs scripts/ci/check_zero_pickle.py with binder_chunk_bytes.', 'private-sql-or-module-name'],
     ['WORM porc_policy_decisions guarded by trg_porc_policy_decisions_worm and sop_tag_artifacts.', 'private-sql-or-module-name'],
     ['Private holdout mirror ShaftHQ/ChaosGauge-private must never be linked publicly.', 'chaosgauge-private-repo'],
-    ['Encoded ShaftHQ%2FChaosGauge-private and ShaftHQ\\u002fChaosGauge-private leaked.', 'chaosgauge-private-repo'],
-    ['Fixture path benchmarks/gauge-holdouts/task-001.yaml leaked.', 'chaosgauge-holdout-dir'],
-    ['Encoded path gauge-holdouts%2Fsecret.json and gauge-holdouts\\x2fsuite leaked.', 'chaosgauge-holdout-dir'],
-    ['Holdout task chaosgauge-java-private-001 and chaosgauge-agent-eval-private-042_sol.json leaked.', 'chaosgauge-private-task-id'],
-    ['Private grader receipt opaque_receipt.json and encoded opaque%5Freceipt%2Ejson leaked.', 'chaosgauge-opaque-receipt'],
+    ['Bare repo ChaosGauge-private and Windows path ShaftHQ\\ChaosGauge-private leaked.', 'chaosgauge-private-repo'],
+    ['Encoded ShaftHQ%2FChaosGauge-private, triple ShaftHQ%25252FChaosGauge-private, and ES6 ShaftHQ\\u{2f}ChaosGauge-private leaked.', 'chaosgauge-private-repo'],
+    ['Zero-width split ShaftHQ/\u200BChaosGauge-private and fullwidth ShaftHQ／ChaosGauge-private leaked.', 'chaosgauge-private-repo'],
+    ['Cross-line split MohabMohie/\nchaos-hub leaked.', 'private-repo-slug'],
+    ['Fixture path benchmarks/gauge-holdouts/task-001.yaml and bare gauge-holdouts leaked.', 'chaosgauge-holdout-dir'],
+    ['Encoded path gauge-holdouts%2Fsecret.json, octal gauge-holdouts\\057x, and backslash gauge-holdouts\\suite leaked.', 'chaosgauge-holdout-dir'],
+    ['Holdout task chaosgauge-java-private-001, short chaosgauge-private-01, and 4-digit chaosgauge-agent_eval-private-0042 leaked.', 'chaosgauge-private-task-id'],
+    ['Private grader receipt opaque_receipt.json, opaque-receipt.jsonl, HTML opaque&lowbar;receipt&period;json, and cross-line opaque_\nreceipt.json leaked.', 'chaosgauge-opaque-receipt'],
+    ['Prefixed standard Base64 server_spki=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU= leaked.', 'operational-spki-pin'],
   ];
 
   for (const [sample, expectedRule] of positiveFixtures) {

@@ -129,10 +129,7 @@ for (const theme of ['light', 'dark']) {
         ]),
       );
 
-      // Wait briefly so idle prefetch warms the lazy SearchBar chunk just as in real browsing
-      await page.waitForTimeout(300);
-
-      // Verify FrequencyZeroGate (0ms transition) on CaliberSearchCommandBar
+      // Verify FrequencyZeroGate (0ms transition) on CaliberSearchCommandBar (no arbitrary sleep)
       const cmdBar = page.locator('[data-caliber-kit="CaliberSearchCommandBar"]').first();
       await expect(cmdBar).toBeAttached();
       const transitionDuration = await page
@@ -141,7 +138,7 @@ for (const theme of ['light', 'dark']) {
         .evaluate((el) => window.getComputedStyle(el).transitionDuration);
       expect(transitionDuration).toBe('0s');
 
-      // Real keyboard Ctrl+K open latency <= 400ms
+      // Real keyboard Ctrl+K cold open latency <= 400ms (synchronous Doherty focus feedback)
       const t0 = Date.now();
       await page.keyboard.press('Control+k');
       const searchInput = page.locator('.navbar__search-input').first();
@@ -154,17 +151,31 @@ for (const theme of ['light', 'dark']) {
       const selectedOption = page.locator('[role="listbox"] [role="option"][aria-selected="true"]').first();
       await expect(selectedOption).toBeVisible({ timeout: 10_000 });
 
-      // Verify WCAG AA contrast (>= 4.5:1) on the keyboard-selected active result row
+      // Verify WCAG AA contrast (>= 4.5:1) on active suggestion row, nested <mark>, and .hitPath
       const activeColors = await selectedOption.evaluate((el) => {
         const style = window.getComputedStyle(el);
-        return { fg: style.color, bg: style.backgroundColor };
+        const mark = el.querySelector('mark');
+        const hitPath = el.querySelector('[class*="hitPath"]');
+        return {
+          bg: style.backgroundColor,
+          fg: style.color,
+          markFg: mark ? window.getComputedStyle(mark).color : style.color,
+          pathFg: hitPath ? window.getComputedStyle(hitPath).color : style.color,
+        };
       });
-      const ratio = contrastRatio(activeColors.fg, activeColors.bg);
-      expect(ratio, `active suggestion contrast ${ratio.toFixed(2)}:1 (${label})`).toBeGreaterThanOrEqual(4.5);
+      for (const [part, fg] of [
+        ['row', activeColors.fg],
+        ['mark', activeColors.markFg],
+        ['hitPath', activeColors.pathFg],
+      ]) {
+        const ratio = contrastRatio(fg, activeColors.bg);
+        expect(ratio, `active suggestion ${part} contrast ${ratio.toFixed(2)}:1 (${label})`).toBeGreaterThanOrEqual(4.5);
+      }
 
-      // Escape dismisses search focus cleanly
+      // Escape dismisses search focus and collapses listbox cleanly
       await page.keyboard.press('Escape');
       await expect(searchInput).not.toBeFocused();
+      await expect(selectedOption).toBeHidden({ timeout: 3000 });
 
       // Reopen via Ctrl+K, confirm results dropdown opens, press Enter to navigate, and verify CLS <= 0.05
       await page.keyboard.press('Control+k');
@@ -200,6 +211,58 @@ for (const theme of ['light', 'dark']) {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow, `${route} (${label}) horizontal overflow`).toBeLessThanOrEqual(1);
+
+        // Guard against overflow-x: clip masking overflowing children outside intentional horizontal scrollers
+        const clippedOverflow = await page.evaluate(() => {
+          const vw = window.innerWidth;
+          const isInsideHorizontalScroller = (el) => {
+            let cur = el.parentElement;
+            while (cur && cur !== document.documentElement && cur !== document.body) {
+              const ox = window.getComputedStyle(cur).overflowX;
+              if (ox === 'auto' || ox === 'scroll') return true;
+              cur = cur.parentElement;
+            }
+            return false;
+          };
+          const offenders = [];
+          const selector = 'header a, header button, main h1, main h2, main p, main button, main img, main section, main article, footer a';
+          for (const el of document.querySelectorAll(selector)) {
+            if (isInsideHorizontalScroller(el)) continue;
+            const style = window.getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) continue;
+            if (rect.right > vw + 2) {
+              offenders.push({ tag: el.tagName, right: Math.round(rect.right), vw });
+            }
+          }
+          return offenders.slice(0, 5);
+        });
+        expect(clippedOverflow, `${route} (${label}) clipped descendant overflow`).toEqual([]);
+
+        // Verify every dual-theme diagram figure renders EXACTLY 1 visible SVG (never both themes stacked)
+        const dualFrameIssues = await page.evaluate((activeTheme) => {
+          const issues = [];
+          for (const fig of document.querySelectorAll('figure.caliber-lockup-frame')) {
+            const visibleImgs = [...fig.querySelectorAll('img')].filter((img) => {
+              const st = window.getComputedStyle(img);
+              return st.display !== 'none' && st.visibility !== 'hidden';
+            });
+            if (visibleImgs.length !== 1) {
+              issues.push(`expected 1 visible dual-theme img, got ${visibleImgs.length}`);
+            } else {
+              const src = visibleImgs[0].getAttribute('src') || '';
+              if (src.includes('-light.svg') && activeTheme !== 'light') {
+                issues.push(`light SVG visible in ${activeTheme} mode: ${src}`);
+              }
+              if (src.includes('-dark.svg') && activeTheme !== 'dark') {
+                issues.push(`dark SVG visible in ${activeTheme} mode: ${src}`);
+              }
+            }
+          }
+          return issues;
+        }, theme);
+        expect(dualFrameIssues, `${route} (${label}) dual-theme SVG visibility`).toEqual([]);
 
         const brokenImages = await page.evaluate(async () => {
           const imgs = [...document.querySelectorAll('main img, article img')].filter((img) => {

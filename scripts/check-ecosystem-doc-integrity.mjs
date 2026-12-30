@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const sax = require('sax');
 
 const CONCAT_BRAND_RE = /\b(?:ChaosEngine|ChaosTerminal|ChaosCut|ChaosHub|ChaosControl|ChaosVR)\b/g;
-const PROTECTED_INLINE_RE = /(`[^`\n]+`|https?:\/\/[^\s)\]>"]+|\]\([^)]+\)|<[^>]+>)/g;
+const PROTECTED_INLINE_RE = /(``[^`\n]+``|`[^`\n]+`|https?:\/\/[^\s)\]>"]+|\]\([^)]+\)|<[^>]+>)/g;
 const GENERATED_DOC_EXCLUSIONS = new Set([
   'docs-chaos/reference/prompt-and-tool-surface.mdx',
 ]);
@@ -103,7 +103,7 @@ export function findConcatenatedBrandNamesInProse(rawText) {
       continue;
     }
     if (inFence) continue;
-    const ltrim = line.lstrip ? line.lstrip() : line.trimStart();
+    const ltrim = line.trimStart();
     if (ltrim.startsWith('import ') || ltrim.startsWith('export ')) continue;
 
     const parts = line.split(PROTECTED_INLINE_RE);
@@ -123,6 +123,7 @@ function assertStrictXml(xml, label, errors) {
   const parser = sax.parser(true);
   parser.onerror = (err) => {
     errors.push(`${label}: invalid XML (${err.message})`);
+    parser.error = null;
   };
   parser.write(xml).close();
 }
@@ -180,11 +181,16 @@ export function validateEcosystemDocIntegrity(rootDir) {
         }
       }
 
+      const staticRoot = path.resolve(rootDir, 'static');
       for (const srcMatch of noInlineCode.matchAll(/(?:src|href)=["'](\/img\/[^"'?#]+)["']|!\[[^\]]*\]\((\/img\/[^)?#\s]+)\)/g)) {
         const imgUrl = srcMatch[1] || srcMatch[2];
         if (!imgUrl) continue;
         checkedImages += 1;
-        const assetPath = path.join(rootDir, 'static', imgUrl.replace(/^\/+/, ''));
+        const assetPath = path.resolve(staticRoot, imgUrl.replace(/^\/+/, ''));
+        if (assetPath !== staticRoot && !assetPath.startsWith(staticRoot + path.sep)) {
+          errors.push(`${rel}: static image path escapes static/: "${imgUrl}"`);
+          continue;
+        }
         if (!fs.existsSync(assetPath)) {
           errors.push(`${rel}: missing static image asset "${imgUrl}"`);
         }
@@ -265,6 +271,15 @@ function main() {
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+function isDirectEntry() {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
+  } catch {
+    return import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  }
+}
+
+if (isDirectEntry()) {
   main();
 }

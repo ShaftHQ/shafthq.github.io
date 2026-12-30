@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" data-geometry="caliber-v1">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-labelledby="fag-title-dark" data-geometry="caliber-v1">
+  <title id="fag-title-dark">Wave FAG Clean-Room Trajectory and Release-Proof Loop (Dark)</title>
   <rect x="0" y="0" width="840" height="340" rx="12" fill="#0F172A" stroke="#4ADE32" stroke-width="2"/>
   <text x="420" y="38" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Wave FAG Clean-Room Trajectory &amp; Release-Proof Loop</text>
   <rect x="40" y="90" width="160" height="90" rx="8" fill="#162033" stroke="#4ADE32" stroke-width="2"/>
@@ -10,7 +11,7 @@
   <rect x="440" y="90" width="160" height="90" rx="8" fill="#162033" stroke="#4ADE32" stroke-width="2"/>
   <text x="520" y="130" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">Sandbox Guard</text>
   <text x="520" y="152" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" fill="#CBD5E1">Loopback + bwrap</text>
-  <rect x="640" y="90" width="160" height="90" rx="8" fill="#162033" stroke="#C4162A" stroke-width="2"/>
+  <rect x="640" y="90" width="160" height="90" rx="8" fill="#162033" stroke="#F87171" stroke-width="2"/>
   <text x="720" y="130" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">Release Proof</text>
   <text x="720" y="152" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" fill="#CBD5E1">10x &gt;= 0.95</text>
   <line x1="200" y1="135" x2="240" y2="135" stroke="#4ADE32" stroke-width="2"/>

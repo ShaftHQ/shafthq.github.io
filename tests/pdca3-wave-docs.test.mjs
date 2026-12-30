@@ -85,6 +85,9 @@ test('all 7 PDCA-3 wave docs (#1519..#1528) satisfy MDX, sidebar, Zero-CLS dual-
     assert.match(mdx, /^```[a-z]*\n/m, `${mdxRel} must include a fenced usage/contract example`);
     assert.doesNotMatch(mdx, /\u2014/, `${mdxRel} must contain zero em-dashes`);
     assert.doesNotMatch(mdx, /@theme\/ThemedImage|<picture\b/i, `${mdxRel} must use CSS class dual-theme pairing`);
+    assert.doesNotMatch(mdx, /\b(?:onlyLight|onlyDark|caliberDualDiagram)\b/, `${mdxRel} must not use undefined CSS classes`);
+    assert.match(mdx, /className="caliber-only-light"/, `${mdxRel} must pair caliber-only-light`);
+    assert.match(mdx, /className="caliber-only-dark"/, `${mdxRel} must pair caliber-only-dark`);
     assert.ok(mdx.includes(`/img/chaos/${spec.svgBase}-light.svg`), `${mdxRel} missing light SVG reference`);
     assert.ok(mdx.includes(`/img/chaos/${spec.svgBase}-dark.svg`), `${mdxRel} missing dark SVG reference`);
     assert.match(mdx, new RegExp(`width=["'{]?${spec.width}`), `${mdxRel} missing explicit width=${spec.width}`);
@@ -103,6 +106,8 @@ test('all 14 PDCA-3 dual-theme wave SVGs pass strict XML, Caliber v2.1 tokens, S
       assert.equal(SVG_UNSAFE_RE.test(svg), false, `${svgRel} contains unsafe SVG construct`);
       assert.equal(CALIBER_RETIRED_RE.test(svg), false, `${svgRel} contains retired Caliber hex`);
       assert.match(svg, /data-geometry="caliber-v1"/, `${svgRel} missing data-geometry="caliber-v1"`);
+      assert.match(svg, /role="img"/, `${svgRel} missing role="img"`);
+      assert.match(svg, /aria-label(?:ledby)?="/, `${svgRel} missing aria-label or aria-labelledby`);
       assert.match(svg, new RegExp(`width="${spec.width}"`), `${svgRel} missing width="${spec.width}"`);
       assert.match(svg, new RegExp(`height="${spec.height}"`), `${svgRel} missing height="${spec.height}"`);
       assert.match(svg, new RegExp(`viewBox="0 0 ${spec.width} ${spec.height}"`), `${svgRel} missing viewBox`);
@@ -111,7 +116,7 @@ test('all 14 PDCA-3 dual-theme wave SVGs pass strict XML, Caliber v2.1 tokens, S
       assert.deepEqual(scanContent(svg, svgRel), [], `${svgRel} must have 0 private IP leaks`);
       if (theme === 'dark') {
         assert.doesNotMatch(svg, /#00335C\b/i, `${svgRel} dark SVG must avoid #00335C`);
-        assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#(?:334155|475569)\b/i, `${svgRel} dark SVG border must meet SC 1.4.11 (>= #64748B)`);
+        assert.doesNotMatch(svg, /stroke\s*[:=]\s*["']?#(?:334155|475569|C4162A)\b/i, `${svgRel} dark SVG stroke must meet SC 1.4.11 (>= 3.0:1)`);
       }
     }
   }

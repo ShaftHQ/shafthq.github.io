@@ -18,7 +18,7 @@ test('findConcatenatedBrandNamesInProse catches concatenated prose names while p
     'title: ChaosEngine Overview',
     '---',
     '',
-    'Install `ChaosEngine` from https://github.com/AutomatestHQ/chaos-engine.',
+    'Install `ChaosEngine` and ``ChaosControl`` from https://github.com/AutomatestHQ/chaos-engine.',
     '```bash',
     'echo ChaosHub ChaosControl ChaosTerminal ChaosCut',
     '```',
@@ -51,6 +51,8 @@ test('validateEcosystemDocIntegrity fails closed on broken sidebar, missing imag
     fs.writeFileSync(path.join(tmp, 'src/data/snippets.json'), JSON.stringify({ chaosEngineInstall: {}, firstRunCommand: {} }));
     fs.writeFileSync(path.join(tmp, 'src/data/project-signals.json'), JSON.stringify({ engineVersion: '10.0', javaVersion: '25' }));
     fs.writeFileSync(path.join(tmp, 'src/data/releases.json'), JSON.stringify({ engineVersion: '10.0', javaVersion: '25', mavenVersion: '3.9' }));
+    fs.writeFileSync(path.join(tmp, 'static/img/brand/chaosvr-lockup-light.svg'), '<svg><rect fill="#005596"/></svg>');
+    fs.writeFileSync(path.join(tmp, 'static/img/brand/chaosvr-lockup-dark.svg'), '<svg><unclosed></svg>');
 
     const res = validateEcosystemDocIntegrity(tmp);
     assert.ok(res.errors.some((e) => e.includes('missing-doc')), `Expected missing sidebar error, got: ${res.errors}`);
@@ -58,6 +60,8 @@ test('validateEcosystemDocIntegrity fails closed on broken sidebar, missing imag
     assert.ok(res.errors.some((e) => e.includes('/img/missing.svg')), `Expected missing image error, got: ${res.errors}`);
     assert.ok(res.errors.some((e) => e.includes('ChaosHub')), `Expected concatenated brand error, got: ${res.errors}`);
     assert.ok(res.errors.some((e) => e.includes('chaosvr-symbol-primary.svg')), `Expected Green Lantern asset error, got: ${res.errors}`);
+    assert.ok(res.errors.some((e) => e.includes('#005596')), `Expected #005596 rejection error, got: ${res.errors}`);
+    assert.ok(res.errors.some((e) => e.includes('invalid XML')), `Expected invalid XML rejection error, got: ${res.errors}`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -17,6 +17,8 @@
   </style>
   <rect class="bg" x="1" y="1" width="838" height="318" rx="12"/>
   <text class="h" x="28" y="34">Wave SKY: Mechanical Done-Gate &amp; Test Integrity Pipeline (Dark)</text>
+  <rect class="b2" x="518" y="18" width="110" height="22" rx="4"/>
+  <text class="b2t" x="573" y="33" text-anchor="middle">CALIBER V1</text>
   <rect class="b1" x="640" y="18" width="172" height="22" rx="4"/>
   <text class="b1t" x="726" y="33" text-anchor="middle">ZERO-LLM DETERMINISTIC</text>
 
@@ -73,7 +75,4 @@
   <text class="sub" x="580" y="240">Zero-SaaS content-addressed</text>
   <text class="sub" x="580" y="256">SHA-256 verdict bundle for</text>
   <text class="sub" x="580" y="272">all 10 ecosystem repos</text>
-
-  <rect class="b2" x="688" y="264" width="112" height="18" rx="4"/>
-  <text class="b2t" x="744" y="277" text-anchor="middle">CALIBER V1</text>
 </svg>

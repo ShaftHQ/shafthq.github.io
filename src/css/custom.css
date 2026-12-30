@@ -468,13 +468,13 @@ body.dark {
 }
 
 @media (max-width: 576px) {
-  .navbar:has(.navbar__search-input:focus) .navbar__items--left,
-  .navbar:has(.navbar__search-input:focus) .header-github-link {
+  .navbar:has([data-caliber-kit='CaliberSearchCommandBar']:focus-within) .navbar__items--left,
+  .navbar:has([data-caliber-kit='CaliberSearchCommandBar']:focus-within) .header-github-link {
     visibility: hidden;
     pointer-events: none;
   }
 
-  .navbar:has(.navbar__search-input:focus) [class*='navbarSearchContainer'] {
+  .navbar:has([data-caliber-kit='CaliberSearchCommandBar']:focus-within) [class*='navbarSearchContainer'] {
     left: var(--ifm-navbar-padding-horizontal, 0.5rem);
     right: var(--ifm-navbar-padding-horizontal, 0.5rem);
     z-index: 2;
@@ -483,6 +483,12 @@ body.dark {
   .navbar__search-input:focus {
     width: 100% !important;
     min-width: 0;
+  }
+}
+
+@media (min-width: 577px) {
+  .navbar__search[data-caliber-kit='CaliberSearchCommandBar'] {
+    margin-left: 16px;
   }
 }
 
@@ -537,8 +543,18 @@ input[aria-label='Search']::placeholder {
   transition-duration: 0ms;
 }
 
+[data-caliber-kit='CaliberSearchCommandBar'] [class*='dropdownMenu'] {
+  border: 1px solid #526378;
+}
+
 [data-theme='dark'] [data-caliber-kit='CaliberSearchCommandBar'] [class*='dropdownMenu'] {
   border: 1px solid #64748b;
+}
+
+[data-caliber-kit='CaliberSearchCommandBar'] [class*='suggestion'][class*='cursor'],
+[data-caliber-kit='CaliberSearchCommandBar'] [class*='suggestion'][class*='cursor'] mark,
+[data-caliber-kit='CaliberSearchCommandBar'] [class*='suggestion'][class*='cursor'] [class*='hitPath'] {
+  color: var(--search-local-hit-active-color) !important;
 }
 
 /* Focus ring on the local search input for accessibility. Ported from the

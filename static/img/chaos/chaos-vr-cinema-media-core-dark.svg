@@ -11,7 +11,7 @@
   <text x="38" y="152" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">video/* + x-matroska +</text>
   <text x="38" y="168" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">octet-stream 7-dot .mkv</text>
   <text x="38" y="194" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11">64-bit ParcelFileDescriptor</text>
-  <text x="38" y="212" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">9.21 GB+ zero-copy Media3</text>
+  <text x="38" y="212" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11">9 GB+ zero-copy Media3</text>
   <text x="38" y="238" fill="#4ADE32" font-family="system-ui, sans-serif" font-size="11" font-weight="600">&lt; 50 ms 3-Tier Classifier</text>
   <text x="38" y="256" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="10">EBML 0x53B8 / st3d / Crop ROI</text>
 

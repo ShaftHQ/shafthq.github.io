@@ -20,52 +20,57 @@ export const SCAN_ROOTS = [
   {
     dir: 'static',
     extRe:
-      /\.(?:svg|json|txt|md|mdx|xml|html|js|mjs|cjs|css|sh|ps1|bat|cmd|sql|py|toml|env|csv|ini|conf|webmanifest|ya?ml)$|^(?:_headers|_redirects|install)$/i,
+      /\.(?:svg|json|txt|md|mdx|xml|html|js|mjs|cjs|css|sh|ps1|bat|cmd|sql|py|toml|env|csv|ini|conf|webmanifest|ya?ml)$|\.env\.[a-z0-9._-]+$|^(?:_headers|_redirects|install)$/i,
   },
 ];
 
 export const BUILD_FILE_EXT_RE =
-  /\.(?:html|js|mjs|cjs|json|svg|txt|md|mdx|xml|css|sh|ps1|bat|cmd|sql|py|toml|env|csv|ini|conf|map|webmanifest|ya?ml)$|^(?:_headers|_redirects|install)$/i;
+  /\.(?:html|js|mjs|cjs|json|svg|txt|md|mdx|xml|css|sh|ps1|bat|cmd|sql|py|toml|env|csv|ini|conf|map|webmanifest|ya?ml)$|\.env\.[a-z0-9._-]+$|^(?:_headers|_redirects|install)$/i;
 
 export const DOCS_ROOTS = SCAN_ROOTS.map((entry) => entry.dir);
 
 const SPKI_PIN_SOURCE =
-  '\\bspki\\s*=\\s*[\'"]?(?!([A-Za-z0-9_-])\\1{42}(?:=?)(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}=?(?![A-Za-z0-9_-])' +
+  '(?<![A-Za-z0-9])(?:[a-z0-9]+_)?spki(?:_sha256)?\\s*=\\s*[\'"]?(?!([A-Za-z0-9+_\\/-])\\1{42}(?:=?)(?![A-Za-z0-9+_\\/-]))[A-Za-z0-9+_\\/-]{43}=?(?![A-Za-z0-9+_\\/-])' +
   '|\\bpin-sha256\\s*=\\s*[\'"](?!([A-Za-z0-9+\\/])\\2{42}=)[A-Za-z0-9+\\/]{43}=[\'"]' +
-  '|[\'"]spki[\'"]\\s*:\\s*[\'"](?!([A-Za-z0-9_-])\\3{42}=?[\'"])[A-Za-z0-9_-]{43}=?[\'"]' +
-  '|(?:^|[\\s,{])spki\\s*:\\s*[\'"]?(?!([A-Za-z0-9_-])\\4{42}=?(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}=?(?![A-Za-z0-9_-])' +
-  '|--spki(?:\\s+|=)[\'"]?(?!([A-Za-z0-9_-])\\5{42}=?(?![A-Za-z0-9_-]))[A-Za-z0-9_-]{43}=?(?![A-Za-z0-9_-])';
+  '|[\'"](?:[a-z0-9]+_)?spki(?:_sha256)?[\'"]\\s*:\\s*[\'"](?!([A-Za-z0-9+_\\/-])\\3{42}=?[\'"])[A-Za-z0-9+_\\/-]{43}=?[\'"]' +
+  '|(?:^|[\\s,{])(?:[a-z0-9]+_)?spki(?:_sha256)?\\s*:\\s*[\'"]?(?!([A-Za-z0-9+_\\/-])\\4{42}=?(?![A-Za-z0-9+_\\/-]))[A-Za-z0-9+_\\/-]{43}=?(?![A-Za-z0-9+_\\/-])' +
+  '|--(?:[a-z0-9]+-)?spki(?:\\s+|=)[\'"]?(?!([A-Za-z0-9+_\\/-])\\5{42}=?(?![A-Za-z0-9+_\\/-]))[A-Za-z0-9+_\\/-]{43}=?(?![A-Za-z0-9+_\\/-])';
 
 const RULE_DEFS = Object.freeze([
   Object.freeze({
     id: 'private-repo-slug',
-    source: 'MohabMohie\\/(?:chaos-hub|hrsd-automation-tests)\\b',
+    source: 'MohabMohie[\\\\/](?:chaos-hub|hrsd-automation-tests)\\b',
     flags: 'gi',
+    crossLine: true,
   }),
   Object.freeze({
     id: 'chaosgauge-private-repo',
-    source: 'ShaftHQ\\/ChaosGauge-private\\b',
+    source: '(?:ShaftHQ[\\\\/])?ChaosGauge-private\\b',
     flags: 'gi',
+    crossLine: true,
   }),
   Object.freeze({
     id: 'chaosgauge-holdout-dir',
-    source: 'gauge-holdouts\\/',
+    source: '(?<![A-Za-z0-9])gauge-holdouts(?:[\\\\/]|(?![A-Za-z0-9_-]))',
     flags: 'gi',
+    crossLine: true,
   }),
   Object.freeze({
     id: 'chaosgauge-private-task-id',
-    source: '(?<![A-Za-z0-9])chaosgauge-[a-z0-9-]+-private-\\d{3}(?!\\d)',
+    source: '(?<![A-Za-z0-9])chaosgauge-(?:[a-z0-9_-]+-)?private-\\d{2,4}(?!\\d)',
     flags: 'gi',
+    crossLine: true,
   }),
   Object.freeze({
     id: 'chaosgauge-opaque-receipt',
-    source: '\\bopaque_receipt\\.json\\b',
+    source: '\\bopaque[_-]receipt\\.jsonl?\\b',
     flags: 'gi',
+    crossLine: true,
   }),
   Object.freeze({
     id: 'chaoshub-internal-path',
     source:
-      '(?:chaoshub|(?:src\\/)?chaos[_-]hub)\\/(?:api|app|auth|cli|config|core|db|middleware|migrations|models|policy|routes|schemas|security|services|telemetry|utils|workers)\\/[A-Za-z0-9_./-]+',
+      '(?:chaoshub|(?:src[\\\\/])?chaos[_-]hub)[\\\\/](?:api|app|auth|cli|config|core|db|middleware|migrations|models|policy|routes|schemas|security|services|telemetry|utils|workers)[\\\\/][A-Za-z0-9_.\\/-]+',
     flags: 'gi',
   }),
   Object.freeze({
@@ -141,24 +146,46 @@ export const LEAK_RULES = Object.freeze(
 
 const HTML_NAMED_ENTITIES = Object.freeze({
   sol: '/',
+  bsol: '\\',
   colon: ':',
   amp: '&',
   quot: '"',
   apos: "'",
   equals: '=',
   quest: '?',
+  lowbar: '_',
+  period: '.',
+  hyphen: '-',
+  dash: '-',
+  num: '#',
 });
 
+const INVISIBLE_FORMAT_RE = /[\u200B-\u200D\uFEFF\u00AD]/g;
+
+const COMPILED_RULES = RULE_DEFS.map((r) => ({
+  id: r.id,
+  re: new RegExp(r.source, r.flags),
+  multiline: Boolean(r.multiline),
+  crossLine: Boolean(r.crossLine),
+}));
+
 function decodePrintableAsciiOnce(text) {
-  let out = text.replace(/\\\//g, '/');
-  if (/\\[ux]/i.test(out)) {
+  let out = text.replace(INVISIBLE_FORMAT_RE, '').normalize('NFKC').replace(/\\\//g, '/');
+  if (/\\(?:[ux]|0[4-7])/i.test(out)) {
     out = out.replace(/\\(?:u00|x)([2-6][0-9a-fA-F]|7[0-9a-eA-E])/g, (_, hex) =>
       String.fromCharCode(parseInt(hex, 16)),
     );
+    out = out.replace(/\\u\{0*([2-6][0-9a-fA-F]|7[0-9a-eA-E])\}/gi, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
+    out = out.replace(/\\(0[4-7][0-7]|1[0-6][0-7]|17[0-6])/g, (_, oct) => {
+      const code = parseInt(oct, 8);
+      return code >= 0x20 && code <= 0x7e ? String.fromCharCode(code) : `\\${oct}`;
+    });
   }
   if (out.includes('&')) {
     out = out.replace(
-      /&(?:#x0*([2-6][0-9a-fA-F]|7[0-9a-eA-E]);|#0*(3[2-9]|[4-9]\d|1[01]\d|12[0-6]);|(sol|colon|amp|quot|apos|equals|quest);)/gi,
+      /&(?:#x0*([2-6][0-9a-fA-F]|7[0-9a-eA-E]);|#0*(3[2-9]|[4-9]\d|1[01]\d|12[0-6]);|(sol|bsol|colon|amp|quot|apos|equals|quest|lowbar|period|hyphen|dash|num);)/gi,
       (_, hex, dec, named) => {
         if (named) return HTML_NAMED_ENTITIES[named.toLowerCase()] || _;
         return String.fromCharCode(hex ? parseInt(hex, 16) : parseInt(dec, 10));
@@ -173,7 +200,7 @@ function decodePrintableAsciiOnce(text) {
 
 function normalizeEncodedLine(line) {
   let prev = line;
-  for (let pass = 0; pass < 2; pass += 1) {
+  for (let pass = 0; pass < 5; pass += 1) {
     const next = decodePrintableAsciiOnce(prev);
     if (next === prev) break;
     prev = next;
@@ -183,7 +210,6 @@ function normalizeEncodedLine(line) {
 
 export function scanContent(text, relPath = '<input>') {
   const findings = [];
-  const rules = RULE_DEFS.map((r) => ({ id: r.id, re: new RegExp(r.source, r.flags), multiline: Boolean(r.multiline) }));
   const rawText = String(text || '');
   const lines = rawText.split(/\r?\n/);
   const seenKeys = new Set();
@@ -193,7 +219,7 @@ export function scanContent(text, relPath = '<input>') {
     const normLine = normalizeEncodedLine(rawLine);
     const variants = normLine === rawLine ? [rawLine] : [rawLine, normLine];
     for (const variant of variants) {
-      for (const rule of rules) {
+      for (const rule of COMPILED_RULES) {
         rule.re.lastIndex = 0;
         let match;
         while ((match = rule.re.exec(variant)) !== null) {
@@ -212,10 +238,12 @@ export function scanContent(text, relPath = '<input>') {
     }
   }
 
-  // Catch multiline SPKI declarations (e.g. JSON `"spki":\n  "<43>"` or CLI `--spki\n  <43>`).
+  // Catch multiline SPKI declarations (e.g. JSON `"spki":\n  "<43>"` or CLI `--spki\n  <43>`)
+  // and cross-line split private slugs/holdouts/receipts (e.g. `MohabMohie/\nchaos-hub`).
   if (lines.length > 1) {
-    const normFull = lines.map(normalizeEncodedLine).join('\n');
-    for (const rule of rules.filter((r) => r.multiline)) {
+    const normLines = lines.map(normalizeEncodedLine);
+    const normFull = normLines.join('\n');
+    for (const rule of COMPILED_RULES.filter((r) => r.multiline)) {
       rule.re.lastIndex = 0;
       let match;
       while ((match = rule.re.exec(normFull)) !== null) {
@@ -231,6 +259,29 @@ export function scanContent(text, relPath = '<input>') {
           rule: rule.id,
           match: trimmed,
         });
+      }
+    }
+
+    for (let i = 0; i < normLines.length - 1; i += 1) {
+      const joined = `${normLines[i].trimEnd()}${normLines[i + 1].trimStart()}`;
+      for (const rule of COMPILED_RULES.filter((r) => r.crossLine)) {
+        rule.re.lastIndex = 0;
+        let match;
+        while ((match = rule.re.exec(joined)) !== null) {
+          const boundary = normLines[i].trimEnd().length;
+          const end = match.index + match[0].length;
+          if (match.index >= boundary || end <= boundary) continue;
+          const trimmed = match[0].trim();
+          const key = `${i + 1}\0${rule.id}\0${trimmed}`;
+          if (seenKeys.has(key)) continue;
+          seenKeys.add(key);
+          findings.push({
+            file: relPath,
+            line: i + 1,
+            rule: rule.id,
+            match: trimmed,
+          });
+        }
       }
     }
   }
