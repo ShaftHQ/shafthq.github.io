@@ -99,6 +99,13 @@ module.exports = {
         'governance/model-weights-spdx',
       ],
     },
+    {
+      type: 'category',
+      label: 'Chaos VR',
+      items: [
+        'vr/index',
+      ],
+    },
     'troubleshooting/index',
   ],
   referenceSidebar: [
