@@ -67,6 +67,9 @@ const CURATED_SHAFT_ROUTES = [
 const CURATED_CHAOS_ROUTES = [
   '/chaos',
   '/chaos/vr',
+  '/chaos/vr/quickstart',
+  '/chaos/vr/architecture',
+  '/chaos/vr/kid-safety-and-copilot',
   '/chaos/install/quickstart',
   '/chaos/walkthroughs/first-5-minutes',
   '/chaos/agents/host-configs',

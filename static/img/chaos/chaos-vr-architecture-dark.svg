@@ -1,0 +1,69 @@
+<svg data-geometry="caliber-v1" data-product="chaos-vr" xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" role="img" aria-labelledby="cvr-arch-title-dark cvr-arch-desc-dark">
+  <title id="cvr-arch-title-dark">Chaos VR Architecture Pipeline (Dark)</title>
+  <desc id="cvr-arch-desc-dark">End-to-end Chaos VR pipeline covering Media3 and LGPL FFmpeg ingest, LiteRT Depth-Anything-V2 live 2D-to-3D and Workstation Companion Baker, Qualcomm SGSR 4K pre-warp, Dual-Context GLES 3.2 120 Hz ATW compositor with CardoO 40mm optics and 50 to 70mm IPD, Resonance 82 dBA HRTF audio, COPPA Kid Safety Guard, and Chaos Control TLS 1.3 mTLS Dad Co-Pilot.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .bg { fill: #0F172A; stroke: #94A3B8; stroke-width: 1.5; }
+    .card { fill: #162033; stroke: #64748B; stroke-width: 1.5; }
+    .h { fill: #F8FAFC; font: 700 13px 'IBM Plex Sans', system-ui, -apple-system, sans-serif; }
+    .sub { fill: #E2E8F0; font: 500 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .a1 { fill: #CBD5E1; font: 700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .a2 { fill: #4ADE32; font: 700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .a3 { fill: #FCA5A5; font: 700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .b1 { fill: #3C8527; stroke: #64748B; stroke-width: 1.5; }
+    .b1t { fill: #FFFFFF; font: 700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .b2 { fill: #C4162A; }
+    .b2t { fill: #FFFFFF; font: 700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .arr { stroke: #94A3B8; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" x="1" y="1" width="838" height="318" rx="12"/>
+  <text class="h" x="28" y="34">Chaos VR: ADR-001..007 Optics, Cinema &amp; Kid-Safety Architecture (Dark)</text>
+  <rect class="b1" x="526" y="18" width="128" height="22" rx="4"/>
+  <text class="b1t" x="590" y="33" text-anchor="middle">VOXEL EMERALD</text>
+  <rect class="b2" x="664" y="18" width="148" height="22" rx="4"/>
+  <text class="b2t" x="738" y="33" text-anchor="middle">COPPA 0 MIC/CAM</text>
+
+  <rect class="card" x="28" y="58" width="246" height="102" rx="8"/>
+  <text class="a1" x="40" y="80">1. MEDIA &amp; OFFLINE WORLDS</text>
+  <text class="sub" x="40" y="102">Media3 + dynamic LGPL FFmpeg</text>
+  <text class="sub" x="40" y="118">Widevine EGL_EXT_protected</text>
+  <text class="sub" x="40" y="134">CC0 Voxel Bastion + 9 CAS</text>
+
+  <line class="arr" x1="274" y1="109" x2="298" y2="109"/>
+  <rect class="card" x="298" y="58" width="246" height="102" rx="8"/>
+  <text class="a2" x="310" y="80">2. DEPTH &amp; SGSR 4K PLANE</text>
+  <text class="sub" x="310" y="102">Depth-Anything-V2 (W8A16)</text>
+  <text class="sub" x="310" y="118">Companion Baker .cvr3d</text>
+  <text class="sub" x="310" y="134">SGSR v1/v2 + &lt;=1.5 deg</text>
+
+  <line class="arr" x1="544" y1="109" x2="568" y2="109"/>
+  <rect class="card" x="568" y="58" width="244" height="102" rx="8"/>
+  <text class="a2" x="580" y="80">3. 120 HZ ATW COMPOSITOR</text>
+  <text class="sub" x="580" y="102">Dual-Context GLES 3.2</text>
+  <text class="sub" x="580" y="118">CardoO 40mm + 50-70mm IPD</text>
+  <text class="sub" x="580" y="134">200Hz IMU + ADPF 4-tier</text>
+
+  <line class="arr" x1="690" y1="160" x2="690" y2="180"/>
+  <line class="arr" x1="690" y1="180" x2="151" y2="180"/>
+  <line class="arr" x1="151" y1="180" x2="151" y2="196"/>
+
+  <rect class="card" x="28" y="196" width="246" height="98" rx="8"/>
+  <text class="a3" x="40" y="218">4. KID SAFETY GUARD (ADR-007)</text>
+  <text class="sub" x="40" y="240">5.0s visor touch-shield</text>
+  <text class="sub" x="40" y="256">20-20-20 Emerald rest timer</text>
+  <text class="sub" x="40" y="272">82 dBA HRTF + &lt;=3Hz flash</text>
+
+  <line class="arr" x1="274" y1="245" x2="298" y2="245"/>
+  <rect class="card" x="298" y="196" width="246" height="98" rx="8"/>
+  <text class="a1" x="310" y="218">5. IOS XTOOL SWIFTUI</text>
+  <text class="sub" x="310" y="240">Zero-Xcode .ipa signing</text>
+  <text class="sub" x="310" y="256">DTPlatformName=iphoneos</text>
+  <text class="sub" x="310" y="272">Caliber v2.1 + 0 mic/cam</text>
+
+  <line class="arr" x1="544" y1="245" x2="568" y2="245"/>
+  <rect class="card" x="568" y="196" width="244" height="98" rx="8"/>
+  <text class="a3" x="580" y="218">6. CHAOS CONTROL CO-PILOT</text>
+  <text class="sub" x="580" y="240">TLS 1.3 leaf-SPKI mTLS</text>
+  <text class="sub" x="580" y="256">ChaosEnvelope v3 commands</text>
+  <text class="sub" x="580" y="272">Zero cloud telemetry</text>
+</svg>
