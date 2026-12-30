@@ -32,7 +32,25 @@ Great interface motion communicates spatial origin, physical mass, and causal st
 
 ## Interactive motion physics preview
 
-Toggle between Caliber v2.1 motion presets below to inspect compositor-only transforms, area-conserving Squash and Stretch, and `prefers-reduced-motion: reduce` dissolve behavior without shifting page layout (`CLS = 0.000`).
+Toggle between Caliber v2.1 motion presets and the **4-Phase Refresh** (`CaliberAsyncAction`) demo below to inspect compositor-only transforms, area-conserving Squash and Stretch, rapid-tap deduplication, redacted error recovery, and `prefers-reduced-motion: reduce` parity (`0 ms` for `CaliberAsyncAction` controls, `120 ms` opacity dissolve for spatial presets) without shifting page layout (`CLS = 0.000`).
+
+## Caliber interactive action and sync contract (`CaliberAsyncAction`)
+
+Every Refresh, Sync, Retry, Connect, Pair, and Send control across Android, iOS, Desktop, and Web follows the canonical four-phase `CaliberAsyncAction` contract so interactive operations give immediate tactile confirmation with zero layout shift (`CLS === 0`) and zero duplicate in-flight requests.
+
+| Phase | Timing / Curve | Visual, Haptic, and Concurrency Contract |
+| :--- | :--- | :--- |
+| **1. Tap / Press** | `0 ms` (`<= 100 ms` Doherty budget) | Active press scale `0.97` + light haptic cue (`LIGHT`); collapses to `0 ms` and identity transform under `prefers-reduced-motion: reduce` |
+| **2. Loading** | `180 ms` `OpticalIconSwap` (`0 ms` reduced) | In-flight deduplication lock ignores concurrent duplicate taps (rapid triple-click executes `1` operation); fixed `min-width` control keeps `CLS === 0` |
+| **3. Settled (Success)** | `220 ms` `ConfirmPulse` (`0 ms` reduced) | Displays `✓ Updated` for `1.2 s` + `CONFIRM` haptic + `tabular-nums` freshness timestamp (`Updated 0s ago`) + subtle changed-row highlight |
+| **3. Settled (Error)** | `220 ms` (`0 ms` reduced) | Emits `REJECT` haptic + redacted `CaliberToastBanner` (strips tokens, JWTs, Bearer secrets, private IPs, and internal paths down to safe allowlisted codes such as `[HTTP 503]`) + 1-tap `Retry` (`T19`) |
+| **4. Lifecycle-Safe Reset** | `1200 ms` token-guarded timer | Auto-resets `✓ Updated` back to `idle` only when the operation token still matches; stale tokens and unmounted components cancel cleanly |
+
+### Native pull-to-refresh parity and quiet `K03` chrome
+
+- **Platform-native pull-to-refresh**: Android View (`SwipeRefreshLayout`), Android Compose (`PullToRefreshBox`), iOS SwiftUI (`.refreshable`), and Web (accessible header `Refresh` trigger) render the Caliber partition accent on `#162033` (dark) or `#FFFFFF` (light).
+- **Quiet `K03` secondary header chrome**: Header `Refresh` controls demote to quiet `K03` neutral/borderless secondary controls (`48dp` Android, `48pt` iOS, `44px` Web) so each screen preserves at most `1` primary CTA (`HicksProgressiveDisclosure`).
+- **`tabular-nums` staleness and Android Doze recovery hints**: Relative `last_seen` labels (`Updated 0s ago`, `Offline · 31m ago`) enforce `font-variant-numeric: tabular-nums slashed-zero` to eliminate horizontal digit jitter, pairing stale offline peers with inline actionable recovery guidance (such as Android Doze / battery-optimization exemption steps when sleeping peers drop off the mesh).
 
 ## Eight clean-room motion laws
 
@@ -77,7 +95,19 @@ Toggle between Caliber v2.1 motion presets below to inspect compositor-only tran
   "reducedMotionDissolveMs": 120,
   "rtlCaptionMaxBounce": 0.08,
   "prodDevtoolsStrip": true,
-  "clsMax": 0.0
+  "clsMax": 0.0,
+  "asyncActionContract": {
+    "primitive": "CaliberAsyncAction",
+    "pressScale": 0.97,
+    "opticalIconSwapMs": 180,
+    "confirmPulseMs": 220,
+    "autoResetMs": 1200,
+    "reducedMotionMs": 0,
+    "inFlightDedupe": true,
+    "quietChromeRule": "K03",
+    "tabularNumsStaleness": true,
+    "redactedToastWithRetry": "T19"
+  }
 }
 ```
 

@@ -33,7 +33,10 @@
 ## ChaosEngine
 
 - [ChaosEngine — Autonomous SDLC Agentic Engineering Harness](https://docs.automatest.org/md/chaos.md)
-- [Chaos VR — Dual-Eye CardoO VR Max Player & Survival VR Engine](https://docs.automatest.org/md/chaos/vr.md)
+- [Chaos VR Dual-Eye CardoO VR Max Player and Survival VR Engine](https://docs.automatest.org/md/chaos/vr.md)
+- [Chaos VR Quick Start, Android APK and Zero-Xcode iOS xtool Install](https://docs.automatest.org/md/chaos/vr/quickstart.md)
+- [Chaos VR Architecture Overview (ADR-001 to ADR-007)](https://docs.automatest.org/md/chaos/vr/architecture.md)
+- [Chaos VR COPPA Kid Safety Guarantees and Chaos Control Dad Co-Pilot](https://docs.automatest.org/md/chaos/vr/kid-safety-and-copilot.md)
 - [Install quickstart](https://docs.automatest.org/md/chaos/install/quickstart.md)
 - [First 5 minutes with ChaosEngine](https://docs.automatest.org/md/chaos/walkthroughs/first-5-minutes.md)
 - [AI host configurations and thin pointers](https://docs.automatest.org/md/chaos/agents/host-configs.md)

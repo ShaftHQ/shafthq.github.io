@@ -81,6 +81,24 @@ python3 .chaos-engine/install.py doctor --project . --json
 | `docs-chaos/walkthroughs/` | Smoke-first setup, scope comparison, and IDE/host tours | [First 5 minutes](/chaos/walkthroughs/first-5-minutes) |
 | `docs-chaos/reference/` | Installer, runtime tool, hooks, prompt/tool surface, config, and skills | [Prompt & tool surface](/chaos/reference/prompt-and-tool-surface) |
 | `docs-chaos/agents/` | Single-page operating contract, host configs, and skill sync | [Agent contract](/chaos/agents/) |
+| `docs-chaos/vr/` | Kid-safe CardoO VR Max cinema, `xtool` iOS `.ipa`, `ADR-001`..`007`, and COPPA safety | [Chaos VR overview](/chaos/vr/) |
+
+## Automatest 15-repository ecosystem navigation
+
+The Automatest portfolio spans 10 public open-source repositories plus 5 private enterprise and overlay repositories kept outside public source trees:
+
+| Surface | Public Repository / Scope | Documentation Hub |
+| :--- | :--- | :--- |
+| **Chaos Engine** | [`AutomatestHQ/chaos-engine`](https://github.com/AutomatestHQ/chaos-engine) | [Overview](/chaos/) and [AI Agents](/chaos/agents/) |
+| **SHAFT Engine** | [`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft) | [SHAFT Docs](/shaft/) and [Java API](/shaft/reference/java-api/) |
+| **Chaos Control** | [`AutomatestHQ/chaos-control`](https://github.com/AutomatestHQ/chaos-control) | [Fleet Mesh and Shared Remote UI](/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui) |
+| **Chaos Terminal** | [`AutomatestHQ/chaos-terminal`](https://github.com/AutomatestHQ/chaos-terminal) | [Chaos Terminal Guide](/chaos/guides/chaosterminal) |
+| **Chaos Cut** | [`AutomatestHQ/chaos-cut`](https://github.com/AutomatestHQ/chaos-cut) | [Chaos Cut Studio Overview](/chaos/studio/chaos-cut-overview) |
+| **Chaos VR** | [`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr) | [Chaos VR Docs](/chaos/vr/) |
+| **Documentation Portal** | [`ShaftHQ/shafthq.github.io`](https://github.com/ShaftHQ/shafthq.github.io) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
+| **Automatest Shop Demo** | [`AutomatestHQ/automatest-shop-demo`](https://github.com/AutomatestHQ/automatest-shop-demo) | [Try Automatest Sandbox](/try) |
+| **Org Profiles (`2` repos)** | [`AutomatestHQ/.github`](https://github.com/AutomatestHQ) and [`ShaftHQ/.github`](https://github.com/ShaftHQ) | Organization standards and legacy preservation |
+| **Private Enterprise and Overlays (`5` repos)** | Self-hosted **Chaos Hub**, private brand kits, site mirror, and course overlays | [Chaos Hub Companion](/chaos/guides/chaoshub-web-and-mobile-companion) and [Project vs User Scope](/chaos/walkthroughs/project-vs-user-scope) |
 
 ## Common questions
 
@@ -1076,7 +1094,25 @@ Great interface motion communicates spatial origin, physical mass, and causal st
 
 ## Interactive motion physics preview
 
-Toggle between Caliber v2.1 motion presets below to inspect compositor-only transforms, area-conserving Squash and Stretch, and `prefers-reduced-motion: reduce` dissolve behavior without shifting page layout (`CLS = 0.000`).
+Toggle between Caliber v2.1 motion presets and the **4-Phase Refresh** (`CaliberAsyncAction`) demo below to inspect compositor-only transforms, area-conserving Squash and Stretch, rapid-tap deduplication, redacted error recovery, and `prefers-reduced-motion: reduce` parity (`0 ms` for `CaliberAsyncAction` controls, `120 ms` opacity dissolve for spatial presets) without shifting page layout (`CLS = 0.000`).
+
+## Caliber interactive action and sync contract (`CaliberAsyncAction`)
+
+Every Refresh, Sync, Retry, Connect, Pair, and Send control across Android, iOS, Desktop, and Web follows the canonical four-phase `CaliberAsyncAction` contract so interactive operations give immediate tactile confirmation with zero layout shift (`CLS === 0`) and zero duplicate in-flight requests.
+
+| Phase | Timing / Curve | Visual, Haptic, and Concurrency Contract |
+| :--- | :--- | :--- |
+| **1. Tap / Press** | `0 ms` (`<= 100 ms` Doherty budget) | Active press scale `0.97` + light haptic cue (`LIGHT`); collapses to `0 ms` and identity transform under `prefers-reduced-motion: reduce` |
+| **2. Loading** | `180 ms` `OpticalIconSwap` (`0 ms` reduced) | In-flight deduplication lock ignores concurrent duplicate taps (rapid triple-click executes `1` operation); fixed `min-width` control keeps `CLS === 0` |
+| **3. Settled (Success)** | `220 ms` `ConfirmPulse` (`0 ms` reduced) | Displays `✓ Updated` for `1.2 s` + `CONFIRM` haptic + `tabular-nums` freshness timestamp (`Updated 0s ago`) + subtle changed-row highlight |
+| **3. Settled (Error)** | `220 ms` (`0 ms` reduced) | Emits `REJECT` haptic + redacted `CaliberToastBanner` (strips tokens, JWTs, Bearer secrets, private IPs, and internal paths down to safe allowlisted codes such as `[HTTP 503]`) + 1-tap `Retry` (`T19`) |
+| **4. Lifecycle-Safe Reset** | `1200 ms` token-guarded timer | Auto-resets `✓ Updated` back to `idle` only when the operation token still matches; stale tokens and unmounted components cancel cleanly |
+
+### Native pull-to-refresh parity and quiet `K03` chrome
+
+- **Platform-native pull-to-refresh**: Android View (`SwipeRefreshLayout`), Android Compose (`PullToRefreshBox`), iOS SwiftUI (`.refreshable`), and Web (accessible header `Refresh` trigger) render the Caliber partition accent on `#162033` (dark) or `#FFFFFF` (light).
+- **Quiet `K03` secondary header chrome**: Header `Refresh` controls demote to quiet `K03` neutral/borderless secondary controls (`48dp` Android, `48pt` iOS, `44px` Web) so each screen preserves at most `1` primary CTA (`HicksProgressiveDisclosure`).
+- **`tabular-nums` staleness and Android Doze recovery hints**: Relative `last_seen` labels (`Updated 0s ago`, `Offline · 31m ago`) enforce `font-variant-numeric: tabular-nums slashed-zero` to eliminate horizontal digit jitter, pairing stale offline peers with inline actionable recovery guidance (such as Android Doze / battery-optimization exemption steps when sleeping peers drop off the mesh).
 
 ## Eight clean-room motion laws
 
@@ -1121,7 +1157,19 @@ Toggle between Caliber v2.1 motion presets below to inspect compositor-only tran
   "reducedMotionDissolveMs": 120,
   "rtlCaptionMaxBounce": 0.08,
   "prodDevtoolsStrip": true,
-  "clsMax": 0.0
+  "clsMax": 0.0,
+  "asyncActionContract": {
+    "primitive": "CaliberAsyncAction",
+    "pressScale": 0.97,
+    "opticalIconSwapMs": 180,
+    "confirmPulseMs": 220,
+    "autoResetMs": 1200,
+    "reducedMotionMs": 0,
+    "inFlightDedupe": true,
+    "quietChromeRule": "K03",
+    "tabularNumsStaleness": true,
+    "redactedToastWithRetry": "T19"
+  }
 }
 ```
 
@@ -8693,29 +8741,58 @@ python3 .chaos-engine/tool.py stores status
 
 ---
 
-# Chaos VR — Dual-Eye CardoO VR Max Player & Survival VR Engine
+# Chaos VR Dual-Eye CardoO VR Max Player and Survival VR Engine
 
 Canonical HTML: https://docs.automatest.org/chaos/vr
 Markdown: https://docs.automatest.org/md/chaos/vr.md
 
 # Chaos VR overview
 
-Chaos VR ([`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr)) is an MIT-licensed Android (`API 29-35`, arm64-v8a) and iOS (`xtool` SwiftPM) VR cinema and clean-room voxel engine maintained by [Automatest](https://www.automatest.org/). It pairs with [Chaos Control](https://github.com/AutomatestHQ/chaos-control) over TLS 1.3 dual-pin leaf-SPKI mTLS for parent-controlled co-pilot sessions while keeping zero cameras, microphones, ads, or cloud telemetry.
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/brand/chaosvr-lockup-light.svg"
+    alt="Chaos VR Voxel Emerald Lockup (Light theme)"
+    width={858}
+    height={240}
+    loading="eager"
+    style={{width: '100%', maxWidth: '429px', height: 'auto', aspectRatio: '858 / 240'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/brand/chaosvr-lockup-dark.svg"
+    alt="Chaos VR Voxel Emerald Lockup (Dark theme)"
+    width={858}
+    height={240}
+    loading="eager"
+    style={{width: '100%', maxWidth: '429px', height: 'auto', aspectRatio: '858 / 240'}}
+  />
+</figure>
 
-> **Brand Palette:** Chaos VR extends Caliber Design System v2.1 (`#0F172A` Stealth Obsidian, `#C4162A` Cyber Garnet alerts) with Voxel Emerald (`#3C8527` primary fill, `#4ADE32` active optical-infinity rest beacon on dark surfaces).
+**Chaos VR** ([`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr)) is an MIT-licensed Android (`API 29-35`, `arm64-v8a`) and iOS 17+ (`xtool` SwiftPM `.ipa`, zero `Xcode.xip`) VR cinema and clean-room voxel engine maintained by [Automatest](https://www.automatest.org/). It pairs with **Chaos Control** ([`AutomatestHQ/chaos-control`](https://github.com/AutomatestHQ/chaos-control)) over TLS 1.3 dual-pin leaf-SPKI mTLS for parent-controlled co-pilot sessions while enforcing zero cameras, zero microphones, zero ads, and zero cloud telemetry.
+
+> **Brand Palette:** Chaos VR extends Caliber Design System v2.1 (`#0F172A` Stealth Obsidian, `#162033` Elevated Surface, `#64748B` WCAG 2.2 SC 1.4.11 focus border, `#C4162A` Cyber Garnet alerts) with Voxel Emerald (`#3C8527` primary fill with `#FFFFFF` text at `4.59:1` AA; `#4ADE32` active optical-infinity rest beacon on `#0F172A`; `0% #005596`).
+
+## Diataxis documentation map
+
+| Guide | Diataxis Type | Focus |
+| :--- | :--- | :--- |
+| [Quick Start and Signing](/chaos/vr/quickstart) | Tutorial / How-to | Interactive `scripts/install_and_sign.py`, Workstation Companion Baker, Android APK, and zero-Xcode iOS `.ipa` via `xtool` |
+| [Architecture (`ADR-001`..`ADR-007`)](/chaos/vr/architecture) | Explanation / Reference | Dual-Context GLES 3.2 `120 Hz` ATW, CardoO `40 mm` optics, SGSR 4K, LiteRT depth, Media3 + LGPL FFmpeg, and 9 CAS worlds |
+| [COPPA Kid Safety and Dad Co-Pilot](/chaos/vr/kid-safety-and-copilot) | Reference / Security | `82 dBA` HRTF cap, zero-mic/camera COPPA boundary, `5.0 s` visor touch-shield, 20-20-20 rest sanctuary, and Chaos Control mTLS |
 
 ## Core capabilities
 
-| Pillar | Architecture | Safety & License Contract |
+| Pillar | Architecture | Safety and License Contract |
 | :--- | :--- | :--- |
-| **Dual-Context Compositor** | GLES 3.2 + 120 Hz Asynchronous TimeWarp (ATW), CardoO VR Max 40 mm Brown-Conrady pre-warp, 50–70 mm IPD | `200 Hz` `TYPE_GAME_ROTATION_VECTOR` + ADPF 4-tier thermal governor |
-| **Live 2D-to-3D & Cinema** | `androidx.media3` zero-copy playback, `Depth-Anything-V2-Small` (`Apache-2.0`, `w8a16`), SGSR 4K pre-warp | `<= 1.5 deg` parallax, `<= 3.0 Hz` WCAG 2.3.1 flash clamp |
-| **Kid-Safety Guard** | 5.0 s visor touch-shield, non-skippable 20-20-20 Voxel Emerald rest timer, ITU-R BS.1770 HRTF audio cap | `82 dBA` cap, COPPA zero-egress, zero hardware capture perms |
-| **Remote Co-Pilot** | Chaos Control TLS 1.3 leaf-SPKI mTLS + `ChaosEnvelope v3` | Clean-room MIT/Apache-2.0/BSD-3/CC0/LGPL-2.1+ stack |
+| **Dual-Context Compositor** | GLES 3.2 + `120 Hz` Asynchronous TimeWarp (ATW), CardoO VR Max `40 mm` Brown-Conrady pre-warp, `50-70 mm` IPD | `200 Hz` `TYPE_GAME_ROTATION_VECTOR` + ADPF 4-tier thermal governor |
+| **Live 2D-to-3D and Cinema** | `androidx.media3` zero-copy playback, `Depth-Anything-V2-Small` (`Apache-2.0`, `W8A16`), SGSR 4K pre-warp, Workstation Companion Baker | `<= 1.5 deg` parallax, `<= 3.0 Hz` WCAG 2.3.1 flash clamp |
+| **Kid-Safety Guard** | `5.0 s` visor touch-shield, non-skippable 20-20-20 Voxel Emerald rest timer, ITU-R BS.1770 HRTF audio cap | `82 dBA` cap, COPPA zero-egress, zero hardware capture permissions |
+| **Remote Co-Pilot** | Chaos Control TLS 1.3 leaf-SPKI mTLS + `ChaosEnvelope v3` | Clean-room MIT / Apache-2.0 / BSD-3 / CC0 / dynamic LGPL-2.1+ stack |
 
-## Quickstart
+## One-line preflight
 
-Inspect your OS and missing prerequisites without modifying local state:
+Inspect your host OS and missing prerequisites without modifying local files:
 
 ```bash
 git clone https://github.com/AutomatestHQ/chaos-vr.git && cd chaos-vr && python3 scripts/install_and_sign.py --dry-run --json
@@ -8723,12 +8800,244 @@ git clone https://github.com/AutomatestHQ/chaos-vr.git && cd chaos-vr && python3
 
 ## Related
 
-- [Chaos VR 15-Modality Glasses Engine & Clean-Room Minecraft Survival VR](/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr)
+- [Chaos VR Quick Start and Signing](/chaos/vr/quickstart)
+- [Chaos VR Architecture (`ADR-001`..`ADR-007`)](/chaos/vr/architecture)
+- [Chaos VR COPPA Kid Safety and Dad Co-Pilot](/chaos/vr/kid-safety-and-copilot)
+- [Chaos VR 15-Modality Glasses Engine and Clean-Room Minecraft Survival VR](/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr)
 - [Chaos VR Real-Time Cinema Media Core (Wave CMC)](/chaos/agents/chaos-vr-realtime-cinema-media-core)
-- [Chaos VR Predictive Back, Zero-PII Crash Forensics & 4-Layer VR Test Pyramid](/chaos/agents/chaos-vr-navigation-diagnostics-and-test-pyramid)
-- [Chaos documentation index](https://docs.automatest.org/chaos/llms.txt)
-- [Chaos VR repository on GitHub](https://github.com/AutomatestHQ/chaos-vr)
-- [Automatest Documentation Portal `llms.txt` index](https://docs.automatest.org/llms.txt)
+- [Chaos VR Predictive Back, Zero-PII Crash Forensics and 4-Layer VR Test Pyramid](/chaos/agents/chaos-vr-navigation-diagnostics-and-test-pyramid)
+- [Chaos Engine overview and 15-repo ecosystem map](/chaos/)
+
+---
+
+# Chaos VR Architecture Overview (ADR-001 to ADR-007)
+
+Canonical HTML: https://docs.automatest.org/chaos/vr/architecture
+Markdown: https://docs.automatest.org/md/chaos/vr/architecture.md
+
+# Chaos VR architecture (`ADR-001`..`ADR-007`)
+
+Chaos VR isolates latency-critical stereoscopic rendering from media decode, depth inference, and thermal management through seven Architecture Decision Records (`ADR-001`..`ADR-007`).
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/chaos-vr-architecture-light.svg"
+    alt="Chaos VR ADR-001 through ADR-007 Architecture Pipeline (Light theme)"
+    width={840}
+    height={320}
+    loading="eager"
+    style={{width: '100%', height: 'auto', aspectRatio: '840 / 320'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/chaos-vr-architecture-dark.svg"
+    alt="Chaos VR ADR-001 through ADR-007 Architecture Pipeline (Dark theme)"
+    width={840}
+    height={320}
+    loading="eager"
+    style={{width: '100%', height: 'auto', aspectRatio: '840 / 320'}}
+  />
+</figure>
+
+## Foundational ADRs (`ADR-001`..`ADR-007`)
+
+| ADR | Architectural Scope | Key Invariants |
+| :---: | :--- | :--- |
+| `ADR-001` | **Dual-Context GLES 3.2 and 120 Hz ATW Compositor** | Dedicated `HIGH`-priority Asynchronous TimeWarp thread + `MEDIUM`-priority producer synchronized via `EGLSyncKHR` fences |
+| `ADR-002` | **CardoO VR Max 40 mm Optics, Kid IPD and 200 Hz IMU** | `64x64` Brown-Conrady pre-warp mesh with lateral RGB chromatic aberration correction, `50-70 mm` kid-safe IPD calibration, and `200 Hz` `TYPE_GAME_ROTATION_VECTOR` with `8-14 ms` gyro lead prediction |
+| `ADR-003` | **Qualcomm SGSR v1/v2 4K Pre-Warp and Thermal Governor** | Pre-warp 4K upscaling, optical-flow frame fill with scene-cut guard, and ADPF 4-tier thermal governor (`<39`, `39-41`, `41-43`, `>=43 C`) |
+| `ADR-004` | **LiteRT / QNN Live 2D-to-3D and Workstation Companion Baker** | `Depth-Anything-V2-Small` (`Apache-2.0`, `W8A16`) on QNN HTP with GPU FP16 fallback, `<= 1.5 deg` parallax clamp (`1.0 deg` default), plus offline `.cvr3d` depth sidecars from the Workstation Companion Baker |
+| `ADR-005` | **Media3, Dynamic LGPL FFmpeg, Resonance HRTF and Widevine** | Zero-copy `androidx.media3` playback, dynamically linked LGPL-2.1+ FFmpeg (`--disable-gpl`), Resonance 5.1/7.1 head-tracked HRTF, and fail-closed Widevine `EGL_EXT_protected_content` separation (Tier A unprotected vs Tier B protected) |
+| `ADR-006` | **CC0 Voxel Bastion and 9 Offline CAS 60 fps VR Worlds** | Clean-room 1-button Survival Night world plus 9 offline content-addressed (`<= 150 MB` total) `60 fps` worlds with zero third-party game IP |
+| `ADR-007` | **Kid Safety Guard and Chaos Control mTLS Dad Co-Pilot** | `5.0 s` visor touch-shield, non-skippable 20-20-20 Voxel Emerald rest sanctuary, `82 dBA` ITU-R BS.1770 limiter, and TLS 1.3 leaf-SPKI mTLS parent co-pilot |
+
+## Caliber v2.1 and Voxel Emerald color contract
+
+Chaos VR inherits Caliber Design System v2.1 (`caliber-v1`, Obsidian-First `#0F172A`) and extends it with Voxel Emerald while keeping `0% #005596` (Krypton Sapphire stays strictly reserved for SHAFT Engine and parent Automatest):
+
+| Token | Hex | Role |
+| :--- | :---: | :--- |
+| Stealth Obsidian | `#0F172A` | Primary dark canvas, cinema theater, and 20-20-20 rest background |
+| Elevated Surface | `#162033` | Elevated dark cards, bars, and modal sheets |
+| Interactive Focus Stroke | `#64748B` | WCAG 2.2 SC 1.4.11 focus and control border (`3.75:1` on `#0F172A`) |
+| Cyber Garnet | `#C4162A` | Safety abort and critical alert fills |
+| Anodized Titanium | `#526378` | Light interactive strokes and decorative hairlines |
+| Voxel Emerald (Primary) | `#3C8527` | Primary VR action fill with `#FFFFFF` text (`4.59:1` AA) |
+| Voxel Emerald (Luminous) | `#4ADE32` | Active beacon and optical-infinity rest ring on `#0F172A` only |
+
+## Machine-readable architecture contract
+
+```json
+{
+  "product": "Chaos VR",
+  "repository": "AutomatestHQ/chaos-vr",
+  "license": "MIT",
+  "designSystem": "caliber-v2.1",
+  "accentTokens": {
+    "voxelEmeraldPrimary": "#3C8527",
+    "voxelEmeraldLuminous": "#4ADE32",
+    "forbiddenBrandHex": "#005596"
+  },
+  "compositor": {
+    "api": "GLES 3.2",
+    "atwHz": 120,
+    "imuHz": 200,
+    "ipdRangeMm": [50, 70],
+    "maxParallaxDeg": 1.5,
+    "maxFlashHz": 3.0
+  },
+  "safety": {
+    "audioCapDba": 82,
+    "visorTouchShieldSec": 5.0,
+    "restIntervalMin": 20,
+    "restDurationSec": 20,
+    "cameraMicPermissions": 0
+  }
+}
+```
+
+## Related
+
+- [Chaos VR Overview](/chaos/vr/)
+- [Chaos VR Quick Start and Signing](/chaos/vr/quickstart)
+- [Chaos VR COPPA Kid Safety and Dad Co-Pilot](/chaos/vr/kid-safety-and-copilot)
+- [Chaos VR Real-Time Cinema Media Core (Wave CMC)](/chaos/agents/chaos-vr-realtime-cinema-media-core)
+- [Caliber v2.1 Motion, 12-Component Kit and Chaos VR Marks](/chaos/guides/caliber-v2-1-motion-and-components)
+
+---
+
+# Chaos VR COPPA Kid Safety Guarantees and Chaos Control Dad Co-Pilot
+
+Canonical HTML: https://docs.automatest.org/chaos/vr/kid-safety-and-copilot
+Markdown: https://docs.automatest.org/md/chaos/vr/kid-safety-and-copilot.md
+
+# COPPA kid safety and Dad Co-Pilot
+
+Chaos VR treats pediatric optical safety, hearing protection, and children's privacy (COPPA) as hard-wired architectural gates (`ADR-007`), not opt-in toggles.
+
+## COPPA zero-egress and zero-capture guarantees
+
+Both the Android (`API 29-35`) and iOS (`ios-player/`) builds enforce a strict zero-capture manifest and entitlements boundary:
+
+- **Zero camera permissions**: no `android.permission.CAMERA` or `NSCameraUsageDescription`.
+- **Zero microphone permissions**: no `android.permission.RECORD_AUDIO` or `NSMicrophoneUsageDescription`.
+- **Zero analytics, ads, or cloud accounts**: all 9 offline CAS worlds and local cinema playback run with zero outbound network egress.
+- **Zero third-party game IP**: offline voxel assets are CC0-1.0 clean-room packs; optional personal texture extraction stays strictly local with `0600` file permissions.
+
+## Physical and optical safety controls (`ADR-007`)
+
+| Guard | Threshold / Behavior | Rationale |
+| :--- | :--- | :--- |
+| **ITU-R BS.1770 Audio Limiter** | Hard cap at `82 dBA` after Resonance HRTF spatialization | Protects pediatric hearing during spatial cinema and coaster scenes |
+| **Visor Touch-Shield** | `5.0 s` deliberate hold unlock before exiting VR lock | Prevents accidental screen taps inside CardoO VR Max headsets |
+| **20-20-20 Eye-Rest Sanctuary** | Non-skippable `20 s` Voxel Emerald (`#4ADE32` on `#0F172A`) optical-infinity break every `20 min` | Reduces eye strain and convergence fatigue |
+| **Parallax and Flash Clamps** | `<= 1.5 deg` stereo parallax (`1.0 deg` default) and `<= 3.0 Hz` WCAG 2.3.1 flash clamp | Prevents diplopia and photosensitive triggers |
+| **Kid IPD Calibration** | `50-70 mm` interpupillary distance range | Supports pediatric IPD widths below adult headset presets |
+
+## Chaos Control Dad Co-Pilot integration
+
+Parents can monitor and steer an active Chaos VR session from a paired **Chaos Control** companion device over the local network:
+
+- **Mutual TLS 1.3 transport**: dual-pin leaf-SPKI mTLS (`ChaosEnvelope v3`) authenticates both endpoints without a cloud broker.
+- **Fail-closed approvals**: parent commands (pause, switch offline world, adjust IPD, trigger early rest sanctuary, or inspect mono spectator preview at `854x480 @ 15 fps`) require an active local paired session.
+- **Zero secret storage in repo**: pairing fingerprints and local certificates live solely in device-local encrypted storage.
+
+Example local co-pilot status probe (using placeholder host and pin syntax):
+
+```bash
+chaos-control copilot status \
+  --peer-host <local-headset-host> \
+  --spki-pin sha256/<LEAF_SPKI_PIN_PLACEHOLDER> \
+  --envelope-version 3
+```
+
+## Related
+
+- [Chaos VR Overview](/chaos/vr/)
+- [Chaos VR Quick Start and Signing](/chaos/vr/quickstart)
+- [Chaos VR Architecture (`ADR-001`..`ADR-007`)](/chaos/vr/architecture)
+- [Chaos Control Fleet Mesh and Shared Remote UI](/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui)
+- [Chaos VR Predictive Back, Zero-PII Crash Forensics and 4-Layer VR Test Pyramid](/chaos/agents/chaos-vr-navigation-diagnostics-and-test-pyramid)
+
+---
+
+# Chaos VR Quick Start, Android APK and Zero-Xcode iOS xtool Install
+
+Canonical HTML: https://docs.automatest.org/chaos/vr/quickstart
+Markdown: https://docs.automatest.org/md/chaos/vr/quickstart.md
+
+# Chaos VR quick start and signing
+
+Chaos VR ships a single interactive and scriptable installer at `scripts/install_and_sign.py` that provisions the Workstation Companion Baker, builds or signs the Android APK (`adb install -r`), and installs the SHA-256-verified iOS 17+ `.ipa` via `xtool` (`xtool auth && xtool install <ipa>`) with zero Apple `Xcode.xip` requirement.
+
+## Prerequisites
+
+- **Git** and **Python 3.10+** on Linux, macOS, or Windows (native PowerShell or WSL2).
+- **Android target**: USB debugging enabled and `adb` available in `PATH` (`API 29-35`, `arm64-v8a`).
+- **iOS 17+ target (`xtool`)**: `xtool` installed on Linux, macOS, or WSL2. On Windows with WSL2, attach the iPhone over USB with `usbipd-win` (`usbipd attach --wsl --busid <ID>`) or forward `USBMUXD_SOCKET_ADDRESS`.
+- **Workstation Companion Baker (optional)**: GPU workstation with FFmpeg and Python virtual environment for offline `.cvr3d` depth-mesh sidecars.
+
+## Step 1: Dry-run environment preflight
+
+Run `--dry-run --json` first so the script checks tool availability and reports missing prerequisites without writing files or touching connected phones:
+
+```bash
+git clone https://github.com/AutomatestHQ/chaos-vr.git
+cd chaos-vr
+python3 scripts/install_and_sign.py --dry-run --json
+```
+
+On Windows PowerShell:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+git clone https://github.com/AutomatestHQ/chaos-vr.git
+if ($LASTEXITCODE -eq 0) {
+  Set-Location chaos-vr
+  if (Get-Command py -ErrorAction SilentlyContinue) {
+    py -3 scripts/install_and_sign.py --dry-run --json
+  } else {
+    python scripts/install_and_sign.py --dry-run --json
+  }
+}
+```
+
+## Step 2: Interactive or scripted installation
+
+Launch the interactive menu (or pass `--non-interactive` for automated provisioning):
+
+```bash
+python3 scripts/install_and_sign.py
+```
+
+| Menu Option | Target Component | Transport / Tool |
+| :---: | :--- | :--- |
+| `[1]` | **Workstation Companion Baker** | Local Python environment + FFmpeg `.cvr3d` depth sidecar encoder |
+| `[2]` | **Signed Android APK** | Gradle / release signing + `adb install -r` |
+| `[3]` | **Signed iOS `.ipa` (`ios-player/`)** | `xtool auth` + SHA-256 verification + `xtool install <ipa>` (zero `Xcode.xip`) |
+| `[4]` | **Companion Baker + Android APK** | Combined desktop baker and Android headset setup |
+| `[5]` | **All Targets** | Companion Baker + Android APK + iOS `.ipa` |
+
+Wrapper scripts `./scripts/install_companion_and_mobile.sh` (POSIX) and `.\scripts\install_companion_and_mobile.ps1` (PowerShell) forward arguments directly to `scripts/install_and_sign.py`.
+
+## Step 3: Verify iOS zero-Xcode sideload contract
+
+The SwiftPM `ios-player/` package builds native `DTPlatformName=iphoneos` `.ipa` artifacts without requiring `Xcode.xip`:
+
+```bash
+xtool auth
+xtool install dist/chaos-vr-ios.ipa
+```
+
+Keystore passwords, signing keys, and Apple developer session tokens stay strictly local on the operator machine and are never written into git-tracked files.
+
+## Related
+
+- [Chaos VR Overview](/chaos/vr/)
+- [Chaos VR Architecture (`ADR-001`..`ADR-007`)](/chaos/vr/architecture)
+- [Chaos VR COPPA Kid Safety and Dad Co-Pilot](/chaos/vr/kid-safety-and-copilot)
+- [iOS and macOS Fleet and Zero-Mac CI](/chaos/guides/ios-and-macos-fleet-and-zeromac-ci)
 
 ---
 
