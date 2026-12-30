@@ -198,21 +198,33 @@ assert.match(
 // Upstream-blocked domutils alerts (#322-#326, #330 in #1514): cheerio / cheerio-select
 // depend on domutils 3.x `.isTag` exports removed in ESM-only domutils@4.x, so forcing
 // a domutils@4 override breaks the Docusaurus blog plugin at runtime. Guard that no broken
-// resolution/override is forced while domutils remains in yarn.lock.
+// resolution/override (top-level or scoped) is forced while domutils < 4 remains in yarn.lock.
+function hasNestedOverrideKey(obj, targetKey) {
+  if (!obj || typeof obj !== 'object') return false;
+  for (const [key, val] of Object.entries(obj)) {
+    if (key === targetKey || key.endsWith(`/${targetKey}`)) return true;
+    if (val && typeof val === 'object' && hasNestedOverrideKey(val, targetKey)) return true;
+  }
+  return false;
+}
 assert.strictEqual(
-  packageJson.resolutions.domutils,
-  undefined,
+  hasNestedOverrideKey(packageJson.resolutions, 'domutils'),
+  false,
   'Do not force an incompatible domutils@4 resolution while Docusaurus/cheerio require domutils 3.x (#1514).',
 );
 assert.strictEqual(
-  packageJson.overrides.domutils,
-  undefined,
+  hasNestedOverrideKey(packageJson.overrides, 'domutils'),
+  false,
   'Do not force an incompatible domutils@4 override while Docusaurus/cheerio require domutils 3.x (#1514).',
 );
-assert.ok(
-  lockedPackages(lockText, 'domutils').length > 0,
-  'domutils presence in yarn.lock is tracked under #1514 until upstream Docusaurus/cheerio drops domutils 3.x.',
-);
+if (/^"?domutils@/m.test(lockText)) {
+  for (const entry of lockedPackages(lockText, 'domutils')) {
+    assert.ok(
+      Number(entry.version.split('.')[0]) < 4,
+      `installed domutils ${entry.version} must stay < 4 while Docusaurus/cheerio require domutils 3.x (#1514).`,
+    );
+  }
+}
 assert.match(
   packageJson.scripts['test:security'],
   /scripts\/check-private-ip-leaks\.mjs/,

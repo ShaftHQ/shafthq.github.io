@@ -51,8 +51,8 @@
   <text class="sub" x="640" y="136">0ms keyboard/high-freq</text>
 
   <line class="arr" x1="720" y1="160" x2="720" y2="186"/>
-  <line class="arr" x1="720" y1="186" x2="120" y2="186"/>
-  <line class="arr" x1="120" y1="186" x2="120" y2="206"/>
+  <line class="arr" x1="720" y1="186" x2="151" y2="186"/>
+  <line class="arr" x1="151" y1="186" x2="151" y2="206"/>
 
   <rect class="card" x="28" y="206" width="246" height="102" rx="8"/>
   <text class="a1" x="40" y="228">5. GESTURE VELOCITY &amp; ARCS</text>

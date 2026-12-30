@@ -157,8 +157,12 @@ test('DMP-DOC-E1: Disney 12 UI Motion Physics guide renders zero-CLS dual-theme 
   await expect(puck).toHaveAttribute('data-active', 'true');
 
   // Under prefers-reduced-motion: reduce, spatial translation must stay identity across all presets
+  // and opacity dissolve engages (< 1).
   const springReduced = parseMatrix(await puck.evaluate((el) => getComputedStyle(el).transform));
   expect(springReduced).toEqual({a: 1, d: 1, tx: 0, ty: 0});
+  await expect
+    .poll(async () => Number(await puck.evaluate((el) => getComputedStyle(el).opacity)))
+    .toBeLessThan(0.95);
 
   await page.getByRole('button', {name: 'Squash & Stretch'}).click();
   await expect(puck).toHaveAttribute('data-mode', 'squash');
@@ -224,8 +228,15 @@ test('DMP-DOC-E1: Disney 12 UI Motion Physics guide renders zero-CLS dual-theme 
     document.documentElement.setAttribute('dir', 'ltr');
   });
 
-  // Mobile bounding-box containment in Dark mode with active puck
+  // Mobile bounding-box containment in Dark mode with active puck (wait for LTR mobile tx to settle)
   for (const width of [375, 320]) {
+    await page.setViewportSize({width, height: 812});
+    await expect
+      .poll(async () => {
+        const m = parseMatrix(await puck.evaluate((el) => getComputedStyle(el).transform));
+        return m ? m.tx >= 18 && m.tx <= 24 : false;
+      })
+      .toBe(true);
     await assertMobileContainment(width);
   }
   await page.setViewportSize({width: 1280, height: 900});
