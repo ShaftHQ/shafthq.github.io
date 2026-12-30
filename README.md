@@ -1,3 +1,13 @@
+<div align="center">
+  <a href="https://docs.automatest.org/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./static/img/brand/automatest-lockup-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./static/img/brand/automatest-lockup-light.svg">
+      <img alt="Automatest" src="./static/img/brand/automatest-lockup-light.svg" width="481" height="120">
+    </picture>
+  </a>
+</div>
+
 # Automatest Open-Source Documentation Hub (`docs.automatest.org`)
 
 This repository (`ShaftHQ/shafthq.github.io`, published live at
