@@ -50,7 +50,7 @@ Short prompts (`< 16,384` tokens) are flagged `SUB_CROSSOVER_SHORT_PROMPT` and r
 
 ## Probe and verify a slot report
 
-Run the ChaosTerminal workstation probe or SHAFT CI oracle against a local snapshot or report JSON:
+Run the Chaos Terminal workstation probe or SHAFT CI oracle against a local snapshot or report JSON:
 
 ```bash
 python3 scripts/nvme_kv_mesh_probe.py --snapshot /run/user/$(id -u)/chaos-nvme-kv.seqlock
@@ -61,7 +61,7 @@ python3 scripts/ci/nvme_kv_slot_oracle.py --report ./nvme-kv-report.json
 
 1. **Single-PC `hf3fs` RDMA/FUSE mounts**: Do not mount cluster `hf3fs` on a single workstation (`SINGLE_PC_HF3FS_MOUNT_FORBIDDEN` / `CLUSTER_3FS_SINGLE_NODE_FORBIDDEN`).
 2. **Symlinked slot directories**: Reject symlinked paths and symlink ancestors via `O_NOFOLLOW` (`SYMLINKED_SLOT_DIR_FORBIDDEN`).
-3. **NVMe exhaustion and SSD wear**: Enforce `>= 16,384 MiB` free reserve on workstation probes (`>= 24,576 MiB` render scratch in ChaosCut) and daily TBW write budgets (`AMBER_TBW_OR_DIRTY`).
+3. **NVMe exhaustion and SSD wear**: Enforce `>= 16,384 MiB` free reserve on workstation probes (`>= 24,576 MiB` render scratch in Chaos Cut) and daily TBW write budgets (`AMBER_TBW_OR_DIRTY`).
 4. **KV quantization drift**: Quarantine `-ctv q4_0` slots whenever selector-healing fidelity drops below `1.0` (`KV_QUANT_DRIFT_QUARANTINED`).
 5. **Dirty or stale CRAQ reads**: Parallel readers may only consume the latest `CLEAN` committed version (`DIRTY_READ_OBSERVED` / `STALE_VERSION_READ`).
 

@@ -5,9 +5,9 @@ Install, inspect, and remove optional ChaosEngine add-ons for design QC, SHAFT E
 Canonical HTML: https://docs.automatest.org/chaos/guides/addons
 Hub Index: https://docs.automatest.org/llms.txt
 
-# Optional ChaosEngine add-on skill packs
+# Optional Chaos Engine add-on skill packs
 
-A default ChaosEngine install gives you the lean 29-skill core only. ChaosEngine ships 7 built-in portable add-on packs under `addons/` (plus external SHAFT repository profiles) that stay opt-in and persist across upgrades until you remove them.
+A default Chaos Engine install gives you the lean 29-skill core only. Chaos Engine ships 7 built-in portable add-on packs under `addons/` (plus external SHAFT repository profiles) that stay opt-in and persist across upgrades until you remove them.
 
 ## Available add-ons
 

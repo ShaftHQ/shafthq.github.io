@@ -79,11 +79,11 @@ External speculative decoding and cross-engine KV handoff only accelerate local 
 
 | Surface | Module / Script | Primary Primitives | Hard Guardrail |
 | :--- | :--- | :--- | :--- |
-| **ChaosEngine** | `harness/skills/local-runtimes/scripts/inference_compositor.py` | `arbitrate_speculative_mode`, `NeuralReflex`, `validate_xkv_stream`, `SeqlockSnapshot`, `audit_benchmark_receipt` | `+0 B` L1 (`7,086 B`), `EXIT_YIELD_NATIVE = 75`, `<= 4,740 MiB` VRAM & `<= 2,048 MiB` host-RAM cap |
+| **Chaos Engine** | `harness/skills/local-runtimes/scripts/inference_compositor.py` | `arbitrate_speculative_mode`, `NeuralReflex`, `validate_xkv_stream`, `SeqlockSnapshot`, `audit_benchmark_receipt` | `+0 B` L1 (`7,086 B`), `EXIT_YIELD_NATIVE = 75`, `<= 4,740 MiB` VRAM & `<= 2,048 MiB` host-RAM cap |
 | **SHAFT** *(tracked in `AutomatestHQ/shaft#8617`, pending PR merge)* | `scripts/ci/inference_compositor_oracle.py` | `evaluate_abba_parity`, `evaluate_verify_row_cost`, `detect_double_speculation`, `verify_xkv1_slot` | `+0` Maven runtime deps, exact output token SHA-256 parity, IEEE CRC-32 check |
-| **ChaosControl** | `core/local_inference_guard.py` | `write_seqlock_snapshot`, `read_seqlock_snapshot`, `validate_inference_launch`, `check_shm_channel_safe` | `MAX_APPROVALS = 1`, `0600` `O_NOFOLLOW`, blocks unauthenticated `:18092` & wildcard binds |
-| **ChaosTerminal** | `scripts/inference_mesh_probe.py` | `read_seqlock_advisory`, `classify_mesh_endpoint`, `MeshInferenceStatus` | `<= 5`-load non-blocking HUD badges (`GREEN_NATIVE_MTP`, `GREEN_SPLICE`, `AMBER_YIELD_75`, `RED_QUARANTINED`) |
-| **ChaosCut** | `shared/scripts/llm_kv_slot_handoff.py` | `PrefixSlotLeaseTable`, `measure_prefix_reuse`, `plan_batch_caption_decode`, `ParkedPrefixSlot` | `chaoscut-kv-lease/1`, zero-PII, drains LLM VRAM slots before GPU ASR/TTS/dereverb stages |
+| **Chaos Control** | `core/local_inference_guard.py` | `write_seqlock_snapshot`, `read_seqlock_snapshot`, `validate_inference_launch`, `check_shm_channel_safe` | `MAX_APPROVALS = 1`, `0600` `O_NOFOLLOW`, blocks unauthenticated `:18092` & wildcard binds |
+| **Chaos Terminal** | `scripts/inference_mesh_probe.py` | `read_seqlock_advisory`, `classify_mesh_endpoint`, `MeshInferenceStatus` | `<= 5`-load non-blocking HUD badges (`GREEN_NATIVE_MTP`, `GREEN_SPLICE`, `AMBER_YIELD_75`, `RED_QUARANTINED`) |
+| **Chaos Cut** | `shared/scripts/llm_kv_slot_handoff.py` | `PrefixSlotLeaseTable`, `measure_prefix_reuse`, `plan_batch_caption_decode`, `ParkedPrefixSlot` | `chaoscut-kv-lease/1`, zero-PII, drains LLM VRAM slots before GPU ASR/TTS/dereverb stages |
 
 ## Five Core Mechanisms
 
@@ -101,7 +101,7 @@ External speculative decoding and cross-engine KV handoff only accelerate local 
 
 ## Verification & CLI Usage
 
-Audit an interleaved `ABBA` benchmark receipt and verify-row cost decision against the **ChaosEngine** compositor or the **SHAFT** CI oracle (`AutomatestHQ/shaft#8617`, pending PR merge):
+Audit an interleaved `ABBA` benchmark receipt and verify-row cost decision against the **Chaos Engine** compositor or the **SHAFT** CI oracle (`AutomatestHQ/shaft#8617`, pending PR merge):
 
 ```bash
 # Inspect live seqlock mesh status in ChaosTerminal (<= 5 non-blocking loads)

@@ -5,9 +5,9 @@ Brand-neutral architecture guide for AutomatestHQ/chaos-cut covering ffmpeg, Rem
 Canonical HTML: https://docs.automatest.org/chaos/studio/chaos-cut-overview
 Hub Index: https://docs.automatest.org/llms.txt
 
-# ChaosCut studio architecture and brand overlays
+# Chaos Cut studio architecture and brand overlays
 
-**ChaosCut** (`AutomatestHQ/chaos-cut`, Apache-2.0) is the public video, motion graphics, and narration engine in the Automatest open-source engineering suite alongside **ChaosEngine**, **SHAFT Engine**, **ChaosControl**, and **ChaosTerminal**. It ships 100% brand-neutral out of the box with an `Example Studio` template and keeps private channel kits completely outside the core repository.
+**Chaos Cut** (`AutomatestHQ/chaos-cut`, Apache-2.0) is the public video, motion graphics, and narration engine in the Automatest open-source engineering suite alongside **Chaos Engine**, **SHAFT Engine**, **Chaos Control**, and **Chaos Terminal**. It ships 100% brand-neutral out of the box with an `Example Studio` template and keeps private channel kits completely outside the core repository.
 
 <figure className="caliber-lockup-frame">
   <img
@@ -32,7 +32,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 ## Compositing and AI stage architecture
 
-ChaosCut separates deterministic rendering from GPU-accelerated media stages so a single 6 GB VRAM workstation can produce vertical Shorts (`1080x1920`) and horizontal course videos (`1920x1080`) without out-of-memory crashes:
+Chaos Cut separates deterministic rendering from GPU-accelerated media stages so a single 6 GB VRAM workstation can produce vertical Shorts (`1080x1920`) and horizontal course videos (`1920x1080`) without out-of-memory crashes:
 
 | Layer | Toolchain | Responsibility |
 | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ ChaosCut separates deterministic rendering from GPU-accelerated media stages so 
 
 ## Custom brand overlays (`CHAOSCUT_BRAND_OVERLAY_PATH`)
 
-Keep channel palettes, fonts, intro cards, and voice profiles out of the public `AutomatestHQ/chaos-cut` repository by pointing `CHAOSCUT_BRAND_OVERLAY_PATH` at your own overlay directory. Without an overlay path set, ChaosCut runs against its built-in `Example Studio` pack.
+Keep channel palettes, fonts, intro cards, and voice profiles out of the public `AutomatestHQ/chaos-cut` repository by pointing `CHAOSCUT_BRAND_OVERLAY_PATH` at your own overlay directory. Without an overlay path set, Chaos Cut runs against its built-in `Example Studio` pack.
 
 ```bash
 # Clone the public AutomatestHQ/chaos-cut repository
@@ -62,7 +62,7 @@ bash scripts/qa_gate.sh --input out/episode-v1.mp4 --manifest out/brand-kit.json
 ```
 
 :::info
-Every overlay directory stays self-contained: `brand-kit.json`, typography declarations, color tokens, and license manifests live inside the overlay path, while the public ChaosCut engine contains zero private assets, private repository references, or personal cloud storage links.
+Every overlay directory stays self-contained: `brand-kit.json`, typography declarations, color tokens, and license manifests live inside the overlay path, while the public Chaos Cut engine contains zero private assets, private repository references, or personal cloud storage links.
 :::
 
 ## Zero-CLS dual-theme lockup and portal integration
@@ -71,7 +71,7 @@ Portal pages display Chaos Cut using the verified Caliber v2.0 vector assets reg
 
 ## Related
 
-- [ChaosCut operator guide](/chaos/guides/chaoscut)
+- [Chaos Cut operator guide](/chaos/guides/chaoscut)
 - [Commercial-safe SPDX and dataset gates](/chaos/guides/chaoscut#commercial-safe-spdx-and-dataset-gates)
 - [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
 - [Install quickstart](/chaos/install/quickstart)

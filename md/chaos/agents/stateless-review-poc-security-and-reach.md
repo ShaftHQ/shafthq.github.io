@@ -7,12 +7,12 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Stateless Goldfish Reviews, PoC Security Gates & Channel Reach
 
-ChaosEngine separates long-context authoring from zero-conversation verification while keeping its always-loaded L1 instruction budget frozen (`+0 B` delta).
+Chaos Engine separates long-context authoring from zero-conversation verification while keeping its always-loaded L1 instruction budget frozen (`+0 B` delta).
 
 <figure style={{margin: '1.5rem 0'}}>
   <img
     src="/img/chaos/seg-cleanroom-architecture.svg"
-    alt="ChaosEngine Wave SEG Clean-Room Architecture: Codebase Recommender, Channel Doctor, Elephant-Goldfish Stages 5 to 9, and PoC-Verified SARIF Gate"
+    alt="Chaos Engine Wave SEG Clean-Room Architecture: Codebase Recommender, Channel Doctor, Elephant-Goldfish Stages 5 to 9, and PoC-Verified SARIF Gate"
     width="780"
     height="272"
     style={{width: '100%', maxWidth: '780px', height: 'auto', display: 'block'}}
@@ -40,7 +40,7 @@ ChaosEngine separates long-context authoring from zero-conversation verification
 | `AutomatestHQ/chaos-control` | `seg_runtime_channel_and_dast_guard.py` | Offline Drive Queue Bus `MAX_APPROVALS = 1` invariant, signed DAST target scope guard, and host-pinned SSRF/cookie firewall. |
 | `AutomatestHQ/chaos-terminal` | `seg_review_and_security_hud_probe.py` | `0600` `O_NOFOLLOW` seqlock 4-color Caliber v2.0 mobile HUD projection for `phone` (`0` `SIGWINCH`, loopback viewer token redaction). |
 | `AutomatestHQ/chaos-cut` | `seg_studio_comprehension_and_reach_gate.py` | Stage-6 naive-viewer script comprehension, script-vs-timeline drift detector, and `--no-playlist` `30s` human-first subtitle media probe. |
-| ChaosHub control plane | Self-hosted governance module | Read-only Goldfish toolset guard, Elephant-vs-Goldfish prompt-cache FinOps meter, SARIF deduplicator, and AG-UI 1.0 stage telemetry. |
+| Chaos Hub control plane | Self-hosted governance module | Read-only Goldfish toolset guard, Elephant-vs-Goldfish prompt-cache FinOps meter, SARIF deduplicator, and AG-UI 1.0 stage telemetry. |
 
 ## Clean-Room Permissive Attribution & Security Firewalls
 

@@ -43,7 +43,7 @@ In-repo checkpoint branches pollute `git status`, trigger user hooks, and risk `
 - **Isolated bare repo (`0700`):** Stores snapshots in `<state>/shadow.git` under `fcntl.flock` exclusion using `GIT_DIR` + `GIT_WORK_TREE`, never writing inside the target repo's `.git/` directory.
 - **Hookless and protocol-locked:** Runs every `git` command with `-c core.hooksPath=/dev/null -c protocol.allow=never` and literal pathspecs (`:(literal).`) so malicious repo hooks or glob metacharacters never execute.
 - **Symlink rejection and bounded retention:** `_reject_symlinks(work)` aborts `create()` and `restore()` with `ShadowError` if any symlink exists in the working tree. `prune(work, state, max_snaps=500, max_days=30)` trims expired `refs/snapshots/*` commits and runs `git gc --prune=now`.
-- **Mobile operator restore and budget envelopes:** `ChaosTerminal` exposes `MobileOverlayInspectors.OP_SHADOW_RESTORE` (`workspace.shadow_restore`) over pinned `mtls-1.3-spki`, while the self-hosted ChaosHub PostgreSQL 16 budget-envelope store persists per-run token and cost caps.
+- **Mobile operator restore and budget envelopes:** `ChaosTerminal` exposes `MobileOverlayInspectors.OP_SHADOW_RESTORE` (`workspace.shadow_restore`) over pinned `mtls-1.3-spki`, while the self-hosted Chaos Hub PostgreSQL 16 budget-envelope store persists per-run token and cost caps.
 
 ```bash
 # Verify per-action sub-action lease enforcement locally
@@ -73,7 +73,7 @@ An open-source core repository licensed under `MIT` can sit beside an enterprise
 | `CVE-2026-47119` (`GHSA-9pw8-7895-6wxc`) | Stored XSS in inline SVG stealing `csrf_token` | Strict CSP + static SVG sanitizer banning `<script>`, `<foreignObject>`, and `on*` handlers (`seo_geo_gate.py`) |
 | `CVE-2026-51851` | File browser `save_text_file` path traversal | Canonical `realpath` containment (`role_write_sandbox.py`, `safe_fs.contained`) |
 | `CVE-2026-4308` | Server-side PDF renderer SSRF | RFC 3986 egress URL classifier and `--unshare-net` sandbox (`egress_url_classifier.py`, `BrowserEgressPolicyGuard`) |
-| `CVE-2026-122236` | Unauthenticated landing/control endpoint | Mandatory bearer/mTLS auth on ChaosHub and ChaosControl endpoints (`CE-MCP-AUTH-001`) |
+| `CVE-2026-122236` | Unauthenticated landing/control endpoint | Mandatory bearer/mTLS auth on Chaos Hub and Chaos Control endpoints (`CE-MCP-AUTH-001`) |
 | `CVE-2026-75482` (`GHSA-hpx7-jm9p-88gh`) | Trajectory inspector `serve_file_content` path traversal leaking secrets | Contained root resolution + redaction of raw secrets before serialization |
 | Cross-origin `postMessage` leak (`v2.15`) | Wildcard `targetOrigin` leaking session tokens to parent frames | Explicit loopback `Origin` verification (`cswsh_origin_gate.py`) |
 | Tokenless loopback OAuth & ambient A2A forwarding (`v2.16`) | Unauthenticated local OAuth callback and automatic bearer forwarding | RFC 9449 DPoP sender-constrained proofs (`security/dpop.py`) + `strip_authorization()` (`mcp_gateway.py`) |

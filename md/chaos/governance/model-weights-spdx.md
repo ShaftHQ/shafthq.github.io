@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Model weights and three-axis SPDX compliance
 
-Open-source inference code often carries a permissive license (`MIT` or `Apache-2.0`) while pretrained checkpoints, acoustic tokenizers, or training datasets impose non-commercial or share-alike restrictions (`RDW10-DOC-E1`). Every voice, vision, or media model adopted across **ChaosEngine**, **ChaosCut**, and **SHAFT** must clear **all three SPDX axes independently**.
+Open-source inference code often carries a permissive license (`MIT` or `Apache-2.0`) while pretrained checkpoints, acoustic tokenizers, or training datasets impose non-commercial or share-alike restrictions (`RDW10-DOC-E1`). Every voice, vision, or media model adopted across **Chaos Engine**, **Chaos Cut**, and **SHAFT** must clear **all three SPDX axes independently**.
 
 ## Mandatory three-axis compliance table
 

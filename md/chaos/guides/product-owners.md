@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for product owners
 
-Use ChaosEngine `intake` and `plan` commands to transform raw issues into testable acceptance criteria before implementation starts.
+Use Chaos Engine `intake` and `plan` commands to transform raw issues into testable acceptance criteria before implementation starts.
 
 ## Seed a structured plan from an issue
 

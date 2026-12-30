@@ -28,7 +28,7 @@ A root `MIT` badge does **not** certify the full repository tree:
 3. **Cross-check registry classifiers against repository licenses** (for example PyPI metadata declaring `Apache-2.0` while root `LICENSE` is `MIT`).
 4. **Watch transitive JS/archive supply-chain advisories** (such as `undici` and `tar` CVEs) and pin clean lockfiles.
 
-## Usage posture in SHAFT and ChaosControl
+## Usage posture in SHAFT and Chaos Control
 
 - Pair **`BrowserEgressPolicyGuard`** with deterministic selector-first checks before invoking any AI fallback.
 - Use **`LocalVaultTotpGenerator`** for isolated local 2FA test state instead of hosted third-party OAuth token custody.

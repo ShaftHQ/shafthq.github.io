@@ -5,7 +5,7 @@ Architecture reference for stdlib relational AST guard rules, Cedar-style forbid
 Canonical HTML: https://docs.automatest.org/chaos/guides/policy-ast-bitemporal-memory
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[CEG-*]` governance and knowledge architecture unites stdlib relational AST guard rules, Cedar-style `forbid > permit` residual authorization, hardened MCP gateway proxying, 3-tier token-bounded repository packing, and bi-temporal knowledge lineage across **ChaosEngine** and **ChaosHub** (`0` upstream source lines copied).
+The `[CEG-*]` governance and knowledge architecture unites stdlib relational AST guard rules, Cedar-style `forbid > permit` residual authorization, hardened MCP gateway proxying, 3-tier token-bounded repository packing, and bi-temporal knowledge lineage across **Chaos Engine** and **Chaos Hub** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -45,7 +45,7 @@ In `AutomatestHQ/chaos-engine`, `harness/runtime/policy_eval.py` implements defa
 | `evaluate_partial(...)` | Returns `Decision.DENY` immediately if a known `forbid` fires; otherwise returns `Decision.RESIDUAL` with `reasons=("reverify",)` and sorted `unknown_attributes` | `RESIDUAL` is never treated as `ALLOW`; callers must run full `evaluate()` once runtime attributes resolve |
 | `validate_schema(rows)` | Validates every policy row carries an `id` and an `effect` in `{"permit", "forbid"}` | Fails closed on malformed policy bundles |
 
-In the self-hosted ChaosHub control plane, `POST /api/v1/policy/cedar/evaluate` mirrors this contract and records every decision in an immutable PostgreSQL 16 WORM policy-decision ledger (protected against update, delete, and truncate).
+In the self-hosted Chaos Hub control plane, `POST /api/v1/policy/cedar/evaluate` mirrors this contract and records every decision in an immutable PostgreSQL 16 WORM policy-decision ledger (protected against update, delete, and truncate).
 
 ## 3. Hardened MCP proxy (`mcp_gateway.py`) and 3-tier repo packer
 
@@ -58,11 +58,11 @@ In the self-hosted ChaosHub control plane, `POST /api/v1/policy/cedar/evaluate` 
 
 ## 4. Bi-temporal knowledge lineage (SQLite WAL and PG16)
 
-Overwriting graph edges destroys historical truth when a symbol or architecture decision changes. Both `chaos-engine` and the ChaosHub control plane maintain bi-temporal validity (`valid_at` / `invalid_at`) alongside transaction time (`created_at` / `expired_at`):
+Overwriting graph edges destroys historical truth when a symbol or architecture decision changes. Both `chaos-engine` and the Chaos Hub control plane maintain bi-temporal validity (`valid_at` / `invalid_at`) alongside transaction time (`created_at` / `expired_at`):
 
 - **Local SQLite WAL (`chaos-engine/harness/runtime/bitemporal_graph.py`):** `GraphStore.add_edge()` retires contradicting active edges non-destructively by stamping `invalid_at`, `expired_at`, and `superseded_by_edge_id`. `query_graph(as_of_valid=..., as_of_tx=...)` supports point-in-time replay, and `verify_index_manifest()` prevents silent embedding-model or dimension drift.
 - **Incremental delta lineage (`chaos-engine/harness/runtime/delta_indexer.py`):** `sync_paths()` and `sync()` hash live files (`SHA-256`), chunk code deterministically with `cast_chunk_file()`, retire deleted files via `expire_subject()`, and short-circuit `NONRETRY = {400, 401, 403, 404, 422}` responses via `should_retry()` to prevent 4xx retry storms.
-- **Control-plane PG16 (self-hosted ChaosHub):** Stores tenant-isolated (RLS) bi-temporal edges (`valid_from` / `valid_to`, `tx_created_at` / `tx_expired_at`, `superseded_by`) and source lineage behind `POST /api/v1/knowledge/edges`, `POST /api/v1/knowledge/edges/search`, and `POST /api/v1/knowledge/lineage/reconcile`.
+- **Control-plane PG16 (self-hosted Chaos Hub):** Stores tenant-isolated (RLS) bi-temporal edges (`valid_from` / `valid_to`, `tx_created_at` / `tx_expired_at`, `superseded_by`) and source lineage behind `POST /api/v1/knowledge/edges`, `POST /api/v1/knowledge/edges/search`, and `POST /api/v1/knowledge/lineage/reconcile`.
 
 ```sql
 -- Illustrative point-in-time bi-temporal query pattern (PostgreSQL 16)

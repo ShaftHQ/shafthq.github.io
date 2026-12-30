@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" data-geometry="caliber-v1" role="img" aria-label="Wave STR 3-Tier Hybrid MoE Architecture">
+  <rect x="0" y="0" width="840" height="320" fill="#0F172A" rx="12"/>
+  <text x="28" y="38" fill="#F8FAFC" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">Wave STR: 3-Tier Hybrid MoE Residency (6 GB GPU 4,740 MiB Cap)</text>
+  <text x="28" y="58" fill="#CBD5E1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12">Clean-room strata-poly governor | Caliber v2.1 | Swift-Qwen4-35B-A3B GSQ-RCO IQ3_XXS</text>
+
+  <rect x="28" y="82" width="236" height="148" rx="10" fill="#162033" stroke="#64748B" stroke-width="2"/>
+  <text x="44" y="108" fill="#4ADE32" font-family="ui-monospace,monospace" font-size="13" font-weight="700">TIER 1: GPU VRAM</text>
+  <text x="44" y="132" fill="#F8FAFC" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">6 GB Class Workstation GPU</text>
+  <text x="44" y="156" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12">Budget: 4,367 / 4,740 MiB</text>
+  <text x="44" y="178" fill="#FCA5A5" font-family="ui-monospace,monospace" font-size="11">Fixes old 5,470 MiB cap breach</text>
+  <text x="44" y="202" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="11">PCVR 90Hz: 4,240 + 500 MiB</text>
+
+  <rect x="302" y="82" width="236" height="148" rx="10" fill="#162033" stroke="#64748B" stroke-width="2"/>
+  <text x="318" y="108" fill="#4ADE32" font-family="ui-monospace,monospace" font-size="13" font-weight="700">TIER 2: ARENA RAM</text>
+  <text x="318" y="132" fill="#F8FAFC" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">24 GiB Class Host RAM</text>
+  <text x="318" y="156" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12">--resident-budget-gib 11</text>
+  <text x="318" y="178" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="11">earlyoom headroom &gt; 7.5 GiB</text>
+  <text x="318" y="202" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="11">KV streaming: ~13.7 KB/tok</text>
+
+  <rect x="576" y="82" width="236" height="148" rx="10" fill="#162033" stroke="#64748B" stroke-width="2"/>
+  <text x="592" y="108" fill="#4ADE32" font-family="ui-monospace,monospace" font-size="13" font-weight="700">TIER 3: NVMe PLE</text>
+  <text x="592" y="132" fill="#F8FAFC" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">ext4 NVMe Read-Only mmap</text>
+  <text x="592" y="156" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="12">20.5B PLE table: 21.76 GB</text>
+  <text x="592" y="178" fill="#CBD5E1" font-family="ui-monospace,monospace" font-size="11">Q8_0 RMSE 0.0053 | 0 VRAM</text>
+  <text x="592" y="202" fill="#FCA5A5" font-family="ui-monospace,monospace" font-size="11">Guards #4044 +1,382,400 B drift</text>
+
+  <line x1="264" y1="156" x2="302" y2="156" stroke="#4ADE32" stroke-width="2.5"/>
+  <line x1="538" y1="156" x2="576" y2="156" stroke="#4ADE32" stroke-width="2.5"/>
+
+  <rect x="28" y="250" width="784" height="44" rx="8" fill="#245B17"/>
+  <text x="44" y="277" fill="#FFFFFF" font-family="ui-monospace,monospace" font-size="12" font-weight="700">FAILOVER: Paired Android Edge Node | Qwen3-4B-Instruct-2507 (2.326 GiB) | Local Router | 38-52 tok/s</text>
+</svg>

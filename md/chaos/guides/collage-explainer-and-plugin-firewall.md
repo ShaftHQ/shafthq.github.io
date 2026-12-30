@@ -5,7 +5,7 @@ Clean-room architecture for the 14-arc collage explainer engine, per-directory S
 Canonical HTML: https://docs.automatest.org/chaos/guides/collage-explainer-and-plugin-firewall
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[VXD-*]` program delivers a clean-room, zero-vendor-lock-in explainer pipeline paired with a per-directory SPDX plugin firewall across **ChaosEngine**, **ChaosCut**, **SHAFT**, **ChaosControl**, and `docs.automatest.org` (`0` upstream source lines copied).
+The `[VXD-*]` program delivers a clean-room, zero-vendor-lock-in explainer pipeline paired with a per-directory SPDX plugin firewall across **Chaos Engine**, **Chaos Cut**, **SHAFT**, **Chaos Control**, and `docs.automatest.org` (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -77,6 +77,6 @@ Tracked in `AutomatestHQ/chaos-cut#37`, `compute_bilingual_stepper_hud` places `
 ## Related
 
 - [Perceptual SFX sync-point and AV cue verification](/chaos/guides/sfx-sync-and-av-verification)
-- [ChaosCut operator guide](/chaos/guides/chaoscut)
-- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+- [Chaos Cut operator guide](/chaos/guides/chaoscut)
+- [Chaos Cut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
 - [Six-framework security crosswalk](/chaos/reference/security-crosswalk)

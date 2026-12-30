@@ -144,6 +144,6 @@ This public showcase summarizes the end-to-end operator journey across the self-
 
 ## Related
 
-- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Chaos Hub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
 - [Multi-agent gateway security and mobile device leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
-- [SHAFT Pulse ChaosHub integration](/shaft/integrations/chaoshub-pulse)
+- [SHAFT Pulse Chaos Hub integration](/shaft/integrations/chaoshub-pulse)

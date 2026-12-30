@@ -39,4 +39,4 @@ Inspect or customize both values in the [interactive properties generator](/shaf
 
 - [Single-page AI agent contract](/shaft/agents/)
 - [MCP and CLI agent playbooks](/shaft/agents/mcp-and-cli-playbooks)
-- [ChaosEngine SDET guide](/chaos/guides/testers-and-sdet)
+- [Chaos Engine SDET guide](/chaos/guides/testers-and-sdet)

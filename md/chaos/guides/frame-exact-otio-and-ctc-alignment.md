@@ -5,7 +5,7 @@ Integer-fraction flicks and BigInteger cross-multiplication for zero-drift .otio
 Canonical HTML: https://docs.automatest.org/chaos/guides/frame-exact-otio-and-ctc-alignment
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[OTC-*]` timeline and caption-alignment architecture eliminates floating-point audio/video drift in OpenTimelineIO (`.otio`) pipelines and firewalls `CC-BY-NC-4.0` forced-alignment weights across **ChaosCut**, **SHAFT**, **ChaosControl**, and **ChaosEngine** (`0` upstream source lines copied).
+The `[OTC-*]` timeline and caption-alignment architecture eliminates floating-point audio/video drift in OpenTimelineIO (`.otio`) pipelines and firewalls `CC-BY-NC-4.0` forced-alignment weights across **Chaos Cut**, **SHAFT**, **Chaos Control**, and **Chaos Engine** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -83,4 +83,4 @@ Upstream `ctc-forced-aligner` (`BSD-2-Clause` code) defaults to `MahmoudAshraf/m
 - [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
 - [Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
 - [Perceptual SFX sync-point and AV cue verification](/chaos/guides/sfx-sync-and-av-verification)
-- [ChaosCut operator guide](/chaos/guides/chaoscut)
+- [Chaos Cut operator guide](/chaos/guides/chaoscut)

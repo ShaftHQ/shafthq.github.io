@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # IDE and CLI host tour
 
-ChaosEngine activates thin entry adapters across 10 AI coding hosts while keeping your `always-loaded-budget` under `9,500` bytes.
+Chaos Engine activates thin entry adapters across 10 AI coding hosts while keeping your `always-loaded-budget` under `9,500` bytes.
 
 ## Supported hosts and entry files
 

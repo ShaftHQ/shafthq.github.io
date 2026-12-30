@@ -26,7 +26,7 @@ flowchart TD
 
 ## Install SHAFT agent tools
 
-Install the project-local [ChaosEngine harness](/chaos/) when
+Install the project-local [Chaos Engine harness](/chaos/) when
 you want one canonical agent workflow plus verified host adapters and local
 Memory, MemPalace, and Graphify tooling.
 
@@ -102,7 +102,7 @@ MCP commands live on /shaft/agentic/mcp#mcp-command-reference
 ## Related
 
 - [What's new: agentic tools](/shaft/features/whats-new/agentic)
-- [ChaosEngine](/chaos/)
+- [Chaos Engine](/chaos/)
 - [SHAFT agent skills](/shaft/agentic/skills)
 - [MCP](/shaft/agentic/mcp)
 - [Pilot](/shaft/agentic/pilot)

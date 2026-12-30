@@ -7,18 +7,18 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Hooks and 5-stage lifecycle gates
 
-ChaosEngine enforces deterministic engineering invariants via local Python hook scripts wired into each supported host's lifecycle events, and via `chaos-gate-mcp` for hookless or compaction-prone hosts.
+Chaos Engine enforces deterministic engineering invariants via local Python hook scripts wired into each supported host's lifecycle events, and via `chaos-gate-mcp` for hookless or compaction-prone hosts.
 
 <img
   src="/img/chaos/lifecycle-and-skills-loop.svg"
   width="960"
   height="300"
-  alt="ChaosEngine lifecycle hooks and skills loop connecting agent events, hook guards, on-demand skills and roles, and local context stores back to Stop verification."
+  alt="Chaos Engine lifecycle hooks and skills loop connecting agent events, hook guards, on-demand skills and roles, and local context stores back to Stop verification."
   decoding="async"
   style={{ maxWidth: '100%', height: 'auto' }}
 />
 
-![ChaosEngine 5-layer mechanical hook pipeline](/img/walkthroughs/chaos-5-layer-hook-pipeline-animated.svg)
+![Chaos Engine 5-layer mechanical hook pipeline](/img/walkthroughs/chaos-5-layer-hook-pipeline-animated.svg)
 
 ## Lifecycle hook stages
 
@@ -36,7 +36,7 @@ ChaosEngine enforces deterministic engineering invariants via local Python hook 
 
 ## `chaos-gate-mcp` and `CE-EPOCH-<8hex>` compaction-canary nonces
 
-For hosts without native lifecycle hooks (or hosts where `SessionStart` stdout is passive), ChaosEngine exposes `chaos-gate-mcp` via `tool.py mcp-gate-serve`.
+For hosts without native lifecycle hooks (or hosts where `SessionStart` stdout is passive), Chaos Engine exposes `chaos-gate-mcp` via `tool.py mcp-gate-serve`.
 
 ### Server surface and transport
 

@@ -5,7 +5,7 @@ Architecture guide for deterministic 5-pattern stuck-loop detection, monotonic e
 Canonical HTML: https://docs.automatest.org/chaos/guides/event-sourced-agents-and-stuck-detection
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[OHS-*]` architecture pairs append-only execution logs with a deterministic five-pattern stuck-loop breaker and immutable sandbox-session ownership pins across **ChaosEngine**, **ChaosHub**, **ChaosControl**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+The `[OHS-*]` architecture pairs append-only execution logs with a deterministic five-pattern stuck-loop breaker and immutable sandbox-session ownership pins across **Chaos Engine**, **Chaos Hub**, **Chaos Control**, **SHAFT**, and **Chaos Terminal** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -57,7 +57,7 @@ print(thresholds.to_dict(), len(window))
 
 ## 2. PG16 FIFO resource leases and WORM loop alerts
 
-In the self-hosted ChaosHub control plane, event-sourced concurrency and telemetry are backed by PostgreSQL 16 with zero pickle state:
+In the self-hosted Chaos Hub control plane, event-sourced concurrency and telemetry are backed by PostgreSQL 16 with zero pickle state:
 
 - **FIFO resource leases:** `POST /api/v1/locks/fifo` acquires named resource locks in strict lexicographic order (up to `MAX_FIFO_RESOURCES = 64`) to prevent deadlocks across parallel subagents.
 - **Immutable loop-breaker alert ledger:** Persists stuck-loop and token-burn verdicts behind a PostgreSQL mutation-blocking trigger so alert history remains append-only (WORM).
@@ -96,7 +96,7 @@ boolean stuck = detector.recordAndCheckStuck(step)
 
 ## 5. Firewalled upstream patterns
 
-ChaosEngine's `CE-SC12` supply-chain linter (`SC12-HOSTED-TRACE`) rejects hosted SaaS cloud condensers (`app.all-hands.dev`) and external OTLP trace exporters (`LMNR_PROJECT_API_KEY`). All event logs, loop-breaker alerts, and session indices stay local or inside tenant-controlled PG16.
+Chaos Engine's `CE-SC12` supply-chain linter (`SC12-HOSTED-TRACE`) rejects hosted SaaS cloud condensers (`app.all-hands.dev`) and external OTLP trace exporters (`LMNR_PROJECT_API_KEY`). All event logs, loop-breaker alerts, and session indices stay local or inside tenant-controlled PG16.
 
 ## Related
 

@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Programmatic video and keyframe engine decision matrix
 
-ChaosCut routes each shot to the lightest permissive rendering engine without locking the studio into copyleft binaries, default-ON telemetry, or stalled upstream runtimes (`RVT-DOC-E1`).
+Chaos Cut routes each shot to the lightest permissive rendering engine without locking the studio into copyleft binaries, default-ON telemetry, or stalled upstream runtimes (`RVT-DOC-E1`).
 
 ## Engine decision matrix
 

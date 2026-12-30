@@ -5,7 +5,7 @@ Diagnostic decision tree and recovery commands for ChaosEngine install, doctor, 
 Canonical HTML: https://docs.automatest.org/chaos/troubleshooting
 Hub Index: https://docs.automatest.org/llms.txt
 
-# ChaosEngine Troubleshooting & Recovery
+# Chaos Engine Troubleshooting & Recovery
 
 ```mermaid
 flowchart TD
@@ -28,7 +28,7 @@ flowchart TD
 <summary><strong>2. Windows Smart App Control blocks unsigned Python binaries</strong></summary>
 
 - **Probe:** `py -3.14 --version` or inspect `.chaos-engine-state/failure-report.txt`
-- **Fix:** Re-run `irm https://docs.automatest.org/install | iex` — ChaosEngine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
+- **Fix:** Re-run `irm https://docs.automatest.org/install | iex` — Chaos Engine automatically falls back to the rootless Microsoft-signed PSF NuGet Python `3.14` distribution in user space.
 </details>
 
 ## Run diagnostics

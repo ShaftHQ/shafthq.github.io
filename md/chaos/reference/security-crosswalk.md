@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Six-framework security crosswalk
 
-ChaosEngine enforces pre-execution checks through `harness/hooks/matchers.json`, `harness/hooks/guard_policies/w2_barriers.py`, `scripts/ci/skill_security.py`, `scripts/security/ce_sc12_supply_chain_lint.py`, and `addons/secure-by-design/scripts/tool_server_guard.py`. The matrix below maps shipped rule IDs and guard classes across six public security frameworks.
+Chaos Engine enforces pre-execution checks through `harness/hooks/matchers.json`, `harness/hooks/guard_policies/w2_barriers.py`, `scripts/ci/skill_security.py`, `scripts/security/ce_sc12_supply_chain_lint.py`, and `addons/secure-by-design/scripts/tool_server_guard.py`. The matrix below maps shipped rule IDs and guard classes across six public security frameworks.
 
 ## Verified preventive rule crosswalk
 
@@ -40,7 +40,7 @@ ChaosEngine enforces pre-execution checks through `harness/hooks/matchers.json`,
 | `REVIEW_CONFIRM_BYPASS_DENY` (`REVIEWING` phase synthetic input guard) | `w2_barriers.py` | CWE-290 | LLM06 / ASI-09 | T1056 | AML.T0053 | D3-OLV | MANAGE 2.3 |
 
 :::info
-Framework IDs map ChaosEngine preventive controls to standard categories for audit triage (`D3-PSA`, `D3-FA`, `D3-FAPA`, `D3-CH`, `D3-CTS`, `D3-AA`, `D3-MAN`, `D3-CV`, `D3-DLV`, `D3-OLV`; `AML.T0010`, `AML.T0025`, `AML.T0051`, `AML.T0053`). Verify active hook bindings against your installed ChaosEngine commit.
+Framework IDs map Chaos Engine preventive controls to standard categories for audit triage (`D3-PSA`, `D3-FA`, `D3-FAPA`, `D3-CH`, `D3-CTS`, `D3-AA`, `D3-MAN`, `D3-CV`, `D3-DLV`, `D3-OLV`; `AML.T0010`, `AML.T0025`, `AML.T0051`, `AML.T0053`). Verify active hook bindings against your installed Chaos Engine commit.
 :::
 
 ## Run the static guard locally

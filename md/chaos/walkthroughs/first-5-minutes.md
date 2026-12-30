@@ -5,14 +5,14 @@ Visual walkthrough from running the ChaosEngine one-line installer to passing th
 Canonical HTML: https://docs.automatest.org/chaos/walkthroughs/first-5-minutes
 Hub Index: https://docs.automatest.org/llms.txt
 
-# First 5 minutes with ChaosEngine
+# First 5 minutes with Chaos Engine
 
-Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor health check, and launch your first agent session.
+Follow this walkthrough to provision Chaos Engine, inspect your 20/20 doctor health check, and launch your first agent session.
 
 <figure style={{margin: '1.5rem 0'}}>
   <img
     src="/img/walkthroughs/chaos-first-5-min-install-light.svg"
-    alt="ChaosEngine 5-minute install animated terminal walkthrough (light theme)"
+    alt="Chaos Engine 5-minute install animated terminal walkthrough (light theme)"
     width="920"
     height="330"
     className="caliber-only-light"
@@ -20,7 +20,7 @@ Follow this walkthrough to provision ChaosEngine, inspect your 20/20 doctor heal
   />
   <img
     src="/img/walkthroughs/chaos-first-5-min-install-animated.svg"
-    alt="ChaosEngine 5-minute install animated terminal walkthrough (dark theme)"
+    alt="Chaos Engine 5-minute install animated terminal walkthrough (dark theme)"
     width="920"
     height="330"
     className="caliber-only-dark"

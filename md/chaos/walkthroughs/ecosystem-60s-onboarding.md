@@ -9,27 +9,27 @@ Start from one core contract harness (`AutomatestHQ/chaos-engine`) and attach op
 
 Current repository snapshot versions (`src/data/project-signals.json`):
 
-- **ChaosEngine:** `2.20261226.20` (`29` core skills, `10` supported hosts)
+- **Chaos Engine:** `2.20261226.20` (`29` core skills, `10` supported hosts)
 - **SHAFT Engine:** `10.4.20261217` (Java `25`)
-- **ChaosTerminal:** `v4.3.5`
+- **Chaos Terminal:** `v4.3.5`
 
 ## Core harness vs. optional companion repos
 
 | Component | Repository | License | Scope | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **ChaosEngine** | `AutomatestHQ/chaos-engine` | MIT | Core agent contract, hook pipeline, memory stores, and `tool.py` CLI | Available |
+| **Chaos Engine** | `AutomatestHQ/chaos-engine` | MIT | Core agent contract, hook pipeline, memory stores, and `tool.py` CLI | Available |
 | **SHAFT Engine** | `AutomatestHQ/shaft` | MIT | Optional Java `25` web, API, mobile, and CLI test automation framework | Available (`10.4.20261217`) |
-| **ChaosControl** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
-| **ChaosTerminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.5`) |
-| **ChaosCut** | `AutomatestHQ/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
+| **Chaos Control** | `AutomatestHQ/chaos-control` | MIT | Optional E2EE Android (`Shizuku`) and desktop (`AT-SPI2` / `UIA` / `AX`) automation agent | Available on `main` (`v4.0.0`, no public release tag yet) |
+| **Chaos Terminal** | `AutomatestHQ/chaos-terminal` | MIT | Optional hardware-locked TLS 1.3 SPKI-pinned mTLS mobile and cross-OS terminal multiplexer | Available (`v4.3.5`) |
+| **Chaos Cut** | `AutomatestHQ/chaos-cut` | Apache-2.0 | Optional commercial-safe 3-mode AI video studio for 6 GB VRAM workstations | Available (`v4.0.0`) |
 
 :::info
-ChaosEngine runs offline with zero telemetry after installation. Adding SHAFT Engine, ChaosControl, ChaosTerminal, or ChaosCut is opt-in and never blocks core ChaosEngine usage.
+Chaos Engine runs offline with zero telemetry after installation. Adding SHAFT Engine, Chaos Control, Chaos Terminal, or Chaos Cut is opt-in and never blocks core Chaos Engine usage.
 :::
 
-## Step 1: Install ChaosEngine (0 to 25 seconds)
+## Step 1: Install Chaos Engine (0 to 25 seconds)
 
-Run the default user-level installer so ChaosEngine protects all repositories with zero tracked git files.
+Run the default user-level installer so Chaos Engine protects all repositories with zero tracked git files.
 
 macOS or Linux:
 
@@ -65,9 +65,9 @@ Pick only the companion repositories you need:
 | Goal | Shipped command or entrypoint | Deep-dive guide |
 | :--- | :--- | :--- |
 | Author SHAFT Engine tests (`10.4.20261217`, Java `25`) | Re-run the installer (`docs.automatest.org/install`) with `--with-shaft-engine-users` (`-WithShaftEngineUsers` on PowerShell) | [Add-on skill packs](/chaos/guides/addons) and [SHAFT installation](/shaft/start/installation) |
-| Seal ChaosControl mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
-| Pair and verify ChaosTerminal daemon (`v4.3.5`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [ChaosTerminal operator guide](/chaos/guides/chaosterminal) |
-| Bootstrap ChaosCut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [ChaosCut operator guide](/chaos/guides/chaoscut) |
+| Seal Chaos Control mobile/desktop slots | `./chaos-control init-and-seal` and `./chaos-control doctor --json` | `AutomatestHQ/chaos-control` README (`v4.0.0` on `main`) |
+| Pair and verify Chaos Terminal daemon (`v4.3.5`) | `java -jar chaos-server/target/chaos-terminal-daemon.jar --doctor --offline` | [Chaos Terminal operator guide](/chaos/guides/chaosterminal) |
+| Bootstrap Chaos Cut AI video studio (`v4.0.0`) | `scripts/setup/bootstrap.sh --profile minimal --dry-run` and `python3 scripts/setup/doctor.py --profile minimal` | [Chaos Cut operator guide](/chaos/guides/chaoscut) |
 
 ## Available vs. planned roadmap
 
@@ -75,9 +75,9 @@ Today, each companion repository uses its own shipped setup and health-check com
 
 | Capability | Status | Tracking issue |
 | :--- | :--- | :--- |
-| Core ChaosEngine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`2.20261226.20`) |
-| External `0600` config pairing, `--doctor`, and `--probe` on ChaosTerminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.5`) |
-| ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
+| Core Chaos Engine install, `doctor`, and 10-host adapters | Available | Shipped in `AutomatestHQ/chaos-engine` (`2.20261226.20`) |
+| External `0600` config pairing, `--doctor`, and `--probe` on Chaos Terminal | Available | Shipped in `AutomatestHQ/chaos-terminal` (`v4.3.5`) |
+| Chaos Engine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 | Unified 60-second onboarding, single-QR hardware identity mesh, and zero-author cold-start gate | Planned / Roadmap | [AutomatestHQ/chaos-engine#1039](https://github.com/AutomatestHQ/chaos-engine/issues/1039) |
 | Single-QR mTLS 1.3 + SPKI pairing handshake and planned `chaos-engine doctor --mesh` probe | Planned / Roadmap | [AutomatestHQ/chaos-terminal#113](https://github.com/AutomatestHQ/chaos-terminal/issues/113) |
 | AG-UI 1.0 mobile SSE run follower and hardware-keystore Interrupt-Resume signing bridge | Planned / Roadmap | [AutomatestHQ/chaos-terminal#114](https://github.com/AutomatestHQ/chaos-terminal/issues/114) |
@@ -90,8 +90,8 @@ Do not script against planned commands such as `chaos-terminal pair` or `chaos-e
 ## Related
 
 - [Install quickstart](/chaos/install/quickstart)
-- [First 5 minutes with ChaosEngine](/chaos/walkthroughs/first-5-minutes)
-- [ChaosCut operator guide](/chaos/guides/chaoscut)
-- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
-- [Optional ChaosEngine add-on skill packs](/chaos/guides/addons)
+- [First 5 minutes with Chaos Engine](/chaos/walkthroughs/first-5-minutes)
+- [Chaos Cut operator guide](/chaos/guides/chaoscut)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
+- [Optional Chaos Engine add-on skill packs](/chaos/guides/addons)
 - [SHAFT Engine installation](/shaft/start/installation)

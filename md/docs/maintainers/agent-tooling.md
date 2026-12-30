@@ -22,8 +22,8 @@ agent-assisted SHAFT maintenance. Repository guidance (`AGENTS.md`,
 | gbrain-ollama | Embedding backend for gbrain | Docker `ollama/ollama` + `nomic-embed-text` model |
 | graphify | Deterministic repository map (structure queries, pre-search file selection) | Repository controller using an isolated uv tool environment |
 | context7 | Post-cutoff library docs MCP | `npx @upstash/context7-mcp` (project `.mcp.json`) |
-| maven-tools-mcp | Live Maven Central facts MCP | Optional receipt-pinned Java 25 JAR in an installer-owned shared cache discovered by the [ChaosEngine installer](https://github.com/AutomatestHQ/chaos-engine/blob/main/docs/install.md#optional-native-maven-tools-mcp) |
-| ChaosEngine add-ons | Opt-in `shaft-core-developers`, `shaft-engine-users`, and `design-skills` bundles (never installed by default) | `--with-<name>` installer flags; see [Add optional ChaosEngine skills](/chaos/guides/addons) |
+| maven-tools-mcp | Live Maven Central facts MCP | Optional receipt-pinned Java 25 JAR in an installer-owned shared cache discovered by the [Chaos Engine installer](https://github.com/AutomatestHQ/chaos-engine/blob/main/docs/install.md#optional-native-maven-tools-mcp) |
+| Chaos Engine add-ons | Opt-in `shaft-core-developers`, `shaft-engine-users`, and `design-skills` bundles (never installed by default) | `--with-<name>` installer flags; see [Add optional Chaos Engine skills](/chaos/guides/addons) |
 | Claude Code plugins | jdtls-lsp, frontend-design, mcp-server-dev | Auto-installed from `.claude/settings.json` `enabledPlugins` |
 
 The `fable` and `superpowers` plugins were removed in the 2026-07-17 harness
@@ -291,10 +291,10 @@ for the executable shared-cache contract.
 ## MCP servers and plugins
 
 Context7 is project-scoped in SHAFT_ENGINE `.mcp.json` and runs through `npx`,
-so it needs Node. ChaosEngine installs its own pinned Node.js 24.19.0 and does
+so it needs Node. Chaos Engine installs its own pinned Node.js 24.19.0 and does
 not depend on ambient Node, npm, or Python after installation. Maven Tools is
 an optional native Java 25 server: the
-[ChaosEngine installer](https://github.com/AutomatestHQ/chaos-engine/blob/main/docs/install.md#optional-native-maven-tools-mcp)
+[Chaos Engine installer](https://github.com/AutomatestHQ/chaos-engine/blob/main/docs/install.md#optional-native-maven-tools-mcp)
 discovers a verified, receipt-pinned JAR and writes the project host entries.
 It omits those entries when no verified runtime is installed; Docker is not
 required. The gbrain MCP server is user-scoped (`~/.claude.json`): `gbrain
@@ -345,7 +345,7 @@ directory whose `PATH` had no `python`, `python3`, `node`, or `npm`. The
 wrapper bootstrapped CPython 3.14.6 through uv. Install Maven Tools and
 Verify installation both passed.
 
-![ChaosEngine --with-maven-tools install with no preinstalled Python or Node: command -v python, python3, node, and npm miss, uv bootstraps cpython-3.14.6, and Install Maven Tools plus Verify installation pass.](/img/agentic/chaos-engine-installer-managed-runtimes.png)
+![Chaos Engine --with-maven-tools install with no preinstalled Python or Node: command -v python, python3, node, and npm miss, uv bootstraps cpython-3.14.6, and Install Maven Tools plus Verify installation pass.](/img/agentic/chaos-engine-installer-managed-runtimes.png)
 
 Wrappers verify uv 0.11.29 before using uv-managed Python 3.10. Checksum,
 extraction, or health failures leave the previous immutable generation active.
@@ -391,6 +391,6 @@ py -3 scripts/ci/validate_agent_setup.py   # in SHAFT_ENGINE
 
 ## Related
 
-- [Add optional ChaosEngine skills](/chaos/guides/addons)
+- [Add optional Chaos Engine skills](/chaos/guides/addons)
 - [Maintainer overview](/docs/maintainers/overview)
 - [Agent guidance maintenance](/docs/maintainers/agent-guidance)

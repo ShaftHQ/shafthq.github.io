@@ -5,13 +5,13 @@ Single-store PostgreSQL 16 control plane uniting AG-UI 1.0/1.1 interrupt leases,
 Canonical HTML: https://docs.automatest.org/chaos/guides/pg16-agui-a2a-queues-diskann
 Hub Index: https://docs.automatest.org/llms.txt
 
-# Single-store PG16 ChaosHub architecture
+# Single-store PG16 Chaos Hub architecture
 
-ChaosHub consolidates agent streaming, durable fair-tenant queues, federated discovery, and filtered vector retrieval inside a **single PostgreSQL 16 store** (`0` Redis, Kafka, Temporal, or Qdrant sprawl; `zero-pickle`; `CHQ-DOC-E1`).
+Chaos Hub consolidates agent streaming, durable fair-tenant queues, federated discovery, and filtered vector retrieval inside a **single PostgreSQL 16 store** (`0` Redis, Kafka, Temporal, or Qdrant sprawl; `zero-pickle`; `CHQ-DOC-E1`).
 
 <img
   src="/img/chaos/chq-single-store-pg16-light.svg"
-  alt="Single-store PG16 ChaosHub architecture linking AG-UI 1.0/1.1 SSE leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed cards, DiskANN with HNSW fallback, and FinOps redaction"
+  alt="Single-store PG16 Chaos Hub architecture linking AG-UI 1.0/1.1 SSE leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed cards, DiskANN with HNSW fallback, and FinOps redaction"
   width="960"
   height="420"
   decoding="async"
@@ -19,7 +19,7 @@ ChaosHub consolidates agent streaming, durable fair-tenant queues, federated dis
 />
 <img
   src="/img/chaos/chq-single-store-pg16-dark.svg"
-  alt="Single-store PG16 ChaosHub architecture linking AG-UI 1.0/1.1 SSE leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed cards, DiskANN with HNSW fallback, and FinOps redaction"
+  alt="Single-store PG16 Chaos Hub architecture linking AG-UI 1.0/1.1 SSE leases, PGMQ fair-tenant queues with RLS, A2A v1.0.1 signed cards, DiskANN with HNSW fallback, and FinOps redaction"
   width="960"
   height="420"
   decoding="async"
@@ -51,6 +51,6 @@ node --test tests/wave-doc-w6-contracts.test.mjs
 ## Related
 
 - [PG16 durable agent workflows](/chaos/guides/postgres-durable-agent-workflows)
-- [ChaosHub AG-UI streaming](/chaos/guides/chaoshub-agui-streaming)
+- [Chaos Hub AG-UI streaming](/chaos/guides/chaoshub-agui-streaming)
 - [Event-sourced agents and stuck detection](/chaos/guides/event-sourced-agents-and-stuck-detection)
 - [Multi-agent state lineage](/chaos/guides/multi-agent-state-lineage)

@@ -7,11 +7,11 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # AI host configurations and thin pointers
 
-ChaosEngine keeps host instruction files small so every agent retains maximum context window for source code and test evidence.
+Chaos Engine keeps host instruction files small so every agent retains maximum context window for source code and test evidence.
 
 ## Thin pointer architecture
 
-Each generated host entry file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.grok/rules/`, `opencode.json`) points to the shared ChaosEngine skill router instead of copying rules inline.
+Each generated host entry file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.grok/rules/`, `opencode.json`) points to the shared Chaos Engine skill router instead of copying rules inline.
 
 ```bash
 python3 .chaos-engine/install.py instructions --project .
@@ -50,7 +50,7 @@ python3 .chaos-engine/tool.py host-adapters --emit <host|all-hookless>
 
 ## OpenBot (`openbot`): Nightly Labs `v0.86.0` vs. CopilotKit `v1.2.22`
 
-Two distinct products share the **OpenBot** name. ChaosEngine ships separate, unambiguous adapters for each:
+Two distinct products share the **OpenBot** name. Chaos Engine ships separate, unambiguous adapters for each:
 
 | Variant | Target Surface | Adapter Artifacts | Key Mechanism |
 | :--- | :--- | :--- | :--- |
@@ -72,12 +72,12 @@ Export the policy and tenant bundle with `--export-copilotkit-openbot` (`cob_ope
 - **`skills.yaml`**: Declares `pure_narrowing: true` so per-skill `skill_tools` can only narrow an active catalog (`narrow_tools` intersects allowed tools when `len(catalog) > 12`, emitting `mcp.tools_narrowed`; never expands tool privilege).
 - **`agents.yaml`**: Binds `protocol: "1.0"` over `agui_stream` without proprietary `CopilotKit Intelligence` and explicitly lists `reject: [channels.allowed_groups]`.
 - **`chaos-entry-gate.cedar`**: Fail-closed Cedar policy blocking mutating tool execution until `context.chaos_session_acked` is true.
-- **`bootstrap-skill.json`**: Entry skill record (`pinned: true`, `tool.py entry --full`) marked exempt from `evict_aged()` (`AGED_TOOL_TOKENS = 150000`) so long sessions retain the ChaosEngine entry contract.
+- **`bootstrap-skill.json`**: Entry skill record (`pinned: true`, `tool.py entry --full`) marked exempt from `evict_aged()` (`AGED_TOOL_TOKENS = 150000`) so long sessions retain the Chaos Engine entry contract.
 - **Unattended & handoff caps**: `cob_openbot.py` enforces `HANDOFF_MAX_DEPTH = 3`, `HANDOFF_MAX_PER_RUN = 8`, `UNATTENDED_STEP_CAP = 100`, `RUNS_PER_HOUR = 30`, `RUNS_PER_DAY = 720`, and emits degraded-startup `chaos.parts-not-loaded` events via `parts_not_loaded()`.
 
 ## Aider (`aider`)
 
-The host-exclusive `.aider.conf.yml` adapter pins ChaosEngine into Aider's read-only prompt-cached context and closes Aider's default commit and lint gaps:
+The host-exclusive `.aider.conf.yml` adapter pins Chaos Engine into Aider's read-only prompt-cached context and closes Aider's default commit and lint gaps:
 
 - **Compaction-immune read-only pinning**: `read: [.chaos-engine/references/bot-entry.md, .chaos-engine/skills/chaos-engine/SKILL.md]` pins both entry files into Aider's `abs_read_only_fnames` so they remain prompt-cached outside `ChatSummary` compaction. A directory-entry rejection guard prevents accidental directory paths from breaking the load.
 - **Pre-commit enforcement**: `git-commit-verify: true` closes Aider's default `--no-verify` pre-commit bypass so repository hooks always run.
@@ -90,7 +90,7 @@ The host-exclusive `.aider.conf.yml` adapter pins ChaosEngine into Aider's read-
   - **`.grok-bot/inference-hook-verifier.py`**: Python stdlib HMAC-SHA256 `whsec_` Enterprise Inference Hook verifier enforcing `Validate Tool Calls`, fail-closed `Block the Request`, and summary-frame compaction detection.
   - **Turn-1 bootstrap**: `ce-bot-router` invokes `chaos_bootstrap` on Turn 1 to mint the session's `CE-EPOCH-<8hex>` canary nonce before workspace mutations.
 - **Grok Build `1.0.77`**:
-  - Because `SessionStart` and `UserPromptSubmit` stdout are passive in Grok Build `1.0.77`, ChaosEngine uses active `PreToolUse` capsule injection and crash-safe `exit 2` JSON deny responses.
+  - Because `SessionStart` and `UserPromptSubmit` stdout are passive in Grok Build `1.0.77`, Chaos Engine uses active `PreToolUse` capsule injection and crash-safe `exit 2` JSON deny responses.
   - Sets `[compat.{claude,cursor}] = false` so Grok Build does not silently inherit conflicting foreign hook definitions.
 
 ## Meta Muse: `muse.ai` (`muse-cloud`) vs. `Muse Code v1.4.28` (`muse-code`)

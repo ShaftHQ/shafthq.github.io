@@ -5,7 +5,7 @@ Technical guide to bounded Git-backed MemFS blocks, 3-way hybrid temporal retrie
 Canonical HTML: https://docs.automatest.org/chaos/guides/agent-memory-and-prompt-compilation
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[DML-*]` architecture unites bounded Git-backed `MemFS` files, three-way hybrid temporal retrieval, zero-pickle `GEPA` prompt optimization, and Co-STORM citation verification across **ChaosEngine**, **ChaosHub**, and **SHAFT** while closing the Stack-3 security and dataset-licensing failure modes (`0` upstream source lines copied).
+The `[DML-*]` architecture unites bounded Git-backed `MemFS` files, three-way hybrid temporal retrieval, zero-pickle `GEPA` prompt optimization, and Co-STORM citation verification across **Chaos Engine**, **Chaos Hub**, and **SHAFT** while closing the Stack-3 security and dataset-licensing failure modes (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -60,7 +60,7 @@ In `AutomatestHQ/chaos-engine`, `scripts/memory/hybrid_temporal_retriever.py` cl
 
 Before returning retrieved code chunks, `crag_verify_chunks()` checks real-path containment (blocking symlinks and `..` traversal) and re-hashes the live file slice on disk so stale chunks are marked `Incorrect` or `Ambiguous`. Non-commercial rerankers (`jina-reranker`) are rejected via `_BLOCKED_RERANKERS`.
 
-In the self-hosted ChaosHub control plane, the PostgreSQL 16 temporal memory and bi-temporal knowledge store backs single-pass `ADD`-only temporal memory with strict write receipts (`#7066`), JSON agent snapshots, and hierarchical Co-STORM citation trees via `/api/v1/memory/temporal`, `/api/v1/memory/temporal/search`, `/api/v1/memory/agent-snapshots`, and `/api/v1/research/costorm`.
+In the self-hosted Chaos Hub control plane, the PostgreSQL 16 temporal memory and bi-temporal knowledge store backs single-pass `ADD`-only temporal memory with strict write receipts (`#7066`), JSON agent snapshots, and hierarchical Co-STORM citation trees via `/api/v1/memory/temporal`, `/api/v1/memory/temporal/search`, `/api/v1/memory/agent-snapshots`, and `/api/v1/research/costorm`.
 
 ## 3. Why `restrict_pickle=True` still fails four ways (`DSPy #10854`)
 

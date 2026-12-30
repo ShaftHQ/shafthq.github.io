@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Offline zero-VRAM push-to-talk voice guide
 
-On 6 GiB GPU workstations running a resident local coding model or video pipeline, speech recognition must never compete for GPU memory. ChaosControl and ChaosTerminal keep voice dictation **CPU-pinned (`0 MiB` GPU VRAM)** so 100% of the shared workstation GPU budget (`<= 4,740 MiB` benchmark gate ceiling) remains reserved for primary workloads.
+On 6 GiB GPU workstations running a resident local coding model or video pipeline, speech recognition must never compete for GPU memory. Chaos Control and Chaos Terminal keep voice dictation **CPU-pinned (`0 MiB` GPU VRAM)** so 100% of the shared workstation GPU budget (`<= 4,740 MiB` benchmark gate ceiling) remains reserved for primary workloads.
 
 ## Zero-VRAM speech stack and license boundaries
 
@@ -19,10 +19,10 @@ On 6 GiB GPU workstations running a resident local coding model or video pipelin
 
 ## Physical push-to-talk gating and approval law
 
-Voice input never bypasses Automatest's execution-safety contracts (`ADR-003` + `ADR-005` approval law and `ADR-006` ChaosTerminal handoff):
+Voice input never bypasses Automatest's execution-safety contracts (`ADR-003` + `ADR-005` approval law and `ADR-006` Chaos Terminal handoff):
 
-1. **Explicit physical push-to-talk (PTT):** Android ChaosTerminal gates microphone capture behind runtime `RECORD_AUDIO` permission and explicit physical hold/tap activation.
-2. **Staged PTY composer preview:** Transcribed commands populate the ChaosTerminal composer for review before execution rather than firing raw shell commands directly from audio.
+1. **Explicit physical push-to-talk (PTT):** Android Chaos Terminal gates microphone capture behind runtime `RECORD_AUDIO` permission and explicit physical hold/tap activation.
+2. **Staged PTY composer preview:** Transcribed commands populate the Chaos Terminal composer for review before execution rather than firing raw shell commands directly from audio.
 3. **Silent-mic and barge-in protection:** `VoiceDuplexSession` (`desktop-agent/voice_duplex.py`) emits `0` packets when both microphone and screen are unchanged, aborts active TTS and queued motor actions within `150 ms` on user speech (`on_user_speech`), suppresses 3-second self-echo windows (`suppress_self_echo`), and auto-mutes after `45 s` of silence (`idle_should_mute`).
 
 ```python
@@ -39,7 +39,7 @@ assert session.maybe_transmit(mic_silent=True, screen_unchanged=True)["packets"]
 
 ## Workstation VRAM budget check
 
-Verify ChaosControl desktop health and confirm local VRAM headroom stays within the `4,740 MiB` ceiling before enabling voice sessions alongside heavy renders:
+Verify Chaos Control desktop health and confirm local VRAM headroom stays within the `4,740 MiB` ceiling before enabling voice sessions alongside heavy renders:
 
 ```bash
 ./chaos-control doctor --json
@@ -47,12 +47,12 @@ python3 .chaos-engine/tool.py bench --help
 ```
 
 :::info Upstream status
-`VoiceDuplexSession` (`desktop-agent/voice_duplex.py`), Android `RECORD_AUDIO` PTT permission gating, and `bench_gate.py` (`<= 4,740 MiB` VRAM ceiling) are shipped today. End-to-end packaged `Silero VAD v6.2` + `Parakeet TDT 0.6B v3` offline PTT daemon wiring is tracked in the Wave RD-W11 ChaosControl and ChaosTerminal epics ([AutomatestHQ/chaos-control#183](https://github.com/AutomatestHQ/chaos-control/issues/183) and [AutomatestHQ/chaos-terminal#179](https://github.com/AutomatestHQ/chaos-terminal/issues/179)).
+`VoiceDuplexSession` (`desktop-agent/voice_duplex.py`), Android `RECORD_AUDIO` PTT permission gating, and `bench_gate.py` (`<= 4,740 MiB` VRAM ceiling) are shipped today. End-to-end packaged `Silero VAD v6.2` + `Parakeet TDT 0.6B v3` offline PTT daemon wiring is tracked in the Wave RD-W11 Chaos Control and Chaos Terminal epics ([AutomatestHQ/chaos-control#183](https://github.com/AutomatestHQ/chaos-control/issues/183) and [AutomatestHQ/chaos-terminal#179](https://github.com/AutomatestHQ/chaos-terminal/issues/179)).
 :::
 
 ## Related
 
 - [Desktop architecture, safety, and privacy](/chaos/reference/desktop-architecture-and-safety)
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)
-- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
 - [Security crosswalk](/chaos/reference/security-crosswalk)

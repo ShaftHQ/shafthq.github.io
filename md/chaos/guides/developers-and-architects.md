@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for developers and architects
 
-ChaosEngine enforces a research-before-edit loop: query `Graphify` and `MemPalace` before reading broadly, scope changes tightly with `ponytail`, and close every task with a fresh-context adversarial review.
+Chaos Engine enforces a research-before-edit loop: query `Graphify` and `MemPalace` before reading broadly, scope changes tightly with `ponytail`, and close every task with a fresh-context adversarial review.
 
 ## Retrieve before broad search
 

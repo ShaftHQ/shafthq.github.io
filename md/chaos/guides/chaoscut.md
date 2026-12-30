@@ -5,7 +5,7 @@ Onboard AutomatestHQ/chaos-cut v4.0.0, a commercial-safe 3-mode AI video, animat
 Canonical HTML: https://docs.automatest.org/chaos/guides/chaoscut
 Hub Index: https://docs.automatest.org/llms.txt
 
-**ChaosCut** (`AutomatestHQ/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
+**Chaos Cut** (`AutomatestHQ/chaos-cut`, `v4.0.0`, Apache-2.0; package name `video-producer` in `pyproject.toml`) is Automatest's modular, commercial-safe AI video production engine built for **6 GB VRAM Linux Mint workstations** (`<= 4.8 GB` hard stage ceiling on RTX 3060). It combines `ffmpeg`, permissive open-source AI (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `LGPL-2.1+`), `fframes`, Motion Canvas, and Remotion.
 
 ## Three production modes
 
@@ -42,7 +42,7 @@ python3 scripts/setup/doctor.py --profile gpu
 ```
 
 :::info
-On shared workstations running resident GPU services, ChaosCut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation` and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
+On shared workstations running resident GPU services, Chaos Cut enforces a `<= 4.8 GB` VRAM stage ceiling on 6 GB cards via `skills/gpu-job-on-shared-workstation` and `skills/gpu-watch` (one model at a time, thermal checks, stop-and-restore health checks).
 :::
 
 ## CLI quickstart
@@ -86,25 +86,25 @@ Additional shipped subcommands on `video_producer_ctl.py` are `plan-beats`, `pla
 Remotion is free for individuals and companies with up to 3 people; larger organizations require a commercial Remotion company license. Never publish, upload, or post generated videos without explicit owner approval.
 :::
 
-## ChaosEngine and shared brand assets
+## Chaos Engine and shared brand assets
 
-ChaosCut delegates agent discipline, verification gates, and shared standards to ChaosEngine plus repository-level contracts:
+Chaos Cut delegates agent discipline, verification gates, and shared standards to Chaos Engine plus repository-level contracts:
 
-1. **Harness startup (`SKILL.md`):** Start every session with `python3 .chaos-engine/tool.py entry --full` (or the user-level ChaosEngine install) and `doctor`, then load `skills/iterative-production-loop/SKILL.md` and one Level-1 media card under `cards/media-types/`.
+1. **Harness startup (`SKILL.md`):** Start every session with `python3 .chaos-engine/tool.py entry --full` (or the user-level Chaos Engine install) and `doctor`, then load `skills/iterative-production-loop/SKILL.md` and one Level-1 media card under `cards/media-types/`.
 2. **House numbers (`shared/house-standards.json`):** Single source of truth for loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak, `-25.0 LUFS` BGM under voice), `1080x1920` and `1920x1080` safe zones, cold-open length (`>= 3.0 s`), and B-roll limits (`max_clip_s: 3.0`).
 3. **Shared brand kits (`shared/brand/`):** Stores `brand.json`, `automatest/brand-kit.json`, and font locks verified by `doctor.py` against `models.lock.json` so Arabic text renders with connected glyphs (`Handjet`, `Cairo`, `Noto Sans Arabic`) and inline Latin terms stay isolated via `<bdi dir="ltr">`.
 4. **Portable skill discovery and link checks:** Discover and verify cross-host skill overlays with `python3 .chaos-engine/runtime/skill_overlay.py --list-registry` and `python3 .chaos-engine/runtime/skill_overlay.py --verify-links`.
 
 ## Studio VDC verification loop (`probe -> edit -> check -> look -> review`)
 
-Every rendered ChaosCut episode enforces two-pass loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak) and 4-zone speaker restoration house laws. Under the shared Automatest **SPEC v2 / VDC** contract (`harness/runtime/vdc_verifier.py` in ChaosEngine), verification steps follow a fail-closed loop:
+Every rendered Chaos Cut episode enforces two-pass loudness (`-14.0 LUFS` integrated, `-1.5 dBTP` true peak) and 4-zone speaker restoration house laws. Under the shared Automatest **SPEC v2 / VDC** contract (`harness/runtime/vdc_verifier.py` in Chaos Engine), verification steps follow a fail-closed loop:
 
 ```text
 probe -> edit -> check (--expect-identity S:M) -> look (contact sheet) -> review
 ```
 
 - **Independent probe & `output_identity` (`S:M`):** Measure output loudness, resolution, and duration independently after render and fail closed (`not_measured` or `attribution: "unresolved"`) if the rendered file changed or could not be probed.
-- **Upstream ChaosCut Wave FFM extensions ([AutomatestHQ/chaos-cut#32](https://github.com/AutomatestHQ/chaos-cut/issues/32)):** `spec_contract.py --json`, `--sparse` active-span Remotion-over-FFmpeg compositing (`55–75%` 2-core failover speedup), and `episode_review_page.py` (`C1..Cn` / `T1..Tn` 9:16 safe-zone mark-and-copy review snapshots) are tracked on the roadmap below.
+- **Upstream Chaos Cut Wave FFM extensions ([AutomatestHQ/chaos-cut#32](https://github.com/AutomatestHQ/chaos-cut/issues/32)):** `spec_contract.py --json`, `--sparse` active-span Remotion-over-FFmpeg compositing (`55–75%` 2-core failover speedup), and `episode_review_page.py` (`C1..Cn` / `T1..Tn` 9:16 safe-zone mark-and-copy review snapshots) are tracked on the roadmap below.
 
 ## Available vs. planned roadmap
 
@@ -114,11 +114,11 @@ probe -> edit -> check (--expect-identity S:M) -> look (contact sheet) -> review
 | SPDX license matrix audit (`audit-licenses`) and SHA-256 `models.lock.json` verification | Available | Shipped in `AutomatestHQ/chaos-cut` (`v4.0.0`) |
 | `spec_contract.py --json`, `--sparse` active-span compositing, and `episode_review_page.py` (`[FFM-CUT-E1]`) | Planned / Roadmap | [AutomatestHQ/chaos-cut#32](https://github.com/AutomatestHQ/chaos-cut/issues/32) |
 | Phase-wrapped 60 fps zero-shimmer loops, singleton `GLView` WebGL pooler, `feColorMatrix` duotone normalizer, and single-mount Tiles turn (`[CIN-CC-S8]`) | Planned / Roadmap | [AutomatestHQ/chaos-cut#6 (index entry #211 / CIN-CC-S8)](https://github.com/AutomatestHQ/chaos-cut/issues/6) |
-| ChaosEngine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
+| Chaos Engine v1.x / v2.0 living ecosystem roadmap | Planned / Roadmap | [AutomatestHQ/chaos-engine#1029](https://github.com/AutomatestHQ/chaos-engine/issues/1029) |
 
 ## Related
 
 - [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
-- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
 - [Install quickstart](/chaos/install/quickstart)
 - [Runtime tool CLI reference](/chaos/reference/runtime-tool-cli)

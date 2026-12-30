@@ -5,7 +5,7 @@ Zero-Chromium Typst and vello_cpu vector plates, Arabic Harakat cluster guards, 
 Canonical HTML: https://docs.automatest.org/chaos/guides/commercial-safe-vector-and-ml-pipeline
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU vector typography, `<= 4,740 MiB` presenter matting, zero-`torchaudio` ONNX voice gating, unmodified `MPL-2.0` WebCodecs preview muxing, and PG16 triple-SPDX provenance across **ChaosCut**, **ChaosEngine**, and **ChaosHub** (`0` upstream source lines copied).
+The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU vector typography, `<= 4,740 MiB` presenter matting, zero-`torchaudio` ONNX voice gating, unmodified `MPL-2.0` WebCodecs preview muxing, and PG16 triple-SPDX provenance across **Chaos Cut**, **Chaos Engine**, and **Chaos Hub** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -58,7 +58,7 @@ The `[CCM-*]` commercial media architecture delivers deterministic `0 MiB` GPU v
 
 ## 4. PG16 Triple-SPDX Registry and WORM Render Receipt Ledger
 
-The self-hosted ChaosHub PostgreSQL 16 append-only media provenance ledger enforces database-level compliance with tenant `FORCE ROW LEVEL SECURITY`:
+The self-hosted Chaos Hub PostgreSQL 16 append-only media provenance ledger enforces database-level compliance with tenant `FORCE ROW LEVEL SECURITY`:
 
 - **Model allowlist registry**: enforces HTTPS URLs, 40-hex commit pins, 64-hex artifact SHA-256 digests, safe artifact formats (`safetensors`, `onnx`, or `pure_code`), explicit blocks against `ben3|dinov3|f5tts` and pickle formats (`.pt/.pth/.ckpt/.pkl/.pickle/.dill/.joblib`), permissive SPDX allowlists across code, weights, and backbone licenses (including unmodified `MPL-2.0`), and a `4,740 MiB` VRAM ceiling.
 - **Append-only render receipt ledger**: immutable WORM ledger (mutation and truncation rejected at the database layer) recording output digests, model and font provenance hashes, CPU/GPU stage classification, peak VRAM (`<= 4740 MiB`), loudness and true-peak checks (`<= -1.50 dBTP`), framing coordinates, Arabic Harakat/ligature QC status, and cryptographic hash-chaining.
@@ -76,4 +76,4 @@ python3 addons/design-skills/scripts/design_qc.py harakat ./captions-ar.txt
 - [Frame-exact OpenTimelineIO rational time and commercial CTC alignment](/chaos/guides/frame-exact-otio-and-ctc-alignment)
 - [OculiX 4.0 WebGL visual gates, 3D QC, and 7-engine shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
 - [Torn-paper collage explainer and SPDX plugin firewall](/chaos/guides/collage-explainer-and-plugin-firewall)
-- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+- [Chaos Cut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)

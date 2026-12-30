@@ -5,7 +5,7 @@ Clean-room architecture for PostgreSQL 16 strict-JSONB durable workflow journals
 Canonical HTML: https://docs.automatest.org/chaos/guides/postgres-durable-agent-workflows
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[DBP-*]` architecture replaces external workflow servers and unsafe Python pickle serializers with a daemonless PostgreSQL 16 strict-`JSONB` step journal in the self-hosted **ChaosHub** control plane, paired with typed finite-state transitions and monotonic quota enforcement across **ChaosEngine**, **ChaosControl**, **SHAFT**, and **ChaosTerminal** (`0` upstream source lines copied).
+The `[DBP-*]` architecture replaces external workflow servers and unsafe Python pickle serializers with a daemonless PostgreSQL 16 strict-`JSONB` step journal in the self-hosted **Chaos Hub** control plane, paired with typed finite-state transitions and monotonic quota enforcement across **Chaos Engine**, **Chaos Control**, **SHAFT**, and **Chaos Terminal** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -29,14 +29,14 @@ The `[DBP-*]` architecture replaces external workflow servers and unsafe Python 
 </figure>
 
 :::danger Zero-pickle serialization law (`CWE-502`)
-ChaosHub forbids Python `pickle`, `dill`, `cloudpickle`, and `DefaultSerializer` (`py_pickle`) across all workflow checkpoints and queue payloads. Every durable record enforces `serialization: "jsonb_v1"` in the control-plane durable-workflow schema, and `scripts/security/ce_sc12_supply_chain_lint.py` (`SC12-PICKLE`, `SC12-CONDUCTOR-KEY`, `SC12-LOGFIRE`) fails CI if pickle loaders or external SaaS hooks appear.
+Chaos Hub forbids Python `pickle`, `dill`, `cloudpickle`, and `DefaultSerializer` (`py_pickle`) across all workflow checkpoints and queue payloads. Every durable record enforces `serialization: "jsonb_v1"` in the control-plane durable-workflow schema, and `scripts/security/ce_sc12_supply_chain_lint.py` (`SC12-PICKLE`, `SC12-CONDUCTOR-KEY`, `SC12-LOGFIRE`) fails CI if pickle loaders or external SaaS hooks appear.
 :::
 
 ## 1. PG16 JSONB journal vs external workflow servers
 
 Running durable agent workflows inside PostgreSQL 16 removes separate Temporal, Redis, and Kafka clusters while keeping transactional step checkpoints alongside tenant Row-Level Security.
 
-| Design dimension | PG16 strict-JSONB (ChaosHub control plane) | External workflow server / `py_pickle` default |
+| Design dimension | PG16 strict-JSONB (Chaos Hub control plane) | External workflow server / `py_pickle` default |
 | :--- | :--- | :--- |
 | Serialization contract | Strict `JSONB` (`jsonb_v1`, `allow_nan=False`), `0` binary pickle | Default `py_pickle` deserialization (`CWE-502` RCE surface) |
 | Parallel `gather` replay | Keyed by `(seq_no, branch_key)` in the durable operation output store | Positional step counters loop on non-deterministic `asyncio.gather` completion (`#688`) |
@@ -46,7 +46,7 @@ Running durable agent workflows inside PostgreSQL 16 removes separate Temporal, 
 
 ## 2. Live PG16 schema and FastAPI workflow endpoints
 
-The self-hosted ChaosHub PostgreSQL 16 durable workflow store persists workflow status, step outputs, rate-cap-aware queues, FIFO resource leases, ZDR interaction bridges, and typed SOP artifacts behind strict-JSONB API endpoints:
+The self-hosted Chaos Hub PostgreSQL 16 durable workflow store persists workflow status, step outputs, rate-cap-aware queues, FIFO resource leases, ZDR interaction bridges, and typed SOP artifacts behind strict-JSONB API endpoints:
 
 ```bash
 # 1. Start a durable workflow with an explicit 36-char UUID (prevents #759 ghost-forking)
@@ -108,15 +108,15 @@ Clean-room defenses studied from `pydantic-ai` advisories and `dbos-transact-py`
 
 | Component | Shipped / tracked module | Defense enforced |
 | :--- | :--- | :--- |
-| **ChaosEngine** | `scripts/security/ce_sc12_supply_chain_lint.py` (live) | Blocks `pickle.load`/`DefaultSerializer` (`CWE-502`), `conductor_key`, and `logfire.configure` |
-| **ChaosControl** | `core/linear_jwt_scrubber.py` (live) | `scrub_jwts_linear` redacts JWTs in `O(N)` time, closing quadratic ReDoS (`GHSA-5m5q-5qj4-gx9h`) |
-| **ChaosControl** | `relay-server/ssrf_and_oauth_guard.py` & `core/lease_verifier.py` (live) | Rejects IPv6 `%zone_id` metadata SSRF (`CVE-2026-107289`) and validates leases before deferral |
+| **Chaos Engine** | `scripts/security/ce_sc12_supply_chain_lint.py` (live) | Blocks `pickle.load`/`DefaultSerializer` (`CWE-502`), `conductor_key`, and `logfire.configure` |
+| **Chaos Control** | `core/linear_jwt_scrubber.py` (live) | `scrub_jwts_linear` redacts JWTs in `O(N)` time, closing quadratic ReDoS (`GHSA-5m5q-5qj4-gx9h`) |
+| **Chaos Control** | `relay-server/ssrf_and_oauth_guard.py` & `core/lease_verifier.py` (live) | Rejects IPv6 `%zone_id` metadata SSRF (`CVE-2026-107289`) and validates leases before deferral |
 | **SHAFT** | `ComposableMcpToolset` & `BoundedStreamReader` (shipped via PR `#8602`; consolidated `AutomatestHQ/shaft#8571` remains tracked/open) | Pure-Java 25 filtered/prefixed MCP toolsets, hard-byte HTTP cap ignoring forged `Content-Length` (`CVE-2026-107294`), and scrubbed exception spans (`CVE-2026-107291`) |
-| **ChaosTerminal** | `CompanionHudAlerts` (`PILL_DLQ`, `PILL_QUOTA`, `PILL_ACP_QUOTA`, live) | Zero-SIGWINCH dead-letter and quota burn-rate HUD pills |
+| **Chaos Terminal** | `CompanionHudAlerts` (`PILL_DLQ`, `PILL_QUOTA`, `PILL_ACP_QUOTA`, live) | Zero-SIGWINCH dead-letter and quota burn-rate HUD pills |
 
 ## Related
 
 - [Event-sourced agent state and 5-pattern stuck-loop breakers](/chaos/guides/event-sourced-agents-and-stuck-detection)
 - [Multi-agent state lineage and replay fixtures](/chaos/guides/multi-agent-state-lineage)
-- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Chaos Hub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
 - [Six-framework security crosswalk](/chaos/reference/security-crosswalk)

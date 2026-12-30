@@ -5,7 +5,7 @@ Reference for PostgreSQL 16 (<100 RPS) episodic UUIDv7 inference and demonstrati
 Canonical HTML: https://docs.automatest.org/chaos/guides/llm-gateway-episodic-dicl-and-eval-ci
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[TZP-*]` control plane runs episodic inference tracking, tenant-scoped Dynamic In-Context Learning (DICL), privacy-first OTel export, and content-addressed eval-driven CI directly on **PostgreSQL 16** inside **ChaosHub** and **ChaosEngine** (`evals/eval_cache.py`, `evals/eval_loader.py`) with zero ClickHouse sidecars and zero hosted SaaS gateways (`0` upstream source lines copied).
+The `[TZP-*]` control plane runs episodic inference tracking, tenant-scoped Dynamic In-Context Learning (DICL), privacy-first OTel export, and content-addressed eval-driven CI directly on **PostgreSQL 16** inside **Chaos Hub** and **Chaos Engine** (`evals/eval_cache.py`, `evals/eval_loader.py`) with zero ClickHouse sidecars and zero hosted SaaS gateways (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -32,26 +32,26 @@ The `[TZP-*]` control plane runs episodic inference tracking, tenant-scoped Dyna
 
 Under `100` requests per second, operating a dedicated ClickHouse analytics cluster duplicates backup, RBAC, and tenant isolation complexity already solved by PostgreSQL 16 with tenant `FORCE ROW LEVEL SECURITY`.
 
-| Sizing Dimension | Single-Store PG16 (ChaosHub control plane) | Separate ClickHouse Cluster |
+| Sizing Dimension | Single-Store PG16 (Chaos Hub control plane) | Separate ClickHouse Cluster |
 | :--- | :--- | :--- |
 | Target throughput | `< 100 RPS` org gateways and CI fleets | High-volume (`> 500 RPS`) multi-billion-row telemetry |
 | Tenant isolation | Native `FORCE ROW LEVEL SECURITY` (tenant-scoped session context) | Application-enforced tenant filters |
 | Episodic lineage | Tenant-scoped composite identity + UUIDv7 `episode_id` | Separate cross-store join against control-plane auth |
 | Operational footprint | Reuses existing bounded PostgreSQL 16 connection pool and store | Additional stateful cluster, Zookeeper/Keeper, and replication ops |
 
-Live FastAPI endpoints in the self-hosted ChaosHub control plane:
+Live FastAPI endpoints in the self-hosted Chaos Hub control plane:
 
 - **`POST /api/v1/episodic/inferences`:** Records UUIDv7 `inference_id`, `episode_id`, `model_id`, token counters (`>= 0`), and `include_content = FALSE` (cross-org reuse of the same `inference_id` stays strictly isolated per tenant).
-- **`POST /api/v1/episodic/feedback`:** Attaches typed feedback (`boolean`, `float`, `comment`, or `demonstration`) to an org-owned inference. When feedback is a demonstration, ChaosHub promotes a secret-scrubbed exemplar (`<= 1024` chars) into the tenant DICL store.
+- **`POST /api/v1/episodic/feedback`:** Attaches typed feedback (`boolean`, `float`, `comment`, or `demonstration`) to an org-owned inference. When feedback is a demonstration, Chaos Hub promotes a secret-scrubbed exemplar (`<= 1024` chars) into the tenant DICL store.
 - **`GET /api/v1/episodic/dicl?task_key=<key>`:** Retrieves tenant-scoped scrubbed demonstrations for few-shot prompt injection without leaking cross-tenant context.
 
 ## 2. Privacy-first OTel (`include_content=false`) and `CVE-2026-54457` hardening
 
 :::danger Do not deploy archived `tensorzero/tensorzero` binaries or hosted Promptfoo Cloud
-Use sovereign self-hosted **ChaosHub** + **ChaosEngine** modules directly. Never expose unauthenticated `/internal/*` override routes or export raw prompt/completion bodies to third-party OTel collectors by default.
+Use sovereign self-hosted **Chaos Hub** + **Chaos Engine** modules directly. Never expose unauthenticated `/internal/*` override routes or export raw prompt/completion bodies to third-party OTel collectors by default.
 :::
 
-- **Bounded async telemetry queue:** In the ChaosHub control-plane governance service, a bounded-capacity writer (`include_content=False` by default) drops overflow records deterministically rather than exhausting RAM and strips prompt/completion bodies whenever content capture is disabled.
+- **Bounded async telemetry queue:** In the Chaos Hub control-plane governance service, a bounded-capacity writer (`include_content=False` by default) drops overflow records deterministically rather than exhausting RAM and strips prompt/completion bodies whenever content capture is disabled.
 - **Config-override SSRF firewall (`CVE-2026-54457`):** Recursive request payload validation raises a fail-closed governance error if any caller supplies `storage_path` or internal endpoint override keys targeting `/internal/*`.
 
 ## 3. Zero-cost content-addressed eval cache and `CE_EVAL_SAFE_MODE`
@@ -98,4 +98,4 @@ raise SystemExit(exit_code(assertion_failed=False, verifier_error=False))
 - [Local 7B-32B models, Architect-Editor isolation, and signed sub-recipes](/chaos/guides/local-models-and-subrecipes)
 - [PG16 JSONB durable agent workflows and typed state graphs](/chaos/guides/postgres-durable-agent-workflows)
 - [OpenAI Codex, Gemini CLI, sandbox carveouts, and safe CI triage](/chaos/guides/codex-gemini-cli-and-ci-triage)
-- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Chaos Hub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)

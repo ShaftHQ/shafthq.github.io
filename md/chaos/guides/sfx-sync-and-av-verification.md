@@ -5,12 +5,12 @@ Contract guide for ce-sfx-manifest/v1 separating 5-point acoustic envelopes from
 Canonical HTML: https://docs.automatest.org/chaos/guides/sfx-sync-and-av-verification
 Hub Index: https://docs.automatest.org/llms.txt
 
-`ce-sfx-manifest/v1` standardizes sound-effect timing, loudness calibration, speech-overlap ducking, and `CC0-1.0` SHA-256 provenance across **ChaosEngine**, **ChaosControl**, **ChaosCut**, and **SHAFT**.
+`ce-sfx-manifest/v1` standardizes sound-effect timing, loudness calibration, speech-overlap ducking, and `CC0-1.0` SHA-256 provenance across **Chaos Engine**, **Chaos Control**, **Chaos Cut**, and **SHAFT**.
 
 Download the canonical Draft 2020-12 schema at [ce-sfx-manifest-v1.schema.json](/schemas/ce-sfx-manifest-v1.schema.json). Its top-level `oneOf` validates both:
 
 - **`$defs.singleAsset` (`schema_version: "ce-sfx-manifest/v1"`):** per-asset catalog metadata entry with loudness bounds, `under_voiceover_db` (`[-8.0, -1.0]`), `low_band_guard` (`110 Hz`), and `CC0-1.0` SHA-256 provenance.
-- **`$defs.timelineCueList` (`schema: "ce-sfx-manifest/v1"`, `cues: [...]`):** timeline cue-list manifest validated directly by ChaosEngine `addons/design-skills/scripts/sfx_manifest_qc.py` (`under_voiceover_db` in `[-12.0, -1.0]`, `adapt.rate` 2-tuple, `sub_bass_db`, `low_shelf_duck_db`, and string `tuning`).
+- **`$defs.timelineCueList` (`schema: "ce-sfx-manifest/v1"`, `cues: [...]`):** timeline cue-list manifest validated directly by Chaos Engine `addons/design-skills/scripts/sfx_manifest_qc.py` (`under_voiceover_db` in `[-12.0, -1.0]`, `adapt.rate` 2-tuple, `sub_bass_db`, `low_shelf_duck_db`, and string `tuning`).
 
 ## Why Acoustic Peak Is Not the Sync Point
 
@@ -44,9 +44,9 @@ start_time = visual_moment_time - (sync.at / playback_rate) + first_transient_of
 
 ## Multi-Repo Enforcement
 
-- **ChaosEngine (live on `main`):** `addons/design-skills/scripts/sfx_manifest_qc.py` (`validate_manifest`, `compute_cue_start_s`, `is_key_compatible`, `inspect_wav`) validates `$defs.timelineCueList` manifests (`"schema": "ce-sfx-manifest/v1"`, `"cues": [...]`), verifying 5-point monotonic timing, `sync.meets` membership, `adapt.rate` bounds, pitched varispeed/key compatibility against `--bgm-key`, speech-overlap ducking (`under_voiceover_db` in `[-12.0, -1.0]`, `sub_bass_db > -18.0` requiring `low_shelf_duck_db <= -3.0`), hit density (`<= 6` hits per 10 s, `>= 0.5 s` same-ID gap), and 48 kHz 16/24-bit WAV SHA-256, peak (`<= -1.0 dBFS`), and stereo correlation (`>= 0.0`).
-- **ChaosControl (live on `main`):** `core/earcon_sync_contract.py` (`EarconEnvelope`, `EarconManifestEntry`, `ScheduledEarcon`, `schedule_earcon`) enforces the **Hard Background Audio Mute Law** (`execution_surface == "background"` returns `audible_allowed=False`, `gain_db=-inf`, `reason="BACKGROUND_HARD_MUTE"`), `MAX_PEAK_DBTP = -3.0`, `under_voiceover_db` in `[-8.0, -1.0]`, and a `120 ms` default echo-refractory window (`DEFAULT_ECHO_REFRACTORY_MS = 120`) during duplex voice sessions.
-- **ChaosCut (live house baseline + Tier-2 tracked in `AutomatestHQ/chaos-cut#35`):** `shared/house-standards.json` locks final loudness at `-14.0 LUFS` and `<= -1.5 dBTP` via `skills/loudness-mastering/scripts/master_linear.sh`; the 4-tier perceptual sync timeline mixer and on-demand `CC0-1.0` pack loader are tracked in `AutomatestHQ/chaos-cut#35` (`[SFX-CUT-E1]`).
+- **Chaos Engine (live on `main`):** `addons/design-skills/scripts/sfx_manifest_qc.py` (`validate_manifest`, `compute_cue_start_s`, `is_key_compatible`, `inspect_wav`) validates `$defs.timelineCueList` manifests (`"schema": "ce-sfx-manifest/v1"`, `"cues": [...]`), verifying 5-point monotonic timing, `sync.meets` membership, `adapt.rate` bounds, pitched varispeed/key compatibility against `--bgm-key`, speech-overlap ducking (`under_voiceover_db` in `[-12.0, -1.0]`, `sub_bass_db > -18.0` requiring `low_shelf_duck_db <= -3.0`), hit density (`<= 6` hits per 10 s, `>= 0.5 s` same-ID gap), and 48 kHz 16/24-bit WAV SHA-256, peak (`<= -1.0 dBFS`), and stereo correlation (`>= 0.0`).
+- **Chaos Control (live on `main`):** `core/earcon_sync_contract.py` (`EarconEnvelope`, `EarconManifestEntry`, `ScheduledEarcon`, `schedule_earcon`) enforces the **Hard Background Audio Mute Law** (`execution_surface == "background"` returns `audible_allowed=False`, `gain_db=-inf`, `reason="BACKGROUND_HARD_MUTE"`), `MAX_PEAK_DBTP = -3.0`, `under_voiceover_db` in `[-8.0, -1.0]`, and a `120 ms` default echo-refractory window (`DEFAULT_ECHO_REFRACTORY_MS = 120`) during duplex voice sessions.
+- **Chaos Cut (live house baseline + Tier-2 tracked in `AutomatestHQ/chaos-cut#35`):** `shared/house-standards.json` locks final loudness at `-14.0 LUFS` and `<= -1.5 dBTP` via `skills/loudness-mastering/scripts/master_linear.sh`; the 4-tier perceptual sync timeline mixer and on-demand `CC0-1.0` pack loader are tracked in `AutomatestHQ/chaos-cut#35` (`[SFX-CUT-E1]`).
 - **SHAFT (tracked in `AutomatestHQ/shaft#8614` / `[SFX-SH-E1]`):** specifies pure-Java 25 `AudioSyncPointVerifier` in `shaft-video` (`+0` Maven runtime deps) parsing 16-bit/24-bit PCM and 32-bit float WAV bytes and asserting `|actual_start - expected_start| <= 33.4 ms` (one frame at 30 fps).
 
 ```bash
@@ -138,6 +138,6 @@ Validates against `$defs.timelineCueList` in [ce-sfx-manifest-v1.schema.json](/s
 ## Related
 
 - [Torn-paper collage explainer and SPDX plugin firewall](/chaos/guides/collage-explainer-and-plugin-firewall)
-- [ChaosCut operator guide](/chaos/guides/chaoscut)
-- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+- [Chaos Cut operator guide](/chaos/guides/chaoscut)
+- [Chaos Cut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
 - [Six-framework security crosswalk](/chaos/reference/security-crosswalk)

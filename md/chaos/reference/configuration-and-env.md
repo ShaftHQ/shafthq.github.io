@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Configuration and environment variables
 
-Customize ChaosEngine behavior declaratively without modifying managed files inside `.chaos-engine/`.
+Customize Chaos Engine behavior declaratively without modifying managed files inside `.chaos-engine/`.
 
 ## Configuration layers
 

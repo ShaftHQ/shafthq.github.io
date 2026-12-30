@@ -5,7 +5,7 @@ Operator guide for docs.automatest.org Link/X-Llms-Txt headers and Accept text/m
 Canonical HTML: https://docs.automatest.org/chaos/guides/docs-discovery-ephemeral-auth-and-triage
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[GMS-*]` layer standardizes how coding agents discover `docs.automatest.org` without `.mcp.json` context bloat, mount ChaosEngine across six plugin channels and remote `.agents` workspaces, mint short-lived credentials safely in **ChaosControl**, bridge server-mediated Live audio in **ChaosTerminal**, and classify failures deterministically in **SHAFT** (`0` upstream source lines copied).
+The `[GMS-*]` layer standardizes how coding agents discover `docs.automatest.org` without `.mcp.json` context bloat, mount Chaos Engine across six plugin channels and remote `.agents` workspaces, mint short-lived credentials safely in **Chaos Control**, bridge server-mediated Live audio in **Chaos Terminal**, and classify failures deterministically in **SHAFT** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -52,7 +52,7 @@ curl -sS -H "Accept: text/markdown" \
 
 ## 2. Six-host plugin marketplace and `.agents` workspace mount matrix
 
-ChaosEngine (`2.20261226.20`, `src/data/chaos-surface-snapshot.json`) keeps always-loaded context at `7,086 B` (`<= 9,500 B` cap) with `0 B` mandatory `.mcp.json` bloat across six distribution channels plus remote managed-agent mounts:
+Chaos Engine (`2.20261226.20`, `src/data/chaos-surface-snapshot.json`) keeps always-loaded context at `7,086 B` (`<= 9,500 B` cap) with `0 B` mandatory `.mcp.json` bloat across six distribution channels plus remote managed-agent mounts:
 
 | Channel / Host | Entry surface | L1 budget & hook model |
 | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ ChaosEngine (`2.20261226.20`, `src/data/chaos-surface-snapshot.json`) keeps alwa
 
 For the full 12-host adapter table (including `crush`, `goose`, `openbot`, `aider`, `grok-bot`, `muse-code`, and `muse-cloud`), see [AI host configurations and thin pointers](/chaos/agents/host-configs).
 
-## 3. ChaosControl ephemeral auth broker and billing-stop teardown
+## 3. Chaos Control ephemeral auth broker and billing-stop teardown
 
 In `AutomatestHQ/chaos-control`, `core/ephemeral_token_broker.py` mints short-lived interaction-scoped tokens without exposing long-lived API keys to remote workers or logs:
 
@@ -74,7 +74,7 @@ In `AutomatestHQ/chaos-control`, `core/ephemeral_token_broker.py` mints short-li
 - **Private ledger permissions:** Writes the local token ledger atomically with `LEDGER_MODE = 0o600`.
 - **Mandatory `finally:` teardown:** Always close media tracks and streaming sessions inside a `finally:` block rather than relying on `detach()` or `track.enabled = false`, which leaves zombie streams billing upstream.
 
-## 4. ChaosTerminal server-mediated Live WS voice companion
+## 4. Chaos Terminal server-mediated Live WS voice companion
 
 In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` and `chaos-server/.../LiveCompanionSessionBridge.java` enforce the zero-AAR companion contract (originally frozen at `versionCode = 27` during `#144`, now shipping on `v4.3.5` / `versionCode = 31`):
 
@@ -93,5 +93,5 @@ In `AutomatestHQ/chaos-terminal`, `protocol-core/.../LiveCompanionConfig.java` a
 
 - [AI host configurations and thin pointers](/chaos/agents/host-configs)
 - [Prompt, hook, and tool surface reference](/chaos/reference/prompt-and-tool-surface)
-- [ChaosTerminal operator guide](/chaos/guides/chaosterminal)
+- [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
 - [SHAFT Doctor failure triage guide](/shaft/agentic/doctor)

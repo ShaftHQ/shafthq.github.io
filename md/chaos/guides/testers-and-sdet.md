@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Guide for testers and SDETs
 
-ChaosEngine treats tests as behavioral contracts: agents are blocked from weakening assertions or skipping suites to make checks appear green.
+Chaos Engine treats tests as behavioral contracts: agents are blocked from weakening assertions or skipping suites to make checks appear green.
 
 ## Add SHAFT Engine testing skills
 

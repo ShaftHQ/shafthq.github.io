@@ -5,7 +5,7 @@ First-party setup for OpenAI Codex (.agents/, AGENTS.md 32 KiB cap) and Google G
 Canonical HTML: https://docs.automatest.org/chaos/guides/codex-gemini-cli-and-ci-triage
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[CGC-*]` host and CI architecture configures **OpenAI Codex** and **Google Gemini CLI** as first-party Automatest clients with deterministic preflight checks (`host_preflight.py`), cross-OS kernel sandbox carveouts, hook-safe `git` invocation (`git_safe.py`), and static `CVE-2026-85259` GitHub Actions workflow auditing in **ChaosHub** (`0` upstream source lines copied).
+The `[CGC-*]` host and CI architecture configures **OpenAI Codex** and **Google Gemini CLI** as first-party Automatest clients with deterministic preflight checks (`host_preflight.py`), cross-OS kernel sandbox carveouts, hook-safe `git` invocation (`git_safe.py`), and static `CVE-2026-85259` GitHub Actions workflow auditing in **Chaos Hub** (`0` upstream source lines copied).
 
 <figure className="caliber-lockup-frame">
   <img
@@ -40,7 +40,7 @@ Both hosts share `AGENTS.md` as the thin router entry point while enforcing host
 Key operator gotchas verified by live runtime checks:
 
 - **Codex `/hooks` trust requirement:** Generating `.codex/hooks.json` configures hooks without activating them until the operator reviews and trusts that exact definition in `/hooks`. Any edit to `.codex/hooks.json` requires re-trusting; keep `plugins/chaos-engine/hooks/hooks.json` empty so Codex desktop never runs duplicate hooks.
-- **Codex exit-2 stderr requirement:** Codex CLI honors hook `exit 2` only when `stderr` carries a non-empty plain-text reason; ChaosEngine emits both the plain-text stderr reason and stdout deny JSON.
+- **Codex exit-2 stderr requirement:** Codex CLI honors hook `exit 2` only when `stderr` carries a non-empty plain-text reason; Chaos Engine emits both the plain-text stderr reason and stdout deny JSON.
 - **Gemini CLI exit-code classification:** `chaos-control/desktop-agent/acp_worker_mux.py` maps non-zero Gemini exits via `GEMINI_EXIT_CODES`: `41` (`GEMINI_AUTH_FAILED`), `42` (`GEMINI_INPUT_ERROR`), `44` (`GEMINI_SANDBOX_ERROR`), `52` (`GEMINI_CONFIG_ERROR`), and `53` (`GEMINI_TURN_LIMIT_EXCEEDED`).
 - **`.env` home-override defense (`CVE-2026-13745`):** `harness/hooks/_secret_sandbox_guard.py` (`_HOME_OVERRIDE_RE`) blocks `.env` writes or shell exports setting `GEMINI_CLI_HOME`, `GEMINI_HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `OPENCODE_CONFIG_DIR`, or `CHAOS_ENGINE_HOME`.
 
@@ -69,7 +69,7 @@ print("Preflight issues:", len(issues))
 Interpolating untrusted `github.event.issue.title`, `github.event.issue.body`, or `github.event.comment.body` into a shell `run:` step—or checking out untrusted pull-request heads under `workflow_run` / `pull_request_target` with persisted credentials—enables prompt-injection RCE (`CVE-2026-85259`).
 :::
 
-In the self-hosted ChaosHub control plane, `POST /api/v1/security/audit-workflows` runs a zero-PyYAML strict YAML workflow auditor and persists findings into a tenant-isolated PostgreSQL 16 store with `FORCE ROW LEVEL SECURITY`:
+In the self-hosted Chaos Hub control plane, `POST /api/v1/security/audit-workflows` runs a zero-PyYAML strict YAML workflow auditor and persists findings into a tenant-isolated PostgreSQL 16 store with `FORCE ROW LEVEL SECURITY`:
 
 | Rule ID | Severity | Blocked Workflow Anti-Pattern |
 | :--- | :---: | :--- |

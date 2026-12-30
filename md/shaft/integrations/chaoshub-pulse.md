@@ -6,12 +6,12 @@ Canonical HTML: https://docs.automatest.org/shaft/integrations/chaoshub-pulse
 Hub Index: https://docs.automatest.org/llms.txt
 
 :::note Wave 10 specification status
-This integration documents the **Wave 10 (`v1.4.0`) specification contract** tracked in `AutomatestHQ/shaft#8523` (paired with the self-hosted ChaosHub control plane), not a released Maven artifact. The emitter adds zero new Maven dependencies by using JDK `java.net.http.HttpClient` and internal JSON serialization.
+This integration documents the **Wave 10 (`v1.4.0`) specification contract** tracked in `AutomatestHQ/shaft#8523` (paired with the self-hosted Chaos Hub control plane), not a released Maven artifact. The emitter adds zero new Maven dependencies by using JDK `java.net.http.HttpClient` and internal JSON serialization.
 :::
 
 ## Opt-in configuration
 
-ChaosHub Pulse telemetry is disabled by default. When `chaoshub.agui.enabled=false`, SHAFT allocates zero background threads, buffers, or network sockets (`0 ms` runtime overhead). When enabled, delivery is non-blocking and fails open on HTTP timeouts or `5xx` responses so sink outages never fail test suites.
+Chaos Hub Pulse telemetry is disabled by default. When `chaoshub.agui.enabled=false`, SHAFT allocates zero background threads, buffers, or network sockets (`0 ms` runtime overhead). When enabled, delivery is non-blocking and fails open on HTTP timeouts or `5xx` responses so sink outages never fail test suites.
 
 Add the contract properties to `src/main/resources/properties/custom.properties`:
 
@@ -22,7 +22,7 @@ chaoshub.agui.endpoint=https://chaoshub.example.internal/api/v1/agui/runs
 
 | Property | Default | Behavior |
 | :--- | :--- | :--- |
-| `chaoshub.agui.enabled` | `false` | Enables opt-in AG-UI 1.0 emission to ChaosHub Pulse. Leave `false` for zero-allocation offline runs. |
+| `chaoshub.agui.enabled` | `false` | Enables opt-in AG-UI 1.0 emission to Chaos Hub Pulse. Leave `false` for zero-allocation offline runs. |
 | `chaoshub.agui.endpoint` | unset | HTTPS endpoint routed through `chaoshub-gatekeeper` (TLS 1.3). |
 
 ## `INV-03` zero-code privacy guarantee
@@ -68,5 +68,5 @@ For `shaft-mcp` (`HealerService`, `TraceService`) and `shaft-cli` (`SseParser`, 
 
 ## Related
 
-- [ChaosHub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
+- [Chaos Hub On-Prem v1.4 AG-UI 1.0 streaming guide](/chaos/guides/chaoshub-agui-streaming)
 - [SHAFT properties generator and configuration](/shaft/reference/properties/)

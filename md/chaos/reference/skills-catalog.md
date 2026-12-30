@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Core skills catalog
 
-ChaosEngine ships 29 core portable SDLC skills (plus 7 opt-in add-on packs = 36 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance. The core skill list is reconciled with `AutomatestHQ/chaos-engine@c145694aff` (`harness/skills/` has 29 directories, including `skill-forge` and `chaos-brain`).
+Chaos Engine ships 29 core portable SDLC skills (plus 7 opt-in add-on packs = 36 total portable entries) loaded on demand so host context stays minimal until a workflow needs specialized guidance. The core skill list is reconciled with `AutomatestHQ/chaos-engine@c145694aff` (`harness/skills/` has 29 directories, including `skill-forge` and `chaos-brain`).
 
 ## Skill inventory by phase (29 core skills)
 

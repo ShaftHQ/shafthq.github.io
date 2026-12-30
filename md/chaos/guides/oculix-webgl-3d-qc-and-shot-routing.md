@@ -5,7 +5,7 @@ Deterministic WebGL and model-viewer visual verification in SHAFT OculiX 4.0, 0 
 Canonical HTML: https://docs.automatest.org/chaos/guides/oculix-webgl-3d-qc-and-shot-routing
 Hub Index: https://docs.automatest.org/llms.txt
 
-The `[AMS-*]` clean-room architecture spans **SHAFT**, **ChaosEngine**, **ChaosControl**, and **ChaosCut** (`0` upstream source lines copied). It couples deterministic WebGL and `<model-viewer>` E2E verification with `0 MiB` VRAM 3D asset QC, 7-engine shot routing, upfront `<= 4,740 MiB` VRAM leases, and static SPDX/socket confinement.
+The `[AMS-*]` clean-room architecture spans **SHAFT**, **Chaos Engine**, **Chaos Control**, and **Chaos Cut** (`0` upstream source lines copied). It couples deterministic WebGL and `<model-viewer>` E2E verification with `0 MiB` VRAM 3D asset QC, 7-engine shot routing, upfront `<= 4,740 MiB` VRAM leases, and static SPDX/socket confinement.
 
 <figure className="caliber-lockup-frame">
   <img
@@ -129,5 +129,5 @@ The router rejects banned upstream tools (`HB_ROUTER_BANNED_TOOL`), enforces men
 
 - [Frame-exact OpenTimelineIO rational time and commercial CTC alignment](/chaos/guides/frame-exact-otio-and-ctc-alignment)
 - [Commercial-safe Typst, BiRefNet, and Silero-VAD media pipeline](/chaos/guides/commercial-safe-vector-and-ml-pipeline)
-- [ChaosCut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
+- [Chaos Cut studio architecture and brand overlays](/chaos/studio/chaos-cut-overview)
 - [SHAFT web testing reference](/shaft/testing/web)

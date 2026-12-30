@@ -38,4 +38,4 @@ node tests/homepage-performance.test.js
 - [OculiX WebGL 3D QC and shot routing](/chaos/guides/oculix-webgl-3d-qc-and-shot-routing)
 - [Cached AI self-healing and ARIA snapshots](/shaft/guides/cached-ai-self-healing-and-aria-snapshots)
 - [Agentic harness security architecture](/chaos/guides/agentic-harness-security-architecture)
-- [ChaosEngine first 5 minutes](/chaos/walkthroughs/first-5-minutes)
+- [Chaos Engine first 5 minutes](/chaos/walkthroughs/first-5-minutes)

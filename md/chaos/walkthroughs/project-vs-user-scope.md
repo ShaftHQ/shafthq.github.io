@@ -7,7 +7,7 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 # Project scope vs. user scope
 
-ChaosEngine supports two installation scopes so teams can enforce shared repository gates or protect every workspace silently from user space.
+Chaos Engine supports two installation scopes so teams can enforce shared repository gates or protect every workspace silently from user space.
 
 ## Compare scopes
 
