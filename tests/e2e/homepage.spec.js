@@ -283,6 +283,11 @@ test('Home -> /chaos/vr/ navigation works cleanly in Light and Dark themes with 
     expect(
       await archSvg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 840 && el.naturalHeight === 320),
     ).toBe(true);
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    await page.setViewportSize({width: 1280, height: 900});
     expect(
       (await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations,
     ).toEqual([]);

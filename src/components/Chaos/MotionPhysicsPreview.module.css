@@ -269,7 +269,7 @@
 
 .asyncBtnLabel {
   display: inline-block;
-  min-width: 9.5ch;
+  min-width: 10ch;
   text-align: start;
 }
 
@@ -298,7 +298,7 @@
 }
 
 .asyncBanner {
-  min-height: 54px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   padding: 0.5rem 0.75rem;
@@ -307,6 +307,10 @@
   background: var(--mp-bg);
   font-size: 0.8rem;
   line-height: 1.35;
+}
+
+.asyncBanner [hidden] {
+  display: none;
 }
 
 .asyncErrorRow {
@@ -339,7 +343,7 @@
   }
 
   .asyncBanner {
-    min-height: 76px;
+    min-height: 124px;
   }
 
   .telemetry {

@@ -291,36 +291,50 @@ export default function MotionPhysicsPreview(): React.JSX.Element {
             className={styles.asyncBanner}
             data-testid="async-status-banner"
             data-phase={phase}
-            role={phase === 'error' ? 'alert' : 'status'}
-            aria-live={phase === 'error' ? 'assertive' : 'polite'}
           >
-            {phase === 'error' ? (
-              <div className={styles.asyncErrorRow}>
-                <span className={styles.asyncErrorText} data-testid="async-error-text">
-                  Sync failed {errorCode ?? '[SYNC_FAILED]'}. Peer may be in Android Doze; exempt battery optimization or retry.
+            <div
+              className={styles.asyncErrorRow}
+              role="alert"
+              aria-live="assertive"
+              data-testid="async-alert-region"
+              hidden={phase !== 'error'}
+            >
+              {phase === 'error' ? (
+                <>
+                  <span className={styles.asyncErrorText} data-testid="async-error-text">
+                    Sync failed {errorCode ?? '[SYNC_FAILED]'}. Peer may be in Android Doze; exempt battery optimization or retry.
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.asyncRetryBtn}
+                    data-testid="async-retry-btn"
+                    onClick={() => triggerAsyncAction(true)}
+                  >
+                    Retry
+                  </button>
+                </>
+              ) : null}
+            </div>
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="async-status-region"
+              hidden={phase === 'error'}
+            >
+              {phase === 'success' ? (
+                <span className={styles.asyncSuccessText}>
+                  Sync confirmed (220ms pulse); peer state fresh, auto-reset in 1.2s.
                 </span>
-                <button
-                  type="button"
-                  className={styles.asyncRetryBtn}
-                  data-testid="async-retry-btn"
-                  onClick={() => triggerAsyncAction(true)}
-                >
-                  Retry
-                </button>
-              </div>
-            ) : phase === 'success' ? (
-              <span className={styles.asyncSuccessText}>
-                Sync confirmed (220ms pulse); peer state fresh, auto-reset in 1.2s.
-              </span>
-            ) : phase === 'loading' ? (
-              <span className={styles.asyncInfoText}>
-                Sync in flight (180ms icon swap); duplicate taps are coalesced.
-              </span>
-            ) : (
-              <span className={styles.asyncInfoText}>
-                Quiet K03 secondary control ready; tap rapidly to verify dedup.
-              </span>
-            )}
+              ) : phase === 'loading' ? (
+                <span className={styles.asyncInfoText}>
+                  Sync in flight (180ms icon swap); duplicate taps are coalesced.
+                </span>
+              ) : phase === 'idle' ? (
+                <span className={styles.asyncInfoText}>
+                  Quiet K03 secondary control ready; tap rapidly to verify dedup.
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
       )}

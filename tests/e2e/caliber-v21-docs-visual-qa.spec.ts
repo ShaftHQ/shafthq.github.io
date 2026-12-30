@@ -389,10 +389,11 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
   await refreshBtn.click();
   await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
   await expect(asyncStage).toHaveAttribute('data-phase', 'error', {timeout: 3000});
+  await expect(telemetry).toHaveAttribute('aria-live', 'off');
   await expect(telemetry).toContainText('haptic=REJECT');
   await expect(staleness).toHaveAttribute('data-stale', 'true');
-  await expect(page.getByTestId('async-status-banner')).toHaveAttribute('role', 'alert');
-  await expect(page.getByTestId('async-status-banner')).toHaveAttribute('aria-live', 'assertive');
+  await expect(page.getByTestId('async-alert-region')).toHaveAttribute('role', 'alert');
+  await expect(page.getByTestId('async-alert-region')).toHaveAttribute('aria-live', 'assertive');
   await expect(page.getByTestId('async-error-text')).toContainText('[HTTP 503]');
   await expect(page.getByTestId('async-error-text')).toContainText('Doze');
   const retryBtn = page.getByTestId('async-retry-btn');
