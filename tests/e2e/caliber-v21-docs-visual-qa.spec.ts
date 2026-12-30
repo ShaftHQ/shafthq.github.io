@@ -246,3 +246,222 @@ test('DMP-DOC-E1: Disney 12 UI Motion Physics guide renders zero-CLS dual-theme 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-click, transitions success/error+Retry, enforces reduced-motion 0ms, Light/Dark/RTL/mobile containment, CLS=0, and WCAG 2.2 AA', async ({page}) => {
+  test.setTimeout(60_000);
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message);
+  });
+
+  const measureCls = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let total = 0;
+          const obs = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              // @ts-ignore
+              if (!entry.hadRecentInput) total += entry.value;
+            }
+          });
+          obs.observe({type: 'layout-shift', buffered: true});
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              obs.disconnect();
+              resolve(total);
+            }),
+          );
+        }),
+    );
+
+  const assertAsyncMobileContainment = async (viewportWidth: number) => {
+    await page.setViewportSize({width: viewportWidth, height: 812});
+    const metrics = await page.evaluate(() => {
+      const shellEl = document.querySelector('[data-caliber-kit="CaliberMotionPhysicsPreview"]');
+      const stageEl = document.querySelector('[data-testid="dmp-async-stage"]');
+      if (!shellEl || !stageEl) return null;
+      const shellRect = shellEl.getBoundingClientRect();
+      const stageRect = stageEl.getBoundingClientRect();
+      const controlIds = ['async-refresh-btn', 'async-outcome-success', 'async-outcome-error', 'async-retry-btn'];
+      const controls = controlIds
+        .map((id) => document.querySelector(`[data-testid="${id}"]`))
+        .filter((el): el is Element => el !== null)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {id: el.getAttribute('data-testid'), left: r.left, right: r.right};
+        });
+      return {
+        viewport: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        shellRight: shellRect.right,
+        stageLeft: stageRect.left,
+        stageRight: stageRect.right,
+        controls,
+      };
+    });
+    expect(metrics).not.toBeNull();
+    expect(metrics!.scrollWidth).toBeLessThanOrEqual(metrics!.viewport + 1);
+    expect(metrics!.shellRight).toBeLessThanOrEqual(metrics!.viewport + 1);
+    expect(metrics!.controls.length).toBeGreaterThanOrEqual(3);
+    for (const ctrl of metrics!.controls) {
+      expect(ctrl.left, `${ctrl.id} left`).toBeGreaterThanOrEqual(metrics!.stageLeft - 1);
+      expect(ctrl.right, `${ctrl.id} right`).toBeLessThanOrEqual(metrics!.stageRight + 1);
+    }
+  };
+
+  // 1. Light theme + reducedMotion: 'reduce' (0ms motion parity)
+  await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.goto('/chaos/agents/disney-12-motion-principles-and-ui-physics');
+  await page.evaluate(() => document.fonts.ready);
+
+  await page.getByRole('button', {name: '4-Phase Refresh'}).click();
+  const asyncStage = page.getByTestId('dmp-async-stage');
+  const refreshBtn = page.getByTestId('async-refresh-btn');
+  const refreshIcon = page.getByTestId('async-refresh-icon');
+  const telemetry = page.getByTestId('dmp-motion-telemetry');
+  const staleness = page.getByTestId('async-staleness');
+
+  await expect(asyncStage).toBeVisible();
+  await expect(asyncStage).toHaveAttribute('data-phase', 'idle');
+  await expect(asyncStage).toHaveAttribute('data-reduced-motion', 'true');
+  await expect(telemetry).toContainText('motion=0ms (reduced)');
+
+  // Verify tabular-nums slashed-zero on staleness timestamp
+  const stalenessFvn = await staleness.evaluate((el) => getComputedStyle(el).fontVariantNumeric);
+  expect(stalenessFvn).toContain('tabular-nums');
+
+  // Verify 0ms CSS transition duration on async controls under prefers-reduced-motion: reduce
+  for (const tid of ['async-refresh-btn', 'async-outcome-success', 'async-outcome-error']) {
+    const durMs = await page.getByTestId(tid).evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) * 1000);
+    expect(durMs, `${tid} reduced-motion transitionDuration`).toBe(0);
+  }
+
+  const idleBox = await refreshBtn.boundingBox();
+  expect(idleBox).not.toBeNull();
+
+  // Rapid triple-click must deduplicate to 1 in-flight operation (deduped=2)
+  await refreshBtn.evaluate((el: HTMLButtonElement) => {
+    el.click();
+    el.click();
+    el.click();
+  });
+  await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
+  await expect(refreshBtn).toHaveAttribute('aria-busy', 'true');
+
+  // Non-tautological reduced-motion assertion: spinner animation on .asyncIcon while data-phase="loading" MUST be disabled
+  const reducedIcon = await refreshIcon.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      transitionMs: parseFloat(cs.transitionDuration) * 1000,
+      animationName: cs.animationName,
+    };
+  });
+  expect(reducedIcon.transitionMs).toBe(0);
+  expect(reducedIcon.animationName).toBe('none');
+
+  const loadingBox = await refreshBtn.boundingBox();
+  expect(loadingBox).not.toBeNull();
+  expect(Math.abs(loadingBox!.width - idleBox!.width)).toBeLessThanOrEqual(1);
+  await expect(telemetry).toContainText('executed=1');
+  await expect(telemetry).toContainText('deduped=2');
+
+  // Settles into single "✓ Updated" (success), then lifecycle-safe auto-reset back to idle after 1.2s
+  await expect(asyncStage).toHaveAttribute('data-phase', 'success', {timeout: 3000});
+  await expect(refreshBtn).toHaveText('✓ Updated');
+  await expect(staleness).toHaveText('Updated 0s ago');
+  await expect(staleness).toHaveAttribute('data-stale', 'false');
+  const successBox = await refreshBtn.boundingBox();
+  expect(Math.abs(successBox!.width - idleBox!.width)).toBeLessThanOrEqual(1);
+
+  await expect(asyncStage).toHaveAttribute('data-phase', 'idle', {timeout: 4000});
+  await expect(refreshBtn).toContainText('Refresh');
+  await expect(telemetry).toContainText('executed=1');
+  expect(await measureCls()).toBe(0);
+
+  // Error + Retry lifecycle with redacted error code and Android Doze recovery hint
+  await page.getByTestId('async-outcome-error').click();
+  await refreshBtn.click();
+  await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
+  await expect(asyncStage).toHaveAttribute('data-phase', 'error', {timeout: 3000});
+  await expect(telemetry).toHaveAttribute('aria-live', 'off');
+  await expect(telemetry).toContainText('haptic=REJECT');
+  await expect(staleness).toHaveAttribute('data-stale', 'true');
+  await expect(page.getByTestId('async-alert-region')).toHaveAttribute('role', 'alert');
+  await expect(page.getByTestId('async-alert-region')).toHaveAttribute('aria-live', 'assertive');
+  await expect(page.getByTestId('async-error-text')).toContainText('[HTTP 503]');
+  await expect(page.getByTestId('async-error-text')).toContainText('Doze');
+  const retryBtn = page.getByTestId('async-retry-btn');
+  await expect(retryBtn).toBeVisible();
+  expect(await retryBtn.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) * 1000)).toBe(0);
+
+  await retryBtn.click();
+  await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
+  await expect(asyncStage).toHaveAttribute('data-phase', 'success', {timeout: 3000});
+  await expect(refreshBtn).toHaveText('✓ Updated');
+  await expect(staleness).toHaveText('Updated 0s ago');
+  await expect(staleness).toHaveAttribute('data-stale', 'false');
+  await expect(page.getByTestId('async-error-text')).toHaveCount(0);
+  await expect(asyncStage).toHaveAttribute('data-phase', 'idle', {timeout: 4000});
+
+  // Light mobile 375px + 320px containment & WCAG 2.2 AA
+  for (const width of [375, 320]) {
+    await assertAsyncMobileContainment(width);
+  }
+  await page.setViewportSize({width: 1280, height: 900});
+  expect(await measureCls()).toBe(0);
+  expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+
+  // 2. Dark theme + no-preference motion (verify real spin animation + transitionDuration > 0) + RTL + mobile 375px/320px + WCAG 2.2 AA
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'no-preference'});
+  await page.goto('/chaos/agents/disney-12-motion-principles-and-ui-physics?docusaurus-theme=dark');
+  for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+    await page.getByRole('button', {name: /Switch between dark and light mode/}).click();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('button', {name: '4-Phase Refresh'}).click();
+  await expect(asyncStage).toHaveAttribute('data-reduced-motion', 'false');
+  await expect(telemetry).toContainText('motion=180ms/220ms');
+
+  await page.getByTestId('async-outcome-error').click();
+  await refreshBtn.click();
+  await expect(asyncStage).toHaveAttribute('data-phase', 'loading');
+  const activeMotion = await refreshIcon.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      animationName: cs.animationName,
+      transitionMs: parseFloat(cs.transitionDuration) * 1000,
+    };
+  });
+  expect(activeMotion.animationName).not.toBe('none');
+  expect(activeMotion.transitionMs).toBeGreaterThan(0);
+
+  await expect(asyncStage).toHaveAttribute('data-phase', 'error', {timeout: 3000});
+  await expect(page.getByTestId('async-retry-btn')).toBeVisible();
+  expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+  expect(await measureCls()).toBe(0);
+
+  // Dark mobile 375px + 320px containment in LTR and RTL (including visible Retry button)
+  for (const width of [375, 320]) {
+    await assertAsyncMobileContainment(width);
+  }
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('dir', 'rtl');
+  });
+  for (const width of [375, 320]) {
+    await assertAsyncMobileContainment(width);
+  }
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('dir', 'ltr');
+  });
+  await page.setViewportSize({width: 1280, height: 900});
+
+  expect(consoleErrors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});

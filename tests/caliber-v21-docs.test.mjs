@@ -117,3 +117,67 @@ test('Caliber v2.1 reference guide MDX covers 12 components, 8 states, UX laws, 
     );
   }
 });
+
+test('Chaos VR /chaos/vr/ Diataxis docs and dual-theme architecture SVGs satisfy Caliber v2.1, Voxel Emerald, and zero-leak contracts (#1532)', () => {
+  const sb = fs.readFileSync(SIDEBAR, 'utf8');
+  for (const docId of ['vr/index', 'vr/quickstart', 'vr/architecture', 'vr/kid-safety-and-copilot']) {
+    assert.ok(sb.includes(`'${docId}'`), `sidebarsChaos.js missing ${docId}`);
+    const mdx = fs.readFileSync(path.join(ROOT, 'docs-chaos', `${docId}.mdx`), 'utf8');
+    assert.doesNotMatch(mdx, /\u2014/, `${docId}.mdx must contain zero em-dashes`);
+    assert.doesNotMatch(mdx, /MohabMohie\//i, `${docId}.mdx must not reference private repo slugs`);
+    assert.equal(CALIBER_RETIRED_RE.test(mdx), false, `${docId}.mdx must not contain retired Caliber hex`);
+    assert.match(mdx, /^## Related\b/m, `${docId}.mdx must have ## Related`);
+
+    const relSection = mdx.split(/^##\s+Related\b/m)[1] ?? '';
+    const relLinks = [...relSection.matchAll(/\]\((\/chaos\/[^)#]*)\)/g)].map((m) => m[1]);
+    assert.ok(relLinks.length >= 2, `${docId}.mdx must have >= 2 internal Related links`);
+    for (const href of relLinks) {
+      const stripped = href.replace(/^\/chaos\/?/, '').replace(/\/$/, '');
+      const candidates = stripped
+        ? [
+            path.join(ROOT, 'docs-chaos', `${stripped}.mdx`),
+            path.join(ROOT, 'docs-chaos', `${stripped}.md`),
+            path.join(ROOT, 'docs-chaos', stripped, 'index.mdx'),
+            path.join(ROOT, 'docs-chaos', stripped, 'index.md'),
+          ]
+        : [path.join(ROOT, 'docs-chaos', 'index.mdx'), path.join(ROOT, 'docs-chaos', 'index.md')];
+      assert.ok(candidates.some((p) => fs.existsSync(p)), `${docId}.mdx broken Related link: ${href}`);
+    }
+  }
+
+  for (const [theme, forbidNavy] of [['light', false], ['dark', true]]) {
+    const svgPath = path.join(ROOT, `static/img/chaos/chaos-vr-architecture-${theme}.svg`);
+    const svg = fs.readFileSync(svgPath, 'utf8');
+    assertValidXml(svg, `chaos-vr-architecture-${theme}.svg`);
+    assert.equal(SVG_UNSAFE_RE.test(svg), false, `unsafe SVG construct in ${theme}`);
+    assert.equal(CALIBER_RETIRED_RE.test(svg), false, `retired Caliber hex in ${theme}`);
+    assert.doesNotMatch(svg, /#005596/i, `${theme} Chaos VR SVG must have 0% #005596`);
+    assert.doesNotMatch(svg, /\u2014/, `${theme} Chaos VR SVG must have zero em-dashes`);
+    assert.match(svg, /data-geometry="caliber-v1"/);
+    assert.match(svg, /data-product="chaos-vr"/);
+    assert.match(svg, /width="840"/);
+    assert.match(svg, /height="320"/);
+    assert.match(svg, /viewBox="0 0 840 320"/);
+    assert.match(svg, /#3C8527/i);
+    if (forbidNavy) {
+      assert.doesNotMatch(svg, /#00335C/i, 'dark Chaos VR SVG must avoid #00335C');
+      assert.match(svg, /#4ADE32/i, 'dark Chaos VR SVG must include luminous Voxel Emerald');
+    }
+  }
+});
+
+test('Disney 12 Motion Physics doc and MotionPhysicsPreview include CaliberAsyncAction 4-phase contract (#1540)', () => {
+  const dmpMdx = fs.readFileSync(path.join(ROOT, 'docs-chaos/agents/disney-12-motion-principles-and-ui-physics.mdx'), 'utf8');
+  const previewTsx = fs.readFileSync(path.join(ROOT, 'src/components/Chaos/MotionPhysicsPreview.tsx'), 'utf8');
+  for (const token of ['CaliberAsyncAction', 'OpticalIconSwap', 'ConfirmPulse', 'REJECT', 'K03', 'tabular-nums', 'Doze', 'SwipeRefreshLayout', 'PullToRefreshBox', '.refreshable']) {
+    assert.ok(dmpMdx.includes(token), `disney-12-motion-principles-and-ui-physics.mdx missing ${token}`);
+  }
+  const json = JSON.parse(dmpMdx.match(/```json\r?\n([\s\S]*?)\r?\n```/)?.[1] ?? '');
+  assert.equal(json.asyncActionContract.primitive, 'CaliberAsyncAction');
+  assert.equal(json.asyncActionContract.pressScale, 0.97);
+  assert.equal(json.asyncActionContract.opticalIconSwapMs, 180);
+  assert.equal(json.asyncActionContract.confirmPulseMs, 220);
+  assert.equal(json.asyncActionContract.autoResetMs, 1200);
+  assert.equal(json.asyncActionContract.reducedMotionMs, 0);
+  assert.ok(previewTsx.includes('4-Phase Refresh') && previewTsx.includes('async-refresh-btn') && previewTsx.includes('async-retry-btn'));
+});

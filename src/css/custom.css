@@ -685,13 +685,14 @@ input[aria-label='Search']:focus-visible {
 }
 
 .table-of-contents__link {
+  border-inline-start: 2px solid transparent;
+  padding-inline-start: 0.5rem;
   transition: color 140ms ease, box-shadow 140ms ease;
 }
 
 .table-of-contents__link--active {
   font-weight: var(--site-font-weight-medium);
-  border-inline-start: 2px solid var(--ifm-color-primary);
-  padding-inline-start: 0.5rem;
+  border-inline-start-color: var(--ifm-color-primary);
 }
 
 /* Copy buttons stay discoverable for touch and keyboard users instead of only

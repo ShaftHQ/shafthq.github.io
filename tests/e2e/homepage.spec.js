@@ -1,5 +1,6 @@
 // assert-justified: Landing Page v2 (LP-01..LP-10) unifies Automatest identity, symmetric dual-product hero, ChaosTerminal companion card, 6-item dual-product FAQPage, telemetry/supporters, WAI-ARIA 1.2 tab linkage, and chaosdock:open prompt chips.
 const {expect, test} = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
 
 test('dual-product hero displays Automatest ecosystem, ChaosEngine & SHAFT Engine cards, ChaosTerminal companion, and unified JSON-LD', async ({page}) => {
   await page.goto('/');
@@ -185,4 +186,113 @@ test('landing remains visible, motion-free, and contained at narrow widths', asy
     await expect(page.getByTestId('landing-main')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   }
+});
+
+test('Home -> /chaos/vr/ navigation works cleanly in Light and Dark themes with Zero-CLS SVGs and 0 console errors (#1532)', async ({page}) => {
+  test.setTimeout(60_000);
+  const consoleErrors = [];
+  const pageErrors = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message);
+  });
+
+  const measureCls = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          let total = 0;
+          const obs = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              if (!entry.hadRecentInput) total += entry.value;
+            }
+          });
+          obs.observe({type: 'layout-shift', buffered: true});
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              obs.disconnect();
+              resolve(total);
+            }),
+          );
+        }),
+    );
+
+  for (const theme of ['light', 'dark']) {
+    const opposite = theme === 'light' ? 'dark' : 'light';
+    await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+    await page.setViewportSize({width: 1280, height: 900});
+    await page.goto(`/?docusaurus-theme=${theme}`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+    const vrCard = page.getByTestId('chaosvr-companion');
+    await expect(vrCard).toBeVisible();
+    await vrCard.getByRole('link', {name: /Explore Chaos VR Docs/}).click();
+    await expect(page).toHaveURL(/\/chaos\/vr\/?$/);
+    await page.evaluate(() => document.fonts.ready);
+
+    const expectedLockup = page.locator(
+      `img.caliber-only-${theme}[src="/img/brand/chaosvr-lockup-${theme}.svg"]`,
+    );
+    const hiddenLockup = page.locator(
+      `img.caliber-only-${opposite}[src="/img/brand/chaosvr-lockup-${opposite}.svg"]`,
+    );
+    await expect(expectedLockup).toBeVisible();
+    await expect(hiddenLockup).toBeHidden();
+    await expect(expectedLockup).toHaveAttribute('width', '858');
+    await expect(expectedLockup).toHaveAttribute('height', '240');
+    expect(
+      await expectedLockup.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 858 && el.naturalHeight === 240),
+    ).toBe(true);
+    expect(await measureCls()).toBeLessThanOrEqual(0.01);
+    expect(
+      (await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations,
+    ).toEqual([]);
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    await page.setViewportSize({width: 1280, height: 900});
+
+    // Click through Diataxis guides directly from /chaos/vr/
+    for (const [linkName, expectedUrl] of [
+      [/Quick Start and Signing/, /\/chaos\/vr\/quickstart\/?$/],
+      [/Architecture/, /\/chaos\/vr\/architecture\/?$/],
+      [/COPPA Kid Safety and Dad Co-Pilot/, /\/chaos\/vr\/kid-safety-and-copilot\/?$/],
+    ]) {
+      await page.goto(`/chaos/vr/?docusaurus-theme=${theme}`);
+      await page.locator('article').getByRole('link', {name: linkName}).first().click();
+      await expect(page).toHaveURL(expectedUrl);
+      await expect(page.locator('article h1')).toBeVisible();
+      expect(await measureCls()).toBeLessThanOrEqual(0.01);
+    }
+
+    await page.goto(`/chaos/vr/architecture?docusaurus-theme=${theme}`);
+    const archSvg = page.locator(
+      `img.caliber-only-${theme}[src="/img/chaos/chaos-vr-architecture-${theme}.svg"]`,
+    );
+    const hiddenArchSvg = page.locator(
+      `img.caliber-only-${opposite}[src="/img/chaos/chaos-vr-architecture-${opposite}.svg"]`,
+    );
+    await expect(archSvg).toBeVisible();
+    await expect(hiddenArchSvg).toBeHidden();
+    await expect(archSvg).toHaveAttribute('width', '840');
+    await expect(archSvg).toHaveAttribute('height', '320');
+    expect(
+      await archSvg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 840 && el.naturalHeight === 320),
+    ).toBe(true);
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    await page.setViewportSize({width: 1280, height: 900});
+    expect(
+      (await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations,
+    ).toEqual([]);
+  }
+
+  expect(consoleErrors).toEqual([]);
+  expect(pageErrors).toEqual([]);
 });

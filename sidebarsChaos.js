@@ -104,6 +104,9 @@ module.exports = {
       label: 'Chaos VR',
       items: [
         'vr/index',
+        'vr/quickstart',
+        'vr/architecture',
+        'vr/kid-safety-and-copilot',
       ],
     },
     'troubleshooting/index',

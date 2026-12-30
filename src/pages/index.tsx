@@ -939,6 +939,41 @@ function HomeMain(): React.JSX.Element {
                 </Link>
               </div>
             </div>
+
+            <div
+              className={styles.companionCard}
+              data-product="chaos"
+              data-testid="chaosvr-companion"
+              style={{ marginTop: '1.25rem' }}>
+              <div className={styles.cardHeader}>
+                <ThemeDiagram
+                  alt="Chaos VR"
+                  lightSrc={useBaseUrl('/img/brand/chaosvr-lockup-light.svg')}
+                  darkSrc={useBaseUrl('/img/brand/chaosvr-lockup-dark.svg')}
+                  width={858}
+                  height={240}
+                  aspectRatio="858 / 240"
+                  lazy
+                  className={styles.companionLockup}
+                />
+                <span className={styles.cardMeta}>
+                  MIT · 120 Hz GLES 3.2 ATW · iOS xtool .ipa · COPPA 82 dBA / Zero Mic &amp; Cam
+                </span>
+              </div>
+              <p style={{ margin: 0 }}>
+                Run kid-safe dual-eye VR cinema and clean-room voxel worlds with <strong>Chaos VR</strong>, pairing
+                CardoO VR Max 40 mm optics, zero-Xcode <code>xtool</code> iOS signing, and{' '}
+                <strong>Chaos Control</strong> mTLS Dad Co-Pilot with zero cameras, microphones, or cloud telemetry.
+              </p>
+              <div className={styles.ctaRow}>
+                <Link className={styles.secondaryCta} to="/chaos/vr/">
+                  Explore Chaos VR Docs <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+                <Link className={styles.secondaryCta} href="https://github.com/AutomatestHQ/chaos-vr">
+                  Chaos VR Repository <span className={styles.ctaArrow} aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
