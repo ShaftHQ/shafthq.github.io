@@ -1,0 +1,211 @@
+.shell {
+  margin: 1.25rem 0 1.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  border: 1.5px solid #526378;
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+[data-theme='dark'] .shell {
+  border-color: #64748B;
+  background: #162033;
+  color: #F8FAFC;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.title {
+  font-family: var(--caliber-font-display, 'IBM Plex Sans', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.presetBtn,
+.toggleBtn {
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-family: var(--caliber-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1.5px solid #526378;
+  background: #FFFFFF;
+  color: #0F172A;
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease;
+}
+
+[data-theme='dark'] .presetBtn,
+[data-theme='dark'] .toggleBtn {
+  border-color: #64748B;
+  background: #1E293B;
+  color: #F8FAFC;
+}
+
+.presetActive {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #0F172A;
+}
+
+[data-theme='dark'] .presetActive {
+  background: #F8FAFC;
+  color: #0F172A;
+  border-color: #F8FAFC;
+}
+
+.toggleBtn {
+  background: #C4162A;
+  border-color: #C4162A;
+  color: #FFFFFF;
+}
+
+[data-theme='dark'] .toggleBtn {
+  background: #C4162A;
+  border-color: #C4162A;
+  color: #FFFFFF;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presetBtn:hover {
+    opacity: 0.9;
+  }
+
+  .toggleBtn:hover {
+    opacity: 0.92;
+  }
+}
+
+.presetBtn:active,
+.toggleBtn:active {
+  transform: scale(0.97);
+}
+
+.presetBtn:focus-visible,
+.toggleBtn:focus-visible {
+  outline: 3px solid #526378;
+  outline-offset: 2px;
+}
+
+[data-theme='dark'] .presetBtn:focus-visible,
+[data-theme='dark'] .toggleBtn:focus-visible {
+  outline-color: #64748B;
+}
+
+.stage {
+  position: relative;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  padding-inline: 1rem;
+  border-radius: 10px;
+  border: 1.5px solid #526378;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .stage {
+  border-color: #64748B;
+  background: #0F172A;
+}
+
+.puck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1.5px solid #526378;
+  background: #F8FAFC;
+  color: #0F172A;
+  font-family: var(--caliber-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 0.8rem;
+  font-weight: 700;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) scale(1, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+[data-theme='dark'] .puck {
+  border-color: #64748B;
+  background: #1E293B;
+  color: #F8FAFC;
+}
+
+.puckDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #166534;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .puckDot {
+  background: #4ADE80;
+}
+
+.puck[data-mode='spring'][data-active='true'] {
+  transform: translate3d(72px, 0, 0) scale(1, 1);
+}
+
+.puck[data-mode='squash'][data-active='true'] {
+  transform: translate3d(64px, 0, 0) scale(1.06, 0.943);
+}
+
+.puck[data-mode='reduced'][data-active='true'] {
+  transform: translate3d(0, 0, 0) scale(1, 1);
+  opacity: 0.84;
+  transition: opacity 120ms ease;
+}
+
+[dir='rtl'] .puck[data-mode='spring'][data-active='true'] {
+  transform: translate3d(-72px, 0, 0) scale(1, 1);
+}
+
+[dir='rtl'] .puck[data-mode='squash'][data-active='true'] {
+  transform: translate3d(-64px, 0, 0) scale(1.06, 0.943);
+}
+
+.telemetry {
+  margin-top: 0.75rem;
+  font-family: var(--caliber-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums slashed-zero;
+  color: #334155;
+}
+
+[data-theme='dark'] .telemetry {
+  color: #CBD5E1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presetBtn,
+  .toggleBtn,
+  .puck {
+    transition: opacity 120ms ease !important;
+  }
+
+  .puck[data-active='true'],
+  [dir='rtl'] .puck[data-active='true'] {
+    transform: translate3d(0, 0, 0) scale(1, 1) !important;
+    opacity: 0.86;
+  }
+}

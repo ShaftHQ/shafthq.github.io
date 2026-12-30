@@ -1,0 +1,77 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-labelledby="dmp-title-dark dmp-desc-dark">
+  <title id="dmp-title-dark">Disney 12 Motion Principles and UI Physics Pipeline (Dark)</title>
+  <desc id="dmp-desc-dark">Seven-stage clean-room motion architecture spanning perceptual spring compilation, closed-form analytic harmonic oscillators, Squash and Stretch volume preservation, Pose-to-Pose 4px blur morphs, 6-slot stagger, Solid Drawing 3D hinges, 50-100ms gesture velocity handoff, and vestibular plus SPDX safety gates.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .bg { fill: #0F172A; stroke: #94A3B8; stroke-width: 1.5; }
+    .card { fill: #162033; stroke: #64748B; stroke-width: 1.5; }
+    .h { fill: #F8FAFC; font: 700 13px 'IBM Plex Sans', system-ui, -apple-system, sans-serif; }
+    .sub { fill: #E2E8F0; font: 500 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .a1 { fill: #CBD5E1; font: 700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .a2 { fill: #4ADE80; font: 700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .a3 { fill: #FCA5A5; font: 700 11px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .b1 { fill: #1E293B; stroke: #64748B; stroke-width: 1.5; }
+    .b1t { fill: #F8FAFC; font: 700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .b2 { fill: #C4162A; }
+    .b2t { fill: #FFFFFF; font: 700 10px 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+    .arr { stroke: #94A3B8; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" x="1" y="1" width="838" height="338" rx="12"/>
+  <text class="h" x="28" y="34">Wave DMP: Disney 12 Animation Principles &amp; Modern UI Physics Engine (Dark)</text>
+  <rect class="b1" x="622" y="18" width="190" height="22" rx="4"/>
+  <text class="b1t" x="717" y="33" text-anchor="middle">ANALYTIC SPRING + 0 DEPS</text>
+
+  <rect class="card" x="28" y="60" width="182" height="100" rx="8"/>
+  <text class="a1" x="40" y="82">1. PERCEPTUAL SPRING</text>
+  <text class="sub" x="40" y="104">(visualDuration, bounce)</text>
+  <text class="sub" x="40" y="120">compiles to closed-form</text>
+  <text class="sub" x="40" y="136">analytic O(1) solver</text>
+
+  <line class="arr" x1="210" y1="110" x2="228" y2="110"/>
+  <rect class="card" x="228" y="60" width="182" height="100" rx="8"/>
+  <text class="a1" x="240" y="82">2. SQUASH &amp; MORPH</text>
+  <text class="sub" x="240" y="104">scaleX * scaleY = 1.0;</text>
+  <text class="sub" x="240" y="120">Pose-to-Pose 4px blur;</text>
+  <text class="sub" x="240" y="136">zero layout thrashing</text>
+
+  <line class="arr" x1="410" y1="110" x2="428" y2="110"/>
+  <rect class="card" x="428" y="60" width="182" height="100" rx="8"/>
+  <text class="a1" x="440" y="82">3. STAGGER &amp; SOLID 3D</text>
+  <text class="sub" x="440" y="104">40-70ms cap 6 (both);</text>
+  <text class="sub" x="440" y="120">600-1000px perspective;</text>
+  <text class="sub" x="440" y="136">&lt;=30% face darkening</text>
+
+  <line class="arr" x1="610" y1="110" x2="628" y2="110"/>
+  <rect class="card" x="628" y="60" width="184" height="100" rx="8"/>
+  <text class="a2" x="640" y="82">4. ASYMMETRIC EXIT</text>
+  <text class="sub" x="640" y="104">Exit 20-30% shorter;</text>
+  <text class="sub" x="640" y="120">(0.32, 0.72, 0, 1);</text>
+  <text class="sub" x="640" y="136">0ms keyboard/high-freq</text>
+
+  <line class="arr" x1="720" y1="160" x2="720" y2="186"/>
+  <line class="arr" x1="720" y1="186" x2="120" y2="186"/>
+  <line class="arr" x1="120" y1="186" x2="120" y2="206"/>
+
+  <rect class="card" x="28" y="206" width="246" height="102" rx="8"/>
+  <text class="a1" x="40" y="228">5. GESTURE VELOCITY &amp; ARCS</text>
+  <text class="sub" x="40" y="250">50-100ms window velocity v0;</text>
+  <text class="sub" x="40" y="266">dual-axis curved trajectories;</text>
+  <text class="sub" x="40" y="282">1/(1 + d/c) rubber-band clamp</text>
+
+  <line class="arr" x1="274" y1="257" x2="298" y2="257"/>
+  <rect class="card" x="298" y="206" width="246" height="102" rx="8"/>
+  <text class="a2" x="310" y="228">6. VESTIBULAR &amp; RTL SAFETY</text>
+  <text class="sub" x="310" y="250">prefers-reduced-motion dissolve;</text>
+  <text class="sub" x="310" y="266">Quest 3 90/120Hz horizon lock;</text>
+  <text class="sub" x="310" y="282">Arabic RTL caption bounce &lt;=0.08</text>
+
+  <line class="arr" x1="544" y1="257" x2="568" y2="257"/>
+  <rect class="card" x="568" y="206" width="244" height="102" rx="8"/>
+  <text class="a3" x="580" y="228">7. SPDX &amp; CAS VERDICT</text>
+  <text class="sub" x="580" y="250">PROD_DEVTOOLS_STRIP enforced;</text>
+  <text class="sub" x="580" y="266">10-source license firewall;</text>
+  <text class="sub" x="580" y="282">SHA-256 CAS + AG-UI 1.0 stream</text>
+
+  <rect class="b2" x="688" y="284" width="112" height="18" rx="4"/>
+  <text class="b2t" x="744" y="297" text-anchor="middle">CALIBER V2.1</text>
+</svg>

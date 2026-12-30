@@ -191,6 +191,11 @@ assert.strictEqual(
   'yarn.lock is the single canonical lockfile; package-lock.json must not exist (#825/#1514).',
 );
 assert.match(
+  fs.readFileSync(path.join(repoRoot, 'docusaurus.config.js'), 'utf8'),
+  /future:\s*\{\s*v4:\s*true\s*,\s*faster:\s*true\s*\}/,
+  'docusaurus.config.js must keep future.faster enabled so production HTML minification uses @swc/html rather than vulnerable html-minifier-terser (#1514).',
+);
+assert.match(
   packageJson.scripts['test:security'],
   /scripts\/check-private-ip-leaks\.mjs/,
   'test:security must execute the private IP leak guard before building the site (#1509).',
