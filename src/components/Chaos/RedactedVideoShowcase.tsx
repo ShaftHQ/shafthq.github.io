@@ -2,6 +2,8 @@
 import React from 'react';
 
 const YOUTUBE_VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const RECEIPT_SHA256_RE = /^[a-f0-9]{64}$/;
+const SIGNED_BY_RE = /^[A-Za-z0-9._@ -]{3,120}$/;
 const NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
 
 export interface WalkthroughChapter {
@@ -15,9 +17,36 @@ export interface RedactedVideoShowcaseProps {
   readonly subtitle: string;
   readonly redactionStatus: 'pending-owner-signoff' | 'approved';
   readonly videoId?: string;
+  /** Required 64-hex lowercase SHA-256 checksum of the signed frame-by-frame redaction receipt before embed activates (#1512). */
+  readonly redactionReceiptSha256?: string;
+  /** Required owner/reviewer attribution matching the signed redaction receipt before embed activates (#1512). */
+  readonly redactionSignedBy?: string;
   readonly captionsNote: string;
   readonly boundaryNote: string;
   readonly chapters: readonly WalkthroughChapter[];
+}
+
+/**
+ * Fail-closed automated pre-flip gate (#1512): playback stays blocked unless
+ * redactionStatus is 'approved', videoId matches strict 11-char YouTube syntax,
+ * redactionReceiptSha256 is a 64-hex lowercase SHA-256 digest, and redactionSignedBy
+ * carries a valid signer identifier.
+ */
+export function isApprovedEmbedReady(props: {
+  readonly redactionStatus: RedactedVideoShowcaseProps['redactionStatus'];
+  readonly videoId?: string;
+  readonly redactionReceiptSha256?: string;
+  readonly redactionSignedBy?: string;
+}): boolean {
+  return (
+    props.redactionStatus === 'approved' &&
+    typeof props.videoId === 'string' &&
+    YOUTUBE_VIDEO_ID_RE.test(props.videoId) &&
+    typeof props.redactionReceiptSha256 === 'string' &&
+    RECEIPT_SHA256_RE.test(props.redactionReceiptSha256) &&
+    typeof props.redactionSignedBy === 'string' &&
+    SIGNED_BY_RE.test(props.redactionSignedBy.trim())
+  );
 }
 
 /**
@@ -37,20 +66,26 @@ export default function RedactedVideoShowcase({
   subtitle,
   redactionStatus,
   videoId,
+  redactionReceiptSha256,
+  redactionSignedBy,
   captionsNote,
   boundaryNote,
   chapters,
 }: RedactedVideoShowcaseProps): React.ReactElement {
-  const canEmbed =
-    redactionStatus === 'approved' &&
-    typeof videoId === 'string' &&
-    YOUTUBE_VIDEO_ID_RE.test(videoId);
+  const canEmbed = isApprovedEmbedReady({
+    redactionStatus,
+    videoId,
+    redactionReceiptSha256,
+    redactionSignedBy,
+  });
+  const effectiveStatus = canEmbed ? 'approved' : 'pending-owner-signoff';
 
   return (
     <section
       className="cal-v21-kit"
       data-testid="chaoshub-walkthrough-showcase"
-      data-redaction-status={redactionStatus}
+      data-redaction-status={effectiveStatus}
+      data-embed-gate={canEmbed ? 'open' : 'closed'}
       aria-label={title}
       style={{
         marginBlock: '1.5rem',

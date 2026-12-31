@@ -169,5 +169,6 @@ module.exports = {
     'agents/mechanical-done-gate-and-test-integrity',
     'agents/disney-12-motion-principles-and-ui-physics',
     'agents/open-ui-interaction-contracts-and-anchor-oracles',
+    'agents/tinyasr-on-device-transducer-and-hybrid-asr',
   ],
 };

@@ -5,10 +5,33 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { CALIBER_RETIRED_RE, SVG_UNSAFE_RE } from '../scripts/verify_brand_manifest.mjs';
 
 const require = createRequire(import.meta.url);
 const sax = require('sax');
+const React = require('react');
+const ReactDOMServer = require('react-dom/server');
+const swc = require('@swc/core');
+
+function loadShowcaseModule() {
+  const source = fs.readFileSync(SHOWCASE_COMPONENT, 'utf8');
+  const transpiled = swc.transformSync(source, {
+    filename: SHOWCASE_COMPONENT,
+    jsc: {
+      parser: { syntax: 'typescript', tsx: true },
+      target: 'es2022',
+      transform: { react: { runtime: 'classic' } },
+    },
+    module: { type: 'commonjs' },
+  }).code;
+  const mod = { exports: {} };
+  const fn = vm.runInThisContext(`(function(exports, require, module) { ${transpiled}\n})`, {
+    filename: SHOWCASE_COMPONENT,
+  });
+  fn(mod.exports, (id) => (id === 'react' ? React : require(id)), mod);
+  return mod.exports;
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MDX = path.join(ROOT, 'docs-chaos/guides/chaoshub-web-and-mobile-companion.mdx');
@@ -91,4 +114,73 @@ test('RedactedVideoShowcase enforces privacy-enhanced youtube-nocookie.com, sand
   assert.match(tsx, /YOUTUBE_VIDEO_ID_RE\s*=\s*\/\^\[A-Za-z0-9_-\]\{11\}\$\//, 'Video ID validation must strictly enforce 11-char YouTube IDs');
   assert.match(tsx, /return `\$\{NOCOOKIE_ORIGIN\}\/embed\/\$\{videoId\}\?rel=0&modestbranding=1`/, 'Embed URL builder must target youtube-nocookie.com with rel=0');
   assert.match(tsx, /redactionStatus === 'approved'/, 'Iframe playback must remain gated until redactionStatus === approved');
+  assert.match(tsx, /RECEIPT_SHA256_RE\s*=\s*\/\^\[a-f0-9\]\{64\}\$\//, 'Receipt checksum must require 64-hex lowercase SHA-256');
+});
+
+test('RedactedVideoShowcase pre-flip gate fails closed without valid 64-hex receipt SHA-256 and signer (#1512)', () => {
+  const {
+    default: RedactedVideoShowcase,
+    isApprovedEmbedReady,
+    buildPrivacyEnhancedEmbedUrl,
+  } = loadShowcaseModule();
+
+  const validSha256 = 'a'.repeat(64);
+  const validVideoId = 'abcDEF123_-';
+  const validSigner = 'owner-redaction-review';
+  const baseProps = {
+    title: 'Synthetic Walkthrough',
+    subtitle: 'Redacted demo summary',
+    captionsNote: 'Structured captions included.',
+    boundaryNote: 'Private ops guides excluded.',
+    chapters: [{ timecode: '01', title: 'Intro', summary: 'Overview stage' }],
+  };
+
+  assert.throws(() => buildPrivacyEnhancedEmbedUrl('short'), /Invalid YouTube video ID/);
+  assert.throws(() => buildPrivacyEnhancedEmbedUrl('https://evil.example/embed/abcDEF123_-'), /Invalid YouTube video ID/);
+  assert.equal(
+    buildPrivacyEnhancedEmbedUrl(validVideoId),
+    `https://www.youtube-nocookie.com/embed/${validVideoId}?rel=0&modestbranding=1`,
+  );
+
+  // All invalid combinations must fail closed.
+  const closedCases = [
+    { name: 'pending-owner-signoff', redactionStatus: 'pending-owner-signoff', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: validSigner },
+    { name: 'approved missing receipt', redactionStatus: 'approved', videoId: validVideoId, redactionSignedBy: validSigner },
+    { name: 'approved short receipt', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: 'a'.repeat(63), redactionSignedBy: validSigner },
+    { name: 'approved uppercase receipt', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: 'A'.repeat(64), redactionSignedBy: validSigner },
+    { name: 'approved non-hex receipt', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: 'g'.repeat(64), redactionSignedBy: validSigner },
+    { name: 'approved missing signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256 },
+    { name: 'approved blank signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: '   ' },
+    { name: 'approved too-short signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: 'ab' },
+    { name: 'approved invalid videoId', redactionStatus: 'approved', videoId: 'bad', redactionReceiptSha256: validSha256, redactionSignedBy: validSigner },
+    { name: 'approved missing videoId', redactionStatus: 'approved', redactionReceiptSha256: validSha256, redactionSignedBy: validSigner },
+  ];
+
+  for (const tc of closedCases) {
+    assert.equal(isApprovedEmbedReady(tc), false, `Expected closed gate for: ${tc.name}`);
+    const html = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(RedactedVideoShowcase, { ...baseProps, ...tc }),
+    );
+    assert.doesNotMatch(html, /<iframe\b/i, `Must not render <iframe> for: ${tc.name}`);
+    assert.match(html, /data-redaction-status="pending-owner-signoff"/, `Must report pending-owner-signoff for: ${tc.name}`);
+    assert.match(html, /data-embed-gate="closed"/, `Must report closed embed gate for: ${tc.name}`);
+    assert.match(html, /REDACTED SHOWCASE · EMBED GATED/, `Must render placeholder badge for: ${tc.name}`);
+  }
+
+  // Only fully signed, valid receipt + signer + approved status + valid ID opens the embed gate.
+  const openProps = {
+    ...baseProps,
+    redactionStatus: 'approved',
+    videoId: validVideoId,
+    redactionReceiptSha256: validSha256,
+    redactionSignedBy: validSigner,
+  };
+  assert.equal(isApprovedEmbedReady(openProps), true);
+  const openHtml = ReactDOMServer.renderToStaticMarkup(
+    React.createElement(RedactedVideoShowcase, openProps),
+  );
+  assert.match(openHtml, /data-redaction-status="approved"/);
+  assert.match(openHtml, /data-embed-gate="open"/);
+  assert.match(openHtml, new RegExp(`<iframe[^>]*src="https://www\\.youtube-nocookie\\.com/embed/${validVideoId}\\?rel=0&amp;modestbranding=1"`));
+  assert.match(openHtml, /sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"/);
 });
