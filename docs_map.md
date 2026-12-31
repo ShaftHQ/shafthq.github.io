@@ -698,6 +698,7 @@
   - [Watch the 26-second hero clip](https://docs.automatest.org/shaft#watch-the-26-second-hero-clip)
   - [Current baseline](https://docs.automatest.org/shaft#current-baseline)
   - [Add SHAFT BOM to Maven](https://docs.automatest.org/shaft#add-shaft-bom-to-maven)
+  - [Interactive quick-start and ecosystem architecture](https://docs.automatest.org/shaft#interactive-quick-start-and-ecosystem-architecture)
   - [Related](https://docs.automatest.org/shaft#related)
 - [Record tests with Capture](https://docs.automatest.org/shaft/agentic/capture) ([md](https://docs.automatest.org/md/shaft/agentic/capture.md))
   - [Managed browser recording](https://docs.automatest.org/shaft/agentic/capture#managed-browser-recording)

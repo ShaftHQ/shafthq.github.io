@@ -49,6 +49,29 @@ python3 .chaos-engine/install.py doctor --project . --json
 
 ## Ecosystem context map
 
+Switch across all six Automatest products and compare Linux, macOS, WSL2, and Windows PowerShell quick-start verification commands:
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/automatest-ecosystem-architecture-dark.svg"
+    alt="Automatest ecosystem architecture connecting Chaos Engine, SHAFT Engine, Chaos Cut, Chaos Control, Chaos Terminal, and Chaos VR (dark theme)"
+    width="840"
+    height="320"
+    decoding="async"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/automatest-ecosystem-architecture-light.svg"
+    alt="Automatest ecosystem architecture connecting Chaos Engine, SHAFT Engine, Chaos Cut, Chaos Control, Chaos Terminal, and Chaos VR (light theme)"
+    width="840"
+    height="320"
+    decoding="async"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
 <img
   src="/img/chaos/multi-repo-context-map.svg"
   width="960"
