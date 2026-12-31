@@ -20,7 +20,7 @@ assert.equal(
 );
 assert.ok(packageJson.dependencies.jszip, 'JSZip must be bundled in package.json dependencies.');
 assert.doesNotMatch(generatorCss, /animation:\s*spin/, 'Loading feedback must not use perpetual motion.');
-assert.match(generatorCss, /\.moduleOption label[\s\S]*min-height:\s*44px/, 'Module labels must provide a 44px target.');
+assert.match(generatorCss, /\.moduleOption label[\s\S]*min-height:\s*(?:44|48)px/, 'Module labels must provide at least a 44px target.');
 assert.match(generatorPage, /inert=\{generating/, 'Generation must suspend the underlying studio.');
 assert.equal(packageJson.scripts['test:playwright'], 'npx playwright test --project=chromium');
 

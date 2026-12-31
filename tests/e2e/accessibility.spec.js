@@ -76,7 +76,7 @@ test('audit detects an injected unnamed button', async ({page}) => {
 // Docs-site UX regressions (user-guide UX polish): the audit above only covered
 // the homepage, so these checks extend it to the getting-started docs path,
 // the navigation chrome, and the 320px-3840px viewport range.
-const docsPages = ['/chaos/', '/shaft/', '/shaft/walkthroughs/first-test-to-allure-report'];
+const docsPages = ['/chaos/', '/chaos/vr/', '/shaft/', '/shaft/walkthroughs/first-test-to-allure-report'];
 
 // assert-justified: sync settled light/dark RGB constants with Caliber v2.0 tokens.css (#1404).
 const expectedBodyColors = {
@@ -332,7 +332,10 @@ for (const theme of ['light', 'dark']) {
 // Expanded 390x844 mobile touch-target, horizontal-overflow, and WCAG 2.2 AA matrix.
 const MOBILE_TOUCH_AUDIT_ROUTES = [
   '/',
+  '/chaos/',
+  '/chaos/vr/',
   '/chaos/install/quickstart',
+  '/shaft/',
   '/shaft/reference/properties/',
   '/project-generator',
   '/entity',
@@ -341,6 +344,32 @@ const MOBILE_TOUCH_AUDIT_ROUTES = [
   '/try',
   '/benchmarks',
 ];
+
+const DESKTOP_CORE_AUDIT_ROUTES = ['/', '/shaft/', '/chaos/', '/chaos/vr/'];
+
+test.describe('desktop 1440x900 WCAG 2.2 AA matrix across /, /shaft/, /chaos/, /chaos/vr/ (#1534)', () => {
+  for (const theme of ['light', 'dark']) {
+    for (const route of DESKTOP_CORE_AUDIT_ROUTES) {
+      test(`${route} (${theme}, 1440x900) has zero overflow and no WCAG 2.2 AA violations`, async ({page}) => {
+        await page.setViewportSize({width: 1440, height: 900});
+        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+        await page.goto(`${route}?docusaurus-theme=${theme}`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.locator('main, article').first()).toBeVisible();
+        await page.evaluate(async () => {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${route} (${theme}, 1440x900) horizontal overflow`).toBeLessThanOrEqual(1);
+        const {violations} = await scan(page, ['.docusaurus-mermaid-container']);
+        expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+      });
+    }
+  }
+});
 
 test.describe('mobile 390x844 touch-target, overflow, and WCAG 2.2 AA matrix', () => {
   for (const theme of ['light', 'dark']) {

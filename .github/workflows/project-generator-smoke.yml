@@ -6,6 +6,7 @@ on:
       - 'shared/project-generator-core.mjs'
       - 'src/lib/projectGenerator*'
       - 'src/pages/project-generator.tsx'
+      - 'src/pages/project-generator.module.css'
       - 'src/data/releases.json'
       - '.github/workflows/project-generator-smoke.yml'
   workflow_dispatch:
@@ -38,11 +39,12 @@ jobs:
           gradle-version: 'current'
       - name: Install dependencies
         run: yarn install --frozen-lockfile
-      - name: Verify JSZip UNIX exec permissions (100755) on wrapper scripts
+      - name: Verify JSZip UNIX exec permissions (100755) on wrapper scripts and pom.xml integrity
         run: |
           node --input-type=module <<'SCRIPT'
           import assert from 'node:assert/strict';
           import JSZip from 'jszip';
+          import sax from 'sax';
           import {buildProjectZipEntries, createDefaultConfig, generateProjectFiles} from './shared/project-generator-core.mjs';
 
           for (const buildSystem of ['maven', 'gradle']) {
@@ -59,8 +61,18 @@ jobs:
               const mode = (loaded.files[`${cfg.artifactId}/${rel}`].unixPermissions ?? 0) & 0o7777;
               assert.equal(mode, 0o755, `Expected ${cfg.artifactId}/${rel} mode 0755 in UNIX zip, got ${mode.toString(8)}`);
             }
+            if (buildSystem === 'maven') {
+              const pomXml = await loaded.file(`${cfg.artifactId}/pom.xml`).async('string');
+              let xmlErr = null;
+              const parser = sax.parser(true);
+              parser.onerror = (err) => { if (!xmlErr) xmlErr = err; };
+              parser.write(pomXml).close();
+              assert.equal(xmlErr, null, `Invalid pom.xml XML: ${xmlErr?.message}`);
+              assert.ok(pomXml.includes('<artifactId>shaft-bom</artifactId>'), 'pom.xml must import shaft-bom');
+              assert.ok(pomXml.includes('<artifactId>shaft-engine</artifactId>'), 'pom.xml must include shaft-engine dependency');
+            }
           }
-          console.log('Verified JSZip UNIX 100755 permissions on mvnw, gradlew, and .sh via buildProjectZipEntries.');
+          console.log('Verified JSZip UNIX 100755 permissions on mvnw, gradlew, .sh and strict XML pom.xml via buildProjectZipEntries.');
           SCRIPT
       - name: Generate and compile representative Maven & Gradle starter projects
         run: |

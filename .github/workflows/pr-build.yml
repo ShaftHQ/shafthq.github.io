@@ -110,6 +110,9 @@ jobs:
       - name: Post-build SEO and AI visibility assertions
         run: yarn test:seo:built
 
+      - name: Post-build offline llms.txt and /md/* link hygiene
+        run: python3 scripts/check_llms_md_links.py --static static --build build --offline
+
       - name: Web performance budgets
         run: yarn test:web-budgets
 
@@ -119,7 +122,7 @@ jobs:
       # Run accessibility + remaining Chromium specs in one Playwright invocation to
       # avoid restarting `yarn serve` separately for each suite (#1130 review).
       - name: Chromium accessibility, portal, docs, layout, and ChaosDock browser tests
-        run: yarn playwright test tests/e2e/accessibility.spec.js tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js tests/e2e/ws04-pdca1-journeys.spec.js tests/e2e/ws04-pdca2-caliber-ip.spec.js tests/e2e/ws04-pdca3-journeys.spec.js tests/e2e/caliber-v21-docs-visual-qa.spec.ts --project=chromium
+        run: yarn playwright test tests/e2e/accessibility.spec.js tests/e2e/diataxis-split.spec.js tests/e2e/homepage.spec.js tests/e2e/reduced-motion-collapse.spec.js tests/e2e/landing-polish-matrix.spec.js tests/e2e/whats-new-map.spec.js tests/e2e/reflow-prose.spec.js tests/e2e/composited-contrast.spec.js tests/e2e/hash-scroll-sync.spec.js tests/e2e/autobot-fab-clearance.spec.js tests/e2e/ws04-pdca1-journeys.spec.js tests/e2e/ws04-pdca2-caliber-ip.spec.js tests/e2e/ws04-pdca3-journeys.spec.js tests/e2e/caliber-v21-docs-visual-qa.spec.ts tests/e2e/interactive-user-journeys.spec.ts --project=chromium
 
       - name: Project generator cross-browser smoke test
         if: steps.scope.outputs.cross_browser == 'true'

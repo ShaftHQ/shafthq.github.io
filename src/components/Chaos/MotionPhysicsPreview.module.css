@@ -371,7 +371,8 @@
   .presetBtn,
   .toggleBtn,
   .puck {
-    transition: opacity 120ms ease !important;
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
   }
 
   .presetBtn:active,

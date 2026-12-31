@@ -59,7 +59,23 @@ const REQUIRED_CLIENTS = [
 ];
 const PNG_SIG = Buffer.from('89504e470d0a1a0a', 'hex');
 const SIMPLE_ICONS_CDN_RE = /(?:cdn\.)?simpleicons\.org|(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net\/npm|unpkg\.com)\/simple-icons/i;
-export const CALIBER_BANNED_HEX_SOURCE = '#(?:06080D|10141C|161C28|F2F7FF|FF3B4D|2F7DFF|61D4FF|1B5FD6|0A6FBF|0060A8|006EC0|0162AB|00E5FF|474747|484848|083344|06B6D4|0B1220|07111F|102A31|00263F|AF0505|FFB547|FFC46B|7FD8C4|4CC2FF|8CC8FF|7CC4FA|F5FDFF|DFF5F4|0EA5E9|14B8A6|E11D48)(?:[0-9a-f]{2})?(?![0-9a-f])';
+export const CALIBER_BANNED_HEX_LIST = Object.freeze([
+  '#06080D', '#10141C', '#161C28', '#F2F7FF', '#FF3B4D', '#2F7DFF', '#61D4FF',
+  '#1B5FD6', '#0A6FBF', '#0060A8', '#006EC0', '#0162AB', '#00E5FF', '#474747',
+  '#484848', '#083344', '#06B6D4', '#0B1220', '#07111F', '#102A31', '#00263F',
+  '#AF0505', '#FFB547', '#FFC46B', '#7FD8C4', '#4CC2FF', '#8CC8FF', '#7CC4FA',
+  '#F5FDFF', '#DFF5F4', '#0EA5E9', '#14B8A6', '#E11D48',
+]);
+export const CALIBER_BANNED_HEX_SOURCE = `#(?:${CALIBER_BANNED_HEX_LIST.map((h) => h.slice(1)).join('|')})(?:[0-9a-f]{2})?(?![0-9a-f])`;
+const CALIBER_BANNED_RGB_RE = new RegExp(
+  `rgba?\\(\\s*(?:${CALIBER_BANNED_HEX_LIST.map((h) => {
+    const r = parseInt(h.slice(1, 3), 16);
+    const g = parseInt(h.slice(3, 5), 16);
+    const b = parseInt(h.slice(5, 7), 16);
+    return `${r}(?:\\s*,\\s*|\\s+)${g}(?:\\s*,\\s*|\\s+)${b}`;
+  }).join('|')})(?=\\s*[,/)])`,
+  'gi',
+);
 const CALIBER_BANNED_HEX_RE = new RegExp(CALIBER_BANNED_HEX_SOURCE, 'gi');
 export const CALIBER_RETIRED_RE = new RegExp(
   `${CALIBER_BANNED_HEX_SOURCE}|quantum-mandate|quantum\\s+mandate|shaft-monochrome`,
@@ -1517,10 +1533,16 @@ function scanCaliberColors(rootDir, errors, checkedDarkSvgs = new Set(), checked
       }
     } else {
       const content = fs.readFileSync(file, 'utf8');
-      const scanText = /\.css$/i.test(file) ? `${content}\n${decodeCssEscapes(content)}` : content;
+      const scanText = /\.css$/i.test(file)
+        ? `${content}\n${stripCssComments(decodeCssEscapes(content))}`
+        : content;
       const hits = [...new Set((scanText.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+      const rgbHits = [...new Set((scanText.match(CALIBER_BANNED_RGB_RE) || []).map((m) => `${m})`))];
       if (hits.length > 0) {
         errors.push(`Caliber v2.0 banned legacy hex(es) in ${realRel}: ${hits.join(', ')}`);
+      }
+      if (rgbHits.length > 0) {
+        errors.push(`Caliber v2.1 banned legacy rgb() color(s) in ${realRel}: ${rgbHits.join(', ')}`);
       }
     }
   }
@@ -2676,6 +2698,170 @@ function verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs) {
   return verified;
 }
 
+function deepEqualJson(a, b) {
+  if (a === b) return true;
+  if (typeof a !== typeof b || a === null || b === null) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((v, idx) => deepEqualJson(v, b[idx]));
+  }
+  if (typeof a === 'object') {
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every((k) => Object.hasOwn(b, k) && deepEqualJson(a[k], b[k]));
+  }
+  return false;
+}
+
+function verifyBrandPaletteSync(rootDir, errors) {
+  const realRoot = fs.realpathSync(rootDir);
+  const rootPalettePath = path.join(rootDir, 'brand-palette.json');
+  let rootReal;
+  let rootStat;
+  try {
+    rootReal = fs.realpathSync(rootPalettePath);
+    if (!rootReal.startsWith(realRoot + path.sep)) {
+      errors.push('Symlink escapes repository root: brand-palette.json');
+      return;
+    }
+    rootStat = fs.statSync(rootReal);
+  } catch (err) {
+    errors.push(`Missing or unresolvable brand-palette.json: ${err.message}`);
+    return;
+  }
+  if (!rootStat.isFile()) {
+    errors.push('Expected regular file: brand-palette.json');
+    return;
+  }
+
+  let palette;
+  try {
+    palette = JSON.parse(fs.readFileSync(rootReal, 'utf8'));
+  } catch (err) {
+    errors.push(`Invalid JSON in brand-palette.json: ${err.message}`);
+    return;
+  }
+
+  if (palette?.schemaVersion !== '2026.12-caliber-v2.1') {
+    errors.push(`brand-palette.json schemaVersion must be "2026.12-caliber-v2.1", got "${palette?.schemaVersion}"`);
+  }
+  if (palette?.designSystem !== 'Caliber Design System v2.1') {
+    errors.push(`brand-palette.json designSystem must be "Caliber Design System v2.1", got "${palette?.designSystem}"`);
+  }
+
+  const requiredTokens = {
+    obsidianCanvasL0: '#0F172A',
+    obsidianSurfaceL1: '#162033',
+    obsidianSurfaceL2: '#1E293B',
+    darkInteractiveBorder: '#64748B',
+    lightInteractiveBorder: '#526378',
+    voxelEmerald: '#3C8527',
+    voxelEmeraldLuminous: '#4ADE32',
+  };
+  for (const [k, expected] of Object.entries(requiredTokens)) {
+    const actual = String(palette?.tokens?.[k] || '').toUpperCase();
+    if (actual !== expected) {
+      errors.push(`brand-palette.json tokens.${k} must be ${expected}, got "${actual}"`);
+    }
+  }
+  if (palette?.accessibility?.sc1411MinContrast !== 3.0) {
+    errors.push('brand-palette.json accessibility.sc1411MinContrast must be 3.0');
+  }
+  if (palette?.accessibility?.aaTextMinContrast !== 4.5) {
+    errors.push('brand-palette.json accessibility.aaTextMinContrast must be 4.5');
+  }
+  if (palette?.accessibility?.reducedMotionMs !== 0) {
+    errors.push('brand-palette.json accessibility.reducedMotionMs must be 0');
+  }
+  if (palette?.accessibility?.fontFallbackSizeAdjust !== '110.5%') {
+    errors.push('brand-palette.json accessibility.fontFallbackSizeAdjust must be "110.5%"');
+  }
+
+  const tokenAndBrandText = JSON.stringify({ tokens: palette?.tokens, brands: palette?.brands });
+  const tokenBannedHits = [...new Set((tokenAndBrandText.match(CALIBER_BANNED_HEX_RE) || []).map((h) => h.toUpperCase()))];
+  const tokenBannedRgbHits = [...new Set((tokenAndBrandText.match(CALIBER_BANNED_RGB_RE) || []).map((m) => `${m})`))];
+  if (tokenBannedHits.length > 0) {
+    errors.push(`brand-palette.json tokens/brands contain banned Caliber v2.1 hex(es): ${tokenBannedHits.join(', ')}`);
+  }
+  if (tokenBannedRgbHits.length > 0) {
+    errors.push(`brand-palette.json tokens/brands contain banned Caliber v2.1 rgb() color(s): ${tokenBannedRgbHits.join(', ')}`);
+  }
+
+  const blocklist = palette?.bannedHexBlocklist;
+  if (!Array.isArray(blocklist)) {
+    errors.push('brand-palette.json missing bannedHexBlocklist array (33 Caliber v2.1 hexes)');
+  } else {
+    const normalized = blocklist.map((h) => String(h || '').trim().toUpperCase());
+    const expectedSet = new Set(CALIBER_BANNED_HEX_LIST);
+    const actualSet = new Set(normalized);
+    if (normalized.length !== CALIBER_BANNED_HEX_LIST.length || actualSet.size !== CALIBER_BANNED_HEX_LIST.length) {
+      errors.push(`brand-palette.json bannedHexBlocklist must contain exactly ${CALIBER_BANNED_HEX_LIST.length} unique hexes (got ${normalized.length})`);
+    }
+    const missing = CALIBER_BANNED_HEX_LIST.filter((h) => !actualSet.has(h));
+    const extra = [...actualSet].filter((h) => !expectedSet.has(h));
+    if (missing.length > 0) {
+      errors.push(`brand-palette.json bannedHexBlocklist missing Caliber v2.1 hex(es): ${missing.join(', ')}`);
+    }
+    if (extra.length > 0) {
+      errors.push(`brand-palette.json bannedHexBlocklist has unexpected hex(es): ${extra.join(', ')}`);
+    }
+  }
+
+  const staticDirReal = fs.realpathSync(path.join(rootDir, 'static'));
+  const staticPalettePath = path.join(rootDir, 'static', 'brand-palette.json');
+  let staticLstat;
+  try {
+    staticLstat = fs.lstatSync(staticPalettePath);
+  } catch (err) {
+    errors.push(`Missing or unresolvable static/brand-palette.json: ${err.message}`);
+    return;
+  }
+  let staticReal;
+  let staticStat;
+  try {
+    staticReal = fs.realpathSync(staticPalettePath);
+    if (!staticReal.startsWith(staticDirReal + path.sep)) {
+      errors.push('Symlink escapes static/: static/brand-palette.json');
+      return;
+    }
+    staticStat = fs.statSync(staticReal);
+  } catch (err) {
+    errors.push(
+      staticLstat.isSymbolicLink()
+        ? `Broken symlink static/brand-palette.json: ${err.message}`
+        : `Unresolvable static/brand-palette.json: ${err.message}`,
+    );
+    return;
+  }
+  if (!staticStat.isFile()) {
+    errors.push('Expected regular file: static/brand-palette.json');
+    return;
+  }
+  try {
+    const staticPalette = JSON.parse(fs.readFileSync(staticReal, 'utf8'));
+    for (const field of ['schemaVersion', 'designSystem', 'geometry', 'portal']) {
+      if (staticPalette?.[field] !== palette?.[field]) {
+        errors.push(`static/brand-palette.json ${field} mismatch (${staticPalette?.[field]} vs ${palette?.[field]})`);
+      }
+    }
+    if (staticPalette?.bannedHexCount !== CALIBER_BANNED_HEX_LIST.length) {
+      errors.push(`static/brand-palette.json bannedHexCount must be ${CALIBER_BANNED_HEX_LIST.length}`);
+    }
+    if (!deepEqualJson(staticPalette?.accessibility, palette?.accessibility)) {
+      errors.push('static/brand-palette.json accessibility drifted from root brand-palette.json');
+    }
+    if (!deepEqualJson(staticPalette?.tokens, palette?.tokens)) {
+      errors.push('static/brand-palette.json tokens drifted from root brand-palette.json');
+    }
+    if (!deepEqualJson(staticPalette?.brands, palette?.brands)) {
+      errors.push('static/brand-palette.json brands drifted from root brand-palette.json');
+    }
+  } catch (err) {
+    errors.push(`Invalid static/brand-palette.json: ${err.message}`);
+  }
+}
+
 export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
   const staticDir = path.join(rootDir, 'static');
   const manifestPath = path.join(staticDir, 'img', 'brand', 'brand-manifest.json');
@@ -2870,6 +3056,7 @@ export function verifyBrandManifest(rootDir = DEFAULT_ROOT) {
   }
 
   scanCaliberColors(rootDir, errors, checkedDarkSvgs, checkedSvgColors);
+  verifyBrandPaletteSync(rootDir, errors);
   verifiedCount += verifyCaliberDuoFonts(rootDir, errors);
   verifiedCount += verifyCaliberDuoLockups(rootDir, errors, checkedDarkSvgs);
 
