@@ -1,0 +1,42 @@
+<svg data-geometry="caliber-v1" xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" role="img" aria-labelledby="oui-pipe-title-light oui-pipe-desc-light">
+  <title id="oui-pipe-title-light">Open-UI Clean-Room Trigger-Anchor-Settle Architecture (Light Theme)</title>
+  <desc id="oui-pipe-desc-light">Four-stage clean-room pipeline from split-license firewall and sharded CAS index to 4-phase keyframe strip and SHAFT MCP anchor-drift oracle.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .bg { fill: #F8FAFC; stroke: #475569; stroke-width: 1.5; }
+    .card { fill: #FFFFFF; stroke: #334155; stroke-width: 1.5; rx: 10; }
+    .pass { fill: #FFFFFF; stroke: #3C8527; stroke-width: 2; rx: 10; }
+    .fail { fill: #FFFFFF; stroke: #C4162A; stroke-width: 2; rx: 10; }
+    .h { fill: #0F172A; font: 700 14px system-ui, -apple-system, sans-serif; }
+    .sub { fill: #1E293B; font: 400 12px system-ui, -apple-system, sans-serif; }
+    .edge { stroke: #00335C; stroke-width: 2; fill: none; }
+    .deny { stroke: #C4162A; stroke-width: 1.75; stroke-dasharray: 5 4; fill: none; }
+  </style>
+  <rect class="bg" x="4" y="4" width="832" height="332" rx="14" />
+  <text class="h" x="28" y="36">Wave OUI: Clean-Room Trigger -> Anchor -> Settle &amp; 3-Axis A11y Verification Pipeline</text>
+  <rect class="card" x="28" y="62" width="184" height="128" rx="10" />
+  <text class="h" x="42" y="88">1. Split-License Guard</text>
+  <text class="sub" x="42" y="112">MIT spec AST fenced</text>
+  <text class="sub" x="42" y="132">SHA-40 + &lt;=64 KiB CAS</text>
+  <text class="sub" x="42" y="152">Denylist takedown lock</text>
+  <rect class="card" x="232" y="62" width="184" height="128" rx="10" />
+  <text class="h" x="246" y="88">2. 4-Phase Strip</text>
+  <text class="sub" x="246" y="112">t0 idle -&gt; t1 onset</text>
+  <text class="sub" x="246" y="132">t2 peak -&gt; t3 settled</text>
+  <text class="sub" x="246" y="152">0.35s L1 diff detector</text>
+  <rect class="card" x="436" y="62" width="184" height="128" rx="10" />
+  <text class="h" x="450" y="88">3. Multi-Surface Build</text>
+  <text class="sub" x="450" y="112">Caliber v2.1 logical CSS</text>
+  <text class="sub" x="450" y="132">0 SIGWINCH drawer lock</text>
+  <text class="sub" x="450" y="152">RTL &amp; Quest 3 hysteresis</text>
+  <rect class="pass" x="640" y="62" width="172" height="128" rx="10" />
+  <text class="h" x="654" y="88">4. SHAFT MCP Oracle</text>
+  <text class="sub" x="654" y="112">Anchor drift &lt;= 1.0 px</text>
+  <text class="sub" x="654" y="132">48dp / 44pt / 40px hit</text>
+  <text class="sub" x="654" y="152">0ms kbd &amp; WCAG 2.3.3</text>
+  <path class="edge" d="M 212 126 L 232 126 M 416 126 L 436 126 M 620 126 L 640 126" />
+  <rect class="fail" x="28" y="226" width="784" height="84" rx="10" />
+  <text class="h" x="44" y="254">Fail-Closed Supply-Chain &amp; IP Firewall (0 Copied Lines, 0 SaaS Egress)</text>
+  <text class="sub" x="44" y="278">Blocks: 3rd-party .mp4/.webp/logos | openui.lol Passkey gate | unpinned 21 MB main index | frame-0 static captures</text>
+  <path class="deny" d="M 120 190 L 120 226 M 324 190 L 324 226" />
+</svg>
