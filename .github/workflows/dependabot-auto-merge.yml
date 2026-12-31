@@ -33,10 +33,10 @@ concurrency:
 jobs:
   enable-auto-merge:
     name: Enable Dependabot auto-merge
-    # Not a required status check on master (only Docs Build is required), so
+    # Not a required status check on main (only Docs Build is required), so
     # skip fork, non-PR, non-dependabot, or failed workflow_run completions.
     # Note: merges authenticated with secrets.GITHUB_TOKEN do not trigger
-    # on:push workflows directly; deploy.yml reconciles master via workflow_run
+    # on:push workflows directly; deploy.yml reconciles main via workflow_run
     # on this workflow's successful completion with zero PAT secret (#1301).
     if: >-
       github.event_name != 'workflow_run'

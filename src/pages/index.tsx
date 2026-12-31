@@ -8,6 +8,7 @@ import { useColorMode } from '@docusaurus/theme-common';
 import { Highlight, themes, type PrismTheme } from 'prism-react-renderer';
 import { ensurePrismLanguages } from '@site/src/lib/ensurePrismLanguages';
 import { SharedImageViewer, type ProductImage } from '../components/ImageViewer';
+import { CaliberDocsHeroMedia } from '../components/CaliberDocsHeroMedia';
 import { CHAOSENGINE_DISAMBIGUATION } from '../data/chaosengine-jsonld';
 import { getPortalFaqs } from '../data/homepage-faqs';
 import projectSignals from '../data/project-signals.json';
@@ -595,6 +596,10 @@ function HomeMain(): React.JSX.Element {
   const chaosWalkthroughLightSvg = useBaseUrl('/img/walkthroughs/chaos-first-5-min-install-light.svg');
   const shaftWalkthroughDarkSvg = useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-animated.svg');
   const shaftWalkthroughLightSvg = useBaseUrl('/img/walkthroughs/shaft-3line-to-allure-light.svg');
+  const docsHeroLightGif = useBaseUrl('/img/hero/hero-light.gif');
+  const docsHeroDarkGif = useBaseUrl('/img/hero/hero-dark.gif');
+  const docsHeroLightPoster = useBaseUrl('/img/hero/hero-light-poster.png');
+  const docsHeroDarkPoster = useBaseUrl('/img/hero/hero-dark-poster.png');
 
   const isDark = colorMode === 'dark';
   const diagrams: ProductImage[] = [
@@ -1127,6 +1132,18 @@ function HomeMain(): React.JSX.Element {
             <p className={styles.sectionLead}>
               Inspect the real ChaosEngine clean-account install walkthrough and theme-adaptive execution previews.
             </p>
+            <div style={{ maxWidth: '960px', marginInline: 'auto', marginBottom: '1.5rem' }}>
+              <CaliberDocsHeroMedia
+                lightSrc={docsHeroLightGif}
+                darkSrc={docsHeroDarkGif}
+                reducedMotionLightSrc={docsHeroLightPoster}
+                reducedMotionDarkSrc={docsHeroDarkPoster}
+                alt="Automatest Docs Portal animated workflow preview matched to Obsidian #0F172A dark canvas"
+                width={960}
+                height={540}
+                eager={false}
+              />
+            </div>
             <div className={styles.videoFrame}>
               <div className={styles.videoMetaBar}>
                 <span className={styles.metaPill}>Real Linux Account Install</span>

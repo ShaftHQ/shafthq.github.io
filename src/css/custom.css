@@ -4,6 +4,10 @@
  * work well for content-centric websites.
  */
 
+/* Explicit Caliber CSS layer order so dual-theme swaps beat caliber-base cleanly
+ * without unlayered overrides colliding with Docusaurus/Infima/utility layers. */
+@layer caliber-base, caliber-theme-swap;
+
 /* Smooth scrolling for the entire site */
 html {
   scroll-behavior: smooth;
@@ -1057,10 +1061,16 @@ html.plugin-id-shaft[data-theme='dark'] body,
 svg.svg-inline--fa { display: inline-block; height: 1em; overflow: visible; box-sizing: content-box; vertical-align: -0.125em; }
 
 /* #1379 UXM-DOC-E1: zero-CLS dual-theme diagram toggle, plus-to-cross, pen-underline, arrow-relay, closing-brackets. */
-.ce-diagram-light { display: block; max-width: 100%; height: auto; }
-.ce-diagram-dark { display: none; max-width: 100%; height: auto; }
-html[data-theme='dark'] .ce-diagram-light { display: none; }
-html[data-theme='dark'] .ce-diagram-dark { display: block; }
+@layer caliber-theme-swap {
+  .ce-diagram-light { display: block; max-width: 100%; height: auto; }
+  .ce-diagram-dark { display: none; max-width: 100%; height: auto; }
+  html[data-theme='dark'] .ce-diagram-light { display: none; }
+  html[data-theme='dark'] .ce-diagram-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .ce-diagram-light { display: none; }
+    :root:not([data-theme='light']) .ce-diagram-dark { display: block; }
+  }
+}
 
 details.ce-plus-cross > summary {
   position: relative;
@@ -1142,17 +1152,50 @@ details.ce-plus-cross[open] > summary::after {
   }
 }
 
-.caliber-lockup-frame {
-  margin: 0 0 1.25rem;
-}
-.caliber-only-dark {
-  display: none;
-}
-[data-theme='dark'] .caliber-only-light {
-  display: none;
-}
-[data-theme='dark'] .caliber-only-dark {
-  display: inline-block;
+@layer caliber-theme-swap {
+  .caliber-lockup-frame {
+    margin: 0 0 1.25rem;
+  }
+  .caliber-only-light {
+    display: inline-block;
+  }
+  .caliber-only-dark {
+    display: none;
+  }
+  .caliber-lockup-frame .caliber-only-light,
+  .cal-v21-docs-hero-frame .caliber-only-light {
+    display: block;
+  }
+  .caliber-lockup-frame .caliber-only-dark,
+  .cal-v21-docs-hero-frame .caliber-only-dark {
+    display: none;
+  }
+  [data-theme='dark'] .caliber-only-light,
+  [data-theme='dark'] .caliber-lockup-frame .caliber-only-light,
+  [data-theme='dark'] .cal-v21-docs-hero-frame .caliber-only-light {
+    display: none;
+  }
+  [data-theme='dark'] .caliber-only-dark {
+    display: inline-block;
+  }
+  [data-theme='dark'] .caliber-lockup-frame .caliber-only-dark,
+  [data-theme='dark'] .cal-v21-docs-hero-frame .caliber-only-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .caliber-only-light,
+    :root:not([data-theme='light']) .caliber-lockup-frame .caliber-only-light,
+    :root:not([data-theme='light']) .cal-v21-docs-hero-frame .caliber-only-light {
+      display: none;
+    }
+    :root:not([data-theme='light']) .caliber-only-dark {
+      display: inline-block;
+    }
+    :root:not([data-theme='light']) .caliber-lockup-frame .caliber-only-dark,
+    :root:not([data-theme='light']) .cal-v21-docs-hero-frame .caliber-only-dark {
+      display: block;
+    }
+  }
 }
 
 

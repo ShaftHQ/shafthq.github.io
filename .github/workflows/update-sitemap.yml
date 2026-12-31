@@ -3,7 +3,6 @@ name: Validate sitemap.xml
 on:
   push:
     branches:
-      - master
       - main
     paths:
       - 'docs-chaos/**'

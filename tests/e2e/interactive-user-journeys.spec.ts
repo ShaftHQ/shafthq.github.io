@@ -320,12 +320,15 @@ test('Journey 3 (#1533): Project Generator form -> real downloaded ZIP extractio
   expect(focusedOutline!.width, 'Dark Project Generator focus ring >= 2px').toBeGreaterThanOrEqual(2);
   expect(focusedOutline!.color, 'Dark Project Generator focus ring === #64748B').toBe('rgb(100, 116, 139)');
 
-  // Fill real Project Generator form: Maven + JUnit 6 + custom coordinates + API + shaft-mcp
+  // Fill real Project Generator form: Maven + JUnit 6 + Java 25 + Web + API + Mobile (Android) + shaft-mcp
   await page.getByRole('radio', {name: 'Maven'}).check();
   await page.getByRole('radio', {name: 'JUnit 6'}).check();
+  await page.getByLabel('Java Toolchain').selectOption('25');
   await groupInput.fill('org.automatest.e2e');
   await page.getByLabel('Artifact ID').fill('shaft-e2e-journey');
+  await page.getByRole('checkbox', {name: /^Web\s+Selenium/}).check();
   await page.getByRole('checkbox', {name: /^API\s+REST/}).check();
+  await page.getByRole('checkbox', {name: /^Mobile \(Android\)/}).check();
   await page.getByRole('checkbox', {name: 'SHAFT MCP'}).check();
 
   // Trigger real browser download and inspect actual ZIP bytes from disk
@@ -345,9 +348,11 @@ test('Journey 3 (#1533): Project Generator form -> real downloaded ZIP extractio
   expect(entryNames).toContain('shaft-e2e-journey/mvnw');
   expect(entryNames).toContain('shaft-e2e-journey/src/test/resources/junit-platform.properties');
   expect(entryNames.some((name) => name.startsWith('shaft-e2e-journey/src/test/java/') && name.endsWith('.java'))).toBe(true);
-  expect(entryNames.some((name) => /Api.*Test\.java$/i.test(name))).toBe(true);
+  expect(entryNames.some((name) => /Web.*Test\.java$/i.test(name)), 'ZIP must include Web test skeleton').toBe(true);
+  expect(entryNames.some((name) => /Api.*Test\.java$/i.test(name)), 'ZIP must include API test skeleton').toBe(true);
+  expect(entryNames.some((name) => /(Android|Mobile).*Test\.java$/i.test(name)), 'ZIP must include Mobile test skeleton').toBe(true);
 
-  // Sanity-check extracted pom.xml XML validity & configured coordinates/dependencies
+  // Sanity-check extracted pom.xml XML validity & configured coordinates/dependencies/Java 25
   const pomXml = await archive.file('shaft-e2e-journey/pom.xml')!.async('string');
   assertValidXml(pomXml, 'extracted shaft-e2e-journey/pom.xml');
   expect(pomXml).toContain('<groupId>org.automatest.e2e</groupId>');
@@ -356,6 +361,7 @@ test('Journey 3 (#1533): Project Generator form -> real downloaded ZIP extractio
   expect(pomXml).toContain('<artifactId>shaft-bom</artifactId>');
   expect(pomXml).toContain('<artifactId>shaft-engine</artifactId>');
   expect(pomXml).toContain('<artifactId>shaft-mcp</artifactId>');
+  expect(pomXml).toMatch(/<(?:maven\.compiler\.(?:source|target|release)|java\.version)>25<\//);
 
   // Verify JUnit autodetection properties & executable UNIX permission bit on mvnw
   const junitProps = await archive.file('shaft-e2e-journey/src/test/resources/junit-platform.properties')!.async('string');

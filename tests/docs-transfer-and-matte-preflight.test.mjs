@@ -43,19 +43,24 @@ function evalConfigWithEnv(envOverrides) {
   return JSON.parse(out.trim());
 }
 
-test('P6 / #1539 workflows accept both master and main with zero hardcoded master cutover blockers', () => {
+test('P6 / #1539 / #1551 workflows target main only with default_sha and zero hardcoded master triggers', () => {
   const deploy = read('.github/workflows/deploy.yml');
-  assert.match(deploy, /push:\r?\n\s+branches:\r?\n\s+- master\r?\n\s+- main/);
-  assert.match(deploy, /head_branch == 'master'/);
+  assert.match(deploy, /push:\r?\n\s+branches:\r?\n\s+- main\r?\n/);
+  assert.doesNotMatch(deploy, /branches:\r?\n\s+- master\b/);
+  assert.doesNotMatch(deploy, /head_branch == 'master'/);
   assert.match(deploy, /head_branch == 'main'/);
+  assert.doesNotMatch(deploy, /\bmaster_sha\b/);
+  assert.match(deploy, /\bdefault_sha\b/);
   assert.match(deploy, /ref:\s*\$\{\{\s*github\.event_name == 'workflow_run' && github\.event\.workflow_run\.head_branch \|\| github\.sha\s*\}\}/);
   assert.doesNotMatch(deploy, /github\.event_name == 'workflow_run' && 'master'/);
 
   const sitemap = read('.github/workflows/update-sitemap.yml');
-  assert.match(sitemap, /push:\r?\n\s+branches:\r?\n\s+- master\r?\n\s+- main/);
+  assert.match(sitemap, /push:\r?\n\s+branches:\r?\n\s+- main\r?\n/);
+  assert.doesNotMatch(sitemap, /branches:\r?\n\s+- master\b/);
 
   const dependabotAutoMerge = read('.github/workflows/dependabot-auto-merge.yml');
   assert.doesNotMatch(dependabotAutoMerge, /--base\s+master\b/);
+  assert.doesNotMatch(dependabotAutoMerge, /\bmaster\b/);
   assert.match(dependabotAutoMerge, /DEFAULT_BRANCH:\s*\$\{\{\s*github\.event\.repository\.default_branch\s*\}\}/);
   assert.match(dependabotAutoMerge, /--base\s+"\$default_branch"/);
 
@@ -72,9 +77,9 @@ test('docusaurus.config.js sets AutomatestHQ/docs and resolves editUrl safely pr
   });
   assert.equal(preTransfer.organizationName, 'AutomatestHQ');
   assert.equal(preTransfer.projectName, 'docs');
-  assert.equal(preTransfer.blog, 'https://github.com/ShaftHQ/shafthq.github.io/blob/master');
-  assert.equal(preTransfer.chaos, 'https://github.com/ShaftHQ/shafthq.github.io/blob/master');
-  assert.equal(preTransfer.shaft, 'https://github.com/ShaftHQ/shafthq.github.io/blob/master');
+  assert.equal(preTransfer.blog, 'https://github.com/ShaftHQ/shafthq.github.io/blob/main');
+  assert.equal(preTransfer.chaos, 'https://github.com/ShaftHQ/shafthq.github.io/blob/main');
+  assert.equal(preTransfer.shaft, 'https://github.com/ShaftHQ/shafthq.github.io/blob/main');
 
   const postTransfer = evalConfigWithEnv({
     GITHUB_REPOSITORY: 'AutomatestHQ/docs',
@@ -89,7 +94,7 @@ test('docusaurus.config.js sets AutomatestHQ/docs and resolves editUrl safely pr
     GITHUB_BASE_REF: 'master',
     GITHUB_REF_NAME: '1556/merge',
   });
-  assert.equal(prPreTransfer.blog, 'https://github.com/ShaftHQ/shafthq.github.io/blob/master');
+  assert.equal(prPreTransfer.blog, 'https://github.com/ShaftHQ/shafthq.github.io/blob/main');
 
   const prPostTransfer = evalConfigWithEnv({
     GITHUB_REPOSITORY: 'AutomatestHQ/docs',
@@ -135,4 +140,9 @@ test('CaliberDocsHeroMedia and docs kit CSS provide #0F172A Obsidian docs-matte 
   assert.match(comp, /prefers-reduced-motion:\s*reduce/);
   assert.match(comp, /width=\{width\}/);
   assert.match(comp, /height=\{height\}/);
+
+  const customCss = read('src/css/custom.css');
+  assert.match(customCss, /@layer\s+caliber-base,\s*caliber-theme-swap;/);
+  assert.match(customCss, /@layer\s+caliber-theme-swap\s*\{[\s\S]*\.caliber-only-dark/);
+  assert.match(customCss, /\.cal-v21-docs-hero-frame\s+\.caliber-only-dark[\s\S]*display:\s*block;/);
 });

@@ -168,5 +168,6 @@ module.exports = {
     'agents/self-improving-agent-trajectories-and-evals',
     'agents/mechanical-done-gate-and-test-integrity',
     'agents/disney-12-motion-principles-and-ui-physics',
+    'agents/open-ui-interaction-contracts-and-anchor-oracles',
   ],
 };
