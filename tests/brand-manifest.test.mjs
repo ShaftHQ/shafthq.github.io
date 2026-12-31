@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {
+  CALIBER_BANNED_HEX_LIST,
   CALIBER_RETIRED_RE,
   decodeCssEscapes,
   extractFontFaceBlocks,
@@ -174,6 +175,9 @@ test('verifyBrandManifest rejects full-bleed #00335C slabs and malformed XML in 
 });
 
 function copyFixture(tmp) {
+  fs.copyFileSync(path.join(REPO_ROOT, 'brand-palette.json'), path.join(tmp, 'brand-palette.json'));
+  fs.mkdirSync(path.join(tmp, 'static'), { recursive: true });
+  fs.copyFileSync(path.join(REPO_ROOT, 'static', 'brand-palette.json'), path.join(tmp, 'static', 'brand-palette.json'));
   fs.cpSync(path.join(REPO_ROOT, 'static', 'fonts', 'caliber-duo'), path.join(tmp, 'static', 'fonts', 'caliber-duo'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'brand'), path.join(tmp, 'static', 'img', 'brand'), { recursive: true });
   fs.cpSync(path.join(REPO_ROOT, 'static', 'img', 'mcp-clients'), path.join(tmp, 'static', 'img', 'mcp-clients'), { recursive: true });
@@ -906,6 +910,47 @@ test('verifyBrandManifest enforces #1474 items 1, 3, 4, 5, 6, and CSS mono spoof
       res.errors.some((e) => e.includes('regression.svg') && e.includes('#E11D48')),
       res.errors.join('\n'),
     );
+  });
+
+  // Item 8: brand-palette.json & static/brand-palette.json 33-hex parity + rgb() banned check (#1534)
+  assert.equal(CALIBER_BANNED_HEX_LIST.length, 33);
+  assert.ok(CALIBER_BANNED_HEX_LIST.includes('#E11D48'));
+  withFixture((tmp) => {
+    const palettePath = path.join(tmp, 'brand-palette.json');
+    const palette = JSON.parse(fs.readFileSync(palettePath, 'utf8'));
+    palette.bannedHexBlocklist = palette.bannedHexBlocklist.filter((h) => h !== '#E11D48');
+    palette.tokens.cyberGarnet = '#E11D48';
+    fs.writeFileSync(palettePath, JSON.stringify(palette, null, 2), 'utf8');
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('missing Caliber v2.1 hex(es): #E11D48')), res.errors.join('\n'));
+    assert.ok(res.errors.some((e) => e.includes('tokens/brands contain banned Caliber v2.1 hex(es): #E11D48')), res.errors.join('\n'));
+  });
+  withFixture((tmp) => {
+    const staticPalettePath = path.join(tmp, 'static', 'brand-palette.json');
+    fs.rmSync(staticPalettePath);
+    const missingRes = verifyBrandManifest(tmp);
+    assert.equal(missingRes.ok, false);
+    assert.ok(missingRes.errors.some((e) => e.includes('Missing or unresolvable static/brand-palette.json')), missingRes.errors.join('\n'));
+
+    fs.symlinkSync(path.join(tmp, 'static', 'missing.json'), staticPalettePath);
+    const brokenRes = verifyBrandManifest(tmp);
+    assert.equal(brokenRes.ok, false);
+    assert.ok(brokenRes.errors.some((e) => e.includes('Broken symlink static/brand-palette.json')), brokenRes.errors.join('\n'));
+
+    fs.rmSync(staticPalettePath);
+    fs.mkdirSync(staticPalettePath);
+    const dirRes = verifyBrandManifest(tmp);
+    assert.equal(dirRes.ok, false);
+    assert.ok(dirRes.errors.some((e) => e.includes('Expected regular file: static/brand-palette.json')), dirRes.errors.join('\n'));
+  });
+  withFixture((tmp) => {
+    const cssDir = path.join(tmp, 'src', 'css');
+    fs.mkdirSync(cssDir, { recursive: true });
+    fs.writeFileSync(path.join(cssDir, 'rgb-ban.css'), '.bad { color: rgb(225, 29, 72); }\n', 'utf8');
+    const res = verifyBrandManifest(tmp);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('src/css/rgb-ban.css') && e.includes('rgb(225, 29, 72)')), res.errors.join('\n'));
   });
 
   // Item 6: unreadable subdirectory error path in scanFontDir()

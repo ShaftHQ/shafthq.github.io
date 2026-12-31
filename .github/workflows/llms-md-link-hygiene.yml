@@ -30,6 +30,9 @@ jobs:
       - name: Generate llms.txt and /md/* mirrors
         run: node scripts/build-dual-llms-txt.mjs
 
+      - name: Verify offline llms.txt and /md/* mirror integrity
+        run: python3 scripts/check_llms_md_links.py --static static --offline
+
       - name: Probe live endpoints over HTTP/1.1
         id: probe
         continue-on-error: true

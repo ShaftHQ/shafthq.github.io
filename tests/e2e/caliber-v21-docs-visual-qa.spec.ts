@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 // @ts-check
+import fs from 'node:fs';
+import path from 'node:path';
 import {test, expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 test('CAL-UX-DOC-E1: Caliber v2.1 guide renders zero-CLS Chaos VR lockups, dark mode, WCAG AA, and 320px/375px zero overflow', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
@@ -464,4 +467,417 @@ test('CAL-ASYNC-DOC-E1 (#1540): 4-Phase Refresh Demo deduplicates rapid triple-c
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
+});
+
+// #1534: Full Caliber v2.1 WCAG 2.2 SC 1.4.11 contrast, reduced-motion 0ms,
+// 33-hex blocklist (including #E11D48), font metric contract (size-adjust: 110.5%),
+// and 0 axe-core violations across Desktop (1440x900) and Mobile (390x844) in Light & Dark modes.
+const CALIBER_V21_GATE_ROUTES = ['/', '/shaft/', '/chaos/', '/chaos/vr/'];
+const CALIBER_V21_VIEWPORTS = [
+  {name: 'desktop', width: 1440, height: 900},
+  {name: 'mobile', width: 390, height: 844},
+];
+
+test.describe('CAL-V21-GATE (#1534): SC 1.4.11 >=3:1 borders/focus, >=4.5:1 text, 0ms reduced-motion, 33-hex scan, and 0 axe violations', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    for (const viewport of CALIBER_V21_VIEWPORTS) {
+      test(`${theme} ${viewport.name} (${viewport.width}x${viewport.height}) across /, /shaft/, /chaos/, /chaos/vr/`, async ({page}) => {
+        test.setTimeout(90_000);
+        const palette = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'brand-palette.json'), 'utf8'));
+        const bannedHexes: string[] = palette.bannedHexBlocklist;
+        expect(bannedHexes.length, 'brand-palette.json must list all 33 banned Caliber v2.1 hexes').toBe(33);
+        expect(bannedHexes, '33-hex blocklist must include #E11D48').toContain('#E11D48');
+        const bannedPatternSource = `#(?:${bannedHexes.map((h) => h.slice(1)).join('|')})(?:[0-9a-f]{2})?(?![0-9a-f])`;
+        const bannedRgbPatternSource = `rgba?\\(\\s*(?:${bannedHexes
+          .map((h) => {
+            const r = parseInt(h.slice(1, 3), 16);
+            const g = parseInt(h.slice(3, 5), 16);
+            const b = parseInt(h.slice(5, 7), 16);
+            return `${r}(?:\\s*,\\s*|\\s+)${g}(?:\\s*,\\s*|\\s+)${b}`;
+          })
+          .join('|')})(?=\\s*[,/)])`;
+
+        const expectedFocusRgb = theme === 'dark' ? 'rgb(100, 116, 139)' : 'rgb(82, 99, 120)';
+        const expectedFocusHex = theme === 'dark' ? '#64748B' : '#526378';
+        const canvasRgb = theme === 'dark' ? {r: 15, g: 23, b: 42} : {r: 255, g: 255, b: 255};
+        const pageErrors: string[] = [];
+        page.on('pageerror', (err) => pageErrors.push(err.message));
+
+        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+        await page.setViewportSize({width: viewport.width, height: viewport.height});
+
+        for (const route of CALIBER_V21_GATE_ROUTES) {
+          const resp = await page.goto(`${route}?docusaurus-theme=${theme}`, {waitUntil: 'networkidle'});
+          expect(resp?.status(), `${route} HTTP 200`).toBe(200);
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+          await page.evaluate(() => document.fonts.ready);
+
+          // 1. Verify 33-hex & rgb()/rgba() blocklist has 0 occurrences across stylesheets, [style], SVGs, and computed styles
+          const hexViolations = await page.evaluate(
+            ({patternSrc, rgbPatternSrc}) => {
+              const hexRe = new RegExp(patternSrc, 'gi');
+              const rgbRe = new RegExp(rgbPatternSrc, 'gi');
+              const hits: string[] = [];
+              const scan = (text: string, prefix: string) => {
+                for (const m of text.match(hexRe) || []) hits.push(`${prefix}:${m.toUpperCase()}`);
+                for (const m of text.match(rgbRe) || []) hits.push(`${prefix}-rgb:${m})`);
+              };
+              for (const sheet of [...document.styleSheets]) {
+                let rules: CSSRuleList | null = null;
+                try {
+                  rules = sheet.cssRules;
+                } catch {
+                  continue;
+                }
+                if (!rules) continue;
+                for (const rule of [...rules]) {
+                  scan(rule.cssText, 'css');
+                }
+              }
+              for (const el of document.querySelectorAll('[style]')) {
+                scan(el.getAttribute('style') || '', 'inline-style');
+              }
+              for (const svg of document.querySelectorAll('svg')) {
+                scan(svg.outerHTML, 'svg');
+              }
+              const computedProps = [
+                'color',
+                'backgroundColor',
+                'borderTopColor',
+                'borderRightColor',
+                'borderBottomColor',
+                'borderLeftColor',
+                'outlineColor',
+                'fill',
+                'stroke',
+              ] as const;
+              for (const el of document.querySelectorAll('a, button, input, select, main h1, main h2, main p, article, .navbar, svg *')) {
+                const cs = getComputedStyle(el);
+                for (const prop of computedProps) {
+                  const val = cs[prop];
+                  if (val && rgbRe.test(val)) {
+                    rgbRe.lastIndex = 0;
+                    hits.push(`computed-${prop}:${val}`);
+                  }
+                }
+              }
+              return [...new Set(hits)];
+            },
+            {patternSrc: bannedPatternSource, rgbPatternSrc: bannedRgbPatternSource},
+          );
+          expect(hexViolations, `${route} (${theme} ${viewport.name}) banned 33-hex/rgb leaks`).toEqual([]);
+
+          // 2. Verify Caliber Duo fallback font metric contract (size-adjust: 110.5%) & Caliber v2.1 focus/border tokens
+          const tokenCheck = await page.evaluate(() => {
+            const rootStyle = getComputedStyle(document.documentElement);
+            let hasSizeAdjust = false;
+            for (const sheet of [...document.styleSheets]) {
+              let rules: CSSRuleList | null = null;
+              try {
+                rules = sheet.cssRules;
+              } catch {
+                continue;
+              }
+              if (!rules) continue;
+              for (const rule of [...rules]) {
+                if (
+                  rule.type === CSSRule.FONT_FACE_RULE &&
+                  /Caliber Text Fallback/i.test(rule.cssText) &&
+                  /size-adjust\s*:\s*110\.5%/i.test(rule.cssText)
+                ) {
+                  hasSizeAdjust = true;
+                }
+              }
+            }
+            return {
+              hasSizeAdjust,
+              calBorder: rootStyle.getPropertyValue('--cal-v21-border').trim().toUpperCase(),
+              calFocus: rootStyle.getPropertyValue('--cal-v21-focus').trim().toUpperCase(),
+            };
+          });
+          expect(tokenCheck.hasSizeAdjust, `${route} must declare Caliber Text Fallback size-adjust: 110.5%`).toBe(true);
+          expect(tokenCheck.calBorder, `${route} (${theme}) --cal-v21-border`).toBe(expectedFocusHex);
+          expect(tokenCheck.calFocus, `${route} (${theme}) --cal-v21-focus`).toBe(expectedFocusHex);
+
+          // 3. Keyboard Tab focus-visible SC 1.4.11 contrast >= 3.0:1 (#64748B dark / #526378 light)
+          // Audit BOTH a visible navbar control AND a visible <main> interactive control.
+          const inspectActiveFocus = async () =>
+            page.evaluate((baseCanvas) => {
+              const parseRgba = (raw: string) => {
+                const m = raw.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+                if (!m) return null;
+                return {r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1};
+              };
+              const composite = (fg: {r: number; g: number; b: number; a: number}, bg: {r: number; g: number; b: number}) => ({
+                r: fg.r * fg.a + bg.r * (1 - fg.a),
+                g: fg.g * fg.a + bg.g * (1 - fg.a),
+                b: fg.b * fg.a + bg.b * (1 - fg.a),
+              });
+              const relLum = (c: {r: number; g: number; b: number}) => {
+                const ch = (v: number) => {
+                  const s = v / 255;
+                  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+                };
+                return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+              };
+              const contrast = (a: {r: number; g: number; b: number}, b: {r: number; g: number; b: number}) => {
+                const la = relLum(a);
+                const lb = relLum(b);
+                return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+              };
+              const resolveBg = (el: Element | null) => {
+                const stack: Array<{r: number; g: number; b: number; a: number}> = [];
+                let cur: Element | null = el;
+                while (cur) {
+                  const bg = parseRgba(getComputedStyle(cur).backgroundColor);
+                  if (bg && bg.a > 0) {
+                    stack.push(bg);
+                    if (bg.a >= 0.99) break;
+                  }
+                  cur = cur.parentElement;
+                }
+                let acc = {...baseCanvas};
+                for (let i = stack.length - 1; i >= 0; i -= 1) {
+                  acc = composite(stack[i], acc);
+                }
+                return acc;
+              };
+              const el = document.activeElement;
+              if (!el || el === document.body) return null;
+              if (el.getAttribute('href')?.includes('skipToContent')) return null;
+              const rect = el.getBoundingClientRect();
+              if (rect.width === 0 || rect.height === 0) return null;
+              const cs = getComputedStyle(el);
+              if (cs.visibility === 'hidden' || cs.display === 'none') return null;
+              const ring = parseRgba(cs.outlineColor);
+              if (!ring || ring.a === 0) return null;
+              const bg = resolveBg(el.parentElement);
+              const compositedRing = ring.a < 1 ? composite(ring, bg) : ring;
+              return {
+                tag: el.tagName,
+                inMain: Boolean(el.closest('main')),
+                outlineColor: cs.outlineColor,
+                outlineWidth: parseFloat(cs.outlineWidth) || 0,
+                outlineStyle: cs.outlineStyle,
+                ratio: contrast(compositedRing, bg),
+              };
+            }, canvasRgb);
+
+          let navFocusResult: Awaited<ReturnType<typeof inspectActiveFocus>> = null;
+          for (let step = 0; step < 10; step += 1) {
+            await page.keyboard.press('Tab');
+            const candidate = await inspectActiveFocus();
+            if (candidate && !candidate.inMain) {
+              navFocusResult = candidate;
+              break;
+            }
+          }
+          expect(navFocusResult, `${route} (${theme} ${viewport.name}) must expose visible navbar focus ring`).not.toBeNull();
+          expect(navFocusResult!.outlineStyle).toBe('solid');
+          expect(navFocusResult!.outlineWidth).toBeGreaterThanOrEqual(2);
+          expect(navFocusResult!.outlineColor, `${route} (${theme}) navbar focus ring color`).toBe(expectedFocusRgb);
+          expect(
+            navFocusResult!.ratio,
+            `${route} (${theme} ${viewport.name}) navbar focus ring contrast ${navFocusResult!.ratio.toFixed(2)}:1 < 3.0:1`,
+          ).toBeGreaterThanOrEqual(3.0);
+
+          // Also keyboard-focus a real visible interactive control inside <main>
+          const mainInteractive = page.locator('main a[href]:visible, main button:visible').first();
+          await expect(mainInteractive).toBeVisible();
+          await mainInteractive.focus();
+          await page.keyboard.press('Tab');
+          let mainFocusResult = await inspectActiveFocus();
+          if (!mainFocusResult || !mainFocusResult.inMain) {
+            await mainInteractive.focus();
+            await page.keyboard.press('Shift+Tab');
+            await page.keyboard.press('Tab');
+            mainFocusResult = await inspectActiveFocus();
+          }
+          expect(mainFocusResult, `${route} (${theme} ${viewport.name}) must expose visible <main> focus ring`).not.toBeNull();
+          expect(mainFocusResult!.inMain, `${route} (${theme} ${viewport.name}) focused element must be inside <main>`).toBe(true);
+          expect(mainFocusResult!.outlineStyle).toBe('solid');
+          expect(mainFocusResult!.outlineWidth).toBeGreaterThanOrEqual(2);
+          expect(mainFocusResult!.outlineColor, `${route} (${theme}) <main> focus ring color`).toBe(expectedFocusRgb);
+          expect(
+            mainFocusResult!.ratio,
+            `${route} (${theme} ${viewport.name}) <main> focus ring contrast ${mainFocusResult!.ratio.toFixed(2)}:1 < 3.0:1`,
+          ).toBeGreaterThanOrEqual(3.0);
+
+          // 4. Computed text contrast (>= 4.5:1 normal text, >= 3.0:1 large text) AND SC 1.4.11 border contrast (>= 3.0:1)
+          const contrastReport = await page.evaluate((baseCanvas) => {
+            const parseRgba = (raw: string) => {
+              const m = raw.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+              if (!m) return null;
+              return {r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1};
+            };
+            const composite = (fg: {r: number; g: number; b: number; a: number}, bg: {r: number; g: number; b: number}) => ({
+              r: fg.r * fg.a + bg.r * (1 - fg.a),
+              g: fg.g * fg.a + bg.g * (1 - fg.a),
+              b: fg.b * fg.a + bg.b * (1 - fg.a),
+            });
+            const relLum = (c: {r: number; g: number; b: number}) => {
+              const ch = (v: number) => {
+                const s = v / 255;
+                return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              };
+              return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+            };
+            const contrast = (a: {r: number; g: number; b: number}, b: {r: number; g: number; b: number}) => {
+              const la = relLum(a);
+              const lb = relLum(b);
+              return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+            };
+            const resolveBg = (el: Element | null) => {
+              const stack: Array<{r: number; g: number; b: number; a: number}> = [];
+              let cur: Element | null = el;
+              while (cur) {
+                const bg = parseRgba(getComputedStyle(cur).backgroundColor);
+                if (bg && bg.a > 0) {
+                  stack.push(bg);
+                  if (bg.a >= 0.99) break;
+                }
+                cur = cur.parentElement;
+              }
+              let acc = {...baseCanvas};
+              for (let i = stack.length - 1; i >= 0; i -= 1) {
+                acc = composite(stack[i], acc);
+              }
+              return acc;
+            };
+
+            const textIssues: string[] = [];
+            const borderIssues: string[] = [];
+            let borderedControlsChecked = 0;
+
+            const textNodes = [
+              ...document.querySelectorAll('main h1, main h2, main p, article h1, article p, .navbar__link, .theme-last-updated'),
+            ];
+            for (const el of textNodes) {
+              const rect = el.getBoundingClientRect();
+              const cs = getComputedStyle(el);
+              if (rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) {
+                continue;
+              }
+              if (!(el.textContent || '').trim()) continue;
+              const fgRaw = parseRgba(cs.color);
+              if (!fgRaw) continue;
+              const bg = resolveBg(el);
+              const fg = fgRaw.a < 1 ? composite(fgRaw, bg) : fgRaw;
+              const fontSize = parseFloat(cs.fontSize);
+              const fontWeight = parseFloat(cs.fontWeight);
+              const isLarge = fontSize >= 24 || (fontWeight >= 700 && fontSize >= 18.66);
+              const minReq = isLarge ? 3.0 : 4.5;
+              const ratio = contrast(fg, bg);
+              if (ratio < minReq) {
+                textIssues.push(
+                  `text ${el.tagName.toLowerCase()} "${(el.textContent || '').trim().slice(0, 32)}": ${ratio.toFixed(2)}:1 < ${minReq}:1`,
+                );
+              }
+            }
+
+            const borderControls = [
+              ...document.querySelectorAll(
+                '.navbar__search-input, .doc-card, .cal-v21-kit, [class*="quickBtn"], [class*="secondaryCta"], [class*="productCard"]',
+              ),
+            ];
+            for (const el of borderControls) {
+              const rect = el.getBoundingClientRect();
+              const cs = getComputedStyle(el);
+              if (rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) {
+                continue;
+              }
+              const bw = parseFloat(cs.borderTopWidth) || 0;
+              if (bw < 1 || cs.borderTopStyle === 'none') continue;
+              const bcRaw = parseRgba(cs.borderTopColor);
+              if (!bcRaw || bcRaw.a === 0) continue;
+              const adjBg = resolveBg(el.parentElement);
+              const compositedBorder = bcRaw.a < 1 ? composite(bcRaw, adjBg) : bcRaw;
+              const ratio = contrast(compositedBorder, adjBg);
+              borderedControlsChecked += 1;
+              if (ratio < 3.0) {
+                borderIssues.push(
+                  `border ${el.tagName.toLowerCase()}.${String(el.className || '').slice(0, 28)} ${cs.borderTopColor}: ${ratio.toFixed(2)}:1 < 3.0:1`,
+                );
+              }
+            }
+            return {textIssues, borderIssues, borderedControlsChecked};
+          }, canvasRgb);
+          expect(contrastReport.textIssues, `${route} (${theme} ${viewport.name}) text contrast failures`).toEqual([]);
+          expect(
+            contrastReport.borderedControlsChecked,
+            `${route} (${theme} ${viewport.name}) must audit >= 1 visible bordered UI control`,
+          ).toBeGreaterThanOrEqual(1);
+          expect(contrastReport.borderIssues, `${route} (${theme} ${viewport.name}) SC 1.4.11 border contrast failures`).toEqual([]);
+
+          // 5. prefers-reduced-motion: reduce collapses CSS transition/animation durations to 0ms on interactive components & pseudo-elements
+          const motionFailures = await page.evaluate(() => {
+            const parseMaxMs = (raw: string) =>
+              Math.max(
+                ...raw
+                  .split(',')
+                  .map((tok) => {
+                    const t = tok.trim();
+                    if (!t) return 0;
+                    if (t.endsWith('ms')) return parseFloat(t) || 0;
+                    if (t.endsWith('s')) return (parseFloat(t) || 0) * 1000;
+                    return parseFloat(t) || 0;
+                  }),
+              );
+            const offenders: string[] = [];
+            const selector =
+              'a, button, input, select, textarea, summary, [role="button"], [role="tab"], [data-caliber-kit], .cal-v21-confirm-pulse, .cal-v21-icon-swap, .cal-v21-reveal, .cal-v21-scrim, .doc-card';
+            for (const el of document.querySelectorAll(selector)) {
+              const rect = el.getBoundingClientRect();
+              const cs = getComputedStyle(el);
+              if (rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden') continue;
+              const tMs = parseMaxMs(cs.transitionDuration);
+              const aMs = parseMaxMs(cs.animationDuration);
+              if (tMs > 0 || aMs > 0) {
+                offenders.push(`${el.tagName.toLowerCase()}.${String(el.className || '').slice(0, 30)} t=${tMs}ms a=${aMs}ms`);
+              }
+              for (const pseudo of ['::before', '::after'] as const) {
+                const pcs = getComputedStyle(el, pseudo);
+                if (pcs.content === 'none' || pcs.content === '') continue;
+                const ptMs = parseMaxMs(pcs.transitionDuration);
+                const paMs = parseMaxMs(pcs.animationDuration);
+                if (ptMs > 0 || paMs > 0) {
+                  offenders.push(`${el.tagName.toLowerCase()}${pseudo} t=${ptMs}ms a=${paMs}ms`);
+                }
+              }
+            }
+            return offenders.slice(0, 10);
+          });
+          expect(motionFailures, `${route} (${theme} ${viewport.name}) interactive controls/pseudos must collapse to 0ms under reduced-motion`).toEqual([]);
+
+          // 6. On Mobile viewport, verify mobile drawer close button respects 48px touch/close target
+          if (viewport.width <= 996 && route === '/') {
+            const navToggle = page.locator('.navbar__toggle');
+            await expect(navToggle).toBeVisible();
+            await navToggle.click();
+            const closeBtn = page.locator('.navbar-sidebar__close');
+            await expect(closeBtn).toBeVisible();
+            const closeBox = await closeBtn.boundingBox();
+            expect(closeBox).not.toBeNull();
+            expect(closeBox!.width, 'Mobile drawer close button width >= 48px').toBeGreaterThanOrEqual(48);
+            expect(closeBox!.height, 'Mobile drawer close button height >= 48px').toBeGreaterThanOrEqual(48);
+            await closeBtn.click();
+          }
+
+          // 7. Zero horizontal overflow & 0 axe-core WCAG 2.2 AA violations
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, `${route} (${theme} ${viewport.name}) horizontal overflow`).toBeLessThanOrEqual(1);
+
+          const {violations} = await new AxeBuilder({page})
+            .withTags(WCAG_TAGS)
+            .exclude('.docusaurus-mermaid-container')
+            .analyze();
+          expect(violations, `${route} (${theme} ${viewport.name}) axe violations:\n${JSON.stringify(violations, null, 2)}`).toEqual([]);
+        }
+
+        expect(pageErrors, `${theme} ${viewport.name} page errors`).toEqual([]);
+      });
+    }
+  }
 });

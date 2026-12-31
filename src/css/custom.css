@@ -100,6 +100,9 @@ body {
 /* For readability concerns, you should choose a lighter palette in dark mode. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    --ifm-background-color: #0f172a;
+    --ifm-background-surface-color: #162033;
+    --ifm-navbar-background-color: #162033;
     --ifm-color-primary: #ffffff;
     --ifm-color-primary-dark: #cbd5e1;
     --ifm-color-primary-darker: #cbd5e1;
@@ -119,6 +122,9 @@ body {
 :root[data-theme='dark'],
 body[data-theme='dark'],
 body.dark {
+  --ifm-background-color: #0f172a;
+  --ifm-background-surface-color: #162033;
+  --ifm-navbar-background-color: #162033;
   --ifm-color-primary: #ffffff;
   --ifm-color-primary-dark: #cbd5e1;
   --ifm-color-primary-darker: #cbd5e1;
@@ -179,12 +185,12 @@ body.dark {
 }
 
 .table-scroll:focus-visible {
-  outline: 2px solid var(--ifm-color-primary-darkest);
+  outline: 2px solid var(--cal-v21-focus, #526378);
   outline-offset: 2px;
 }
 
 [data-theme='dark'] .table-scroll:focus-visible {
-  outline-color: var(--ifm-color-primary);
+  outline-color: var(--cal-v21-focus, #64748b);
 }
 
 .table-scroll > table {
@@ -281,7 +287,7 @@ body.dark {
   flex-direction: column;
   gap: 0.65rem;
   padding: 1.25rem;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--cal-v21-border, #526378);
   border-radius: 16px;
   background: var(--ifm-background-surface-color);
   color: var(--ifm-font-color-base);
@@ -556,11 +562,7 @@ input[aria-label='Search']::placeholder {
 }
 
 [data-caliber-kit='CaliberSearchCommandBar'] [class*='dropdownMenu'] {
-  border: 1px solid #526378;
-}
-
-[data-theme='dark'] [data-caliber-kit='CaliberSearchCommandBar'] [class*='dropdownMenu'] {
-  border: 1px solid #64748b;
+  border: 1px solid var(--cal-v21-border, #526378);
 }
 
 [data-caliber-kit='CaliberSearchCommandBar'] [class*='suggestion'][class*='cursor'],
@@ -573,7 +575,7 @@ input[aria-label='Search']::placeholder {
    removed Algolia rules so the intended focus outline actually applies
    to the element the local search plugin renders. */
 input[aria-label='Search']:focus-visible {
-  outline: 2px solid var(--ifm-color-primary) !important;
+  outline: 2px solid var(--cal-v21-focus, #526378) !important;
   outline-offset: 1px;
 }
 
@@ -619,18 +621,41 @@ input[aria-label='Search']:focus-visible {
 }
 
 .docusaurus-mermaid-container a:focus-visible {
-  outline: 2px solid var(--site-color-primary);
+  outline: 2px solid var(--cal-v21-focus, #526378);
   outline-offset: 2px;
 }
 
 
 /* ----- Docs UX polish: navigation, focus, targets, large screens ----- */
 
-/* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.13). :where() keeps
-   specificity at zero so component-specific focus styles still win. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--ifm-color-primary);
+/* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.13 / SC 1.4.11).
+   Caliber v2.1 focus ring: #526378 light (6.14:1) / #64748B dark (3.75:1 on #0F172A,
+   3.39:1 on #162033). :where() keeps specificity at zero so component rules still win. */
+:where(a, button, input, select, textarea, summary, pre, [tabindex]):focus-visible {
+  outline: 3px solid #526378;
   outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :where(a, button, input, select, textarea, summary, pre, [tabindex]):focus-visible {
+    outline-color: #64748b;
+  }
+}
+
+[data-theme='dark'] :where(a, button, input, select, textarea, summary, pre, [tabindex]):focus-visible {
+  outline-color: #64748b;
+}
+
+/* Caliber v2.1 48px touch/close targets for theme toggle, drawer close, and search input. */
+[class*='colorModeToggle'] > button,
+.navbar-sidebar__close {
+  min-width: 3rem;
+  min-height: 3rem;
+}
+
+.navbar__search-input {
+  min-height: 3rem;
+  border: 1px solid var(--cal-v21-border, #526378);
 }
 
 /* Links inside running prose must not rely on color alone (WCAG 1.4.1). In the
@@ -739,7 +764,6 @@ input[aria-label='Search']:focus-visible {
   .menu__caret,
   .navbar__toggle,
   .navbar-sidebar__back,
-  .navbar-sidebar__close,
   .table-of-contents__link,
   .breadcrumbs__link {
     min-height: 2.75rem;
@@ -758,16 +782,23 @@ input[aria-label='Search']:focus-visible {
     min-width: 2.75rem;
   }
 
-  .navbar__toggle,
-  .navbar-sidebar__close {
+  .navbar__toggle {
     display: inline-flex;
     min-width: 2.75rem;
     align-items: center;
     justify-content: center;
   }
 
+  .navbar-sidebar__close {
+    display: inline-flex;
+    min-width: 3rem;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+  }
+
   .navbar__search-input {
-    height: 2.75rem;
+    height: 3rem;
   }
 
   .navbar__brand,
@@ -829,16 +860,76 @@ input[aria-label='Search']:focus-visible {
   }
 }
 
-/* #1128: reduced motion turns off every transition and animation site-wide.
-   0.01ms, not 0s: Docusaurus collapsibles (<details>, sidebar categories) finish
-   closing on transitionend, which a zero duration never fires (#1130 review). */
+/* #1128 / #1534: reduced motion collapses interactive components to strict 0ms
+   while preserving 0.01ms on Docusaurus collapsible containers (<details>,
+   .menu__list) so transitionend still fires (#1130 review). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    pre,
+    [tabindex],
+    [role='button'],
+    [role='tab'],
+    [data-caliber-kit],
+    .cal-v21-confirm-pulse,
+    .cal-v21-icon-swap,
+    .cal-v21-reveal,
+    .cal-v21-scrim,
+    .doc-card
+  ),
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    pre,
+    [tabindex],
+    [role='button'],
+    [role='tab'],
+    [data-caliber-kit],
+    .cal-v21-confirm-pulse,
+    .cal-v21-icon-swap,
+    .cal-v21-reveal,
+    .cal-v21-scrim,
+    .doc-card
+  )::before,
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    pre,
+    [tabindex],
+    [role='button'],
+    [role='tab'],
+    [data-caliber-kit],
+    .cal-v21-confirm-pulse,
+    .cal-v21-icon-swap,
+    .cal-v21-reveal,
+    .cal-v21-scrim,
+    .doc-card
+  )::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
@@ -1042,7 +1133,7 @@ details.ce-plus-cross[open] > summary::after {
   border-inline-end-color: var(--ifm-color-primary);
 }
 .ce-brackets:focus-visible {
-  outline: 3px solid var(--ifm-color-primary);
+  outline: 3px solid var(--cal-v21-focus, #526378);
   outline-offset: 2px;
 }
 @media (forced-colors: active) {

@@ -346,3 +346,162 @@ test('secondary CTA borders clear WCAG 1.4.11 non-text contrast', async ({page})
     ).toBeGreaterThanOrEqual(3);
   }
 });
+
+// #1534: Desktop (1440x900) and Mobile (390x844) Light/Dark composited text & SC 1.4.11
+// focus-ring contrast across /, /shaft/, /chaos/, and /chaos/vr/.
+const CALIBER_ROUTES = [
+  {route: '/', heading: '[data-testid="landing-main"] h1', body: 'article[data-product="chaos"] p'},
+  {route: '/shaft/', heading: 'article h1', body: 'article p'},
+  {route: '/chaos/', heading: 'article h1', body: 'article p'},
+  {route: '/chaos/vr/', heading: 'article h1', body: 'article p'},
+];
+
+const MATRIX_VIEWPORTS = [
+  {name: 'desktop', width: 1440, height: 900},
+  {name: 'mobile', width: 390, height: 844},
+];
+
+async function sampleBackgroundAt(page, point) {
+  const screenshot = (await page.screenshot({animations: 'disabled', scale: 'css'})).toString('base64');
+  return page.evaluate(
+    async ({screenshot, point}) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${screenshot}`;
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const blockSize = 6;
+      const clampedX = Math.max(blockSize, Math.min(img.naturalWidth - blockSize, Math.round(point.x)));
+      const clampedY = Math.max(blockSize, Math.min(img.naturalHeight - blockSize, Math.round(point.y)));
+      const d = ctx.getImageData(clampedX - blockSize / 2, clampedY - blockSize / 2, blockSize, blockSize).data;
+      let r = 0, g = 0, b = 0;
+      const n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) {
+        r += d[i]; g += d[i + 1]; b += d[i + 2];
+      }
+      return {r: r / n, g: g / n, b: b / n};
+    },
+    {screenshot, point},
+  );
+}
+
+for (const theme of ['light', 'dark']) {
+  for (const vp of MATRIX_VIEWPORTS) {
+    test(`#1534 composited text (>=4.5:1) and SC 1.4.11 border/focus-ring (>=3.0:1) contrast across /, /shaft/, /chaos/, /chaos/vr/ (${theme}, ${vp.width}x${vp.height})`, async ({page}) => {
+      test.setTimeout(90_000);
+      const expectedRing = theme === 'dark' ? {r: 100, g: 116, b: 139, a: 1} : {r: 82, g: 99, b: 120, a: 1};
+      await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+      await page.setViewportSize({width: vp.width, height: vp.height});
+
+      for (const {route, heading, body} of CALIBER_ROUTES) {
+        await page.goto(`${route}?docusaurus-theme=${theme}`, {waitUntil: 'networkidle'});
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await page.evaluate(() => document.fonts.ready);
+
+        // Composited heading & normal body text contrast
+        for (const [label, sel] of [['heading', heading], ['body', body]]) {
+          const measured = await measureContrast(page, sel, adjacentSampler);
+          expect(
+            measured.ratio,
+            `[${theme} ${vp.name}] ${route} ${label}: ${measured.ratio.toFixed(2)}:1 < ${measured.required}:1`,
+          ).toBeGreaterThanOrEqual(measured.required);
+        }
+
+        // Real SC 1.4.11 border contrast against composited navbar backdrop on the visible search input
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const searchBorder = await measureBorderContrast(page, '.navbar__search-input');
+        expect(
+          searchBorder.ratio,
+          `[${theme} ${vp.name}] ${route} .navbar__search-input border ${searchBorder.ratio.toFixed(2)}:1 < 3.0:1`,
+        ).toBeGreaterThanOrEqual(3.0);
+
+        // Real keyboard Tab focus ring SC 1.4.11 contrast against composited backdrop (skipping off-screen skip link)
+        let focusBox = null;
+        let ringColor = null;
+        let navbarRect = null;
+        for (let step = 0; step < 10; step += 1) {
+          await page.keyboard.press('Tab');
+          const probe = await page.evaluate(() => {
+            const el = document.activeElement;
+            if (!el || el === document.body) return null;
+            if (el.getAttribute('href')?.includes('skipToContent')) return null;
+            const rect = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            if (rect.width === 0 || rect.height === 0 || cs.visibility === 'hidden' || cs.display === 'none') return null;
+            const m = cs.outlineColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+            if (!m) return null;
+            const nav = el.closest('.navbar');
+            const nr = nav ? nav.getBoundingClientRect() : null;
+            return {
+              rect: {x: rect.x, y: rect.y, width: rect.width, height: rect.height},
+              navbarRect: nr ? {top: nr.top, bottom: nr.bottom} : null,
+              ring: {r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1},
+              outlineStyle: cs.outlineStyle,
+            };
+          });
+          if (probe && probe.outlineStyle === 'solid') {
+            focusBox = probe.rect;
+            ringColor = probe.ring;
+            navbarRect = probe.navbarRect;
+            break;
+          }
+        }
+        expect(ringColor, `[${theme} ${vp.name}] ${route} must show solid focus ring`).not.toBeNull();
+        expect(ringColor).toEqual(expectedRing);
+
+        // Sample clean navbar background beside the focused element (clear of the 3px outline + 2px offset)
+        // when focusing a navbar control so we measure #162033 / #FFFFFF navbar surface without ring bleed.
+        const samplePoint = navbarRect
+          ? {
+              x: focusBox.x >= 16 ? focusBox.x - 10 : focusBox.x + focusBox.width + 10,
+              y: Math.max(navbarRect.top + 6, Math.min(navbarRect.bottom - 6, focusBox.y + focusBox.height / 2)),
+            }
+          : {
+              x: focusBox.x + focusBox.width / 2,
+              y: focusBox.y >= 16 ? focusBox.y - 8 : focusBox.y + focusBox.height + 10,
+            };
+        const bg = await sampleBackgroundAt(page, samplePoint);
+        const compositedRing = compositeOver(ringColor, bg);
+        const ringRatio = contrastRatio(compositedRing, bg);
+        expect(
+          ringRatio,
+          `[${theme} ${vp.name}] ${route} navbar focus ring contrast ${ringRatio.toFixed(2)}:1 < 3.0:1`,
+        ).toBeGreaterThanOrEqual(3.0);
+
+        // Also keyboard-focus a real visible <main> interactive control and verify its SC 1.4.11 focus ring contrast
+        const mainCtrl = page.locator('main a[href]:visible, main button:visible').first();
+        await mainCtrl.scrollIntoViewIfNeeded();
+        await mainCtrl.focus();
+        await page.keyboard.press('Tab');
+        const mainProbe = await page.evaluate(() => {
+          const el = document.activeElement;
+          if (!el || !el.closest('main')) return null;
+          const rect = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          const m = cs.outlineColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+          if (!m || cs.outlineStyle !== 'solid') return null;
+          return {
+            rect: {x: rect.x, y: rect.y, width: rect.width, height: rect.height},
+            ring: {r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1},
+          };
+        });
+        if (mainProbe) {
+          expect(mainProbe.ring).toEqual(expectedRing);
+          const mainSampleY = mainProbe.rect.y >= 80 ? mainProbe.rect.y - 8 : mainProbe.rect.y + mainProbe.rect.height + 10;
+          const mainBg = await sampleBackgroundAt(page, {x: mainProbe.rect.x + mainProbe.rect.width / 2, y: mainSampleY});
+          const mainRatio = contrastRatio(compositeOver(mainProbe.ring, mainBg), mainBg);
+          expect(
+            mainRatio,
+            `[${theme} ${vp.name}] ${route} <main> focus ring contrast ${mainRatio.toFixed(2)}:1 < 3.0:1`,
+          ).toBeGreaterThanOrEqual(3.0);
+        }
+      }
+    });
+  }
+}

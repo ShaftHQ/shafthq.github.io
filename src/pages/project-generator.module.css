@@ -5,6 +5,29 @@
   color: var(--ifm-font-color-base);
 }
 
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .page {
+    --ifm-background-color: #0f172a;
+    --ifm-background-surface-color: #162033;
+    --ifm-color-emphasis-300: #64748b;
+    --ifm-color-emphasis-700: #cbd5e1;
+    --ifm-color-emphasis-800: #e2e8f0;
+  }
+}
+
+:global([data-theme='dark']) .page {
+  --ifm-background-color: #0f172a;
+  --ifm-background-surface-color: #162033;
+  --ifm-color-emphasis-300: #64748b;
+  --ifm-color-emphasis-700: #cbd5e1;
+  --ifm-color-emphasis-800: #e2e8f0;
+}
+
+.page :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--cal-v21-focus, #526378);
+  outline-offset: 2px;
+}
+
 .studioShell {
   width: min(1320px, 100%);
   margin: 0 auto;
@@ -64,9 +87,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 12px 14px;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--cal-v21-border, #526378);
   border-radius: 8px;
   background: var(--ifm-background-color);
   color: var(--ifm-font-color-base);
@@ -150,9 +173,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 12px;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--cal-v21-border, #526378);
   border-radius: 8px;
   background: var(--ifm-background-color);
   color: var(--ifm-font-color-base);
@@ -183,9 +206,9 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  min-height: 44px;
+  min-height: 48px;
   padding: 12px;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--cal-v21-border, #526378);
   border-radius: 8px;
   background: var(--ifm-background-color);
   cursor: pointer;
@@ -207,7 +230,7 @@
 .moduleOption label {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   color: var(--ifm-font-color-base);
   font-weight: var(--site-font-weight-bold);
   cursor: pointer;
@@ -243,10 +266,10 @@
 
 .inputGroup input,
 .inputGroup select {
-  min-height: 44px;
+  min-height: 48px;
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--cal-v21-border, #526378);
   border-radius: 8px;
   background: var(--ifm-background-color);
   color: var(--ifm-font-color-base);
@@ -285,7 +308,7 @@
 
 .primaryButton,
 .secondaryButton {
-  min-height: 44px;
+  min-height: 48px;
   padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -306,7 +329,7 @@
 
 .secondaryButton {
   background: var(--ifm-background-color);
-  border-color: var(--ifm-color-emphasis-300);
+  border-color: var(--cal-v21-border, #526378);
   color: var(--ifm-font-color-base);
 }
 
@@ -349,7 +372,7 @@
 }
 
 .fileTreeItem {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -404,9 +427,9 @@
 }
 
 .copyFileBtn {
-  min-height: 44px;
+  min-height: 48px;
   padding: 6px 10px;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--cal-v21-border, #526378);
   border-radius: 6px;
   background: var(--ifm-background-color);
   color: var(--ifm-font-color-base);
