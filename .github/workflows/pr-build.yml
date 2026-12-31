@@ -113,8 +113,8 @@ jobs:
       - name: Post-build offline llms.txt and /md/* link hygiene
         run: python3 scripts/check_llms_md_links.py --static static --build build --offline
 
-      - name: Web performance budgets
-        run: yarn test:web-budgets
+      - name: Web performance budgets (primary JS gzip floor + synthetic regression check)
+        run: yarn test:web-budgets --verify-synthetic-fail
 
       - name: Wide table checks
         run: yarn playwright test tests/e2e/wide-tables.spec.js --project=chromium --grep "wide tables|scrollable-region-focusable|tables that fit"

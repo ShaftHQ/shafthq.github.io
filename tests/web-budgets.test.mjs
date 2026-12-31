@@ -5,7 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {gzipSync} from 'node:zlib';
-import {checkWebBudgets, createDefaultBudgets, escapeWorkflowCommandData} from '../scripts/check-web-budgets.mjs';
+import {
+  PRIMARY_JS_MIN_HEADROOM_BYTES,
+  checkWebBudgets,
+  createDefaultBudgets,
+  escapeWorkflowCommandData,
+  verifySyntheticOverBudgetDetection,
+} from '../scripts/check-web-budgets.mjs';
 
 function makeFixtureBuild({jsContent = 'console.log("ok");', cssContent = 'body{color:#fff}', images = []} = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'web-budgets-test-'));
@@ -50,7 +56,7 @@ test('checkWebBudgets emits headroom warning and GHA annotation when primary JS 
     const jsSize = gzipSync(fs.readFileSync(path.join(dir, 'assets/js/main.abc.js'))).byteLength;
     const budgets = createDefaultBudgets(dir).map(entry =>
       entry.label === 'primary JavaScript'
-        ? {...entry, limit: jsSize + 1306, warnHeadroomBytes: 4096}
+        ? {...entry, limit: jsSize + 1306, minHeadroomBytes: 0, warnHeadroomBytes: 4096}
         : entry,
     );
     const logs = [];
@@ -105,7 +111,7 @@ test('checkWebBudgets does not warn at exact headroom boundary and suppresses GH
     const jsSize = gzipSync(fs.readFileSync(path.join(dir, 'assets/js/main.abc.js'))).byteLength;
     const exactBoundaryBudgets = createDefaultBudgets(dir).map(entry =>
       entry.label === 'primary JavaScript'
-        ? {...entry, limit: jsSize + 4096, warnHeadroomBytes: 4096}
+        ? {...entry, limit: jsSize + 4096, minHeadroomBytes: 0, warnHeadroomBytes: 4096}
         : entry,
     );
     const boundaryWarns = [];
@@ -121,7 +127,7 @@ test('checkWebBudgets does not warn at exact headroom boundary and suppresses GH
 
     const tightBudgets = createDefaultBudgets(dir).map(entry =>
       entry.label === 'primary JavaScript'
-        ? {...entry, limit: jsSize + 4095, warnHeadroomBytes: 4096}
+        ? {...entry, limit: jsSize + 4095, minHeadroomBytes: 0, warnHeadroomBytes: 4096}
         : entry,
     );
     const logs = [];
@@ -149,7 +155,7 @@ test('checkWebBudgets escapes %, CR, and LF in GHA warning commands and rejects 
     const jsSize = gzipSync(fs.readFileSync(path.join(dir, 'assets/js/main.abc.js'))).byteLength;
     const injectedBudgets = createDefaultBudgets(dir).map(entry =>
       entry.label === 'primary JavaScript'
-        ? {...entry, label: 'primary JS 100%\r\n::error::spoof', limit: jsSize + 512, warnHeadroomBytes: 4096}
+        ? {...entry, label: 'primary JS 100%\r\n::error::spoof', limit: jsSize + 512, minHeadroomBytes: 0, warnHeadroomBytes: 4096}
         : entry,
     );
     const logs = [];
@@ -201,4 +207,28 @@ test('prism language loading is deferred out of main.*.js via alias and route-le
       assert.equal(mainSource.includes('prism-include-languages'), false, 'main.*.js must not eagerly bundle prism-include-languages');
     }
   }
+});
+
+test('checkWebBudgets enforces primary JS headroom regression floor and synthetic over-budget detection (#1535)', () => {
+  const dir = makeFixtureBuild({jsContent: randomBytes(2048)});
+  try {
+    const jsSize = gzipSync(fs.readFileSync(path.join(dir, 'assets/js/main.abc.js'))).byteLength;
+    const regressedBudgets = createDefaultBudgets(dir).map(entry =>
+      entry.label === 'primary JavaScript'
+        ? {...entry, limit: jsSize + PRIMARY_JS_MIN_HEADROOM_BYTES - 1, minHeadroomBytes: PRIMARY_JS_MIN_HEADROOM_BYTES}
+        : entry,
+    );
+    assert.throws(
+      () => checkWebBudgets({buildDir: dir, budgets: regressedBudgets, log: () => {}, warn: () => {}, env: {}}),
+      /primary JavaScript gzip headroom regressed to \d+ B/,
+    );
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+
+  const synthLogs = [];
+  const synth = verifySyntheticOverBudgetDetection({log: line => synthLogs.push(line)});
+  assert.equal(synth.ok, true);
+  assert.deepEqual(synth.checked, ['hard-cap', 'headroom-floor']);
+  assert.ok(synthLogs.some(line => /Synthetic over-budget failure detection: OK/.test(line)));
 });

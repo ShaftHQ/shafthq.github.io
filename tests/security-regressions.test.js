@@ -186,9 +186,67 @@ for (const entry of lockedPackages(lockText, 'css-what')) {
 }
 
 assert.strictEqual(
-  fs.existsSync(path.join(repoRoot, 'package-lock.json')),
-  false,
-  'yarn.lock is the single canonical lockfile; package-lock.json must not exist (#825/#1514).',
+  fs.existsSync(path.join(repoRoot, 'yarn.lock')) && fs.statSync(path.join(repoRoot, 'yarn.lock')).size > 0,
+  true,
+  'yarn.lock must exist and be non-empty as the single canonical lockfile (#1535).',
+);
+for (const forbiddenLockfile of [
+  'package-lock.json',
+  'npm-shrinkwrap.json',
+  'pnpm-lock.yaml',
+  'bun.lockb',
+  'bun.lock',
+]) {
+  assert.strictEqual(
+    fs.existsSync(path.join(repoRoot, forbiddenLockfile)),
+    false,
+    `yarn.lock is the single canonical lockfile; ${forbiddenLockfile} must not exist (#825/#1514/#1535).`,
+  );
+}
+for (const [pkg, minFloor] of [
+  ['minimatch', '3.1.4'],
+  ['node-forge', '1.4.4'],
+  ['parse5', '8.1.1'],
+  ['es-toolkit', '1.54.0'],
+  ['mermaid', '12.3.0'],
+]) {
+  assert.ok(packageJson.resolutions?.[pkg], `package.json resolutions must pin ${pkg} (#1535)`);
+  assert.ok(packageJson.overrides?.[pkg], `package.json overrides must pin ${pkg} (#1535)`);
+  for (const pin of [packageJson.resolutions[pkg], packageJson.overrides[pkg]]) {
+    const floor = String(pin).replace(/^[^\d]*/, '');
+    assert.ok(
+      compareSemver(floor, minFloor) >= 0,
+      `${pkg} pin ${pin} must be at least ${minFloor}`,
+    );
+  }
+  for (const entry of lockedPackages(lockText, pkg)) {
+    assert.ok(
+      compareSemver(entry.version, minFloor) >= 0,
+      `installed ${pkg} ${entry.version} (${entry.requests.join(', ')}) must be >= ${minFloor}`,
+    );
+  }
+}
+assert.match(
+  prBuild,
+  /run:\s*yarn test:web-budgets --verify-synthetic-fail/,
+  'pr-build.yml must run the deterministic primary JS gzip budget gate with synthetic over-budget verification (#1535).',
+);
+const upstreamProbeWorkflowPath = path.join(repoRoot, '.github', 'workflows', 'upstream-dependency-probe.yml');
+assert.strictEqual(
+  fs.existsSync(upstreamProbeWorkflowPath),
+  true,
+  'Scheduled upstream dependency compatibility probe workflow must exist (#1535).',
+);
+const upstreamProbeWorkflow = fs.readFileSync(upstreamProbeWorkflowPath, 'utf8');
+assert.match(
+  upstreamProbeWorkflow,
+  /^permissions:\r?\n {2}contents: read$/m,
+  'upstream-dependency-probe.yml must enforce least-privilege contents: read permissions (#1535).',
+);
+assert.match(
+  upstreamProbeWorkflow,
+  /node scripts\/probe-upstream-compat\.mjs/,
+  'upstream-dependency-probe.yml must execute scripts/probe-upstream-compat.mjs (#1535).',
 );
 assert.match(
   fs.readFileSync(path.join(repoRoot, 'docusaurus.config.js'), 'utf8'),
@@ -202,7 +260,12 @@ assert.match(
 function hasNestedOverrideKey(obj, targetKey) {
   if (!obj || typeof obj !== 'object') return false;
   for (const [key, val] of Object.entries(obj)) {
-    if (key === targetKey || key.endsWith(`/${targetKey}`)) return true;
+    const segments = key.split(/[/>]/).map((seg) => {
+      const trimmed = seg.trim();
+      const atIdx = trimmed.indexOf('@', 1);
+      return atIdx > 0 ? trimmed.slice(0, atIdx) : trimmed;
+    });
+    if (key === targetKey || segments.includes(targetKey)) return true;
     if (val && typeof val === 'object' && hasNestedOverrideKey(val, targetKey)) return true;
   }
   return false;
