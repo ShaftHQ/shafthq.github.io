@@ -58,6 +58,7 @@ export function CaliberDocsHeroMedia({
           alt={alt}
           width={width}
           height={height}
+          className="caliber-only-light"
           loading={loading}
           decoding={decoding}
         />
@@ -71,6 +72,7 @@ export function CaliberDocsHeroMedia({
           alt={alt}
           width={width}
           height={height}
+          className="caliber-only-dark"
           loading={loading}
           decoding={decoding}
         />
