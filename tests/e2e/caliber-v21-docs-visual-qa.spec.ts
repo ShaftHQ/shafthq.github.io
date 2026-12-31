@@ -912,7 +912,7 @@ test('OUI-DOC-E1 (#1541): Open-UI guide renders zero-CLS dual-theme SVGs with la
   expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
 });
 
-test('DOCS-HERO-MATTE (#1539): homepage mounts #0F172A Obsidian docs-matte Hero GIF with layered display:block swap and reduced-motion poster fallback', async ({page}) => {
+test('DOCS-HERO-MATTE (#1539, #1561): homepage mounts #0F172A Obsidian docs-matte Hero GIF with layered <picture> display:block swap and zero GIF fetch on reduced-motion', async ({page, browser, baseURL}) => {
   // 1. Light + no-preference -> animated hero-light.gif visible as block
   await page.emulateMedia({colorScheme: 'light', reducedMotion: 'no-preference'});
   await page.setViewportSize({width: 1440, height: 900});
@@ -920,14 +920,18 @@ test('DOCS-HERO-MATTE (#1539): homepage mounts #0F172A Obsidian docs-matte Hero 
   const frame = page.locator('[data-caliber-hero-matte="obsidian-0F172A"]');
   await frame.scrollIntoViewIfNeeded();
   await expect(frame).toHaveAttribute('data-caliber-dark-matte', '#0F172A');
-  await expect(frame).toHaveAttribute('data-reduced-motion', 'false');
-  const lightImg = frame.locator('img.caliber-only-light');
-  const darkImg = frame.locator('img.caliber-only-dark');
+  await expect(frame).toHaveAttribute('data-reduced-motion', 'media');
+  const lightPic = frame.locator('picture.caliber-only-light');
+  const darkPic = frame.locator('picture.caliber-only-dark');
+  const lightImg = lightPic.locator('img');
+  const darkImg = darkPic.locator('img');
+  await expect(lightPic.locator('source[media="(prefers-reduced-motion: reduce)"]')).toHaveAttribute('srcset', /\/img\/hero\/hero-light-poster\.png$/);
+  await expect(darkPic.locator('source[media="(prefers-reduced-motion: reduce)"]')).toHaveAttribute('srcset', /\/img\/hero\/hero-dark-poster\.png$/);
   await expect(lightImg).toHaveAttribute('src', /\/img\/hero\/hero-light\.gif$/);
   await expect(darkImg).toHaveAttribute('src', /\/img\/hero\/hero-dark\.gif$/);
-  expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
-  expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
-  await expect.poll(() => lightImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540)).toBe(true);
+  expect(await lightPic.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  expect(await darkPic.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  await expect.poll(() => lightImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540 && /\/img\/hero\/hero-light\.gif$/.test(el.currentSrc))).toBe(true);
 
   // 2. Dark + no-preference -> animated hero-dark.gif visible as block with #0F172A backing
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'no-preference'});
@@ -938,16 +942,26 @@ test('DOCS-HERO-MATTE (#1539): homepage mounts #0F172A Obsidian docs-matte Hero 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await frame.scrollIntoViewIfNeeded();
   expect(await frame.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(15, 23, 42)');
-  expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
-  expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
-  await expect.poll(() => darkImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540)).toBe(true);
+  expect(await lightPic.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  expect(await darkPic.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  await expect.poll(() => darkImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540 && /\/img\/hero\/hero-dark\.gif$/.test(el.currentSrc))).toBe(true);
 
-  // 3. Dark + reduced-motion -> static PNG poster fallback
-  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
-  await page.goto('/?docusaurus-theme=dark', {waitUntil: 'networkidle'});
-  await frame.scrollIntoViewIfNeeded();
-  await expect(frame).toHaveAttribute('data-reduced-motion', 'true');
-  await expect(lightImg).toHaveAttribute('src', /\/img\/hero\/hero-light-poster\.png$/);
-  await expect(darkImg).toHaveAttribute('src', /\/img\/hero\/hero-dark-poster\.png$/);
-  await expect.poll(() => darkImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540)).toBe(true);
+  // 3. Fresh cold load in Dark + reduced-motion -> native <picture> selects static PNG poster with zero GIF requests
+  const reducedCtx = await browser.newContext({colorScheme: 'dark', reducedMotion: 'reduce', viewport: {width: 1440, height: 900}});
+  try {
+    const reducedPage = await reducedCtx.newPage();
+    const gifRequests: string[] = [];
+    reducedPage.on('request', (req) => {
+      if (/\/img\/hero\/hero-(?:light|dark)\.gif(?:\?|$)/.test(req.url())) gifRequests.push(req.url());
+    });
+    await reducedPage.goto(`${baseURL ?? ''}/?docusaurus-theme=dark`, {waitUntil: 'networkidle'});
+    const reducedFrame = reducedPage.locator('[data-caliber-hero-matte="obsidian-0F172A"]');
+    await reducedFrame.scrollIntoViewIfNeeded();
+    await expect(reducedFrame).toHaveAttribute('data-reduced-motion', 'media');
+    const reducedDarkImg = reducedFrame.locator('picture.caliber-only-dark img');
+    await expect.poll(() => reducedDarkImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540 && /\/img\/hero\/hero-dark-poster\.png$/.test(el.currentSrc))).toBe(true);
+    expect(gifRequests, 'cold reduced-motion load must not fetch animated hero GIFs').toEqual([]);
+  } finally {
+    await reducedCtx.close();
+  }
 });

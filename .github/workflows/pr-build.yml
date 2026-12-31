@@ -110,6 +110,11 @@ jobs:
       - name: Post-build SEO and AI visibility assertions
         run: yarn test:seo:built
 
+      - name: Post-build Caliber CSS layer-order and Hero SSR <picture> check (#1561)
+        env:
+          REQUIRE_BUILD: '1'
+        run: node --test tests/docs-transfer-and-matte-preflight.test.mjs
+
       - name: Post-build offline llms.txt and /md/* link hygiene
         run: python3 scripts/check_llms_md_links.py --static static --build build --offline
 

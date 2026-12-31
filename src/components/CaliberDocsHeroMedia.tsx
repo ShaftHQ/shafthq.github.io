@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 export const CALIBER_DOCS_LIGHT_MATTE_HEX = '#FFFFFF' as const;
 export const CALIBER_DOCS_DARK_MATTE_HEX = '#0F172A' as const;
@@ -9,9 +9,9 @@ export interface CaliberDocsHeroMediaProps {
   lightSrc: string;
   /** Dark-mode Hero GIF or SVG URL matted on #0F172A Obsidian (--target=docs, zero #0D1117 seam). */
   darkSrc: string;
-  /** Optional static light-mode fallback rendered when prefers-reduced-motion: reduce is active. */
+  /** Optional static light-mode fallback rendered natively via <picture> when prefers-reduced-motion: reduce is active. */
   reducedMotionLightSrc?: string;
-  /** Optional static dark-mode fallback rendered when prefers-reduced-motion: reduce is active. */
+  /** Optional static dark-mode fallback rendered natively via <picture> when prefers-reduced-motion: reduce is active. */
   reducedMotionDarkSrc?: string;
   alt: string;
   width: number;
@@ -21,9 +21,10 @@ export interface CaliberDocsHeroMediaProps {
 }
 
 /**
- * Dual-theme zero-CLS Hero media wrapper for docs.automatest.org (#1539).
- * Renders explicit width/height paired images backed by --cal-v21-docs-matte
- * (#FFFFFF light / #0F172A Obsidian dark) and respects prefers-reduced-motion.
+ * Dual-theme zero-CLS Hero media wrapper for docs.automatest.org (#1539, #1561).
+ * Renders native <picture><source media="(prefers-reduced-motion: reduce)" /> pairs
+ * during SSR so reduced-motion and no-JS users never fetch animated GIFs before hydration,
+ * backed by --cal-v21-docs-matte (#FFFFFF light / #0F172A Obsidian dark).
  */
 export function CaliberDocsHeroMedia({
   lightSrc,
@@ -36,24 +37,6 @@ export function CaliberDocsHeroMedia({
   eager = false,
   className,
 }: CaliberDocsHeroMediaProps): React.JSX.Element {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return undefined;
-    }
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = (): void => setPrefersReducedMotion(mq.matches);
-    update();
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', update);
-      return () => mq.removeEventListener('change', update);
-    }
-    return undefined;
-  }, []);
-
-  const resolvedLight = prefersReducedMotion && reducedMotionLightSrc ? reducedMotionLightSrc : lightSrc;
-  const resolvedDark = prefersReducedMotion && reducedMotionDarkSrc ? reducedMotionDarkSrc : darkSrc;
   const loading = eager ? 'eager' : 'lazy';
   const decoding = eager ? 'sync' : 'async';
   const frameClass = className ? `cal-v21-docs-hero-frame ${className}` : 'cal-v21-docs-hero-frame';
@@ -64,26 +47,34 @@ export function CaliberDocsHeroMedia({
       data-caliber-hero-matte="obsidian-0F172A"
       data-caliber-light-matte={CALIBER_DOCS_LIGHT_MATTE_HEX}
       data-caliber-dark-matte={CALIBER_DOCS_DARK_MATTE_HEX}
-      data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
+      data-reduced-motion="media"
     >
-      <img
-        className="caliber-only-light"
-        src={resolvedLight}
-        alt={alt}
-        width={width}
-        height={height}
-        loading={loading}
-        decoding={decoding}
-      />
-      <img
-        className="caliber-only-dark"
-        src={resolvedDark}
-        alt={alt}
-        width={width}
-        height={height}
-        loading={loading}
-        decoding={decoding}
-      />
+      <picture className="caliber-only-light">
+        {reducedMotionLightSrc ? (
+          <source media="(prefers-reduced-motion: reduce)" srcSet={reducedMotionLightSrc} />
+        ) : null}
+        <img
+          src={lightSrc}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={loading}
+          decoding={decoding}
+        />
+      </picture>
+      <picture className="caliber-only-dark">
+        {reducedMotionDarkSrc ? (
+          <source media="(prefers-reduced-motion: reduce)" srcSet={reducedMotionDarkSrc} />
+        ) : null}
+        <img
+          src={darkSrc}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={loading}
+          decoding={decoding}
+        />
+      </picture>
     </div>
   );
 }

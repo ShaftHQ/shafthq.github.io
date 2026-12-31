@@ -135,9 +135,12 @@ test('CaliberDocsHeroMedia and docs kit CSS provide #0F172A Obsidian docs-matte 
 
   const comp = read('src/components/CaliberDocsHeroMedia.tsx');
   assert.match(comp, /CALIBER_DOCS_DARK_MATTE_HEX\s*=\s*'#0F172A'/);
-  assert.match(comp, /caliber-only-light/);
-  assert.match(comp, /caliber-only-dark/);
-  assert.match(comp, /prefers-reduced-motion:\s*reduce/);
+  assert.match(comp, /<picture className="caliber-only-light">/);
+  assert.match(comp, /<picture className="caliber-only-dark">/);
+  assert.match(comp, /<source media="\(prefers-reduced-motion: reduce\)" srcSet=\{reducedMotionLightSrc\}/);
+  assert.match(comp, /<source media="\(prefers-reduced-motion: reduce\)" srcSet=\{reducedMotionDarkSrc\}/);
+  assert.match(comp, /data-reduced-motion="media"/);
+  assert.doesNotMatch(comp, /useState\(|useEffect\(/, 'SSR reduced-motion fallback must not rely on client hydration');
   assert.match(comp, /width=\{width\}/);
   assert.match(comp, /height=\{height\}/);
 
@@ -145,4 +148,61 @@ test('CaliberDocsHeroMedia and docs kit CSS provide #0F172A Obsidian docs-matte 
   assert.match(customCss, /@layer\s+caliber-base,\s*caliber-theme-swap;/);
   assert.match(customCss, /@layer\s+caliber-theme-swap\s*\{[\s\S]*\.caliber-only-dark/);
   assert.match(customCss, /\.cal-v21-docs-hero-frame\s+\.caliber-only-dark[\s\S]*display:\s*block;/);
+});
+
+test('compiled CSS preserves @layer caliber-base strictly before @layer caliber-theme-swap and SSR emits <picture> fallback (#1561)', (t) => {
+  const requireBuild = process.env.REQUIRE_BUILD === '1';
+  const cssDir = path.join(ROOT, 'build', 'assets', 'css');
+  const indexHtmlPath = path.join(ROOT, 'build', 'index.html');
+  const hasBuild = fs.existsSync(cssDir) && fs.existsSync(indexHtmlPath);
+
+  if (!hasBuild) {
+    if (requireBuild) {
+      assert.fail('REQUIRE_BUILD=1 set, but build/assets/css or build/index.html is missing');
+    }
+    t.skip('No build/ output present yet; run REQUIRE_BUILD=1 node --test tests/docs-transfer-and-matte-preflight.test.mjs after yarn build');
+    return;
+  }
+
+  const cssFiles = fs.readdirSync(cssDir).filter((name) => name.endsWith('.css'));
+  assert.ok(cssFiles.length > 0, 'Expected compiled CSS files in build/assets/css');
+
+  let matchedBundle = null;
+  for (const name of cssFiles) {
+    const content = fs.readFileSync(path.join(cssDir, name), 'utf8');
+    const baseOffset = content.indexOf('@layer caliber-base{');
+    const swapOffset = content.indexOf('@layer caliber-theme-swap{');
+    if (baseOffset !== -1 || swapOffset !== -1) {
+      matchedBundle = { name, content, baseOffset, swapOffset };
+      break;
+    }
+  }
+
+  assert.ok(matchedBundle, 'Expected compiled CSS bundle containing Caliber @layer blocks');
+  assert.ok(matchedBundle.baseOffset >= 0, `${matchedBundle.name} missing @layer caliber-base{`);
+  assert.ok(matchedBundle.swapOffset >= 0, `${matchedBundle.name} missing @layer caliber-theme-swap{`);
+  assert.ok(
+    matchedBundle.swapOffset > matchedBundle.baseOffset,
+    `${matchedBundle.name}: @layer caliber-theme-swap (${matchedBundle.swapOffset}) must appear strictly after @layer caliber-base (${matchedBundle.baseOffset})`,
+  );
+
+  // Confirm swap rules live inside the @layer caliber-theme-swap block after base offset.
+  const swapSlice = matchedBundle.content.slice(matchedBundle.swapOffset);
+  assert.match(swapSlice, /\.caliber-only-dark/);
+  assert.match(swapSlice, /\.cal-v21-docs-hero-frame\s+\.caliber-only-dark/);
+
+  // Confirm SSR homepage emits native <picture><source media="(prefers-reduced-motion: reduce)"> without false data-reduced-motion=false
+  // (HTML minifier strips quotes around single-token attributes in production build).
+  const html = fs.readFileSync(indexHtmlPath, 'utf8');
+  assert.match(html, /data-caliber-hero-matte=["']?obsidian-0F172A["']?(?=[\s>])/);
+  assert.match(html, /data-reduced-motion=["']?media["']?(?=[\s>])/);
+  assert.doesNotMatch(html, /data-caliber-hero-matte=["']?obsidian-0F172A["']?[^>]*data-reduced-motion=["']?false["']?(?=[\s>])/);
+  assert.match(
+    html,
+    /<picture class=["']?caliber-only-light["']?><source media=["']\(prefers-reduced-motion:\s*reduce\)["'] srcset=["']?[^"'\s>]*hero-light-poster\.png["']?/i,
+  );
+  assert.match(
+    html,
+    /<picture class=["']?caliber-only-dark["']?><source media=["']\(prefers-reduced-motion:\s*reduce\)["'] srcset=["']?[^"'\s>]*hero-dark-poster\.png["']?/i,
+  );
 });
