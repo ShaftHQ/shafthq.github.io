@@ -881,3 +881,73 @@ test.describe('CAL-V21-GATE (#1534): SC 1.4.11 >=3:1 borders/focus, >=4.5:1 text
     }
   }
 });
+
+test('OUI-DOC-E1 (#1541): Open-UI guide renders zero-CLS dual-theme SVGs with layered display:block swap and WCAG AA', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto('/chaos/agents/open-ui-interaction-contracts-and-anchor-oracles');
+  await page.evaluate(() => document.fonts.ready);
+
+  const lightSvg = page.locator('img.caliber-only-light[src="/img/chaos/open-ui-trigger-anchor-settle-pipeline-light.svg"]');
+  const darkSvg = page.locator('img.caliber-only-dark[src="/img/chaos/open-ui-trigger-anchor-settle-pipeline-dark.svg"]');
+  await expect(lightSvg).toHaveAttribute('width', '840');
+  await expect(lightSvg).toHaveAttribute('height', '340');
+  await expect(darkSvg).toHaveAttribute('width', '840');
+  await expect(darkSvg).toHaveAttribute('height', '340');
+  expect(await lightSvg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  expect(await darkSvg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  expect(await lightSvg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 840 && el.naturalHeight === 340)).toBe(true);
+  expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+
+  // Verify @layer caliber-base, caliber-theme-swap dark-mode swap keeps display: block (zero inline-block gap)
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await page.goto('/chaos/agents/open-ui-interaction-contracts-and-anchor-oracles?docusaurus-theme=dark');
+  for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+    await page.getByRole('button', {name: /Switch between dark and light mode/}).click();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await lightSvg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  expect(await darkSvg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  expect(await darkSvg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 840 && el.naturalHeight === 340)).toBe(true);
+  expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+});
+
+test('DOCS-HERO-MATTE (#1539): homepage mounts #0F172A Obsidian docs-matte Hero GIF with layered display:block swap and reduced-motion poster fallback', async ({page}) => {
+  // 1. Light + no-preference -> animated hero-light.gif visible as block
+  await page.emulateMedia({colorScheme: 'light', reducedMotion: 'no-preference'});
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto('/', {waitUntil: 'networkidle'});
+  const frame = page.locator('[data-caliber-hero-matte="obsidian-0F172A"]');
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame).toHaveAttribute('data-caliber-dark-matte', '#0F172A');
+  await expect(frame).toHaveAttribute('data-reduced-motion', 'false');
+  const lightImg = frame.locator('img.caliber-only-light');
+  const darkImg = frame.locator('img.caliber-only-dark');
+  await expect(lightImg).toHaveAttribute('src', /\/img\/hero\/hero-light\.gif$/);
+  await expect(darkImg).toHaveAttribute('src', /\/img\/hero\/hero-dark\.gif$/);
+  expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  await expect.poll(() => lightImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540)).toBe(true);
+
+  // 2. Dark + no-preference -> animated hero-dark.gif visible as block with #0F172A backing
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'no-preference'});
+  await page.goto('/?docusaurus-theme=dark', {waitUntil: 'networkidle'});
+  for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+    await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await frame.scrollIntoViewIfNeeded();
+  expect(await frame.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(15, 23, 42)');
+  expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  await expect.poll(() => darkImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540)).toBe(true);
+
+  // 3. Dark + reduced-motion -> static PNG poster fallback
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await page.goto('/?docusaurus-theme=dark', {waitUntil: 'networkidle'});
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame).toHaveAttribute('data-reduced-motion', 'true');
+  await expect(lightImg).toHaveAttribute('src', /\/img\/hero\/hero-light-poster\.png$/);
+  await expect(darkImg).toHaveAttribute('src', /\/img\/hero\/hero-dark-poster\.png$/);
+  await expect.poll(() => darkImg.evaluate((el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === 960 && el.naturalHeight === 540)).toBe(true);
+});

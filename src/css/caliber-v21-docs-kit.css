@@ -211,11 +211,14 @@
   }
 
   .cal-v21-docs-hero-frame img {
-    display: block;
     vertical-align: bottom;
     inline-size: 100%;
     block-size: auto;
     background-color: var(--cal-v21-docs-matte);
+  }
+
+  .cal-v21-docs-hero-frame img:not(.caliber-only-light):not(.caliber-only-dark) {
+    display: block;
   }
 
   @media (hover: hover) and (pointer: fine) {

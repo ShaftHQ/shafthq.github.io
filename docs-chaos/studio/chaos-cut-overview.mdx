@@ -73,5 +73,7 @@ Portal pages display Chaos Cut using the verified Caliber v2.0 vector assets reg
 
 - [Chaos Cut operator guide](/chaos/guides/chaoscut)
 - [Commercial-safe SPDX and dataset gates](/chaos/guides/chaoscut#commercial-safe-spdx-and-dataset-gates)
+- [Chaos VR overview](/chaos/vr/)
+- [Open-UI Interaction Oracles](/chaos/agents/open-ui-interaction-contracts-and-anchor-oracles)
 - [Unified 60-second ecosystem onboarding](/chaos/walkthroughs/ecosystem-60s-onboarding)
 - [Install quickstart](/chaos/install/quickstart)
