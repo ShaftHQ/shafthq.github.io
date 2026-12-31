@@ -53,10 +53,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
+          default_branch="${DEFAULT_BRANCH:-}"
+          if [ -z "$default_branch" ]; then
+            default_branch="$(gh api "repos/${GH_REPO}" --jq '.default_branch')"
+          fi
           raw="$(
-            gh pr list --repo "$GH_REPO" --base master --author 'app/dependabot' --state open --limit 50 \
+            gh pr list --repo "$GH_REPO" --base "$default_branch" --author 'app/dependabot' --state open --limit 50 \
               --json url,headRefOid,autoMergeRequest,isDraft,mergeable \
               --jq '.[]
                 | select(.autoMergeRequest == null)
