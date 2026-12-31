@@ -358,7 +358,7 @@ async function createConfigAsync() {
                     asyncStyles: {
                       name: 'async-styles',
                       type: 'css/mini-extract',
-                      test: /[\\/](?:ChaosDock|MaturityDiagnostic|TrySandbox|BenchmarkExplorer|MotionPhysicsPreview)\.module\.css|[\\/]yet-another-react-lightbox[\\/]/,
+                      test: /[\\/](?:ChaosDock|MaturityDiagnostic|TrySandbox|BenchmarkExplorer|MotionPhysicsPreview|QuickStartSwitcher)\.module\.css|[\\/]yet-another-react-lightbox[\\/]/,
                       chunks: 'async',
                       enforce: true,
                       priority: 60,
