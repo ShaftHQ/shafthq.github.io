@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.600
+SHAFT Execution Dashboard — Caliber v2.1 Light Mode workspace overview.
+
+00:00:02.600 --> 00:00:05.100
+Zero-config discovery for TestNG, JUnit 6, and Cucumber suites with validated execution plans.
+
+00:00:05.100 --> 00:00:08.400
+Live Console &amp; Reports with one-click Export Allure (.zip) archive downloads.
+
+00:00:08.400 --> 00:00:11.000
+Results Inspector, historical run archives, and side-by-side regression diffs.
+
+00:00:11.000 --> 00:00:13.200
+Obsidian-First Dark Mode (#0F172A) with WCAG 2.2 AA contrast.
+
+00:00:13.200 --> 00:00:15.400
+Properties Studio and POSIX 0600 masked secrets management.
+
+00:00:15.400 --> 00:00:19.850
+Native custom logos and theming via --theme-config JSON or shaft-dashboard.yaml.
