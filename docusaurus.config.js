@@ -6,19 +6,17 @@ const SITE_URL = 'https://docs.automatest.org';
 const siteAsset = (assetPath) => new URL(assetPath, SITE_URL).toString();
 
 // Transition-safe editUrl resolution for ShaftHQ/shafthq.github.io (master) -> AutomatestHQ/docs (main) (#1539).
-const DOCS_REPO_SLUG = (
-  process.env.DOCS_REPO_SLUG ||
-  process.env.GITHUB_REPOSITORY ||
-  'AutomatestHQ/docs'
-).trim();
-const DOCS_EDIT_BRANCH = (
-  process.env.DOCS_EDIT_BRANCH ||
-  (process.env.GITHUB_BASE_REF === 'master' || process.env.GITHUB_BASE_REF === 'main'
-    ? process.env.GITHUB_BASE_REF
-    : process.env.GITHUB_REF_NAME === 'master' || process.env.GITHUB_REF_NAME === 'main'
-      ? process.env.GITHUB_REF_NAME
-      : 'main')
-).trim();
+const readTrimmedEnv = (name) => (process.env[name] || '').trim();
+const DOCS_REPO_SLUG = readTrimmedEnv('DOCS_REPO_SLUG') || readTrimmedEnv('GITHUB_REPOSITORY') || 'AutomatestHQ/docs';
+const rawBaseRef = readTrimmedEnv('GITHUB_BASE_REF');
+const rawRefName = readTrimmedEnv('GITHUB_REF_NAME');
+const DOCS_EDIT_BRANCH =
+  readTrimmedEnv('DOCS_EDIT_BRANCH') ||
+  (rawBaseRef === 'master' || rawBaseRef === 'main'
+    ? rawBaseRef
+    : rawRefName === 'master' || rawRefName === 'main'
+      ? rawRefName
+      : 'main');
 const DOCS_EDIT_URL = `https://github.com/${DOCS_REPO_SLUG}/blob/${DOCS_EDIT_BRANCH}`;
 
 // Prism token colors below WCAG 4.5:1 on code backgrounds are darkened/lightened

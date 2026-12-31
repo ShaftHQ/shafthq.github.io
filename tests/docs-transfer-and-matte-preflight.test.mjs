@@ -84,6 +84,36 @@ test('docusaurus.config.js sets AutomatestHQ/docs and resolves editUrl safely pr
   assert.equal(postTransfer.chaos, 'https://github.com/AutomatestHQ/docs/blob/main');
   assert.equal(postTransfer.shaft, 'https://github.com/AutomatestHQ/docs/blob/main');
 
+  const prPreTransfer = evalConfigWithEnv({
+    GITHUB_REPOSITORY: 'ShaftHQ/shafthq.github.io',
+    GITHUB_BASE_REF: 'master',
+    GITHUB_REF_NAME: '1556/merge',
+  });
+  assert.equal(prPreTransfer.blog, 'https://github.com/ShaftHQ/shafthq.github.io/blob/master');
+
+  const prPostTransfer = evalConfigWithEnv({
+    GITHUB_REPOSITORY: 'AutomatestHQ/docs',
+    GITHUB_BASE_REF: 'main',
+    GITHUB_REF_NAME: '1600/merge',
+  });
+  assert.equal(prPostTransfer.blog, 'https://github.com/AutomatestHQ/docs/blob/main');
+
+  const explicitOverride = evalConfigWithEnv({
+    DOCS_REPO_SLUG: 'ShaftHQ/shafthq.github.io',
+    DOCS_EDIT_BRANCH: 'master',
+    GITHUB_REPOSITORY: 'AutomatestHQ/docs',
+    GITHUB_REF_NAME: 'main',
+  });
+  assert.equal(explicitOverride.blog, 'https://github.com/ShaftHQ/shafthq.github.io/blob/master');
+
+  const whitespaceFallback = evalConfigWithEnv({
+    DOCS_REPO_SLUG: '   ',
+    DOCS_EDIT_BRANCH: '  ',
+    GITHUB_REPOSITORY: 'AutomatestHQ/docs',
+    GITHUB_REF_NAME: 'main',
+  });
+  assert.equal(whitespaceFallback.blog, 'https://github.com/AutomatestHQ/docs/blob/main');
+
   const localDefault = evalConfigWithEnv({});
   assert.equal(localDefault.organizationName, 'AutomatestHQ');
   assert.equal(localDefault.projectName, 'docs');
@@ -94,7 +124,8 @@ test('CaliberDocsHeroMedia and docs kit CSS provide #0F172A Obsidian docs-matte 
   const css = read('src/css/caliber-v21-docs-kit.css');
   assert.match(css, /--cal-v21-docs-matte:\s*#FFFFFF;/);
   assert.match(css, /--cal-v21-docs-matte:\s*#0F172A;/);
-  assert.match(css, /\.cal-v21-docs-hero-frame\s*\{/);
+  assert.match(css, /\.cal-v21-docs-hero-frame\s*\{[^}]*line-height:\s*0;/s);
+  assert.match(css, /\.cal-v21-docs-hero-frame img\s*\{[^}]*vertical-align:\s*bottom;/s);
   assert.doesNotMatch(css, /#0D1117/i, 'Docs matte CSS must use #0F172A Obsidian, never #0D1117 GitHub dark matte');
 
   const comp = read('src/components/CaliberDocsHeroMedia.tsx');

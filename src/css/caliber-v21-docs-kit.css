@@ -205,12 +205,14 @@
     border: 1px solid var(--cal-v21-divider);
     border-radius: var(--cal-v21-radius-outer);
     overflow: hidden;
+    line-height: 0;
     max-inline-size: 100%;
     box-sizing: border-box;
   }
 
   .cal-v21-docs-hero-frame img {
     display: block;
+    vertical-align: bottom;
     inline-size: 100%;
     block-size: auto;
     background-color: var(--cal-v21-docs-matte);

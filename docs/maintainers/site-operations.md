@@ -88,7 +88,10 @@ reopen the PR to trigger `PR Build Gate`.
   `projectName: 'docs'`, and resolves `editUrl` dynamically from
   `DOCS_REPO_SLUG` / `GITHUB_REPOSITORY` and `DOCS_EDIT_BRANCH` /
   `GITHUB_BASE_REF` / `GITHUB_REF_NAME` so Edit links stay valid before and
-  after transfer.
+  after transfer. For Cloudflare Workers Builds mirrors prior to transfer,
+  set `DOCS_REPO_SLUG=ShaftHQ/shafthq.github.io` and `DOCS_EDIT_BRANCH=master`,
+  then remove them (or flip to `AutomatestHQ/docs` and `main`) once the repo
+  transfer and branch rename complete.
 - Embedded dark Hero GIFs on `docs.automatest.org` use
   `CaliberDocsHeroMedia` (`.cal-v21-docs-hero-frame`, `--cal-v21-docs-matte: #0F172A`)
   to prevent `#0D1117`-on-`#0F172A` seams once `--target=docs` Hero renders
