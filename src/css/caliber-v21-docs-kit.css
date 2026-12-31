@@ -6,6 +6,7 @@
     --cal-v21-l0: #FFFFFF;
     --cal-v21-l1: #F8FAFC;
     --cal-v21-l2: #FFFFFF;
+    --cal-v21-docs-matte: #FFFFFF;
     --cal-v21-ink: #181D27;
     --cal-v21-muted: #526378;
     --cal-v21-border: #526378;
@@ -32,6 +33,7 @@
       --cal-v21-l0: #0F172A;
       --cal-v21-l1: #162033;
       --cal-v21-l2: #1E293B;
+      --cal-v21-docs-matte: #0F172A;
       --cal-v21-ink: #F8FAFC;
       --cal-v21-muted: #CBD5E1;
       --cal-v21-border: #64748B;
@@ -46,6 +48,7 @@
     --cal-v21-l0: #0F172A;
     --cal-v21-l1: #162033;
     --cal-v21-l2: #1E293B;
+    --cal-v21-docs-matte: #0F172A;
     --cal-v21-ink: #F8FAFC;
     --cal-v21-muted: #CBD5E1;
     --cal-v21-border: #64748B;
@@ -194,6 +197,23 @@
      (site sidebar/search transitions are owned by unlayered custom.css). */
   .cal-v21-freq-zero {
     transition-duration: 0ms;
+  }
+
+  /* #1539 Obsidian #0F172A docs-matte Hero GIF container (zero dark-matte seam, zero CLS) */
+  .cal-v21-docs-hero-frame {
+    background-color: var(--cal-v21-docs-matte);
+    border: 1px solid var(--cal-v21-divider);
+    border-radius: var(--cal-v21-radius-outer);
+    overflow: hidden;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+
+  .cal-v21-docs-hero-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    background-color: var(--cal-v21-docs-matte);
   }
 
   @media (hover: hover) and (pointer: fine) {

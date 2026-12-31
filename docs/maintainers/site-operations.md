@@ -55,25 +55,44 @@ canonical public guide at `https://docs.automatest.org/`.
 ### Automated dependency merges and deploys
 
 `.github/workflows/dependabot-auto-merge.yml` authenticates with
-`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required). Because
-`GITHUB_TOKEN` merges do not emit downstream `on: push` events,
-`.github/workflows/deploy.yml` also listens to `workflow_run` on
-`Dependabot auto-merge` completion (only when `conclusion == 'success'`,
-`head_branch == 'master'`, and same-repo). A lightweight `guard` job
-(`permissions: { actions: read, contents: read }`) compares checked-out
-`master` HEAD against the `gh-pages` commit subject (`Deploy site from <sha>`),
-prior `head_sha` runs, and recent `workflow_run` `deploy` job names (which
-embed `<master_sha>`), streaming compact `--jq` projections via temp files to
-avoid `MAX_ARG_STRLEN`. Transient API failures fail `guard` loudly (leaving
-`deploy` skipped so the next 20-minute cron retries), whereas a `deploy` job
-that already succeeded, failed, or timed out for `<master_sha>` is skipped to
-prevent retry loops (use `workflow_dispatch` to re-run a failed deploy). On
-zero-diff `workflow_run` deploys, `Release` records an empty
-`Deploy site from <sha>` commit on `gh-pages` so subsequent cron runs skip with
-zero API calls. `update-sitemap.yml` still runs on human `push` and
+`secrets.GITHUB_TOKEN` (no PAT or GitHub App secret required) and resolves the
+repository's live default branch dynamically (supporting both `master` and
+`main` across the P6 cutover). Because `GITHUB_TOKEN` merges do not emit
+downstream `on: push` events, `.github/workflows/deploy.yml` also listens to
+`workflow_run` on `Dependabot auto-merge` completion (only when
+`conclusion == 'success'`, `head_branch` is `master` or `main`, and same-repo).
+A lightweight `guard` job (`permissions: { actions: read, contents: read }`)
+compares the checked-out default branch HEAD against the `gh-pages` commit
+subject (`Deploy site from <sha>`), prior `head_sha` runs, and recent
+`workflow_run` `deploy` job names (which embed `<master_sha>`), streaming
+compact `--jq` projections via temp files to avoid `MAX_ARG_STRLEN`. Transient
+API failures fail `guard` loudly (leaving `deploy` skipped so the next
+20-minute cron retries), whereas a `deploy` job that already succeeded, failed,
+or timed out for `<master_sha>` is skipped to prevent retry loops (use
+`workflow_dispatch` to re-run a failed deploy). On zero-diff `workflow_run`
+deploys, `Release` records an empty `Deploy site from <sha>` commit on
+`gh-pages` so subsequent cron runs skip with zero API calls.
+`update-sitemap.yml` triggers on `[master, main]` pushes and
 `workflow_dispatch` (Dependabot PRs already run `yarn build` via
-`PR Build Gate`). `release-sync.yml` continues opening PRs with `GITHUB_TOKEN`,
-so maintainers can close and reopen the PR to trigger `PR Build Gate`.
+`PR Build Gate`). `release-sync.yml` resolves the default branch dynamically
+when opening metadata PRs with `GITHUB_TOKEN`, so maintainers can close and
+reopen the PR to trigger `PR Build Gate`.
+
+### Transfer and `master` -> `main` cutover readiness (P6 / `#1539`)
+
+- Workflows (`deploy.yml`, `update-sitemap.yml`, `dependabot-auto-merge.yml`,
+  `release-sync.yml`) accept both `master` and `main` so transferring the
+  repository to `AutomatestHQ/docs` and renaming the default branch to `main`
+  requires zero workflow downtime.
+- `docusaurus.config.js` declares `organizationName: 'AutomatestHQ'` and
+  `projectName: 'docs'`, and resolves `editUrl` dynamically from
+  `DOCS_REPO_SLUG` / `GITHUB_REPOSITORY` and `DOCS_EDIT_BRANCH` /
+  `GITHUB_BASE_REF` / `GITHUB_REF_NAME` so Edit links stay valid before and
+  after transfer.
+- Embedded dark Hero GIFs on `docs.automatest.org` use
+  `CaliberDocsHeroMedia` (`.cal-v21-docs-hero-frame`, `--cal-v21-docs-matte: #0F172A`)
+  to prevent `#0D1117`-on-`#0F172A` seams once `--target=docs` Hero renders
+  publish.
 
 ### ChaosDock multi-provider & OAuth configuration
 

@@ -35,8 +35,10 @@ jobs:
       - name: Open PR when metadata changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
+          default_branch="${DEFAULT_BRANCH:-$(git symbolic-ref --short HEAD 2>/dev/null || echo main)}"
           if git diff --quiet -- src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs shared/chaos-core.mjs docs-shaft/reference/java-api/; then
             echo "Already up to date."
             exit 0
@@ -51,7 +53,7 @@ jobs:
           existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
           if [ -z "$existing" ]; then
             summary=$(node -e 'const s=JSON.parse(require("node:fs").readFileSync("src/data/project-signals.json","utf8")); console.log(`SHAFT ${s.engineVersion}, Java ${s.javaVersion}, Allure ${s.allureCliVersion ?? "n/a"}, ChaosEngine ${s.chaosVersion}, ChaosTerminal ${s.terminalVersion}`);')
-            gh pr create --base master --head "$branch" \
+            gh pr create --base "$default_branch" --head "$branch" \
               --title "chore(release): sync SHAFT release metadata" \
               --body "Automated metadata sync from Maven Central and AutomatestHQ/shaft (${summary})."
           fi

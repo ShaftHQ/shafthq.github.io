@@ -5,6 +5,22 @@ const rehypeTableRegion = require('./src/plugins/rehype-table-region');
 const SITE_URL = 'https://docs.automatest.org';
 const siteAsset = (assetPath) => new URL(assetPath, SITE_URL).toString();
 
+// Transition-safe editUrl resolution for ShaftHQ/shafthq.github.io (master) -> AutomatestHQ/docs (main) (#1539).
+const DOCS_REPO_SLUG = (
+  process.env.DOCS_REPO_SLUG ||
+  process.env.GITHUB_REPOSITORY ||
+  'AutomatestHQ/docs'
+).trim();
+const DOCS_EDIT_BRANCH = (
+  process.env.DOCS_EDIT_BRANCH ||
+  (process.env.GITHUB_BASE_REF === 'master' || process.env.GITHUB_BASE_REF === 'main'
+    ? process.env.GITHUB_BASE_REF
+    : process.env.GITHUB_REF_NAME === 'master' || process.env.GITHUB_REF_NAME === 'main'
+      ? process.env.GITHUB_REF_NAME
+      : 'main')
+).trim();
+const DOCS_EDIT_URL = `https://github.com/${DOCS_REPO_SLUG}/blob/${DOCS_EDIT_BRANCH}`;
+
 // Prism token colors below WCAG 4.5:1 on code backgrounds are darkened/lightened
 // in the same hue so light and dark code blocks maintain AA contrast.
 const withTokenColors = (theme, replacements) => ({
@@ -45,7 +61,7 @@ async function createConfigAsync() {
     url: SITE_URL,
     baseUrl: '/',
     organizationName: 'AutomatestHQ',
-    projectName: 'shafthq.github.io',
+    projectName: 'docs',
     deploymentBranch: 'gh-pages',
     baseUrlIssueBanner: false,
     customFields: {
@@ -269,7 +285,7 @@ async function createConfigAsync() {
             onUntruncatedBlogPosts: 'throw',
             routeBasePath: 'blog',
             rehypePlugins: [rehypeTableRegion],
-            editUrl: 'https://github.com/ShaftHQ/shafthq.github.io/blob/master',
+            editUrl: DOCS_EDIT_URL,
           },
           pages: {
             rehypePlugins: [rehypeTableRegion],
@@ -387,7 +403,7 @@ async function createConfigAsync() {
           sidebarPath: './sidebarsChaos.js',
           rehypePlugins: [rehypeTableRegion],
           showLastUpdateTime: true,
-          editUrl: 'https://github.com/ShaftHQ/shafthq.github.io/blob/master',
+          editUrl: DOCS_EDIT_URL,
         },
       ],
       [
@@ -399,7 +415,7 @@ async function createConfigAsync() {
           sidebarPath: './sidebarsShaft.js',
           rehypePlugins: [rehypeTableRegion],
           showLastUpdateTime: true,
-          editUrl: 'https://github.com/ShaftHQ/shafthq.github.io/blob/master',
+          editUrl: DOCS_EDIT_URL,
         },
       ],
       [

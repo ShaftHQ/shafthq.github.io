@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - master
+      - main
     # Review gh actions docs if you want to further define triggers, paths, etc
     # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#on
 
@@ -21,14 +22,17 @@ jobs:
   guard:
     name: Check Deploy Needed
     # Zero-PAT reconciliation (#1301): GITHUB_TOKEN auto-merges skip on:push,
-    # so re-run after Dependabot auto-merge completes cleanly on master.
+    # so re-run after Dependabot auto-merge completes cleanly on the default branch (master/main).
     # Split into a separate guard job so transient API failures fail loudly
     # without recording a settled deploy job for master_sha.
     if: >-
       github.event_name != 'workflow_run'
       || (
         github.event.workflow_run.conclusion == 'success'
-        && github.event.workflow_run.head_branch == 'master'
+        && (
+          github.event.workflow_run.head_branch == 'master'
+          || github.event.workflow_run.head_branch == 'main'
+        )
         && github.event.workflow_run.head_repository.full_name == github.repository
       )
     runs-on: ubuntu-latest
@@ -42,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_run' && 'master' || github.sha }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.sha }}
 
       - name: Check whether deploy is needed
         id: deploy_guard
