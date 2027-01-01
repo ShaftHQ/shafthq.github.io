@@ -95,6 +95,7 @@
 
 ## ChaosControl
 
+- [Chaos Control v4.1 Wave Preflight & Scrubber Boundaries](https://docs.automatest.org/md/chaos/agents/chaoscontrol-wave-preflight-and-scrubber-boundaries.md)
 - [Chaos Control fleet mesh and write-once mobile + desktop remote control UI](https://docs.automatest.org/md/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui.md)
 - [Live desktop and voice setup runbooks](https://docs.automatest.org/md/chaos/guides/live-desktop-runbooks.md)
 - [Desktop architecture, safety, and privacy](https://docs.automatest.org/md/chaos/reference/desktop-architecture-and-safety.md)
