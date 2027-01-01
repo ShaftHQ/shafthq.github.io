@@ -39,6 +39,15 @@ const DARK = path.join(ROOT, 'static/img/chaos/chaoshub-web-mobile-companion-dar
 const LIGHT = path.join(ROOT, 'static/img/chaos/chaoshub-web-mobile-companion-light.svg');
 const SHOWCASE_COMPONENT = path.join(ROOT, 'src/components/Chaos/RedactedVideoShowcase.tsx');
 const MANIFEST = path.join(ROOT, 'static/img/brand/brand-manifest.json');
+const PACKAGE_JSON = path.join(ROOT, 'package.json');
+
+test('@swc/core is directly declared in devDependencies for RedactedVideoShowcase SSR transpilation (#1570)', () => {
+  const pkg = JSON.parse(fs.readFileSync(PACKAGE_JSON, 'utf8'));
+  assert.ok(
+    typeof pkg.devDependencies?.['@swc/core'] === 'string' && pkg.devDependencies['@swc/core'].trim().length > 0,
+    'package.json must declare @swc/core directly in devDependencies instead of relying on transitive hoisting',
+  );
+});
 
 function assertValidXml(raw, label) {
   const parser = sax.parser(true);
@@ -151,6 +160,9 @@ test('RedactedVideoShowcase pre-flip gate fails closed without valid 64-hex rece
     { name: 'approved non-hex receipt', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: 'g'.repeat(64), redactionSignedBy: validSigner },
     { name: 'approved missing signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256 },
     { name: 'approved blank signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: '   ' },
+    { name: 'approved punctuation-only hyphens signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: '---' },
+    { name: 'approved punctuation-only dots signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: '...' },
+    { name: 'approved punctuation-only symbols signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: '@._-' },
     { name: 'approved too-short signer', redactionStatus: 'approved', videoId: validVideoId, redactionReceiptSha256: validSha256, redactionSignedBy: 'ab' },
     { name: 'approved invalid videoId', redactionStatus: 'approved', videoId: 'bad', redactionReceiptSha256: validSha256, redactionSignedBy: validSigner },
     { name: 'approved missing videoId', redactionStatus: 'approved', redactionReceiptSha256: validSha256, redactionSignedBy: validSigner },
@@ -176,6 +188,8 @@ test('RedactedVideoShowcase pre-flip gate fails closed without valid 64-hex rece
     redactionSignedBy: validSigner,
   };
   assert.equal(isApprovedEmbedReady(openProps), true);
+  assert.equal(isApprovedEmbedReady({ ...openProps, redactionSignedBy: '@MohabMohie' }), true);
+  assert.equal(isApprovedEmbedReady({ ...openProps, redactionSignedBy: 'Mohab Mohie' }), true);
   const openHtml = ReactDOMServer.renderToStaticMarkup(
     React.createElement(RedactedVideoShowcase, openProps),
   );

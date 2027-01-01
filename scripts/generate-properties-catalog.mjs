@@ -63,6 +63,7 @@ export function resolveJavaPropertyFile(propertiesDir, name) {
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes('--check');
+const syncMdx = args.includes('--sync-mdx');
 const engineArg = args.find((a) => a.startsWith('--engine-path='));
 const ENGINE_PROPERTIES_DIR = resolveEnginePropertiesDir(engineArg
   ? path.resolve(REPO_ROOT, engineArg.slice('--engine-path='.length))
@@ -561,6 +562,131 @@ if (isMainModule) {
   runCli();
 }
 
+function escapeTableCell(value, {preserveSpaces = false} = {}) {
+  const escaped = String(value ?? '')
+    .replace(/\\/gu, '\\\\')
+    .replace(/\|/gu, '\\|')
+    .replace(/\r?\n/gu, ' ');
+  return preserveSpaces ? escaped : escaped.trim();
+}
+
+function extractBacktickOrCellText(cell) {
+  const m = cell.trim().match(/^`([^`]*)`$/u);
+  if (m) return m[1].replace(/\\\|/gu, '|');
+  return cleanCell(cell);
+}
+
+/**
+ * Synchronizes docs-shaft/reference/properties/PropertiesList.mdx against the generated
+ * properties catalog:
+ *   1. Refreshes default values in each section's "Default Values" GFM table (and matching
+ *      key=value lines inside the Internal file-based properties snippet) for non-sensitive keys.
+ *   2. Appends a table row for any newly introduced catalog key missing from PropertiesList.mdx
+ *      under its matching `## <Section>` Default Values table so coverage stays 100% automatically.
+ */
+export function syncPropertiesListMdx(mdxContent, catalog) {
+  const byKey = new Map(catalog.map((entry) => [entry.key, entry]));
+  const sectionRe = /^## (.+)$/gmu;
+  const matches = [...mdxContent.matchAll(sectionRe)];
+  if (matches.length === 0) return mdxContent;
+
+  const presentKeys = new Set();
+  const chunks = [];
+  let cursor = 0;
+
+  for (let i = 0; i < matches.length; i += 1) {
+    const start = matches[i].index;
+    const end = i + 1 < matches.length ? matches[i + 1].index : mdxContent.length;
+    const sectionName = matches[i][1].trim();
+    if (start > cursor) chunks.push(mdxContent.slice(cursor, start));
+
+    let sectionText = mdxContent.slice(start, end);
+    const tabRe = /(label="Default Values">)([\s\S]*?)(<\/TabItem>)/u;
+    const tabMatch = sectionText.match(tabRe);
+    if (tabMatch) {
+      const [fullTab, openTag, tabBody, closeTag] = tabMatch;
+      const lines = tabBody.split(/\r?\n/u);
+      let lastTableLineIdx = -1;
+      const updatedLines = lines.map((line, idx) => {
+        if (!line.trim().startsWith('|')) return line;
+        lastTableLineIdx = idx;
+        if (/^\|\s*-+/.test(line.trim())) return line;
+        const cells = splitRow(line);
+        if (cells.length < 3) return line;
+        const key = cleanCell(cells[0]);
+        const entry = byKey.get(key);
+        if (!entry) return line;
+        presentKeys.add(key);
+        if (entry.sensitive) return line;
+        const currentDefault = extractBacktickOrCellText(cells[1]);
+        if (currentDefault === entry.defaultValue || (entry.defaultValue === '' && currentDefault.trim() === '')) {
+          return line;
+        }
+        const nextDefaultCell = entry.defaultValue === ''
+          ? '``'
+          : `\`${escapeTableCell(entry.defaultValue, {preserveSpaces: true})}\``;
+        const pipePositions = [];
+        let depth = 0;
+        let prev = '';
+        for (let ci = 0; ci < line.length; ci += 1) {
+          const ch = line[ci];
+          if (ch === '<') depth += 1;
+          if (ch === '>') depth = Math.max(0, depth - 1);
+          if (ch === '|' && depth === 0 && prev !== '\\') {
+            pipePositions.push(ci);
+          }
+          prev = ch;
+        }
+        if (pipePositions.length >= 3) {
+          const pipeIdx = pipePositions[1];
+          const nextPipeIdx = pipePositions[2];
+          return `${line.slice(0, pipeIdx + 1)} ${nextDefaultCell} ${line.slice(nextPipeIdx)}`;
+        }
+        return line;
+      });
+
+      const missingInSection = catalog.filter(
+        (entry) => entry.section === sectionName && !presentKeys.has(entry.key) && !mdxContent.includes(entry.key),
+      );
+      if (missingInSection.length > 0 && lastTableLineIdx >= 0) {
+        const newRows = missingInSection.map((entry) => {
+          presentKeys.add(entry.key);
+          const defCell = entry.sensitive || entry.defaultValue === ''
+            ? '``'
+            : `\`${escapeTableCell(entry.defaultValue, {preserveSpaces: true})}\``;
+          const posCell = escapeTableCell(entry.possibleValues);
+          const descCell = escapeTableCell(entry.description);
+          return `| ${entry.key} | ${defCell} | ${posCell} | ${descCell} |`;
+        });
+        updatedLines.splice(lastTableLineIdx + 1, 0, ...newRows);
+      }
+
+      const newline = tabBody.includes('\r\n') ? '\r\n' : '\n';
+      sectionText = sectionText.replace(fullTab, `${openTag}${updatedLines.join(newline)}${closeTag}`);
+    }
+
+    if (sectionName === 'Internal') {
+      sectionText = sectionText.replace(
+        /(```properties[^\r\n]*\r?\n)([\s\S]*?)(\r?\n[ \t]*```)/u,
+        (_m, fenceOpen, body, fenceClose) => {
+          const updated = body.replace(/^([ \t]*)([A-Za-z0-9_.-]+)=([^\r\n]*)$/gmu, (fullLine, indent, key, val) => {
+            const entry = byKey.get(key);
+            if (!entry || entry.section !== 'Internal' || entry.sensitive) return fullLine;
+            if (val.trim() === entry.defaultValue) return fullLine;
+            return `${indent}${key}=${entry.defaultValue}`;
+          });
+          return `${fenceOpen}${updated}${fenceClose}`;
+        },
+      );
+    }
+
+    chunks.push(sectionText);
+    cursor = end;
+  }
+
+  return chunks.join('');
+}
+
 function runCli() {
   const catalog = buildCatalog();
   const json = `${JSON.stringify(catalog, null, 2)}\n`;
@@ -573,9 +699,27 @@ function runCli() {
       console.error(`\n${CATALOG_PATH} is out of date. Run: node scripts/generate-properties-catalog.mjs`);
       process.exit(1);
     }
+    if (syncMdx && existsSync(PROPERTIES_LIST_MDX)) {
+      const existingMdx = readFileSync(PROPERTIES_LIST_MDX, 'utf8');
+      const nextMdx = syncPropertiesListMdx(existingMdx, catalog);
+      if (existingMdx !== nextMdx) {
+        console.error(`\n${PROPERTIES_LIST_MDX} is out of date. Run: node scripts/generate-properties-catalog.mjs --sync-mdx`);
+        process.exit(1);
+      }
+    }
     console.log('properties-catalog.json is up to date.');
   } else {
     writeFileSync(CATALOG_PATH, json, 'utf8');
     console.log(`Wrote ${CATALOG_PATH}`);
+    if (syncMdx && existsSync(PROPERTIES_LIST_MDX)) {
+      const existingMdx = readFileSync(PROPERTIES_LIST_MDX, 'utf8');
+      const nextMdx = syncPropertiesListMdx(existingMdx, catalog);
+      if (existingMdx !== nextMdx) {
+        writeFileSync(PROPERTIES_LIST_MDX, nextMdx, 'utf8');
+        console.log(`Updated ${PROPERTIES_LIST_MDX}`);
+      } else {
+        console.log(`${PROPERTIES_LIST_MDX} is already up to date.`);
+      }
+    }
   }
 }

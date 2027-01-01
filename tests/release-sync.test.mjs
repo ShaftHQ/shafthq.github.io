@@ -247,4 +247,53 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.equal(planFailedPom.nextSignals.seleniumVersion, currentSignals.seleniumVersion);
 }
 
+// 7. D20-A (#1578): release-sync.yml owns repository_dispatch [shaft-engine-release],
+// runs generate:properties-catalog --sync-mdx, stages all 4 release/properties artifacts,
+// arms auto-merge, and deploy.yml no longer runs transient uncommitted repository_dispatch deploys.
+{
+  const releaseSyncYml = fs.readFileSync(path.join(ROOT, '.github/workflows/release-sync.yml'), 'utf8');
+  assert.match(releaseSyncYml, /repository_dispatch:\r?\n\s+types:\s*\[shaft-engine-release\]/, 'release-sync.yml must trigger on repository_dispatch [shaft-engine-release] (#1578)');
+  assert.match(releaseSyncYml, /repository:\s*AutomatestHQ\/shaft/, 'release-sync.yml must checkout AutomatestHQ/shaft properties sources');
+  assert.match(releaseSyncYml, /yarn generate:properties-catalog --sync-mdx/, 'release-sync.yml must run yarn generate:properties-catalog --sync-mdx');
+  assert.ok(releaseSyncYml.includes('src/data/properties-catalog.json'), 'release-sync.yml must stage src/data/properties-catalog.json');
+  assert.ok(releaseSyncYml.includes('docs-shaft/reference/properties/PropertiesList.mdx'), 'release-sync.yml must stage docs-shaft/reference/properties/PropertiesList.mdx');
+  assert.match(releaseSyncYml, /gh pr merge --auto --merge --match-head-commit/, 'release-sync.yml must arm auto-merge on the sync PR');
+
+  const deployYml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
+  assert.doesNotMatch(deployYml, /repository_dispatch:\r?\n\s+types:\s*\[shaft-engine-release\]/, 'deploy.yml must not handle shaft-engine-release transiently without committing (D20-A / #1578)');
+}
+
+// 8. #1579: execution-dashboard.mdx documents 10.1.20270101 declarative schema, LocalMobileLifecycle, and mail.smtp.* fallbacks.
+{
+  const dashboardMdx = fs.readFileSync(path.join(ROOT, 'docs-shaft/guides/execution-dashboard.mdx'), 'utf8');
+  for (const requiredToken of [
+    'mobile:',
+    'LocalMobileLifecycle',
+    'hasPrebuiltWda',
+    'cleanupOrphanAppiumSessions',
+    'scutil --proxy',
+    'services:',
+    'HttpSessionRefreshHook',
+    'http-session-refresh',
+    'presets:',
+    'overview:',
+    'overview.docs',
+    'secrets:',
+    'postRunRestorePaths',
+    'targets:',
+    'testParameter',
+    'testFilter',
+    'TransientSuiteXmlBuilder',
+    'ReportMailer',
+    'mail.smtp.host',
+    'mail.smtp.port',
+    'mail.smtp.user',
+    'mail.smtp.password',
+    'mail.from',
+    'mail.to',
+  ]) {
+    assert.ok(dashboardMdx.includes(requiredToken), `execution-dashboard.mdx must document ${requiredToken} (#1579)`);
+  }
+}
+
 console.log('Release sync contract tests passed.');

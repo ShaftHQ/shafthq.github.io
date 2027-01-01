@@ -72,6 +72,7 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "@playwright/test": "1.66.1",
+    "@swc/core": "^1.15.40",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "cross-spawn": "^8.0.0",

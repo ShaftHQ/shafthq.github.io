@@ -8,6 +8,7 @@ import {
   CHAOS_VERSION_PATTERN,
   SEMVER_PATTERN,
   assertFreshInCi,
+  pickLatestCalverVersion,
 } from '../scripts/fetch-project-signals.mjs';
 
 const current = {engineVersion: '10.4.20261013', javaVersion: '25', stars: 414};
@@ -39,6 +40,26 @@ async function run(options, extra = {}) {
 {
   const {signals} = await run({maven: reply(200, metadata('10.4.20261101')), github: reply(200, {stargazers_count: 420})});
   assert.deepEqual(signals, {engineVersion: '10.4.20261101', javaVersion: '25', stars: 420});
+}
+
+// Q4 -> Q1 CalVer rollover (#1578): Maven Central's <release> stays on 10.4.20261227 because
+// semver sorts 10.1.* before 10.4.*, so pickLatestCalverVersion must select 10.1.20270101 from <versions>.
+{
+  const rolloverXml = [
+    '<metadata><versioning>',
+    '  <latest>10.4.20261227</latest>',
+    '  <release>10.4.20261227</release>',
+    '  <versions>',
+    '    <version>10.1.20270101</version>',
+    '    <version>10.4.20261217</version>',
+    '    <version>10.4.20261227</version>',
+    '    <version>10.5.0-SNAPSHOT</version>',
+    '  </versions>',
+    '</versioning></metadata>',
+  ].join('\n');
+  assert.equal(pickLatestCalverVersion(rolloverXml), '10.1.20270101');
+  const {signals} = await run({maven: reply(200, rolloverXml), github: reply(200, {stargazers_count: 428})});
+  assert.equal(signals.engineVersion, '10.1.20270101');
 }
 
 // Bad versions keep the committed value.
