@@ -20,7 +20,7 @@
       "type": "skill-md",
       "description": "Canonical ChaosControl v4.1 multi-device execution contract enforcing ChaosEnvelope v3 and Two-Gate approval (MAX_APPROVALS = 1).",
       "url": "/.well-known/agent-skills/chaos-control/SKILL.md",
-      "digest": "sha256:f20b68671560c333c55391cbbd0096bf7af4b94166998b43c4392a13a09f5e19"
+      "digest": "sha256:63335bfb50371f61b355d1d3d310d16d0a6e0e791d979eeeebcf04529f8dfa8e"
     }
   ]
 }

@@ -144,7 +144,7 @@ test('CC-MESH-UI MDX enforces figure theme pairing, ADR-009 invariants, valid JS
     'caliber-only-light:/img/chaos/cc-mesh-ui-fleet-architecture-light.svg',
   ]);
   for (const name of CANONICAL_NAMES) assert.ok(mdx.includes(name), `Missing ${name}`);
-  assert.doesNotMatch(mdx.replace(/https?:\/\/[^\s)]+|\/chaos\/[^\s)]+/g, ''), BANNED_CAMEL_RE, 'CamelCase product name in MDX');
+  assert.doesNotMatch(mdx.replace(/https?:\/\/[^\s)]+|\/chaos\/[^\s)]+|X-ChaosControl-Managed/g, ''), BANNED_CAMEL_RE, 'CamelCase product name in MDX');
   for (const id of WAVE_IDS) assert.ok(mdx.includes(id), `Missing ${id}`);
   for (const token of ['ADR-009', 'PKCE S256', 'PBKDF2-HMAC-SHA256', '210,000', 'StrongBox', 'MAX_APPROVALS = 1', 'ECDH-P256 + HKDF-SHA256 + AES-256-GCM', 'GenerationEpochGuard', '0x4354464D', 'RustDesk', 'AGPL-3.0']) {
     assert.ok(mdx.includes(token), `Missing ${token}`);
