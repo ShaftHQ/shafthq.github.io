@@ -805,7 +805,7 @@ export function buildArtifacts(rootDir = REPO_ROOT) {
     'docs_map.md': generateDocsMapMd(mapDocs),
     'chaos/llms-full.txt': renderLlmsFullTxt('ChaosEngine Full Documentation', chaosSummary, chaosDocs),
     'shaft/llms-full.txt': renderLlmsFullTxt('SHAFT Engine Full Documentation', shaftSummary, shaftDocs),
-    'llms-full.txt': renderLlmsFullTxt('ShaftHQ Dual-Product Documentation', 'Complete ChaosEngine + SHAFT Engine + Maintainer corpus.', allDocs),
+    'llms-full.txt': renderLlmsFullTxt('Automatest Dual-Product Documentation', 'Complete ChaosEngine + SHAFT Engine + Maintainer corpus.', allDocs),
   };
 
   const mdMirrors = [];

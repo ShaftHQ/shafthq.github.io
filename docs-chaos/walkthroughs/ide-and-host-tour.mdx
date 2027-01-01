@@ -1,7 +1,7 @@
 ---
 id: ide-and-host-tour
 title: IDE and CLI host tour
-description: Tour how ChaosEngine activates 10 AI CLI and IDE hosts with thin pointer files and native lifecycle hooks.
+description: Tour how Chaos Engine activates 12 supported hosts (8 core hooked CLIs + 4 hookless/hybrid adapters) with thin pointers and lifecycle hooks.
 keywords: [Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor, Antigravity, Grok CLI, OpenCode]
 ---
 
@@ -9,7 +9,7 @@ import { ChaosInstallerGrid } from '@site/src/components/ChaosInstallerGrid';
 
 # IDE and CLI host tour
 
-Chaos Engine activates thin entry adapters across 10 AI coding hosts while keeping your `always-loaded-budget` under `9,500` bytes.
+Chaos Engine activates thin entry adapters across 12 supported hosts (8 core hooked CLIs + 4 hookless/hybrid adapters) while keeping your `always-loaded-budget` under `9,500` bytes.
 
 <ChaosInstallerGrid />
 
@@ -25,8 +25,10 @@ Chaos Engine activates thin entry adapters across 10 AI coding hosts while keepi
 | Antigravity | `.gemini/antigravity-cli/` | Built-in skills + hooks |
 | Grok CLI | `.grok/rules/` | Rule pointer + MCP |
 | OpenCode | `opencode.json` + skills | Adapter + MCP |
-| Grok-Bot | Automated bot adapter | Headless contract |
-| OpenBot | Portable adapter | `tool.py entry` |
+| Grok-Bot | Automated bot adapter | Headless MCP + webhook contract |
+| OpenBot | Portable adapter | `tool.py entry` + `chaos-gate-mcp` |
+| Aider | `.aider.conf.yml` | Read-only pins + `verify-turn --host aider` |
+| Muse / IDE Adapters (`Crush`, `Goose`, `Windsurf`, `Zed`, `Cline`, `Roo`, `Junie`) | Thin-pointer & MCP adapters | Hookless / hybrid MCP & rule gates |
 
 ## Inspect generated instructions without modifying files
 

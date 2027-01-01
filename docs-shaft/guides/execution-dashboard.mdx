@@ -341,6 +341,7 @@ For turnkey branded dashboard handovers, invoke the **`$shaft-developer`** skill
 
 ## Related
 
+- [Live Dashboard & Unified Test Observability](/shaft/reporting/shaft-live-dashboard-and-observability)
 - [Architecture and reporting (Allure 3 & ExecutionSummary v2)](/shaft/guides/architecture-and-reporting)
 - [SHAFT CLI command reference](/shaft/reference/cli-commands)
 - [Properties & configuration reference](/shaft/reference/properties/)

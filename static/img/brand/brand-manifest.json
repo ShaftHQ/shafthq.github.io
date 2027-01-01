@@ -4,7 +4,7 @@
   "stand_ins_allowed": false,
   "portal": "Automatest Open-Source Engineering Hub",
   "sources": [
-    "ShaftHQ/shafthq.github.io",
+    "AutomatestHQ/docs",
     "AutomatestHQ/shaft",
     "AutomatestHQ/chaos-engine",
     "AutomatestHQ/chaos-control",

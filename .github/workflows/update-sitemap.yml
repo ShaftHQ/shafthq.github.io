@@ -48,6 +48,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_QUOTA_MODE: ${{ vars.GOOGLE_OAUTH_QUOTA_MODE }}
+          DOCUSAURUS_SSG_WORKER_THREAD_COUNT: '2'
 
       - name: Validate build/sitemap.xml
         run: |
