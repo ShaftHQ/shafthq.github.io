@@ -1145,3 +1145,100 @@ test('PDCA-3 Wave 1 (#1564, #1563, #1562, #1559): DMD, AMX, CCB & SKE architectu
     expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
   }
 });
+
+test('PDCA-3 Wave 2 (#1553, #1554, #1557, #1567, #1568): QA4, RGA, CMG, UXD & LLV architecture guides render zero-CLS dual-theme SVGs and WCAG 2.2 AA', async ({page}) => {
+  test.setTimeout(150_000);
+  const routes = [
+    {
+      url: '/chaos/agents/full-duplex-voice-visual-asr-and-disentangled-tts',
+      lightSrc: '/img/chaos/qwen-audio-4-cleanroom-pipeline-light.svg',
+      darkSrc: '/img/chaos/qwen-audio-4-cleanroom-pipeline-dark.svg',
+      w: 860,
+      h: 360,
+    },
+    {
+      url: '/chaos/agents/progressive-8-rag-architectures',
+      lightSrc: '/img/chaos/progressive-rag-ladder-light.svg',
+      darkSrc: '/img/chaos/progressive-rag-ladder-dark.svg',
+      w: 920,
+      h: 420,
+    },
+    {
+      url: '/chaos/agents/chaos-microgen-l2-cpu-codegen',
+      lightSrc: '/img/chaos/chaos-microgen-architecture-light.svg',
+      darkSrc: '/img/chaos/chaos-microgen-architecture-dark.svg',
+      w: 960,
+      h: 320,
+    },
+    {
+      url: '/chaos/guides/ui-ux-101-prompting-dictionary-and-semantic-bento',
+      lightSrc: '/img/chaos/uiux101-semantic-bento-architecture-light.svg',
+      darkSrc: '/img/chaos/uiux101-semantic-bento-architecture-dark.svg',
+      w: 960,
+      h: 340,
+    },
+    {
+      url: '/chaos/agents/longlive-2-nvfp4-and-horizon-architecture',
+      lightSrc: '/img/chaos/longlive-2-horizon-architecture-light.svg',
+      darkSrc: '/img/chaos/longlive-2-horizon-architecture-dark.svg',
+      w: 960,
+      h: 320,
+    },
+  ];
+
+  for (const r of routes) {
+    await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.setViewportSize({width: 375, height: 812});
+    await page.goto(`${r.url}?docusaurus-theme=light`);
+    await page.evaluate(() => {
+      try {
+        localStorage.removeItem('theme');
+      } catch {}
+    });
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'light'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.evaluate(() => document.fonts.ready);
+
+    const lightImg = page.locator(`img.caliber-only-light[src="${r.lightSrc}"]`);
+    const darkImg = page.locator(`img.caliber-only-dark[src="${r.darkSrc}"]`);
+    await expect(lightImg).toHaveAttribute('width', String(r.w));
+    await expect(lightImg).toHaveAttribute('height', String(r.h));
+    await expect(darkImg).toHaveAttribute('width', String(r.w));
+    await expect(darkImg).toHaveAttribute('height', String(r.h));
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await lightImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+
+    const cls = await page.evaluate(() => new Promise<number>((resolve) => {
+      let total = 0;
+      const obs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          // @ts-ignore
+          if (!entry.hadRecentInput) total += entry.value;
+        }
+      });
+      obs.observe({type: 'layout-shift', buffered: true});
+      requestAnimationFrame(() => requestAnimationFrame(() => { obs.disconnect(); resolve(total); }));
+    }));
+    expect(cls).toBe(0);
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+
+    await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await page.goto(`${r.url}?docusaurus-theme=dark`);
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+  }
+});
