@@ -78,7 +78,7 @@ jobs:
           if [ -z "$pr_url" ]; then
             summary=$(node -e 'const s=JSON.parse(require("node:fs").readFileSync("src/data/project-signals.json","utf8")); console.log(`SHAFT ${s.engineVersion}, Java ${s.javaVersion}, Allure ${s.allureCliVersion ?? "n/a"}, ChaosEngine ${s.chaosVersion}, ChaosTerminal ${s.terminalVersion}`);')
             pr_url=$(gh pr create --base "$default_branch" --head "$branch" \
-              --label skip-release-notes \
+              --label automated-release \
               --title "chore(release): sync SHAFT release metadata and properties catalog" \
               --body "Automated metadata and properties-catalog sync from Maven Central and AutomatestHQ/shaft (${summary}).")
           fi
