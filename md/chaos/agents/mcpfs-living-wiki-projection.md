@@ -30,7 +30,9 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 ## Plane A: 4-Pillar Growing Living Wiki
 
-| Shelf | Responsibility | Invariant |
+Numbered MCPFS projection folders map 1:1 to the 4 canonical `ChaosBrain` wiki directories: `01_business-domain/` -> `business/`, `02_product/` -> `product/`, `03_technical/` -> `technology/`, and `04_decisions/` -> `decisions/`. `domain-operations` is an internal DSL bucket, not a 4th `operations/` pillar directory.
+
+| Shelf (`ChaosBrain` dir) | Responsibility | Invariant |
 | --- | --- | --- |
 | `01_business-domain/` | Domain rules, entities, compliance | Typed YAML frontmatter (`pillar`, `type`, `status`, `anchors`, `commit_sha`, `supersedes`, `valid_to`, `consumes`, `produces`, `access_tier`) |
 | `02_product/` | Capabilities, journeys, requirements | `<= 8,000` estimated tokens per hop |

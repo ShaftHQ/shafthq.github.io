@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 860 360"
+     width="860"
+     height="360"
+     data-geometry="caliber-v1"
+     role="img"
+     aria-labelledby="sdb-arch-title-dark sdb-arch-desc-dark">
+  <title id="sdb-arch-title-dark">SHAFT Live Dashboard and Unified Observability Architecture (Dark Theme)</title>
+  <desc id="sdb-arch-desc-dark">End-to-end zero-egress architecture flowing from test runners to events.ndjson, quality-gate.json, live SSE cockpit, flake and defect analytics, and agent-native CLI inspection.</desc>
+  <style>
+    .panel { fill: #162033; stroke: #334155; stroke-width: 1.5; rx: 10px; }
+    .accent-panel { fill: #162033; stroke: #38BDF8; stroke-width: 2; rx: 10px; }
+    .heading { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700; fill: #F8FAFC; }
+    .body { font-family: system-ui, -apple-system, sans-serif; font-size: 10.5px; fill: #CBD5E1; }
+    .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; fill: #38BDF8; }
+    .badge-pass { fill: #4ADE32; }
+    .badge-fail { fill: #F87171; }
+    .arrow { stroke: #38BDF8; stroke-width: 2; fill: none; }
+    .pulse { transition: opacity 0.25s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse { transition: none; animation: none; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead-dark" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#38BDF8" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="860" height="360" fill="#0F172A" />
+  <text x="28" y="34" class="heading" font-size="16">SHAFT Live Dashboard &amp; Unified Test Observability (Wave SDB)</text>
+  <text x="28" y="52" class="body">Zero-extra-dependency local cockpit | port 18765 | EN/AR RTL cohort matrix | Zero SaaS egress</text>
+
+  <rect x="28" y="76" width="176" height="110" rx="10" class="panel" />
+  <text x="44" y="100" class="heading">1. Execution Sources</text>
+  <text x="44" y="120" class="body">SHAFT Java / TestNG</text>
+  <text x="44" y="136" class="body">Chaos Cut 17/143 Media QA</text>
+  <text x="44" y="152" class="body">Chaos VR ISO 29119 Pyramid</text>
+  <text x="44" y="168" class="mono">phone + workstation</text>
+
+  <rect x="242" y="76" width="184" height="110" rx="10" class="accent-panel" />
+  <text x="258" y="100" class="heading">2. Local Event Store</text>
+  <text x="258" y="120" class="mono">events.ndjson</text>
+  <text x="258" y="136" class="mono">quality-gate.json</text>
+  <text x="258" y="152" class="body">cas://sha256/&lt;64hex&gt;</text>
+  <text x="258" y="168" class="body">PII/token scrubbed</text>
+
+  <rect x="464" y="76" width="180" height="110" rx="10" class="panel" />
+  <text x="480" y="100" class="heading">3. Flake &amp; Defects</text>
+  <text x="480" y="120" class="body">errorFp Pareto clustering</text>
+  <text x="480" y="136" class="body">EWMA + Beta(1,19) prior</text>
+  <text x="480" y="152" class="body">PB / AB / SI / ND / TI rules</text>
+  <text x="480" y="168" class="mono">LPT shard + quarantine</text>
+
+  <rect x="682" y="76" width="150" height="110" rx="10" class="panel" />
+  <text x="698" y="100" class="heading">4. Live Cockpit</text>
+  <text x="698" y="120" class="mono">:18765 SSE stream</text>
+  <text x="698" y="136" class="body">Time-travel scrubber</text>
+  <text x="698" y="152" class="body">SELF_HEAL_RECEIPT</text>
+  <text x="698" y="168" class="body">EN / AR RTL cohorts</text>
+
+  <line x1="204" y1="131" x2="238" y2="131" class="arrow" marker-end="url(#arrowhead-dark)" />
+  <line x1="426" y1="131" x2="460" y2="131" class="arrow" marker-end="url(#arrowhead-dark)" />
+  <line x1="644" y1="131" x2="678" y2="131" class="arrow" marker-end="url(#arrowhead-dark)" />
+
+  <rect x="28" y="218" width="256" height="110" rx="10" class="panel" />
+  <text x="44" y="242" class="heading">Single-Command Launchers</text>
+  <text x="44" y="262" class="mono">mvn test -Ddashboard.enabled=true</text>
+  <text x="44" y="279" class="mono">exec-maven-plugin:3.5.0:java</text>
+  <text x="44" y="296" class="mono">shaft-dashboard-maven-plugin:start</text>
+  <text x="44" y="313" class="mono">shaft-cli dashboard</text>
+
+  <rect x="312" y="218" width="256" height="110" rx="10" class="panel" />
+  <text x="328" y="242" class="heading">Governance &amp; Quality Gates</text>
+  <circle cx="334" cy="262" r="5" class="badge-pass pulse" />
+  <text x="346" y="266" class="body">PASS: Tier &gt;= floor &amp; heals reviewed</text>
+  <circle cx="334" cy="284" r="5" class="badge-fail pulse" />
+  <text x="346" y="288" class="body">BLOCKED: Unreviewed heal or downgrade</text>
+  <text x="328" y="312" class="body">MAX_APPROVALS = 1 | AG-UI 1.0 CUSTOM SSE</text>
+
+  <rect x="596" y="218" width="236" height="110" rx="10" class="panel" />
+  <text x="612" y="242" class="heading">Stakeholder &amp; Agent Outputs</text>
+  <text x="612" y="262" class="body">cid: inline HTML digest (no trackers)</text>
+  <text x="612" y="279" class="body">TOOL-001 mobile pre-flight check</text>
+  <text x="612" y="296" class="mono">shaft-cli dashboard inspect</text>
+  <text x="612" y="313" class="body">Allure 3 single-file Caliber theme</text>
+
+  <line x1="757" y1="186" x2="757" y2="214" class="arrow" marker-end="url(#arrowhead-dark)" />
+  <line x1="554" y1="186" x2="460" y2="214" class="arrow" marker-end="url(#arrowhead-dark)" />
+  <line x1="334" y1="186" x2="180" y2="214" class="arrow" marker-end="url(#arrowhead-dark)" />
+</svg>

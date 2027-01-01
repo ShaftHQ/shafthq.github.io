@@ -106,9 +106,9 @@ Switch across all six Automatest products and compare Linux, macOS, WSL2, and Wi
 | `docs-chaos/agents/` | Single-page operating contract, host configs, and skill sync | [Agent contract](/chaos/agents/) |
 | `docs-chaos/vr/` | Kid-safe CardoO VR Max cinema, `xtool` iOS `.ipa`, `ADR-001`..`007`, and COPPA safety | [Chaos VR overview](/chaos/vr/) |
 
-## Automatest 15-repository ecosystem navigation
+## Automatest ecosystem repository navigation
 
-The Automatest portfolio spans 10 public open-source repositories plus 5 private enterprise and overlay repositories kept outside public source trees:
+The Automatest portfolio spans 9 public open-source repositories (plus org profile repos) and 5 private enterprise and overlay repositories kept outside public source trees:
 
 | Surface | Public Repository / Scope | Documentation Hub |
 | :--- | :--- | :--- |
@@ -118,10 +118,23 @@ The Automatest portfolio spans 10 public open-source repositories plus 5 private
 | **Chaos Terminal** | [`AutomatestHQ/chaos-terminal`](https://github.com/AutomatestHQ/chaos-terminal) | [Chaos Terminal Guide](/chaos/guides/chaosterminal) |
 | **Chaos Cut** | [`AutomatestHQ/chaos-cut`](https://github.com/AutomatestHQ/chaos-cut) | [Chaos Cut Studio Overview](/chaos/studio/chaos-cut-overview) |
 | **Chaos VR** | [`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr) | [Chaos VR Docs](/chaos/vr/) |
-| **Documentation Portal** | [`ShaftHQ/shafthq.github.io`](https://github.com/ShaftHQ/shafthq.github.io) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
+| **Documentation Portal** | [`AutomatestHQ/docs`](https://github.com/AutomatestHQ/docs) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
 | **Automatest Shop Demo** | [`AutomatestHQ/automatest-shop-demo`](https://github.com/AutomatestHQ/automatest-shop-demo) | [Try Automatest Sandbox](/try) |
 | **Org Profiles (`2` repos)** | [`AutomatestHQ/.github`](https://github.com/AutomatestHQ) and [`ShaftHQ/.github`](https://github.com/ShaftHQ) | Organization standards and legacy preservation |
 | **Private Enterprise and Overlays (`5` repos)** | Self-hosted **Chaos Hub**, private brand kits, site mirror, and course overlays | [Chaos Hub Companion](/chaos/guides/chaoshub-web-and-mobile-companion) and [Project vs User Scope](/chaos/walkthroughs/project-vs-user-scope) |
+
+## 5-Layer `ChaosBrain` & Mechanical Hook Architecture
+
+| Layer | Component | Scope / Guarantee |
+| :--- | :--- | :--- |
+| `1. Graphify` | Commit-indexed AST/call graph | Symbol, caller, and impact lookup before broad file reads |
+| `2. MemPalace` | Commit-indexed semantic store | Temporal KG triples and prior session recall |
+| `3. Native Memory` | `.memory/` declarative invariants | Always-loaded rules, decisions, and guardrails |
+| `4. 4-Pillar Domain Wiki` | `business/`, `product/`, `technology/`, `decisions/` | Typed living wiki with `technology_arm` fingerprint |
+| `5. Skill Tree` | On-demand progressive capability graph | Task-scoped procedures loaded only when matched |
+
+- **Retrieve-Before-Read:** `retrieve_justification.py` requires querying Graphify, MemPalace, and the Domain Vault before wide scans.
+- **L1 Budget & Gates:** Always-loaded L1 budget stays `<= 9,500 B` (`9.5 KB` / `9.28 KiB`, baseline `7,083 B`); `PreToolUse` safety gates fail closed with `exit 2`.
 
 ## Common questions
 
@@ -1348,9 +1361,9 @@ python3 .chaos-engine/install.py instructions --project .
 
 ## Budget enforcement
 
-The `budget_gate` check enforces `always-loaded-budget <= 9,500` bytes. The current L1 baseline (`always-loaded-budget.json`) is `7,086 B`, and adding the hookless enforcement adapters below preserves a `+0 B` L1 budget delta with zero regressions for the 8 core hooked CLIs. Store large domain docs in `skills/<name>/references/*.md` and load them on demand.
+The `budget_gate` check enforces `always-loaded-budget <= 9,500` bytes. The current L1 baseline (`always-loaded-budget.json`) is `7,083 B`, and adding the hookless enforcement adapters below preserves a `+0 B` L1 budget delta with zero regressions for the 8 core hooked CLIs. Store large domain docs in `skills/<name>/references/*.md` and load them on demand.
 
-## 12-host universal adapter matrix
+## 12-host universal adapter matrix (8 core hooked CLIs + 4 hookless/hybrid adapters = 12 supported hosts)
 
 Emit host-specific enforcement adapters on demand with `tool.py host-adapters`:
 
@@ -1866,7 +1879,9 @@ Markdown: https://docs.automatest.org/md/chaos/agents/mcpfs-living-wiki-projecti
 
 ## Plane A: 4-Pillar Growing Living Wiki
 
-| Shelf | Responsibility | Invariant |
+Numbered MCPFS projection folders map 1:1 to the 4 canonical `ChaosBrain` wiki directories: `01_business-domain/` -> `business/`, `02_product/` -> `product/`, `03_technical/` -> `technology/`, and `04_decisions/` -> `decisions/`. `domain-operations` is an internal DSL bucket, not a 4th `operations/` pillar directory.
+
+| Shelf (`ChaosBrain` dir) | Responsibility | Invariant |
 | --- | --- | --- |
 | `01_business-domain/` | Domain rules, entities, compliance | Typed YAML frontmatter (`pillar`, `type`, `status`, `anchors`, `commit_sha`, `supersedes`, `valid_to`, `consumes`, `produces`, `access_tier`) |
 | `02_product/` | Capabilities, journeys, requirements | `<= 8,000` estimated tokens per hop |
@@ -2954,16 +2969,24 @@ Markdown: https://docs.automatest.org/md/chaos/agents/skill-curation-sentinel-an
 
 This guide documents the Wave `MSK` clean-room architecture across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **SHAFT Engine** (`shaft-mcp`), **Chaos Terminal**, **Automatest Brain**, **One More Game** (`OMG Brain`), **Chaos Hub**, and **`docs.automatest.org`**.
 
-<ThemedImage
-  alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture"
-  sources={{
-    light: '/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg',
-    dark: '/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg',
-  }}
-  width={840}
-  height={310}
-  style={{width: '100%', maxWidth: '840px', height: 'auto', display: 'block'}}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg"
+    alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg"
+    alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
 
 ## Upstream Provenance & Firewalls
 
@@ -8110,15 +8133,24 @@ This reference describes the Chaos Control desktop contract on current `main`. O
 
 ## Campaign and grounding diagram
 
-<ThemedImage
-  alt="Chaos Control campaign phases above the three-tier playbook locator stack"
-  sources={{
-    light: '/img/diagrams/chaos-5-role-routing-light.svg',
-    dark: '/img/diagrams/chaos-5-role-routing-dark.svg',
-  }}
-  width={960}
-  height={420}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/diagrams/chaos-5-role-routing-dark.svg"
+    alt="Chaos Control campaign phases above the three-tier playbook locator stack (Dark theme)"
+    width="960"
+    height="420"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    src="/img/diagrams/chaos-5-role-routing-light.svg"
+    alt="Chaos Control campaign phases above the three-tier playbook locator stack (Light theme)"
+    width="960"
+    height="420"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+</figure>
 
 ## Campaign phases
 
@@ -8377,15 +8409,24 @@ The RFC 9449 DPoP proof verifiers (`chaos-control/security/dpop.py`, `shaft-mcp`
 
 ## Architecture overview
 
-<ThemedImage
-  alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file"
-  sources={{
-    light: '/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg',
-    dark: '/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg',
-  }}
-  width={1120}
-  height={520}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg"
+    alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file (Dark theme)"
+    width="1120"
+    height="520"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '1120px', height: 'auto'}}
+  />
+  <img
+    src="/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg"
+    alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file (Light theme)"
+    width="1120"
+    height="520"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '1120px', height: 'auto'}}
+  />
+</figure>
 
 ## RFC 9449 DPoP proof binding
 
@@ -9426,7 +9467,7 @@ Markdown: https://docs.automatest.org/md/chaos/walkthroughs/ide-and-host-tour.md
 
 # IDE and CLI host tour
 
-Chaos Engine activates thin entry adapters across 10 AI coding hosts while keeping your `always-loaded-budget` under `9,500` bytes.
+Chaos Engine activates thin entry adapters across 12 supported hosts (8 core hooked CLIs + 4 hookless/hybrid adapters) while keeping your `always-loaded-budget` under `9,500` bytes.
 
 ## Supported hosts and entry files
 
@@ -9440,8 +9481,10 @@ Chaos Engine activates thin entry adapters across 10 AI coding hosts while keepi
 | Antigravity | `.gemini/antigravity-cli/` | Built-in skills + hooks |
 | Grok CLI | `.grok/rules/` | Rule pointer + MCP |
 | OpenCode | `opencode.json` + skills | Adapter + MCP |
-| Grok-Bot | Automated bot adapter | Headless contract |
-| OpenBot | Portable adapter | `tool.py entry` |
+| Grok-Bot | Automated bot adapter | Headless MCP + webhook contract |
+| OpenBot | Portable adapter | `tool.py entry` + `chaos-gate-mcp` |
+| Aider | `.aider.conf.yml` | Read-only pins + `verify-turn --host aider` |
+| Muse / IDE Adapters (`Crush`, `Goose`, `Windsurf`, `Zed`, `Cline`, `Roo`, `Junie`) | Thin-pointer & MCP adapters | Hookless / hybrid MCP & rule gates |
 
 ## Inspect generated instructions without modifying files
 

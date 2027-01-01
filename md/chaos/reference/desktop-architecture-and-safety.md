@@ -13,15 +13,24 @@ This reference describes the Chaos Control desktop contract on current `main`. O
 
 ## Campaign and grounding diagram
 
-<ThemedImage
-  alt="Chaos Control campaign phases above the three-tier playbook locator stack"
-  sources={{
-    light: '/img/diagrams/chaos-5-role-routing-light.svg',
-    dark: '/img/diagrams/chaos-5-role-routing-dark.svg',
-  }}
-  width={960}
-  height={420}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/diagrams/chaos-5-role-routing-dark.svg"
+    alt="Chaos Control campaign phases above the three-tier playbook locator stack (Dark theme)"
+    width="960"
+    height="420"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    src="/img/diagrams/chaos-5-role-routing-light.svg"
+    alt="Chaos Control campaign phases above the three-tier playbook locator stack (Light theme)"
+    width="960"
+    height="420"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+</figure>
 
 ## Campaign phases
 

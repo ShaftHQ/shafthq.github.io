@@ -13,15 +13,24 @@ The RFC 9449 DPoP proof verifiers (`chaos-control/security/dpop.py`, `shaft-mcp`
 
 ## Architecture overview
 
-<ThemedImage
-  alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file"
-  sources={{
-    light: '/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg',
-    dark: '/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg',
-  }}
-  width={1120}
-  height={520}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg"
+    alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file (Dark theme)"
+    width="1120"
+    height="520"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '1120px', height: 'auto'}}
+  />
+  <img
+    src="/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg"
+    alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file (Light theme)"
+    width="1120"
+    height="520"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '1120px', height: 'auto'}}
+  />
+</figure>
 
 ## RFC 9449 DPoP proof binding
 

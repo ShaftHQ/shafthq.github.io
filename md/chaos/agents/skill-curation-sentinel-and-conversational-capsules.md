@@ -11,16 +11,24 @@ Hub Index: https://docs.automatest.org/llms.txt
 
 This guide documents the Wave `MSK` clean-room architecture across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **SHAFT Engine** (`shaft-mcp`), **Chaos Terminal**, **Automatest Brain**, **One More Game** (`OMG Brain`), **Chaos Hub**, and **`docs.automatest.org`**.
 
-<ThemedImage
-  alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture"
-  sources={{
-    light: '/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg',
-    dark: '/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg',
-  }}
-  width={840}
-  height={310}
-  style={{width: '100%', maxWidth: '840px', height: 'auto', display: 'block'}}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg"
+    alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg"
+    alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
 
 ## Upstream Provenance & Firewalls
 

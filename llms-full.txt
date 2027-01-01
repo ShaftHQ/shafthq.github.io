@@ -1,4 +1,4 @@
-# ShaftHQ Dual-Product Documentation
+# Automatest Dual-Product Documentation
 
 > Complete ChaosEngine + SHAFT Engine + Maintainer corpus.
 
@@ -106,9 +106,9 @@ Switch across all six Automatest products and compare Linux, macOS, WSL2, and Wi
 | `docs-chaos/agents/` | Single-page operating contract, host configs, and skill sync | [Agent contract](/chaos/agents/) |
 | `docs-chaos/vr/` | Kid-safe CardoO VR Max cinema, `xtool` iOS `.ipa`, `ADR-001`..`007`, and COPPA safety | [Chaos VR overview](/chaos/vr/) |
 
-## Automatest 15-repository ecosystem navigation
+## Automatest ecosystem repository navigation
 
-The Automatest portfolio spans 10 public open-source repositories plus 5 private enterprise and overlay repositories kept outside public source trees:
+The Automatest portfolio spans 9 public open-source repositories (plus org profile repos) and 5 private enterprise and overlay repositories kept outside public source trees:
 
 | Surface | Public Repository / Scope | Documentation Hub |
 | :--- | :--- | :--- |
@@ -118,10 +118,23 @@ The Automatest portfolio spans 10 public open-source repositories plus 5 private
 | **Chaos Terminal** | [`AutomatestHQ/chaos-terminal`](https://github.com/AutomatestHQ/chaos-terminal) | [Chaos Terminal Guide](/chaos/guides/chaosterminal) |
 | **Chaos Cut** | [`AutomatestHQ/chaos-cut`](https://github.com/AutomatestHQ/chaos-cut) | [Chaos Cut Studio Overview](/chaos/studio/chaos-cut-overview) |
 | **Chaos VR** | [`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr) | [Chaos VR Docs](/chaos/vr/) |
-| **Documentation Portal** | [`ShaftHQ/shafthq.github.io`](https://github.com/ShaftHQ/shafthq.github.io) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
+| **Documentation Portal** | [`AutomatestHQ/docs`](https://github.com/AutomatestHQ/docs) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
 | **Automatest Shop Demo** | [`AutomatestHQ/automatest-shop-demo`](https://github.com/AutomatestHQ/automatest-shop-demo) | [Try Automatest Sandbox](/try) |
 | **Org Profiles (`2` repos)** | [`AutomatestHQ/.github`](https://github.com/AutomatestHQ) and [`ShaftHQ/.github`](https://github.com/ShaftHQ) | Organization standards and legacy preservation |
 | **Private Enterprise and Overlays (`5` repos)** | Self-hosted **Chaos Hub**, private brand kits, site mirror, and course overlays | [Chaos Hub Companion](/chaos/guides/chaoshub-web-and-mobile-companion) and [Project vs User Scope](/chaos/walkthroughs/project-vs-user-scope) |
+
+## 5-Layer `ChaosBrain` & Mechanical Hook Architecture
+
+| Layer | Component | Scope / Guarantee |
+| :--- | :--- | :--- |
+| `1. Graphify` | Commit-indexed AST/call graph | Symbol, caller, and impact lookup before broad file reads |
+| `2. MemPalace` | Commit-indexed semantic store | Temporal KG triples and prior session recall |
+| `3. Native Memory` | `.memory/` declarative invariants | Always-loaded rules, decisions, and guardrails |
+| `4. 4-Pillar Domain Wiki` | `business/`, `product/`, `technology/`, `decisions/` | Typed living wiki with `technology_arm` fingerprint |
+| `5. Skill Tree` | On-demand progressive capability graph | Task-scoped procedures loaded only when matched |
+
+- **Retrieve-Before-Read:** `retrieve_justification.py` requires querying Graphify, MemPalace, and the Domain Vault before wide scans.
+- **L1 Budget & Gates:** Always-loaded L1 budget stays `<= 9,500 B` (`9.5 KB` / `9.28 KiB`, baseline `7,083 B`); `PreToolUse` safety gates fail closed with `exit 2`.
 
 ## Common questions
 
@@ -1348,9 +1361,9 @@ python3 .chaos-engine/install.py instructions --project .
 
 ## Budget enforcement
 
-The `budget_gate` check enforces `always-loaded-budget <= 9,500` bytes. The current L1 baseline (`always-loaded-budget.json`) is `7,086 B`, and adding the hookless enforcement adapters below preserves a `+0 B` L1 budget delta with zero regressions for the 8 core hooked CLIs. Store large domain docs in `skills/<name>/references/*.md` and load them on demand.
+The `budget_gate` check enforces `always-loaded-budget <= 9,500` bytes. The current L1 baseline (`always-loaded-budget.json`) is `7,083 B`, and adding the hookless enforcement adapters below preserves a `+0 B` L1 budget delta with zero regressions for the 8 core hooked CLIs. Store large domain docs in `skills/<name>/references/*.md` and load them on demand.
 
-## 12-host universal adapter matrix
+## 12-host universal adapter matrix (8 core hooked CLIs + 4 hookless/hybrid adapters = 12 supported hosts)
 
 Emit host-specific enforcement adapters on demand with `tool.py host-adapters`:
 
@@ -1866,7 +1879,9 @@ Markdown: https://docs.automatest.org/md/chaos/agents/mcpfs-living-wiki-projecti
 
 ## Plane A: 4-Pillar Growing Living Wiki
 
-| Shelf | Responsibility | Invariant |
+Numbered MCPFS projection folders map 1:1 to the 4 canonical `ChaosBrain` wiki directories: `01_business-domain/` -> `business/`, `02_product/` -> `product/`, `03_technical/` -> `technology/`, and `04_decisions/` -> `decisions/`. `domain-operations` is an internal DSL bucket, not a 4th `operations/` pillar directory.
+
+| Shelf (`ChaosBrain` dir) | Responsibility | Invariant |
 | --- | --- | --- |
 | `01_business-domain/` | Domain rules, entities, compliance | Typed YAML frontmatter (`pillar`, `type`, `status`, `anchors`, `commit_sha`, `supersedes`, `valid_to`, `consumes`, `produces`, `access_tier`) |
 | `02_product/` | Capabilities, journeys, requirements | `<= 8,000` estimated tokens per hop |
@@ -2954,16 +2969,24 @@ Markdown: https://docs.automatest.org/md/chaos/agents/skill-curation-sentinel-an
 
 This guide documents the Wave `MSK` clean-room architecture across **Chaos Engine**, **Chaos Cut**, **Chaos Control**, **SHAFT Engine** (`shaft-mcp`), **Chaos Terminal**, **Automatest Brain**, **One More Game** (`OMG Brain`), **Chaos Hub**, and **`docs.automatest.org`**.
 
-<ThemedImage
-  alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture"
-  sources={{
-    light: '/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg',
-    dark: '/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg',
-  }}
-  width={840}
-  height={310}
-  style={{width: '100%', maxWidth: '840px', height: 'auto', display: 'block'}}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg"
+    alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture (Dark theme)"
+    width="840"
+    height="310"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg"
+    alt="Wave MSK Skill Curation, Sentinel Governance and Non-Author Verification Architecture (Light theme)"
+    width="840"
+    height="310"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
 
 ## Upstream Provenance & Firewalls
 
@@ -8110,15 +8133,24 @@ This reference describes the Chaos Control desktop contract on current `main`. O
 
 ## Campaign and grounding diagram
 
-<ThemedImage
-  alt="Chaos Control campaign phases above the three-tier playbook locator stack"
-  sources={{
-    light: '/img/diagrams/chaos-5-role-routing-light.svg',
-    dark: '/img/diagrams/chaos-5-role-routing-dark.svg',
-  }}
-  width={960}
-  height={420}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/diagrams/chaos-5-role-routing-dark.svg"
+    alt="Chaos Control campaign phases above the three-tier playbook locator stack (Dark theme)"
+    width="960"
+    height="420"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    src="/img/diagrams/chaos-5-role-routing-light.svg"
+    alt="Chaos Control campaign phases above the three-tier playbook locator stack (Light theme)"
+    width="960"
+    height="420"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+</figure>
 
 ## Campaign phases
 
@@ -8377,15 +8409,24 @@ The RFC 9449 DPoP proof verifiers (`chaos-control/security/dpop.py`, `shaft-mcp`
 
 ## Architecture overview
 
-<ThemedImage
-  alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file"
-  sources={{
-    light: '/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg',
-    dark: '/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg',
-  }}
-  width={1120}
-  height={520}
-/>
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg"
+    alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file (Dark theme)"
+    width="1120"
+    height="520"
+    className="caliber-only-dark"
+    style={{width: '100%', maxWidth: '1120px', height: 'auto'}}
+  />
+  <img
+    src="/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg"
+    alt="Multi-agent gateway security plane (RFC 9449 DPoP with 128-bit CSPRNG jti and ReplayCache, EntitlementProfile to ETag-guarded Grant under MAX_APPROVALS = 1, and 3-layer hash-chained WORM Agent Access Audit) above the four-step mobile codename-api catalog, probe_readiness, parent-capped renew_ttl lease, and stop_bg teardown unlinking the status file (Light theme)"
+    width="1120"
+    height="520"
+    className="caliber-only-light"
+    style={{width: '100%', maxWidth: '1120px', height: 'auto'}}
+  />
+</figure>
 
 ## RFC 9449 DPoP proof binding
 
@@ -9426,7 +9467,7 @@ Markdown: https://docs.automatest.org/md/chaos/walkthroughs/ide-and-host-tour.md
 
 # IDE and CLI host tour
 
-Chaos Engine activates thin entry adapters across 10 AI coding hosts while keeping your `always-loaded-budget` under `9,500` bytes.
+Chaos Engine activates thin entry adapters across 12 supported hosts (8 core hooked CLIs + 4 hookless/hybrid adapters) while keeping your `always-loaded-budget` under `9,500` bytes.
 
 ## Supported hosts and entry files
 
@@ -9440,8 +9481,10 @@ Chaos Engine activates thin entry adapters across 10 AI coding hosts while keepi
 | Antigravity | `.gemini/antigravity-cli/` | Built-in skills + hooks |
 | Grok CLI | `.grok/rules/` | Rule pointer + MCP |
 | OpenCode | `opencode.json` + skills | Adapter + MCP |
-| Grok-Bot | Automated bot adapter | Headless contract |
-| OpenBot | Portable adapter | `tool.py entry` |
+| Grok-Bot | Automated bot adapter | Headless MCP + webhook contract |
+| OpenBot | Portable adapter | `tool.py entry` + `chaos-gate-mcp` |
+| Aider | `.aider.conf.yml` | Read-only pins + `verify-turn --host aider` |
+| Muse / IDE Adapters (`Crush`, `Goose`, `Windsurf`, `Zed`, `Cline`, `Roo`, `Junie`) | Thin-pointer & MCP adapters | Hookless / hybrid MCP & rule gates |
 
 ## Inspect generated instructions without modifying files
 
@@ -14697,6 +14740,7 @@ For turnkey branded dashboard handovers, invoke the **`$shaft-developer`** skill
 
 ## Related
 
+- [Live Dashboard & Unified Test Observability](/shaft/reporting/shaft-live-dashboard-and-observability)
 - [Architecture and reporting (Allure 3 & ExecutionSummary v2)](/shaft/guides/architecture-and-reporting)
 - [SHAFT CLI command reference](/shaft/reference/cli-commands)
 - [Properties & configuration reference](/shaft/reference/properties/)
@@ -32485,6 +32529,128 @@ SHAFT.Report.attach("image/png", "Checkout Page Screenshot", new ByteArrayInputS
 - [Reporting and evidence](/shaft/features/reporting)
 - [Validations](/shaft/reference/actions/Validations)
 - [Architecture](/shaft/features/architecture)
+
+---
+
+# SHAFT Live Dashboard and Unified Test Observability
+
+Canonical HTML: https://docs.automatest.org/shaft/reporting/shaft-live-dashboard-and-observability
+Markdown: https://docs.automatest.org/md/shaft/reporting/shaft-live-dashboard-and-observability.md
+
+# SHAFT Live Dashboard and Unified Test Observability
+
+The **SHAFT Live Dashboard** delivers real-time test observability directly from your project root with zero external SaaS dependencies and zero cloud telemetry egress. It pairs structured `events.ndjson` streaming and `quality-gate.json` verdicts with flake probability math, Pareto failure clustering, bilingual EN/AR RTL cohort matrices, and agent-native CLI inspection.
+
+:::info Status
+The Wave SDB live-cockpit contracts documented on this page (`SHAFT.Properties.dashboard()`, `ZeroDepLiveCockpitServer`, `events.ndjson`, `quality-gate.json`, `SELF_HEAL_RECEIPT`, and `shaft-cli dashboard inspect`) are tracked in upstream `AutomatestHQ/shaft` epics [`#8862`](https://github.com/AutomatestHQ/shaft/issues/8862)–[`#8865`](https://github.com/AutomatestHQ/shaft/issues/8865). For the currently shipped `shaft-dashboard` workspace and `shaft-dashboard.yaml` schema on `10.1.20270101`, see [Execution Dashboard (Caliber v2.1)](/shaft/guides/execution-dashboard).
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/shaft/shaft-live-dashboard-architecture-light.svg"
+    alt="SHAFT Live Dashboard and Unified Test Observability Architecture (Light Theme)"
+    className="caliber-only-light"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    src="/img/shaft/shaft-live-dashboard-architecture-dark.svg"
+    alt="SHAFT Live Dashboard and Unified Test Observability Architecture (Dark Theme)"
+    className="caliber-only-dark"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+</figure>
+
+## 1. Configuration via `SHAFT.Properties.dashboard()`
+
+All live dashboard settings live under `SHAFT.Properties.dashboard()` and can be configured via `src/main/resources/properties/dashboard.properties`, `-D` JVM flags, or `SHAFT_DASHBOARD_*` environment variables:
+
+| Property | Default | Description |
+| :--- | :--- | :--- |
+| `dashboard.enabled` | `false` | Opt-in toggle for structured `events.ndjson` emission and live cockpit auto-start during test runs. |
+| `dashboard.port` | `18765` | Local HTTP/SSE loopback port for `ZeroDepLiveCockpitServer` (`0` selects an ephemeral port recorded in `.shaft-dashboard/live-endpoint.json`). |
+| `dashboard.bind` | `127.0.0.1` | Strict loopback bind address with `Host: <bind>:<actualPort>` validation (`HTTP 403` on port mismatch). |
+| `dashboard.openBrowser` | `true` (`false` in CI) | Open the local dashboard automatically in the default browser on launch (`CI=true` forces `false`). |
+| `dashboard.forceOpenInCi` | `false` | Explicit override to permit browser launch even when `CI=true` is detected. |
+| `dashboard.liveStream` | `true` | Stream live test lifecycle events over Server-Sent Events (SSE) backed by a 4096-slot gap-signaling ring buffer. |
+| `dashboard.keepAliveSeconds` | `120` (`0` in CI) | Keep the cockpit alive after suite completion for post-run inspection. |
+| `dashboard.retentionRuns` | `30` | Bounded LRU count of historical run bundles retained locally for trend charts. |
+| `dashboard.qualityGateEnabled` | `false` | Enforce `quality-gate.json` pass/fail verdict evaluation (fails closed on `executedTests == 0`). |
+| `dashboard.quarantineEnabled` | `false` | Enable hybrid quarantine state transitions for confirmed flaky tests. |
+
+## 2. Zero-Extra-Dependency Single-Command Launchers
+
+Launch the dashboard from your project root using whichever workflow matches your environment:
+
+```bash
+# 1. Run tests with live dashboard enabled
+mvn test -Ddashboard.enabled=true
+
+# 2. Launch the zero-dependency cockpit server directly via Maven Exec
+mvn test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+  -Dexec.mainClass=com.shaft.dashboard.live.ZeroDepLiveCockpitServer
+
+# 3. Start via the SHAFT Dashboard Maven plugin
+mvn io.github.shafthq:shaft-dashboard-maven-plugin:start
+
+# 4. Launch via SHAFT CLI
+shaft-cli dashboard
+```
+
+## 3. Bilingual EN/AR RTL Cohort Matrix, `TOOL-001` Mobile Pre-Flight & `cid:` Digest Export
+
+- **EN/AR RTL Cohort Matrix**: Aggregates pass/fail metrics side by side for `en-US` (`dir="ltr"`) and `ar-EG` (`dir="rtl"`) runs, normalizing Arabic-Indic (`U+0660..U+0669`) and Extended Arabic (`U+06F0..U+06F9`) counts while surfacing layout drift or mixed-script caption bounce issues (`bounce <= 0.08`).
+- **`TOOL-001` Mobile Pre-Flight**: Validates `.apk`/`.aab` vs `ANDROID` and `.ipa`/`.app` vs `IOS` targets alongside connected Android VirtualDisplay readiness (canonical mobile alias `phone` and local workstation host) before consuming cloud seats, enforcing `MAX_APPROVALS = 1`.
+- **Stakeholder `cid:` Email Export**: Generates offline HTML executive digests embedding charts and failure screenshots as `CWE-93`-sanitized inline `cid:` attachments (`90 MB` raw skip / `20 MB` SMTP trim cap) with zero external image URLs or tracking pixels.
+
+## 4. Failure Clustering, Flake Math, Defect Rules & Hybrid Quarantine
+
+### `errorFp` Pareto Clustering
+Failures are normalized in O(L) time (stripping timestamps, UUIDs, and dynamic addresses) and hashed into deterministic 16-hex `errorFp` fingerprints (`SHA256(exceptionClass + "|" + scrubbedMsg + "|" + topUserFrames[0..4])[0:16]`). The cockpit ranks clusters in Pareto order so engineers fix the top recurring root cause first.
+
+### Outage-Discounted EWMA + Beta(1, 19) Flake Probability
+Flake probability combines two complementary signals:
+
+- **Beta-Binomial Posterior**: Uses a conservative `Beta(1, 19)` prior (5% baseline prior mean):
+  `p_flake = (1 + F_discounted) / (20 + N_discounted)`
+- **Outage-Discounted EWMA**: Exponentially weights recent flip transitions (`alpha = 0.25`) while assigning `w_k = 0` (`INFRA_BURST_SUSPECTED`) when `N_k >= 10` and `F_k / N_k >= 0.40` so infrastructure outages do not artificially inflate test flakiness.
+
+### Defect Classification Rules (`PB / AB / SI / ND / TI`)
+
+| Code | Category | Typical Signal |
+| :--- | :--- | :--- |
+| `PB` | Product Bug | Deterministic assertion mismatch across retries and shards. |
+| `AB` | Automation Bug | Locator drift, invalid test data, or unreviewed self-heal failure. |
+| `SI` | System Issue | `INFRA_BURST_SUSPECTED`, network timeout, or container OOM. |
+| `ND` | No Defect | Expected skip, gated feature flag, or approved maintenance window. |
+| `TI` | To Investigate | New `errorFp` cluster awaiting first-line triage. |
+
+### Hybrid Quarantine & LPT Shard Balancer
+Tests exceeding flake thresholds transition automatically into `QUARANTINED` state (tracked in `quality-gate.json` and content-addressed via `cas://sha256/<64hex>`), with `10` consecutive clean passes driving auto-unquarantine to avoid quarantine rot. Shard scheduling uses **Longest Processing Time (LPT)** bin-packing to balance historical runtimes across parallel workers.
+
+## 5. Time-Travel Step Trace Scrubber, `SELF_HEAL_RECEIPT` Audit Badges & Agent CLI
+
+- **Time-Travel Step Trace Scrubber**: Step backward and forward through captured screenshots, DOM snapshots, Appium XML bounding boxes, HAR waterfalls, and `OperatingSystemMXBean` resource sparklines directly inside the local cockpit.
+- **`SELF_HEAL_RECEIPT` Audit Badges**: Every autonomous locator or retry recovery emits an amber `SELF_HEAL_RECEIPT` badge. Unreviewed heals or assertions weakened below the Wave SKY 6-tier assertion floor block `PASS` verdicts until reviewed.
+- **Agent-Native Inspection**: AI coding agents and CI gates inspect run state directly from disk without scraping HTML:
+
+```bash
+shaft-cli dashboard inspect --format json
+shaft-cli dashboard inspect --cluster-top 5
+shaft-cli dashboard inspect --unreviewed-heals
+```
+
+## Related
+
+- [Execution Dashboard (Caliber v2.1)](/shaft/guides/execution-dashboard)
+- [Architecture and reporting (Allure 3 & ExecutionSummary v2)](/shaft/guides/architecture-and-reporting)
+- [SHAFT CLI command reference](/shaft/reference/cli-commands)
+- [Properties & configuration reference](/shaft/reference/properties/)
 
 ---
 
