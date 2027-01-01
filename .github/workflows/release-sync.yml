@@ -2,6 +2,8 @@ name: Release Sync
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [shaft-engine-release]
   schedule:
     - cron: '23 5 * * 1' # Mondays 05:23 UTC
 
@@ -20,40 +22,71 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AutomatestHQ/shaft
+          ref: main
+          path: .shaft-upstream
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            shaft-engine/src/main/java/com/shaft/properties/internal
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: yarn
 
-      - name: Sync metadata from AutomatestHQ/shaft
+      - name: Sync metadata and properties catalog from AutomatestHQ/shaft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHAFT_ENGINE_PATH: ${{ github.workspace }}/.shaft-upstream
         run: |
           node scripts/sync-shaft-release.mjs
           node scripts/generate-shaft-reference.mjs
+          yarn generate:properties-catalog --sync-mdx
 
-      - name: Open PR when metadata changed
+      - name: Open PR and arm auto-merge when metadata changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           default_branch="${DEFAULT_BRANCH:-$(git symbolic-ref --short HEAD 2>/dev/null || echo main)}"
-          if git diff --quiet -- src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs shared/chaos-core.mjs docs-shaft/reference/java-api/; then
+          sync_paths=(
+            src/data/releases.json
+            src/data/project-signals.json
+            src/data/properties-catalog.json
+            docs-shaft/reference/properties/PropertiesList.mdx
+            shared/project-generator-core.mjs
+            shared/chaos-core.mjs
+            docs-shaft/reference/java-api/
+          )
+          if [ -z "$(git status --porcelain -- "${sync_paths[@]}")" ]; then
             echo "Already up to date."
             exit 0
           fi
-          branch="chore/release-sync-$(date -u +%Y%m%d)"
+          branch="chore/release-sync"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add src/data/releases.json src/data/project-signals.json shared/project-generator-core.mjs shared/chaos-core.mjs docs-shaft/reference/java-api/
-          git commit -m "chore(release): sync SHAFT metadata"
+          git add "${sync_paths[@]}"
+          git commit -m "chore(release): sync SHAFT metadata and properties catalog"
           git push -f origin "$branch"
-          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
-          if [ -z "$existing" ]; then
+          head_oid="$(git rev-parse HEAD)"
+          pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$pr_url" ]; then
             summary=$(node -e 'const s=JSON.parse(require("node:fs").readFileSync("src/data/project-signals.json","utf8")); console.log(`SHAFT ${s.engineVersion}, Java ${s.javaVersion}, Allure ${s.allureCliVersion ?? "n/a"}, ChaosEngine ${s.chaosVersion}, ChaosTerminal ${s.terminalVersion}`);')
-            gh pr create --base "$default_branch" --head "$branch" \
-              --title "chore(release): sync SHAFT release metadata" \
-              --body "Automated metadata sync from Maven Central and AutomatestHQ/shaft (${summary})."
+            pr_url=$(gh pr create --base "$default_branch" --head "$branch" \
+              --label automated-release \
+              --title "chore(release): sync SHAFT release metadata and properties catalog" \
+              --body "Automated metadata and properties-catalog sync from Maven Central and AutomatestHQ/shaft (${summary}).")
+          fi
+          # Note: PRs created/pushed with GITHUB_TOKEN suppress on:pull_request (Docs Build)
+          # per GitHub Actions anti-recursion; auto-merge stays armed so the PR merges
+          # automatically as soon as Docs Build passes (or once a GitHub App token is wired).
+          if [ -n "$pr_url" ]; then
+            if ! gh pr merge --auto --merge --match-head-commit "$head_oid" "$pr_url"; then
+              echo "::warning::Could not arm auto-merge on ${pr_url} (${head_oid}); leaving PR open for checks/merge."
+            fi
           fi

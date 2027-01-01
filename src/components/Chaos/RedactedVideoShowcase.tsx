@@ -3,7 +3,7 @@ import React from 'react';
 
 const YOUTUBE_VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const RECEIPT_SHA256_RE = /^[a-f0-9]{64}$/;
-const SIGNED_BY_RE = /^[A-Za-z0-9._@ -]{3,120}$/;
+const SIGNED_BY_RE = /^(?=[A-Za-z0-9._@ -]{3,120}$)[._@ -]*[A-Za-z0-9][A-Za-z0-9._@ -]*$/;
 const NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
 
 export interface WalkthroughChapter {

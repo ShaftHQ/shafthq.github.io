@@ -72,9 +72,34 @@ async function getGithubJson(fetchImpl, url, token) {
   return JSON.parse(body);
 }
 
+export function compareCalverVersions(left, right) {
+  const [lMajor, lQuarter, lDate] = String(left).split('.').map(Number);
+  const [rMajor, rQuarter, rDate] = String(right).split('.').map(Number);
+  if (lMajor !== rMajor) return lMajor - rMajor;
+  if (lDate !== rDate) return lDate - rDate;
+  return lQuarter - rQuarter;
+}
+
+export function pickLatestCalverVersion(xml) {
+  const text = String(xml ?? '');
+  const candidates = new Set();
+  for (const match of text.matchAll(/<version>([^<]*)<\/version>/g)) {
+    const candidate = match[1]?.trim();
+    if (validVersion(candidate)) candidates.add(candidate);
+  }
+  const release = text.match(/<release>([^<]*)<\/release>/)?.[1]?.trim();
+  if (validVersion(release)) candidates.add(release);
+  if (candidates.size === 0) return null;
+  return [...candidates].sort(compareCalverVersions).at(-1);
+}
+
 async function fetchVersion(fetchImpl) {
-  const version = (await get(fetchImpl, MAVEN_METADATA)).match(/<release>([^<]*)<\/release>/)?.[1];
-  if (!validVersion(version)) throw new Error(`rejected release "${version ?? ''}"`);
+  const xml = await get(fetchImpl, MAVEN_METADATA);
+  const version = pickLatestCalverVersion(xml);
+  if (!validVersion(version)) {
+    const rawRelease = xml.match(/<release>([^<]*)<\/release>/)?.[1] ?? '';
+    throw new Error(`rejected release "${rawRelease}"`);
+  }
   return version;
 }
 

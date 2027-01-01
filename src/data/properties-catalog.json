@@ -1078,7 +1078,7 @@
     "type": "boolean",
     "defaultValue": "false",
     "possibleValues": "true, false",
-    "description": "Opt-in AG-UI 1.0 emission to ChaosHub Pulse (Wave 10 v1.4.0 spec). Leave false for zero-allocation offline runs."
+    "description": "Opt-in AG-UI 1.0 emission to Chaos Hub Pulse (Wave 10 v1.4.0 spec). Leave false for zero-allocation offline runs."
   },
   {
     "section": "Flags",
@@ -3473,7 +3473,7 @@
     "key": "shaftEngineVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.4.20261227",
+    "defaultValue": "10.1.20270101",
     "possibleValues": "version string",
     "description": "Engine version used by update checks, telemetry metadata, and internal tooling."
   },
@@ -3509,7 +3509,7 @@
     "key": "appiumServerVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "4.1.0",
+    "defaultValue": "4.2.0",
     "possibleValues": "Appium npm package version",
     "description": "Appium server version used by SHAFT MCP local mobile bootstrap."
   },
@@ -3527,7 +3527,7 @@
     "key": "appiumUiAutomator2DriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.12.4",
+    "defaultValue": "10.13.4",
     "possibleValues": "Appium driver version",
     "description": "Appium UiAutomator2 driver version used by SHAFT MCP for Android."
   },
@@ -3536,7 +3536,7 @@
     "key": "appiumXcuitestDriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "13.15.0",
+    "defaultValue": "13.17.10",
     "possibleValues": "Appium driver version",
     "description": "Appium XCUITest driver version used by SHAFT MCP for iOS."
   },
