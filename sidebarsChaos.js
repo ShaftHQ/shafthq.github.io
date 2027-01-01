@@ -36,6 +36,7 @@ module.exports = {
         'guides/chaoshub-agui-streaming',
         'guides/chaoshub-web-and-mobile-companion',
         'guides/caliber-v2-1-motion-and-components',
+        'guides/ui-ux-101-prompting-dictionary-and-semantic-bento',
         'guides/live-desktop-runbooks',
         'guides/chaos-control-fleet-mesh-and-shared-remote-ui',
         'guides/offline-zero-vram-voice-ptt',
@@ -173,5 +174,9 @@ module.exports = {
     'agents/stitch-design-md-and-dtcg-compiler',
     'agents/agentic-mcp-2026-governance-and-stateless-architecture',
     'agents/skill-evaluator-cleanroom-and-harness-check',
+    'agents/full-duplex-voice-visual-asr-and-disentangled-tts',
+    'agents/progressive-8-rag-architectures',
+    'agents/chaos-microgen-l2-cpu-codegen',
+    'agents/longlive-2-nvfp4-and-horizon-architecture',
   ],
 };
