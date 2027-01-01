@@ -170,5 +170,8 @@ module.exports = {
     'agents/disney-12-motion-principles-and-ui-physics',
     'agents/open-ui-interaction-contracts-and-anchor-oracles',
     'agents/tinyasr-on-device-transducer-and-hybrid-asr',
+    'agents/stitch-design-md-and-dtcg-compiler',
+    'agents/agentic-mcp-2026-governance-and-stateless-architecture',
+    'agents/skill-evaluator-cleanroom-and-harness-check',
   ],
 };
