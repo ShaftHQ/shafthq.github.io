@@ -11,7 +11,7 @@ SHAFT Engine builds and executes on Java 25 LTS and Maven 3.9+.
 
 ## Supported baseline
 
-- SHAFT Engine: `10.4.20261227`
+- SHAFT Engine: `10.1.20270101`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -29,7 +29,7 @@ java -version && mvn -version
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261227</version>
+      <version>10.1.20270101</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

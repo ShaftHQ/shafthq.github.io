@@ -83,7 +83,7 @@ driver.browser().navigateToURL("https://example.com");
 driver.element().click(By.id("submit"));
 ```
 
-- SHAFT Engine: `10.4.20261227`
+- SHAFT Engine: `10.1.20270101`
 - Java: `25`
 - Maven: `3.9+`
 

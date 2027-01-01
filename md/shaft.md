@@ -33,7 +33,7 @@ SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is 
 
 ## Current baseline
 
-- SHAFT Engine: `10.4.20261227`
+- SHAFT Engine: `10.1.20270101`
 - Java: `25`
 - Maven: `3.9+`
 
@@ -45,7 +45,7 @@ SHAFT Engine ([`AutomatestHQ/shaft`](https://github.com/AutomatestHQ/shaft)) is 
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.4.20261227</version>
+      <version>10.1.20270101</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
