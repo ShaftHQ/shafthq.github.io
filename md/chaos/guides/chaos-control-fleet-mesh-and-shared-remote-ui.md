@@ -77,6 +77,38 @@ Wave `CC-MESH-UI` plans to scale **Chaos Control** beyond the two-slot (`desktop
 }
 ```
 
+## Dual-Path Workstation Relay & Cloud Queue Compatibility Gate
+
+:::info Status
+The Wave `CCB` runtime relay, vault sync, and installer compatibility fixes in [`AutomatestHQ/chaos-control#424`](https://github.com/AutomatestHQ/chaos-control/issues/424) are **shipped**, while companion upstream release-skill gates in [`AutomatestHQ/chaos-engine#1508`](https://github.com/AutomatestHQ/chaos-engine/issues/1508) remain **tracked**.
+:::
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/cc-dual-path-cloud-queue-bridge-dark.svg"
+    alt="Chaos Control Dual-Path Workstation Relay and Cloud Queue Bridge architecture (Dark theme)"
+    width="840"
+    height="340"
+    className="caliber-only-dark"
+    style={{aspectRatio: '840 / 340', width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/cc-dual-path-cloud-queue-bridge-light.svg"
+    alt="Chaos Control Dual-Path Workstation Relay and Cloud Queue Bridge architecture (Light theme)"
+    width="840"
+    height="340"
+    className="caliber-only-light"
+    style={{aspectRatio: '840 / 340', width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+Four release invariants govern **Path A** (`Mobile App <-> CCB1 Quick Tunnel <-> Workstation Relay <-> Desktop Daemon`) and **Path B** (`Cloud-VM Sealer [12-Key Vault] -> Drive Queue Bus -> Workstation Relay -> Results`):
+
+1. **Managed Queue Env Marker & Permissions:** Workstation `gdrive-queue.env` must carry the `# X-ChaosControl-Managed: v4` header and strict `0600` file mode.
+2. **Owner Hash & Salt Pairing:** `CHAOS_EXPECTED_OWNER_HASH` must be paired with `CHAOS_OWNER_PBKDF2_SALT_B64` so verifier checks stay deterministic across reloads.
+3. **12-Key Sealer Vault Sync Mode:** Sync `files["registry.json"]` in place on the 12-key Cloud-VM sealer vault instead of replacing it with a 1-file `export-vault-bundle`.
+4. **Linux Accessibility Dependency:** Pre-check the Linux `gi` AT-SPI2 binding before launching desktop daemon actions on Linux hosts.
+
 ## Related
 
 - [Live desktop and voice setup runbooks](/chaos/guides/live-desktop-runbooks)

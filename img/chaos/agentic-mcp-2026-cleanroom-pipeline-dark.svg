@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360" data-geometry="caliber-v1" role="img" aria-labelledby="amx-d-title amx-d-desc">
+  <title id="amx-d-title">Wave AMX Clean-Room Agentic MCP 2026 Pipeline (Dark)</title>
+  <desc id="amx-d-desc">Four-stage clean-room governance pipeline for pre-trust firewall, dual-era MCP gate, SSRF and JTI guard, CAS metaregistry, and hard-firewalled upstream boundaries.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    .bg { fill: #0F172A; stroke: #64748B; stroke-width: 1.5; }
+    .box { fill: #1E293B; stroke: #4ADE32; stroke-width: 2; }
+    .box-warn { fill: #2A1215; stroke: #F87171; stroke-width: 2; }
+    .title { font-family: 'Caliber Display', system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #F8FAFC; }
+    .label { font-family: 'Caliber Display', system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: #38BDF8; }
+    .label-warn { font-family: 'Caliber Display', system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: #F87171; }
+    .sub { font-family: ui-monospace, monospace; font-size: 10px; fill: #CBD5E1; }
+    .edge { stroke: #4ADE32; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" x="4" y="4" width="852" height="352" rx="12"/>
+  <text class="title" x="32" y="38">Agentic AI and Dual-Era Stateless MCP 2026 Clean-Room Pipeline</text>
+  <rect class="box" x="32" y="70" width="180" height="90" rx="8"/>
+  <text class="label" x="46" y="100">1. Pre-Trust Firewall</text>
+  <text class="sub" x="46" y="122">CVE-2025-59536 / 21852</text>
+  <text class="sub" x="46" y="140">JSON-only checkpoints</text>
+  <rect class="box" x="240" y="70" width="180" height="90" rx="8"/>
+  <text class="label" x="254" y="100">2. Dual-Era MCP Gate</text>
+  <text class="sub" x="254" y="122">2025-11-25 Streamable</text>
+  <text class="sub" x="254" y="140">2026-07-28 Stateless</text>
+  <rect class="box" x="448" y="70" width="180" height="90" rx="8"/>
+  <text class="label" x="462" y="100">3. SSRF &amp; JTI Guard</text>
+  <text class="sub" x="462" y="122">IPv6-embedded IPv4</text>
+  <text class="sub" x="462" y="140">propagate_identity=false</text>
+  <rect class="box" x="656" y="70" width="172" height="90" rx="8"/>
+  <text class="label" x="670" y="100">4. CAS Metaregistry</text>
+  <text class="sub" x="670" y="122">cas://sha256/&lt;64hex&gt;</text>
+  <text class="sub" x="670" y="140">AG-UI 1.0 SSE</text>
+  <path class="edge" d="M212 115 L240 115 M420 115 L448 115 M628 115 L656 115"/>
+  <rect class="box-warn" x="32" y="205" width="796" height="108" rx="8"/>
+  <text class="label-warn" x="50" y="238">Hard-Firewalled Boundaries (+0 third-party deps, +0 B L1 budget)</text>
+  <text class="sub" x="50" y="264">CC-BY-NC-4.0 courses | Proprietary claude-code | Unverified Awesome-MCP | servers-archived</text>
+  <text class="sub" x="50" y="286">No pickle/msgpack | No unpinned npx/uvx | No silent telemetry | MAX_APPROVALS = 1</text>
+</svg>

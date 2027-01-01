@@ -506,6 +506,91 @@ Wave `AST` distills clean-room architectural patterns from Meta's open-source **
 
 ---
 
+# Agentic AI & Dual-Era Stateless MCP 2026 Governance Guide
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/agentic-mcp-2026-governance-and-stateless-architecture
+Markdown: https://docs.automatest.org/md/chaos/agents/agentic-mcp-2026-governance-and-stateless-architecture.md
+
+# Agentic AI & Dual-Era Stateless MCP 2026 Governance Guide
+
+This guide documents the **Wave AMX** clean-room architecture across all 10 active Automatest repositories. Every control is implemented with zero copied upstream code, `+0` third-party dependencies, and `+0 B` growth to `always-loaded-budget.json`.
+
+:::info Status
+The Wave `AMX` governance modules documented on this page are tracked in upstream epics [`AutomatestHQ/chaos-engine#1502`](https://github.com/AutomatestHQ/chaos-engine/issues/1502), [`AutomatestHQ/chaos-cut#169`](https://github.com/AutomatestHQ/chaos-cut/issues/169), [`AutomatestHQ/chaos-control#418`](https://github.com/AutomatestHQ/chaos-control/issues/418), [`AutomatestHQ/shaft#8873`](https://github.com/AutomatestHQ/shaft/issues/8873), [`AutomatestHQ/chaos-terminal#374`](https://github.com/AutomatestHQ/chaos-terminal/issues/374), and [`AutomatestHQ/chaos-vr#145`](https://github.com/AutomatestHQ/chaos-vr/issues/145).
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/agentic-mcp-2026-cleanroom-pipeline-light.svg"
+    alt="Agentic AI and Dual-Era Stateless MCP 2026 Clean-Room Pipeline (Light Theme)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/agentic-mcp-2026-cleanroom-pipeline-dark.svg"
+    alt="Agentic AI and Dual-Era Stateless MCP 2026 Clean-Room Pipeline (Dark Theme)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Pure-CSS dual-theme Caliber v2.1 pipeline lockup (CLS = 0.000).</figcaption>
+</figure>
+
+## Core Guarantees
+
+- **Idempotent Interrupt Checkpoints**: Non-idempotent side effects are split before `interrupt()` calls, resumed via keyed `interrupt_id`, and persisted as JSON-only `"sync"`/`"exit"` checkpoints with dot-bounded namespace prefix checks (blocking `pickle`/`msgpack`/JSON revival deserialization vectors).
+- **Confined Roots, Git End-of-Options & Bounded Fetch**: Enforces `realpath` + `--confine-roots` path confinement, git `--` end-of-options with URL credential scrubbing, `60.0s` fetch deadline, `64 KiB` encoded cap, max `4` concurrency, and `CalVer -> SemVer` downgrade pin rejection.
+- **Dual-Era MCP Protocol**: Supports both `2025-11-25` Streamable HTTP (`Accept: application/json, text/event-stream`, RFC 8707 `resource` binding) and `2026-07-28` stateless MCP (`server/discover` and `_meta["io.modelcontextprotocol/protocolVersion"]`), blocking `_meta.ui.visibility == "hidden"` calls and capping pretty-print payloads at `256 KiB`.
+- **Fail-Closed SSRF & Identity Isolation**: Blocks IPv4-mapped, SIIT, NAT64, 6to4, Teredo, and legacy IPv4-compatible SSRF addresses; defaults `propagate_identity=False` with bounded `jti` replay protection; enforces `127.0.0.1` loopback proxy auth.
+- **Pre-Trust Hook/Env Firewall & Portable AgentSkills**: Blocks pre-trust repository hooks, base-URL or telemetry redirects, `.git`/shell-init escapes, `stop_hook_active > 8` loops, and frontmatter keys outside the 6 portable AAIF `agentskills.io` keys (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`).
+- **Reverse-DNS Content-Addressed Metaregistry**: Stores pinned `server.json` records under `cas://sha256/<64hex>` with zero Postgres/Redis dependencies, `UAID_ALLOWED_DOMAINS` fail-closed federation, and SHA-256 `tools/list` rug-pull locking.
+- **Hard-Firewalled Sources**: Excludes `anthropics/courses` (`CC-BY-NC-4.0`), `anthropics/claude-code` (Proprietary All-Rights-Reserved), `AlexMili/Awesome-MCP` unverified entries, and `modelcontextprotocol/servers-archived`.
+
+## Clean-Room Security Control Matrix
+
+| Control Surface | Primary Threat Blocked | Enforcement Contract |
+| :--- | :--- | :--- |
+| Pregel Checkpoint Store | `CVE-2026-27794`, `CVE-2026-28277`, `CVE-2026-48775`, `CVE-2026-71433` | JSON-only `"sync"`/`"exit"` checkpoints; keyed `interrupt_id`; dot-bounded namespace check |
+| Confined FS & Git Tools | `CVE-2025-53109`, `CVE-2025-53110`, `CVE-2025-68143`..`68145` | `realpath` + `relative_to`; `--` end-of-options; URL credential scrub |
+| Dual-Era MCP & Inspector | `CVE-2025-49596`, `GHSA-2qr3-gwqx-23xc`, `GHSA-6977-jcvm-w66h` | `127.0.0.1` loopback only; IPv6-embedded IPv4 SSRF decoder; `strict` exit `6` |
+| Gateway & Federation | `CVE-2026-110278`, tool-description rug-pull & `<IMPORTANT>` injection | `propagate_identity=False`; bounded `jti` cache; `cas://sha256/<64hex>` SHA pin |
+| Pre-Trust Hook Firewall | `CVE-2025-59536`, `CVE-2026-21852`, `CVE-2026-25723`, `CVE-2026-55607` | Headless `disableAllHooks: true`; fail-closed sandbox; `stop_hook_active <= 8` |
+
+## Dual-Era MCP CI Gate Example
+
+```json
+{
+  "wave": "AMX",
+  "eras": ["2025-11-25", "2026-07-28"],
+  "streamableAccept": "application/json, text/event-stream",
+  "statelessDiscoverMethod": "server/discover",
+  "loopbackBind": "127.0.0.1",
+  "propagateIdentity": false,
+  "maxPrettyPrintBytes": 262144,
+  "fetchLimits": {
+    "deadlineSeconds": 60,
+    "encodedMaxBytes": 65536,
+    "maxConcurrency": 4
+  },
+  "casScheme": "cas://sha256/<64hex>",
+  "maxApprovals": 1
+}
+```
+
+## Related
+
+- [Daemonless MCP Policy & Code Intel](/chaos/guides/daemonless-mcp-policy-and-code-intel)
+- [Agentic Harness Security Architecture](/chaos/guides/agentic-harness-security-architecture)
+- [Tool Middleware & Egress Guards](/chaos/guides/tool-middleware-and-egress-guards)
+- [Multi-Agent Gateway Security & Mobile Leases](/chaos/reference/multi-agent-gateway-security-and-mobile-leases)
+
+---
+
 # Byte-Capped Video Shrink & SHAFT Evidence Pipeline
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/byte-capped-video-shrink-and-evidence-pipeline
@@ -3060,6 +3145,128 @@ For chat-only models without local filesystem access, `compile_paste_capsule()` 
 
 ---
 
+# SkillEvaluator Clean-Room and 15-Host HarnessCheck
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/skill-evaluator-cleanroom-and-harness-check
+Markdown: https://docs.automatest.org/md/chaos/agents/skill-evaluator-cleanroom-and-harness-check.md
+
+# SkillEvaluator Clean-Room and 15-Host HarnessCheck
+
+Wave `SKE` specifies a zero-egress, clean-room 3-tier skill evaluation pipeline across 10 repositories with strict unique-key YAML parsing, 15-host `HarnessCheck` limits, offline 4-gram collision checks, rootless `bwrap --unshare-net` execution, and Hesterberg paired-bootstrap statistics (`+0` third-party runtime dependencies, `+0 B` L1 budget growth).
+
+:::info Status
+The Wave `SKE` evaluation and corpus-RSI modules documented on this page (`ADR-SKE-001` through `ADR-SKE-005`) are tracked in upstream epics [`AutomatestHQ/chaos-engine#1505`](https://github.com/AutomatestHQ/chaos-engine/issues/1505), [`AutomatestHQ/chaos-cut#170`](https://github.com/AutomatestHQ/chaos-cut/issues/170), [`AutomatestHQ/chaos-control#420`](https://github.com/AutomatestHQ/chaos-control/issues/420), [`AutomatestHQ/shaft#8876`](https://github.com/AutomatestHQ/shaft/issues/8876), [`AutomatestHQ/chaos-terminal#376`](https://github.com/AutomatestHQ/chaos-terminal/issues/376), and [`AutomatestHQ/chaos-vr#146`](https://github.com/AutomatestHQ/chaos-vr/issues/146).
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/ske-three-tier-eval-light.svg"
+    alt="Wave SKE Three-Tier Clean-Room SkillEvaluator Architecture (light)"
+    className="caliber-only-light"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/ske-three-tier-eval-dark.svg"
+    alt="Wave SKE Three-Tier Clean-Room SkillEvaluator Architecture (dark)"
+    className="caliber-only-dark"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+</figure>
+
+## 15-Host Empirical Constraints
+
+Under `--strict-harness`, any `not_loaded` host exits `1` and any `degraded` host exits `2`, closing upstream exit-`0` blind spots while enforcing a single unique-key YAML parser across every tier:
+
+| Host | Primary Limit | Strict Exit on Violation |
+| :--- | :--- | :--- |
+| `claude-code` | `1,536` code points / `64 KB` / `2,500` lines | `2` degraded |
+| `codex` | `1,024` code points + `agents/openai.yaml` / `64 KB` | `2` degraded |
+| `copilot-cli` | `1,024` UTF-16 desc / `32` skills / `64`-char MCP tool cap | `2` degraded |
+| `hermes` | `57`-char trigger prefix / `4`-dir layout | `2` degraded |
+| `openclaw` | `64 KB` body cap | `2` degraded |
+| `opencode` | `51.2 KB` / `2,000` lines | `2` degraded |
+| `pi` | Ancestor/DMI drop guard / `64 KB` | `2` degraded |
+| `gemini-cli` | `64 KB` body cap | `2` degraded |
+| `antigravity` | `64 KB` body cap | `2` degraded |
+| `cursor` | `64 KB` body cap | `2` degraded |
+| `grok-build-1.0.77` | `64 KB` body cap | `2` degraded |
+| `grok-bot` | `64 KB` body cap | `2` degraded |
+| `openbot-sqlite` | `64 KB` body cap | `2` degraded |
+| `aider` | `64 KB` body cap | `2` degraded |
+| `gemini-app-zip` | `<= 88` ZIP entries | `1` not_loaded |
+
+## 10-Surface SPDX & Zero-Egress Firewall
+
+Wave `SKE` allows clean-room conceptual adoption from permissive specs (`Apache-2.0`, `MIT`, `Unicode-3.0`) with `0` copied upstream lines and hard-firewalls external daemons, copyleft registries, and cloud egress:
+
+- **Hard-Firewalled**: `Semgrep` (`LGPL-2.1` + proprietary registry), `psycopg` (`LGPL-3.0-only` Postgres store), privileged `docker.sock` (`Harbor`), external `NeMo Gym` rollouts, `build.nvidia.com` cloud embedding APIs, and unpinned `npx skills add` downloads.
+- **Clean-Room Replacements**: Pure-stdlib AST/UTS #39 zero-width & bidi scanner, offline shingled 4-gram Jaccard (`>= 0.18`, `>= 50` shared 4-grams) + TF-IDF decoy trigger matrix (`>= 0.30`), rootless `bwrap --unshare-net` confinement (`<= 4,740 MiB` workstation shared VRAM ceiling), Hesterberg Student-`t` ABBA paired bootstrap + `CE-EPOCH` 90% compaction canary, and zero-Postgres `cas://sha256/<64hex>` + SARIF `2.1.0` ratchets.
+
+## 149-Skill & 100-Catalog Empirical RSI Snapshot
+
+| Cohort | Baseline | Post-RSI Target | Remediation |
+| :--- | :--- | :--- | :--- |
+| Full 5-repo on-disk corpus (`149` `SKILL.md`) | Mean `82.9`, `144/149` (`96.6%`) `7/7 Load` | `149/149` (`100.0%`) `15/15 Load` | De-nest 4 wrapper layouts (`NESTED_SKILL_COLLISION` / `1,374 -> <= 88` ZIP entries) and add `agents/openai.yaml` (`allow_implicit_invocation: false`) |
+| Copilot CLI catalog (`74` Chaos Cut skills) | `74` `CP-LIST-BUDGET` hits (`42` truncated) | `0` `CP-LIST-BUDGET` hits | Partition into 3 `<= 32`-skill domain packs (`23 / 24 / 27`) |
+| YAML scalars & outer quotes (`100` `user:*`) | `3` block-scalar drops; `59/100` outer-quoted; `20/100 > 200` UTF-16 | `0` `CP/OW-DESC-ESCAPED` hits | Flatten `>`/`>-` scalars, strip outer quotes, enforce `<= 57`-char trigger prefix |
+| Bottom-10 skills RSI cohort | Mean `77.0` (`Grade C`), `0/10` `Grade A` | Mean `94.5` (`Grade A`), `10/10` `Grade A` | Add `metadata.{author,tags}`, front-loaded triggers, and validation blocks (`+0 B` L1) |
+| Tier-2 overlap pair (`avatar-pixel-companion` / `brand-kit-manifest`) | `339` shared 4-grams (`Jaccard = 0.1854`), `15,288 B` | `46` shared 4-grams (`Jaccard = 0.0314`), `10,907 B` | Single-source sprite contract (`-86.4%` 4-grams, `-676` tokens) + `51.2 KB`/`64 KB` splitters |
+
+## Governance Decisions (`ADR-SKE-001` .. `ADR-SKE-005`)
+
+- **`ADR-SKE-001` Frontmatter Portability**: Single-line unquoted descriptions, `<= 57`-char trigger verbs, `<= 200` UTF-16 units, `"Do not use for..."` negative triggers on pairs `>= 0.25` TF-IDF cosine, and `<= 88`-entry clean ZIP bundles.
+- **`ADR-SKE-002` Topological Delivery**: Strict 5-wave 24-edge DAG ordering across all 10 repositories with `--merge` on `AutomatestHQ/docs`.
+- **`ADR-SKE-003` Corpus RSI & Domain Packs**: `<= 32`-skill Copilot packs, `<= 64`-char MCP tool names across all `215` `shaft-mcp` tools, and `0` `NESTED_SKILL_COLLISION` or `DMI_IGNORED` flags.
+- **`ADR-SKE-004` Private Bundle Export & SARIF Ratchet**: Pre-seal `chaoscontrol-skill-sync-bundle/v1` export from workstation to Drive plus `report-diff --fail-on-new` (`score >= 85.0`, `not_loaded == 0`, `degraded == 0`, `Jaccard < 0.18`).
+- **`ADR-SKE-005` Zero Untracked Local Skills (`ZERO_UNTRACKED_LOCAL_SKILLS`)**: `1-to-1` upstream repository parity for every active user skill with daily drift detection.
+
+## Evaluation Contract Example
+
+```json
+{
+  "wave": "SKE",
+  "strictHarnessExitCodes": {
+    "pass": 0,
+    "notLoaded": 1,
+    "degraded": 2
+  },
+  "tier1": {
+    "uniqueYamlKeys": true,
+    "minQualityScore": 70,
+    "sarifRatchetFloor": 85.0,
+    "maxCopilotPackSkills": 32,
+    "maxGeminiZipEntries": 88
+  },
+  "tier2": {
+    "shingleSize": 4,
+    "jaccardThreshold": 0.18,
+    "minSharedNgrams": 50,
+    "tfidfCollisionThreshold": 0.30
+  },
+  "tier3": {
+    "sandbox": "bwrap --unshare-net",
+    "bootstrap": "hesterberg-student-t-abba",
+    "minLift": 0.05,
+    "compactionCanary": "CE-EPOCH-90pct"
+  }
+}
+```
+
+## Related
+
+- [Skill Authoring & Sync](/chaos/agents/skill-authoring-and-sync)
+- [Skill Invocation & Verification](/chaos/agents/skill-invocation-and-verification)
+- [Skill Curation Sentinel & Conversational Capsules](/chaos/agents/skill-curation-sentinel-and-conversational-capsules)
+- [Mechanical Done Gate & Test Integrity](/chaos/agents/mechanical-done-gate-and-test-integrity)
+
+---
+
 # Skill Forge lifecycle and chaos:// overlays
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/skill-forge-and-overlays
@@ -3495,6 +3702,95 @@ node --test tests/seg-cleanroom-architecture-docs.test.mjs
 - [Agentic harness security architecture](/chaos/guides/agentic-harness-security-architecture)
 - [Docs discovery, ephemeral auth, and triage](/chaos/guides/docs-discovery-ephemeral-auth-and-triage)
 - [ICM filesystem architecture](/chaos/agents/icm-filesystem-architecture)
+
+---
+
+# Stitch DESIGN.md and W3C DTCG 2025.10 Token Compiler
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/stitch-design-md-and-dtcg-compiler
+Markdown: https://docs.automatest.org/md/chaos/agents/stitch-design-md-and-dtcg-compiler.md
+
+# Stitch DESIGN.md and W3C DTCG 2025.10 Token Compiler
+
+Wave `DMD` introduces clean-room governance linking Stitch 9-Section `DESIGN.md` prose, `0.5.0` YAML frontmatter and fenced token blocks, and W3C DTCG `2025.10` (`$value`, `$type`, `{group.token}` aliases, `$extends`) across all ten ecosystem repositories with zero third-party runtime dependencies and `+0 B` always-loaded L1 growth (`always-loaded-budget.json = 7,083 B`).
+
+:::info Status
+The Wave `DMD` runtime compiler spokes documented on this page (`stitch_design_md_dtcg_governor.py`, `design_md_remotion_and_overlay_compiler.py`, `cdp_design_md_extractor_and_ssrf_guard.py`, `StitchDesignMdAndDtcgDriftOracle.java`, and companion spoke modules) are tracked in upstream epics [`AutomatestHQ/chaos-engine#1509`](https://github.com/AutomatestHQ/chaos-engine/issues/1509), [`AutomatestHQ/chaos-cut#172`](https://github.com/AutomatestHQ/chaos-cut/issues/172), [`AutomatestHQ/chaos-control#426`](https://github.com/AutomatestHQ/chaos-control/issues/426), [`AutomatestHQ/shaft#8884`](https://github.com/AutomatestHQ/shaft/issues/8884), [`AutomatestHQ/chaos-terminal#384`](https://github.com/AutomatestHQ/chaos-terminal/issues/384), and [`AutomatestHQ/chaos-vr#151`](https://github.com/AutomatestHQ/chaos-vr/issues/151).
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/stitch-design-md-architecture-light.svg"
+    alt="Wave DMD Stitch DESIGN.md and W3C DTCG 2025.10 architecture (Light theme)"
+    width="960"
+    height="320"
+    className="caliber-only-light"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/stitch-design-md-architecture-dark.svg"
+    alt="Wave DMD Stitch DESIGN.md and W3C DTCG 2025.10 architecture (Dark theme)"
+    width="960"
+    height="320"
+    className="caliber-only-dark"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+</figure>
+
+## Precedence, Ingress Firewall & L2 Capsule Budget
+
+Wave `DMD` resolves five recurring `DESIGN.md` ecosystem failure modes (schema drift, `>= 5,000`-token L1 context blowout, WCAG 2.2 AA contrast failures, proprietary font / trade-dress leaks, and flat web-only CSS output) through four fail-closed invariants:
+
+1. **Deterministic Precedence Reconciler**: Enforces `AGENTS.md -> DESIGN.md -> voice-playbook.md -> W3C DTCG 2025.10 tokens.json` where machine-canonical `tokens.json` always overrides conflicting `DESIGN.md` prose (`TOKEN_PROSE_DRIFT`).
+2. **Sub-1,200-Token L2 Design Capsule (`+0 B` L1)**: Compiles dual-dialect `DESIGN.md` (`0.5.0` YAML + 9-Section Markdown) and `tokens.json` into a `< 1,200`-token L2 capsule with `@components/<name>` progressive slices while keeping `always-loaded-budget.json` pinned at `7,083 B`.
+3. **Auto-Remediating WCAG 2.2 AA & 8-State/RTL Gate**: Enforces `>= 4.5:1` normal text contrast, `>= 3.0:1` UI boundary contrast, 8 interaction states (`default`, `hover`, `focus`, `active`, `disabled`, `loading`, `empty`, `offline`), `prefers-reduced-motion: reduce`, `@media (hover: hover)`, `100svh`, `125%` mobile OS font-scale clearance, and logical RTL (`margin-inline`, `<bdi dir="ltr">`).
+4. **Font, Trade-Dress, SSRF & Prompt-Injection Firewall**: Enforces first-party **Caliber Duo v1.0.0** (`Caliber Display` + `Caliber Text`, `MIT OR OFL-1.1`), blocks proprietary font traps, third-party brand clones, unscoped `npx`, cloud `--key` flags, `--cookie-file`, `file://`, metadata IPs, and `@import url(...)` directives.
+
+## Spoke Contracts
+
+| Spoke | Module | Key Invariants |
+| :--- | :--- | :--- |
+| `chaos-engine` | `stitch_design_md_dtcg_governor.py` | Dual-dialect parser, DTCG precedence, WCAG 2.2 auto-remediation, font/SPDX firewall, `< 1200`-token L2 capsule |
+| `chaos-cut` | `design_md_remotion_and_overlay_compiler.py` | CPU-only (`gpu_vram_mib == 0`) Remotion `9:16` `(540, 960)` / `16:9`, `<bdi dir="ltr">`, `alimiter level=0` |
+| `chaos-control` | `cdp_design_md_extractor_and_ssrf_guard.py` | Fail-closed SSRF guard, 60/30/10 clustering, `MAX_APPROVALS = 1` |
+| `shaft` | `StitchDesignMdAndDtcgDriftOracle.java` | Pure Java WCAG 2.2 AA, nearest-RGB off-token drift, `125%` mobile font-scale overflow |
+| `chaos-terminal` | `DesignMdDriftAndContrastHudFrame.java` | JDK 17 `?1049h`-safe Caliber v2.1 4-color HUD strip (`<= 16,384 B`) |
+| `automatest-brain` | `automatest_caliber_design_md_pack.py` | Caliber v2.1 + Caliber Duo, white-plate `>= 1.0h`, lower-row `x <= 772` |
+| `omg-brain` | `omg_arcade_design_md_and_rtl_pack.py` | OMG Formula v9.3, `arz` + `<bdi dir="ltr">`, 5 clips in `[2.55, 2.85]s` |
+| `chaos-hub` | `design_md_cas_dtcg_and_sarif_bridge.py` | `cas://sha256/<64hex>`, SARIF `2.1.0` ratchet, AG-UI `1.0` SSE |
+| `chaos-vr` | `vr_spatial_design_md_compiler.py` | `[0.45, 2.50] m` vergence, `<= 1.50 deg` disparity, `<= 3.00 Hz` pulse, `<= 4,740 MiB` VRAM on workstation/headset |
+
+## W3C DTCG 2025.10 Capsule Contract
+
+```json
+{
+  "wave": "DMD",
+  "spec": "W3C-DTCG-2025.10",
+  "precedence": ["AGENTS.md", "DESIGN.md", "voice-playbook.md", "tokens.json"],
+  "l2CapsuleMaxTokens": 1200,
+  "l1BudgetDeltaBytes": 0,
+  "fonts": {
+    "display": "Caliber Display",
+    "text": "Caliber Text",
+    "spdx": "MIT OR OFL-1.1"
+  },
+  "wcag": {
+    "normalTextMin": 4.5,
+    "uiBoundaryMin": 3.0,
+    "reducedMotionMs": 0,
+    "mobileFontScalePct": 125
+  }
+}
+```
+
+## Related
+
+- [Agent-Ready Design System & Spec Governance](/chaos/agents/agent-ready-design-system-and-spec-governance)
+- [Caliber v2.1 Motion & Components](/chaos/guides/caliber-v2-1-motion-and-components)
+- [Open-UI Clean-Room Interaction Contracts & SHAFT Anchor Oracles](/chaos/agents/open-ui-interaction-contracts-and-anchor-oracles)
+- [Disney 12 Motion Principles & UI Physics](/chaos/agents/disney-12-motion-principles-and-ui-physics)
 
 ---
 
@@ -4339,6 +4635,38 @@ Wave `CC-MESH-UI` plans to scale **Chaos Control** beyond the two-slot (`desktop
   "human_takeover_guard": "GenerationEpochGuard"
 }
 ```
+
+## Dual-Path Workstation Relay & Cloud Queue Compatibility Gate
+
+:::info Status
+The Wave `CCB` runtime relay, vault sync, and installer compatibility fixes in [`AutomatestHQ/chaos-control#424`](https://github.com/AutomatestHQ/chaos-control/issues/424) are **shipped**, while companion upstream release-skill gates in [`AutomatestHQ/chaos-engine#1508`](https://github.com/AutomatestHQ/chaos-engine/issues/1508) remain **tracked**.
+:::
+
+<figure className="caliber-lockup-frame">
+  <img
+    src="/img/chaos/cc-dual-path-cloud-queue-bridge-dark.svg"
+    alt="Chaos Control Dual-Path Workstation Relay and Cloud Queue Bridge architecture (Dark theme)"
+    width="840"
+    height="340"
+    className="caliber-only-dark"
+    style={{aspectRatio: '840 / 340', width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+  <img
+    src="/img/chaos/cc-dual-path-cloud-queue-bridge-light.svg"
+    alt="Chaos Control Dual-Path Workstation Relay and Cloud Queue Bridge architecture (Light theme)"
+    width="840"
+    height="340"
+    className="caliber-only-light"
+    style={{aspectRatio: '840 / 340', width: '100%', maxWidth: '840px', height: 'auto'}}
+  />
+</figure>
+
+Four release invariants govern **Path A** (`Mobile App <-> CCB1 Quick Tunnel <-> Workstation Relay <-> Desktop Daemon`) and **Path B** (`Cloud-VM Sealer [12-Key Vault] -> Drive Queue Bus -> Workstation Relay -> Results`):
+
+1. **Managed Queue Env Marker & Permissions:** Workstation `gdrive-queue.env` must carry the `# X-ChaosControl-Managed: v4` header and strict `0600` file mode.
+2. **Owner Hash & Salt Pairing:** `CHAOS_EXPECTED_OWNER_HASH` must be paired with `CHAOS_OWNER_PBKDF2_SALT_B64` so verifier checks stay deterministic across reloads.
+3. **12-Key Sealer Vault Sync Mode:** Sync `files["registry.json"]` in place on the 12-key Cloud-VM sealer vault instead of replacing it with a 1-file `export-vault-bundle`.
+4. **Linux Accessibility Dependency:** Pre-check the Linux `gi` AT-SPI2 binding before launching desktop daemon actions on Linux hosts.
 
 ## Related
 
