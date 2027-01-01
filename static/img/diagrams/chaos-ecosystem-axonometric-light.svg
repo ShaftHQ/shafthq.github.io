@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="740" viewBox="0 0 960 740" data-geometry="caliber-v1" role="img" aria-labelledby="axo-light-title axo-light-desc">
   <title id="axo-light-title">Automatest 3-tier ecosystem axonometric diagram (light theme)</title>
-  <desc id="axo-light-desc">Exploded 2:1 axonometric view crowned by Automatest, stacking Tier 3 ten AI coding hosts, Tier 2 ChaosEngine harness, and Tier 1 flat peer product layer of SHAFT, ChaosEngine, ChaosControl, ChaosTerminal, ChaosCut, and 3-tool ChaosHub.</desc>
+  <desc id="axo-light-desc">Exploded 2:1 axonometric view crowned by Automatest, stacking Tier 3 twelve AI coding hosts, Tier 2 Chaos Engine harness, and Tier 1 flat peer product layer of SHAFT, Chaos Engine, Chaos Control, Chaos Terminal, Chaos Cut, and 3-tool Chaos Hub.</desc>
   <defs>
     <style>
       .flow { stroke: #526378; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.65; animation: axoDash 2.2s linear infinite; }
@@ -11,7 +11,7 @@
   <rect width="960" height="740" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
   <g transform="translate(32 18) scale(0.044)" data-geometry="caliber-v1" data-brand="automatest"><rect width="1024" height="1024" rx="220" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="24"/><path fill="#005596" d="M 164 836 V 756 H 214 L 424 184 H 628 L 676 312 H 492 L 328 756 H 368 V 836 Z"/><path fill="#00335C" d="M 552 350 H 688 L 846 756 H 886 V 836 H 690 V 756 H 728 Z"/><path fill="#C4162A" d="M 468 572 H 556 L 600 616 V 704 L 556 748 H 468 L 424 704 V 616 Z"/><rect x="464" y="648" width="96" height="24" rx="8" fill="#FFFFFF"/></g>
   <text x="90" y="40" fill="#00335C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Automatest Caliber Ecosystem</text>
-  <text x="90" y="61" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Crown Automatest · 10 AI Hosts · ChaosEngine Harness · Flat Peer Product Plane</text>
+  <text x="90" y="61" fill="#526378" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="500">Crown Automatest · 12 AI Hosts · Chaos Engine Harness · Flat Peer Product Plane</text>
 
   <g class="flow">
     <line x1="300" y1="223" x2="300" y2="356"/>
@@ -27,8 +27,8 @@
     <polygon points="480,528 790,620 480,712 170,620" fill="#F8FAFC" stroke="#526378" stroke-width="2.2"/>
     <polygon points="170,620 480,712 480,726 170,634" fill="#E2E8F0" stroke="#526378" stroke-width="1.5"/>
     <polygon points="790,620 480,712 480,726 790,634" fill="#CBD5E1" stroke="#526378" stroke-width="1.5"/>
-    <text x="480" y="593" text-anchor="middle" fill="#00335C" font-size="13" font-weight="700">SHAFT · ChaosEngine · ChaosControl</text>
-    <text x="480" y="615" text-anchor="middle" fill="#00335C" font-size="13" font-weight="600">ChaosTerminal · ChaosCut · ChaosHub (3-tool)</text>
+    <text x="480" y="593" text-anchor="middle" fill="#00335C" font-size="13" font-weight="700">SHAFT · Chaos Engine · Chaos Control</text>
+    <text x="480" y="615" text-anchor="middle" fill="#00335C" font-size="13" font-weight="600">Chaos Terminal · Chaos Cut · Chaos Hub (3-tool)</text>
     <text x="480" y="639" text-anchor="middle" fill="#526378" font-size="11.5">Flat peer layer under Automatest · docs.automatest.org</text>
     <text x="820" y="618" fill="#00335C" font-size="13" font-weight="700">Tier 1</text>
     <text x="820" y="636" fill="#526378" font-size="12">Peer Products</text>
@@ -51,7 +51,7 @@
     <polygon points="480,78 790,170 480,262 170,170" fill="#F8FAFC" stroke="#526378" stroke-width="2"/>
     <polygon points="170,170 480,262 480,276 170,184" fill="#E2E8F0" stroke="#526378" stroke-width="1.5"/>
     <polygon points="790,170 480,262 480,276 790,184" fill="#CBD5E1" stroke="#526378" stroke-width="1.5"/>
-    <text x="480" y="142" text-anchor="middle" fill="#00335C" font-size="13" font-weight="700">10 Supported AI Coding Hosts</text>
+    <text x="480" y="142" text-anchor="middle" fill="#00335C" font-size="13" font-weight="700">12 Supported AI Coding Hosts</text>
     <text x="480" y="162" text-anchor="middle" fill="#00335C" font-size="12.5" font-weight="600">Claude · Codex · Grok · Gemini · Copilot</text>
     <text x="480" y="182" text-anchor="middle" fill="#00335C" font-size="12.5" font-weight="600">OpenCode · Cursor · Antigravity · Grok-Bot · OpenBot</text>
     <text x="480" y="206" text-anchor="middle" fill="#526378" font-size="11.5">Thin pointers within 9,500 B budget</text>

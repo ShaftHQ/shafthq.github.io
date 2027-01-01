@@ -1002,7 +1002,16 @@ test('SDB-DOC-E1 & TDV-DOC-E1 (#1555, #1566): Live Dashboard guide and migrated 
   for (const r of routes) {
     await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
     await page.setViewportSize({width: 375, height: 812});
-    await page.goto(r.url);
+    await page.goto(`${r.url}?docusaurus-theme=light`);
+    await page.evaluate(() => {
+      try {
+        localStorage.removeItem('theme');
+      } catch {}
+    });
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'light'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.evaluate(() => document.fonts.ready);
 
     const lightImg = page.locator(`img.caliber-only-light[src="${r.lightSrc}"]`);

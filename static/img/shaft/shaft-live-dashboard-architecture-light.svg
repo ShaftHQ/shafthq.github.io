@@ -47,7 +47,7 @@
   <text x="258" y="168" class="body">PII/token scrubbed</text>
 
   <rect x="464" y="76" width="180" height="110" rx="10" class="panel" />
-  <text x="480" y="100" class="heading">3. Flake &amp; Defect Engine</text>
+  <text x="480" y="100" class="heading">3. Flake &amp; Defects</text>
   <text x="480" y="120" class="body">errorFp Pareto clustering</text>
   <text x="480" y="136" class="body">EWMA + Beta(1,19) prior</text>
   <text x="480" y="152" class="body">PB / AB / SI / ND / TI rules</text>
