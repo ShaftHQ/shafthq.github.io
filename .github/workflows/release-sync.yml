@@ -62,11 +62,11 @@ jobs:
             shared/chaos-core.mjs
             docs-shaft/reference/java-api/
           )
-          if git diff --quiet -- "${sync_paths[@]}"; then
+          if [ -z "$(git status --porcelain -- "${sync_paths[@]}")" ]; then
             echo "Already up to date."
             exit 0
           fi
-          branch="chore/release-sync-$(date -u +%Y%m%d)"
+          branch="chore/release-sync"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
@@ -82,6 +82,9 @@ jobs:
               --title "chore(release): sync SHAFT release metadata and properties catalog" \
               --body "Automated metadata and properties-catalog sync from Maven Central and AutomatestHQ/shaft (${summary}).")
           fi
+          # Note: PRs created/pushed with GITHUB_TOKEN suppress on:pull_request (Docs Build)
+          # per GitHub Actions anti-recursion; auto-merge stays armed so the PR merges
+          # automatically as soon as Docs Build passes (or once a GitHub App token is wired).
           if [ -n "$pr_url" ]; then
             if ! gh pr merge --auto --merge --match-head-commit "$head_oid" "$pr_url"; then
               echo "::warning::Could not arm auto-merge on ${pr_url} (${head_oid}); leaving PR open for checks/merge."

@@ -562,11 +562,11 @@ if (isMainModule) {
   runCli();
 }
 
-function escapeTableCell(value, {preserveSpaces = false} = {}) {
-  const escaped = String(value ?? '')
-    .replace(/\\/gu, '\\\\')
-    .replace(/\|/gu, '\\|')
-    .replace(/\r?\n/gu, ' ');
+function escapeTableCell(value, {preserveSpaces = false, backtickCode = false} = {}) {
+  const raw = String(value ?? '').replace(/\r?\n/gu, ' ');
+  const escaped = backtickCode
+    ? raw.replace(/\|/gu, '\\|')
+    : raw.replace(/\\/gu, '\\\\').replace(/\|/gu, '\\|');
   return preserveSpaces ? escaped : escaped.trim();
 }
 
@@ -586,6 +586,7 @@ function extractBacktickOrCellText(cell) {
  */
 export function syncPropertiesListMdx(mdxContent, catalog) {
   const byKey = new Map(catalog.map((entry) => [entry.key, entry]));
+  const existingTableKeys = new Set(parseMdxDefaultsTablesFromContent(mdxContent).keys());
   const sectionRe = /^## (.+)$/gmu;
   const matches = [...mdxContent.matchAll(sectionRe)];
   if (matches.length === 0) return mdxContent;
@@ -624,7 +625,7 @@ export function syncPropertiesListMdx(mdxContent, catalog) {
         }
         const nextDefaultCell = entry.defaultValue === ''
           ? '``'
-          : `\`${escapeTableCell(entry.defaultValue, {preserveSpaces: true})}\``;
+          : `\`${escapeTableCell(entry.defaultValue, {preserveSpaces: true, backtickCode: true})}\``;
         const pipePositions = [];
         let depth = 0;
         let prev = '';
@@ -646,14 +647,15 @@ export function syncPropertiesListMdx(mdxContent, catalog) {
       });
 
       const missingInSection = catalog.filter(
-        (entry) => entry.section === sectionName && !presentKeys.has(entry.key) && !mdxContent.includes(entry.key),
+        (entry) => entry.section === sectionName && !presentKeys.has(entry.key) && !existingTableKeys.has(entry.key),
       );
       if (missingInSection.length > 0 && lastTableLineIdx >= 0) {
         const newRows = missingInSection.map((entry) => {
           presentKeys.add(entry.key);
+          existingTableKeys.add(entry.key);
           const defCell = entry.sensitive || entry.defaultValue === ''
             ? '``'
-            : `\`${escapeTableCell(entry.defaultValue, {preserveSpaces: true})}\``;
+            : `\`${escapeTableCell(entry.defaultValue, {preserveSpaces: true, backtickCode: true})}\``;
           const posCell = escapeTableCell(entry.possibleValues);
           const descCell = escapeTableCell(entry.description);
           return `| ${entry.key} | ${defCell} | ${posCell} | ${descCell} |`;
@@ -662,7 +664,7 @@ export function syncPropertiesListMdx(mdxContent, catalog) {
       }
 
       const newline = tabBody.includes('\r\n') ? '\r\n' : '\n';
-      sectionText = sectionText.replace(fullTab, `${openTag}${updatedLines.join(newline)}${closeTag}`);
+      sectionText = sectionText.replace(fullTab, () => `${openTag}${updatedLines.join(newline)}${closeTag}`);
     }
 
     if (sectionName === 'Internal') {

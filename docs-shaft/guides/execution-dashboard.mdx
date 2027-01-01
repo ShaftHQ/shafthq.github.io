@@ -203,12 +203,12 @@ runner:
     - "src/main/resources/properties/custom.properties"
 
 targets:
-  local-ios:
+  ios-local:
     mavenProfile: "ios-sim"
     systemProperties:
       executionAddress: "localhost:4723"
       targetOperatingSystem: "iOS"
-  ci-grid:
+  grid:
     mavenProfile: "grid"
     systemProperties:
       executionAddress: "http://selenium-hub:4444"
@@ -247,8 +247,8 @@ parameters:
 | `presets` | `id`, `label`, `scope`, `scopeId`, `groups`, `runType`, `parameters` | Defines reusable one-click execution presets combining normalized scope (`all`, `suite`, `group`, `class`, etc.), optional `scopeId`, TestNG/JUnit groups, run type, and parameter defaults. |
 | `overview.docs` | `id`, `title`, `path`, `type` | Renders declarative Markdown cards on the dashboard overview from repo-contained files. Supported `type` values: `markdown-table` (default) and `issues-digest`. |
 | `secrets` | `sessionFiles[]` (`path`, `label`, `field`), `keys[]` (`key`, `category`, `label`) | Declares repo-contained `.json` session token files (default `field: "token"`) and secret key metadata tracked by `SecretsStore`. Never stores secret values in YAML. |
-| `runner` | `postRunRestorePaths[]` | Lists repo-relative file paths restored via `git checkout -- <path>` after run completion, failure, or stop. Rejects absolute paths, leading `-`, `..`, backslashes, NUL bytes, and symlink chains escaping `repoRoot`. |
-| `targets` | `<targetId>.mavenProfile`, `<targetId>.systemProperties` | Maps custom target IDs to optional Maven profiles and validated `-D` system property overrides injected by the target provider. |
+| `runner` | `postRunRestorePaths[]` | Lists repo-relative file paths restored via `git checkout -- <path>` after run completion, failure, or stop. Rejects absolute paths, leading `-`, `..`, backslashes, NUL bytes, and any symlink in the path chain. |
+| `targets` | `<key>.mavenProfile`, `<key>.systemProperties` | Applies optional Maven profiles and validated `-D` system properties via `DefaultExecutionPlanBuilder` in lookup order `<platform>`, `<target>`, `<platform>-<target>` (platforms: `web`, `api`, `android`, `ios`, `desktop`; targets: `local`, `browserstack`, `saucelabs`, `lambdatest`, `grid`). |
 | `parameters` | `key`, `label`, `type`, `options`, `default`, `injectAs`, `propertyName` | Declares typed UI/CLI inputs (`select`, `boolean`, `text`). Supports 6 injection modes: `systemProperty`, `suiteParameter`, `testParameter`, `testFilter`, `includeGroups`, and `excludeGroups`. |
 
 ### `LocalMobileLifecycle` and macOS proxy diagnostics

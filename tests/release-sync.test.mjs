@@ -281,6 +281,8 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
     'secrets:',
     'postRunRestorePaths',
     'targets:',
+    'ios-local:',
+    'DefaultExecutionPlanBuilder',
     'testParameter',
     'testFilter',
     'TransientSuiteXmlBuilder',

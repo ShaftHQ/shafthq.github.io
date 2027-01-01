@@ -82,6 +82,8 @@ async function main() {
 | --- | --- | --- | --- |
 | shaftEngineVersion | \`10.4.20261227\` | version string | Engine version. |
 | pilot.ai.ollama.apiKeyPrefix | \`Bearer \` | | Trailing-space prefix. |
+| serverPort | \`8080\` | number | Port with $$ and $& pattern chars. |
+| winPath | \`C:\\old\` | path | Windows path default. |
 | ga4ApiSecret | \`\` | GA4 API secret | Keep blank. |
 
   </TabItem>
@@ -90,13 +92,19 @@ async function main() {
   const mockCatalog = [
     {section: 'Internal', key: 'shaftEngineVersion', defaultValue: '10.1.20270101', possibleValues: 'version string', description: 'Engine version.'},
     {section: 'Internal', key: 'pilot.ai.ollama.apiKeyPrefix', defaultValue: 'Bearer ', possibleValues: '', description: 'Trailing-space prefix.'},
+    {section: 'Internal', key: 'serverPort', defaultValue: '9090', possibleValues: 'number', description: 'Port with $$ and $& pattern chars.'},
+    {section: 'Internal', key: 'winPath', defaultValue: 'C:\\new', possibleValues: 'path', description: 'Windows path default.'},
     {section: 'Internal', key: 'ga4ApiSecret', defaultValue: '', sensitive: true, possibleValues: 'GA4 API secret', description: 'Keep blank.'},
+    {section: 'Internal', key: 'port', defaultValue: '443', possibleValues: 'number', description: 'Substring key matching serverPort.'},
     {section: 'Internal', key: 'newInternalFlag', defaultValue: 'true', possibleValues: 'true, false', description: 'Newly added internal flag.'},
   ];
   const syncedOnce = syncPropertiesListMdx(internalSnippet, mockCatalog);
   assert.ok(syncedOnce.includes('shaftEngineVersion=10.1.20270101'), 'Internal properties snippet must update shaftEngineVersion');
   assert.ok(syncedOnce.includes('| shaftEngineVersion | `10.1.20270101` | version string | Engine version. |'), 'Default Values table must update shaftEngineVersion');
   assert.ok(syncedOnce.includes('| pilot.ai.ollama.apiKeyPrefix | `Bearer ` | | Trailing-space prefix. |'), 'Intentional trailing spaces inside backtick defaults must be preserved');
+  assert.ok(syncedOnce.includes('| serverPort | `9090` | number | Port with $$ and $& pattern chars. |'), 'Table rows with $$ and $& must not trigger String.prototype.replace expansion');
+  assert.ok(syncedOnce.includes('| winPath | `C:\\new` | path | Windows path default. |'), 'Backslashes inside GFM backtick defaults must not be double-escaped');
+  assert.ok(syncedOnce.includes('| port | `443` | number | Substring key matching serverPort. |'), 'New key whose name is a substring of an existing key must still be appended');
   assert.ok(syncedOnce.includes('| ga4ApiSecret | `` | GA4 API secret | Keep blank. |'), 'Sensitive property default must remain blank');
   assert.ok(syncedOnce.includes('| newInternalFlag | `true` | true, false | Newly added internal flag. |'), 'Newly introduced property must be appended to its section table');
   assert.strictEqual(syncPropertiesListMdx(syncedOnce, mockCatalog), syncedOnce, 'syncPropertiesListMdx must be idempotent');
