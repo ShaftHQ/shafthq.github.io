@@ -108,7 +108,7 @@ Switch across all six Automatest products and compare Linux, macOS, WSL2, and Wi
 
 ## Automatest 15-repository ecosystem navigation
 
-The Automatest portfolio spans 10 public open-source repositories plus 5 private enterprise and overlay repositories kept outside public source trees:
+The Automatest portfolio spans 9 public open-source repositories (plus org profile repos) and 5 private enterprise and overlay repositories kept outside public source trees:
 
 | Surface | Public Repository / Scope | Documentation Hub |
 | :--- | :--- | :--- |
@@ -118,10 +118,23 @@ The Automatest portfolio spans 10 public open-source repositories plus 5 private
 | **Chaos Terminal** | [`AutomatestHQ/chaos-terminal`](https://github.com/AutomatestHQ/chaos-terminal) | [Chaos Terminal Guide](/chaos/guides/chaosterminal) |
 | **Chaos Cut** | [`AutomatestHQ/chaos-cut`](https://github.com/AutomatestHQ/chaos-cut) | [Chaos Cut Studio Overview](/chaos/studio/chaos-cut-overview) |
 | **Chaos VR** | [`AutomatestHQ/chaos-vr`](https://github.com/AutomatestHQ/chaos-vr) | [Chaos VR Docs](/chaos/vr/) |
-| **Documentation Portal** | [`ShaftHQ/shafthq.github.io`](https://github.com/ShaftHQ/shafthq.github.io) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
+| **Documentation Portal** | [`AutomatestHQ/docs`](https://github.com/AutomatestHQ/docs) | [Portal Home](/) and [`llms.txt`](https://docs.automatest.org/llms.txt) |
 | **Automatest Shop Demo** | [`AutomatestHQ/automatest-shop-demo`](https://github.com/AutomatestHQ/automatest-shop-demo) | [Try Automatest Sandbox](/try) |
 | **Org Profiles (`2` repos)** | [`AutomatestHQ/.github`](https://github.com/AutomatestHQ) and [`ShaftHQ/.github`](https://github.com/ShaftHQ) | Organization standards and legacy preservation |
 | **Private Enterprise and Overlays (`5` repos)** | Self-hosted **Chaos Hub**, private brand kits, site mirror, and course overlays | [Chaos Hub Companion](/chaos/guides/chaoshub-web-and-mobile-companion) and [Project vs User Scope](/chaos/walkthroughs/project-vs-user-scope) |
+
+## 5-Layer `ChaosBrain` & Mechanical Hook Architecture
+
+| Layer | Component | Scope / Guarantee |
+| :--- | :--- | :--- |
+| `1. Graphify` | Commit-indexed AST/call graph | Symbol, caller, and impact lookup before broad file reads |
+| `2. MemPalace` | Commit-indexed semantic store | Temporal KG triples and prior session recall |
+| `3. Native Memory` | `.memory/` declarative invariants | Always-loaded rules, decisions, and guardrails |
+| `4. 4-Pillar Domain Wiki` | `business/`, `product/`, `technology/`, `decisions/` | Typed living wiki with `technology_arm` fingerprint |
+| `5. Skill Tree` | On-demand progressive capability graph | Task-scoped procedures loaded only when matched |
+
+- **Retrieve-Before-Read:** `retrieve_justification.py` requires querying Graphify, MemPalace, and the Domain Vault before wide scans.
+- **L1 Budget & Gates:** Always-loaded L1 budget stays `<= 9,500 B` (`9.5 KB` / `9.28 KiB`, baseline `7,083 B`); `PreToolUse` safety gates fail closed with `exit 2`.
 
 ## Common questions
 

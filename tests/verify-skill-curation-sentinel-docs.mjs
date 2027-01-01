@@ -80,10 +80,12 @@ test('MDX includes valid JSON, existing Related links, accurate contracts, sideb
   const mdx = fs.readFileSync(MDX_PATH, 'utf8');
   assert.match(mdx, /^---\nid: skill-curation-sentinel-and-conversational-capsules\ntitle:/);
   assert.match(mdx, /^# Skill Curation, Sentinel Outbound Governance & Conversational Paste Capsules$/m);
-  assert.ok(mdx.includes("import ThemedImage from '@theme/ThemedImage';"), 'MDX must import ThemedImage');
-  assert.ok(mdx.includes('<ThemedImage'), 'MDX must embed diagram with ThemedImage');
-  assert.ok(mdx.includes('/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg'), 'MDX ThemedImage must use light SVG');
-  assert.ok(mdx.includes('/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg'), 'MDX ThemedImage must use dark SVG');
+  assert.doesNotMatch(mdx, /@theme\/ThemedImage|<ThemedImage/, 'MDX must use zero-CLS pure-CSS dual-theme <img> pairs, not ThemedImage');
+  assert.ok(mdx.includes('className="caliber-lockup-frame"'), 'MDX must wrap dual-theme SVGs in caliber-lockup-frame');
+  assert.ok(mdx.includes('className="caliber-only-dark"'), 'MDX must include caliber-only-dark class');
+  assert.ok(mdx.includes('className="caliber-only-light"'), 'MDX must include caliber-only-light class');
+  assert.ok(mdx.includes('/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg'), 'MDX must use light SVG');
+  assert.ok(mdx.includes('/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg'), 'MDX must use dark SVG');
   assert.doesNotMatch(mdx, /!\[[^\]]*\]\([^)]*\.svg\)/, 'MDX must not use a bare markdown SVG embed');
   for (const token of [
     'UNDETERMINED_ORIGIN_IMPORT_BLOCKED',

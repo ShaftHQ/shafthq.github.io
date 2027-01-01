@@ -3,7 +3,7 @@
   <desc id="axo-light-desc">Exploded 2:1 axonometric view crowned by Automatest, stacking Tier 3 ten AI coding hosts, Tier 2 ChaosEngine harness, and Tier 1 flat peer product layer of SHAFT, ChaosEngine, ChaosControl, ChaosTerminal, ChaosCut, and 3-tool ChaosHub.</desc>
   <defs>
     <style>
-      .flow { stroke: #005596; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.65; animation: axoDash 2.2s linear infinite; }
+      .flow { stroke: #526378; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.65; animation: axoDash 2.2s linear infinite; }
       @keyframes axoDash { to { stroke-dashoffset: -20; } }
       @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
     </style>
@@ -24,10 +24,10 @@
 
   <!-- Tier 1 (Bottom): Flat Peer Product Plane -->
   <g font-family="ui-sans-serif, system-ui, sans-serif">
-    <polygon points="480,528 790,620 480,712 170,620" fill="#EFF6FF" stroke="#005596" stroke-width="2.2"/>
-    <polygon points="170,620 480,712 480,726 170,634" fill="#DBEAFE" stroke="#005596" stroke-width="1.5"/>
-    <polygon points="790,620 480,712 480,726 790,634" fill="#BFDBFE" stroke="#005596" stroke-width="1.5"/>
-    <text x="480" y="593" text-anchor="middle" fill="#005596" font-size="13" font-weight="700">SHAFT · ChaosEngine · ChaosControl</text>
+    <polygon points="480,528 790,620 480,712 170,620" fill="#F8FAFC" stroke="#526378" stroke-width="2.2"/>
+    <polygon points="170,620 480,712 480,726 170,634" fill="#E2E8F0" stroke="#526378" stroke-width="1.5"/>
+    <polygon points="790,620 480,712 480,726 790,634" fill="#CBD5E1" stroke="#526378" stroke-width="1.5"/>
+    <text x="480" y="593" text-anchor="middle" fill="#00335C" font-size="13" font-weight="700">SHAFT · ChaosEngine · ChaosControl</text>
     <text x="480" y="615" text-anchor="middle" fill="#00335C" font-size="13" font-weight="600">ChaosTerminal · ChaosCut · ChaosHub (3-tool)</text>
     <text x="480" y="639" text-anchor="middle" fill="#526378" font-size="11.5">Flat peer layer under Automatest · docs.automatest.org</text>
     <text x="820" y="618" fill="#00335C" font-size="13" font-weight="700">Tier 1</text>

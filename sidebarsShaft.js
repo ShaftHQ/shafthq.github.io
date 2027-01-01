@@ -46,6 +46,7 @@ module.exports = {
         'guides/mobile-spatial-selectors-and-quiescence',
         'guides/architecture-and-reporting',
         'guides/execution-dashboard',
+        'reporting/shaft-live-dashboard-and-observability',
         'guides/dom-provenance-and-dast-probes',
         'validations/audio-and-captions',
       ],

@@ -965,3 +965,84 @@ test('DOCS-HERO-MATTE (#1539, #1561): homepage mounts #0F172A Obsidian docs-matt
     await reducedCtx.close();
   }
 });
+
+test('SDB-DOC-E1 & TDV-DOC-E1 (#1555, #1566): Live Dashboard guide and migrated ChaosBrain pages render zero-CLS dual-theme SVGs and WCAG 2.2 AA', async ({page}) => {
+  test.setTimeout(90_000);
+  const routes = [
+    {
+      url: '/shaft/reporting/shaft-live-dashboard-and-observability',
+      lightSrc: '/img/shaft/shaft-live-dashboard-architecture-light.svg',
+      darkSrc: '/img/shaft/shaft-live-dashboard-architecture-dark.svg',
+      w: 860,
+      h: 360,
+    },
+    {
+      url: '/chaos/agents/skill-curation-sentinel-and-conversational-capsules',
+      lightSrc: '/img/chaos/skill-curator-sentinel-verifier-architecture-light.svg',
+      darkSrc: '/img/chaos/skill-curator-sentinel-verifier-architecture-dark.svg',
+      w: 840,
+      h: 310,
+    },
+    {
+      url: '/chaos/reference/desktop-architecture-and-safety',
+      lightSrc: '/img/diagrams/chaos-5-role-routing-light.svg',
+      darkSrc: '/img/diagrams/chaos-5-role-routing-dark.svg',
+      w: 960,
+      h: 420,
+    },
+    {
+      url: '/chaos/reference/multi-agent-gateway-security-and-mobile-leases',
+      lightSrc: '/img/diagrams/chaos-gateway-dpop-mobile-lease-light.svg',
+      darkSrc: '/img/diagrams/chaos-gateway-dpop-mobile-lease-dark.svg',
+      w: 1120,
+      h: 520,
+    },
+  ];
+
+  for (const r of routes) {
+    await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.setViewportSize({width: 375, height: 812});
+    await page.goto(r.url);
+    await page.evaluate(() => document.fonts.ready);
+
+    const lightImg = page.locator(`img.caliber-only-light[src="${r.lightSrc}"]`);
+    const darkImg = page.locator(`img.caliber-only-dark[src="${r.darkSrc}"]`);
+    await expect(lightImg).toHaveAttribute('width', String(r.w));
+    await expect(lightImg).toHaveAttribute('height', String(r.h));
+    await expect(darkImg).toHaveAttribute('width', String(r.w));
+    await expect(darkImg).toHaveAttribute('height', String(r.h));
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await lightImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+
+    const cls = await page.evaluate(() => new Promise<number>((resolve) => {
+      let total = 0;
+      const obs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          // @ts-ignore
+          if (!entry.hadRecentInput) total += entry.value;
+        }
+      });
+      obs.observe({type: 'layout-shift', buffered: true});
+      requestAnimationFrame(() => requestAnimationFrame(() => { obs.disconnect(); resolve(total); }));
+    }));
+    expect(cls).toBe(0);
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+
+    await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await page.goto(`${r.url}?docusaurus-theme=dark`);
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+  }
+});

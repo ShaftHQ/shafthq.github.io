@@ -1,6 +1,6 @@
 # Contributing To The SHAFT User Guide
 
-This repository (`ShaftHQ/shafthq.github.io`) contains the Automatest Docusaurus documentation hub published at
+This repository (`AutomatestHQ/docs`) contains the Automatest Docusaurus documentation hub published at
 [docs.automatest.org](https://docs.automatest.org/). Upstream sources of truth live in
 [AutomatestHQ/chaos-engine](https://github.com/AutomatestHQ/chaos-engine) and [AutomatestHQ/shaft](https://github.com/AutomatestHQ/shaft).
 
@@ -9,24 +9,24 @@ This repository (`ShaftHQ/shafthq.github.io`) contains the Automatest Docusaurus
 Fork the repository if you are not a maintainer. Then clone your fork:
 
 ```bash
-git clone https://github.com/<your-user>/shafthq.github.io.git
-cd shafthq.github.io
-git remote add upstream https://github.com/ShaftHQ/shafthq.github.io.git
+git clone https://github.com/<your-user>/docs.git
+cd docs
+git remote add upstream https://github.com/AutomatestHQ/docs.git
 ```
 
 Maintainers can clone the canonical repository directly:
 
 ```bash
-git clone https://github.com/ShaftHQ/shafthq.github.io.git
-cd shafthq.github.io
+git clone https://github.com/AutomatestHQ/docs.git
+cd docs
 ```
 
-Start every change from current `master`:
+Start every change from current `main`:
 
 ```bash
 git fetch --prune origin
-git switch master
-git pull --ff-only origin master
+git switch main
+git pull --ff-only origin main
 git switch -c <short-topic-branch>
 ```
 
@@ -34,9 +34,9 @@ If you work from a fork, replace the pull command with:
 
 ```bash
 git fetch --prune upstream
-git switch master
-git merge --ff-only upstream/master
-git push origin master
+git switch main
+git merge --ff-only upstream/main
+git push origin main
 git switch -c <short-topic-branch>
 ```
 
@@ -130,7 +130,7 @@ Push your branch:
 git push -u origin <short-topic-branch>
 ```
 
-Open a pull request against `ShaftHQ/shafthq.github.io:master`.
+Open a pull request against `AutomatestHQ/docs:main`.
 
 The PR is ready for review when it includes:
 
