@@ -840,6 +840,81 @@ python3 -I -B -m unittest tests/test_bilingual_studio_corpus_and_gpu_lease_gover
 
 ---
 
+# Blood Clean-Room Architecture & Sidecar Matrix (Wave BLD)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/blood-cleanroom-architecture-and-sidecar-matrix
+Markdown: https://docs.automatest.org/md/chaos/agents/blood-cleanroom-architecture-and-sidecar-matrix.md
+
+# Blood Clean-Room Architecture & Sidecar Matrix
+
+Forensic baseline: `anomalyco/blood` (`dev @ fa60394f13d1792d25bff9260a954a55d94d8833`, `v0.0.30`, `blood-tools v0.3.0`, `SPDX-License-Identifier: MIT`).
+
+This guide records why **0 / 11** Automatest repositories migrate to pre-1.0 Blood as a runtime dependency, while adopting **8 clean-room stdlib architectural ports** and an opt-in `-baseline` CLI sidecar canary.
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/blood-decision-matrix-light.svg"
+    alt="Wave BLD Decision Matrix (Light)"
+    width="880"
+    height="320"
+    style={{aspectRatio: '880 / 320', width: '100%', maxWidth: '880px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/blood-decision-matrix-dark.svg"
+    alt="Wave BLD Decision Matrix (Dark)"
+    width="880"
+    height="320"
+    style={{aspectRatio: '880 / 320', width: '100%', maxWidth: '880px', height: 'auto'}}
+  />
+</figure>
+
+## Three-Tier Adoption Matrix
+
+| Tier | Policy | Scope |
+| --- | --- | --- |
+| Tier 0: Reject | Full runtime/compiler migration rejected | 11 / 11 repos (`0` migrations before `1.0` GA) |
+| Tier 1: Opt-In Sidecar | `CHAOS_BLOOD_TOOLS=1` with `-baseline` flag (`bfd` / `bjq`) + Python fallback | Read-only scan canaries with byte-exact SHA-256 parity |
+| Tier 2: Clean-Room Ports | Dependency-free MIT stdlib modules (`0` copied upstream lines) | Curriculum cards, retro timebase, SARIF ratchet, XR gate, 12-plane CLS |
+
+## ADR-BLD-001 through ADR-BLD-008
+
+- **ADR-BLD-001 (No Pre-1.0 Compiler / Unaudited Crypto):** Ban shipping `std.crypto` / `tls.Unaudited` and ban teaching Blood migration as production-ready prior to `1.0` GA.
+- **ADR-BLD-002 (Opt-In Sidecar Default Off):** `CHAOS_BLOOD_TOOLS` defaults to `0`; any CLI crash or timeout sets SARIF `executionSuccessful: false` honestly and falls back to stdlib Python.
+- **ADR-BLD-003 (Clean-Room Isolation):** All 8 ports are authored from architectural specifications under `SPDX-License-Identifier: MIT` with zero upstream source copying.
+- **ADR-BLD-004 (Rational Timebase & Atomic SimFs):** OMG Shorts conform `NES_NTSC`, `SNES_NTSC`, `ARCADE_NTSC`, and `PAL_50` via exact integer rationals onto `30 fps` master frames with write-fsync-rename durability.
+- **ADR-BLD-005 (Bounded Telemetry & Backpressure):** `chaos-hub` uses bounded FIFO `OutcomePipe`, 5-min TTL DNS cache, 32-stripe counters, and `BLD001..BLD012` SARIF 2.1.0 ratchets.
+- **ADR-BLD-006 (Quest 3 Zero-Alloc & VRAM Hygiene):** `chaos-vr` enforces `heap_allocs == 0`, `buffer_copies == 0`, `<= 12 MiB` compact auxiliary surfaces (rejecting `128+64 MiB` defaults), and non-shipping `wasm32` micro-kernels.
+- **ADR-BLD-007 (Zero-CLS Dual-Theme Web Guard):** `automatest.org` enforces 12-plane AB/BA `CLS == 0.0`, `prefers-reduced-motion: reduce`, explicit SVG dimensions, `+0 B` `tokens.css`, and SHA-256 `.wasm` provenance.
+- **ADR-BLD-008 (Wave Separation & Merge Policy):** Wave BLD is strictly isolated from Wave BLS (`#1598` Bloodshot 3D Digital Twin). All Wave BLD PRs merge via standard `--merge` (never squash/rebase) once required checks pass.
+
+## 1.0 GA Revisit Triggers
+
+1. Stable `blood` `v1.0.0` language specification and compiler ABI freeze.
+2. Independent external audit clearing cryptography and TLS modules.
+3. Cross-platform reproducible binaries verified on Linux, Windows, and macOS CI.
+4. Zero silent canvas/GPU drops and documented compact surface defaults.
+
+## Validation Example
+
+```bash
+# Verify Wave BLD dual-theme SVG XML integrity and byte budget (< 3,584 B)
+python3 -c 'import pathlib, xml.etree.ElementTree as ET
+for p in ("static/img/chaos/blood-decision-matrix-light.svg", "static/img/chaos/blood-decision-matrix-dark.svg"):
+    raw = pathlib.Path(p).read_bytes()
+    assert len(raw) <= 3584
+    ET.fromstring(raw)
+print("BLD_SVG_XML_OK")'
+```
+
+## Related
+
+- [Bloodshot Code-First Studio & 3D Twin](./bloodshot-codefirst-studio-and-3d-twin)
+- [Mechanical Done Gate & Test Integrity](./mechanical-done-gate-and-test-integrity)
+
+---
+
 # Clean-Room Code-First 3D Studio, 30-Rule Pre-Render QA & 3D GLB Digital Twin (Wave BLS)
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/bloodshot-codefirst-studio-and-3d-twin
@@ -2951,6 +3026,79 @@ The Wave `QA4` runtime voice harness, OCR hotword compiler, and JDK 17 oracle mo
 
 ---
 
+# Grok 5 Eight-Tip Engineering Loop & Responses Cache Governance (Wave G5T)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/grok5-eight-tips-cleanroom-architecture
+Markdown: https://docs.automatest.org/md/chaos/agents/grok5-eight-tips-cleanroom-architecture.md
+
+# Grok 5 Eight-Tip Engineering Loop & Responses Cache Governance (Wave G5T)
+
+Wave `G5T` codifies five architectural decisions (`ADR-G5T-001` through `ADR-G5T-005`) derived from a clean-room study of Matt Palmer's (`@mattyp`) eight visual building demonstrations alongside SpaceXSI's `grok-5-beta` API specifications (`0` copied upstream lines, `+0` third-party dependencies, `+0 B` always-loaded L1 budget).
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/g5t-eight-tips-architecture-light.svg"
+    alt="Wave G5T Eight-Tip Responses Cache Swarm Blind Judge and Fuzz Architecture (Light)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/g5t-eight-tips-architecture-dark.svg"
+    alt="Wave G5T Eight-Tip Responses Cache Swarm Blind Judge and Fuzz Architecture (Dark)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+</figure>
+
+## Eight Engineering Laws & Clean-Room Countermeasures
+
+| Tip | Engineering Practice | Clean-Room Governance Rule |
+| :--- | :--- | :--- |
+| `1` | **Be ambitious** (`JS` to `Rust + WebGPU` at `<= 29 ms` ping) | Enforce `<= 16.67 ms` desktop (`<= 11.11 ms` OpenXR `90 Hz`) frame budgets and flat typed-array bridge batches. |
+| `2` | **Give it a target** (photo, pose telemetry, or spec) | Measure candidate fidelity via joint/keypoint RMSE and OKLCH `delta_e_ok <= 0.02` against ground truth. |
+| `3` | **Use feedback loops** (`Push` / `Angle` / `Curl` retries) | Grant read-only loopback inspection under `MAX_APPROVALS = 1` with bounded monotonic patience circuit breakers. |
+| `4` | **Swarm** (`~100` agents on disjoint parts) | Validate pairwise-disjoint file paths, AABB bounds, and dedicated WebSocket connections per isolated git worktree. |
+| `5` | **Prototype fast** (`2x2` parallel approaches) | Fan out independent `n = 1` requests (`n > 1` returns `HTTP 400`) at `medium` or `high` effort (`57%` cheaper than `max`). |
+| `6` | **Judge blind** (fresh judge comparing `A` / `B` / `C`) | Strip generator identity and chain-of-thought; require forward and reversed presentation order agreement. |
+| `7` | **Fuzz** (state-transition testing, `385` to `9` snaps) | Fuzz all state-pair transitions and enforce quaternion hemisphere alignment (`>= 95%` discontinuity drop). |
+| `8` | **Everything is code** (`fog.py`, `post.py` parameter dicts) | Represent visual and spatial scenes as NaN-clamped code dictionaries compiled into SHA-256 manifests. |
+
+## Responses API, 128-Token Prefix Cache & 256k Cliff Invariants
+
+- **Mandatory `/v1/responses` Continuity**: Always send and replay team-scoped `reasoning.encrypted_content` unchanged across multi-turn tool loops, leaving `max_output_tokens` (`128,000` default) high enough to cover internal reasoning plus tool calls.
+- **Prefix-Cache Hygiene (`128`-Token Blocks)**: Keep dynamic timestamps out of system prompts (injecting time in the latest user turn instead) and pin a per-conversation `prompt_cache_key` to avoid `2.2x` to `2.9x` cache-miss cost amplification.
+- **Whole-Request `256k` Cliff & Compaction ROI**: Crossing `256,000` prompt tokens doubles billing across every token in the request. Compact via `POST /v1/responses/compact` only when `evicted_tokens >= 6 * est_summary_tokens` or approaching `248,000` tokens, placing the compaction item at index `0`.
+- **SPDX & Acceptable Use Firewall**: `xai-org/grok-prompts` (`AGPL-3.0`), `remotion-dev/remotion` (`Remotion License`), `HypothesisWorks/hypothesis` (`MPL-2.0` source embedding), and competing-model output distillation are hard-firewalled.
+
+## Validation Example
+
+```bash
+python3 addons/grok5-workflow-governor/scripts/grok5_workflow_governor.py --check request '{
+  "endpoint": "/v1/responses",
+  "model": "grok-5-beta",
+  "reasoning_effort": "high",
+  "prompt_tokens": 64000,
+  "max_output_tokens": 128000,
+  "prompt_cache_key": "conv-g5t-001",
+  "turn_index": 1,
+  "carries_encrypted_reasoning": true
+}'
+```
+
+## Related
+
+- [Bilingual Studio Corpus & Multi-Architecture LoRA](./bilingual-studio-corpus-and-multiarch-lora)
+- [Dashboard Triad 3D, Brand Parity & Pre-Live Deploy Governance](./dashboard-triad-3d-brand-and-deploy-governance)
+- [Skills & Hooks Ecosystem Optimization](./skills-and-hooks-ecosystem-optimization)
+
+---
+
 # Grounded Structured Extraction & Span Provenance
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/grounded-structured-extraction-and-span-provenance
@@ -4706,6 +4854,63 @@ On Godot Mobile (`RenderForwardMobile` on Vulkan/Metal/D3D12, `godotengine/godot
 - [Chaos VR Omni & Survival VR](/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr)
 - [Kid-Safe Game Synthesis and SHAFT Engine Oracles](/chaos/agents/kid-safe-game-synthesis-and-shaft-oracles)
 - [Spatial 3D Modeling and Chaos3D Pipe](/chaos/agents/spatial-3d-modeling-and-chaos3d-pipe)
+
+---
+
+# Procedural Cinema and Motion Stack (Wave LPM)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/procedural-cinema-and-motion-stack
+Markdown: https://docs.automatest.org/md/chaos/agents/procedural-cinema-and-motion-stack.md
+
+# Procedural Cinema and Motion Stack (Wave LPM)
+
+Wave `LPM` (2027-01-02) integrates deterministic procedural motion, audio beat-sync, and physics stepping across Chaos Engine, Chaos Cut, Chaos Control, SHAFT, Chaos Terminal, Automatest Brain, OMG Brain, and Chaos Hub with `+0 B` L1 budget growth and `0` third-party dependencies in governance modules.
+
+## Architecture Diagram (Zero-CLS Dual-Theme Pair)
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/diagrams/procedural-cinema-stack-light.svg"
+    alt="Wave LPM Procedural Cinema Stack (Light)"
+    width="880"
+    height="280"
+    style={{aspectRatio: '880 / 280', width: '100%', maxWidth: '880px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/diagrams/procedural-cinema-stack-dark.svg"
+    alt="Wave LPM Procedural Cinema Stack (Dark)"
+    width="880"
+    height="280"
+    style={{aspectRatio: '880 / 280', width: '100%', maxWidth: '880px', height: 'auto'}}
+  />
+</figure>
+
+## Hard Firewalls & Provenance
+
+- `lemomo-ai/lemo-opuscar` (`v2.0.0`, `439b98af08b04400f8fd8a8dd19cd773c0c96532`): Code `MIT`; ALL `*.md` style prompts `CC-BY-NC-4.0` (0 lines copied).
+- `ahujasid/mcp-for-blender` (`v2.7.1`, `b4b723bbe1f26c3c24ac14802c31eabddc50b0d9`): `GPL-3.0-or-later` + Issue `#515` CWE-94 `exec` RCE + `CVE-2026-66004` path traversal. TCP `9876` blocked; require `0600` Unix socket or mTLS 1.3 + SPKI.
+- `patch-gg/pixelfx` (`v0.3.1`, `5294518ce7c72e48b6100a744596e0acf57f2826`): `MIT` code & 244 effects; `PatchPixel-Regular.woff2` proprietary font excluded.
+- `Vincentwei1021/video-shotcraft` (`7c8f06b6720833a48809f2201d8085b78fa4a486`): Already published in Wave `VSC` (2027-01-01).
+
+## Validation Example
+
+```bash
+# Verify dual-theme SVG XML integrity, byte-cap budget (< 3,584 B), and Caliber v2.1 tokens
+python3 -c 'import pathlib, xml.etree.ElementTree as ET
+for p in ("static/img/diagrams/procedural-cinema-stack-light.svg", "static/img/diagrams/procedural-cinema-stack-dark.svg"):
+    raw = pathlib.Path(p).read_bytes()
+    assert len(raw) <= 3584
+    ET.fromstring(raw)
+print("SVG_QA_PASS")'
+node scripts/verify_brand_manifest.mjs
+```
+
+## Related
+
+- [ShotCraft Recipe Workbench & Segment Pipeline](./shotcraft-recipe-workbench-and-segment-pipeline)
+- [Motion Director Choreography & Accessibility Gates](./motion-director-choreography-and-a11y-gates)
 
 ---
 
@@ -6686,6 +6891,71 @@ The Wave `UXE` 7+1 borderless surface solver, 4-axis restyle classifier, concent
 - [Website Unslop 10-Tip Diagnostic & 10-Stage Craft Pass DAG](/chaos/agents/website-unslop-10tips-and-9pass-craft-pipeline)
 - [UI/UX 101 Prompting Dictionary & 2-Seed Semantic Bento Architecture](/chaos/guides/ui-ux-101-prompting-dictionary-and-semantic-bento)
 - [Agent-Ready Design System & Spec Governance](/chaos/agents/agent-ready-design-system-and-spec-governance)
+
+---
+
+# VoiceStudio Hybrid MLX/Remote-GPU Mesh & Three-Pillar Studio
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/voicestudio-hybrid-mesh-and-three-pillar-studio
+Markdown: https://docs.automatest.org/md/chaos/agents/voicestudio-hybrid-mesh-and-three-pillar-studio.md
+
+# VoiceStudio Hybrid MLX/Remote-GPU Mesh & Three-Pillar Studio
+
+This architecture guide documents our clean-room engineering program inspired by auditing `debpalash/VoiceStudio` (`v0.6.4-beta.6` @ `421507c3f7ecb56f32946d4e4b70222e2682b3fa` / tip `e7fc63e695830bbc299c64c1d59101e1656fe422`, `AGPL-3.0-only` hard-firewalled with zero copied source lines).
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/voicestudio-hybrid-mesh-architecture-light.svg"
+    alt="VoiceStudio Hybrid MLX and Remote mTLS GPU Mesh Architecture (Light)"
+    width="780"
+    height="272"
+    style={{aspectRatio: '780 / 272', width: '100%', maxWidth: '780px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/voicestudio-hybrid-mesh-architecture-dark.svg"
+    alt="VoiceStudio Hybrid MLX and Remote mTLS GPU Mesh Architecture (Dark)"
+    width="780"
+    height="272"
+    style={{aspectRatio: '780 / 272', width: '100%', maxWidth: '780px', height: 'auto'}}
+  />
+</figure>
+
+## 1. Fact-Checking "Macs Need a Remote Backend"
+
+- **Intel Macs (`mac-x64`)**: Lack PyTorch macOS x86_64 wheels (`#889`) and operate strictly as thin UI clients that require a remote backend.
+- **Apple Silicon Macs (`mac-arm64`, M1 to M5)**: Run natively offline when routed through `Blaizzy/mlx-audio` (`MIT`, `0.6.13`) with a `25%` unified-memory cache cap and single-resident TTS-before-ASR offload (preventing `16 GB` unified-memory OOM SIGKILLs `#1125` and `#1698`). Heavy `20+`-line dubbing batches burst over SPKI-pinned mTLS 1.3 (`ChaosEnvelope v3.2`, `MAX_APPROVALS = 1`) to a remote GPU workstation (`<= 4,740 MiB` VRAM cap).
+
+## 2. Three-Axis Commercial SPDX Firewall
+
+| Engine / Asset | Code SPDX | Weights & Tokenizer License | Disposition |
+| :--- | :--- | :--- | :--- |
+| `debpalash/VoiceStudio` | `AGPL-3.0-only` | Delegates per model (`OmniVoice` default `CC-BY-NC-4.0`) | `HARD_FIREWALL` |
+| `k2-fsa/OmniVoice` & `OmniVoice-GGUF` | `Apache-2.0` / `MIT` | `CC-BY-NC-4.0` + Boson Higgs Audio 2 (`100k` annual user cap) | `HARD_FIREWALL` |
+| `SWivid/F5-TTS` (`v1.2.2`) & `Habibi-TTS` | `MIT` | `CC-BY-NC-4.0` (`Emilia-Dataset` lineage) | `HARD_FIREWALL` |
+| `OHF-Voice/piper1-gpl` (`v1.8.0`) | `GPL-3.0-only` | Per-voice model card | `HARD_FIREWALL` |
+| `whisperX` + `MMS_FA` (`mms-300m`) | `BSD-2-Clause` | `MMS_FA` aligner is `CC-BY-NC-4.0` | `HARD_FIREWALL` |
+| `Qwen/Qwen3-TTS-12Hz` + `mlx-audio` | `Apache-2.0` + `MIT` | `Apache-2.0` (`0.6B`, `1.7B`, `VoiceDesign`, `Tokenizer-12Hz`) | `ALLOW_PERMISSIVE` |
+| `hexgrad/Kokoro-82M` & `Caramel-2` | `Apache-2.0` | `Apache-2.0` (retain `NOTICE` / dataset attribution) | `ALLOW_PERMISSIVE` |
+| `htdemucs` + `sherpa-onnx` + `silero-vad` | `MIT` / `Apache-2.0` | `MIT` / `Apache-2.0` (`CAM++` speaker embeddings) | `ALLOW_PERMISSIVE` |
+
+## 3. Three Clean-Room Studio Pillars
+
+1. **Voice Design & Consent Governance**: Deterministic prompt+seed presets and `5-15 s` Demucs-isolated zero-shot cloning with fail-closed `#5025`/`#5036` missing-voice preflight and instant consent-withdrawal tombstones.
+2. **Zero-Stretch (`atempo == 1.0`) Video Dubbing**: Replaces `1.5x-1.8x` SmartFit time-stretching with a 4-tier natural-speed rephrase and slot-margin solver plus content-addressed dirty-line volume remixing (`-16.0 LUFS` stem to `-14.0 LUFS` master).
+3. **Footnote-Clean Narration & Streaming Agents**: Strips running page numbers and footnote markers (`v0.6.4-beta.5` class), caps M4B output at `255` mobile chapters with `20 s` atomic crash-resume checkpoints, and exposes proxy-safe relative discovery plus `24 kHz` `s16le` LiveKit/Pipecat streaming (`#5040`) and `#5089` cross-OS path scrubbing.
+
+## Validation Example
+
+```bash
+node --test tests/voicestudio-hybrid-mesh-docs.test.mjs
+```
+
+## Related
+
+- [Bilingual Studio Corpus & Multi-Architecture LoRA](./bilingual-studio-corpus-and-multiarch-lora)
+- [Egyptian Voice Refinement and Dialect Studio](./egyptian-voice-refinement-and-dialect-studio)
 
 ---
 
