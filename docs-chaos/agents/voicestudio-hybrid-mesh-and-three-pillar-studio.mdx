@@ -31,7 +31,7 @@ This architecture guide documents our clean-room engineering program inspired by
 ## 1. Fact-Checking "Macs Need a Remote Backend"
 
 - **Intel Macs (`mac-x64`)**: Lack PyTorch macOS x86_64 wheels (`#889`) and operate strictly as thin UI clients that require a remote backend.
-- **Apple Silicon Macs (`mac-arm64`, M1 to M5)**: Run natively offline when routed through `Blaizzy/mlx-audio` (`MIT`, `0.6.13`) with a `25%` unified-memory cache cap and single-resident TTS-before-ASR offload (preventing `16 GB` unified-memory OOM SIGKILLs `#1125` and `#1698`). Heavy `20+`-line dubbing batches burst over SPKI-pinned mTLS 1.3 (`ChaosEnvelope v3.2`, `MAX_APPROVALS = 1`) to `rog` (`<= 4,740 MiB` VRAM cap).
+- **Apple Silicon Macs (`mac-arm64`, M1 to M5)**: Run natively offline when routed through `Blaizzy/mlx-audio` (`MIT`, `0.6.13`) with a `25%` unified-memory cache cap and single-resident TTS-before-ASR offload (preventing `16 GB` unified-memory OOM SIGKILLs `#1125` and `#1698`). Heavy `20+`-line dubbing batches burst over SPKI-pinned mTLS 1.3 (`ChaosEnvelope v3.2`, `MAX_APPROVALS = 1`) to a remote GPU workstation (`<= 4,740 MiB` VRAM cap).
 
 ## 2. Three-Axis Commercial SPDX Firewall
 
