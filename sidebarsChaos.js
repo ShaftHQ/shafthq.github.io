@@ -186,5 +186,9 @@ module.exports = {
     'agents/ai-interface-beam-primitives',
     'agents/ux-engine-borderless-hierarchy-and-slop-governance',
     'agents/chaoscontrol-wave-preflight-and-scrubber-boundaries',
+    'agents/egyptian-voice-refinement-and-dialect-studio',
+    'agents/release-exposure-and-analyzer-resilience',
+    'agents/six-course-agentic-eval-memory-and-sandbox-architecture',
+    'agents/bloodshot-codefirst-studio-and-3d-twin',
   ],
 };

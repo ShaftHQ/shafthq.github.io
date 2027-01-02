@@ -1,0 +1,45 @@
+"""Unittest suite for scripts/check_install_trampoline_parity.py."""
+import hashlib, importlib.util, json, shutil, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SPEC = importlib.util.spec_from_file_location("parity", ROOT / "scripts/check_install_trampoline_parity.py")
+MOD = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MOD)
+
+OK_SH = """#!/bin/sh
+set -eu
+_c=$(stty size 0<&2 2>/dev/null | awk '{print $2}' || true)
+[ -n "$_c" ] && [ "$_c" -ge 45 ] && COLUMNS="$_c" && export COLUMNS
+_b="${CHAOS_ENGINE_BRANCH:-main}"
+curl -fsSL --connect-timeout 15 --speed-time 20 --speed-limit 10240 "https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/$_b/install"
+printf 'ChaosEngine: ok (--branch %s)\\n' "$_b" >&2
+"""
+OK_PS = """$ErrorActionPreference='Stop';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+$u='https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1';$env:CHAOS_ENGINE_BRANCH='main'
+foreach($a in 1..3){Write-Host "ChaosEngine: $a"}
+"""
+
+class TrampolineParityTest(unittest.TestCase):
+    def setUp(self): self.tmp = Path(tempfile.mkdtemp(prefix="mobins-"))
+    def tearDown(self): shutil.rmtree(self.tmp, ignore_errors=True)
+    def _fx(self, inst=OK_SH, sh=OK_SH, ps=OK_PS):
+        d = self.tmp / "static"; d.mkdir(parents=True, exist_ok=True)
+        (d / "install").write_text(inst); (d / "install.sh").write_text(sh); (d / "install.ps1").write_text(ps)
+        return self.tmp
+    def test_baseline_passes(self): self.assertEqual(MOD.check_repo(ROOT, False), [])
+    def test_live_repo_strict_mob_ins_passes(self): self.assertEqual(MOD.check_repo(ROOT, True), [])
+    def test_valid_strict_passes(self): self.assertEqual(MOD.check_repo(self._fx(), True), [])
+    def test_rejects_stty_subshell(self):
+        self.assertTrue(any("subshell_stty" in e for e in MOD.check_repo(self._fx(inst=OK_SH+"{ stty size <&2; } 2>/dev/null\n"), True)))
+    def test_rejects_missing_stall(self):
+        self.assertTrue(any("mob_ins_stall" in e for e in MOD.check_repo(self._fx(sh=OK_SH.replace("--speed-limit 10240","")), True)))
+    def test_rejects_space_brand(self):
+        self.assertTrue(any("space_brand" in e for e in MOD.check_repo(self._fx(inst=OK_SH.replace("ChaosEngine:","Chaos Engine:")), True)))
+    def test_rejects_bad_ps1_braces(self):
+        self.assertTrue(any("unbalanced_braces" in e for e in MOD.check_repo(self._fx(ps=OK_PS+"{\n"), False)))
+    def test_emit_manifest(self):
+        m = json.loads(json.dumps(MOD.emit_manifest(self._fx())))
+        self.assertEqual(m["files"]["static/install"]["sha256"], hashlib.sha256(OK_SH.encode()).hexdigest())
+
+if __name__ == "__main__": unittest.main()
