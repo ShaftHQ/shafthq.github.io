@@ -1,11 +1,11 @@
 {
-  "engineVersion": "10.1.20270101",
+  "engineVersion": "10.1.20270102",
   "javaVersion": "25",
   "stars": 429,
   "chaosVersion": "2.20261226.20",
   "chaosSkills": 29,
   "chaosHosts": 10,
-  "terminalVersion": "4.20261231.11",
+  "terminalVersion": "4.20270102.4",
   "seleniumVersion": "4.55.0",
   "playwrightVersion": "1.66.1",
   "appiumVersion": "11.1.0",
