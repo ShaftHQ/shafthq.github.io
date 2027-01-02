@@ -42569,9 +42569,15 @@ deploys, `Release` records an empty `Deploy site from <sha>` commit on
 `gh-pages` so subsequent cron runs skip with zero API calls.
 `update-sitemap.yml` triggers on `[master, main]` pushes and
 `workflow_dispatch` (Dependabot PRs already run `yarn build` via
-`PR Build Gate`). `release-sync.yml` resolves the default branch dynamically
-when opening metadata PRs with `GITHUB_TOKEN`, so maintainers can close and
-reopen the PR to trigger `PR Build Gate`.
+`PR Build Gate`). `release-sync.yml` resolves the default branch dynamically and mints a
+short-lived, least-privilege GitHub App installation token (`contents: write`,
+`pull-requests: write` scoped strictly to `AutomatestHQ/docs`) when
+`RELEASE_SYNC_APP_ID` and `RELEASE_SYNC_APP_PRIVATE_KEY` are configured so
+`chore/release-sync` PRs automatically trigger `PR Build Gate` (`Docs Build`),
+merge via `--merge`, and trigger `deploy.yml`. When those repository secrets are
+not yet provisioned, the workflow emits an explicit warning notice and falls
+back safely to `GITHUB_TOKEN` (see `CONTRIBUTING.md` section 7 for owner setup
+steps).
 
 ### Transfer and `master` -> `main` cutover readiness (P6 / `#1539`)
 
