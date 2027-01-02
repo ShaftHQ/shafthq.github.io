@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="320" viewBox="0 0 880 320" role="img" aria-labelledby="title desc">
+  <title id="title">Wave BLD Decision Matrix (Light)</title>
+  <desc id="desc">Three-tier clean-room adoption matrix for anomalyco/blood v0.0.30 across 11 repositories.</desc>
+  <style>
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    text { font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+  <rect x="0" y="0" width="880" height="320" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="28" y="42" font-size="20" font-weight="700" fill="#0f172a">Wave BLD Decision Matrix (Light) — blood v0.0.30</text>
+  <text x="28" y="66" font-size="13" fill="#334155">dev @ fa60394f | blood-tools v0.3.0 | SPDX: MIT | 0/11 runtime migrations</text>
+  <rect x="28" y="92" width="260" height="176" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="48" y="124" font-size="15" font-weight="700" fill="#7f1d1d">Tier 0: Reject</text>
+  <text x="48" y="152" font-size="13" fill="#7f1d1d">Full compiler rewrite</text>
+  <text x="48" y="176" font-size="13" fill="#7f1d1d">Pre-1.0 ABI churn</text>
+  <text x="48" y="200" font-size="13" fill="#7f1d1d">No std.crypto / TLS</text>
+  <text x="48" y="236" font-size="12" font-weight="700" fill="#991b1b">11 / 11 repos stay off</text>
+  <rect x="310" y="92" width="260" height="176" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="330" y="124" font-size="15" font-weight="700" fill="#78350f">Tier 1: Sidecar Canary</text>
+  <text x="330" y="152" font-size="13" fill="#78350f">CHAOS_BLOOD_TOOLS=1</text>
+  <text x="330" y="176" font-size="13" fill="#78350f">bfd / bjq -baseline</text>
+  <text x="330" y="200" font-size="13" fill="#78350f">SHA-256 parity check</text>
+  <text x="330" y="236" font-size="12" font-weight="700" fill="#92400e">Python stdlib fallback</text>
+  <rect x="592" y="92" width="260" height="176" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="612" y="124" font-size="15" font-weight="700" fill="#14532d">Tier 2: Clean-Room</text>
+  <text x="612" y="152" font-size="13" fill="#14532d">8 MIT stdlib ports</text>
+  <text x="612" y="176" font-size="13" fill="#14532d">0 copied upstream lines</text>
+  <text x="612" y="200" font-size="13" fill="#14532d">SARIF + Zero-CLS gates</text>
+  <text x="612" y="236" font-size="12" font-weight="700" fill="#166534">Isolated from BLS #1598</text>
+  <text x="28" y="298" font-size="12" fill="#334155">ADR-BLD-001..008 | +0 B tokens.css | Standard --merge PR policy</text>
+</svg>

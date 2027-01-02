@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-geometry="caliber-v1" width="960" height="320" viewBox="0 0 960 320" role="img" aria-labelledby="g5tDarkTitle g5tDarkDesc">
+  <title id="g5tDarkTitle">Wave G5T Clean-Room Grok 5 Eight-Tip Engineering Architecture (Dark)</title>
+  <desc id="g5tDarkDesc">Four-stage architecture linking Responses API prefix caching, 100-agent disjoint swarm partitions, blind order-swapped judging, and stateful transition fuzzing.</desc>
+  <rect width="960" height="320" fill="#06080D"/>
+  <rect x="20" y="24" width="215" height="272" rx="12" fill="#10141C" stroke="#61D4FF" stroke-width="1.5"/>
+  <text x="36" y="58" fill="#61D4FF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">1. RESPONSES &amp; CACHE</text>
+  <text x="36" y="88" fill="#F2F7FF" font-family="monospace" font-size="12">POST /v1/responses</text>
+  <text x="36" y="114" fill="#F2F7FF" font-family="monospace" font-size="12">encrypted_content</text>
+  <text x="36" y="140" fill="#F2F7FF" font-family="monospace" font-size="12">128t prefix blocks</text>
+  <text x="36" y="166" fill="#FF3B4D" font-family="monospace" font-size="12">&lt; 256k 2x cliff</text>
+  <text x="36" y="192" fill="#F2F7FF" font-family="monospace" font-size="12">WS generate:false</text>
+  <rect x="255" y="24" width="215" height="272" rx="12" fill="#10141C" stroke="#61D4FF" stroke-width="1.5"/>
+  <text x="271" y="58" fill="#61D4FF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">2. CODE &amp; TARGET LOOP</text>
+  <text x="271" y="88" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 1: WebGPU 29ms</text>
+  <text x="271" y="114" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 2: Target RMSE</text>
+  <text x="271" y="140" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 3: Closed loop</text>
+  <text x="271" y="166" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 8: Scene dicts</text>
+  <rect x="490" y="24" width="215" height="272" rx="12" fill="#10141C" stroke="#61D4FF" stroke-width="1.5"/>
+  <text x="506" y="58" fill="#61D4FF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">3. SWARM &amp; BLIND JUDGE</text>
+  <text x="506" y="88" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 4: 100-agent DAG</text>
+  <text x="506" y="114" fill="#F2F7FF" font-family="monospace" font-size="12">MAX_APPROVALS = 1</text>
+  <text x="506" y="140" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 5: 2x2 n=1 fanout</text>
+  <text x="506" y="166" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 6: Swapped 7.9</text>
+  <rect x="725" y="24" width="215" height="272" rx="12" fill="#10141C" stroke="#FF3B4D" stroke-width="1.5"/>
+  <text x="741" y="58" fill="#FF3B4D" font-family="system-ui,sans-serif" font-size="14" font-weight="700">4. FUZZ &amp; FIREWALL</text>
+  <text x="741" y="88" fill="#F2F7FF" font-family="monospace" font-size="12">Tip 7: State fuzzer</text>
+  <text x="741" y="114" fill="#F2F7FF" font-family="monospace" font-size="12">Snaps: 385 -&gt; 9</text>
+  <text x="741" y="140" fill="#F2F7FF" font-family="monospace" font-size="12">Quat hemisphere fix</text>
+  <text x="741" y="166" fill="#61D4FF" font-family="monospace" font-size="12">0 copied / +0 B L1</text>
+</svg>
