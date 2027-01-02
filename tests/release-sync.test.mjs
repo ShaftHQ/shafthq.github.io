@@ -263,6 +263,70 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.doesNotMatch(deployYml, /repository_dispatch:\r?\n\s+types:\s*\[shaft-engine-release\]/, 'deploy.yml must not handle shaft-engine-release transiently without committing (D20-A / #1578)');
 }
 
+// 7b. #1588: release-sync.yml uses top-level permissions: {}, SHA-pinned least-privilege
+// GitHub App token minting scoped strictly to AutomatestHQ/docs, safe fallback when
+// RELEASE_SYNC_APP_ID / RELEASE_SYNC_APP_PRIVATE_KEY are unset, recursion guards,
+// merge-law alignment (--merge only), and owner setup docs in CONTRIBUTING.md.
+{
+  const releaseSyncYml = fs.readFileSync(path.join(ROOT, '.github/workflows/release-sync.yml'), 'utf8');
+  const contributingMd = fs.readFileSync(path.join(ROOT, 'CONTRIBUTING.md'), 'utf8');
+
+  // Top-level permissions: {} and scoped job-level permissions.
+  assert.match(releaseSyncYml, /^permissions:\s*\{\}\s*$/m, 'release-sync.yml must declare top-level permissions: {} (#1588)');
+  assert.match(
+    releaseSyncYml,
+    /^\s+permissions:\r?\n\s+contents:\s*write\r?\n\s+pull-requests:\s*write\s*$/m,
+    'release-sync.yml sync job must scope permissions strictly to contents: write and pull-requests: write (#1588)',
+  );
+
+  // SHA-pinned actions/create-github-app-token scoped strictly to this repo and minimal permissions.
+  assert.match(
+    releaseSyncYml,
+    /uses:\s*actions\/create-github-app-token@[0-9a-f]{40}\b/,
+    'release-sync.yml must pin actions/create-github-app-token to a 40-char commit SHA (#1588)',
+  );
+  assert.match(releaseSyncYml, /client-id:\s*\$\{\{\s*secrets\.RELEASE_SYNC_APP_ID\s*\}\}/, 'App token step must read RELEASE_SYNC_APP_ID (#1588)');
+  assert.match(releaseSyncYml, /private-key:\s*\$\{\{\s*secrets\.RELEASE_SYNC_APP_PRIVATE_KEY\s*\}\}/, 'App token step must read RELEASE_SYNC_APP_PRIVATE_KEY (#1588)');
+  assert.match(releaseSyncYml, /owner:\s*\$\{\{\s*github\.repository_owner\s*\}\}/, 'App token must scope owner to github.repository_owner (#1588)');
+  assert.match(releaseSyncYml, /repositories:\s*\$\{\{\s*github\.repository\s*\}\}/, 'App token must scope repositories to schedule-safe github.repository (#1588)');
+  assert.doesNotMatch(releaseSyncYml, /repositories:\s*\$\{\{\s*github\.event\.repository\.name\s*\}\}/, 'App token must not use github.event.repository.name which is empty on schedule events (#1588)');
+  assert.match(releaseSyncYml, /gh pr list --repo "\$GH_REPO" --base "\$default_branch" --head "\$branch"/, 'release-sync.yml must filter open PR lookup by --base "$default_branch" (#1588)');
+  assert.match(releaseSyncYml, /git log -1 --format=%an FETCH_HEAD/, 'release-sync.yml must verify FETCH_HEAD author before skipping push so fallback->App cutover retriggers Docs Build (#1588)');
+  assert.match(releaseSyncYml, /permission-contents:\s*write/, 'App token must request permission-contents: write (#1588)');
+  assert.match(releaseSyncYml, /permission-pull-requests:\s*write/, 'App token must request permission-pull-requests: write (#1588)');
+
+  // Never use long-lived PATs or invalid secrets.* inside YAML if: expressions, and never persist checkout credentials.
+  assert.doesNotMatch(releaseSyncYml, /secrets\.(BOT_TOKEN|PERSONAL_TOKEN|PAT)\b/, 'release-sync.yml must never use long-lived PAT secrets (#1588)');
+  assert.doesNotMatch(releaseSyncYml, /^\s*if:.*secrets\./m, 'release-sync.yml must not reference secrets context directly inside YAML if: expressions (#1588)');
+  assert.match(releaseSyncYml, /persist-credentials:\s*false/, 'release-sync.yml must disable checkout credential persistence (#1588)');
+  assert.match(releaseSyncYml, /::add-mask::\$\{basic_auth\}/, 'release-sync.yml must mask encoded git HTTP auth headers (#1588)');
+
+  // Safe fallback / explicit notice when App secrets are unset.
+  assert.match(releaseSyncYml, /GH_TOKEN:\s*\$\{\{\s*steps\.app-token\.outputs\.token\s*\|\|\s*secrets\.GITHUB_TOKEN\s*\}\}/, 'release-sync.yml must fall back cleanly to GITHUB_TOKEN when App token is unavailable (#1588)');
+  assert.match(releaseSyncYml, /::warning title=Release Sync GitHub App secrets not configured::/, 'release-sync.yml must emit an explicit warning when App secrets are missing (#1588)');
+
+  // Zero infinite recursion guards (no push/pull_request triggers; strict branch, label, and porcelain diff gates).
+  const onBlock = releaseSyncYml.slice(releaseSyncYml.indexOf('\non:'), releaseSyncYml.indexOf('\npermissions:'));
+  assert.doesNotMatch(onBlock, /^\s+(push|pull_request|pull_request_target):/m, 'release-sync.yml must never trigger on push or pull_request (#1588)');
+  assert.match(releaseSyncYml, /branch="chore\/release-sync"/, 'release-sync.yml must strictly gate branch to chore/release-sync (#1588)');
+  assert.match(releaseSyncYml, /--label automated-release/, 'release-sync.yml must apply automated-release label (#1588)');
+  assert.match(releaseSyncYml, /git status --porcelain -- "\$\{sync_paths\[@\]\}"/, 'release-sync.yml must gate commits on git status --porcelain diff check (#1588)');
+
+  // Merge-law alignment (--merge only; never --squash or --rebase).
+  assert.match(releaseSyncYml, /gh pr merge --auto --merge --match-head-commit "\$head_oid" --repo "\$GH_REPO" "\$pr_url"/, 'release-sync.yml must arm auto-merge with --merge and --match-head-commit (#1588)');
+  assert.doesNotMatch(releaseSyncYml, /gh pr merge[^\n]*(--squash|--rebase)/, 'release-sync.yml must never use --squash or --rebase (#1588)');
+
+  // Sync path arrays must stay identical across Detect and Open PR steps.
+  const syncPathBlocks = [...releaseSyncYml.matchAll(/sync_paths=\(([\s\S]*?)\)/g)].map((m) => m[1].trim());
+  assert.equal(syncPathBlocks.length, 2, 'release-sync.yml must define sync_paths in both diff-detection and PR steps');
+  assert.equal(syncPathBlocks[0], syncPathBlocks[1], 'sync_paths in diff-detection and PR steps must match exactly');
+
+  // Owner provisioning guide in CONTRIBUTING.md with zero committed secrets.
+  assert.ok(contributingMd.includes('RELEASE_SYNC_APP_ID'), 'CONTRIBUTING.md must document RELEASE_SYNC_APP_ID (#1588)');
+  assert.ok(contributingMd.includes('RELEASE_SYNC_APP_PRIVATE_KEY'), 'CONTRIBUTING.md must document RELEASE_SYNC_APP_PRIVATE_KEY (#1588)');
+  assert.doesNotMatch(contributingMd, /BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/, 'CONTRIBUTING.md must never contain any private key material (#1588)');
+}
+
 // 8. #1579: execution-dashboard.mdx documents 10.1.20270101 declarative schema, LocalMobileLifecycle, and mail.smtp.* fallbacks.
 {
   const dashboardMdx = fs.readFileSync(path.join(ROOT, 'docs-shaft/guides/execution-dashboard.mdx'), 'utf8');

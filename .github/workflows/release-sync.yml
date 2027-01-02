@@ -7,9 +7,7 @@ on:
   schedule:
     - cron: '23 5 * * 1' # Mondays 05:23 UTC
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: release-sync
@@ -20,8 +18,13 @@ jobs:
     name: Sync SHAFT release metadata
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AutomatestHQ/shaft
@@ -37,6 +40,23 @@ jobs:
           node-version: 22
           cache: yarn
 
+      - name: Check Release Sync GitHub App secret configuration
+        id: app-auth
+        env:
+          APP_ID: ${{ secrets.RELEASE_SYNC_APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.RELEASE_SYNC_APP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APP_ID}" ] && [ -n "${APP_PRIVATE_KEY}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            missing=()
+            [ -z "${APP_ID}" ] && missing+=("RELEASE_SYNC_APP_ID")
+            [ -z "${APP_PRIVATE_KEY}" ] && missing+=("RELEASE_SYNC_APP_PRIVATE_KEY")
+            echo "::warning title=Release Sync GitHub App secrets not configured::Missing repository secret(s): ${missing[*]}. Falling back to GITHUB_TOKEN (fail-closed notice: PRs opened/pushed with GITHUB_TOKEN will NOT automatically trigger on:pull_request / Docs Build until RELEASE_SYNC_APP_ID and RELEASE_SYNC_APP_PRIVATE_KEY are provisioned per CONTRIBUTING.md)."
+          fi
+
       - name: Sync metadata and properties catalog from AutomatestHQ/shaft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,13 +66,54 @@ jobs:
           node scripts/generate-shaft-reference.mjs
           yarn generate:properties-catalog --sync-mdx
 
+      - name: Detect metadata changes
+        id: diff
+        run: |
+          set -euo pipefail
+          sync_paths=(
+            src/data/releases.json
+            src/data/project-signals.json
+            src/data/properties-catalog.json
+            docs-shaft/reference/properties/PropertiesList.mdx
+            shared/project-generator-core.mjs
+            shared/chaos-core.mjs
+            docs-shaft/reference/java-api/
+          )
+          if [ -z "$(git status --porcelain -- "${sync_paths[@]}")" ]; then
+            echo "Already up to date."
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint least-privilege Release Sync GitHub App token
+        id: app-token
+        if: steps.diff.outputs.has_changes == 'true' && steps.app-auth.outputs.configured == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.RELEASE_SYNC_APP_ID }}
+          private-key: ${{ secrets.RELEASE_SYNC_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.repository }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Open PR and arm auto-merge when metadata changed
+        if: steps.diff.outputs.has_changes == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          APP_TOKEN_CONFIGURED: ${{ steps.app-auth.outputs.configured }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           default_branch="${DEFAULT_BRANCH:-$(git symbolic-ref --short HEAD 2>/dev/null || echo main)}"
+          branch="chore/release-sync"
+          if [ "$branch" != "chore/release-sync" ] || [ "$branch" = "$default_branch" ]; then
+            echo "::error::Refusing to push to unexpected branch '${branch}'."
+            exit 1
+          fi
           sync_paths=(
             src/data/releases.json
             src/data/project-signals.json
@@ -66,27 +127,66 @@ jobs:
             echo "Already up to date."
             exit 0
           fi
-          branch="chore/release-sync"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add "${sync_paths[@]}"
-          git commit -m "chore(release): sync SHAFT metadata and properties catalog"
-          git push -f origin "$branch"
-          head_oid="$(git rev-parse HEAD)"
-          pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+
+          basic_auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::${basic_auth}"
+          git_auth() {
+            GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${basic_auth}" \
+              git "$@"
+          }
+
+          base_oid="$(git rev-parse HEAD)"
+          git add -- "${sync_paths[@]}"
+
+          git_name="github-actions[bot]"
+          git_email="41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${APP_TOKEN_CONFIGURED:-false}" = "true" ] && [ -n "${APP_SLUG:-}" ]; then
+            app_bot_id="$(gh api "users/${APP_SLUG}[bot]" --jq '.id' 2>/dev/null || true)"
+            if [[ "${app_bot_id}" =~ ^[0-9]+$ ]]; then
+              git_name="${APP_SLUG}[bot]"
+              git_email="${app_bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+            fi
+          fi
+
+          pr_url="$(gh pr list --repo "$GH_REPO" --base "$default_branch" --head "$branch" --state open --json url --jq '.[0].url // empty')"
+          has_remote_branch=false
+          if git_auth fetch --depth=2 origin "refs/heads/${branch}" 2>/dev/null; then
+            has_remote_branch=true
+          fi
+
+          if [ -n "$pr_url" ] && [ "$has_remote_branch" = "true" ] \
+            && [ "$(git rev-parse --verify "FETCH_HEAD^1" 2>/dev/null || true)" = "$base_oid" ] \
+            && [ "$(git log -1 --format=%an FETCH_HEAD 2>/dev/null || true)" = "$git_name" ] \
+            && git diff --cached --quiet FETCH_HEAD; then
+            echo "Open PR ${pr_url} already matches the latest synced tree on ${base_oid}; skipping push."
+            head_oid="$(git rev-parse FETCH_HEAD)"
+          else
+            git config user.name "$git_name"
+            git config user.email "$git_email"
+            git checkout -B "$branch"
+            git commit -m "chore(release): sync SHAFT metadata and properties catalog"
+            git_auth push -f origin "HEAD:refs/heads/${branch}"
+            head_oid="$(git rev-parse HEAD)"
+          fi
+
           if [ -z "$pr_url" ]; then
             summary=$(node -e 'const s=JSON.parse(require("node:fs").readFileSync("src/data/project-signals.json","utf8")); console.log(`SHAFT ${s.engineVersion}, Java ${s.javaVersion}, Allure ${s.allureCliVersion ?? "n/a"}, ChaosEngine ${s.chaosVersion}, ChaosTerminal ${s.terminalVersion}`);')
-            pr_url=$(gh pr create --base "$default_branch" --head "$branch" \
+            pr_url=$(gh pr create --repo "$GH_REPO" --base "$default_branch" --head "$branch" \
               --label automated-release \
               --title "chore(release): sync SHAFT release metadata and properties catalog" \
               --body "Automated metadata and properties-catalog sync from Maven Central and AutomatestHQ/shaft (${summary}).")
+          else
+            gh pr edit "$pr_url" --repo "$GH_REPO" --add-label automated-release || true
           fi
-          # Note: PRs created/pushed with GITHUB_TOKEN suppress on:pull_request (Docs Build)
-          # per GitHub Actions anti-recursion; auto-merge stays armed so the PR merges
-          # automatically as soon as Docs Build passes (or once a GitHub App token is wired).
+
+          if [ "${APP_TOKEN_CONFIGURED:-false}" != "true" ]; then
+            echo "::notice::PR ${pr_url} was opened/updated with GITHUB_TOKEN because RELEASE_SYNC_APP_ID / RELEASE_SYNC_APP_PRIVATE_KEY are not yet configured. Docs Build will not trigger automatically until those secrets are provisioned (see CONTRIBUTING.md)."
+          fi
+
           if [ -n "$pr_url" ]; then
-            if ! gh pr merge --auto --merge --match-head-commit "$head_oid" "$pr_url"; then
+            if ! gh pr merge --auto --merge --match-head-commit "$head_oid" --repo "$GH_REPO" "$pr_url"; then
               echo "::warning::Could not arm auto-merge on ${pr_url} (${head_oid}); leaving PR open for checks/merge."
             fi
           fi

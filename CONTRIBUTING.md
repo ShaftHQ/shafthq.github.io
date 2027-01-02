@@ -144,3 +144,42 @@ The PR is ready for review when it includes:
 
 Reviewers should be able to check out the branch, run the listed commands, and
 see the same result.
+
+## 7. Automated Release Sync GitHub App Setup (Maintainers)
+
+`.github/workflows/release-sync.yml` synchronizes SHAFT release metadata and the
+properties catalog from `AutomatestHQ/shaft` into `chore/release-sync` (labelled
+`automated-release`) and arms auto-merge (`--merge`).
+
+Because PRs created or pushed with the default `GITHUB_TOKEN` do not trigger
+`on: pull_request` (`Docs Build`) under GitHub Actions anti-recursion rules,
+`release-sync.yml` mints a short-lived, least-privilege GitHub App installation
+token via a SHA-pinned `actions/create-github-app-token` step rather than using
+a long-lived personal PAT.
+
+### Provisioning the repository secrets
+
+1. Create a private GitHub App owned by `AutomatestHQ` (for example,
+   `automatest-docs-release-sync`) with webhooks disabled and repository
+   permissions strictly limited to:
+   - **Contents**: `Read and write`
+   - **Pull requests**: `Read and write`
+   - All other permissions: `No access`
+2. Install the App strictly on **Only select repositories -> `AutomatestHQ/docs`**.
+3. Generate a private key (`.pem`) in the App settings, then store the App's
+   Client ID (or numeric App ID) and private key in `AutomatestHQ/docs`
+   repository Actions secrets (never commit keys or IDs to git):
+
+```bash
+gh secret set RELEASE_SYNC_APP_ID --repo AutomatestHQ/docs --body "<app-client-id-or-id>"
+gh secret set RELEASE_SYNC_APP_PRIVATE_KEY --repo AutomatestHQ/docs < /path/to/release-sync.private-key.pem
+```
+
+4. Verify end-to-end by triggering the workflow manually (`workflow_dispatch`)
+   and confirming the `chore/release-sync` PR runs `Docs Build` automatically,
+   merges via `--merge`, and triggers `deploy.yml`.
+
+If `RELEASE_SYNC_APP_ID` or `RELEASE_SYNC_APP_PRIVATE_KEY` is not yet
+configured, `release-sync.yml` emits an explicit warning notice and falls back
+safely to `GITHUB_TOKEN` (no automatic `Docs Build` trigger until the two
+secrets are provisioned).
