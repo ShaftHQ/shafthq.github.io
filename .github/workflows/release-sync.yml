@@ -94,7 +94,7 @@ jobs:
           client-id: ${{ secrets.RELEASE_SYNC_APP_ID }}
           private-key: ${{ secrets.RELEASE_SYNC_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
+          repositories: ${{ github.repository }}
           permission-contents: write
           permission-pull-requests: write
 
@@ -140,7 +140,17 @@ jobs:
           base_oid="$(git rev-parse HEAD)"
           git add -- "${sync_paths[@]}"
 
-          pr_url="$(gh pr list --repo "$GH_REPO" --head "$branch" --state open --json url --jq '.[0].url // empty')"
+          git_name="github-actions[bot]"
+          git_email="41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${APP_TOKEN_CONFIGURED:-false}" = "true" ] && [ -n "${APP_SLUG:-}" ]; then
+            app_bot_id="$(gh api "users/${APP_SLUG}[bot]" --jq '.id' 2>/dev/null || true)"
+            if [[ "${app_bot_id}" =~ ^[0-9]+$ ]]; then
+              git_name="${APP_SLUG}[bot]"
+              git_email="${app_bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+            fi
+          fi
+
+          pr_url="$(gh pr list --repo "$GH_REPO" --base "$default_branch" --head "$branch" --state open --json url --jq '.[0].url // empty')"
           has_remote_branch=false
           if git_auth fetch --depth=2 origin "refs/heads/${branch}" 2>/dev/null; then
             has_remote_branch=true
@@ -148,19 +158,11 @@ jobs:
 
           if [ -n "$pr_url" ] && [ "$has_remote_branch" = "true" ] \
             && [ "$(git rev-parse --verify "FETCH_HEAD^1" 2>/dev/null || true)" = "$base_oid" ] \
+            && [ "$(git log -1 --format=%an FETCH_HEAD 2>/dev/null || true)" = "$git_name" ] \
             && git diff --cached --quiet FETCH_HEAD; then
             echo "Open PR ${pr_url} already matches the latest synced tree on ${base_oid}; skipping push."
             head_oid="$(git rev-parse FETCH_HEAD)"
           else
-            git_name="github-actions[bot]"
-            git_email="41898282+github-actions[bot]@users.noreply.github.com"
-            if [ "${APP_TOKEN_CONFIGURED:-false}" = "true" ] && [ -n "${APP_SLUG:-}" ]; then
-              app_bot_id="$(gh api "users/${APP_SLUG}[bot]" --jq '.id' 2>/dev/null || true)"
-              if [[ "${app_bot_id}" =~ ^[0-9]+$ ]]; then
-                git_name="${APP_SLUG}[bot]"
-                git_email="${app_bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
-              fi
-            fi
             git config user.name "$git_name"
             git config user.email "$git_email"
             git checkout -B "$branch"

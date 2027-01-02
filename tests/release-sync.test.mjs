@@ -288,7 +288,10 @@ function mockUpstreamFetch({engineVersion, javaVersion, stars, chaosVersion, ter
   assert.match(releaseSyncYml, /client-id:\s*\$\{\{\s*secrets\.RELEASE_SYNC_APP_ID\s*\}\}/, 'App token step must read RELEASE_SYNC_APP_ID (#1588)');
   assert.match(releaseSyncYml, /private-key:\s*\$\{\{\s*secrets\.RELEASE_SYNC_APP_PRIVATE_KEY\s*\}\}/, 'App token step must read RELEASE_SYNC_APP_PRIVATE_KEY (#1588)');
   assert.match(releaseSyncYml, /owner:\s*\$\{\{\s*github\.repository_owner\s*\}\}/, 'App token must scope owner to github.repository_owner (#1588)');
-  assert.match(releaseSyncYml, /repositories:\s*\$\{\{\s*github\.event\.repository\.name\s*\}\}/, 'App token must scope repositories strictly to current repo (#1588)');
+  assert.match(releaseSyncYml, /repositories:\s*\$\{\{\s*github\.repository\s*\}\}/, 'App token must scope repositories to schedule-safe github.repository (#1588)');
+  assert.doesNotMatch(releaseSyncYml, /repositories:\s*\$\{\{\s*github\.event\.repository\.name\s*\}\}/, 'App token must not use github.event.repository.name which is empty on schedule events (#1588)');
+  assert.match(releaseSyncYml, /gh pr list --repo "\$GH_REPO" --base "\$default_branch" --head "\$branch"/, 'release-sync.yml must filter open PR lookup by --base "$default_branch" (#1588)');
+  assert.match(releaseSyncYml, /git log -1 --format=%an FETCH_HEAD/, 'release-sync.yml must verify FETCH_HEAD author before skipping push so fallback->App cutover retriggers Docs Build (#1588)');
   assert.match(releaseSyncYml, /permission-contents:\s*write/, 'App token must request permission-contents: write (#1588)');
   assert.match(releaseSyncYml, /permission-pull-requests:\s*write/, 'App token must request permission-pull-requests: write (#1588)');
 
