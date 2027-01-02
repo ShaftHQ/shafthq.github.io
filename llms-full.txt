@@ -1366,6 +1366,148 @@ The Wave `LLV` Phase-2 command-scoped `ThreeDLeasePreflightValidator` isolation,
 
 ---
 
+# Chimera Articulatory Phonology & Digital Twin Physics (Wave CVS)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/chimera-articulatory-phonology-and-digital-twin-physics
+Markdown: https://docs.automatest.org/md/chaos/agents/chimera-articulatory-phonology-and-digital-twin-physics.md
+
+# Chimera Articulatory Phonology & Digital Twin Physics
+
+Wave `CVS` (`ADR-CVS-DOC-011`) distills articulatory phonology and acoustic airway physics audited from `jamesondh/chimera-vocal-synth` (`15fe6d2d8013102733edef6a024a8bc6692c53df`) into a zero-dependency clean-room CPU kinematic prior and Best-of-N acoustic oracle across eleven ecosystem components. Raw 1D FDTD waveforms are explicitly rejected for photoreal voice cloning; Wave `CVS` delivers `0` copied upstream lines, `+0` third-party runtime dependencies, `+0 B` L1 budget growth (`7,083 B`), and `+0 B` growth to `src/css/tokens.css` (`2,965 B`).
+
+:::info Status
+Wave `CVS` articulatory phonology, CPU spring-mass kinematics, JND formant QA, and spatial duet rig contracts are tracked in upstream epics [`AutomatestHQ/chaos-engine#1567`](https://github.com/AutomatestHQ/chaos-engine/issues/1567), [`AutomatestHQ/chaos-cut#199`](https://github.com/AutomatestHQ/chaos-cut/issues/199), [`AutomatestHQ/chaos-control#463`](https://github.com/AutomatestHQ/chaos-control/issues/463), [`AutomatestHQ/shaft#8925`](https://github.com/AutomatestHQ/shaft/issues/8925), [`AutomatestHQ/chaos-terminal#411`](https://github.com/AutomatestHQ/chaos-terminal/issues/411), [`AutomatestHQ/automatest-brain#230`](https://github.com/AutomatestHQ/automatest-brain/issues/230), [`AutomatestHQ/omg-brain#136`](https://github.com/AutomatestHQ/omg-brain/issues/136), and [`AutomatestHQ/chaos-vr#177`](https://github.com/AutomatestHQ/chaos-vr/issues/177). Private control-plane (`Chaos Hub`) and storefront (`Automatest Web`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/chimera-articulatory-twin-architecture-light.svg"
+    alt="Wave CVS Chimera Articulatory Phonology and Digital Twin Physics Architecture (Light)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/chimera-articulatory-twin-architecture-dark.svg"
+    alt="Wave CVS Chimera Articulatory Phonology and Digital Twin Physics Architecture (Dark)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave CVS bilingual EN/ARZ phonology IR, 0 MiB VRAM 9-DOF ChimeraArticulatoryPrior, MohabArticulatorNet v5.1 kinematics, Best-of-N JND formant oracle, and 11-repository ecosystem projections (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Upstream Forensic Audit & SPDX Firewall (`0` Copied Lines)
+
+| Upstream Reference | Pinned Commit / Tag | SPDX License | Clean-Room Disposition & Firewall Rule |
+| :--- | :--- | :--- | :--- |
+| `jamesondh/chimera-vocal-synth` | `15fe6d2d8013102733edef6a024a8bc6692c53df` (`main`) | `MIT` / `Apache-2.0` core | Physics equations and telemetry concept studied clean-room; `0` lines copied. |
+| `plugin-v0.2.4` | `5dc9bff0c51751b43c50fd32318daceb55b9aefe` (tag) | Bundled `vst3-sys` risk | Release baseline audited for plugin ABI and `192 kHz` sample-rate hazards. |
+| `robbert-vdh/nih-plug` | `de421011f41a6d10fc8c7a6084e4f4dee0143683` | `ISC` (`vst3-sys` `GPL-3.0`) | `default-features = false` mandatory SPDX firewall blocking `GPL-3.0` `vst3-sys`. |
+| `alfarouq637/chimera-vocal-synth-arabic` | `e1e1300f5c389f4751cb442e625cc03a9da26090` | Community fork | Arabic pharyngeal/emphatic experiment reference; rebuilt clean-room for `arz`/`ar`. |
+| `rnaud/chimera` | `733b6279c068fedaa2fc8073ca4d3d2dd8ddf402` | Fork | Secondary telemetry/control comparison only. |
+| `MakeHuman` `proxy741` / `CMUdict` | Bundled assets | `CC0-1.0` / `BSD-3-Clause` | Topological and English G2P references only; `mohab-3d-likeness-v1` stays canonical. |
+
+## 2. Physics Equations, `CHTL` Telemetry & Audited Defects
+
+1. **Airway Network Equations (`crates/chimera/src/airway/network.rs`)**: Uses `rho = 1.14e-3 g/cm^3`, `c = 35000 cm/s`, `mu = 1.86e-4 P`, and `96 kHz` internal human mesh oversampling. Clean-room derivations retain Borda-Carnot constriction junction loss `k = (rho / 2) * (1 / A_up - 1 / A_down)^2` and Flanagan parallel R-L radiation impedance `L_r = 8 * rho / (3 * pi * sqrt(pi * A))`, `R_r = 128 * rho * c / (9 * pi^2 * A)`.
+2. **Vocal Tract `AreaLaw` & Epilarynx Ring (`crates/chimera/src/anatomy/human.rs`)**: Smooth constriction mapping `A = alpha * d^beta` avoids zero-area singularities. Epilarynx narrowing shifts the upper formant cluster from `4.0 kHz -> 2.9 kHz` for projection diagnostics only (never applied unguarded to calm narration).
+3. **`CHTL` Binary Telemetry Contract (`render.rs:523-600`)**: `--tele` wire framing uses magic header `CHTL`, a `48`-byte little-endian header, and `N_ARTIC = 17` continuous channels per control frame with strict bounds checks, endianness checks, and CAS SHA-256 verification.
+4. **Objective Real-Speaker Rejection Benchmarks**: `compare tsp` measures `0.510` (raw FDTD) vs `0.243` (real-speaker JND reference gap), and `compare csd` measures `9.24 dB` Mel-Cepstral Distortion (MCD). Raw 1D FDTD waveforms are therefore **rejected** for photoreal voice cloning and replaced by neural TTS (`Voice P` `ResembleAI/chatterbox-nano` + `Qwen3-TTS 1.7B` Rank-16 LoRA) guided by an articulatory CPU prior and oracle.
+5. **Audited Defect Fixes & Guards**:
+   - **`network.rs:1431-1486` frication scaling fix**: Replaces `sqrt(96000 / fs)` with rate-invariant `sqrt(fs / 96000)` to stop low-rate spectral hiss blow-up.
+   - **Issue `#70` `192 kHz` AudioWorklet starvation guard**: Forbids direct 1D FDTD execution inside browser `AudioWorklet` threads at `192 kHz`; routes web previews to pre-baked decimated telemetry.
+   - **Issue `#177` pharyngeal aperture floor**: Clamps extreme `root` tongue retraction above a minimum area floor so Borda-Carnot damping remains stable.
+
+## 3. Digital Mohab `v5.1` Articulator, Bilingual Locks & 3D/2D Rig Parity
+
+- **Critically Damped 9-DOF `ChimeraArticulatoryPrior` (`0 MiB` VRAM)**: CPU-only stdlib ODE `x_dd + 2 * zeta * w0 * x_d + w0^2 * (x - x0(t)) = 0` at `zeta = 1.0` (`25/30/60 Hz`) driving 9 articulatory degrees of freedom with zero overshoot.
+- **Pre-Phonation Look-Ahead**: Schedules `80 ms` bilabial closure anticipation (`b`, `p`, `m`) and `120 ms` lip rounding anticipation (`w`, `u`, `o`, emphatic contexts) during preceding silence windows.
+- **Egyptian/MSA Arabic & English Phonology Locks**: Pharyngeals apply `+175 Hz` F1 shift; emphatics (`F2 ~ 1100 Hz`) enforce `dw_x` anti-puckering (`>= 4.0 px` separation vs `/u/`); pharyngeal curl clamps lip retraction at `-4.3 px`; Egyptian `CCC -> CCeC` epenthesis inserts unstressed vowel breaks; geminate `shadda` holds `1.8x` duration with `<= 1.4 px` micro-drift; pre-clause breath-parting eases aperture `0.8..2.2 px`.
+- **`MohabArticulatorNet v5.1` Upgrade Targets**: Keeps `304,037` frozen neural weights and `1,635 MiB <= 4,740 MiB` peak GPU VRAM on the shared 6 GB GPU workstation while raising acceptance from `12/12` (`v5.0`) to `16/16` deterministic gates (`Principal_p <= 1.64 px`).
+- **Best-of-N JND Oracle**: Scores candidate `Voice P` / `Qwen3-TTS 1.7B` LoRA takes on F1/F2/F3 JND stability and rejects velopharyngeal nasal leakage `> 0.35`.
+- **Zero-GPU 3D/2D Rig Parity**: `mohab-3d-likeness-v1` (`10,944` vertex `.glb` with rigid glasses frame lock decoupled from jaw/cheek morphs) and `cartoon-mohab-v1` (`25` canonical `y=1773` viseme plates) map deterministically from the 9-DOF prior. Single-use approval leases remain capped at `MAX_APPROVALS = 1`.
+
+## 4. Ecosystem Spoke Matrix (11 Components, 26-Edge DAG)
+
+| Slot | Key | Component / Repository | Enforced Wave `CVS` Contract |
+| :--- | :--- | :--- | :--- |
+| `01/11` | `CVS-CE-E1` | `AutomatestHQ/chaos-engine` | Syllable IR, `CCC -> CCeC`, `network.rs:1431-1486` fix, `#177` floor, `vst3-sys` `default-features = false` firewall |
+| `02/11` | `CVS-CUT-E1` | `AutomatestHQ/chaos-cut` | CPU 9-DOF `ChimeraArticulatoryPrior` (`0 MiB`), `MohabArticulatorNet v5.1` (`16/16` gates), JND `<= 0.35` oracle |
+| `03/11` | `CVS-CTL-E1` | `AutomatestHQ/chaos-control` | SPDX/VST3 firewall gate, `MAX_APPROVALS = 1` lease, shared 6 GB GPU workstation admission |
+| `04/11` | `CVS-SHF-E1` | `AutomatestHQ/shaft` | Pure-JDK 17 realism oracle enforcing all `16` articulatory and bilabial gates |
+| `05/11` | `CVS-CT-E1` | `AutomatestHQ/chaos-terminal` | Bounds-checked `CHTL` 48-byte LE (`N_ARTIC = 17`) mobile telemetry HUD |
+| `06/11` | `CVS-ATB-E1` | `AutomatestHQ/automatest-brain` | `mohab-3d-likeness-v1` (`10,944` verts) and `cartoon-mohab-v1` (`25` visemes) course rig parity |
+| `07/11` | `CVS-OMG-E1` | `AutomatestHQ/omg-brain` | Beatbox & bestiary SFX pack locked to bilingual articulatory timing |
+| `08/11` | `CVS-HUB-E1` | Chaos Hub (private control plane) | `CHTL` CAS SHA-256 ingestion and AG-UI telemetry event streaming |
+| `09/11` | `CVS-CVR-E1` | `AutomatestHQ/chaos-vr` | Spatial duet head rig at `72/90/120 Hz` driven by 9-DOF trajectories |
+| `10/11` | `CVS-WEB-E1` | Automatest Web (public storefront) | `#70` `192 kHz` AudioWorklet starvation guard routing web previews to pre-baked telemetry |
+| `11/11` | `CVS-DOC-E1` | `AutomatestHQ/docs` | `ADR-CVS-DOC-011` canonical guide + dual-theme Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 5. Wave CVS Contract Example
+
+```json
+{
+  "wave": "CVS",
+  "adr": "ADR-CVS-DOC-011",
+  "upstreamAudit": {
+    "repo": "jamesondh/chimera-vocal-synth",
+    "commit": "15fe6d2d8013102733edef6a024a8bc6692c53df",
+    "copiedLines": 0,
+    "rawFdtdVoiceCloneAccepted": false,
+    "compareTsp": { "fdtd": 0.51, "realSpeaker": 0.243 },
+    "compareCsdMcdDb": 9.24,
+    "spdxFirewall": { "blockedCrate": "vst3-sys", "blockedLicense": "GPL-3.0", "nihPlugDefaultFeatures": false }
+  },
+  "telemetry": {
+    "magic": "CHTL",
+    "headerBytesLe": 48,
+    "nArtic": 17,
+    "audioWorklet192kGuard": true,
+    "pharyngealApertureFloor": true
+  },
+  "articulatoryPrior": {
+    "dofs": 9,
+    "dampingRatioZeta": 1.0,
+    "vramMiB": 0,
+    "bilabialLookaheadMs": 80,
+    "roundingLookaheadMs": 120,
+    "arabic": {
+      "pharyngealF1ShiftHz": 175,
+      "emphaticF2TargetHz": 1100,
+      "emphaticCurlLockPx": -4.3,
+      "epenthesisRule": "CCC->CCeC",
+      "shaddaHoldFactor": 1.8,
+      "shaddaMaxDriftPx": 1.4
+    }
+  },
+  "digitalTwin": {
+    "model": "MohabArticulatorNet v5.1",
+    "gates": "16/16",
+    "peakVramMiB": 1635,
+    "budgetVramMiB": 4740,
+    "jndMaxNasalLeakage": 0.35,
+    "rig3dVerts": 10944,
+    "rig2dVisemes": 25,
+    "maxApprovals": 1
+  }
+}
+```
+
+## Related
+
+- [Egyptian Voice Refinement & Dialect Studio](/chaos/agents/egyptian-voice-refinement-and-dialect-studio)
+- [Full-Duplex Voice, Visual ASR & Disentangled TTS](/chaos/agents/full-duplex-voice-visual-asr-and-disentangled-tts)
+- [OmniVoice Persona & SmartFit Dubbing](/chaos/agents/omnivoice-persona-and-smartfit-dubbing)
+- [Code-First 3D Studio & Digital Twin](/chaos/agents/bloodshot-codefirst-studio-and-3d-twin)
+- [Chaos VR Architecture](/chaos/vr/architecture)
+
+---
+
 # Clean-Room CodeGraph & ChaosBrain Hybrid Intelligence
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/codegraph-hybrid-intelligence
@@ -1435,6 +1577,144 @@ Step-aside coordination honors `writer.pid`, `rebuild.pid`, and `index.lock` wit
 - [NVMe KV tiering and CRAQ](/chaos/agents/nvme-kv-tiering-and-craq)
 - [Local inference compositor](/chaos/agents/local-inference-compositor)
 - [Daemonless MCP policy and code intelligence](/chaos/guides/daemonless-mcp-policy-and-code-intel)
+
+---
+
+# Console-Skill Recompilation & PlayStation VR Architecture (Wave CSK)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/console-skill-recomp-and-vr-playstation-architecture
+Markdown: https://docs.automatest.org/md/chaos/agents/console-skill-recomp-and-vr-playstation-architecture.md
+
+# Console-Skill Recompilation & PlayStation VR Architecture
+
+Wave `CSK` establishes a zero-ROM, zero-BIOS, clean-room static recompilation and dual-path PlayStation VR Mode architecture (`CSK01..CSK12`) across ten ecosystem components (`12` tickets, `29` `addBlockedBy` edges, `2` `addSubIssue` links) with `0` copied upstream lines, `+0` third-party runtime dependencies, `+0 B` growth in `always-loaded-budget.json` (`7,083 B`), and `+0 B` growth in `src/css/tokens.css` (`2,965 B`).
+
+:::info Status
+The Wave `CSK` zero-ROM magic firewall, Dual-CRC verifier, Dual-Path PlayStation VR Governor, 6-profile controller remapper, poll-frame replay, and VMC 3-way sync are tracked in upstream issues [`AutomatestHQ/chaos-engine#1566`](https://github.com/AutomatestHQ/chaos-engine/issues/1566), [`AutomatestHQ/chaos-cut#198`](https://github.com/AutomatestHQ/chaos-cut/issues/198), [`AutomatestHQ/chaos-control#462`](https://github.com/AutomatestHQ/chaos-control/issues/462), [`AutomatestHQ/shaft#8924`](https://github.com/AutomatestHQ/shaft/issues/8924), [`AutomatestHQ/chaos-terminal#410`](https://github.com/AutomatestHQ/chaos-terminal/issues/410), [`AutomatestHQ/automatest-brain#229`](https://github.com/AutomatestHQ/automatest-brain/issues/229), [`AutomatestHQ/omg-brain#135`](https://github.com/AutomatestHQ/omg-brain/issues/135), [`AutomatestHQ/chaos-vr#174`](https://github.com/AutomatestHQ/chaos-vr/issues/174), [`AutomatestHQ/chaos-vr#175`](https://github.com/AutomatestHQ/chaos-vr/issues/175), [`AutomatestHQ/chaos-vr#176`](https://github.com/AutomatestHQ/chaos-vr/issues/176), and [`AutomatestHQ/docs#1589`](https://github.com/AutomatestHQ/docs/issues/1589). The private control-plane (`Chaos Hub (private control plane)`) workstream is tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/console-skill-vr-playstation-architecture-light.svg"
+    alt="Wave CSK Console-Skill Recompilation and PlayStation VR Architecture (Light)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/console-skill-vr-playstation-architecture-dark.svg"
+    alt="Wave CSK Console-Skill Recompilation and PlayStation VR Architecture (Dark)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave CSK zero-ROM/zero-BIOS magic and SPDX copyleft firewall, dual-path PlayStation VR Mode governor, 6-profile 0.15 radial deadzone controller remapper with poll-frame replay, and VMC 3-way conflict-preserving sync (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Zero-ROM Firewall & SPDX Copyleft Isolation
+
+All pipelines scan full streams (not truncated `256 KiB` prefixes) and fail closed on copyrighted media or firmware magic bytes: `CD001`, `MComprHD`, `CISO`, `ZISO`, `\x7fELF`, `.irx`, `TIM2`, `VAGp`, and `AFS\x00`. File writes, archive repacks, `.psu` inspections, and `.orig` backups require `O_NOFOLLOW` plus `os.path.realpath` containment.
+
+| Upstream Repository | Pinned SHA | SPDX | Disposition |
+| :--- | :--- | :--- | :--- |
+| `Jakeschincariol/console-skill` | `a508929f1e8f5dd6f54afe489fd74340df3b6f74` | `MIT` | Concepts studied (`0` copied lines); 11-skill workflow hardened |
+| `hkmodd/ps2-recomp-Agent-SKILL` | `a1cafc23ac2d37d16ce979d3d4987a0bb6989dda` | `MIT` | Concepts studied; fixed nonexistent `Runtime.h` template with `PS2_REGISTER_GAME_OVERRIDE` |
+| `ran-j/PS2Recomp` | `d21b8ac6cdb50e76e9f5417619cc07d5b4b4dac9` | `GPL-3.0` | Hard-firewalled (external process/stream boundary only) |
+| `PCSX2/pcsx2` | `2e19051c7a7b3f4befb99dd02e2e18bf7bf7d7df` | `GPL-3.0` | Hard-firewalled (`.pnach` 32-bit LE word-XOR CRC format interop only) |
+| `chiaki-ng/chiaki-ng` | `def191b43e20712294dea77eab97b6696a145924` | `AGPL-3.0` | Hard-firewalled (external boundary; Chaos VR uses first-party relay + `VirtualDisplay`) |
+| `N64Recomp`, `ghidra`, `ghidra-emotionengine-reloaded`, `GhydraMCP`, `raylib` | Verified pins | `MIT` / `Apache-2.0` / `Zlib` | Concepts studied (`0` copied lines) |
+
+## 2. `CSK01..CSK12` Defect Remediation Matrix
+
+| Rule | Remediated Defect | Enforced Clean-Room Control |
+| :--- | :--- | :--- |
+| `CSK01` | Truncated `256 KiB` asset scan & unguarded copyleft | Full-stream magic quarantine (`CD001`, `MComprHD`, `CISO`, `ZISO`, `\x7fELF`, `.irx`, `TIM2`, `VAGp`, `AFS\x00`) + copyleft boundary |
+| `CSK02` | Symlink escape (`CWE-59`) on archives/saves/patches | `O_NOFOLLOW` + `os.path.realpath` root containment |
+| `CSK03` | Non-atomic `STATE.md.tmp` & predictable temp files | Lock-safe unique temp-file + `fsync` commit with `CE-EPOCH-` canary |
+| `CSK04` | `os.killpg` after `proc.wait()` PID reuse | Kill process group before `wait()`, fixed-argv `shell=False`, `MAX_APPROVALS = 1` |
+| `CSK05` | `__pycache__/*.pyc` `UnicodeDecodeError` test crashes | Bytecode-immune tree walkers skipping `__pycache__` and binaries |
+| `CSK06` | `BOOT` vs `BOOT2` ambiguity & duplicated CRC logic | Canonical Dual-CRC (`crc32_std` + `crc_pnach`) + `SYSTEM.CNF` `BOOT2` validator |
+| `CSK07` | Wall-clock `sleep()` input drift across refresh rates | `PS2X_INPUT_SCRIPT` poll-frame-indexed deterministic replay (`uint32` counter) |
+| `CSK08` | `0.08` axis deadzone, Pad 0 duplication, abrupt `Escape` | 6-profile `0.15` radial deadzone remapper, DS2 `0x73` port isolation, `180 ms` Back dedup / `2,200 ms` exit toast |
+| `CSK09` | Broken `Runtime.h` template & dead-stripped overrides | `PS2_REGISTER_GAME_OVERRIDE` whole-archive linkage + 9-tier log ranker |
+| `CSK10` | Noisy retail ELF float32 widescreen scans | HUD-safe `4:3 -> 16:9 / 21:9` aspect and `1.75 m` disparity solver |
+| `CSK11` | `< 60 fps` ARM64 software GS reprojection sickness | Dual-Path PlayStation VR Governor (`<= 4,740 MiB` workstation relay + Android `VirtualDisplay` `async_atw_frame_hold=True`, `72/90/120 Hz`, `<= 1.45 deg` disparity, `<= 82.0 dBA`) |
+| `CSK12` | Oversized always-loaded skill listings | Opt-in `addons/` packaging keeping `always-loaded-budget.json` at `7,083 B` |
+
+## 3. Dual-Path PlayStation VR Mode & Sub-Issues
+
+- **Path A (Shared GPU Workstation Relay)**: Offloads 3D static-recomp titles within `<= 4,740 MiB` VRAM, preserving stereo refresh locks at `72/90/120 Hz`.
+- **Path B (Android `VirtualDisplay`)**: Enforces `async_atw_frame_hold=True` whenever guest software rasterization falls below headset refresh, holding the HUD at `1.75 m`, stereo disparity at `<= 1.45 deg`, flash rate at `<= 3.0 Hz`, and acoustic output at `<= 82.0 dBA` (`-1.0 dBTP`).
+- **Controller & Replay (`CSK-CVR-S1`, `#175`)**: Packs 6 spatial profiles with `0.15` radial deadzone rescaling, DS2 `0x73` active-low port-isolated packets, `PS2X_INPUT_SCRIPT` monotonic `uint32` poll-frame replay, and `180 ms` Back deduplication opening a `2,200 ms` floating exit toast instead of quitting on `Escape`.
+- **VMC & Widescreen (`CSK-CVR-S2`, `#176`)**: Performs read-only Sony PS2 Memory Card superblock validation, `O_NOFOLLOW` + `os.path.realpath` `.psu` inspection, 3-way conflict-preserving save sync, and curved-plane `4:3 -> 16:9 / 21:9` scaling.
+
+## 4. Wave CSK 10-Repository / 12-Ticket Spoke Matrix
+
+| Slot | Ticket | Repository / Component | Tracking | Enforced Clean-Room Invariants |
+| :--- | :--- | :--- | :--- | :--- |
+| `01/10` | `CSK-CE-E1` | `AutomatestHQ/chaos-engine` | `#1566` | Root `CSK01..CSK12` schema, zero-ROM magic firewall, Dual-CRC (`+0 B` L1) |
+| `02/10` | `CSK-CUT-E1` | `AutomatestHQ/chaos-cut` | `#198` | `0 MiB` VRAM CPU failover, `-14.0 LUFS` / `<= 82.0 dBA` capture guard |
+| `03/10` | `CSK-CTL-E1` | `AutomatestHQ/chaos-control` | `#462` | Kill-before-wait supervision, zero-PII, `MAX_APPROVALS = 1`, `O_NOFOLLOW` guard |
+| `04/10` | `CSK-SHF-E1` | `AutomatestHQ/shaft` | `#8924` | Pure JDK 17 (`-Xlint:all -Werror`) `3/3` suites for `CSK01..CSK12` |
+| `05/10` | `CSK-CT-E1` | `AutomatestHQ/chaos-terminal` | `#410` | Pure JDK 17 `3/3` HUD suites (`<= 16,384 B`, `?1049h`-safe) |
+| `06/10` | `CSK-ATB-E1` | `AutomatestHQ/automatest-brain` | `#229` | `$199.99` SPDX firewall and `CSK01..CSK12` lab grader |
+| `07/10` | `CSK-OMG-E1` | `AutomatestHQ/omg-brain` | `#135` | Formula v9.3 `arz` `<bdi dir="ltr">` safe-zones and `-14.0 +/- 0.5 LUFS` |
+| `08/10` | `CSK-HUB-E1` | Chaos Hub (private control plane) | Internal | `cas://sha256/<64hex>` sealer, PII redactor, `SARIF 2.1.0`, AG-UI SSE |
+| `09/10` | `CSK-CVR-E1` | `AutomatestHQ/chaos-vr` | `#174` | Dual-Path PlayStation VR Governor (`<= 4,740 MiB` relay + Android `VirtualDisplay`) |
+| `09a/10` | `CSK-CVR-S1` | `AutomatestHQ/chaos-vr` | `#175` | 6-profile `0.15` radial deadzone, DS2 `0x73`, `PS2X_INPUT_SCRIPT`, `180 ms` / `2,200 ms` Back toast |
+| `09b/10` | `CSK-CVR-S2` | `AutomatestHQ/chaos-vr` | `#176` | VMC read-only superblock, `O_NOFOLLOW` `.psu`, 3-way conflict-preserving sync, widescreen solver |
+| `10/10` | `CSK-DOC-E1` | `AutomatestHQ/docs` | `#1589` | Guide + paired `860x360` Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 5. Wave CSK Contract Example
+
+```json
+{
+  "wave": "CSK",
+  "rules": ["CSK01", "CSK02", "CSK03", "CSK04", "CSK05", "CSK06", "CSK07", "CSK08", "CSK09", "CSK10", "CSK11", "CSK12"],
+  "zeroRomMagicFirewall": ["CD001", "MComprHD", "CISO", "ZISO", "\\x7fELF", ".irx", "TIM2", "VAGp", "AFS\\x00"],
+  "spdxFirewall": {
+    "externalBoundaryOnly": [
+      { "repo": "ran-j/PS2Recomp", "license": "GPL-3.0" },
+      { "repo": "PCSX2/pcsx2", "license": "GPL-3.0" },
+      { "repo": "chiaki-ng/chiaki-ng", "license": "AGPL-3.0" }
+    ]
+  },
+  "integrity": {
+    "dualCrc": ["crc32_std", "crc_pnach"],
+    "pathFlags": ["O_NOFOLLOW", "os.path.realpath"],
+    "maxApprovals": 1
+  },
+  "vrGovernor": {
+    "workstationRelayVramCapMiB": 4740,
+    "androidVirtualDisplayAsyncAtwFrameHold": true,
+    "refreshHz": [72, 90, 120],
+    "hudFocalM": 1.75,
+    "maxDisparityDeg": 1.45,
+    "maxSplDba": 82.0
+  },
+  "inputAndSaves": {
+    "profiles": 6,
+    "radialDeadzone": 0.15,
+    "ds2PacketMode": "0x73",
+    "replayScriptEnv": "PS2X_INPUT_SCRIPT",
+    "backDedupMs": 180,
+    "exitToastMs": 2200,
+    "vmcSuperblockReadOnly": true,
+    "vmcSync": "three_way_conflict_preserving"
+  }
+}
+```
+
+## Related
+
+- [Chaos VR Architecture](/chaos/vr/architecture)
+- [Chaos VR Navigation, Diagnostics & Test Pyramid](/chaos/agents/chaos-vr-navigation-diagnostics-and-test-pyramid)
+- [Chaos VR Omni Experiences & Minecraft Survival VR](/chaos/agents/chaos-vr-omni-experiences-and-minecraft-survival-vr)
+- [Chaos VR Realtime Cinema Media Core](/chaos/agents/chaos-vr-realtime-cinema-media-core)
 
 ---
 
@@ -1999,6 +2279,125 @@ On the shared 6 GB GPU workstation (hard cap `4,740 MiB`), default `ChatterboxMu
 
 ---
 
+# Wave FBM Motion, Registry & Chart Governance
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/felix-bravo-motion-registry-chart-governance
+Markdown: https://docs.automatest.org/md/chaos/agents/felix-bravo-motion-registry-chart-governance.md
+
+# Wave FBM Motion, Registry & Chart Governance
+
+Wave `FBM` (`ADR-FBM-DOC-001`) establishes deterministic clean-room gates for motion choreography, component registries, and animated charts across eleven ecosystem components. It enforces rules `FB01..FB08`, `FBM01..FBM12`, `FBM-LIC-01`, `FBM-SUP-01`, and `INJ01` with `0` copied upstream lines, `+0` third-party runtime dependencies, `+0 B` L1 budget growth (`7,083 B`), and `+0 B` growth to `src/css/tokens.css` (`2,965 B`).
+
+:::info Status
+Wave `FBM` motion determinism, chart accessibility, registry CAS pinning, SARIF 2.1.0 streaming, and Quest 3 spatial comfort contracts are tracked in upstream epics [`AutomatestHQ/chaos-engine#1568`](https://github.com/AutomatestHQ/chaos-engine/issues/1568), [`AutomatestHQ/chaos-cut#200`](https://github.com/AutomatestHQ/chaos-cut/issues/200), [`AutomatestHQ/chaos-control#464`](https://github.com/AutomatestHQ/chaos-control/issues/464), [`AutomatestHQ/shaft#8930`](https://github.com/AutomatestHQ/shaft/issues/8930), [`AutomatestHQ/chaos-terminal#412`](https://github.com/AutomatestHQ/chaos-terminal/issues/412), [`AutomatestHQ/automatest-brain#231`](https://github.com/AutomatestHQ/automatest-brain/issues/231), [`AutomatestHQ/omg-brain#137`](https://github.com/AutomatestHQ/omg-brain/issues/137), and [`AutomatestHQ/chaos-vr#178`](https://github.com/AutomatestHQ/chaos-vr/issues/178). Private control-plane (`Chaos Hub`) and storefront (`Automatest Web`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/fbm-motion-chart-governance-light.svg"
+    alt="Wave FBM Motion Registry and Chart Governance Architecture (Light)"
+    width="860"
+    height="320"
+    style={{aspectRatio: '860 / 320', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/fbm-motion-chart-governance-dark.svg"
+    alt="Wave FBM Motion Registry and Chart Governance Architecture (Dark)"
+    width="860"
+    height="320"
+    style={{aspectRatio: '860 / 320', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave FBM 5-upstream SPDX firewall, FB01..FB08 clean-room rules, CAS/SARIF 2.1.0/AG-UI 1.0 governance, Quest 3 spatial comfort, and Zero-CLS web gates (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Five-Upstream SPDX & Commercial Tier Firewall
+
+| # | Upstream Reference | Pinned Commit SHA & Version | SPDX License | Commercial / SaaS Firewall Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `juliangarnier/anime` (`Anime.js`) | `271ec6787976305647d63cb4d406a8b3ca4fe447` (`v5.1.0`) | `MIT` (`0` deps) | Clean-room concepts allowed (`OPEN_MIT`); no paid firewall in `LICENSE.md`. |
+| 2 | `motiondivision/motion` (`Motion`) | `50300ac431f071ce3cc063a16f4712bcbac0e99f` (`v15.1.0`) | `MIT` core (`0` deps) | **`Motion+` HARD-FIREWALLED** (paid examples, Motion UI source, MotionScore, CSS spring generator). |
+| 3 | `kokonut-labs/kokonutui` (`Kokonut UI`) | `6e8f991fad68877b21f9661920a7e54f1e9fd47c` (`0.1.0`) | `MIT` core (`26` deps) | **`Kokonut UI Pro` HARD-FIREWALLED** (commercial paid tier excluded). |
+| 4 | `bklit/bklit-ui` (`Bklit UI`) | `a71feb4cd05a830388902c2e16de6d6e0a2345ec` (`@bklit/ui@0.1.0-beta.1`) | `MIT` `packages/ui` | **`packages/studio` (`LICENSE-STUDIO.md`) HARD-FIREWALLED** (proprietary all-rights-reserved). |
+| 5 | `FoundationAgents/OpenManus` / `manus.im` | `3309bf4e416fb1c74b008f3e86494439a31bad53` (`0.1.0`) | `MIT` (`OpenManus`) | **`manus.im` (`Manus 1.6 Lite`) closed SaaS HARD-FIREWALLED**; `OpenManus` is architectural reference only. |
+
+## 2. Clean-Room Remediation Mapping (`FB01..FB08`)
+
+| Rule | Category | Deterministic Remediation Guarantee |
+| :--- | :--- | :--- |
+| `FB01` | Deterministic Clock | Replace `requestAnimationFrame`, `performance.now()`, and `Date.now()` with pure `frame_index / fps` evaluation. |
+| `FB02` | Reduced Motion | Enforce `prefers-reduced-motion` / `MotionConfig reducedMotion='user'` fallback on every animated component. |
+| `FB03` | Keyboard & A11y | Require `keydown` (Enter/Space) fallback, `.sr-only` chart tables, `aria-label`, `tabular-nums`, and `500 ms` ARIA throttle. |
+| `FB04` | RTL Grapheme Safety | Replace naive `text.split('')` with `Intl.Segmenter({granularity:'grapheme'})` and CSS logical properties. |
+| `FB05` | Responsive Geometry | Lock `aspect-ratio` containers, `clamp()` fluid typography, and guarded `overflow: hidden` clipping. |
+| `FB06` | CAS Supply-Chain Pin | Reject unpinned remote CLI installs; pin registry artifacts exclusively via `cas://sha256/<64hex>`. |
+| `FB07` | Zero Injection / Shell | Ban `innerHTML`, `dangerouslySetInnerHTML`, `eval`/`exec`/`new Function`, and `subprocess` `shell=True`. |
+| `FB08` | Approval Lease & Firewall | Enforce `MAX_APPROVALS = 1` single-use leases and block all firewalled commercial/SaaS tiers. |
+
+## 3. SARIF, Spatial Comfort & Ecosystem Spoke Matrix (11 Components, 26-Edge DAG)
+
+Canary epoch `CE-EPOCH-FBM-2027` binds `FB01..FB08`, license rule `FBM-LIC-01`, supply-chain rule `FBM-SUP-01`, and injection rule `INJ01` into `SARIF 2.1.0` reports streamed over `AG-UI 1.0` SSE alongside immutable `cas://sha256/<64hex>` pointers. Spatial comfort on Meta Quest 3 locks `72/90/120 Hz` refresh, damping ratio `zeta >= 0.85`, angular sweep `<= 30 deg/s` (or vignette), WCAG SC 2.5.7 dual input, and `<= 4,740 MiB` VRAM.
+
+| Slot | Key | Component / Repository | Enforced Wave `FBM` Contract |
+| :--- | :--- | :--- | :--- |
+| `01/11` | `FBM-CE-E1` | `AutomatestHQ/chaos-engine` | `FB01..FB08` schema, 5-upstream SPDX firewall, `CE-EPOCH-FBM-2027` (`+0 B` L1 `7,083 B`) |
+| `02/11` | `FBM-CUT-E1` | `AutomatestHQ/chaos-cut` | Deterministic `frame_index / fps` motion/chart rendering and `-14.0 +/- 0.5 LUFS` mastering |
+| `03/11` | `FBM-CTL-E1` | `AutomatestHQ/chaos-control` | Zero-PII check, `MAX_APPROVALS = 1` single-approval lease enforcement, CAS pin verification |
+| `04/11` | `FBM-SHF-E1` | `AutomatestHQ/shaft` | Pure-JDK 17 `MotionComponentChartAndAgentUiOracleTest` (`6/6` pass, `-Xlint:all -Werror`) |
+| `05/11` | `FBM-CT-E1` | `AutomatestHQ/chaos-terminal` | `TerminalTelemetrySparklineAndApprovalHudTest` (`6/6` pass) sparkline and lease HUD |
+| `06/11` | `FBM-ATB-E1` | `AutomatestHQ/automatest-brain` | Brand v2.0 white-plate lock, `$199.99` SPDX firewall, `FBM01..FBM12` grader (Selenium to SHAFT JUnit) |
+| `07/11` | `FBM-OMG-E1` | `AutomatestHQ/omg-brain` | Arcade Midnight (`>= 8.0:1`), concentric HUD geometry, `arz` bidi isolation, `<= -1.5 dBTP` |
+| `08/11` | `FBM-HUB-E1` | Chaos Hub (private control plane) | Zero-Postgres `cas://sha256/<64hex>` sealer, `SARIF 2.1.0` (`FB01..FB08`, `FBM-LIC-01`, `FBM-SUP-01`, `INJ01`), AG-UI SSE |
+| `09/11` | `FBM-CVR-E1` | `AutomatestHQ/chaos-vr` | Quest 3 (`72/90/120 Hz`), `zeta >= 0.85`, sweep `<= 30 deg/s`, SC 2.5.7 dual input, `<= 4,740 MiB` VRAM |
+| `10/11` | `FBM-WEB-E1` | Automatest Web (public storefront) | `CLS == 0.0`, `360w` zero overflow, hover/touch guards, SC 2.5.7/2.5.8 targets, `.sr-only` chart table |
+| `11/11` | `FBM-DOC-E1` | `AutomatestHQ/docs` | `ADR-FBM-DOC-001` canonical guide + dual-theme Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 4. Wave FBM Contract Example
+
+```json
+{
+  "wave": "FBM",
+  "adr": "ADR-FBM-DOC-001",
+  "canaryEpoch": "CE-EPOCH-FBM-2027",
+  "rules": ["FB01", "FB02", "FB03", "FB04", "FB05", "FB06", "FB07", "FB08"],
+  "sarif": {
+    "version": "2.1.0",
+    "extraRuleIds": ["FBM-LIC-01", "FBM-SUP-01", "INJ01"],
+    "graderRange": "FBM01..FBM12"
+  },
+  "casScheme": "cas://sha256/<64hex>",
+  "firewalledTiers": ["Motion+", "Kokonut UI Pro", "Bklit packages/studio LICENSE-STUDIO.md", "manus.im SaaS"],
+  "quest3Comfort": {
+    "refreshHz": [72, 90, 120],
+    "minDampingRatioZeta": 0.85,
+    "maxAngularSweepDegPerSec": 30,
+    "maxVramMiB": 4740
+  },
+  "webAndA11y": {
+    "cls": 0.0,
+    "minViewportWidthPx": 360,
+    "ariaThrottleMs": 500,
+    "requireSrOnlyTable": true,
+    "requireTabularNums": true,
+    "requireIntlSegmenter": true,
+    "maxApprovals": 1
+  }
+}
+```
+
+## Related
+
+- [Caliber v2.1 Motion & Components](/chaos/guides/caliber-v2-1-motion-and-components)
+- [Motion Director Choreography & A11y Gates](/chaos/agents/motion-director-choreography-and-a11y-gates)
+- [Motion Design Studio & Creator Stack](/chaos/agents/motion-design-studio-and-creator-stack)
+- [Disney 12 Motion Principles & UI Physics](/chaos/agents/disney-12-motion-principles-and-ui-physics)
+- [Core Web Vitals & Hybrid E2E](/chaos/guides/core-web-vitals-and-hybrid-e2e)
+
+---
+
 # Clean-Room Undo, Swarm Isolation & Headless Governance
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/forge-cli-undo-swarm-and-headless-governance
@@ -2549,6 +2948,288 @@ Each generated mini-game maps directly to an Evidence-Centered Design (ECD) comp
 - [Chaos Engine host configuration details](/chaos/agents/host-configs)
 - [Non-root Android 14-16 VirtualDisplay architecture](/chaos/guides/android-offscreen-virtualdisplay-architecture)
 - [Chaos Terminal operator guide](/chaos/guides/chaosterminal)
+
+---
+
+# 36 Kinetic Text Effects & Multi-Surface Typography Governance (Wave KTX)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/kinetic-text-effects-and-typography-governance
+Markdown: https://docs.automatest.org/md/chaos/agents/kinetic-text-effects-and-typography-governance.md
+
+# 36 Kinetic Text Effects & Multi-Surface Typography Governance
+
+Wave `KTX` (`ADR-KTX-DOC-001`) formalizes 36 production web, terminal, video, and spatial kinetic text primitives (`TX01..TX36`) into a clean-room architecture across eleven ecosystem components with `0` copied upstream lines, `+0` third-party runtime dependencies, `+0 B` growth in `always-loaded-budget.json` (`7,083 B`), and `+0 B` growth in `src/css/tokens.css` (`2,965 B`).
+
+:::info Status
+The Wave `KTX` `TX01..TX36` taxonomy, W3C `alreq-gap` Arabic cursive lock, `.sr-only` split-DOM contract, `TX02` `aria-busy` coalescer, Chaos Control `ADR-005` approval fence, and Quest 3 MSDF comfort downgrade matrix are tracked in upstream issues [`AutomatestHQ/chaos-engine#1558`](https://github.com/AutomatestHQ/chaos-engine/issues/1558), [`AutomatestHQ/chaos-cut#194`](https://github.com/AutomatestHQ/chaos-cut/issues/194), [`AutomatestHQ/chaos-control#458`](https://github.com/AutomatestHQ/chaos-control/issues/458), [`AutomatestHQ/shaft#8922`](https://github.com/AutomatestHQ/shaft/issues/8922), [`AutomatestHQ/chaos-terminal#406`](https://github.com/AutomatestHQ/chaos-terminal/issues/406), [`AutomatestHQ/automatest-brain#226`](https://github.com/AutomatestHQ/automatest-brain/issues/226), [`AutomatestHQ/omg-brain#133`](https://github.com/AutomatestHQ/omg-brain/issues/133), [`AutomatestHQ/chaos-vr#172`](https://github.com/AutomatestHQ/chaos-vr/issues/172), and [`AutomatestHQ/docs#1586`](https://github.com/AutomatestHQ/docs/issues/1586). The private control-plane (`Chaos Hub (private control plane)`) and storefront (`Automatest Web (public storefront)`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/kinetic-text-36-governance-light.svg"
+    alt="Wave KTX 36 Kinetic Text Effects Governance Pipeline (Light)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/kinetic-text-36-governance-dark.svg"
+    alt="Wave KTX 36 Kinetic Text Effects Governance Pipeline (Dark)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave KTX 6-category TX01..TX36 taxonomy and SPDX firewall, UAX #29 / W3C alreq-gap Arabic cursive shaping lock, .sr-only split-DOM contract, ADR-005 approval fence, and multi-surface runtime (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Six Mandatory Architectural Guardrails (`ADR-KTX-DOC-001`)
+
+1. **Unicode `UAX #29` & W3C `alreq-gap` Arabic Cursive Shaping**: Per-letter `inline-block` or `transform` splitting, non-zero `letter-spacing` (`TX34`), and `-webkit-text-stroke` (`TX22`, `TX35`) sever Arabic (`ar`/`arz`) contextual glyph joining. `:lang(ar)` enforces `letter-spacing: 0.0em`, bans `-webkit-text-stroke` on `TX22` and `TX35` in favor of `dual_fill_clip`, and routes reveals to whole-word `clip-path`.
+2. **Screen-Reader `.sr-only` Split-DOM Contract**: Because VoiceOver and NVDA ignore `aria-label` on non-interactive `span` wrappers, split glyph trees (`TX01`, `TX03`, `TX08`, `TX11`, `TX13`, `TX19`, `TX24`, `TX29`, `TX33`) pair one `.sr-only` canonical text node with `aria-hidden="true"` on the animated visual tree.
+3. **Throttled `aria-busy` AI Streaming (`TX02`)**: Sets `aria-busy="true"` during token generation, coalesces `aria-live="polite"` updates to `>= 400 ms` clause boundaries, caps the frontier cursor pulse at `<= 1.0 Hz` (WCAG 2.2 SC `2.3.1`), and exposes a keyboard Stop control (SC `2.2.2`).
+4. **Zero-CLS Intrinsic Width Reservation (`CLS = 0.000`)**: `TX05`, `TX11`, `TX17`, `TX19`, `TX30`, `TX32`, and `TX34` stack maximum-width sizers in `inline-grid` (`grid-area: 1 / 1`) alongside `Caliber Duo v1.0.0` (`1000 UPM`, `xHeight = 520/528`) `@font-face` `size-adjust` and `ascent-override` metrics.
+5. **Chaos Control `ADR-005` Approval Anti-Spoofing Fence**: Fails closed with `KINETIC_TEXT_FORBIDDEN_ON_APPROVAL_SURFACE` if deceptive displacement or morphing effects (`TX01`, `TX04`, `TX05`, `TX08`, `TX13`, `TX17`, `TX19`, `TX24`, `TX27`, `TX33`) appear on `MAX_APPROVALS = 1` confirmation cards.
+6. **Quest 3 `72/90/120 Hz` MSDF Comfort Downgrade**: Auto-downgrades 9 vection and retinal-shear effects (`TX08`, `TX11`, `TX13`, `TX18`, `TX24`, `TX26`, `TX31`, `TX33`, `TX36`) to static `TX09` MSDF reveals inside stereo XR panels bounded to `1.2..2.5 m` depth and `<= 0.35 m/s`.
+
+## 2. Clean-Room SPDX Firewall & Relicensing Watchouts
+
+| Upstream Source / Standard | Pinned Reference | License / Classification | Firewall Disposition |
+| :--- | :--- | :--- | :--- |
+| `mattboldt/typed.js` (`v3.0.0`) | Jan 2026 release | `GPL-3.0-or-later` / commercial | Hard-firewalled (switched from `MIT` in `v2.1.0`; `+0` external typewriter deps) |
+| `TypeIt` & `Motion+` (`splitText`) | Commercial tiers | Paid commercial | Hard-firewalled |
+| Vol. 16 Specimen Grid & Reel Repost | Visual 6x6 reference + audio | All rights reserved | Hard-firewalled (`0` copied graphics, code, or commercial audio) |
+| `awe0bit/Micro-Lab`, `Remocn/remocn`, `av/remotion-bits`, `holy-cursor/Remotion-Effects-Library` | `475e8f1`, `f207d45`, `main` | `MIT` | Clean-room concept study only (`0` copied lines; example art firewalled) |
+| `seek-oss/capsize`, `floating-ui`, `shshaw/Splitting` | `89409a9`, `267c995`, `e905064` | `MIT` | Clean-room metric and `Intl.Segmenter` math only (`0` copied lines) |
+| Unicode `UAX #29`, W3C `alreq` / `alreq-gap`, WCAG 2.2 | Open web specifications | Public standard | Adopted normative foundation |
+
+## 3. Six-Category `TX01..TX36` Primitive Matrix
+
+| Category | Primitives | Core Mechanism | Key Guardrails |
+| :--- | :--- | :--- | :--- |
+| **1. Stream & Slot (`TX01..TX06`)** | `TX01` Roll Over, `TX02` AI Stream, `TX03` Dock, `TX04` Autocorrect, `TX05` Word Wheel, `TX06` To Tag | Dual-clone `translateY(-100%)`, token slice + frontier dot, Gaussian scale, SVG `stroke-dashoffset`, `inline-grid` drum, pill morph | `.sr-only` + `aria-hidden="true"` (`TX01/03`); `aria-busy="true"` + `>= 400 ms` + `<= 1.0 Hz` (`TX02`); `CLS = 0.000` (`TX05`); `>= 24x24px` chip dismiss (`TX06`); `TX01/04/05` banned by `ADR-005` |
+| **2. Reveal & Spring (`TX07..TX12`)** | `TX07` Underline, `TX08` Magnetic, `TX09` Unmask, `TX10` Tab Slide, `TX11` Width Wave, `TX12` Circle It | Logical `scaleX`, damped spring `translate3d`, `clip-path: inset()`, `role="switch"`, variable `wdth`, SVG `pathLength="1"` | RTL `inline-start` (`TX07`); `TX08` `<= 12px`, `ADR-005` ban & VR downgrade; cursive-safe `TX09`; `>= 4.5:1` / `>= 3.0:1` (`TX10`); `inline-grid` max-`wdth` (`TX11`); clears Arabic diacritics (`TX12`) |
+| **3. Field & Utility (`TX13..TX18`)** | `TX13` Repel, `TX14` Soft Reveal, `TX15` Reflow, `TX16` Brackets, `TX17` Copied, `TX18` Slices | Inverse-square `translate3d`, opacity + bounded blur, `contain: layout` resize, flanking ticks, pill swap, `clip-path: polygon()` | `TX13` banned on `ADR-005` & VR; whole-word Arabic safe (`TX14`); `>= 24x24px` arrow resize (`TX15`); `aria-hidden="true"` ticks (`TX16`); fixed sizer + secret scrub (`TX17`); `<= 3.0 Hz` + VR downgrade (`TX18`) |
+| **4. State & Compare (`TX19..TX24`)** | `TX19` Case Shift, `TX20` Resize, `TX21` Typing Dots, `TX22` Compare, `TX23` Focus, `TX24` Cursor Trail | Uppercase wave, 4-corner gizmo, 3-dot `translateY`, solid vs outline scrubber, active vs `2px` blur, `<= 24`-node ring buffer | Brand casing lock (`TX19`); keyboard scale (`TX20`); `<= 1.0 Hz` (`TX21`); Arabic `dual_fill_clip` replacing `-webkit-text-stroke` (`TX22`); `:focus-visible` unblur (`TX23`); VR & `ADR-005` ban (`TX24`) |
+| **5. Highlight & Audio (`TX25..TX30`)** | `TX25` Find, `TX26` On a Path, `TX27` Edits, `TX28` Hover Fill, `TX29` Voice, `TX30` Open Up | `::highlight()`, SVG `textPath`, `del`/`ins` redline, `@media (hover: hover)` wipe, 29-bar RMS `scaleY`, center-outward `clip-path` | Zero DOM split (`TX25`); RTL & VR downgrade (`TX26`); `ADR-005` ban (`TX27`); midpoint `>= 4.5:1` (`TX28`); bar-level `scaleY` (`TX29`); cursive-safe whole-word `clip-path` (`TX30`) |
+| **6. Scroll & Echo (`TX31..TX36`)** | `TX31` Lean, `TX32` Skeleton, `TX33` Ripple, `TX34` Expand, `TX35` Repeat, `TX36` Scroll Fill | `skewX <= 12 deg`, metric-matched shimmer, radial `translateY`, optical tracking, 5-stack echo, `animation-timeline: view()` | VR downgrade (`TX31`); `aria-busy="true"` + `<= 0.8 Hz` + `Caliber Duo` box (`TX32`); `ADR-005`/Arabic/VR fence (`TX33`); `letter-spacing: 0.0em` on `:lang(ar)` (`TX34`); no Arabic `-webkit-text-stroke` (`TX35`); `0.0 px` cap-band + VR downgrade (`TX36`) |
+
+## 4. Wave KTX 11-Repository Spoke Matrix
+
+| Slot | Key | Repository / Component | Tracking | Enforced Clean-Room Invariants |
+| :--- | :--- | :--- | :--- | :--- |
+| `01/11` | `KTX-CE-E1` | `AutomatestHQ/chaos-engine` | `#1558` | Root `TX01..TX36` governor, `UAX #29` + `alreq-gap`, `.sr-only` split-DOM, `TX02` `>= 400 ms`, SPDX firewall (`+0 B` L1) |
+| `02/11` | `KTX-CUT-E1` | `AutomatestHQ/chaos-cut` | `#194` | Deterministic `frame/fps` (`0 MiB` CPU failover), `9:16` `x <= 772` & `16:9` 120 BPM bar-snap |
+| `03/11` | `KTX-CTL-E1` | `AutomatestHQ/chaos-control` | `#458` | `ADR-005` `KINETIC_TEXT_FORBIDDEN_ON_APPROVAL_SURFACE` (`MAX_APPROVALS = 1`) + settle wait |
+| `04/11` | `KTX-SHF-E1` | `AutomatestHQ/shaft` | `#8922` | Pure JDK 17 (`-Xlint:all -Werror`) `.sr-only`, `alreq-gap`, `CLS = 0.000`, WCAG 2.2 oracle |
+| `05/11` | `KTX-CT-E1` | `AutomatestHQ/chaos-terminal` | `#406` | Pure JDK 17 `?1049h`-safe, zero-`SIGWINCH`, DEC-2026 `54`-col drawer (`<= 16,384 B`) |
+| `06/11` | `KTX-ATB-E1` | `AutomatestHQ/automatest-brain` | `#226` | `Caliber Duo v1.0.0` `size-adjust`/`ascent-override` `CLS = 0.000` synthesizer |
+| `07/11` | `KTX-OMG-E1` | `AutomatestHQ/omg-brain` | `#133` | Formula v9.3 `arz` cursive lock (`0.0em`, no stroke), `U+2068..U+2069` BiDi isolation |
+| `08/11` | `KTX-HUB-E1` | Chaos Hub (private control plane) | Internal | `cas://sha256/` manifest store + AG-UI `chaos.kinetic.stream.v1` SSE projector |
+| `09/11` | `KTX-CVR-E1` | `AutomatestHQ/chaos-vr` | `#172` | Quest 3 `72/90/120 Hz` MSDF downgrade (`1.2..2.5 m`, `<= 0.35 m/s`, `<= 4,740 MiB` VRAM) |
+| `10/11` | `KTX-WEB-E1` | Automatest Web (public storefront) | Internal | 36-cell interactive specimen playground (`CLS = 0.000`, `360px` `1.35x` font scale) |
+| `11/11` | `KTX-DOC-E1` | `AutomatestHQ/docs` | `#1586` | `ADR-KTX-DOC-001` guide + paired `860x360` Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 5. Wave KTX Contract Example
+
+```json
+{
+  "wave": "KTX",
+  "adr": "ADR-KTX-DOC-001",
+  "taxonomy": { "range": "TX01..TX36", "categories": 6, "totalEffects": 36 },
+  "arabicShaping": {
+    "standard": ["UAX #29", "W3C alreq-gap"],
+    "letterSpacing": "0.0em",
+    "forbidWebkitTextStrokeOn": ["TX22", "TX35"],
+    "revealStrategy": "whole_word_clip_path"
+  },
+  "accessibility": {
+    "splitDomContract": "sr_only_plus_aria_hidden_true",
+    "tx02AriaBusy": true,
+    "tx02CoalesceMinMs": 400,
+    "tx02MaxPulseHz": 1.0,
+    "layoutReservation": "inline-grid",
+    "clsTarget": 0.0,
+    "fontMetrics": { "family": "Caliber Duo v1.0.0", "upm": 1000, "overrides": ["size-adjust", "ascent-override"] }
+  },
+  "approvalFence": {
+    "adr": "ADR-005",
+    "errorCode": "KINETIC_TEXT_FORBIDDEN_ON_APPROVAL_SURFACE",
+    "maxApprovals": 1,
+    "bannedEffects": ["TX01", "TX04", "TX05", "TX08", "TX13", "TX17", "TX19", "TX24", "TX27", "TX33"]
+  },
+  "spdxFirewall": {
+    "blockedPackages": [{ "name": "typed.js", "version": "3.0.0", "license": "GPL-3.0-or-later" }]
+  },
+  "quest3Comfort": {
+    "refreshHz": [72, 90, 120],
+    "depthRangeM": [1.2, 2.5],
+    "maxSpeedMs": 0.35,
+    "downgradeToStaticMsdf": ["TX08", "TX11", "TX13", "TX18", "TX24", "TX26", "TX31", "TX33", "TX36"]
+  }
+}
+```
+
+## Related
+
+- [Caliber v2.1 Motion & Components](/chaos/guides/caliber-v2-1-motion-and-components)
+- [Disney 12 Motion Principles & UI Physics](/chaos/agents/disney-12-motion-principles-and-ui-physics)
+- [Core Web Vitals & Hybrid E2E](/chaos/guides/core-web-vitals-and-hybrid-e2e)
+- [Chaos VR Architecture](/chaos/vr/architecture)
+
+---
+
+# Cross-Layer Shared Donor KV, Online-Softmax LSE Merging & 4-Axis SPDX Governance (Wave LKV)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/lastkv-shared-donor-kv-and-lse-governance
+Markdown: https://docs.automatest.org/md/chaos/agents/lastkv-shared-donor-kv-and-lse-governance.md
+
+# Cross-Layer Shared Donor KV, Online-Softmax LSE Merging & 4-Axis SPDX Governance
+
+Wave `LKV` (`ADR-LKV-CE-001`, `ADR-LKV-CE-002`, and `ADR-LKV-DOC-001`) distills clean-room KV-cache sharing and numerical stability primitives from `Zefan-Cai/LastKV` (`v0.2.0` @ `71115545298b40119b997930ac8146f48e0d2bdc`, MIT root plus 23 Apache-2.0 overlay files) across ten ecosystem components with `0` copied upstream lines, `+0` third-party runtime dependencies, `+0 B` growth in `always-loaded-budget.json` (`7,083 B`), and `+0 B` growth in `src/css/tokens.css` (`2,965 B`).
+
+:::info Status
+The Wave `LKV` cross-layer shared donor KV governor, guarded multi-zone online-softmax `LSE` merger, `1+A` Hybrid Sparse-Anchor policy, crossover arbitrator, and 4-axis SPDX firewall documented on this page are tracked in upstream issues [`AutomatestHQ/chaos-engine#1556`](https://github.com/AutomatestHQ/chaos-engine/issues/1556), [`AutomatestHQ/chaos-cut#193`](https://github.com/AutomatestHQ/chaos-cut/issues/193), [`AutomatestHQ/chaos-control#457`](https://github.com/AutomatestHQ/chaos-control/issues/457), [`AutomatestHQ/shaft#8921`](https://github.com/AutomatestHQ/shaft/issues/8921), [`AutomatestHQ/chaos-terminal#405`](https://github.com/AutomatestHQ/chaos-terminal/issues/405), [`AutomatestHQ/automatest-brain#225`](https://github.com/AutomatestHQ/automatest-brain/issues/225), [`AutomatestHQ/omg-brain#132`](https://github.com/AutomatestHQ/omg-brain/issues/132), [`AutomatestHQ/chaos-vr#171`](https://github.com/AutomatestHQ/chaos-vr/issues/171), and [`AutomatestHQ/docs#1584`](https://github.com/AutomatestHQ/docs/issues/1584). The private control-plane (`Chaos Hub (private control plane)`) workstream is tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/lastkv-shared-donor-kv-architecture-light.svg"
+    alt="Wave LKV Shared Donor KV and 4-Axis SPDX Governance Architecture (Light)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/lastkv-shared-donor-kv-architecture-dark.svg"
+    alt="Wave LKV Shared Donor KV and 4-Axis SPDX Governance Architecture (Dark)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave LKV 4-axis SPDX firewall, B=1 and cold-32K crossover governor, 1+A Hybrid Sparse-Anchor guarded LSE merger, and immutable donor APC CAS isolation across 10 repositories (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Clean-Room Math & Immutable-Donor Adapters
+
+Wave `LKV` keeps shared donor KV pages `(K_d, V_d)` immutable so Automatic Prefix Caching (`APC`) stays shared across concurrent agent sessions without duplicating pages per consumer layer.
+
+```text
+DualSubspaceAdapter:
+  Q_past = Q * M_k^T
+  (O_d, LSE_d) = Attn(Q_past, K_d, V_d)
+  O_d_out = O_d * M_v
+
+KeyRegainAdapter:
+  gain = 1 + delta   (tile-local workspace, tile_s = 16,384, never persisted)
+  v_scale = exp(log_scale)
+
+Guarded Multi-Zone Online-Softmax LSE Merge:
+  m = max_k(LSE_k)
+  if m == -inf: return (0, -inf)   // guards empty-zone -inf - (-inf) = NaN
+  w_k = exp(LSE_k - m)
+  O_tot = sum_k(w_k * s_k * O_k) / sum_k(w_k)
+  LSE_tot = m + ln(sum_k(w_k))
+```
+
+`ChunkBlendGate` anneals chunk `c-1` from own-layer KV to donor KV via `alpha = sigmoid(logit / max(T, 1e-4))`, while `StaticLastKVCache.write_tail_view()` writes speculative or candidate hook tokens past `committed_seq_len` without advancing the committed cursor.
+
+## 2. Core Decisions & Five Verified Empirical Traps
+
+1. **`ADR-LKV-CE-001` (`1+A` Hybrid Sparse-Anchor Retention)**: Pure `1L` donor sharing drops RULER 256K All-6 from `91.7%` to `87.5%` (`-4.2 pp`) on variable tracking (`vt`), masked when benchmark tables switch to Core-5 without `vt`. Adding `1` mid-network semantic anchor beside the `1` final donor layer (`2L`, `4.0 KiB/tok` BF16 vs `20 KiB/tok` full) plus local sliding chunk preserves multi-hop pointer fidelity while unlocking `4.0x-5.33x` concurrency above the full-KV batch wall.
+2. **`ADR-LKV-CE-002` (Regime & VRAM Crossover Governor)**:
+   - **Single-Stream `B=1` Decode Regression**: At `B=1` 128K (`r03_lastkv_qwen4_b1_extreme.json` vs `r03_qwen4_stock_b1_extreme.json`), `1L` sharing regresses decode from `146.41` to `121.65 tok/s` (`0.83x`) and worsens TTFT (`3.14 s` to `5.69 s`, `1.81x` slower). Crossover routing holds `FULL_KV` when `B < 4` and `seq_len <= 196K` with HBM headroom.
+   - **`9.54x` Cold 32K Prefill Cliff**: Cold 32K prefix prefill spikes from `777.7 ms` to `7,419.47 ms` (`9.54x` slower, `r03_lastkv_qwen4_apc_mixed.json`). Two-tier warm APC prefix staging and a `COLD_PREFILL_LATENCY_CLIFF` (`> 2.0x`) circuit breaker prevent cold-start stalls.
+   - **Workstation `4,740 MiB` Cap & `MAX_APPROVALS = 1`**: `LastKV-Qwen4-Preview` (`56.82B` total params: `~70 GB` BF16 GPU plus `~41 GB` CPU `ple_embedding.ngram_embedding`) exceeds the shared 6 GB GPU workstation (`<= 4,740 MiB` VRAM, `<= 24,576 MiB` host RAM, `90 C` / `95 C` thermal ceiling) and stays cloud-gated. `sm_86`-unsupported `FP8`/`NVFP4` KV modes fail closed.
+3. **`ADR-LKV-DOC-001` (Zero-CLS Paired SVGs)**: Both `960x320` `data-geometry="caliber-v1"` SVGs stay strictly `< 3,584 B`, include `prefers-reduced-motion: reduce`, and leave `src/css/tokens.css` untouched (`+0 B`).
+4. **Badge & Speedup Arithmetic Verification**: Separates aggregate `tok/s` throughput ratio from cumulative decoded-token ratio (`<= 0.08` drift ceiling) so headline ratios cannot silently drift across benchmark summaries.
+5. **No Live `site-packages` Mutation**: Hard-bans `lastkv-patch-vllm` (`.orig_before_lastkv` overwriting 14 `vllm` files in `site-packages`) and `--trust-remote-code`.
+
+## 3. 4-Axis SPDX Provenance Firewall
+
+| Upstream Checkpoint / Tool | Declared Tag | Verified Forensic Constraint | Disposition |
+| :--- | :--- | :--- | :--- |
+| `Zefan-Cai/LastKV` (`v0.2.0`) | `MIT` + 23 `Apache-2.0` files | Clean-room math study only; `lastkv-patch-vllm` monkey-patcher mutates `site-packages` | Equations studied (`0` copied lines); `lastkv-patch-vllm` banned |
+| `ZefanCai/LastKV-Qwen4-Preview` | `Apache-2.0` | `113.65 GB` (`~70 GB` GPU + `~41 GB` CPU `ple_embedding.ngram_embedding`) | Permissive license; OOM-gated off `4,740 MiB` workstation |
+| `ZefanCai/LastKV-H3` | HF card `mit` | Upstream `MiniMax-H3` Community License excludes US/EU/UK/KR across weights, derivatives, services, **and outputs** | Hard-firewalled (weights, services, and outputs banned) |
+| `ZefanCai/LastKV-NVS-DL3DV` | HF card `mit` | `DL3DV-10K` Non-Commercial Research & Educational Only + `0.5 * VGG19` ImageNet NC loss | Hard-firewalled (dataset and `VGG19` NC taint) |
+| `ZefanCai/LastKV-NVS-Objaverse` | HF card `mit` | Unfiltered `allenai/objaverse` (`~77K` `CC-BY-NC*` + `16K` `CC-BY-SA`) + `0.5 * VGG19` ImageNet NC loss | Hard-firewalled (NC/SA mesh and `VGG19` taint) |
+| `ZefanCai/LastKV-LLM-8B*` | Unlisted | `HTTP 401 Unauthorized` (unverifiable weights and license) | Hard-quarantined |
+
+## 4. Prior-Art Comparison Summary
+
+| Method | Training Cost | KV Reduction | Prefix-Cache (`APC`) Safe | Ecosystem Role |
+| :--- | :--- | :--- | :--- | :--- |
+| `1+A` Hybrid Sparse-Anchor (`ADR-LKV-CE-001`) | `< 0.1%` retrofit or routing | `-80.0%` (`2L`, `4.0 KiB/tok` BF16) | Yes | Adopted default above batch/length knee |
+| LastKV (`sliding_1c`, `1L`) | `< 0.1%` retrofit | `-90.0%` Qwen4 / `-96.6%` H3 | Yes | High-batch reference (`-4.2 pp` RULER `vt`) |
+| MiniCache | Training-free | `41%` (`5.02x` w/ 4-bit) | Yes | Zero-training baseline |
+| TurboQuant | Training-free | `2.69x-4.4x` (3-4 bit) | Yes | Composable multiplicatively with `1+A` |
+| YOCO / CLA / MLA | Pretrain from scratch | `50%` / `50%-67%` / `-93.3%` | Yes | Architectural reference when native |
+
+## 5. Wave LKV 10-Repository Spoke Matrix
+
+| Slot | Key | Repository / Component | Tracking | Enforced Clean-Room Invariants |
+| :--- | :--- | :--- | :--- | :--- |
+| `01/10` | `LKV-CE-E1` | `AutomatestHQ/chaos-engine` | `#1556` | `ADR-LKV-CE-001/002`, guarded `-inf` LSE merge, `1+A` planner, 4-axis SPDX firewall (`+0 B` L1) |
+| `02/10` | `LKV-CUT-E1` | `AutomatestHQ/chaos-cut` | `#193` | Hybrid-Forcing shot planner, `O(1)` `16,384`-token tile scratch, non-mutating `preview_tail_shot`, `0 MiB` CPU failover |
+| `03/10` | `LKV-CTL-E1` | `AutomatestHQ/chaos-control` | `#457` | Blocks `lastkv-patch-vllm`, `--trust-remote-code`, `sm_86` FP8, `41 GB` PLE overflow, `> 4,740 MiB` VRAM (`MAX_APPROVALS = 1`) |
+| `04/10` | `LKV-SHF-E1` | `AutomatestHQ/shaft` | `#8921` | Pure JDK 17 (`-Xlint:all -Werror`) LSE equivalence, RULER All-6 `vt` gate, badge arithmetic oracle |
+| `05/10` | `LKV-CT-E1` | `AutomatestHQ/chaos-terminal` | `#405` | Pure JDK 17 `?1049h`-safe Caliber v2.1 HUD strip (`<= 16,384 B`) |
+| `06/10` | `LKV-ATB-E1` | `AutomatestHQ/automatest-brain` | `#225` | `B=1` vs `B=32` course swarm lab and `vt` trace-UUID retention check |
+| `07/10` | `LKV-OMG-E1` | `AutomatestHQ/omg-brain` | `#132` | Non-mutating `score_hooks_tail_view`, `arz` + `<bdi dir="ltr">`, `LastKV-H3` output quarantine |
+| `08/10` | `LKV-HUB-E1` | Chaos Hub (private control plane) | Internal | Immutable `donor_kv_cas` vs `adapter_session_cas`, `HTTP 401` quarantine, AG-UI 1.0 SSE |
+| `09/10` | `LKV-CVR-E1` | `AutomatestHQ/chaos-vr` | `#171` | `24L -> 1L` NVS view-cache budgeter (`<= 4,740 MiB`), commercial-clean supervision, Quest 3 comfort |
+| `10/10` | `LKV-DOC-E1` | `AutomatestHQ/docs` | `#1584` | `ADR-LKV-DOC-001` guide + paired `960x320` Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 6. Wave LKV Contract Example
+
+```json
+{
+  "wave": "LKV",
+  "adrs": ["ADR-LKV-CE-001", "ADR-LKV-CE-002", "ADR-LKV-DOC-001"],
+  "topology": {
+    "defaultPolicy": "hybrid_sparse_anchor_1_plus_A",
+    "adapters": ["DualSubspaceAdapter", "KeyRegainAdapter"],
+    "tileWorkspaceTokens": 16384,
+    "tailWriteCursorAdvance": false,
+    "lseEmptyZoneGuard": "-inf_returns_zero_no_nan"
+  },
+  "crossoverGovernor": {
+    "singleStreamHoldFullKvBelowBatch": 4,
+    "singleStreamMaxSeqLen": 196608,
+    "observedB1DecodeTokS": { "donor1L": 121.65, "stock": 146.41, "ratio": 0.83 },
+    "observedCold32kPrefillMs": { "donor1L": 7419.47, "stock": 777.7, "ratio": 9.54 },
+    "coldPrefillCliffBreakerRatio": 2.0,
+    "ruler256kAll6Vt": { "donor1L": 87.5, "stock": 91.7, "deltaPp": -4.2 }
+  },
+  "spdxFirewall": {
+    "blockedCheckpoints": ["LastKV-H3", "LastKV-NVS-DL3DV", "LastKV-NVS-Objaverse", "LastKV-LLM-8B*"],
+    "blockedRegionsH3": ["US", "EU", "UK", "KR"],
+    "blockH3Outputs": true,
+    "blockSitePackagesPatcher": "lastkv-patch-vllm",
+    "blockTrustRemoteCode": true
+  },
+  "workstationLimits": {
+    "vramCapMiB": 4740,
+    "hostRamCapMiB": 24576,
+    "maxApprovals": 1
+  }
+}
+```
+
+## Related
+
+- [NVMe KV Tiering & CRAQ](/chaos/agents/nvme-kv-tiering-and-craq)
+- [Clean-Room Code-First 3D Studio & 3D Twin](/chaos/agents/bloodshot-codefirst-studio-and-3d-twin)
+- [Chaos Control Fleet Mesh & Shared Remote UI](/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui)
+- [Queryable Render Gates & Review Loop](/chaos/agents/queryable-render-gates-and-review-loop)
 
 ---
 
@@ -4098,6 +4779,129 @@ Clean-room synthesis of Wave `FAG` (`future-agi` 7-repo audit) across the Automa
 
 ---
 
+# Shotcraft Recipe DSL, Non-Destructive Workbench & Segment Pipeline (Wave VSC)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/shotcraft-recipe-workbench-and-segment-pipeline
+Markdown: https://docs.automatest.org/md/chaos/agents/shotcraft-recipe-workbench-and-segment-pipeline.md
+
+# Shotcraft Recipe DSL, Non-Destructive Workbench & Segment Pipeline
+
+Wave `VSC` (`ADR-VSC-CE-001` through `ADR-VSC-DOC-011`) establishes a clean-room, deterministic recipe DSL, non-destructive override workbench, incremental segment cache, 7-track integer-microsecond NLE exporter, and DeepSeek Harness (`.dsh`) host governance layer across eleven ecosystem components. It delivers `0` copied lines from non-commercial or unverified repositories, `+0 B` L1 budget growth (`7,083 B <= 9,500 B`), and `+0 B` growth to `src/css/tokens.css` (`2,965 B`).
+
+:::info Status
+Wave `VSC` recipe DSL, dirty-neighbor CAS segment planning, beat-grid audio mastering, 7-track CapCut/OTIO export, and `.dsh` Cordis host governance are tracked in upstream epics [`AutomatestHQ/chaos-engine#1570`](https://github.com/AutomatestHQ/chaos-engine/issues/1570), [`AutomatestHQ/chaos-cut#201`](https://github.com/AutomatestHQ/chaos-cut/issues/201), [`AutomatestHQ/chaos-control#465`](https://github.com/AutomatestHQ/chaos-control/issues/465), [`AutomatestHQ/shaft#8937`](https://github.com/AutomatestHQ/shaft/issues/8937), [`AutomatestHQ/chaos-terminal#413`](https://github.com/AutomatestHQ/chaos-terminal/issues/413), [`AutomatestHQ/automatest-brain#232`](https://github.com/AutomatestHQ/automatest-brain/issues/232), [`AutomatestHQ/omg-brain#138`](https://github.com/AutomatestHQ/omg-brain/issues/138), and [`AutomatestHQ/chaos-vr#179`](https://github.com/AutomatestHQ/chaos-vr/issues/179). Private control-plane (`Chaos Hub`) and storefront (`Automatest Web`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/vsc-shotcraft-segment-pipeline-light.svg"
+    alt="Wave VSC Shotcraft Recipe DSL, Segment Cache and NLE Pipeline (Light)"
+    width="860"
+    height="320"
+    style={{aspectRatio: '860 / 320', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/vsc-shotcraft-segment-pipeline-dark.svg"
+    alt="Wave VSC Shotcraft Recipe DSL, Segment Cache and NLE Pipeline (Dark)"
+    width="860"
+    height="320"
+    style={{aspectRatio: '860 / 320', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave VSC normalized progress-t recipe DSL, non-destructive shot_overrides.json, dirty {`{i-1, i, i+1}`} CAS segment cache, 16-category WAV OLS beat grid, and fail-closed SPDX firewall (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Upstream Forensic Audit & Fail-Closed SPDX Firewall
+
+| Upstream Reference | Pinned Commit SHA | SPDX License | Clean-Room Disposition & Firewall Rule |
+| :--- | :--- | :--- | :--- |
+| `Vincentwei1021/video-shotcraft` | `7c8f06b6720833a48809f2201d8085b78fa4a486` | `Apache-2.0` | Canonical reference (`124` cards / `150` shots, `PageCam` 2.5D, headless `--concurrency=1`). |
+| `kingselyjoe/video-shotcraft-dsh` | `fce06e582c4ba025b27a333809417331f134fe39` | `Apache-2.0` | Audited `.dsh` packaging (`152` cards / `209` styles); lacks venv isolation and `9009` stub check. |
+| `deepseek-ai/deepseek-harness` | `361c7c02f1cdfd9afb63042cbbdf7f909d127754` | `MIT` | TypeScript Cordis (`vendor/cordis 4.3.1-alpha.1`) host reference; `apply(ctx)` bounded. |
+| `JohnChow90/video-shotcraft` / `cs-shotcraft-skill` | `f0849ba478826cffc8f107b8054a6e08c0b943e3` / `865d26b7a8cacf7f16b3b7a56c598399c6153674` | `Apache-2.0` | Studied strictly for schema drift governance and optional silent-master delivery. |
+| `Vincentwei1021/video-talkcraft` | `0ff1699cdf63a4936cc816192771ba11c37a1c61` | `PolyForm-Noncommercial-1.0.0` | **HARD-FIREWALLED**: zero source/TSX copied; protects commercial `$199.99` courses and `@OMG-OneMoreGame`. |
+| `remotion-dev/skills`, `mcp.hiapi.sh`, `dsh-plugin.org`, `pyJianYingDraft` | External endpoints / packages | `NOASSERTION` / unpinned / restricted | **HARD-FIREWALLED** alongside `npx skills add`, Freesound MP3 previews / `CC-BY-NC`, Mixkit raw SFX, unleased `Upload-Post`, and trade-dress clones. |
+
+## 2. Core Engineering Contracts (`ADR-VSC-CE-001` .. `ADR-VSC-DOC-011`)
+
+1. **Normalized Progress-`t` Determinism**: Every animation evaluates normalized progress `t = clamp((f - f_in) / max(1, f_dur - 1), 0, 1)`. Zero `Math.random()`, `Date.now()`, `requestAnimationFrame`, or CSS `@keyframes` drift is allowed.
+2. **Non-Destructive Workbench Overrides**: Timing, easing, and speed-ramp edits live strictly inside `shot_overrides.json` via piecewise monotonic `tau(u)` integration (`s in [0.25, 4.00]`, `Delta tau > 0`). Source `.tsx` recipes suffer zero mutation.
+3. **Incremental CAS Segment Cache**: Each shot hashes `H_i = SHA256(recipe_i || props_i || override_i || fps)`. Only dirty shots and their transition-coupled neighbors `{i-1, i, i+1}` re-render under `--concurrency=1` and `chrome-headless-shell`, then concatenate losslessly via `-c:v copy`.
+4. **Audio, OLS Beat Grid & Loudness Discipline**: Permits only 16-category MIT/CC0 `48 kHz` `24-bit` WAV foley (zero lossy Freesound MP3 previews or `CC-BY-NC`). Solves closed-form OLS `t_k = beta0 + k * T_beat` with max cut error `<= 3` frames. Enforces `-6.8 dBTP` pre-limiter (`alimiter level=0`), `-14.0 LUFS` integrated, and `-1.5 dBTP` final true peak (or explicit `silent_master=True`).
+5. **7-Track Integer-Microsecond NLE Export**: Pure-stdlib `round(f * 1_000_000 / fps)` CapCut `draft_content.json` and OpenTimelineIO `.otio` exporter across seven tracks (`A-Roll`, `2.5D-PageCam`, `UI-Overlay`, `AR-EN-Captions`, `Voiceover`, `Zen-BGM`, `16-Cat-Foley`) replacing `pyJianYingDraft`.
+6. **Publish Ceiling & `UNKNOWN_NO_RETRY`**: Social uploads clamp strictly to `private_draft` unless an owner-signed `CampaignApprovalLease` (`MAX_APPROVALS = 1`) authorizes `public_release`. HTTP 504 and network timeouts transition to `UNKNOWN_NO_RETRY` pending idempotency-key reconciliation.
+7. **`.dsh` Cordis Host Governance**: DeepSeek Harness adapters add `+0 B` to the L1 always-loaded budget (`7,083 B`), isolate virtualenvs, validate Cordis `apply(ctx)` boundaries, pin 40-hex commit SHAs, and reject Windows Store `9009` Python alias stubs.
+
+## 3. Ecosystem Spoke Matrix (11 Components, 26-Edge DAG)
+
+| Key | Component / Repository | ADR | Enforced Wave `VSC` Contract |
+| :--- | :--- | :--- | :--- |
+| `VSC-CE-E1` | `AutomatestHQ/chaos-engine` | `ADR-VSC-CE-001` | Progress-`t` recipe DSL, `shot_overrides.json` monotonic `tau(u)`, SPDX firewall, `.dsh` host doctor |
+| `VSC-CUT-E1` | `AutomatestHQ/chaos-cut` | `ADR-VSC-CUT-002` | Dirty `{i-1, i, i+1}` CAS render planner, 16-cat WAV OLS beat grid, 7-track CapCut/OTIO exporter |
+| `VSC-CTL-E1` | `AutomatestHQ/chaos-control` | `ADR-VSC-CTL-003` | `private_draft` ceiling (`MAX_APPROVALS = 1`), `UNKNOWN_NO_RETRY`, egress denylist |
+| `VSC-SHF-E1` | `AutomatestHQ/shaft` | `ADR-VSC-SHF-004` | Pure-JDK 17 `PageCam25dCaptureAndForeshorteningOracle` with BDI Arabic safety |
+| `VSC-CT-E1` | `AutomatestHQ/chaos-terminal` | `ADR-VSC-CT-005` | SIGWINCH-free DEC-2026 mobile HUD formatter |
+| `VSC-ATB-E1` | `AutomatestHQ/automatest-brain` | `ADR-VSC-ATB-006` | Caliber v2.1 5-beat hook pack & Day-1 Selenium to Day-2 SHAFT JUnit grader |
+| `VSC-OMG-E1` | `AutomatestHQ/omg-brain` | `ADR-VSC-OMG-007` | Formula v9.3 arcade overlay, 5-clip B-roll & 7-track NLE verifier |
+| `VSC-HUB-E1` | Chaos Hub (private control plane) | `ADR-VSC-HUB-008` | Zero-Postgres CAS ledger, SARIF 2.1.0 `0/2/1`, AG-UI 1.0 SSE bridge |
+| `VSC-CVR-E1` | `AutomatestHQ/chaos-vr` | `ADR-VSC-CVR-009` | Meta Quest 3 spatial comfort governor & `4,740 MiB` VRAM fence |
+| `VSC-WEB-E1` | Automatest Web (public storefront) | `ADR-VSC-WEB-010` | Zero-CLS recipe gallery & WCAG 2.2 scrubber playground gate |
+| `VSC-DOC-E1` | `AutomatestHQ/docs` | `ADR-VSC-DOC-011` | Canonical MDX guide & dual-theme Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 4. Wave VSC Contract Example
+
+```json
+{
+  "wave": "VSC",
+  "adrs": ["ADR-VSC-CE-001", "ADR-VSC-DOC-011"],
+  "determinism": {
+    "progressFormula": "clamp((f - f_in) / max(1, f_dur - 1), 0, 1)",
+    "overridesFile": "shot_overrides.json",
+    "speedRampRange": [0.25, 4.0],
+    "mutateTsx": false
+  },
+  "segmentCache": {
+    "keyFormula": "SHA256(recipe_i || props_i || override_i || fps)",
+    "dirtyWindow": ["i-1", "i", "i+1"],
+    "concurrency": 1,
+    "browser": "chrome-headless-shell",
+    "concatMode": "-c:v copy"
+  },
+  "audioAndExport": {
+    "foleyCategories": 16,
+    "format": "48kHz_24bit_WAV_MIT_CC0",
+    "olsMaxCutErrorFrames": 3,
+    "preLimiterDbtp": -6.8,
+    "limiter": "alimiter level=0",
+    "targetLufs": -14.0,
+    "maxTruePeakDbtp": -1.5,
+    "nleTracks": 7,
+    "formats": ["CapCut draft_content.json", ".otio"]
+  },
+  "governance": {
+    "publishCeiling": "private_draft",
+    "maxApprovals": 1,
+    "timeoutState": "UNKNOWN_NO_RETRY",
+    "dshL1DeltaBytes": 0,
+    "rejectWindowsStore9009Stub": true,
+    "firewalled": ["PolyForm-Noncommercial-1.0.0", "NOASSERTION", "mcp.hiapi.sh", "dsh-plugin.org", "pyJianYingDraft", "CC-BY-NC"]
+  }
+}
+```
+
+## Related
+
+- [Remotion Scene Registry & Demo Pipeline](/chaos/agents/remotion-scene-registry-and-demo-pipeline)
+- [Programmatic Video & Keyframe Engines](/chaos/guides/programmatic-video-and-keyframe-engines)
+- [SFX Sync & AV Verification](/chaos/guides/sfx-sync-and-av-verification)
+- [Chaos Cut CLI Guide](/chaos/guides/chaoscut)
+- [Queryable Render Gates & Review Loop](/chaos/agents/queryable-render-gates-and-review-loop)
+
+---
+
 # Six-Course Agentic Eval, Memory, and Sandbox Architecture (Wave CFC)
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/six-course-agentic-eval-memory-and-sandbox-architecture
@@ -5375,6 +6179,145 @@ The Wave `UXE` 7+1 borderless surface solver, 4-axis restyle classifier, concent
 
 ---
 
+# WebShot Video Agent & Non-Destructive Overrides (Wave OPF)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/webshot-video-agent-and-nondestructive-overrides
+Markdown: https://docs.automatest.org/md/chaos/agents/webshot-video-agent-and-nondestructive-overrides.md
+
+# WebShot Video Agent & Non-Destructive Overrides
+
+Wave `OPF` adopts deterministic frame-level HTML/Web rendering patterns under the clean-room **WebShot** protocol audited from `openfilm/openfilm` (`v0.6.4 @ ac2db1e1910b` / `main @ 1fb1b90e7dac`, `0` copied lines). It enforces a 9-axis SPDX and trademark firewall, integer frame snapping, bounded fleet memory budgets, Arabic-safe semantic overrides, `.cube` Rec.709 color scopes, `-1.5 dBTP` loudness mastering, and single-approval loopback security (`MAX_APPROVALS = 1`) with `+0 B` growth to `src/css/tokens.css` (`2,965 B`) and `+0 B` L1 budget growth (`7,083 B`).
+
+:::info Status
+Wave `OPF` WebShot protocol contracts, fleet memory governors, shuffled determinism checks, Arabic-safe semantic overrides, LUT scopes, and loopback security fences are tracked in upstream epics [`AutomatestHQ/chaos-engine#1571`](https://github.com/AutomatestHQ/chaos-engine/issues/1571), [`AutomatestHQ/chaos-cut#202`](https://github.com/AutomatestHQ/chaos-cut/issues/202), [`AutomatestHQ/chaos-cut#203`](https://github.com/AutomatestHQ/chaos-cut/issues/203), [`AutomatestHQ/chaos-cut#204`](https://github.com/AutomatestHQ/chaos-cut/issues/204), [`AutomatestHQ/chaos-control#466`](https://github.com/AutomatestHQ/chaos-control/issues/466), [`AutomatestHQ/shaft#8938`](https://github.com/AutomatestHQ/shaft/issues/8938), [`AutomatestHQ/chaos-terminal#414`](https://github.com/AutomatestHQ/chaos-terminal/issues/414), [`AutomatestHQ/automatest-brain#233`](https://github.com/AutomatestHQ/automatest-brain/issues/233), [`AutomatestHQ/omg-brain#139`](https://github.com/AutomatestHQ/omg-brain/issues/139), and [`AutomatestHQ/chaos-vr#180`](https://github.com/AutomatestHQ/chaos-vr/issues/180). Private control-plane (`Chaos Hub`) and storefront (`Automatest Web`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/webshot-video-agent-architecture-light.svg"
+    alt="Wave OPF Clean-Room WebShot Video Agent Architecture (Light)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/webshot-video-agent-architecture-dark.svg"
+    alt="Wave OPF Clean-Room WebShot Video Agent Architecture (Dark)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave OPF 9-axis SPDX firewall, integer frame snapping and fleet governor, Arabic-safe non-destructive overrides, Rec.709 LUT scopes, and single-approval loopback security (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Nine-Axis SPDX, Trademark & Supply-Chain Firewall
+
+| Axis | Upstream Component / Evidence | License / Risk | Wave `OPF` Disposition |
+| :--- | :--- | :--- | :--- |
+| 1 | `LICENSE:1-21` (core repo) | `MIT` | Protocol concepts studied clean-room; `0` lines copied. |
+| 2 | `TRADEMARK.md:15-21` (OpenFilm brand/domain) | Reserved trademark | **HARD-FIREWALLED**: renamed internally to `WebShot` / `Wave OPF`. |
+| 3 | `@blocknote/*` `0.57.0` | `MPL-2.0` copyleft | **HARD-FIREWALLED**: `+0` runtime dependencies added. |
+| 4 | `elkjs` `0.12.2` | `EPL-2.0` copyleft | **HARD-FIREWALLED**: `+0` runtime dependencies added. |
+| 5 | `library/voices/` & `library/pairs/` | Uncleared bundled media | **HARD-FIREWALLED**: excluded completely. |
+| 6 | `SenseVoiceSmall` | `FunASR Model License v1.1` | **HARD-FIREWALLED**: not adopted. |
+| 7 | `@anthropic-ai/claude-agent-sdk` | Vendor SDK lock-in | **HARD-FIREWALLED**: provider-neutral runtime enforced. |
+| 8 | Community Registry & CJK font bundles (`Smiley Sans`, `ZCOOL KuaiLe`) | Unverified code / font drift | **HARD-FIREWALLED**: `Caliber Duo v1.0.0` locked. |
+| 9 | Unpinned `npx -y openfilm@latest` & `openfilm.dev` telemetry | Supply-chain & egress leak | **HARD-FIREWALLED**: SSRF/telemetry fence active. |
+
+## 2. Core Engineering Contracts (`#964`, `#966`, `#970`, `#982`, `#1002`)
+
+1. **Integer Frame Snapping (`#964`)**: Replaces IEEE-754 floating-point cuts with `round(t * fps)` to eliminate `1 ms` black-frame gaps across clip concatenation boundaries.
+2. **Fleet Memory Governor (`#1002`)**: Caps `cloud_vm_cpu` to `2` workers and `0` WebGL contexts, and caps the shared 6 GB GPU workstation (`shared_gpu_workstation`) to `<= 4,740 MiB` VRAM, `>= 7,680 MiB` RAM headroom, and `<= 8` WebGL contexts to prevent `earlyoom` starvation.
+3. **Two-Pass Shuffled Determinism Prover (`#966`) & 6 QA Gates**: Awaits full media readiness across two shuffled frame passes, then checks WCAG AA contrast (`>= 4.5:1`), clause hold (`>= round(0.40 * fps)`), symmetric safe zone `[72..1008]x[339..1581]`, companion right-rail clearance (`x <= 772`), persistent cut-text, and WebGL black-frame absence.
+4. **Arabic-Safe Non-Destructive Overrides**: Eliminates UTF-16 slicing defects with Arabic cursive word locking, harakat grapheme clustering, `<bdi dir="ltr">` BiDi isolation, and SHA-256 semantic anchor drift detection (fail-closed on text node reordering).
+5. **Trilinear `.cube` 3D LUT, Rec.709 Scopes & Loudness (`#970`, `#982`)**: Computes trilinear `.cube` grading with Luma Waveform, RGB Parade, and CbCr Vectorscope diagnostics; preserves FCPXML `1.10` `adjust-blend` opacity; masters audio to `-14.0 +/- 0.25 LUFS` and `<= -1.5 dBTP` via `sidechaincompress` and `-protocol_whitelist file,pipe`.
+6. **OS Keychain, Header-Only HMAC Auth & `MAX_APPROVALS = 1`**: Bans plaintext `providers.json` and `?key=` URL query secrets; requires OS keychain storage, header-only constant-time `hmac.compare_digest` loopback auth, SSRF/telemetry fencing, and single-use `MAX_APPROVALS = 1` leases for paid generation.
+
+## 3. Ecosystem Spoke Matrix (11 Components, 13 Tickets, 35-Edge DAG)
+
+| Slot | Ticket | Component / Repository | Enforced Wave `OPF` Contract |
+| :--- | :--- | :--- | :--- |
+| `01/11` | `OPF-CE-E1` | `AutomatestHQ/chaos-engine` | `round(t * fps)` snapping (`#964`), fleet memory governor (`#1002`), 9-axis SPDX firewall |
+| `02/11` | `OPF-CUT-E1` | `AutomatestHQ/chaos-cut` | Two-pass shuffled determinism prover (`#966`) + 6 visual QA gates |
+| `02a/11` | `OPF-CUT-S1` | `AutomatestHQ/chaos-cut` | Arabic cursive word lock, harakat clustering, `<bdi dir="ltr">`, SHA-256 anchor drift |
+| `02b/11` | `OPF-CUT-S2` | `AutomatestHQ/chaos-cut` | Trilinear `.cube` 3D LUT, Rec.709 scopes, FCPXML `1.10` `adjust-blend`, `-14.0 LUFS` / `-1.5 dBTP` |
+| `03/11` | `OPF-CTL-E1` | `AutomatestHQ/chaos-control` | OS keychain policy, header-only `hmac.compare_digest` auth, SSRF fence, `MAX_APPROVALS = 1` |
+| `04/11` | `OPF-SHF-E1` | `AutomatestHQ/shaft` | Pure-JDK 17 WebShot determinism, safe-zone, and Arabic override oracle |
+| `05/11` | `OPF-CT-E1` | `AutomatestHQ/chaos-terminal` | Fleet memory and lease status HUD projection |
+| `06/11` | `OPF-ATB-E1` | `AutomatestHQ/automatest-brain` | Course slide safe-zone and Arabic override integration |
+| `07/11` | `OPF-OMG-E1` | `AutomatestHQ/omg-brain` | Short safe-zone (`x <= 772`), LUT scope, and loudness integration |
+| `08/11` | `OPF-HUB-E1` | Chaos Hub (private control plane) | CAS pointer streaming and sealed WebShot telemetry events |
+| `09/11` | `OPF-CVR-E1` | `AutomatestHQ/chaos-vr` | Spatial preview framing within `<= 4,740 MiB` VRAM fence |
+| `10/11` | `OPF-WEB-E1` | Automatest Web (public storefront) | Zero-CLS hero stage and `Caliber Duo v1.0.0` font lock |
+| `11/11` | `OPF-DOC-E1` | `AutomatestHQ/docs` | Canonical MDX guide + dual-theme Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 4. Wave OPF Contract Example
+
+```json
+{
+  "wave": "OPF",
+  "protocol": "WebShot",
+  "upstreamAudit": {
+    "repo": "openfilm/openfilm",
+    "tag": "v0.6.4",
+    "tagCommit": "ac2db1e1910bd7066c45641f7ca7911e53d52171",
+    "mainCommit": "1fb1b90e7dac3e56f49f4c701f853b3d2a97fe21",
+    "copiedLines": 0,
+    "spdxAxes": 9
+  },
+  "frameSnapping": "round(t * fps)",
+  "fleetGovernor": {
+    "cloud_vm_cpu": { "maxWorkers": 2, "maxWebglContexts": 0 },
+    "shared_gpu_workstation": { "maxVramMiB": 4740, "minRamHeadroomMiB": 7680, "maxWebglContexts": 8 }
+  },
+  "qaGates": {
+    "shuffledTwoPassDeterminism": true,
+    "minContrastRatio": 4.5,
+    "minHoldFramesFormula": "round(0.40 * fps)",
+    "safeZone": { "x": [72, 1008], "y": [339, 1581], "companionMaxX": 772 },
+    "persistentCutText": true,
+    "webglBlackFrameCheck": true
+  },
+  "arabicOverrides": {
+    "cursiveWordLock": true,
+    "harakatClustering": true,
+    "bidiTag": "<bdi dir=\"ltr\">",
+    "semanticAnchorHash": "SHA-256"
+  },
+  "colorAndAudio": {
+    "lut": "trilinear .cube 3D",
+    "scopes": ["Rec.709 Luma Waveform", "RGB Parade", "CbCr Vectorscope"],
+    "fcpxmlVersion": "1.10",
+    "fcpxmlOpacityElement": "adjust-blend",
+    "targetLufs": -14.0,
+    "toleranceLufs": 0.25,
+    "maxTruePeakDbtp": -1.5,
+    "duckFilter": "sidechaincompress",
+    "protocolWhitelist": "file,pipe"
+  },
+  "security": {
+    "secretStorage": "OS keychain",
+    "loopbackAuth": "header-only hmac.compare_digest",
+    "ssrfTelemetryFence": true,
+    "maxApprovals": 1
+  }
+}
+```
+
+## Related
+
+- [Chaos Cut Studio Overview](/chaos/studio/chaos-cut-overview)
+- [Queryable Render Gates & Review Loop](/chaos/agents/queryable-render-gates-and-review-loop)
+- [SFX Sync & AV Verification](/chaos/guides/sfx-sync-and-av-verification)
+- [Chaos Control Fleet Mesh & Shared Remote UI](/chaos/guides/chaos-control-fleet-mesh-and-shared-remote-ui)
+- [Chaos Terminal Guide](/chaos/guides/chaosterminal)
+
+---
+
 # Website Unslop 10-Tip Diagnostic & 10-Stage Craft Pass DAG
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/website-unslop-10tips-and-9pass-craft-pipeline
@@ -5467,6 +6410,130 @@ Each refinement pass must strictly preserve or improve prior pass invariants wit
 - [Border-Free Surface Hierarchy, 4-Axis Restyle Governance & Zero-Binary SARIF Gates](/chaos/agents/ux-engine-borderless-hierarchy-and-slop-governance)
 - [UI/UX 101 Prompting Dictionary & 2-Seed Semantic Bento Architecture](/chaos/guides/ui-ux-101-prompting-dictionary-and-semantic-bento)
 - [Caliber v2.1 Motion & Components](/chaos/guides/caliber-v2-1-motion-and-components)
+
+---
+
+# Window-Seat Auth Unslop & Shared-Element Morph Architecture (Wave WSA)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/window-seat-auth-unslop-and-shared-element-architecture
+Markdown: https://docs.automatest.org/md/chaos/agents/window-seat-auth-unslop-and-shared-element-architecture.md
+
+# Window-Seat Auth Unslop & Shared-Element Morph Architecture
+
+Wave `WSA` operationalizes clean-room login-to-artifact UX craft across ten ecosystem components (`24` acyclic DAG edges) with `0` copied upstream lines, `+0` third-party runtime dependencies, `+0 B` growth in `always-loaded-budget.json` (`7,083 B`), and `+0 B` growth in `src/css/tokens.css` (`2,965 B`). Informed by the **Window Seat** (`https://windowseat.app/`) login-to-boarding-pass teardown (Reel `2162833030983946`, `"Day 4 of Removing AI Slop"`, `2026-11-07T17:18:15Z`), all rules execute deterministically with zero copied `CC-BY-4.0` upstream code.
+
+:::info Status
+The Wave `WSA` `WS01..WS07` concentric geometry law, FLIP Peak-End morph, `NUM01` numeric integrity oracle, 5-repo SPDX firewall, and sealed session-pass pipeline are tracked in upstream issues [`AutomatestHQ/chaos-engine#1559`](https://github.com/AutomatestHQ/chaos-engine/issues/1559), [`AutomatestHQ/chaos-cut#195`](https://github.com/AutomatestHQ/chaos-cut/issues/195), [`AutomatestHQ/chaos-control#459`](https://github.com/AutomatestHQ/chaos-control/issues/459), [`AutomatestHQ/shaft#8923`](https://github.com/AutomatestHQ/shaft/issues/8923), [`AutomatestHQ/chaos-terminal#407`](https://github.com/AutomatestHQ/chaos-terminal/issues/407), [`AutomatestHQ/automatest-brain#227`](https://github.com/AutomatestHQ/automatest-brain/issues/227), [`AutomatestHQ/omg-brain#134`](https://github.com/AutomatestHQ/omg-brain/issues/134), [`AutomatestHQ/chaos-vr#173`](https://github.com/AutomatestHQ/chaos-vr/issues/173), and [`AutomatestHQ/docs#1587`](https://github.com/AutomatestHQ/docs/issues/1587). The private control-plane (`Chaos Hub (private control plane)`) workstream is tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/window-seat-auth-unslop-architecture-light.svg"
+    alt="Wave WSA Window-Seat Auth Unslop Architecture (Light)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/window-seat-auth-unslop-architecture-dark.svg"
+    alt="Wave WSA Window-Seat Auth Unslop Architecture (Dark)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave WSA concentric 32px/24px/8px login geometry, Peak-End shade-pull FLIP morph with SPDX firewall, and cas://sha256 sealed session pass with SARIF 2.1.0 telemetry (CLS == 0.000).</figcaption>
+</figure>
+
+## 1. Concentric Geometry Law & Spatial Tolerance
+
+```text
+R_inner = max(0, R_outer - d)
+```
+
+For the canonical Window Seat login card (`R_outer = 32px`, padding `d = 8px`), the inner curve locks at `R_inner = 24px`. In Meta Quest 3 spatial UI (`AutomatestHQ/chaos-vr`), the equivalent 3D bezel tolerance enforces `abs(inner_r_m - max(0.0, outer_r_m - pad_m)) <= 0.001 m`.
+
+## 2. `WS01..WS07` Rule Matrix
+
+| Rule | Gate | Enforced Contract |
+| :--- | :--- | :--- |
+| `WS01` | Concentric radius math | `R_inner == max(0, R_outer - d)` (`32px`/`8px` -> `24px`; Quest 3 `<= 0.001 m`) |
+| `WS02` | Single CTA dominance | Exactly `1` primary filled CTA (`>= 2.4x` contrast/area dominance ratio) |
+| `WS03` | Mobile input font floor | `>= 16px` input font size (eliminates iOS Safari auto-zoom) |
+| `WS04` | FLIP Peak-End shared-element morph | `CLS == 0.000` transition from Login Card to Session/Boarding Pass (`SFO 7:40 AM -> JFK 4:12 PM`, `UA 1532`, `Gate B12`, `SEAT 23A`) |
+| `WS05` | Tabular telemetry numerals | `font-variant-numeric: tabular-nums` on every counter, gate, and timing field |
+| `WS06` | `no_new_numbers` integrity (`NUM01`) | Zero invented numeric literals relative to baseline telemetry |
+| `WS07` | Reduced-motion comfort fallback | `0.0 ms` instant snap under `prefers-reduced-motion: reduce` |
+
+## 3. 5-Repo Upstream SPDX Firewall & Security Remediations
+
+| # | Upstream Repo | Pinned SHA | SPDX | Disposition & Remediations |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `heydamir/unslop` | `86c7e48a902b3ebab404a79489efdf16ae068773` | `CC-BY-4.0` | Hard-firewalled (`0` copied lines); remediated `story.mjs` XSS, `snapshot.mjs` OOM/SSRF, and hardcoded Windows Chrome paths |
+| 2 | `LemonFace0309/charles-skills` | `779419f4289653042ae71e87e5a6a99da6373455` | Root `MIT` / `charles-unslop` `CC-BY-4.0` | Hard-firewalled (`0` copied lines) |
+| 3 | `erkamyaman/unslop-anything` | `cb36b1730fbc0022293a5a7795787bfbad78cd25` | `MIT` | Concepts studied; fixed `rust/compat/load.js:23` `new Function` execution risk, `476K`-LOC bloat, and `2,758` `new RegExp` ReDoS exposure |
+| 4 | `felipebasurto/unslop-ui` | `073666a5afcfdf64d9ad890cbc4ed2d7681a3594` | `MIT` | Patterns studied (`no_new_numbers`, RTL layout); fixed `evals/run.py:121,152` `shlex.split(--agent)` command parsing risk |
+| 5 | `una/unslop-ui` | `c8b18b584a1af490132067fb710a87f09b183c40` | `MIT` | 50-tell taxonomy studied (`#39` concentric, `#38` `tabular-nums`, `#25` single CTA, `16px` floor); backed by deterministic oracles |
+
+## 4. Wave WSA 10-Repository Spoke Matrix
+
+| Slot | Key | Repository / Component | Tracking | Enforced Clean-Room Invariants |
+| :--- | :--- | :--- | :--- | :--- |
+| `01/10` | `WSA-CE-E1` | `AutomatestHQ/chaos-engine` | `#1559` | Root `WS01..WS07` schema, `NUM01` guard, 5-repo SPDX firewall (`+0 B` L1) |
+| `02/10` | `WSA-CUT-E1` | `AutomatestHQ/chaos-cut` | `#195` | Peak-End shade-pull morph storyboard and `CLS == 0.000` render lint |
+| `03/10` | `WSA-CTL-E1` | `AutomatestHQ/chaos-control` | `#459` | Zero-PII check, `MAX_APPROVALS = 1` single-approval law, safe argv handling |
+| `04/10` | `WSA-SHF-E1` | `AutomatestHQ/shaft` | `#8923` | Pure JDK 17 (`-Xlint:all -Werror`) `9/9` violation oracle for `WS01..WS07` |
+| `05/10` | `WSA-CT-E1` | `AutomatestHQ/chaos-terminal` | `#407` | Pure JDK 17 `tabular-nums` aligned HUD output (`<= 16,384 B`) |
+| `06/10` | `WSA-ATB-E1` | `AutomatestHQ/automatest-brain` | `#227` | Clean-room auth-to-dashboard lab verifying `WS01..WS07` and `NUM01` |
+| `07/10` | `WSA-OMG-E1` | `AutomatestHQ/omg-brain` | `#134` | Reduced-motion `0.0 ms` fallback and Brand-safe contrast gates |
+| `08/10` | `WSA-HUB-E1` | Chaos Hub (private control plane) | Internal | `cas://sha256/<64hex>` artifact sealing, `SARIF 2.1.0` emitter, AG-UI SSE |
+| `09/10` | `WSA-CVR-E1` | `AutomatestHQ/chaos-vr` | `#173` | Quest 3 concentric bezel tolerance `<= 0.001 m` and comfort fallback |
+| `10/10` | `WSA-DOC-E1` | `AutomatestHQ/docs` | `#1587` | Guide + paired `860x360` Caliber v2.1 SVGs (`+0 B` `tokens.css`) |
+
+## 5. Wave WSA Contract Example
+
+```json
+{
+  "wave": "WSA",
+  "rules": ["WS01", "WS02", "WS03", "WS04", "WS05", "WS06", "WS07"],
+  "concentricGeometry": {
+    "formula": "R_inner = max(0, R_outer - d)",
+    "outerPx": 32,
+    "paddingPx": 8,
+    "innerPx": 24,
+    "quest3ToleranceM": 0.001
+  },
+  "uiFloors": {
+    "singlePrimaryCta": true,
+    "ctaDominanceRatioMin": 2.4,
+    "mobileInputFontPxMin": 16,
+    "tabularNums": true,
+    "flipMorphCls": 0.0,
+    "noNewNumbersRule": "NUM01",
+    "reducedMotionSnapMs": 0.0
+  },
+  "evidenceAndSecurity": {
+    "casScheme": "cas://sha256/<64hex>",
+    "reportFormat": "SARIF 2.1.0",
+    "maxApprovals": 1,
+    "blockedCcBy40": ["heydamir/unslop", "LemonFace0309/charles-skills"],
+    "remediatedPatterns": {
+      "erkamyaman/unslop-anything": "removed new Function and ReDoS",
+      "felipebasurto/unslop-ui": "replaced shlex.split(--agent) handling"
+    }
+  }
+}
+```
+
+## Related
+
+- [Website Unslop 10 Tips & 9-Pass Craft Pipeline](/chaos/agents/website-unslop-10tips-and-9pass-craft-pipeline)
+- [Anti-Slop DESIGN.md, Wireframe & Trait Tournament](/chaos/agents/anti-slop-design-md-wireframe-and-trait-tournament)
+- [UX Engine Borderless Hierarchy & Slop Governance](/chaos/agents/ux-engine-borderless-hierarchy-and-slop-governance)
+- [Core Web Vitals & Hybrid E2E](/chaos/guides/core-web-vitals-and-hybrid-e2e)
 
 ---
 

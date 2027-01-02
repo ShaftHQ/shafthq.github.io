@@ -7,7 +7,9 @@ if [ "${LC_ALL+x}" = "x" ];then _ce_ls=1;_ce_lo="$LC_ALL";fi
 LC_ALL=C;export LC_ALL
 _ce_rlc(){ if [ "$_ce_ls" = "1" ];then LC_ALL="$_ce_lo";export LC_ALL;else unset LC_ALL;fi; }
 _ce_cols="${COLUMNS:-}"
-if [ -z "$_ce_cols" ];then _ce_sz_t="$(stty size 0<&2 2>/dev/null || stty size </dev/tty 2>/dev/null || true)";case "$_ce_sz_t" in *" "*) _ce_cols="${_ce_sz_t#* }";; esac;fi
+case "$_ce_cols" in ""|*[!0-9]*|0) _ce_sz_t="$(stty size 0<&2 2>/dev/null || true)";case "$_ce_sz_t" in *" "*) _ce_cols="${_ce_sz_t#* }";; esac;; esac
+case "$_ce_cols" in ""|*[!0-9]*|0) _ce_sz_t="$(stty size </dev/tty 2>/dev/null || true)";case "$_ce_sz_t" in *" "*) _ce_cols="${_ce_sz_t#* }";; esac;; esac
+case "$_ce_cols" in ""|*[!0-9]*|0) _ce_sz_t="$(stty size 0<&1 2>/dev/null || true)";case "$_ce_sz_t" in *" "*) _ce_cols="${_ce_sz_t#* }";; esac;; esac
 case "$_ce_cols" in ""|*[!0-9]*) ;; *) [ "$_ce_cols" -ge 45 ] 2>/dev/null && COLUMNS="$_ce_cols" && export COLUMNS ;; esac
 _ce_q="${CHAOS_ENGINE_QUIET:-0}"
 [ "${CHAOS_ENGINE_JSON:-0}" = "1" ] && _ce_q="1"
