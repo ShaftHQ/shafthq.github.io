@@ -40,13 +40,14 @@ Wave `LPM` (2027-01-02) integrates deterministic procedural motion, audio beat-s
 ## Validation Example
 
 ```bash
-# Verify dual-theme SVG XML integrity and byte-cap budget (< 3,584 B)
+# Verify dual-theme SVG XML integrity, byte-cap budget (< 3,584 B), and Caliber v2.1 tokens
 python3 -c 'import pathlib, xml.etree.ElementTree as ET
 for p in ("static/img/diagrams/procedural-cinema-stack-light.svg", "static/img/diagrams/procedural-cinema-stack-dark.svg"):
     raw = pathlib.Path(p).read_bytes()
-    assert len(raw) <= 3584 and "#005596" not in raw.decode().lower()
+    assert len(raw) <= 3584
     ET.fromstring(raw)
 print("SVG_QA_PASS")'
+node scripts/verify_brand_manifest.mjs
 ```
 
 ## Related
