@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-geometry="caliber-v1" width="780" height="272" viewBox="0 0 780 272" role="img" aria-label="VoiceStudio Hybrid MLX and Remote mTLS GPU Mesh Architecture">
+  <style>
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    .bg{fill:#0F172A}.card{fill:#162033;stroke:#64748B;stroke-width:1.5}.accent{stroke:#38BDF8;fill:#162033;stroke-width:1.5}
+    .ok{stroke:#22C55E;fill:#052E16;stroke-width:1.5}.warn{stroke:#F59E0B;fill:#451A03;stroke-width:1.5}
+    .t{fill:#F8FAFC;font:600 13px system-ui,sans-serif}.s{fill:#CBD5E1;font:400 11px system-ui,sans-serif}
+    .arr{stroke:#38BDF8;stroke-width:1.8;fill:none}
+  </style>
+  <rect class="bg" width="780" height="272" rx="12"/>
+  <rect class="warn" x="20" y="22" width="220" height="96" rx="8"/>
+  <text class="t" x="34" y="46">3-Axis SPDX Firewall</text>
+  <text class="s" x="34" y="66">Blocks AGPL-3.0, GPL-3.0,</text>
+  <text class="s" x="34" y="83">CC-BY-NC &amp; Higgs 100k cap</text>
+  <text class="s" x="34" y="100">SHA-256 safetensors HF/MS</text>
+  <rect class="accent" x="280" y="22" width="220" height="96" rx="8"/>
+  <text class="t" x="294" y="46">Tier-1 Apple Silicon MLX</text>
+  <text class="s" x="294" y="66">mlx-audio 0.6.13 (25% cap)</text>
+  <text class="s" x="294" y="83">Qwen3-TTS + Kokoro + Demucs</text>
+  <text class="s" x="294" y="100">Single-resident ASR offload</text>
+  <rect class="ok" x="540" y="22" width="220" height="96" rx="8"/>
+  <text class="t" x="554" y="46">Tier-2 Remote GPU mTLS</text>
+  <text class="s" x="554" y="66">mTLS 1.3 + SPKI + ws-ticket</text>
+  <text class="s" x="554" y="83">4,740 MiB cap (MAX_APP=1)</text>
+  <text class="s" x="554" y="100">Zero LAN PIN / zero LAN MCP</text>
+  <rect class="card" x="20" y="152" width="740" height="96" rx="8"/>
+  <text class="t" x="36" y="178">3-Pillar Clean-Room Studio Pipeline (Formula v9.3 Parity)</text>
+  <text class="s" x="36" y="200">01 Voice Design: Prompt+Seed &amp; Fail-Closed #5025/#5036 Preflight + Consent Tombstone</text>
+  <text class="s" x="36" y="218">02 Video Dubbing: Strict atempo=1.0 Slot Solver + Dirty-Line CAS Remix + -14.0 LUFS</text>
+  <text class="s" x="36" y="236">03 Narration &amp; Agents: Footnote-Clean 255-Ch M4B + 20s Resume + LiveKit 24kHz PCM16</text>
+  <path class="arr" d="M240 70 L278 70 M500 70 L538 70 M390 118 L390 150 M650 118 L650 150"/>
+</svg>

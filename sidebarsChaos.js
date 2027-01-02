@@ -202,5 +202,9 @@ module.exports = {
     'agents/dashboard-triad-3d-brand-and-deploy-governance',
     'agents/flame-gsplat-a2f-3d-character-avatar',
     'agents/bilingual-studio-corpus-and-multiarch-lora',
+    'agents/voicestudio-hybrid-mesh-and-three-pillar-studio',
+    'agents/procedural-cinema-and-motion-stack',
+    'agents/grok5-eight-tips-cleanroom-architecture',
+    'agents/blood-cleanroom-architecture-and-sidecar-matrix',
   ],
 };
