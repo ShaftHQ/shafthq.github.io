@@ -684,6 +684,69 @@
     "description": "Maximum time in milliseconds to wait for iOS Simulator startup."
   },
   {
+    "section": "Mobile",
+    "key": "mobile_noReset",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "The configured value of mobile_noReset."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_fullReset",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "The configured value of mobile_fullReset."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_useNewWDA",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "The configured value of mobile_useNewWDA."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_usePrebuiltWDA",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "The configured value of mobile_usePrebuiltWDA."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_derivedDataPath",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "",
+    "possibleValues": "",
+    "description": "The configured value of mobile_derivedDataPath."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_dontStopAppOnReset",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "The configured value of mobile_dontStopAppOnReset."
+  },
+  {
+    "section": "Mobile",
+    "key": "mobile_cleanupOrphanedSessions",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "The configured value of mobile_cleanupOrphanedSessions."
+  },
+  {
     "section": "API",
     "key": "swagger.validation.enabled",
     "targetFile": "custom.properties",
@@ -1661,7 +1724,7 @@
     "key": "allure.customLogo",
     "targetFile": "custom.properties",
     "type": "text",
-    "defaultValue": "https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_report_logo.png",
+    "defaultValue": "caliber",
     "possibleValues": "URL or local file path",
     "description": "URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report."
   },
@@ -3473,7 +3536,7 @@
     "key": "shaftEngineVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.1.20270101",
+    "defaultValue": "10.1.20270102",
     "possibleValues": "version string",
     "description": "Engine version used by update checks, telemetry metadata, and internal tooling."
   },
@@ -3527,7 +3590,7 @@
     "key": "appiumUiAutomator2DriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "10.13.4",
+    "defaultValue": "10.13.5",
     "possibleValues": "Appium driver version",
     "description": "Appium UiAutomator2 driver version used by SHAFT MCP for Android."
   },
@@ -3536,7 +3599,7 @@
     "key": "appiumXcuitestDriverVersion",
     "targetFile": "internal.properties",
     "type": "text",
-    "defaultValue": "13.17.10",
+    "defaultValue": "13.17.11",
     "possibleValues": "Appium driver version",
     "description": "Appium XCUITest driver version used by SHAFT MCP for iOS."
   },
@@ -3731,6 +3794,15 @@
     "defaultValue": "true",
     "possibleValues": "true, false",
     "description": "Accept insecure SSL certificates."
+  },
+  {
+    "section": "BrowserStack",
+    "key": "browserStack.cleanupOrphanSessions",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "True to clean up matching orphaned running sessions; false otherwise."
   },
   {
     "section": "BrowserStack",
@@ -4315,7 +4387,7 @@
     "key": "appender.console.layout.noConsoleNoAnsi",
     "targetFile": "log4j2.properties",
     "type": "boolean",
-    "defaultValue": "false",
+    "defaultValue": "true",
     "possibleValues": "true, false",
     "description": "Automatically disables ANSI colors when output isn't attached to a real console (e.g. redirected to a file)."
   },
@@ -4333,7 +4405,7 @@
     "key": "appender.console.layout.pattern",
     "targetFile": "log4j2.properties",
     "type": "text",
-    "defaultValue": "%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%d{HH:mm:ss}}{bright_black} %style{|}{bright_black} %m%n",
+    "defaultValue": "%highlight{[%5p]}{FATAL=red bold, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=cyan bold, TRACE=bright_black} %style{%d{HH:mm:ss}}{bright_black} %style{\\u2502}{bright_black} %m%n",
     "possibleValues": "",
     "description": "Log4j2 pattern layout reference"
   },
@@ -4360,7 +4432,7 @@
     "key": "appender.file.type",
     "targetFile": "log4j2.properties",
     "type": "text",
-    "defaultValue": "File",
+    "defaultValue": "RollingFile",
     "possibleValues": "",
     "description": "Log4j2 appender type for the rolling log file (RollingFile)."
   },
@@ -4453,5 +4525,95 @@
     "defaultValue": "WARN",
     "possibleValues": "",
     "description": "Log level applied to the logger named by logger.app.name, used to quiet noisy third-party libraries."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.enabled",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Returns whether the in-process live dashboard cockpit auto-starts during test execution."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.port",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "18765",
+    "possibleValues": "",
+    "description": "Returns HTTP bind port (0 picks an ephemeral port written to .shaft-dashboard/live-endpoint.json)."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.bind",
+    "targetFile": "custom.properties",
+    "type": "text",
+    "defaultValue": "127.0.0.1",
+    "possibleValues": "",
+    "description": "Returns loopback bind address (fail-closed to loopback hosts by default)."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.openBrowser",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Returns whether to open the default browser automatically on local runs (auto-disabled in CI)."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.forceOpenInCi",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Returns explicit override allowing browser auto-open even when CI=true."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.liveStream",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "true",
+    "possibleValues": "true, false",
+    "description": "Returns whether live SSE/NDJSON event streaming is active."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.keepAliveSeconds",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "120",
+    "possibleValues": "",
+    "description": "Returns seconds to keep the live cockpit open after run completion (120 local, 0 CI)."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.retentionRuns",
+    "targetFile": "custom.properties",
+    "type": "number",
+    "defaultValue": "30",
+    "possibleValues": "",
+    "description": "Returns maximum bounded LRU runs retained in memory (1..500)."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.qualityGateEnabled",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Returns whether quality gate evaluation runs automatically at end of execution."
+  },
+  {
+    "section": "Dashboard",
+    "key": "dashboard.quarantineEnabled",
+    "targetFile": "custom.properties",
+    "type": "boolean",
+    "defaultValue": "false",
+    "possibleValues": "true, false",
+    "description": "Returns whether hybrid flake quarantine evaluation is active."
   }
 ]

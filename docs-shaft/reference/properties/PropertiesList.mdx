@@ -403,6 +403,13 @@ Build a `.properties` file interactively instead of copying keys by hand: search
 | mobile_wdaStartupRetryInterval   | `15000`        | Integer milliseconds | Delay in milliseconds between WebDriverAgent startup retries on iOS. |
 | mobile_wdaLocalPort            | `0`            | Port number (`0` = auto) | Local forwarded port for WebDriverAgent on iOS; `0` lets Appium pick the default port. |
 | mobile_simulatorStartupTimeout | `180000`       | Integer milliseconds | Maximum time in milliseconds to wait for iOS Simulator startup. |
+| mobile_noReset | `false` | true, false | The configured value of mobile_noReset. |
+| mobile_fullReset | `false` | true, false | The configured value of mobile_fullReset. |
+| mobile_useNewWDA | `false` | true, false | The configured value of mobile_useNewWDA. |
+| mobile_usePrebuiltWDA | `false` | true, false | The configured value of mobile_usePrebuiltWDA. |
+| mobile_derivedDataPath | `` |  | The configured value of mobile_derivedDataPath. |
+| mobile_dontStopAppOnReset | `false` | true, false | The configured value of mobile_dontStopAppOnReset. |
+| mobile_cleanupOrphanedSessions | `false` | true, false | The configured value of mobile_cleanupOrphanedSessions. |
 
   </TabItem>
 </Tabs>
@@ -779,7 +786,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | allure.cleanResultsDirectory  | `true`                                                                                                                                           | `true`, `false`                                              | • Clean the Allure results directory before each test run. Disable when merging results from multiple partial runs.                                                 |
 | allure.generateArchive        | `false`                                                                                                                                          | `true`, `false`                                              | • Generate a self-contained ZIP archive of the Allure report after test execution. Useful for sharing or archiving in CI pipelines. |
 | allure.generateReport         | `true`                                                                                                                                           | `true`, `false`                                              | • Generate the Allure HTML report, convenience script, archive, and live watch process after test execution. Set to `false` to keep raw `allure-results` only.       |
-| allure.customLogo             | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_report_logo.png`                         | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |
+| allure.customLogo             | `caliber` | URL or local file path                                       | • URL or local path to a custom logo image to replace the default SHAFT logo in the Allure report.                                                                  |
 | allure.customTitle            | `SHAFT-powered test report`                                                                                                                       | Any string                                                   | • Custom title displayed in the header of the generated Allure report.                                                                                              |
 | allure.realtimeMonitoring     | `false`                                                                                                                                          | `true`, `false`                                              | • Enables SHAFT-managed Allure 3 native real-time monitoring via `allure watch` while tests run. Ignored for Allure 2 or when the Allure CLI cannot be resolved.    |
 | allure.singleFile             | `true`                                                                                                                                           | `true`, `false`                                              | • Controls the Allure 3 Awesome plugin `singleFile` option. When `true`, the report is generated as a self-contained HTML file.                                      |
@@ -1563,13 +1570,13 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
   <TabItem value="file-based" label="File-based">
 
   ```properties showLineNumbers title="src/main/resources/properties/internal.properties"
-  shaftEngineVersion=10.1.20270101
+  shaftEngineVersion=10.1.20270102
   allure3Version=3.34.1
   nodeLtsVersion=26.15.1
   appiumServerVersion=4.2.0
   appiumInspectorPluginVersion=2026.12.1
-  appiumUiAutomator2DriverVersion=10.13.4
-  appiumXcuitestDriverVersion=13.17.10
+  appiumUiAutomator2DriverVersion=10.13.5
+  appiumXcuitestDriverVersion=13.17.11
   androidCommandLineToolsVersion=17093898
   androidEmulatorApiLevel=36
   androidEmulatorDeviceProfile=pixel_8
@@ -1585,14 +1592,14 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 
 | Property Name                       | Default Value | Possible Values | Description |
 | ----------------------------------- | ------------- | --------------- | ----------- |
-| shaftEngineVersion                  | `10.1.20270101` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
+| shaftEngineVersion                  | `10.1.20270102` | version string | Engine version used by update checks, telemetry metadata, and internal tooling. |
 | watermarkImagePath                  | `https://raw.githubusercontent.com/AutomatestHQ/shaft/main/shaft-engine/src/main/resources/images/shaft_white_bg.png` | URL or file path | Default watermark image used by screenshot processing. |
 | allure3Version                      | `3.34.1`      | Allure 3 npm package version | Allure 3 CLI package version used when SHAFT resolves the CLI through `npx`. |
 | nodeLtsVersion                      | `26.15.1`     | Node.js version | Portable Node.js version downloaded when neither `allure` nor `npx` is available on `PATH`. |
 | appiumServerVersion                 | `4.2.0` | Appium npm package version | Appium server version used by SHAFT MCP local mobile bootstrap. |
 | appiumInspectorPluginVersion        | `2026.12.1`   | Appium Inspector plugin version | Appium Inspector plugin version used by SHAFT MCP wrapped mobile recording. |
-| appiumUiAutomator2DriverVersion     | `10.13.4` | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
-| appiumXcuitestDriverVersion         | `13.17.10` | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
+| appiumUiAutomator2DriverVersion     | `10.13.5` | Appium driver version | Appium UiAutomator2 driver version used by SHAFT MCP for Android. |
+| appiumXcuitestDriverVersion         | `13.17.11` | Appium driver version | Appium XCUITest driver version used by SHAFT MCP for iOS. |
 | androidCommandLineToolsVersion      | `17093898`    | Android command-line tools build number | Android command-line tools version used when SHAFT MCP bootstraps Android SDK tools. |
 | androidEmulatorApiLevel             | `36`          | Android API level | Default Android API level proposed for SHAFT-managed emulator creation. |
 | androidEmulatorDeviceProfile        | `pixel_8`     | Android virtual device profile | Default Android virtual device profile proposed for SHAFT-managed emulators. |
@@ -1644,6 +1651,7 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | browserStack.browserstackAutomation  | `true`        | `true`, `false` | Enable BrowserStack Automation (SDK mode). Set to `false` to use legacy WebDriver URL mode.           |
 | browserStack.platformsList           | ``            |                 | Comma-separated list of platforms for cross-browser/cross-device parallel runs (SDK mode).            |
 | browserStack.customBrowserStackYmlPath | ``          |                 | Path to a custom `browserstack.yml` configuration file. Overrides individual BrowserStack properties. |
+| browserStack.cleanupOrphanSessions | `false` | true, false | True to clean up matching orphaned running sessions; false otherwise. |
 
   </TabItem>
 </Tabs>
@@ -1845,12 +1853,12 @@ This section lists all configurable properties related to Swagger/OpenAPI contra
 | appender.console.name                   | `STDOUT`                                                                                                                                                                               |                                          | Reference name of the console appender, used by `rootLogger` and other loggers to attach to it.                                 |
 | appender.console.layout.type            | `PatternLayout`                                                                                                                                                                        |                                          | Log4j2 layout implementation used to format console log lines (`PatternLayout`).                                                |
 | appender.console.layout.disableAnsi     | `false`                                                                                                                                                                                | `true`, `false`                          | Disables ANSI color codes in console log output.                                                                                |
-| appender.console.layout.noConsoleNoAnsi | `false`                                                                                                                                                                                | `true`, `false`                          | Automatically disables ANSI colors when output isn't attached to a real console (e.g. redirected to a file).                    |
+| appender.console.layout.noConsoleNoAnsi | `true` | `true`, `false`                          | Automatically disables ANSI colors when output isn't attached to a real console (e.g. redirected to a file).                    |
 | appender.console.layout.charset         | `UTF-8`                                                                                                                                                                                |                                          | Character encoding used when writing console log output.                                                                        |
-| appender.console.layout.pattern         | `%highlight{[%p]}{FATAL=red blink, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=fg_#43b02a bold, TRACE=black} %style{%d{HH:mm:ss}}{bright_black} %style{\|}{bright_black} %m%n` |                                          | [Log4j2 pattern layout reference](https://logging.apache.org/log4j/2.x/manual/layouts.html#pattern-layout) |
+| appender.console.layout.pattern         | `%highlight{[%5p]}{FATAL=red bold, ERROR=red bold, WARN=yellow bold, INFO=fg_#005596 bold, DEBUG=cyan bold, TRACE=bright_black} %style{%d{HH:mm:ss}}{bright_black} %style{\u2502}{bright_black} %m%n` |                                          | [Log4j2 pattern layout reference](https://logging.apache.org/log4j/2.x/manual/layouts.html#pattern-layout) |
 | appender.console.filter.threshold.type  | `ThresholdFilter`                                                                                                                                                                      |                                          | Log4j2 filter type applied to the console appender (`ThresholdFilter`).                                                         |
 | appender.console.filter.threshold.level | `info`                                                                                                                                                                                 | `fatal, error, warn, info, debug, trace` | Minimum log level written to the console; messages below this level are suppressed. |
-| appender.file.type                      | `File`                                                                                                                                                                                 |                                          | Log4j2 appender type for the rolling log file (`RollingFile`).                                                                  |
+| appender.file.type                      | `RollingFile` |                                          | Log4j2 appender type for the rolling log file (`RollingFile`).                                                                  |
 | appender.file.name                      | `LOGFILE`                                                                                                                                                                              |                                          | Reference name of the file appender, used by `rootLogger` and other loggers to attach to it.                                    |
 | appender.file.fileName                  | `target/logs/log4j.log`                                                                                                                                                                |                                          | Path to the active log file that SHAFT writes execution logs to. |
 | appender.file.layout.type               | `PatternLayout`                                                                                                                                                                        |                                          | Log4j2 layout implementation used to format file log lines (`PatternLayout`).                                                   |
