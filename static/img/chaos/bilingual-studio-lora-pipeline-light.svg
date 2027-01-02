@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" data-geometry="caliber-v1" role="img" aria-label="Wave VSR-AZ Bilingual Studio Corpus and Multi-Arch LoRA Pipeline Light">
+  <rect width="960" height="320" rx="16" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="32" y="42" font-family="sans-serif" font-size="18" font-weight="700" fill="#0F172A">Wave VSR-AZ: HTTP-Range Studio Corpus Ingest &amp; Multi-Arch Bilingual LoRA</text>
+  <rect x="32" y="78" width="204" height="116" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <text x="134" y="108" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F172A">1. HTTP-Range Audio Ingest</text>
+  <text x="134" y="132" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">48 kHz ffmpeg -vn stream</text>
+  <text x="134" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Tier-1A boom + Tier-1B DFN3</text>
+  <text x="134" y="172" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0369A1">Quarantine BGM &amp; 0 dBFS clips</text>
+  <rect x="262" y="78" width="204" height="116" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <text x="364" y="108" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F172A">2. Dual-ASR Clause Gate</text>
+  <text x="364" y="132" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">4.0-11.5s silence-snapped</text>
+  <text x="364" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Masri AR + native Latin EN</text>
+  <text x="364" y="172" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#047857">0 tanween + isolated holdout</text>
+  <rect x="492" y="78" width="204" height="116" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <text x="594" y="108" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F172A">3. 6 GB Multi-Arch LoRA</text>
+  <text x="594" y="132" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Grafted Qwen3-TTS 1.7B BPE</text>
+  <text x="594" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Causal-shifted T3 (v=2352)</text>
+  <text x="594" y="172" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#B45309">&lt;= 4,740 MiB + LLM restore</text>
+  <rect x="722" y="78" width="206" height="116" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="825" y="108" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F172A">4. Sealed -14 LUFS Gate</text>
+  <text x="825" y="132" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">6-seed anti-insertion pick</text>
+  <text x="825" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Blind A/B vs studio anchor</text>
+  <text x="825" y="172" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6D28D9">Real-voice fallback until pass</text>
+  <rect x="32" y="220" width="896" height="68" rx="10" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="480" y="248" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0F172A">ADR-VSR-AZ-001 Tombstone Firewall: Zero-Shot Dialect ICL, Dual-Engine Clause Splicing &amp; Room-Mic Panel LoRAs Blocked</text>
+  <text x="480" y="270" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">100% MIT / Apache-2.0 Stack | tmux &lt;= 1,500 B Bootstrap Guard | Deterministic Whisper temp=0.0 beam=1</text>
+</svg>

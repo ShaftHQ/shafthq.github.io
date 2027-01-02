@@ -201,5 +201,6 @@ module.exports = {
     'agents/skills-and-hooks-ecosystem-optimization',
     'agents/dashboard-triad-3d-brand-and-deploy-governance',
     'agents/flame-gsplat-a2f-3d-character-avatar',
+    'agents/bilingual-studio-corpus-and-multiarch-lora',
   ],
 };
