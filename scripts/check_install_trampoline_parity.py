@@ -6,10 +6,17 @@ from pathlib import Path
 FILES = ("static/install", "static/install.sh", "static/install.ps1")
 STALL = ("--connect-timeout 15", "--speed-time 20", "--speed-limit 10240")
 ANTI_STTY = re.compile(r"\{\s*stty\s+size\s*<&2\s*;?\s*\}\s*2>/dev/null")
-PTY_OK = re.compile(r"0<&2.*COLUMNS|COLUMNS.*0<&2", re.S)
-COLS_OK = re.compile(r"(?:-ge|>=)\s*(4[5-9]|[5-9]\d|\d{3,})")
-RETRY_OK = re.compile(r"(1\.\.3|maxAttempts\s*=\s*3|\$attempt\s*-le\s*3|-lt\s*3)", re.I)
-PS_BRANCH_OK = re.compile(r"\$ceRef\s*=[^\n]*CHAOS_ENGINE_BRANCH|elseif\s*\(\s*\$env:CHAOS_ENGINE_BRANCH\s*\)|--branch", re.I)
+STTY_DIRECT_OK = re.compile(r"(?m)^[^#\n]*\bstty\s+size\s+0<&2\b")
+EXPORT_COLS_OK = re.compile(r"(?m)^[^#\n]*\bexport\s+COLUMNS\b")
+COLS_OK = re.compile(r"(?m)^[^#\n]*(?:-ge|>=)\s*(4[5-9]|[5-9]\d|\d{3,})\b")
+RETRY_OK = re.compile(
+    r"(?m)^[^#\n]*(?:for\s*\(\s*\$\w+\s*=\s*1\s*;\s*\$\w+\s*-le\s*3\b|foreach\s*\(\s*\$\w+\s+in\s+1\.\.3\b|\$maxAttempts\s*=\s*3\b)",
+    re.I,
+)
+PS_BRANCH_OK = re.compile(
+    r"(?m)^[^#\n]*(?:\$ceRef\s*=[^\n]*CHAOS_ENGINE_BRANCH|elseif\s*\(\s*\$env:CHAOS_ENGINE_BRANCH\s*\))",
+    re.I,
+)
 
 def braces_ok(t: str) -> bool:
     d = 0
@@ -33,7 +40,7 @@ def check_repo(root: Path, strict: bool = False) -> list[str]:
         for f in FILES[:2]:
             s = txt[f]
             if ANTI_STTY.search(s): errs.append(f"mob_ins_subshell_stty:{f}")
-            if not (PTY_OK.search(s) and COLS_OK.search(s)): errs.append(f"mob_ins_pty_cols:{f}")
+            if not (STTY_DIRECT_OK.search(s) and EXPORT_COLS_OK.search(s) and COLS_OK.search(s)): errs.append(f"mob_ins_pty_cols:{f}")
             for fl in STALL:
                 if fl not in s: errs.append(f"mob_ins_stall:{f}:{fl}")
         for f in FILES:
