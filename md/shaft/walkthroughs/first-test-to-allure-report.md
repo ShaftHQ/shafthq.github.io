@@ -19,7 +19,7 @@ Write three lines of fluent Java 25, run `mvn test`, and inspect your automatic 
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.1.20270101</version>
+      <version>10.1.20270102</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

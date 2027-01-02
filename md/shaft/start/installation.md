@@ -14,7 +14,7 @@ further down.
 
 ## Requirements
 
-- SHAFT Engine: `10.1.20270101`
+- SHAFT Engine: `10.1.20270102`
 - Java: `25`
 - Maven: `3.9+`
 

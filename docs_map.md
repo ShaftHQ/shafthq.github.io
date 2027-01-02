@@ -2124,6 +2124,7 @@
   - [Capture](https://docs.automatest.org/shaft/reference/properties/PropertiesList#capture)
   - [Flags](https://docs.automatest.org/shaft/reference/properties/PropertiesList#flags)
   - [Reporting](https://docs.automatest.org/shaft/reference/properties/PropertiesList#reporting)
+  - [Dashboard](https://docs.automatest.org/shaft/reference/properties/PropertiesList#dashboard)
   - [Allure](https://docs.automatest.org/shaft/reference/properties/PropertiesList#allure)
   - [Timeouts](https://docs.automatest.org/shaft/reference/properties/PropertiesList#timeouts)
   - [Visuals](https://docs.automatest.org/shaft/reference/properties/PropertiesList#visuals)

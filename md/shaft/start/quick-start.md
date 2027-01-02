@@ -190,7 +190,7 @@ Add the BOM and required engine dependency to `pom.xml`:
     <dependency>
       <groupId>io.github.shafthq</groupId>
       <artifactId>shaft-bom</artifactId>
-      <version>10.1.20270101</version>
+      <version>10.1.20270102</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
