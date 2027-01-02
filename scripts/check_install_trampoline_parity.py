@@ -9,6 +9,7 @@ ANTI_STTY = re.compile(r"\{\s*stty\s+size\s*<&2\s*;?\s*\}\s*2>/dev/null")
 PTY_OK = re.compile(r"0<&2.*COLUMNS|COLUMNS.*0<&2", re.S)
 COLS_OK = re.compile(r"(?:-ge|>=)\s*(4[5-9]|[5-9]\d|\d{3,})")
 RETRY_OK = re.compile(r"(1\.\.3|maxAttempts\s*=\s*3|\$attempt\s*-le\s*3|-lt\s*3)", re.I)
+PS_BRANCH_OK = re.compile(r"\$ceRef\s*=[^\n]*CHAOS_ENGINE_BRANCH|elseif\s*\(\s*\$env:CHAOS_ENGINE_BRANCH\s*\)|--branch", re.I)
 
 def braces_ok(t: str) -> bool:
     d = 0
@@ -41,6 +42,10 @@ def check_repo(root: Path, strict: bool = False) -> list[str]:
             if "Chaos Engine:" in s: errs.append(f"mob_ins_space_brand:{f}")
             if "ChaosEngine:" not in s: errs.append(f"mob_ins_brand:{f}")
         if not RETRY_OK.search(ps): errs.append("mob_ins_ps1_retry:static/install.ps1")
+        if not PS_BRANCH_OK.search(ps): errs.append("mob_ins_ps1_branch_fallback:static/install.ps1")
+        if "___CE_PS_END___" in txt["static/install"]:
+            ps_part = txt["static/install"].split("___CE_PS_END___", 1)[1]
+            if not PS_BRANCH_OK.search(ps_part): errs.append("mob_ins_ps1_branch_fallback:static/install")
     return errs
 
 def emit_manifest(root: Path) -> dict:

@@ -235,6 +235,21 @@ test('domutils v3 backport checks search-local direct domutils range', () => {
   assert.equal(evaluateUpstreamCompat(pinnedOutBySearchLocal).domutils.unblocked, false);
 });
 
+test('search-local preserves conflicting peerDependencies and dependencies @docusaurus/* ranges without spread masking', () => {
+  const conflicting = makeBlockedManifests();
+  conflicting['@easyops-cn/docusaurus-search-local'] = makeManifest(
+    '0.56.0',
+    {'@docusaurus/core': '^3 || ^4', cheerio: '^1.0.0'},
+    {},
+    {'@docusaurus/core': '^3.0.0'},
+  );
+  const res = evaluateUpstreamCompat(conflicting);
+  assert.equal(res.domutils.searchLocalSupportsDocusaurusV4, false);
+  const md = formatMarkdownReport(res);
+  assert.match(md, /peer:\^3\.0\.0/);
+  assert.match(md, /dep:\^3 \\\|\\\| \^4/);
+});
+
 test('probeUpstreamCompat fails closed on registry HTTP error', async () => {
   const fakeFetch = async () => ({ok: false, status: 503, json: async () => ({})});
   await assert.rejects(

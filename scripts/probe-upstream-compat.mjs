@@ -273,17 +273,31 @@ export function evaluateUpstreamCompat(manifests) {
   const cheerioSelectRange = cheerio.dependencies['cheerio-select'] || null;
   const cheerioSelectDomutilsRange = cheerioSelect.dependencies.domutils || null;
 
-  const searchLocalDocusaurusRanges = {};
-  for (const [k, v] of Object.entries({
-    ...searchLocal.peerDependencies,
-    ...searchLocal.dependencies,
-  })) {
-    if (k.startsWith('@docusaurus/') && typeof v === 'string') {
-      searchLocalDocusaurusRanges[k] = v;
+  const searchLocalDocusaurusConstraints = [];
+  const searchLocalDocusaurusByPkg = new Map();
+  for (const [source, table] of [
+    ['peer', searchLocal.peerDependencies],
+    ['dep', searchLocal.dependencies],
+  ]) {
+    for (const [k, v] of Object.entries(table || {})) {
+      if (k.startsWith('@docusaurus/') && typeof v === 'string') {
+        searchLocalDocusaurusConstraints.push({pkg: k, source, range: v});
+        const list = searchLocalDocusaurusByPkg.get(k) || [];
+        list.push({source, range: v});
+        searchLocalDocusaurusByPkg.set(k, list);
+      }
     }
   }
-  const searchLocalSupportsDocusaurusV4 = Object.values(searchLocalDocusaurusRanges).every(r =>
-    rangeSatisfiesVersion(r, '4.0.0'),
+  const searchLocalDocusaurusRanges = {};
+  for (const [pkg, items] of searchLocalDocusaurusByPkg.entries()) {
+    const uniqueRanges = [...new Set(items.map(item => item.range))];
+    searchLocalDocusaurusRanges[pkg] =
+      uniqueRanges.length === 1
+        ? uniqueRanges[0]
+        : items.map(item => `${item.source}:${item.range}`).join(' & ');
+  }
+  const searchLocalSupportsDocusaurusV4 = searchLocalDocusaurusConstraints.every(({range}) =>
+    rangeSatisfiesVersion(range, '4.0.0'),
   );
 
   const domutilsV3BackportAvailable = Boolean(

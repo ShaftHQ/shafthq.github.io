@@ -11,7 +11,7 @@
     [Console]::Error.WriteLine('ChaosEngine: install.ps1 sunsets 2027-01-23. Migrate to https://docs.automatest.org/install')
   }
   $ceRepo = if ($env:CHAOS_ENGINE_REPO) { $env:CHAOS_ENGINE_REPO } elseif ($env:CHAOS_ENGINE_REPOSITORY) { $env:CHAOS_ENGINE_REPOSITORY } else { 'AutomatestHQ/chaos-engine' }
-  $ceRef = if ($env:CHAOS_ENGINE_REF) { $env:CHAOS_ENGINE_REF } else { 'main' }
+  $ceRef = if ($env:CHAOS_ENGINE_REF) { $env:CHAOS_ENGINE_REF } elseif ($env:CHAOS_ENGINE_BRANCH) { $env:CHAOS_ENGINE_BRANCH } else { 'main' }
   if ($ceRepo -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*\z' -or $ceRepo -match '\.\.|/\.|\.(?:/|\z)') {
     throw 'ChaosEngine: invalid CHAOS_ENGINE_REPO'
   }
@@ -32,8 +32,8 @@
   for ($ceAttempt = 1; $ceAttempt -le 3; $ceAttempt++) {
     try {
       $r = Invoke-WebRequest -Uri $ceUrl -TimeoutSec 60 -UseBasicParsing -MaximumRedirection 0
-      if ($r.StatusCode -eq 200) { break }
-      if ($ceAttempt -lt 3 -and ($r.StatusCode -ge 500 -or $r.StatusCode -eq 429)) {
+      if ($null -ne $r -and $r.StatusCode -eq 200) { break }
+      if ($ceAttempt -lt 3 -and $null -ne $r -and ($r.StatusCode -ge 500 -or $r.StatusCode -eq 429)) {
         Start-Sleep -Seconds $ceAttempt
         continue
       }
@@ -43,8 +43,9 @@
       Start-Sleep -Seconds $ceAttempt
     }
   }
-  if ($r.StatusCode -ne 200) {
-    throw "ChaosEngine: upstream returned HTTP $($r.StatusCode) from $ceUrl"
+  if ($null -eq $r -or $r.StatusCode -ne 200) {
+    $ceCode = if ($null -ne $r) { $r.StatusCode } else { 'none' }
+    throw "ChaosEngine: upstream returned HTTP $ceCode from $ceUrl"
   }
   $s = if ($r.Content -is [string]) { $r.Content } elseif ($r.Content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($r.Content) } else { throw "ChaosEngine: unexpected response type from $ceUrl" }
   if ([string]::IsNullOrWhiteSpace($s)) {
@@ -60,7 +61,7 @@
   $pb = $env:CHAOS_ENGINE_BRANCH
   try {
     if ($env:CHAOS_ENGINE_REPO) { $env:CHAOS_ENGINE_REPOSITORY = $ceRepo }
-    if ($env:CHAOS_ENGINE_REF) { $env:CHAOS_ENGINE_BRANCH = $ceRef }
+    if ($env:CHAOS_ENGINE_REF -or $env:CHAOS_ENGINE_BRANCH) { $env:CHAOS_ENGINE_BRANCH = $ceRef }
     & ([scriptblock]::Create($s)) @args
   } finally {
     $env:CHAOS_ENGINE_REPOSITORY = $pr

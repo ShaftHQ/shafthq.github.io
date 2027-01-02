@@ -16,7 +16,8 @@ curl -fsSL --connect-timeout 15 --speed-time 20 --speed-limit 10240 "https://raw
 printf 'ChaosEngine: ok (--branch %s)\\n' "$_b" >&2
 """
 OK_PS = """$ErrorActionPreference='Stop';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-$u='https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/main/install.ps1';$env:CHAOS_ENGINE_BRANCH='main'
+$ceRef=if($env:CHAOS_ENGINE_REF){$env:CHAOS_ENGINE_REF}elseif($env:CHAOS_ENGINE_BRANCH){$env:CHAOS_ENGINE_BRANCH}else{'main'}
+$u="https://raw.githubusercontent.com/AutomatestHQ/chaos-engine/$ceRef/install.ps1"
 foreach($a in 1..3){Write-Host "ChaosEngine: $a"}
 """
 
@@ -36,6 +37,9 @@ class TrampolineParityTest(unittest.TestCase):
         self.assertTrue(any("mob_ins_stall" in e for e in MOD.check_repo(self._fx(sh=OK_SH.replace("--speed-limit 10240","")), True)))
     def test_rejects_space_brand(self):
         self.assertTrue(any("space_brand" in e for e in MOD.check_repo(self._fx(inst=OK_SH.replace("ChaosEngine:","Chaos Engine:")), True)))
+    def test_rejects_missing_ps1_branch_fallback(self):
+        no_fb = OK_PS.replace("elseif($env:CHAOS_ENGINE_BRANCH){$env:CHAOS_ENGINE_BRANCH}", "") + "$pb=$env:CHAOS_ENGINE_BRANCH\n"
+        self.assertTrue(any("mob_ins_ps1_branch_fallback" in e for e in MOD.check_repo(self._fx(ps=no_fb), True)))
     def test_rejects_bad_ps1_braces(self):
         self.assertTrue(any("unbalanced_braces" in e for e in MOD.check_repo(self._fx(ps=OK_PS+"{\n"), False)))
     def test_emit_manifest(self):
