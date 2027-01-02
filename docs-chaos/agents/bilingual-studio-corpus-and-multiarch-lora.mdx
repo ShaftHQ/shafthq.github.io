@@ -55,3 +55,15 @@ Rather than downloading tens of gigabytes of `4K` / `1080p60` raw camera video, 
 2. **Arch 2 (`Egy_Arabic_Qwen3-TTS-12Hz-1.7B-Base`, `Apache-2.0`, `151,936`-token native BPE):** Selectively grafts `speaker_encoder.*` from `Qwen/Qwen3-TTS-12Hz-1.7B-Base` (`tts_model_type="base"`), pre-extracts `12 Hz` codec tokens offline, and trains `r=16, alpha=32, lr=3e-5` PEFT LoRA (`~3.9 GiB` train VRAM).
 3. **Arch 1 (`oddadmix/chatterbox-egyptian-v0`, `MIT`, `2,352`-token `mtl_tokenizer.json`):** Applies causal 1-token cross-entropy shift (`logits[:, :-1]` vs `labels[:, 1:]`), verifies initial validation loss `< ln(2352)` at Gate-0, offloads frozen `S3Gen`/`VoiceEncoder` to CPU (`~2.15-3.60 GiB` train VRAM), and penalizes unscripted tail word insertions during 6-seed Best-of-N selection.
 4. **Workstation GPU Lease & `tmux` Bootstrap Guard:** Training runs inside an approved `workstation-gpu-session` (`backend="tmux"` under `app.slice`, `<= 1,500 B` inline bootstrap argv, `ROLLBACK.md` written before pausing resident LLM inference, and automatic post-job service restoration).
+
+## Validation Example
+
+```bash
+# Run offline contract checks for the studio corpus governor and GPU lease guard
+python3 -I -B -m unittest tests/test_bilingual_studio_corpus_and_gpu_lease_governor.py -v
+```
+
+## Related
+
+- [Egyptian Voice Refinement and Dialect Studio](/chaos/agents/egyptian-voice-refinement-and-dialect-studio)
+- [OmniVoice Persona and SmartFit Dubbing](/chaos/agents/omnivoice-persona-and-smartfit-dubbing)
