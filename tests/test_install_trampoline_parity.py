@@ -45,6 +45,12 @@ class TrampolineParityTest(unittest.TestCase):
         self.assertTrue(any("mob_ins_pty_cols" in e for e in MOD.check_repo(self._fx(inst=comment_pty), True)))
         no_loop_ps = OK_PS.replace("foreach($a in 1..3){Write-Host \"ChaosEngine: $a\"}", "if($x -lt 3){Write-Host 'ChaosEngine: 1'}")
         self.assertTrue(any("mob_ins_ps1_retry" in e for e in MOD.check_repo(self._fx(ps=no_loop_ps), True)))
+    def test_rejects_missing_retry_in_embedded_polyglot_ps1_block(self):
+        polyglot_ok = OK_SH + ": <<'___CE_PS_END___'\n#>\n" + OK_PS + "<#\n___CE_PS_END___\n#>\n"
+        self.assertEqual(MOD.check_repo(self._fx(inst=polyglot_ok), True), [])
+        no_retry_ps = OK_PS.replace("foreach($a in 1..3){Write-Host \"ChaosEngine: $a\"}", "# foreach($a in 1..3)\nWrite-Host 'ChaosEngine: 1'")
+        polyglot_bad = OK_SH + ": <<'___CE_PS_END___'\n#>\n" + no_retry_ps + "<#\n___CE_PS_END___\n#>\n"
+        self.assertIn("mob_ins_ps1_retry:static/install", MOD.check_repo(self._fx(inst=polyglot_bad), True))
     def test_rejects_bad_ps1_braces(self):
         self.assertTrue(any("unbalanced_braces" in e for e in MOD.check_repo(self._fx(ps=OK_PS+"{\n"), False)))
     def test_emit_manifest(self):
