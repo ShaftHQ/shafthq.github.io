@@ -1422,3 +1422,93 @@ test('PDCA-3 Wave 3 Batch B (#1574, #1575, #1576, #1577): UNS, AIB, UXE & LLV-E2
     expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
   }
 });
+
+test('PDCA-3 DOC-1 (#1594, #1595, #1596, #1598): VSR, BLA, CFC & BLS architecture guides render zero-CLS dual-theme SVGs and WCAG 2.2 AA', async ({page}) => {
+  test.setTimeout(150_000);
+  const routes = [
+    {
+      url: '/chaos/agents/egyptian-voice-refinement-and-dialect-studio',
+      lightSrc: '/img/chaos/egyptian-voice-refinement-pipeline-light.svg',
+      darkSrc: '/img/chaos/egyptian-voice-refinement-pipeline-dark.svg',
+      w: 960,
+      h: 320,
+    },
+    {
+      url: '/chaos/agents/release-exposure-and-analyzer-resilience',
+      lightSrc: '/img/chaos/release-shield-architecture-light.svg',
+      darkSrc: '/img/chaos/release-shield-architecture-dark.svg',
+      w: 960,
+      h: 320,
+    },
+    {
+      url: '/chaos/agents/six-course-agentic-eval-memory-and-sandbox-architecture',
+      lightSrc: '/img/chaos/cfc-six-course-agentic-architecture-light.svg',
+      darkSrc: '/img/chaos/cfc-six-course-agentic-architecture-dark.svg',
+      w: 920,
+      h: 400,
+    },
+    {
+      url: '/chaos/agents/bloodshot-codefirst-studio-and-3d-twin',
+      lightSrc: '/img/chaos/bls-codefirst-3d-twin-light.svg',
+      darkSrc: '/img/chaos/bls-codefirst-3d-twin-dark.svg',
+      w: 880,
+      h: 300,
+    },
+  ];
+
+  for (const r of routes) {
+    await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.setViewportSize({width: 375, height: 812});
+    await page.goto(`${r.url}?docusaurus-theme=light`);
+    await page.evaluate(() => {
+      try {
+        localStorage.removeItem('theme');
+      } catch {}
+    });
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'light'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.evaluate(() => document.fonts.ready);
+
+    const lightImg = page.locator(`img.caliber-only-light[src="${r.lightSrc}"]`);
+    const darkImg = page.locator(`img.caliber-only-dark[src="${r.darkSrc}"]`);
+    await expect(lightImg).toHaveAttribute('width', String(r.w));
+    await expect(lightImg).toHaveAttribute('height', String(r.h));
+    await expect(darkImg).toHaveAttribute('width', String(r.w));
+    await expect(darkImg).toHaveAttribute('height', String(r.h));
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await lightImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+
+    const cls = await page.evaluate(() => new Promise<number>((resolve) => {
+      let total = 0;
+      const obs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          // @ts-ignore
+          if (!entry.hadRecentInput) total += entry.value;
+        }
+      });
+      obs.observe({type: 'layout-shift', buffered: true});
+      requestAnimationFrame(() => requestAnimationFrame(() => { obs.disconnect(); resolve(total); }));
+    }));
+    expect(cls).toBe(0);
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+
+    await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await page.goto(`${r.url}?docusaurus-theme=dark`);
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+  }
+});

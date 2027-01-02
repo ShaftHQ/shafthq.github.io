@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // Scheduled upstream dependency compatibility probe for ShaftHQ/shafthq.github.io (#1535).
-// Checks whether upstream @docusaurus/plugin-content-blog, cheerio, cheerio-select, domutils,
-// @docusaurus/bundler, and html-minifier-terser have released compatible fixes for #1514.
+// Checks whether upstream @docusaurus/plugin-content-blog, @easyops-cn/docusaurus-search-local,
+// cheerio, cheerio-select, domutils, @docusaurus/bundler, html-webpack-plugin, and
+// html-minifier-terser have released compatible fixes for #1514.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,9 @@ import {fileURLToPath} from 'node:url';
 export const DEFAULT_REGISTRY_BASE = 'https://registry.npmjs.org';
 export const TRACKED_PACKAGES = Object.freeze([
   '@docusaurus/plugin-content-blog',
+  '@easyops-cn/docusaurus-search-local',
   '@docusaurus/bundler',
+  'html-webpack-plugin',
   'cheerio',
   'cheerio-select',
   'domutils',
@@ -235,6 +238,7 @@ function getLatestEntry(manifest, pkgName) {
   return {
     version: latestVersion,
     dependencies: manifest.versions[latestVersion].dependencies || {},
+    peerDependencies: manifest.versions[latestVersion].peerDependencies || {},
   };
 }
 
@@ -246,7 +250,12 @@ export function evaluateUpstreamCompat(manifests) {
   }
 
   const blog = getLatestEntry(manifests['@docusaurus/plugin-content-blog'], '@docusaurus/plugin-content-blog');
+  const searchLocal = getLatestEntry(
+    manifests['@easyops-cn/docusaurus-search-local'],
+    '@easyops-cn/docusaurus-search-local',
+  );
   const bundler = getLatestEntry(manifests['@docusaurus/bundler'], '@docusaurus/bundler');
+  const htmlWebpackPlugin = getLatestEntry(manifests['html-webpack-plugin'], 'html-webpack-plugin');
   const cheerio = getLatestEntry(manifests.cheerio, 'cheerio');
   const cheerioSelect = getLatestEntry(manifests['cheerio-select'], 'cheerio-select');
   const domutils = getLatestEntry(manifests.domutils, 'domutils');
@@ -258,20 +267,53 @@ export function evaluateUpstreamCompat(manifests) {
 
   const blogCheerioRange = blog.dependencies.cheerio || null;
   const blogDomutilsRange = blog.dependencies.domutils || null;
+  const searchLocalCheerioRange = searchLocal.dependencies.cheerio || null;
+  const searchLocalDomutilsRange = searchLocal.dependencies.domutils || null;
   const cheerioDomutilsRange = cheerio.dependencies.domutils || null;
   const cheerioSelectRange = cheerio.dependencies['cheerio-select'] || null;
   const cheerioSelectDomutilsRange = cheerioSelect.dependencies.domutils || null;
+
+  const searchLocalDocusaurusConstraints = [];
+  const searchLocalDocusaurusByPkg = new Map();
+  for (const [source, table] of [
+    ['peer', searchLocal.peerDependencies],
+    ['dep', searchLocal.dependencies],
+  ]) {
+    for (const [k, v] of Object.entries(table || {})) {
+      if (k.startsWith('@docusaurus/') && typeof v === 'string') {
+        searchLocalDocusaurusConstraints.push({pkg: k, source, range: v});
+        const list = searchLocalDocusaurusByPkg.get(k) || [];
+        list.push({source, range: v});
+        searchLocalDocusaurusByPkg.set(k, list);
+      }
+    }
+  }
+  const searchLocalDocusaurusRanges = {};
+  for (const [pkg, items] of searchLocalDocusaurusByPkg.entries()) {
+    const uniqueRanges = [...new Set(items.map(item => item.range))];
+    searchLocalDocusaurusRanges[pkg] =
+      uniqueRanges.length === 1
+        ? uniqueRanges[0]
+        : items.map(item => `${item.source}:${item.range}`).join(' & ');
+  }
+  const searchLocalSupportsDocusaurusV4 = searchLocalDocusaurusConstraints.every(({range}) =>
+    rangeSatisfiesVersion(range, '4.0.0'),
+  );
 
   const domutilsV3BackportAvailable = Boolean(
     latestDomutilsV3 !== null &&
       compareSemver(latestDomutilsV3, KNOWN_AFFECTED_DOMUTILS_V3_MAX) > 0 &&
       (!blogDomutilsRange || rangeSatisfiesVersion(blogDomutilsRange, latestDomutilsV3)) &&
+      (!searchLocalDomutilsRange || rangeSatisfiesVersion(searchLocalDomutilsRange, latestDomutilsV3)) &&
       (!cheerioDomutilsRange || rangeSatisfiesVersion(cheerioDomutilsRange, latestDomutilsV3)) &&
       (!cheerioSelectDomutilsRange || rangeSatisfiesVersion(cheerioSelectDomutilsRange, latestDomutilsV3)),
   );
 
   const blogDroppedCheerio = !blogCheerioRange && !blogDomutilsRange;
+  const searchLocalDroppedCheerio = !searchLocalCheerioRange && !searchLocalDomutilsRange;
   const blogAllowsDomutils4 = !blogDomutilsRange || rangeAllowsMajorAtLeast(blogDomutilsRange, 4);
+  const searchLocalAllowsDomutils4 =
+    !searchLocalDomutilsRange || rangeAllowsMajorAtLeast(searchLocalDomutilsRange, 4);
   const cheerioAllowsDomutils4 = !cheerioDomutilsRange || rangeAllowsMajorAtLeast(cheerioDomutilsRange, 4);
   const cheerioSelectAllowsDomutils4 =
     !cheerioSelectDomutilsRange || rangeAllowsMajorAtLeast(cheerioSelectDomutilsRange, 4);
@@ -283,19 +325,37 @@ export function evaluateUpstreamCompat(manifests) {
     (typeof blogCheerioRange === 'string' &&
       isStableSemver(cheerio.version) &&
       rangeSatisfiesVersion(blogCheerioRange, cheerio.version));
+  const searchLocalAllowsCheerioLatest =
+    !searchLocalCheerioRange ||
+    (isStableSemver(cheerio.version) && rangeSatisfiesVersion(searchLocalCheerioRange, cheerio.version));
+
+  const blogDomutilsUnblocked = Boolean(
+    blogDroppedCheerio ||
+      (blogAllowsDomutils4 &&
+        (!blogCheerioRange ||
+          (cheerioAllowsDomutils4 &&
+            cheerioSelectAllowsDomutils4 &&
+            cheerioAllowsCheerioSelectLatest &&
+            blogAllowsCheerioLatest))),
+  );
+  const searchLocalDomutilsUnblocked = Boolean(
+    searchLocalDroppedCheerio ||
+      (searchLocalAllowsDomutils4 &&
+        (!searchLocalCheerioRange ||
+          (cheerioAllowsDomutils4 &&
+            cheerioSelectAllowsDomutils4 &&
+            cheerioAllowsCheerioSelectLatest &&
+            searchLocalAllowsCheerioLatest))),
+  );
 
   const domutilsChainUnblocked = Boolean(
-    domutilsV3BackportAvailable ||
-      blogDroppedCheerio ||
-      (blogAllowsDomutils4 &&
-        cheerioAllowsDomutils4 &&
-        cheerioSelectAllowsDomutils4 &&
-        cheerioAllowsCheerioSelectLatest &&
-        blogAllowsCheerioLatest),
+    domutilsV3BackportAvailable || (blogDomutilsUnblocked && searchLocalDomutilsUnblocked),
   );
 
   const bundlerHtmlMinifierRange = bundler.dependencies['html-minifier-terser'] || null;
   const bundlerDroppedHtmlMinifier = !bundlerHtmlMinifierRange;
+  const htmlWebpackPluginHtmlMinifierRange = htmlWebpackPlugin.dependencies['html-minifier-terser'] || null;
+  const htmlWebpackPluginDroppedHtmlMinifier = !htmlWebpackPluginHtmlMinifierRange;
   const htmlMinifierPatched =
     isStableSemver(htmlMinifier.version) &&
     compareSemver(htmlMinifier.version, KNOWN_AFFECTED_HTML_MINIFIER_MAX) > 0;
@@ -303,11 +363,22 @@ export function evaluateUpstreamCompat(manifests) {
     bundlerDroppedHtmlMinifier ||
     (typeof bundlerHtmlMinifierRange === 'string' &&
       rangeSatisfiesVersion(bundlerHtmlMinifierRange, htmlMinifier.version));
-  const htmlMinifierUnblocked = Boolean(
+  const htmlWebpackPluginAllowsHtmlMinifierLatest =
+    htmlWebpackPluginDroppedHtmlMinifier ||
+    (typeof htmlWebpackPluginHtmlMinifierRange === 'string' &&
+      rangeSatisfiesVersion(htmlWebpackPluginHtmlMinifierRange, htmlMinifier.version));
+  const bundlerUnblocked = Boolean(
     bundlerDroppedHtmlMinifier || (htmlMinifierPatched && bundlerAllowsHtmlMinifierLatest),
   );
+  const htmlWebpackPluginUnblocked = Boolean(
+    htmlWebpackPluginDroppedHtmlMinifier || (htmlMinifierPatched && htmlWebpackPluginAllowsHtmlMinifierLatest),
+  );
+  const htmlMinifierUnblocked = Boolean(bundlerUnblocked && htmlWebpackPluginUnblocked);
   const htmlMinifierPatchedRequiresBundlerUpgrade = Boolean(
     htmlMinifierPatched && !bundlerAllowsHtmlMinifierLatest,
+  );
+  const htmlMinifierPatchedRequiresConsumerUpgrade = Boolean(
+    htmlMinifierPatched && (!bundlerAllowsHtmlMinifierLatest || !htmlWebpackPluginAllowsHtmlMinifierLatest),
   );
 
   return {
@@ -317,6 +388,16 @@ export function evaluateUpstreamCompat(manifests) {
       unblocked: domutilsChainUnblocked,
       blogVersion: blog.version,
       blogCheerioRange,
+      searchLocalVersion: searchLocal.version,
+      searchLocalCheerioRange,
+      searchLocalDomutilsRange,
+      searchLocalDroppedCheerio,
+      searchLocalAllowsDomutils4,
+      searchLocalAllowsCheerioLatest,
+      searchLocalDocusaurusRanges,
+      searchLocalSupportsDocusaurusV4,
+      blogDomutilsUnblocked,
+      searchLocalDomutilsUnblocked,
       cheerioVersion: cheerio.version,
       cheerioDomutilsRange,
       cheerioSelectVersion: cheerioSelect.version,
@@ -333,10 +414,15 @@ export function evaluateUpstreamCompat(manifests) {
       bundlerVersion: bundler.version,
       bundlerHtmlMinifierRange,
       bundlerDroppedHtmlMinifier,
+      htmlWebpackPluginVersion: htmlWebpackPlugin.version,
+      htmlWebpackPluginHtmlMinifierRange,
+      htmlWebpackPluginDroppedHtmlMinifier,
+      htmlWebpackPluginAllowsHtmlMinifierLatest,
       htmlMinifierLatest: htmlMinifier.version,
       htmlMinifierPatched,
       bundlerAllowsHtmlMinifierLatest,
       htmlMinifierPatchedRequiresBundlerUpgrade,
+      htmlMinifierPatchedRequiresConsumerUpgrade,
     },
     unblocked: domutilsChainUnblocked || htmlMinifierUnblocked,
     fullyUnblocked: domutilsChainUnblocked && htmlMinifierUnblocked,
@@ -354,6 +440,10 @@ export function formatMarkdownReport(report) {
   const d = report.domutils;
   const h = report.htmlMinifierTerser;
   const c = escapeMarkdownCell;
+  const searchLocalDocusaurusText =
+    Object.entries(d.searchLocalDocusaurusRanges || {})
+      .map(([pkg, range]) => `${c(pkg)}=${c(range)}`)
+      .join(', ') || 'none';
   const lines = [
     '## Upstream Dependency Compatibility Probe (Tracking #1514)',
     '',
@@ -361,15 +451,15 @@ export function formatMarkdownReport(report) {
     '',
     '| Chain | Status | Upstream Signals |',
     '| :--- | :--- | :--- |',
-    `| \`domutils\` (\`@docusaurus/plugin-content-blog\` / \`cheerio\`) | **${c(d.status)}** | blog=\`${c(d.blogVersion)}\` (cheerio=\`${c(d.blogCheerioRange ?? 'removed')}\`), cheerio=\`${c(d.cheerioVersion)}\` (domutils=\`${c(d.cheerioDomutilsRange ?? 'removed')}\`, cheerio-select=\`${c(d.cheerioSelectRange ?? 'removed')}\`), cheerio-select=\`${c(d.cheerioSelectVersion)}\` (domutils=\`${c(d.cheerioSelectDomutilsRange ?? 'removed')}\`), domutils latest=\`${c(d.domutilsLatest)}\` (v3=\`${c(d.latestDomutilsV3 ?? 'none')}\`) |`,
-    `| \`html-minifier-terser\` (\`@docusaurus/bundler\`) | **${c(h.status)}** | bundler=\`${c(h.bundlerVersion)}\` (html-minifier-terser=\`${c(h.bundlerHtmlMinifierRange ?? 'removed')}\`), html-minifier-terser latest=\`${c(h.htmlMinifierLatest)}\` |`,
+    `| \`domutils\` (\`@docusaurus/plugin-content-blog\` / \`@easyops-cn/docusaurus-search-local\` / \`cheerio\`) | **${c(d.status)}** | blog=\`${c(d.blogVersion)}\` (cheerio=\`${c(d.blogCheerioRange ?? 'removed')}\`), search-local=\`${c(d.searchLocalVersion)}\` (cheerio=\`${c(d.searchLocalCheerioRange ?? 'removed')}\`, domutils=\`${c(d.searchLocalDomutilsRange ?? 'removed')}\`, docusaurus-v4=\`${c(d.searchLocalSupportsDocusaurusV4 ? 'yes' : 'no')}\`, docusaurus=\`${searchLocalDocusaurusText}\`), cheerio=\`${c(d.cheerioVersion)}\` (domutils=\`${c(d.cheerioDomutilsRange ?? 'removed')}\`, cheerio-select=\`${c(d.cheerioSelectRange ?? 'removed')}\`), cheerio-select=\`${c(d.cheerioSelectVersion)}\` (domutils=\`${c(d.cheerioSelectDomutilsRange ?? 'removed')}\`), domutils latest=\`${c(d.domutilsLatest)}\` (v3=\`${c(d.latestDomutilsV3 ?? 'none')}\`) |`,
+    `| \`html-minifier-terser\` (\`@docusaurus/bundler\` / \`html-webpack-plugin\`) | **${c(h.status)}** | bundler=\`${c(h.bundlerVersion)}\` (html-minifier-terser=\`${c(h.bundlerHtmlMinifierRange ?? 'removed')}\`), html-webpack-plugin=\`${c(h.htmlWebpackPluginVersion)}\` (html-minifier-terser=\`${c(h.htmlWebpackPluginHtmlMinifierRange ?? 'removed')}\`), html-minifier-terser latest=\`${c(h.htmlMinifierLatest)}\` |`,
     '',
     report.fullyUnblocked
       ? 'Action: Both upstream chains are unblocked; upgrade dependencies and verify Dependabot alert clearance for #1514.'
       : report.unblocked
         ? 'Action: One upstream chain is unblocked; review partial remediation opportunity for #1514.'
-        : h.htmlMinifierPatchedRequiresBundlerUpgrade
-          ? 'Status: html-minifier-terser has a patched release, but @docusaurus/bundler still pins an older major; awaiting compatible bundler release for #1514.'
+        : h.htmlMinifierPatchedRequiresConsumerUpgrade
+          ? 'Status: html-minifier-terser has a patched release, but @docusaurus/bundler and/or html-webpack-plugin still pin an older major; awaiting compatible consumer release for #1514.'
           : 'Status: Both chains remain upstream-blocked; no unsafe override should be forced.',
   ];
   return `${lines.join('\n')}\n`;
