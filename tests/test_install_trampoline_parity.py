@@ -38,8 +38,13 @@ class TrampolineParityTest(unittest.TestCase):
     def test_rejects_space_brand(self):
         self.assertTrue(any("space_brand" in e for e in MOD.check_repo(self._fx(inst=OK_SH.replace("ChaosEngine:","Chaos Engine:")), True)))
     def test_rejects_missing_ps1_branch_fallback(self):
-        no_fb = OK_PS.replace("elseif($env:CHAOS_ENGINE_BRANCH){$env:CHAOS_ENGINE_BRANCH}", "") + "$pb=$env:CHAOS_ENGINE_BRANCH\n"
+        no_fb = OK_PS.replace("elseif($env:CHAOS_ENGINE_BRANCH){$env:CHAOS_ENGINE_BRANCH}", "") + "# --branch comment bypass\n$pb=$env:CHAOS_ENGINE_BRANCH\n"
         self.assertTrue(any("mob_ins_ps1_branch_fallback" in e for e in MOD.check_repo(self._fx(ps=no_fb), True)))
+    def test_rejects_comment_only_pty_and_retry_bypasses(self):
+        comment_pty = "# stty size 0<&2\n# export COLUMNS -ge 45\n" + OK_SH.replace("stty size 0<&2", "true").replace("export COLUMNS", "true")
+        self.assertTrue(any("mob_ins_pty_cols" in e for e in MOD.check_repo(self._fx(inst=comment_pty), True)))
+        no_loop_ps = OK_PS.replace("foreach($a in 1..3){Write-Host \"ChaosEngine: $a\"}", "if($x -lt 3){Write-Host 'ChaosEngine: 1'}")
+        self.assertTrue(any("mob_ins_ps1_retry" in e for e in MOD.check_repo(self._fx(ps=no_loop_ps), True)))
     def test_rejects_bad_ps1_braces(self):
         self.assertTrue(any("unbalanced_braces" in e for e in MOD.check_repo(self._fx(ps=OK_PS+"{\n"), False)))
     def test_emit_manifest(self):

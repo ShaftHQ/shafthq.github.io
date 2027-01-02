@@ -190,5 +190,13 @@ module.exports = {
     'agents/release-exposure-and-analyzer-resilience',
     'agents/six-course-agentic-eval-memory-and-sandbox-architecture',
     'agents/bloodshot-codefirst-studio-and-3d-twin',
+    'agents/lastkv-shared-donor-kv-and-lse-governance',
+    'agents/kinetic-text-effects-and-typography-governance',
+    'agents/window-seat-auth-unslop-and-shared-element-architecture',
+    'agents/console-skill-recomp-and-vr-playstation-architecture',
+    'agents/chimera-articulatory-phonology-and-digital-twin-physics',
+    'agents/felix-bravo-motion-registry-chart-governance',
+    'agents/shotcraft-recipe-workbench-and-segment-pipeline',
+    'agents/webshot-video-agent-and-nondestructive-overrides',
   ],
 };
