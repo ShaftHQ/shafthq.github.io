@@ -1950,6 +1950,151 @@ Pin-hold waivers (such as `#7423` and `#7751` in `shaft-mcp`) evaluate determini
 
 ---
 
+# Dashboard Triad 3D, Brand-Token Parity & Deploy Governance (Wave UDB)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/dashboard-triad-3d-brand-and-deploy-governance
+Markdown: https://docs.automatest.org/md/chaos/agents/dashboard-triad-3d-brand-and-deploy-governance.md
+
+# Dashboard Triad 3D, Brand-Token Parity & Deploy Governance
+
+Wave `UDB` (`ADR-UDB-001` through `ADR-UDB-005`) establishes a clean-room three-pillar governance contract across eleven ecosystem components for interactive 3D WebGL dashboards, cross-surface OKLCH brand-token parity between marketing websites and operational dashboards, and pre-live 4-gate deploy safety with honest empty states when live data sources are disconnected (`+0` third-party runtime dependencies, `+0 B` `src/css/tokens.css` at `2,965 B`, `MAX_APPROVALS = 1`).
+
+:::info Status
+Wave `UDB` artifacts span pure-JDK 17 governance verification in [`AutomatestHQ/shaft#8965`](https://github.com/AutomatestHQ/shaft/issues/8965), the DEC-2026 Pocket HUD formatter in [`AutomatestHQ/chaos-terminal#430`](https://github.com/AutomatestHQ/chaos-terminal/issues/430), core DTCG/OKLCH/globe math in [`AutomatestHQ/chaos-engine#1600`](https://github.com/AutomatestHQ/chaos-engine/issues/1600), studio motion primitives in [`AutomatestHQ/chaos-cut#218`](https://github.com/AutomatestHQ/chaos-cut/issues/218), remote-MCP firewalling in [`AutomatestHQ/chaos-control#481`](https://github.com/AutomatestHQ/chaos-control/issues/481), spatial depth safety in [`AutomatestHQ/chaos-vr#188`](https://github.com/AutomatestHQ/chaos-vr/issues/188), overlays in [`AutomatestHQ/automatest-brain#244`](https://github.com/AutomatestHQ/automatest-brain/issues/244) and [`AutomatestHQ/omg-brain#145`](https://github.com/AutomatestHQ/omg-brain/issues/145), and this portal reference in [`AutomatestHQ/docs#1603`](https://github.com/AutomatestHQ/docs/issues/1603). The private control-plane (`Chaos Hub (private control plane)`) and public-web (`Automatest Website (private repo)`) workstreams are tracked internally. All upstream patterns are reimplemented clean-room with `0` copied upstream lines.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/udb-dashboard-triad-architecture-light.svg"
+    alt="Wave UDB Dashboard Triad Clean-Room Architecture (Light)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/udb-dashboard-triad-architecture-dark.svg"
+    alt="Wave UDB Dashboard Triad Clean-Room Architecture (Dark)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave UDB three-pillar clean-room Triad linking WebGL/WCAG resilience, OKLCH brand-token parity, and 4-gate pre-live deploy safety across 11 repositories (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. The Three Clean-Room Triad Pillars
+
+### Pillar A: 3D WebGL Dashboard Resilience & WCAG 2.2 AA (`ADR-UDB-003`)
+
+Interactive procedural Fibonacci-sphere extruded-bar globes and stack-glass KPI overlays survive GPU context resets, scrolling viewports, and assistive-technology audits with zero layout shift:
+
+- **Context Recovery (`cobe#137` class)**: Register `webglcontextlost` and `webglcontextrestored` handlers and re-upload compiled shaders and vertex buffers into a non-blank frame.
+- **Zero Per-Frame Style Churn (`cobe#124` class)**: Never inject or mutate `<style>` elements inside `<head>` during `requestAnimationFrame` loops; update canvas uniforms or static CSS custom properties instead.
+- **Scroll-Offset Bounding-Box Raycast (`globe.gl#266` class)**: Recompute pointer coordinates against `getBoundingClientRect()` accounting for scroll offset before casting rays into 3D bar geometry, preventing south-pole pinch-zoom drift.
+- **Procedural Vector Geometry (`three-globe#125` class)**: Generate Fibonacci-sphere land-dot vectors via `polar2Cartesian` math rather than license-ambiguous Blue Marble rasters, and clamp XR vergence depth inside safe optical bounds (`clamp_vergence_depth_m`).
+- **Intrinsic Aspect Ratio & WCAG 1.1.1 / 1.4.11**: Declare explicit `width`, `height`, and `aspect-ratio` (`CLS = 0.000`), provide a visually hidden `<table class="sr-only">` tabular fallback mirroring plotted metrics, maintain non-text contrast `>= 3.0:1`, and freeze globe rotation under `prefers-reduced-motion: reduce`.
+
+### Pillar B: Cross-Surface Website-to-Dashboard Brand-Token Parity (`ADR-UDB-002`)
+
+Marketing pages and authenticated dashboards share one W3C DTCG semantic token contract verified in perceptual OKLab/OKLCH space:
+
+- **Required Color Tokens**: `surface.bg`, `surface.card`, `text.primary`, and `accent.primary` accept strict `#RRGGBB` sRGB inputs converted to OKLCH with Euclidean `deltaE_OK <= 0.02` and cycle-safe `$value` alias resolution.
+- **Required Structural Tokens**: `radius.card` and `font.display` match identically across marketing website and authenticated dashboard manifests.
+- **Forbidden Palette Guard**: Legacy blue and generic violet/indigo placeholder palettes fail closed at oracle evaluation time.
+
+### Pillar C: Pre-Live 4-Gate Deploy & Data-State Honesty (`ADR-UDB-004`, `ADR-UDB-005`)
+
+Every pre-live promotion passes four deterministic gates with `read_only=true` plus explicit `project_ref` scoping before switching `[PUB:HOLD]` to `[PUB:LIVE]`:
+
+1. **Image Bounds Gate (`[IMG:OK]`)**: Responsive `srcset` required, natural width meets effective DPR (clamped `1.0..2.0`), and payload stays `<= 350,000 B`.
+2. **Cache Isolation Gate (`[CACHE:OK]`)**: Authenticated routes emit `Cache-Control: no-store` to prevent cross-tenant edge or browser cache leaks.
+3. **RLS & Secret Fence (`[RLS:OK]`)**: Reject tautological `USING (true)` Row-Level Security metadata and any client-bundle exposure of `service_role` keys.
+4. **Empty-State Honesty Gate**: When `connectedSourceCount == 0`, UI and HUD surfaces render explicit `0.0%` empty states rather than hardcoded placeholder KPI figures, with canonical SHA-256 WORM receipts.
+
+## 2. Eleven-Source SPDX & Watermark Firewall Matrix (`ADR-UDB-001`)
+
+| # | Reference Domain | Clean-Room Boundary | Firewall Check |
+| :-: | :--- | :--- | :--- |
+| 1 | Proprietary SaaS UI registry & watermarked prompts | `HARD_FIREWALL` (`0` templates/CSS/prompts copied) | Reject zero-width (`U+200B..U+200F`, `U+FEFF`, tag blocks) & tracing markers |
+| 2 | Remote OAuth HTTP MCP (`_meta.ui` iframe surface) | `HARD_FIREWALL` (blocked from agent mesh) | Static policy gate forbids untrusted remote MCP endpoints |
+| 3 | Copyleft studio wrapper (`AGPL-3.0`) | `HARD_FIREWALL` (`0` lines imported or copied) | SPDX ledger + CI audit |
+| 4 | Apache-2.0 workflow concepts (`STUDY_WORKFLOW_ONLY`) | Remediates vendor lock-in & unleased DB/R2 mutations | Explicit `read_only=true` + `project_ref` lease scoping |
+| 5 | WebGL globe context recovery & `<head>` style isolation | First-principles shader reload & uniform updates | No per-frame `<style>` writes (`cobe#137`/`#124` class) |
+| 6 | Scroll-offset pointer raycast normalization | Viewport bounding-box offset compensation | Unit-tested in oracle probe (`globe.gl#266` class) |
+| 7 | Procedural Fibonacci-sphere geometry | `polar2Cartesian` vector land-dots (`0` external rasters) | Manifest validator (`three-globe#125` class) |
+| 8 | W3C DTCG `$value` / `$type` token semantics | 6-token cross-surface contract (`STUDY_SPEC_ONLY`) | Cycle-safe alias resolution |
+| 9 | Perceptual OKLCH color parity | Pure-JDK 17 & Python stdlib sRGB-to-OKLab math | `deltaE_OK <= 0.02`, `+0` runtime dependencies |
+| 10 | Responsive media DPR & auth cache hygiene | `srcset` + `<= 350 KB` cap + `Cache-Control: no-store` | Deterministic integer & case-insensitive header audit |
+| 11 | Database RLS & terminal BiDi hygiene | Fence `USING (true)` & `service_role`; strip `U+202A..202E`, `U+2066..2069` | Preserves `U+200D` ZWJ |
+
+## 3. Eleven-Repository Wave UDB Architecture Map
+
+| Slot | Key | Repository / Component | Tracking | Role in Wave UDB |
+| :-: | :--- | :--- | :--- | :--- |
+| `01/11` | `UDB-CE-E1` | `AutomatestHQ/chaos-engine` | `#1600` | Core DTCG token compiler, OKLCH parity engine, procedural Fibonacci globe math & RLS/cache security gates |
+| `02/11` | `UDB-CUT-E1` | `AutomatestHQ/chaos-cut` | `#218` | WebGL context-recovery globe renderer, zero-restyle frame loop & `CLS = 0.000` Remotion motion primitives |
+| `03/11` | `UDB-CTL-E1` | `AutomatestHQ/chaos-control` | `#481` | Clean-room remote-MCP firewall, `read_only`/`project_ref` lease scoping & watermark scanner (`MAX_APPROVALS = 1`) |
+| `04/11` | `UDB-SHF-E1` | `AutomatestHQ/shaft` | `#8965` | `Dashboard3dParityAndDeployReadinessOracle` (pure-JDK 17, JUnit Jupiter 6.1.3, scroll-offset raycast checks) |
+| `05/11` | `UDB-CT-E1` | `AutomatestHQ/chaos-terminal` | `#430` | `DashboardDeployAndSourceParityHudFormatter` (DEC-2026 Pocket HUD, SIGWINCH-free drawer, `69..120 cols`) |
+| `06/11` | `UDB-ATB-E1` | `AutomatestHQ/automatest-brain` | `#244` | Caliber Design System brand-token parity manifest, clean-room skill guardrails & SPDX vault records |
+| `07/11` | `UDB-OMG-E1` | `AutomatestHQ/omg-brain` | `#145` | OMG arcade 3D telemetry globe preset, WCAG contrast check & Egyptian Arabic `<bdi dir="ltr">` callouts |
+| `08/11` | `UDB-HUB-E1` | Chaos Hub (private control plane) | Internal | Dashboard parity deploy CAS, DTCG OKLCH audit, WORM receipt sealing & RLS/`no-store` AG-UI ledger |
+| `09/11` | `UDB-CVR-E1` | `AutomatestHQ/chaos-vr` | `#188` | Spatial 3D globe vergence-depth safety governor (`clamp_vergence_depth_m`) & optical overdraw budgeter |
+| `10/11` | `UDB-WEB-E1` | Automatest Website (private repo) | Internal | Cross-surface brand CSS OKLCH parity gate, HTML watermark scanner & Cloudflare Pages `_headers` auditor |
+| `11/11` | `UDB-DOC-E1` | `AutomatestHQ/docs` | `#1603` | Canonical triad architecture guide, sidebar registration & paired `960x320` Caliber v2.1 SVGs |
+
+## 4. Terminal Companion Monitoring & Contract Example
+
+The Chaos Terminal Pocket HUD (`DashboardDeployAndSourceParityHudFormatter`) mirrors live Triad state over mTLS 1.3 inside a `<= 16,384 B` DEC-2026 synchronized frame (`<= 49,152 B` transport guard), clamped to `Math.max(1, cols - 1)` from narrow `69-col` mobile PTYs to `120-col` desktop screens. When zero sources are connected (`bookings`, `calendar`, `rates`, `metrics`), it switches explicitly to `0.0% NO DATA` honesty mode.
+
+```json
+{
+  "wave": "UDB",
+  "adrs": ["ADR-UDB-001", "ADR-UDB-002", "ADR-UDB-003", "ADR-UDB-004", "ADR-UDB-005"],
+  "webglResilience": {
+    "contextRecovery": ["webglcontextlost", "webglcontextrestored"],
+    "perFrameHeadStyleWrites": 0,
+    "scrollOffsetRaycast": true,
+    "geometry": "procedural_fibonacci_sphere",
+    "clsTarget": 0.0,
+    "srOnlyTableFallback": true
+  },
+  "brandParity": {
+    "colorSpace": "OKLCH",
+    "maxDeltaEOk": 0.02,
+    "requiredColorTokens": ["surface.bg", "surface.card", "text.primary", "accent.primary"],
+    "requiredStructuralTokens": ["radius.card", "font.display"]
+  },
+  "deployGates": {
+    "maxImagePayloadBytes": 350000,
+    "dprClamp": [1.0, 2.0],
+    "authCacheControl": "no-store",
+    "rejectRlsUsingTrue": true,
+    "rejectClientServiceRole": true,
+    "emptySourceHonestyPct": 0.0,
+    "readOnlyConnector": true
+  },
+  "pocketHud": {
+    "maxFrameBytes": 16384,
+    "maxTransportBytes": 49152,
+    "colsRange": [69, 120],
+    "maxApprovals": 1
+  }
+}
+```
+
+## Related
+
+- [Stitch DESIGN.md & DTCG Compiler](/chaos/agents/stitch-design-md-and-dtcg-compiler)
+- [Anti-Slop DESIGN.md Wireframe & Trait Tournament](/chaos/agents/anti-slop-design-md-wireframe-and-trait-tournament)
+- [Window-Seat Auth Unslop & Shared-Element Architecture](/chaos/agents/window-seat-auth-unslop-and-shared-element-architecture)
+- [Core Web Vitals & Hybrid E2E](/chaos/guides/core-web-vitals-and-hybrid-e2e)
+
+---
+
 # Disney 12 Animation Principles and Modern UI Physics
 
 Canonical HTML: https://docs.automatest.org/chaos/agents/disney-12-motion-principles-and-ui-physics
@@ -2395,6 +2540,169 @@ Canary epoch `CE-EPOCH-FBM-2027` binds `FB01..FB08`, license rule `FBM-LIC-01`, 
 - [Motion Design Studio & Creator Stack](/chaos/agents/motion-design-studio-and-creator-stack)
 - [Disney 12 Motion Principles & UI Physics](/chaos/agents/disney-12-motion-principles-and-ui-physics)
 - [Core Web Vitals & Hybrid E2E](/chaos/guides/core-web-vitals-and-hybrid-e2e)
+
+---
+
+# Clean-Room 60 Hz 3DGS Character Avatar, A2F-3D & -0.96x VOR Architecture (Wave FGS)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/flame-gsplat-a2f-3d-character-avatar
+Markdown: https://docs.automatest.org/md/chaos/agents/flame-gsplat-a2f-3d-character-avatar.md
+
+# Clean-Room 60 Hz 3DGS Character Avatar, A2F-3D & `-0.96x` VOR Architecture
+
+Wave `FGS` (`ADR-FGS-001` through `ADR-FGS-006`) establishes a commercial-safe, clean-room `60.000 Hz` 3D Gaussian Splatting (`3DGS`) talking character avatar pipeline replacing tombstoned 2D video-loop talking heads (`LivePortrait`, `Ditto`, `MuseTalk`). It enforces five biomechanical invariants, a 23-target commercial SPDX firewall, shared 6 GB GPU workstation VRAM governance (`<= 491 MiB` torch / `0 MiB` CPU ONNX `A2F v2.3.1`), `+0 B` L1 `always-loaded-budget.json` (`7,083 B`), `+0 B` `src/css/tokens.css` (`2,965 B`), and `MAX_APPROVALS = 1`.
+
+:::info Status
+Wave `FGS` spans thirteen cross-repo tickets tracked across [`AutomatestHQ/chaos-engine#1597`](https://github.com/AutomatestHQ/chaos-engine/issues/1597), [`AutomatestHQ/chaos-engine#1598`](https://github.com/AutomatestHQ/chaos-engine/issues/1598), [`AutomatestHQ/chaos-cut#215`](https://github.com/AutomatestHQ/chaos-cut/issues/215), [`AutomatestHQ/chaos-cut#216`](https://github.com/AutomatestHQ/chaos-cut/issues/216), [`AutomatestHQ/chaos-control#478`](https://github.com/AutomatestHQ/chaos-control/issues/478), [`AutomatestHQ/shaft#8963`](https://github.com/AutomatestHQ/shaft/issues/8963), [`AutomatestHQ/chaos-terminal#428`](https://github.com/AutomatestHQ/chaos-terminal/issues/428), [`AutomatestHQ/automatest-brain#241`](https://github.com/AutomatestHQ/automatest-brain/issues/241), [`AutomatestHQ/omg-brain#144`](https://github.com/AutomatestHQ/omg-brain/issues/144), [`AutomatestHQ/chaos-vr#187`](https://github.com/AutomatestHQ/chaos-vr/issues/187), and [`AutomatestHQ/docs#1601`](https://github.com/AutomatestHQ/docs/issues/1601). The private control-plane (`Chaos Hub (private control plane)`) and public-web (`Automatest Website (private repo)`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/fgs-3dgs-a2f-vor-pipeline-light.svg"
+    alt="Wave FGS FLAME 2023 Open, A2F-3D JALI, gsplat v1.5.3, and -0.96x VOR 60 fps Pipeline (Light)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/fgs-3dgs-a2f-vor-pipeline-dark.svg"
+    alt="Wave FGS FLAME 2023 Open, A2F-3D JALI, gsplat v1.5.3, and -0.96x VOR 60 fps Pipeline (Dark)"
+    width="960"
+    height="320"
+    style={{aspectRatio: '960 / 320', width: '100%', maxWidth: '960px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave FGS clean-room 60.000 Hz 3DGS avatar pipeline from FLAME 2023 Open and A2F-3D ridge-solved JALI animation through gsplat v1.5.3 rendering and -0.96x VOR gaze stabilization (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Five Biomechanical Invariants & Decisions (`ADR-FGS-001` .. `ADR-FGS-006`)
+
+Every rendered sequence is verified against five deterministic biomechanical and broadcast invariants:
+
+1. **Zero Looped Video Frames**: `looped_video_frames == 0` (procedural 3DGS splat deformation replaces 2D looped plates).
+2. **Rigid `SO(3)` Skull Geometry**: Skull width drift `< 0.25%` at `Z0 = 0.650 m` (empirical `spike_05` result: `0.1394%`).
+3. **Eyelid & Specular Integrity**: `eyeWide == 0.0`, `MediaPipe #5329` `eyeSquint` blink mask, and cornea specular suppression across `65/15/140 ms` blink phases.
+4. **Vestibulo-Ocular Reflex (`VOR`) Gaze Lock**: `-0.96x` counter-rotation keeping world gaze error `< 0.50 deg` (empirical `spike_05` result: `0.0442 deg`).
+5. **Broadcast Audio & Cadence Gate**: `-14.0 +/- 0.2 LUFS` integrated loudness, exact `60/1` CFR, and 12-panel Pixar FACS Calisthenics sign-off.
+
+### Architecture Decision Records
+
+- **`ADR-FGS-001` (23-Target Commercial SPDX Firewall)**: Allows `FLAME 2023 Open` (`CC-BY-4.0`, non-defamatory commercial clause), `USC-ICT/ICT-FaceKit` (`MIT`), `MPFB2` (`CC0-1.0`), `gsplat v1.5.3` (`Apache-2.0`), and `Audio2Face-3D` (`MIT`/`Apache-2.0`/NVIDIA Open Model) while hard-blocking all non-commercial or tombstoned components (`L1 == 7,083 B`, `+0 B`).
+- **`ADR-FGS-002` (Local Triangle-Frame 3DGS & Optical Rigidity)**: Binds splats in local mesh triangle frames (`mu' = k R mu + T, s' = k s`), isolates rigid `IOR 1.52` eyewear (`88+` vertices), recesses a `24-28 mm` oral socket (`eff_jaw <= 0.10 -> 0.0`), and enforces unfeathered `v1 == H` lower torso matting.
+- **`ADR-FGS-003` (`A2F-3D` Ridge Solver & Bilingual `JALI`)**: Solves `[140, 72006] -> [72006, 52]` frontal-masked damped ridge weights (`a2f_pca_to_arkit_solved = true`, `51` active channels), upsamples `30 -> 60 Hz`, and blends English and Egyptian Arabic `JALI` lip/jaw trajectories.
+- **`ADR-FGS-004` (Shared 6 GB GPU Workstation VRAM Governor)**: Preserves resident `llama-server` (`5,094 MiB`), caps `torch <= 0.08` (`491 MiB`) while running `A2F-v2.3.1` at `0 MiB` on CPU ONNX, and blocks `4.4 GiB` `A2F-v3.0` on constrained 6 GB hosts.
+- **`ADR-FGS-005` (Pure-JDK Oracle, SARIF & Quest 3 Comfort)**: Enforces `FGS001..FGS012` SARIF `2.1.0` rules, SHA-256 CAS receipts, AG-UI telemetry, and Quest 3 `72/90/120 Hz` stereo comfort bounds.
+- **`ADR-FGS-006` (Multi-Angle Dual-Eyewear Capture Remediation)**: Remediates all four single-plate 2.5D `spike_05` defects via a `45 s` `4K` multi-angle glasses-off and glasses-on FACS capture protocol.
+
+## 2. Empirical `spike_05` Telemetry
+
+- **Splat Budget & Reconstruction**: `112,665` splats inside `roi [64, 104, 1552, 1080]`, `253.35 MiB` GPU footprint, `23.90 dB` PSNR, `3.43 fps` (`170.14 s` offline render).
+- **Biomechanical & Broadcast Pass**: `0` looped frames, `0.1394%` skull drift, `eyeWide = 0.0`, `0.0442 deg` VOR world gaze error, `-14.0 LUFS`, `60/1` CFR, `10,961 -> 10,944` GLB vertices across canonical 3D likeness `v1 -> v2`.
+
+## 3. 23-Target Commercial SPDX Firewall Matrix
+
+| # | Component | Pinned Ref | License / SPDX | Verdict |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | FLAME 2023 Open | `v2023-open` | `CC-BY-4.0` (non-defamatory commercial clause) | `ALLOW_NOTICE` |
+| 2 | `USC-ICT/ICT-FaceKit` | `main` | `MIT` | `ALLOW` |
+| 3 | `MPFB2` (exported assets) | `v2.0` | `CC0-1.0` | `ALLOW` |
+| 4 | MediaPipe Tasks | `v1.5.0` | `Apache-2.0` | `ALLOW` |
+| 5 | `gsplat` | `v1.5.3@937e299` | `Apache-2.0` | `ALLOW` |
+| 6 | `Audio2Face-3D-SDK` | `1ca0f02535ed` | `MIT` | `ALLOW` |
+| 7 | `A2F-Training-Framework` | `112c5eb3408a` | `Apache-2.0` | `ALLOW` |
+| 8 | `A2F-v2.3.1-James` | `327d000d9f76` | NVIDIA Open Model | `ALLOW_NOTICE` |
+| 9 | `A2F-v2.3.1-Claire` | `a46eafb067ad` | NVIDIA Open Model | `ALLOW_NOTICE` |
+| 10 | `A2F-v2.3-Mark` | `5451728e0737` | NVIDIA Open Model | `ALLOW_NOTICE` |
+| 11 | `A2F-v3.0` | `b74132732fd9` | NVIDIA Open Model | `ALLOW_GPU_ONLY` |
+| 12 | `wav2vec2-base-960h` | `22aad52d435e` | `Apache-2.0` | `ALLOW` |
+| 13 | `hubert-base-ls960` | `dba3bb02fda4` | `Apache-2.0` | `ALLOW` |
+| 14 | `aigc3d/LAM` (Issue `#111`) | `issue-111` | Non-Commercial | `BLOCK` |
+| 15 | Classic FLAME | `legacy` | Non-Commercial | `BLOCK` |
+| 16 | INRIA `diff-gaussian-rasterization` | `59f5f77` | Non-Commercial | `BLOCK` |
+| 17 | `GaussianAvatars` | `main` | Non-Commercial | `BLOCK` |
+| 18 | `SplattingAvatar` | `main` | Non-Commercial | `BLOCK` |
+| 19 | `Audio2Emotion-v2.2` | `ce1358310179` | Restricted | `BLOCK` |
+| 20 | NGC NIM | `container` | Proprietary | `BLOCK` |
+| 21 | `VOCASET` / `BIWI` | `legacy` | Non-Commercial | `BLOCK` |
+| 22 | `InsightFace` | `buffalo_l` | Non-Commercial | `BLOCK` |
+| 23 | `LivePortrait` / `Ditto` / `MuseTalk` | `deprecated` | Tombstoned 2D loops | `BLOCK` |
+
+## 4. Thirteen-Ticket Cross-Repo Wave FGS Spoke Matrix
+
+| Slot | Key | Repository / Component | Tracking | Scope |
+| :-: | :--- | :--- | :--- | :--- |
+| `01/13` | `FGS-CE-E1` | `AutomatestHQ/chaos-engine` | `#1597` | 23-target SPDX firewall & core Wave FGS governance (`+0 B` L1) |
+| `01a/13` | `FGS-CE-S1` | `AutomatestHQ/chaos-engine` | `#1598` | Shared workstation VRAM governor (`5,094 MiB` resident / `491 MiB` torch / `0 MiB` CPU ONNX) |
+| `02/13` | `FGS-CUT-E1` | `AutomatestHQ/chaos-cut` | `#215` | Triangle-frame 3DGS (`mu' = k R mu + T`), rigid `IOR 1.52` eyewear, `24-28 mm` oral socket |
+| `02a/13` | `FGS-CUT-S1` | `AutomatestHQ/chaos-cut` | `#216` | `A2F-3D` damped ridge `[140, 72006] -> [72006, 52]`, `30 -> 60 Hz` EN/AR `JALI`, `-0.96x VOR` |
+| `03/13` | `FGS-CTL-E1` | `AutomatestHQ/chaos-control` | `#478` | Workstation lease guard blocking `4.4 GiB` `A2F-v3.0` on 6 GB hosts (`MAX_APPROVALS = 1`) |
+| `04/13` | `FGS-SHF-E1` | `AutomatestHQ/shaft` | `#8963` | Pure-JDK 17 biomechanical & SPDX oracle (`FGS001..FGS012`) |
+| `05/13` | `FGS-CT-E1` | `AutomatestHQ/chaos-terminal` | `#428` | Pure-JDK 17 `?1049h`-safe 3DGS telemetry & VRAM HUD |
+| `06/13` | `FGS-ATB-E1` | `AutomatestHQ/automatest-brain` | `#241` | `45 s` `4K` dual-eyewear FACS capture protocol & brand overlay binding |
+| `07/13` | `FGS-OMG-E1` | `AutomatestHQ/omg-brain` | `#144` | Egyptian Arabic `JALI` phoneme calibration & `-14.0 LUFS` / `60/1` CFR profile |
+| `08/13` | `FGS-HUB-E1` | Chaos Hub (private control plane) | Internal | CAS `sha256` receipt ledger, SARIF `2.1.0` `FGS001..FGS012`, AG-UI progress stream |
+| `09/13` | `FGS-CVR-E1` | `AutomatestHQ/chaos-vr` | `#187` | Quest 3 `72/90/120 Hz` stereo avatar comfort & IPD safety verifier |
+| `10/13` | `FGS-WEB-E1` | Automatest Website (private repo) | Internal | Commercial SPDX provenance disclosure & zero-CLS preview guard |
+| `11/13` | `FGS-DOC-E1` | `AutomatestHQ/docs` | `#1601` | Canonical Wave FGS architecture guide & paired `960x320` Caliber v2.1 SVGs |
+
+## 5. Wave FGS Contract Example
+
+```json
+{
+  "wave": "FGS",
+  "adrs": ["ADR-FGS-001", "ADR-FGS-002", "ADR-FGS-003", "ADR-FGS-004", "ADR-FGS-005", "ADR-FGS-006"],
+  "biomechanicalInvariants": {
+    "loopedVideoFrames": 0,
+    "skullWidthDriftPctMax": 0.25,
+    "skullWidthDriftObservedPct": 0.1394,
+    "referenceDepthMeters": 0.65,
+    "eyeWide": 0.0,
+    "blinkMaskIssue": "MediaPipe #5329",
+    "vorFactor": -0.96,
+    "vorWorldGazeErrorDegMax": 0.5,
+    "vorWorldGazeErrorObservedDeg": 0.0442,
+    "integratedLufsTarget": -14.0,
+    "integratedLufsTolerance": 0.2,
+    "fpsRational": "60/1"
+  },
+  "spike05Telemetry": {
+    "splatCount": 112665,
+    "vramFootprintMiB": 253.35,
+    "psnrDb": 23.9,
+    "a2fPcaToArkitSolved": true,
+    "activeChannels": 51,
+    "eyewearIor": 1.52,
+    "oralSocketDepthMm": [24, 28],
+    "effJawZeroThreshold": 0.1
+  },
+  "workstationVramGovernor": {
+    "residentLlamaServerMiB": 5094,
+    "torchFractionMax": 0.08,
+    "torchMiBMax": 491,
+    "a2fV231CpuOnnxMiB": 0,
+    "blockA2fV30On6Gb": true,
+    "maxApprovals": 1
+  },
+  "spdxFirewall": {
+    "totalTargets": 23,
+    "allowedCount": 13,
+    "blockedCount": 10,
+    "flameLicense": "CC-BY-4.0 (non-defamatory commercial clause)",
+    "gsplatVersion": "v1.5.3",
+    "gsplatLicense": "Apache-2.0"
+  }
+}
+```
+
+## Related
+
+- [Chimera Articulatory Phonology & Digital Twin Physics](/chaos/agents/chimera-articulatory-phonology-and-digital-twin-physics)
+- [Clean-Room Code-First 3D Studio & 3D Twin](/chaos/agents/bloodshot-codefirst-studio-and-3d-twin)
+- [Physically Based 3D Visual Realism & Shader Oracles](/chaos/agents/physically-based-3d-visual-realism-and-shader-oracles)
+- [Model Weights SPDX Governance](/chaos/governance/model-weights-spdx)
 
 ---
 
@@ -5524,6 +5832,138 @@ Before opening a pull request or sealing a verification run, strip leftover debu
 - [Skill authoring and sync](/chaos/agents/skill-authoring-and-sync)
 - [Skill Forge and overlays](/chaos/agents/skill-forge-and-overlays)
 - [Well-Known Agent Skills and Lockfile v2](/shaft/agentic/well-known-skills)
+
+---
+
+# Skills and Hooks Ecosystem Optimization (ADR-SKH-001..008)
+
+Canonical HTML: https://docs.automatest.org/chaos/agents/skills-and-hooks-ecosystem-optimization
+Markdown: https://docs.automatest.org/md/chaos/agents/skills-and-hooks-ecosystem-optimization.md
+
+# Skills and Hooks Ecosystem Optimization (`ADR-SKH-001..008`)
+
+Wave `SKH` (`ADR-SKH-001` through `ADR-SKH-008`) consolidates agentic skill packaging, frontmatter hygiene, 10-host hook hardening, `.grok`/`.claude`/`.githooks` secret posture, post-mux audio echo enforcement, 4-private-repo signed Drive sync, and 7-hub `agentskills.io` `discovery/0.2.0` indexing across eleven active repositories while keeping `+0 B` L1 `always-loaded-budget.json` (`7,083 B`), `+0 B` `src/css/tokens.css` (`2,965 B`), `+0` third-party runtime dependencies, and `MAX_APPROVALS = 1`.
+
+:::info Status
+Wave `SKH` spans eleven active ecosystem repositories tracked across [`AutomatestHQ/chaos-engine#1601`](https://github.com/AutomatestHQ/chaos-engine/issues/1601), [`AutomatestHQ/chaos-engine#1602`](https://github.com/AutomatestHQ/chaos-engine/issues/1602), [`AutomatestHQ/chaos-control#482`](https://github.com/AutomatestHQ/chaos-control/issues/482), [`AutomatestHQ/chaos-cut#219`](https://github.com/AutomatestHQ/chaos-cut/issues/219), [`AutomatestHQ/chaos-cut#220`](https://github.com/AutomatestHQ/chaos-cut/issues/220), [`AutomatestHQ/shaft#8969`](https://github.com/AutomatestHQ/shaft/issues/8969), [`AutomatestHQ/chaos-terminal#431`](https://github.com/AutomatestHQ/chaos-terminal/issues/431), [`AutomatestHQ/automatest-brain#245`](https://github.com/AutomatestHQ/automatest-brain/issues/245), [`AutomatestHQ/omg-brain#147`](https://github.com/AutomatestHQ/omg-brain/issues/147), [`AutomatestHQ/chaos-vr#189`](https://github.com/AutomatestHQ/chaos-vr/issues/189), and [`AutomatestHQ/docs#1604`](https://github.com/AutomatestHQ/docs/issues/1604). The private control-plane (`Chaos Hub (private control plane)`) and public-web (`Automatest Website (private repo)`) workstreams are tracked internally.
+:::
+
+## Architecture Overview
+
+<figure className="caliber-lockup-frame">
+  <img
+    className="caliber-only-light"
+    src="/img/chaos/skh-skills-hooks-architecture-light.svg"
+    alt="Wave SKH 11-repository skill packing, 10-host hook hardening, and 7-hub well-known discovery architecture (Light)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <img
+    className="caliber-only-dark"
+    src="/img/chaos/skh-skills-hooks-architecture-dark.svg"
+    alt="Wave SKH 11-repository skill packing, 10-host hook hardening, and 7-hub well-known discovery architecture (Dark)"
+    width="860"
+    height="360"
+    style={{aspectRatio: '860 / 360', width: '100%', maxWidth: '860px', height: 'auto'}}
+  />
+  <figcaption>Figure 1: Wave SKH 67/100 catalog packing, 156/156 unquoted frontmatter and flat leaf discovery, 10-host hook hardening, and 7-hub /.well-known/agent-skills/index.json architecture (CLS = 0.000).</figcaption>
+</figure>
+
+## 1. Owner-Approved Decisions (`ADR-SKH-001` .. `ADR-SKH-008`)
+
+| ADR ID | Scope | Architectural Contract | Quantitative Gate |
+| :--- | :--- | :--- | :--- |
+| `ADR-SKH-001` | User Catalog Packing (`100 -> 67`) | Reclaim saturated `100/100` catalog (`95` enabled + `5` disabled) to `67/100` (`33` free slots): remove `5` disabled reserve slots, pack `31` single-caller micro-skills into `12` multi-file `subskills/` routers, and promote `chaos-vr`, `mcp-governance`, and `automatest-docs`. | `<= 75` active slots (`67` target), `<= 88` entries/ZIP, `< 51.2 KB`/ref, `+0 B` L1 (`7,083 B`) |
+| `ADR-SKH-002` | Corpus Frontmatter & Addon De-Nesting | Populate `metadata.{author,tags}` on `100%` of `SKILL.md` files, strip outer YAML quotes, flatten folded block scalars, cap descriptions at `<= 195` chars (`<= 57`-char action-verb lead + `"Do not use for..."` negative boundaries on `>= 0.25` TF-IDF cosine pairs), migrate manual-invocation policy to `agents/openai.yaml`, and replace `4` ancestor wrapper `SKILL.md` files with `addon.json` + leaf `skills/video-producer/SKILL.md`. | `15/15` host matrix `LOADED`, `0` `NESTED_SKILL_SKIPPED`, `0` outer quotes, Tier-1 `skill_lint --strict-v2 >= 85/100` |
+| `ADR-SKH-003` | 10-Host Hook Hardening | Live `SKILL.md` frontmatter parser in `check_generator_drift.py`, Windows Store `WindowsApps\python*.exe` `exit 9009 -> py -3` fallback in `launch.py` and `win_hook.py`, `stop_hook_active <= 8` recursion cap in `continuation_gate.py`, session-bound SHA-256 read receipts (`entry_gate.py`), and OS p95 hook budgets (`linux: 28.0 ms`, `windows: 54.0 ms`, `macos: 34.0 ms`). | `0` cross-session receipt replays, `0` `Stop > 8` loops, `0` Win `9009` bypasses, `p95 <= baseline * 1.20` |
+| `ADR-SKH-004` | Cross-Repo `.grok`, `.claude` & `.githooks` | Uniform `.grok/config.toml` (`respect_gitignore = true`, `worktree_inherits_main_approvals = false`, `[compat.claude] = false`, `[compat.cursor] = false`, secret `ignore_paths`), `.claude/settings.json` secret-deny globs, and `.githooks/pre-commit` (`skill_lint --strict-v2` + CWE-798 scan). | `0` `.grok`/`.claude` double-loads, `0` worktree approval leaks, `100%` secret-glob parity |
+| `ADR-SKH-005` | Studio Post-Mux Echo Gate & 4-Gram Dedup | Add `shared/scripts/postmux_echo_gate.py` (`pause_tail_rms_dbfs <= -44.0 dBFS`, `early_to_late_drop_db >= 18.0 dB`, `TP <= -1.5 dBTP`), forbid unconditional `--allow-no-wpe` in `qa_gate.sh`, wire post-mux checks into `publish_gate.py`, deduplicate sprite tables (`Jaccard 0.1854 -> 0.0314`), and split `> 51.2 KB` references under `<= 24 KB`. | `max_fourgram_jaccard < 0.18`, `max_ref_bytes <= 51,200`, `100%` post-mux echo verification |
+| `ADR-SKH-006` | 4-Private-Repo Signed Drive Skill-Sync Bus | Workstation `systemd --user` daily timer (`07:45`) plus git `post-commit` hook running `private_skill_bundle_exporter.py` and `private_bundle_preseal_hook.py` (`MAX_APPROVALS = 1`) for all 4 private repositories. | `4/4` private repos covered, ECDSA-P256 + SHA-256 pre-seal gate, `0` CWE-798 leaks |
+| `ADR-SKH-007` | 7-Hub `.well-known` Discovery & Drift Purge | Expand `static/.well-known/agent-skills/index.json` (`0.2.0`) from `3` to `7` public hubs, author `skills/chaos-vr/SKILL.md`, refresh `shaft` `candidates.json` (`<= 90` days), deduplicate `7` mobile references, and retire legacy aliases and dead scripts. | `7/7` public hubs in `/.well-known/agent-skills/index.json`, `intake_age_days <= 90`, `0` dead scripts |
+| `ADR-SKH-008` | 4-Wave Acyclic Delivery & Merge Policy | Deliver 13 file-disjoint PRs across 4 topological waves (`39/39` `addBlockedBy` edges, `2/2` `addSubIssue` edges), enforcing `--merge` commits on `AutomatestHQ/docs` (`allow_squash_merge: false`). | `0` cross-ticket file collisions, `--merge` verified on `main` |
+
+## 2. Canonical 7-Hub `/.well-known/agent-skills/index.json` (`0.2.0`)
+
+`docs.automatest.org` publishes deterministic `agentskills.io` `discovery/0.2.0` metadata emitted by `scripts/build-wellknown-skills.mjs` (`< 1 MiB` cap, symlink-rejected, SHA-256 verified):
+
+| # | Skill Hub Slug | Canonical Repository | Canonical Source Path | Role |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | `shaft-developer` | `AutomatestHQ/shaft` | `shaft-skills/shaft-developer/SKILL.md` | SHAFT Engine Java 25 and MCP/CLI specialist router |
+| 2 | `chaos-engine` | `AutomatestHQ/chaos-engine` | `harness/skills/chaos-engine/SKILL.md` | Portable 10-host SDLC harness and Skill Forge router |
+| 3 | `chaos-control` | `AutomatestHQ/chaos-control` | `skills/chaos-control/SKILL.md` | Multi-device execution contract (`ChaosEnvelope v3`, `MAX_APPROVALS = 1`) |
+| 4 | `video-producer` | `AutomatestHQ/chaos-cut` | `skills/video-producer/SKILL.md` | Clean-room studio production, echo gating, and commercial-safe media router |
+| 5 | `chaos-terminal` | `AutomatestHQ/chaos-terminal` | `skills/chaos-terminal/SKILL.md` | VT/escape safety, Pocket HUD, and `.grok`/`.claude` co-install isolation |
+| 6 | `chaos-vr` | `AutomatestHQ/chaos-vr` | `skills/chaos-vr/SKILL.md` | Quest 3 comfort envelopes (`72/90/120 Hz`, `[0.45m, 2.50m]`) and COPPA zero-egress |
+| 7 | `automatest-docs` | `AutomatestHQ/docs` | `static/.well-known/agent-skills/automatest-docs/SKILL.md` | Caliber v2.1 docs portal, dual-theme SVGs, and `llms.txt` token budget governance |
+
+## 3. Eleven-Repository Wave SKH Delivery Ledger
+
+| Slot | Key | Repository / Component | Wave | Key Enforced Invariant |
+| :-: | :--- | :--- | :--- | :--- |
+| `01/13` | `SKH-CE-E1` | `AutomatestHQ/chaos-engine` (`#1601`) | Wave 1 | `67/100` catalog packing, `ADR-SKE` frontmatter normalization, `addon.json` de-nesting |
+| `02/13` | `SKH-CE-S1` | `AutomatestHQ/chaos-engine` (`#1602`) | Wave 1 | Win `9009 -> py -3`, `Stop <= 8`, session-bound read receipts (`#1586`), p95 hook budgets |
+| `03/13` | `SKH-CTL-E1` | `AutomatestHQ/chaos-control` (`#482`) | Wave 1 | 4-private-repo signed Drive skill-sync scheduler (`07:45`) & `.grok` vault deny posture |
+| `04/13` | `SKH-CUT-E1` | `AutomatestHQ/chaos-cut` (`#219`) | Wave 2 | Leaf `skills/video-producer/SKILL.md`, 4-gram dedup (`< 0.18`), `<= 24 KB` ref splits |
+| `05/13` | `SKH-CUT-S1` | `AutomatestHQ/chaos-cut` (`#220`) | Wave 2 | `postmux_echo_gate.py` (`<= -44.0 dBFS`, `>= 18.0 dB`, `<= -1.5 dBTP`) in `qa_gate.sh` + `publish_gate.py` |
+| `06/13` | `SKH-SHF-E1` | `AutomatestHQ/shaft` (`#8969`) | Wave 2 | Pure JDK 17 intake freshness oracle (`<= 90d`), negative triggers, mobile ref dedup |
+| `07/13` | `SKH-HUB-E1` | Chaos Hub (private control plane) | Wave 2 | CAS SARIF `2.1.0` & AG-UI ecosystem ratchet (`<= 75` slots, `Tier-1 >= 85`, `15/15` hosts) |
+| `08/13` | `SKH-CT-E1` | `AutomatestHQ/chaos-terminal` (`#431`) | Wave 3 | `.grok` `[compat.claude] = false` co-install isolation & `?1049h`-safe `SLOTS/LOAD/GROK` HUD |
+| `09/13` | `SKH-ATB-E1` | `AutomatestHQ/automatest-brain` (`#245`) | Wave 3 | Brand/course overlay packing, retired token purge, Wave VSR & likeness pinning |
+| `10/13` | `SKH-OMG-E1` | `AutomatestHQ/omg-brain` (`#147`) | Wave 3 | Retired alias purge, Formula v9.3 (`showSeriesSubtitle: false`, `<bdi dir="ltr">`) |
+| `11/13` | `SKH-CVR-E1` | `AutomatestHQ/chaos-vr` (`#189`) | Wave 3 | First-class `skills/chaos-vr/SKILL.md` & comfort/COPPA safety gate |
+| `12/13` | `SKH-WEB-E1` | Automatest Website (private repo) | Wave 3 | 4th private repo onboarding into signed Drive sync & White-Plate `CLS = 0.000` gate |
+| `13/13` | `SKH-DOC-E1` | `AutomatestHQ/docs` (`#1604`) | Wave 4 | `7`-hub `/.well-known/agent-skills/index.json`, `ADR-SKH-001..008` guide & Caliber v2.1 SVGs |
+
+## 4. Wave SKH Contract Example
+
+```json
+{
+  "wave": "SKH",
+  "adrs": ["ADR-SKH-001", "ADR-SKH-002", "ADR-SKH-003", "ADR-SKH-004", "ADR-SKH-005", "ADR-SKH-006", "ADR-SKH-007", "ADR-SKH-008"],
+  "catalogPacking": {
+    "targetActiveSlots": 67,
+    "maxActiveSlotsRatchet": 75,
+    "freeSlotsReclaimed": 33,
+    "maxZipEntries": 88,
+    "maxReferenceBytes": 51200,
+    "l1AlwaysLoadedBytes": 7083,
+    "l1DeltaBytes": 0
+  },
+  "hookHardening": {
+    "win9009Fallback": ["py", "-3"],
+    "maxStopHookRecursion": 8,
+    "sessionBoundReceiptPrefix": "ce-skill-receipt-v2",
+    "p95BaselinesMs": { "linux": 28.0, "windows": 54.0, "macos": 34.0 },
+    "grokCompatClaude": false,
+    "grokCompatCursor": false,
+    "worktreeInheritsMainApprovals": false
+  },
+  "postmuxEchoGate": {
+    "pauseTailRmsDbfsMax": -44.0,
+    "earlyToLateDropDbMin": 18.0,
+    "truePeakDbtpMax": -1.5,
+    "maxFourgramJaccard": 0.18
+  },
+  "wellKnownDiscovery": {
+    "schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+    "hubCount": 7,
+    "hubs": ["shaft-developer", "chaos-engine", "chaos-control", "video-producer", "chaos-terminal", "chaos-vr", "automatest-docs"]
+  },
+  "governance": {
+    "privateSyncRepoCount": 4,
+    "maxApprovals": 1,
+    "tokensCssDeltaBytes": 0
+  }
+}
+```
+
+## Related
+
+- [Skill Authoring and Sync](/chaos/agents/skill-authoring-and-sync)
+- [Skill Forge and Overlays](/chaos/agents/skill-forge-and-overlays)
+- [Skill Evaluator Clean-Room and Harness Check](/chaos/agents/skill-evaluator-cleanroom-and-harness-check)
+- [Hooks and Lifecycle Reference](/chaos/reference/hooks-and-lifecycle)
 
 ---
 
