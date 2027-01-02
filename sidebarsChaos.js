@@ -198,5 +198,8 @@ module.exports = {
     'agents/felix-bravo-motion-registry-chart-governance',
     'agents/shotcraft-recipe-workbench-and-segment-pipeline',
     'agents/webshot-video-agent-and-nondestructive-overrides',
+    'agents/skills-and-hooks-ecosystem-optimization',
+    'agents/dashboard-triad-3d-brand-and-deploy-governance',
+    'agents/flame-gsplat-a2f-3d-character-avatar',
   ],
 };

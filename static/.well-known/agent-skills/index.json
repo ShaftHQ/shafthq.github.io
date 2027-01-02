@@ -21,6 +21,34 @@
       "description": "Canonical ChaosControl v4.1 multi-device execution contract enforcing ChaosEnvelope v3 and Two-Gate approval (MAX_APPROVALS = 1).",
       "url": "/.well-known/agent-skills/chaos-control/SKILL.md",
       "digest": "sha256:63335bfb50371f61b355d1d3d310d16d0a6e0e791d979eeeebcf04529f8dfa8e"
+    },
+    {
+      "name": "video-producer",
+      "type": "skill-md",
+      "description": "Run commercial-safe Chaos Cut video production, post-mux echo gating, and Remotion or FFmpeg render pipelines. Do not use for non-media software tasks.",
+      "url": "/.well-known/agent-skills/video-producer/SKILL.md",
+      "digest": "sha256:b8be21dd8bbe539fb9637b5f286f9b769ef438e75ca9a621e63d1a8670f1d896"
+    },
+    {
+      "name": "chaos-terminal",
+      "type": "skill-md",
+      "description": "Operate Chaos Terminal VT/escape-safe Pocket HUDs, mTLS streams, and isolated .grok/.claude co-installs. Do not use for browser or VR tasks.",
+      "url": "/.well-known/agent-skills/chaos-terminal/SKILL.md",
+      "digest": "sha256:9fe5202c3713faa6a27e2470d2aeb622420020e568442908d1ffcdff29330328"
+    },
+    {
+      "name": "chaos-vr",
+      "type": "skill-md",
+      "description": "Build and verify Chaos VR Quest 3 comfort envelopes (72/90/120 Hz), vergence depth bounds, and COPPA zero-egress gates. Do not use for 2D web tasks.",
+      "url": "/.well-known/agent-skills/chaos-vr/SKILL.md",
+      "digest": "sha256:0fc83965880ae37b83ee89a3449903d239d8f064f48a455c19b98405b08b6880"
+    },
+    {
+      "name": "automatest-docs",
+      "type": "skill-md",
+      "description": "Maintain AutomatestHQ/docs Caliber v2.1 guides, zero-CLS dual-theme SVGs, llms.txt token budgets, and well-known discovery. Do not use for product runtime code.",
+      "url": "/.well-known/agent-skills/automatest-docs/SKILL.md",
+      "digest": "sha256:5e4096d5b29305e70cfad906351f060ad18a6c7667f5e0b570cbf3a03379867c"
     }
   ]
 }

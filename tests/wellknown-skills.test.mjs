@@ -26,7 +26,11 @@ test('buildWellKnownSkills emits valid discovery/0.2.0 index under 1 MiB cap and
     const res = buildWellKnownSkills(tmp);
     assert.ok(res.bytes > 0 && res.bytes < MAX_WELLKNOWN_INDEX_BYTES);
     assert.equal(res.indexDoc.$schema, DISCOVERY_SCHEMA_V2);
-    assert.equal(res.count, 3);
+    assert.equal(res.count, 7);
+    assert.deepEqual(
+      res.indexDoc.skills.map((s) => s.name),
+      ['shaft-developer', 'chaos-engine', 'chaos-control', 'video-producer', 'chaos-terminal', 'chaos-vr', 'automatest-docs'],
+    );
     for (const entry of res.indexDoc.skills) {
       assert.equal(entry.type, 'skill-md');
       assert.match(entry.digest, /^sha256:[0-9a-f]{64}$/);
@@ -45,7 +49,7 @@ test('buildWellKnownSkills emits valid discovery/0.2.0 index under 1 MiB cap and
 test('checked-in static/.well-known/agent-skills matches deterministic generator', () => {
   const res = verifyWellKnownSkills(OUT_BASE);
   assert.equal(res.ok, true);
-  assert.equal(res.count, 3);
+  assert.equal(res.count, 7);
   assert.ok(res.bytes < MAX_WELLKNOWN_INDEX_BYTES);
 });
 

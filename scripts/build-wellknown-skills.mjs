@@ -105,6 +105,88 @@ const OFFICIAL_SKILLS = [
       'Canonical source: `https://github.com/AutomatestHQ/chaos-control` (`skills/chaos-control/SKILL.md`).',
       'Enforces `MAX_APPROVALS = 1`, `ChaosEnvelope v3`, `core/verification_harness_guard.py`, and zero-telemetry pre-seal capability checks.',
       '',
+      '- **Cloud-VM Drive Queue Bus / Release Compatibility:** Keep `# X-ChaosControl-Managed: v4` with `0600` `gdrive-queue.env`, pair `CHAOS_EXPECTED_OWNER_HASH` with `CHAOS_OWNER_PBKDF2_SALT_B64`, sync `files["registry.json"]` in place on the 12-key sealer vault (vs. 1-file `export-vault-bundle`), and verify Linux `gi` AT-SPI2 availability.',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'video-producer',
+    description: 'Run commercial-safe Chaos Cut video production, post-mux echo gating, and Remotion or FFmpeg render pipelines. Do not use for non-media software tasks.',
+    body: [
+      '---',
+      'name: video-producer',
+      'description: Run commercial-safe Chaos Cut video production, post-mux echo gating, and Remotion or FFmpeg render pipelines. Do not use for non-media software tasks.',
+      'license: Apache-2.0',
+      'metadata:',
+      '  author: AutomatestHQ',
+      '  tags: [chaos-cut, video-producer, remotion, ffmpeg, audio-qc]',
+      '---',
+      '',
+      '# Chaos Cut Video Producer Router',
+      '',
+      'Canonical source: `https://github.com/AutomatestHQ/chaos-cut` (`skills/video-producer/SKILL.md`).',
+      'Enforces commercial-safe SPDX licensing, `shared/scripts/postmux_echo_gate.py` (`pause_tail_rms_dbfs <= -44.0 dBFS`, `early_to_late_drop_db >= 18.0 dB`, `TP <= -1.5 dBTP`), and flat leaf subskill discovery.',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'chaos-terminal',
+    description: 'Operate Chaos Terminal VT/escape-safe Pocket HUDs, mTLS streams, and isolated .grok/.claude co-installs. Do not use for browser or VR tasks.',
+    body: [
+      '---',
+      'name: chaos-terminal',
+      'description: Operate Chaos Terminal VT/escape-safe Pocket HUDs, mTLS streams, and isolated .grok/.claude co-installs. Do not use for browser or VR tasks.',
+      'license: MIT',
+      'metadata:',
+      '  author: AutomatestHQ',
+      '  tags: [chaos-terminal, pocket-hud, vt-safety, mtls]',
+      '---',
+      '',
+      '# Chaos Terminal Router',
+      '',
+      'Canonical source: `https://github.com/AutomatestHQ/chaos-terminal` (`skills/chaos-terminal/SKILL.md`).',
+      'Enforces `?1049h`-safe Caliber v2.1 Pocket HUD framing (`<= 16,384 B`), BiDi sanitization preserving `U+200D`, and `[compat.claude] = false` `.grok` co-install isolation.',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'chaos-vr',
+    description: 'Build and verify Chaos VR Quest 3 comfort envelopes (72/90/120 Hz), vergence depth bounds, and COPPA zero-egress gates. Do not use for 2D web tasks.',
+    body: [
+      '---',
+      'name: chaos-vr',
+      'description: Build and verify Chaos VR Quest 3 comfort envelopes (72/90/120 Hz), vergence depth bounds, and COPPA zero-egress gates. Do not use for 2D web tasks.',
+      'license: MIT',
+      'metadata:',
+      '  author: AutomatestHQ',
+      '  tags: [chaos-vr, quest-3, coppa, comfort-envelope, spatial]',
+      '---',
+      '',
+      '# Chaos VR Router',
+      '',
+      'Canonical source: `https://github.com/AutomatestHQ/chaos-vr` (`skills/chaos-vr/SKILL.md`).',
+      'Enforces Quest 3 `72/90/120 Hz` comfort envelopes (`[0.45m, 2.50m]`), COPPA zero-egress isolation, KU100 HRTF 7.1 spatial audio, and Caliber v2.1 Voxel Emerald tokens (`#3C8527` / `#4ADE32`).',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'automatest-docs',
+    description: 'Maintain AutomatestHQ/docs Caliber v2.1 guides, zero-CLS dual-theme SVGs, llms.txt token budgets, and well-known discovery. Do not use for product runtime code.',
+    body: [
+      '---',
+      'name: automatest-docs',
+      'description: Maintain AutomatestHQ/docs Caliber v2.1 guides, zero-CLS dual-theme SVGs, llms.txt token budgets, and well-known discovery. Do not use for product runtime code.',
+      'license: MIT',
+      'metadata:',
+      '  author: AutomatestHQ',
+      '  tags: [automatest-docs, docusaurus, caliber-v21, llms-txt, well-known]',
+      '---',
+      '',
+      '# Automatest Docs Portal Router',
+      '',
+      'Canonical source: `https://github.com/AutomatestHQ/docs` (`https://docs.automatest.org`).',
+      'Enforces `tokens.css < 3,072 B`, zero-CLS paired `caliber-v1` SVGs (`< 3,584 B`, WCAG 2.2 AA `>= 4.5:1`, SC 1.4.11 `>= 3.0:1`), `llms.txt <= 4,096` estTokens, and `--merge` on `main`.',
+      '',
     ].join('\n'),
   },
 ];
@@ -181,7 +263,7 @@ export function verifyWellKnownSkills(outBase = OUT_BASE) {
     throw new Error(`${indexPath} exceeds 1 MiB discovery cap`);
   }
   const existing = JSON.parse(rawIndex);
-  if (existing.$schema !== DISCOVERY_SCHEMA_V2 || !Array.isArray(existing.skills) || existing.skills.length < 3) {
+  if (existing.$schema !== DISCOVERY_SCHEMA_V2 || !Array.isArray(existing.skills) || existing.skills.length < 7) {
     throw new Error(`Invalid discovery/0.2.0 schema or skill count in ${indexPath}`);
   }
   if (rawIndex !== indexJson) {

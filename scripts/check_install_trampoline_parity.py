@@ -52,6 +52,7 @@ def check_repo(root: Path, strict: bool = False) -> list[str]:
         if not PS_BRANCH_OK.search(ps): errs.append("mob_ins_ps1_branch_fallback:static/install.ps1")
         if "___CE_PS_END___" in txt["static/install"]:
             ps_part = txt["static/install"].split("___CE_PS_END___", 1)[1]
+            if not RETRY_OK.search(ps_part): errs.append("mob_ins_ps1_retry:static/install")
             if not PS_BRANCH_OK.search(ps_part): errs.append("mob_ins_ps1_branch_fallback:static/install")
     return errs
 

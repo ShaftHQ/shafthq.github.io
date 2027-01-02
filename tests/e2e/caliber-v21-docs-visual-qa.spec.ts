@@ -1630,3 +1630,86 @@ test('PDCA-3 DOC-2 (#1584, #1586, #1587, #1589, #1590, #1591, #1592, #1593): LKV
     expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
   }
 });
+
+test('PDCA-3 DOC-3 (#1604, #1603, #1601): SKH, UDB & FGS guides render zero-CLS dual-theme SVGs and WCAG 2.2 AA', async ({page}) => {
+  test.setTimeout(180_000);
+  const routes = [
+    {
+      url: '/chaos/agents/skills-and-hooks-ecosystem-optimization',
+      lightSrc: '/img/chaos/skh-skills-hooks-architecture-light.svg',
+      darkSrc: '/img/chaos/skh-skills-hooks-architecture-dark.svg',
+      w: 860,
+      h: 360,
+    },
+    {
+      url: '/chaos/agents/dashboard-triad-3d-brand-and-deploy-governance',
+      lightSrc: '/img/chaos/udb-dashboard-triad-architecture-light.svg',
+      darkSrc: '/img/chaos/udb-dashboard-triad-architecture-dark.svg',
+      w: 960,
+      h: 320,
+    },
+    {
+      url: '/chaos/agents/flame-gsplat-a2f-3d-character-avatar',
+      lightSrc: '/img/chaos/fgs-3dgs-a2f-vor-pipeline-light.svg',
+      darkSrc: '/img/chaos/fgs-3dgs-a2f-vor-pipeline-dark.svg',
+      w: 960,
+      h: 320,
+    },
+  ];
+
+  for (const r of routes) {
+    await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.setViewportSize({width: 375, height: 812});
+    await page.goto(`${r.url}?docusaurus-theme=light`);
+    await page.evaluate(() => {
+      try {
+        localStorage.removeItem('theme');
+      } catch {}
+    });
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'light'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.evaluate(() => document.fonts.ready);
+
+    const lightImg = page.locator(`img.caliber-only-light[src="${r.lightSrc}"]`);
+    const darkImg = page.locator(`img.caliber-only-dark[src="${r.darkSrc}"]`);
+    await expect(lightImg).toHaveAttribute('width', String(r.w));
+    await expect(lightImg).toHaveAttribute('height', String(r.h));
+    await expect(darkImg).toHaveAttribute('width', String(r.w));
+    await expect(darkImg).toHaveAttribute('height', String(r.h));
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await lightImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+
+    const cls = await page.evaluate(() => new Promise<number>((resolve) => {
+      let total = 0;
+      const obs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          // @ts-ignore
+          if (!entry.hadRecentInput) total += entry.value;
+        }
+      });
+      obs.observe({type: 'layout-shift', buffered: true});
+      requestAnimationFrame(() => requestAnimationFrame(() => { obs.disconnect(); resolve(total); }));
+    }));
+    expect(cls).toBe(0);
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({width, height: 812});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    }
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+
+    await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await page.goto(`${r.url}?docusaurus-theme=dark`);
+    for (let click = 0; click < 3 && (await page.locator('html').getAttribute('data-theme')) !== 'dark'; click += 1) {
+      await page.getByRole('button', {name: /Switch between dark and light mode/}).first().click();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await lightImg.evaluate((el) => getComputedStyle(el).display)).toBe('none');
+    expect(await darkImg.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    expect(await darkImg.evaluate((el, dims) => el instanceof HTMLImageElement && el.complete && el.naturalWidth === dims.w && el.naturalHeight === dims.h, {w: r.w, h: r.h})).toBe(true);
+    expect((await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze()).violations).toEqual([]);
+  }
+});
